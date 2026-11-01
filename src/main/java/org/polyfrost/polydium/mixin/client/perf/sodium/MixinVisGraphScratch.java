@@ -16,7 +16,7 @@ public abstract class MixinVisGraphScratch {
     private BitArray polydium$visited;
 
     @WrapOperation(method = "resolveWithDirections", at = @At(value = "INVOKE", target = "Lnet/caffeinemc/mods/sodium/client/util/collections/BitArray;copy()Lnet/caffeinemc/mods/sodium/client/util/collections/BitArray;"))
-    private BitArray polydium$copyIntoScratch(BitArray blocks, Operation<BitArray> original) {
+    private BitArray polydium$inline$copyIntoScratch(BitArray blocks, Operation<BitArray> original) {
         BitArray visited = this.polydium$visited;
         if (visited == null) {
             return this.polydium$visited = original.call(blocks);

@@ -19,7 +19,7 @@ public abstract class MixinEntityCullBoxReuse {
     private static final AABB polydium$cullBox = new AABB(0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
 
     @WrapOperation(method = "shouldRender", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/phys/AABB;inflate(D)Lnet/minecraft/world/phys/AABB;"))
-    private AABB polydium$reuseCullBox(AABB base, double amount, Operation<AABB> original) {
+    private AABB polydium$inline$reuseCullBox(AABB base, double amount, Operation<AABB> original) {
         if (!polydium$MUTABLE || !RenderSystem.isOnRenderThread()) {
             return original.call(base, amount);
         }

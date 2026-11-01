@@ -20,7 +20,7 @@ public abstract class MixinEnchantmentEmptyIteration {
             method = "runIterationOnItem(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/enchantment/EnchantmentHelper$EnchantmentVisitor;)V",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/enchantment/ItemEnchantments;entrySet()Ljava/util/Set;")
     )
-    private static Set<Object2IntMap.Entry<Holder<Enchantment>>> polydium$skipEmptyEntries(ItemEnchantments enchantments,
+    private static Set<Object2IntMap.Entry<Holder<Enchantment>>> polydium$inline$skipEmptyEntries(ItemEnchantments enchantments,
                                                                                          Operation<Set<Object2IntMap.Entry<Holder<Enchantment>>>> original) {
         if (enchantments.isEmpty()) {
             return ObjectSets.emptySet();

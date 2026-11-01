@@ -32,7 +32,7 @@ public abstract class MixinItemVertexBuilderReuse {
             method = "prepareMainSubmit",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/feature/ItemFeatureRenderer;getVertexBuilder(Lnet/minecraft/client/renderer/rendertype/RenderType;)Lcom/mojang/blaze3d/vertex/VertexConsumer;")
     )
-    private VertexConsumer polydium$reuseVertexBuilder(ItemFeatureRenderer renderer, RenderType renderType, Operation<VertexConsumer> original,
+    private VertexConsumer polydium$inline$reuseVertexBuilder(ItemFeatureRenderer renderer, RenderType renderType, Operation<VertexConsumer> original,
                                                        @Local(argsOnly = true) ItemFeatureRenderer.Submit submit) {
         if (submit == this.polydium$lastSubmit && renderType == this.polydium$lastRenderType && renderType.canConsolidateConsecutiveGeometry()) {
             return this.polydium$lastVertexBuilder;
@@ -48,7 +48,7 @@ public abstract class MixinItemVertexBuilderReuse {
             method = "renderItem",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;getBuffer(Lnet/minecraft/client/renderer/rendertype/RenderType;)Lcom/mojang/blaze3d/vertex/VertexConsumer;")
     )
-    private VertexConsumer polydium$reuseVertexBuilder(MultiBufferSource.BufferSource bufferSource, RenderType renderType, Operation<VertexConsumer> original,
+    private VertexConsumer polydium$inline$reuseVertexBuilder(MultiBufferSource.BufferSource bufferSource, RenderType renderType, Operation<VertexConsumer> original,
                                                        @Local(argsOnly = true) SubmitNodeStorage.ItemSubmit submit) {
         if (submit.foilType() != ItemStackRenderState.FoilType.NONE) {
             return original.call(bufferSource, renderType);

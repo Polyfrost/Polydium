@@ -1,6 +1,7 @@
 ## Unreleased changes
 - Improved compatibility with other mods by replacing conflict-prone mixins with safer alternatives
 - Fixed some optimizations sometimes not applying depending on mod load order
+- Reduced the overhead of Polydium's hooks in hot rendering paths such as entities, text, particles, and chunks
 
 ## 1.4.40
 - Added support for Minecraft 26.4, including Sodium 0.9.4 but not Iris yet

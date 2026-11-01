@@ -35,7 +35,7 @@ public abstract class MixinDisplayViewRange {
     }
 
     @WrapOperation(method = "shouldRenderAtSqrDistance", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Display;getViewRange()F"))
-    private float polydium$storedViewRange(Display display, Operation<Float> original) {
+    private float polydium$inline$storedViewRange(Display display, Operation<Float> original) {
         return PolydiumToggles.syncedDataCopies ? this.polydium$viewRange : original.call(display);
     }
 

@@ -42,7 +42,7 @@ public abstract class MixinItemFramePreparedModel {
         method = "submit(Lnet/minecraft/client/renderer/entity/state/ItemFrameRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V",
         at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/block/BlockModelRenderState;submitWithZOffset(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;III)V")
     )
-    private void polydium$submitPreparedFrameModel(BlockModelRenderState renderState, PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, int overlayCoords, int outlineColor, Operation<Void> original) {
+    private void polydium$inline$submitPreparedFrameModel(BlockModelRenderState renderState, PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, int overlayCoords, int outlineColor, Operation<Void> original) {
         FrameModels.Submission submission = FrameModels.submission(renderState);
         if (submission == null || !submission.submit(poseStack, collector, lightCoords, overlayCoords, outlineColor)) {
             original.call(renderState, poseStack, collector, lightCoords, overlayCoords, outlineColor);

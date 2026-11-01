@@ -41,7 +41,7 @@ public abstract class MixinVertexArrayLookup {
     }
 
     @WrapOperation(method = "bindVertexArray", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/opengl/GlStateManager;_glBindVertexArray(I)V", ordinal = 1))
-    private void polydium$bindIfChanged(int id, Operation<Void> original, @Local(argsOnly = true) VertexArrayCache.VertexArray lastBound) {
+    private void polydium$inline$bindIfChanged(int id, Operation<Void> original, @Local(argsOnly = true) VertexArrayCache.VertexArray lastBound) {
         if (lastBound != polydium$lastArray) {
             original.call(id);
         }
