@@ -10,21 +10,10 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.TypeInsnNode;
 import org.objectweb.asm.tree.VarInsnNode;
-import org.spongepowered.asm.mixin.MixinEnvironment;
-import org.spongepowered.asm.mixin.transformer.ext.IExtension;
 import org.spongepowered.asm.mixin.transformer.ext.ITargetClassContext;
 
-public final class LocalRefHoister implements IExtension {
+public final class LocalRefHoister extends LateExtension {
     private static final String TARGET = "net/caffeinemc/mods/sodium/client/render/chunk/compile/tasks/ChunkBuilderMeshingTask";
-
-    @Override
-    public boolean checkActive(MixinEnvironment environment) {
-        return true;
-    }
-
-    @Override
-    public void preApply(ITargetClassContext context) {
-    }
 
     @Override
     public void postApply(ITargetClassContext context) {
@@ -34,10 +23,6 @@ public final class LocalRefHoister implements IExtension {
         for (MethodNode method : target.methods)
             if (method.name.equals("execute"))
                 hoist(method);
-    }
-
-    @Override
-    public void export(MixinEnvironment env, String name, boolean force, ClassNode classNode) {
     }
 
     private static void hoist(MethodNode method) {
