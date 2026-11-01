@@ -18,13 +18,13 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class MixinCutoutTypeCache {
     //? if >= 26.1 {
     @WrapOperation(method = "entityCutout(Lnet/minecraft/resources/Identifier;)Lnet/minecraft/client/renderer/rendertype/RenderType;", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/rendertype/RenderTypes;entityCutout(Lnet/minecraft/resources/Identifier;Z)Lnet/minecraft/client/renderer/rendertype/RenderType;"))
-    private static RenderType polydium$cachedCutout(Identifier texture, boolean affectsOutline, Operation<RenderType> original) {
+    private static RenderType polydium$inline$cachedCutout(Identifier texture, boolean affectsOutline, Operation<RenderType> original) {
     //?} else if >= 1.21.11 {
     /*@WrapOperation(method = "entityCutoutNoCull(Lnet/minecraft/resources/Identifier;)Lnet/minecraft/client/renderer/rendertype/RenderType;", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/rendertype/RenderTypes;entityCutoutNoCull(Lnet/minecraft/resources/Identifier;Z)Lnet/minecraft/client/renderer/rendertype/RenderType;"))
-    private static RenderType polydium$cachedCutout(Identifier texture, boolean affectsOutline, Operation<RenderType> original) {
+    private static RenderType polydium$inline$cachedCutout(Identifier texture, boolean affectsOutline, Operation<RenderType> original) {
     *///?} else {
     /*@WrapOperation(method = "entityCutoutNoCull(Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/client/renderer/RenderType;", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/RenderType;entityCutoutNoCull(Lnet/minecraft/resources/ResourceLocation;Z)Lnet/minecraft/client/renderer/RenderType;"))
-    private static RenderType polydium$cachedCutout(ResourceLocation texture, boolean affectsOutline, Operation<RenderType> original) {
+    private static RenderType polydium$inline$cachedCutout(ResourceLocation texture, boolean affectsOutline, Operation<RenderType> original) {
     *///?}
         RenderType type = (RenderType) CutoutTypeCache.get(texture);
         if (type == null) {

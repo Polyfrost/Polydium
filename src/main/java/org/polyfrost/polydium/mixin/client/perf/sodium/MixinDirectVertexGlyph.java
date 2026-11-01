@@ -50,11 +50,11 @@ public abstract class MixinDirectVertexGlyph {
             //? if >= 26.1 {
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/font/glyphs/BakedSheetGlyph;render(ZFFFLorg/joml/Matrix4fc;Lcom/mojang/blaze3d/vertex/VertexConsumer;IZI)V")
     )
-    private void polydium$writeGlyphIntoTarget(BakedSheetGlyph glyph, boolean italic, float x, float y, float z, Matrix4fc pose,
+    private void polydium$inline$writeGlyphIntoTarget(BakedSheetGlyph glyph, boolean italic, float x, float y, float z, Matrix4fc pose,
             //?} else {
             /*at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/font/glyphs/BakedSheetGlyph;render(ZFFFLorg/joml/Matrix4f;Lcom/mojang/blaze3d/vertex/VertexConsumer;IZI)V")
     )
-    private void polydium$writeGlyphIntoTarget(BakedSheetGlyph glyph, boolean italic, float x, float y, float z, Matrix4f pose,
+    private void polydium$inline$writeGlyphIntoTarget(BakedSheetGlyph glyph, boolean italic, float x, float y, float z, Matrix4f pose,
             *///?}
                                                VertexConsumer builder, int color, boolean bold, int light, Operation<Void> original) {
         long pointer = DirectVertexBuffers.reserve(builder, GlyphVertex.FORMAT, GlyphVertex.STRIDE, 4);
@@ -83,7 +83,7 @@ public abstract class MixinDirectVertexGlyph {
     }
     //?} else {
     /*@WrapMethod(method = "render")
-    private void polydium$writeGlyphIntoTarget(boolean italic, float x, float y, Matrix4f pose, VertexConsumer builder,
+    private void polydium$inline$writeGlyphIntoTarget(boolean italic, float x, float y, Matrix4f pose, VertexConsumer builder,
                                                float red, float green, float blue, float alpha, int light, Operation<Void> original) {
         long pointer = DirectVertexBuffers.reserve(builder, GlyphVertex.FORMAT, GlyphVertex.STRIDE, 4);
         if (pointer == 0L) {

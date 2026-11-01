@@ -42,7 +42,7 @@ public abstract class MixinFluidDefaultDirect {
 
     //? if >= 26.1 {
     @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/fabricmc/fabric/api/client/render/fluid/v1/FluidRendering;render(Lnet/minecraft/client/renderer/block/FluidRenderer;Lnet/fabricmc/fabric/api/client/render/fluid/v1/FluidRenderHandler;Lnet/minecraft/client/renderer/block/BlockAndTintGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/client/renderer/block/FluidRenderer$Output;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/material/FluidState;Lnet/fabricmc/fabric/api/client/render/fluid/v1/FluidRendering$DefaultRenderer;)V"))
-    private void polydium$renderDefaultDirect(FluidRenderer renderer, FluidRenderHandler handler, BlockAndTintGetter level, BlockPos pos,
+    private void polydium$inline$renderDefaultDirect(FluidRenderer renderer, FluidRenderHandler handler, BlockAndTintGetter level, BlockPos pos,
                                               FluidRenderer.Output output, BlockState blockState, FluidState fluidState, FluidRendering.DefaultRenderer defaultRenderer, Operation<Void> original) {
         if (DEFAULT_RENDER_FLUID.get(handler.getClass())) {
             defaultRenderer.render(renderer, handler, level, pos, output, blockState, fluidState);
@@ -52,7 +52,7 @@ public abstract class MixinFluidDefaultDirect {
     }
     //?} else {
     /*@WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/fabricmc/fabric/api/client/render/fluid/v1/FluidRendering;render(Lnet/fabricmc/fabric/api/client/render/fluid/v1/FluidRenderHandler;Lnet/minecraft/world/level/BlockAndTintGetter;Lnet/minecraft/core/BlockPos;Lcom/mojang/blaze3d/vertex/VertexConsumer;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/material/FluidState;Lnet/fabricmc/fabric/api/client/render/fluid/v1/FluidRendering$DefaultRenderer;)V"))
-    private void polydium$renderDefaultDirect(FluidRenderHandler handler, BlockAndTintGetter level, BlockPos pos, VertexConsumer consumer,
+    private void polydium$inline$renderDefaultDirect(FluidRenderHandler handler, BlockAndTintGetter level, BlockPos pos, VertexConsumer consumer,
                                               BlockState blockState, FluidState fluidState, FluidRendering.DefaultRenderer defaultRenderer, Operation<Void> original) {
         if (DEFAULT_RENDER_FLUID.get(handler.getClass())) {
             defaultRenderer.render(handler, level, pos, consumer, blockState, fluidState);

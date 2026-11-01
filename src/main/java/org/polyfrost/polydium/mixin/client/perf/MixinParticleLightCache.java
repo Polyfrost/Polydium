@@ -43,7 +43,7 @@ public class MixinParticleLightCache {
     }
 
     @WrapOperation(method = /*? if >= 26.1 {*/"getLightCoords(F)I"/*?} else {*//*"getLightColor(F)I"*//*?}*/, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientLevel;hasChunkAt(Lnet/minecraft/core/BlockPos;)Z"))
-    private boolean polydium$skipCachedLookup(ClientLevel level, BlockPos pos, Operation<Boolean> original) {
+    private boolean polydium$inline$skipCachedLookup(ClientLevel level, BlockPos pos, Operation<Boolean> original) {
         return !this.polydium$lightCached() && original.call(level, pos);
     }
 
@@ -76,7 +76,7 @@ public class MixinParticleLightCache {
             *///?}
             at = @At(value = "INVOKE", target = "Lnet/minecraft/core/BlockPos;containing(DDD)Lnet/minecraft/core/BlockPos;")
     )
-    private BlockPos polydium$lightPosition(double x, double y, double z, Operation<BlockPos> original) {
+    private BlockPos polydium$inline$lightPosition(double x, double y, double z, Operation<BlockPos> original) {
         if (!RenderSystem.isOnRenderThread()) {
             return original.call(x, y, z);
         }

@@ -38,7 +38,7 @@ public class MixinGuiItemBakeModel {
     }
 
     @WrapWithCondition(method = "update", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/item/ItemStackRenderState;setAnimated()V", ordinal = 0))
-    private boolean polydium$foil(ItemStackRenderState output) {
+    private boolean polydium$inline$foil(ItemStackRenderState output) {
         return (((GuiItemBake.Access) output).polydium$baked() & GuiItemBake.GLINT) == 0;
     }
 

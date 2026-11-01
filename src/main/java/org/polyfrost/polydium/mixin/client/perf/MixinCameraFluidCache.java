@@ -81,7 +81,7 @@ public abstract class MixinCameraFluidCache {
     private FogType polydium$fluid;
 
     @WrapMethod(method = "getFluidInCamera")
-    private FogType polydium$cacheFluid(Operation<FogType> original) {
+    private FogType polydium$inline$cacheFluid(Operation<FogType> original) {
         long frame = PerfClock.frame;
         long tick = PerfClock.tick;
         long blockPos = this.blockPosition.asLong();

@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(LivingEntityRenderer.class)
 public abstract class MixinLivingRendererCullingHead {
     @WrapOperation(method = /*? if >= 26.3 {*/"getBoundingBoxForCulling(Lnet/minecraft/world/entity/LivingEntity;F)Lnet/minecraft/world/phys/AABB;"/*?} else {*//*"getBoundingBoxForCulling(Lnet/minecraft/world/entity/LivingEntity;)Lnet/minecraft/world/phys/AABB;"*//*?}*/, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;getItemBySlot(Lnet/minecraft/world/entity/EquipmentSlot;)Lnet/minecraft/world/item/ItemStack;"))
-    private ItemStack polydium$cullingHead(LivingEntity entity, EquipmentSlot slot, Operation<ItemStack> original) {
+    private ItemStack polydium$inline$cullingHead(LivingEntity entity, EquipmentSlot slot, Operation<ItemStack> original) {
         if (slot == EquipmentSlot.HEAD && entity instanceof CullingHead owner) {
             ItemStack head = owner.polydium$getCullingHead();
             if (head != null)

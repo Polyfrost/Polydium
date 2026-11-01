@@ -34,7 +34,7 @@ public abstract class MixinParticleAirCollision {
                     *///?}
             )
     )
-    private Vec3 polydium$skipAirCollision(/*? if >= 26.2 {*/CollisionContext/*?} else {*//*Entity*//*?}*/ context, Vec3 movement, AABB box, Level level, List<VoxelShape> colliders, Operation<Vec3> original) {
+    private Vec3 polydium$inline$skipAirCollision(/*? if >= 26.2 {*/CollisionContext/*?} else {*//*Entity*//*?}*/ context, Vec3 movement, AABB box, Level level, List<VoxelShape> colliders, Operation<Vec3> original) {
         ParticleAirCollision.Memo memo = this.polydium$airMemo;
         if (memo == null)
             this.polydium$airMemo = memo = new ParticleAirCollision.Memo();
