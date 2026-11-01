@@ -120,8 +120,6 @@ public final class OperationInliner extends LateExtension {
                     || !(next.getNext() instanceof MethodInsnNode unbox) || !unbox.owner.equals(box) || !unbox.name.equals(result.getClassName() + "Value"))
                 return;
             last = unbox;
-        } else if (next instanceof TypeInsnNode cast && cast.getOpcode() == Opcodes.CHECKCAST) {
-            last = cast;
         }
 
         LabelNode slow = new LabelNode(), done = new LabelNode();
