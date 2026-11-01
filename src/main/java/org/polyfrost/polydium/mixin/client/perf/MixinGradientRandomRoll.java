@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.PositionalRandomFactory;
@@ -7,7 +9,6 @@ import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Redirect;
 
 @Mixin(targets = /*? if >= 26.3 {*/"net.minecraft.world.level.levelgen.material.condition.VerticalGradientCondition$1"/*?} else {*//*"net.minecraft.world.level.levelgen.SurfaceRules$VerticalGradientConditionSource$1VerticalGradientCondition"*//*?}*/)
 public abstract class MixinGradientRandomRoll {
@@ -17,21 +18,19 @@ public abstract class MixinGradientRandomRoll {
     @Unique
     private float polydium$roll;
 
-    @SuppressWarnings("checkstyle:NoRedirect") // TODO: needed?
-    @Redirect(method = "compute", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/levelgen/PositionalRandomFactory;at(III)Lnet/minecraft/util/RandomSource;"))
-    private RandomSource polydium$at(PositionalRandomFactory factory, int x, int y, int z) {
+    @WrapOperation(method = "compute", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/levelgen/PositionalRandomFactory;at(III)Lnet/minecraft/util/RandomSource;"))
+    private RandomSource polydium$at(PositionalRandomFactory factory, int x, int y, int z, Operation<RandomSource> original) {
         if (!(factory instanceof XoroshiroRandomSource.XoroshiroPositionalRandomFactory)) {
-            return factory.at(x, y, z);
+            return original.call(factory, x, y, z);
         }
         XoroshiroPositionalFactoryAccessor seeds = (XoroshiroPositionalFactoryAccessor) factory;
         this.polydium$roll = polydium$firstFloat(Mth.getSeed(x, y, z) ^ seeds.polydium$seedLo(), seeds.polydium$seedHi());
         return polydium$ROLLED;
     }
 
-    @SuppressWarnings("checkstyle:NoRedirect") // TODO: needed?
-    @Redirect(method = "compute", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/RandomSource;nextFloat()F"))
-    private float polydium$nextFloat(RandomSource random) {
-        return random == polydium$ROLLED ? this.polydium$roll : random.nextFloat();
+    @WrapOperation(method = "compute", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/RandomSource;nextFloat()F"))
+    private float polydium$nextFloat(RandomSource random, Operation<Float> original) {
+        return random == polydium$ROLLED ? this.polydium$roll : original.call(random);
     }
 
     @Unique

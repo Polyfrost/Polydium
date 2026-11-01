@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import java.util.Optional;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -10,9 +12,9 @@ import org.polyfrost.polydium.client.perf.SyncedDataCopy;
 import org.polyfrost.polydium.mixin.PolydiumMixinPlugin;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(value = Entity.class, priority = 999)
 public abstract class MixinEntitySyncedDataCopy implements SyncedDataCopy {
@@ -28,14 +30,11 @@ public abstract class MixinEntitySyncedDataCopy implements SyncedDataCopy {
     @Shadow
     @Final
     private static EntityDataAccessor<Boolean> DATA_CUSTOM_NAME_VISIBLE;
-    @Shadow
-    @Final
-    protected SynchedEntityData entityData;
 
     @Unique
     private byte polydium$sharedFlags;
     @Unique
-    private Component polydium$customName;
+    private Optional<?> polydium$customName = Optional.empty();
     @Unique
     private boolean polydium$customNameVisible;
 
@@ -44,7 +43,7 @@ public abstract class MixinEntitySyncedDataCopy implements SyncedDataCopy {
         if (accessor == DATA_SHARED_FLAGS_ID)
             this.polydium$sharedFlags = (Byte) value;
         else if (accessor == DATA_CUSTOM_NAME)
-            this.polydium$customName = (Component) ((Optional<?>) value).orElse(null);
+            this.polydium$customName = (Optional<?>) value;
         else if (accessor == DATA_CUSTOM_NAME_VISIBLE)
             this.polydium$customNameVisible = (Boolean) value;
     }
@@ -54,35 +53,16 @@ public abstract class MixinEntitySyncedDataCopy implements SyncedDataCopy {
         return polydium$STORED && PolydiumToggles.syncedDataCopies;
     }
 
-    @SuppressWarnings("checkstyle:NoOverwrite") // TODO: needed?
-    @Overwrite
-    protected boolean getSharedFlag(int flag) {
-        if (polydium$copies())
-            return (this.polydium$sharedFlags & 1 << flag) != 0;
-        return (this.entityData.get(DATA_SHARED_FLAGS_ID) & 1 << flag) != 0;
-    }
-
-    @SuppressWarnings("checkstyle:NoOverwrite") // TODO: needed?
-    @Overwrite
-    public Component getCustomName() {
-        if (polydium$copies())
-            return this.polydium$customName;
-        return this.entityData.get(DATA_CUSTOM_NAME).orElse(null);
-    }
-
-    @SuppressWarnings("checkstyle:NoOverwrite") // TODO: needed?
-    @Overwrite
-    public boolean hasCustomName() {
-        if (polydium$copies())
-            return this.polydium$customName != null;
-        return this.entityData.get(DATA_CUSTOM_NAME).isPresent();
-    }
-
-    @SuppressWarnings("checkstyle:NoOverwrite") // TODO: needed?
-    @Overwrite
-    public boolean isCustomNameVisible() {
-        if (polydium$copies())
-            return this.polydium$customNameVisible;
-        return this.entityData.get(DATA_CUSTOM_NAME_VISIBLE);
+    @WrapOperation(method = {"getSharedFlag", "getCustomName", "hasCustomName", "isCustomNameVisible"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/network/syncher/SynchedEntityData;get(Lnet/minecraft/network/syncher/EntityDataAccessor;)Ljava/lang/Object;"))
+    private Object polydium$readCopy(SynchedEntityData data, EntityDataAccessor<?> accessor, Operation<Object> original) {
+        if (polydium$copies()) {
+            if (accessor == DATA_SHARED_FLAGS_ID)
+                return this.polydium$sharedFlags;
+            if (accessor == DATA_CUSTOM_NAME)
+                return this.polydium$customName;
+            if (accessor == DATA_CUSTOM_NAME_VISIBLE)
+                return this.polydium$customNameVisible;
+        }
+        return original.call(data, accessor);
     }
 }
