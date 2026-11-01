@@ -1,4 +1,5 @@
 ## Unreleased changes
+- Improved compatibility with other mods by replacing conflict-prone mixins with safer alternatives
 - Fixed some optimizations sometimes not applying depending on mod load order
 
 ## 1.4.45
