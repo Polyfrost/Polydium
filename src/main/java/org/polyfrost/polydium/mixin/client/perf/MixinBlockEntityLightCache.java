@@ -40,7 +40,7 @@ public class MixinBlockEntityLightCache {
             *///?}
             require = 0
     )
-    private static int polydium$cachedLight(
+    private static int polydium$inline$cachedLight(
             //? if >= 26.1 {
             BlockAndLightGetter level,
             //?} else {

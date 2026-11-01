@@ -127,7 +127,7 @@ public abstract class MixinFrontendRenderPassUniforms implements TextureList.Bin
     }
 
     @WrapMethod(method = "setPipeline")
-    private void polydium$skipRebind(CompiledRenderPipeline pipeline, Operation<Void> original) {
+    private void polydium$inline$skipRebind(CompiledRenderPipeline pipeline, Operation<Void> original) {
         boolean tracked = this.polydium$tracksBackend();
         //? if >= 26.4 {
         // nextSubpass unbinds the pipeline, so the next subpass binds it again

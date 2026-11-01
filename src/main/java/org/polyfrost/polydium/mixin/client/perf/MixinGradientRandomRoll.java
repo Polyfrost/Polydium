@@ -19,7 +19,7 @@ public abstract class MixinGradientRandomRoll {
     private float polydium$roll;
 
     @WrapOperation(method = "compute", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/levelgen/PositionalRandomFactory;at(III)Lnet/minecraft/util/RandomSource;"))
-    private RandomSource polydium$at(PositionalRandomFactory factory, int x, int y, int z, Operation<RandomSource> original) {
+    private RandomSource polydium$inline$at(PositionalRandomFactory factory, int x, int y, int z, Operation<RandomSource> original) {
         if (!(factory instanceof XoroshiroRandomSource.XoroshiroPositionalRandomFactory)) {
             return original.call(factory, x, y, z);
         }
@@ -29,7 +29,7 @@ public abstract class MixinGradientRandomRoll {
     }
 
     @WrapOperation(method = "compute", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/RandomSource;nextFloat()F"))
-    private float polydium$nextFloat(RandomSource random, Operation<Float> original) {
+    private float polydium$inline$nextFloat(RandomSource random, Operation<Float> original) {
         return random == polydium$ROLLED ? this.polydium$roll : original.call(random);
     }
 

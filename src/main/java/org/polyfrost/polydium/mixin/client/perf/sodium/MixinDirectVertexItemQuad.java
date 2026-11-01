@@ -28,7 +28,7 @@ public abstract class MixinDirectVertexItemQuad {
     }
 
     @WrapOperation(method = /*? if >= 26.1 {*/"writeQuadVertices"/*?} else {*//*{"writeQuadVertices(Lnet/caffeinemc/mods/sodium/api/vertex/buffer/VertexBufferWriter;Lcom/mojang/blaze3d/vertex/PoseStack$Pose;Lnet/caffeinemc/mods/sodium/client/model/quad/ModelQuadView;IIIZ)V", /^? if >= 1.21.11 {^/"writeQuadVertices(Lnet/caffeinemc/mods/sodium/api/vertex/buffer/VertexBufferWriter;Lcom/mojang/blaze3d/vertex/PoseStack$Pose;Lnet/caffeinemc/mods/sodium/client/model/quad/ModelQuadView;FFFF[F[II)V"/^?} else {^//^"writeQuadVertices(Lnet/caffeinemc/mods/sodium/api/vertex/buffer/VertexBufferWriter;Lcom/mojang/blaze3d/vertex/PoseStack$Pose;Lnet/caffeinemc/mods/sodium/client/model/quad/ModelQuadView;FFFF[FZ[II)V"^//^?}^/}*//*?}*/, at = @At(value = "INVOKE", target = "Lorg/lwjgl/system/MemoryStack;nmalloc(I)J"))
-    private static long polydium$writeIntoTarget(MemoryStack stack, int size, Operation<Long> original,
+    private static long polydium$inline$writeIntoTarget(MemoryStack stack, int size, Operation<Long> original,
                                                  @Share("polydium$direct") LocalLongRef direct) {
         return direct.get() != 0L ? direct.get() : original.call(stack, size);
     }
@@ -41,7 +41,7 @@ public abstract class MixinDirectVertexItemQuad {
                     @At(value = "INVOKE", target = "Lnet/caffeinemc/mods/sodium/api/vertex/buffer/VertexBufferWriter;sodium$push(Lorg/lwjgl/system/MemoryStack;JILcom/mojang/blaze3d/vertex/VertexFormat;)V")
             }
     )
-    private static void polydium$skipCopy(VertexBufferWriter writer, MemoryStack stack, long source, int count, VertexFormat format, Operation<Void> original,
+    private static void polydium$inline$skipCopy(VertexBufferWriter writer, MemoryStack stack, long source, int count, VertexFormat format, Operation<Void> original,
                                           @Share("polydium$direct") LocalLongRef direct) {
         if (direct.get() == 0L) {
             original.call(writer, stack, source, count, format);

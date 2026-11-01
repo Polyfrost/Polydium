@@ -42,7 +42,7 @@ public abstract class MixinDynamicAtlasTreeFreeSpace {
     }
 
     @WrapMethod(method = "insertInner")
-    private @Nullable DynamicAtlasTree polydium$skipFull(int slotWidth, int slotHeight, int spacing, Operation<DynamicAtlasTree> original) {
+    private @Nullable DynamicAtlasTree polydium$inline$skipFull(int slotWidth, int slotHeight, int spacing, Operation<DynamicAtlasTree> original) {
         int free = this.polydium$freeBits;
 
         if (!polydium$fits(slotWidth, free & NIBBLE_MASK) || !polydium$fits(slotHeight, free >>> NIBBLE & NIBBLE_MASK))
