@@ -1,11 +1,12 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
 //? if >= 26.3 {
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.client.renderer.texture.DynamicAtlasTree;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -19,12 +20,6 @@ public abstract class MixinDynamicAtlasTreeFreeSpace {
     @Unique
     private static final int NIBBLE_MASK = (1 << NIBBLE) - 1;
 
-    @Shadow
-    @Final
-    private int x;
-    @Shadow
-    @Final
-    private int y;
     @Shadow
     @Final
     private int width;
@@ -46,45 +41,15 @@ public abstract class MixinDynamicAtlasTreeFreeSpace {
         this.polydium$refresh();
     }
 
-    @SuppressWarnings("checkstyle:NoOverwrite") // TODO: needed?
-    @Overwrite
-    private @Nullable DynamicAtlasTree insertInner(int slotWidth, int slotHeight, int spacing) {
+    @WrapMethod(method = "insertInner")
+    private @Nullable DynamicAtlasTree polydium$skipFull(int slotWidth, int slotHeight, int spacing, Operation<DynamicAtlasTree> original) {
         int free = this.polydium$freeBits;
 
         if (!polydium$fits(slotWidth, free & NIBBLE_MASK) || !polydium$fits(slotHeight, free >>> NIBBLE & NIBBLE_MASK))
             return null;
 
-        DynamicAtlasTree inserted;
-
-        if (this.left != null && this.right != null) {
-            inserted = polydium$of(this.left).insertInner(slotWidth, slotHeight, spacing);
-
-            if (inserted == null)
-                inserted = polydium$of(this.right).insertInner(slotWidth, slotHeight, spacing);
-        } else {
-            if (this.occupied || slotWidth > this.width || slotHeight > this.height)
-                return null;
-
-            if (slotWidth == this.width && slotHeight == this.height) {
-                this.occupied = true;
-                this.polydium$refresh();
-
-                return (DynamicAtlasTree) (Object) this;
-            }
-
-            if (this.width - slotWidth > this.height - slotHeight) {
-                this.left = new DynamicAtlasTree(this.x, this.y, slotWidth, this.height);
-                this.right = new DynamicAtlasTree(this.x + slotWidth + spacing, this.y, this.width - slotWidth - spacing, this.height);
-            } else {
-                this.left = new DynamicAtlasTree(this.x, this.y, this.width, slotHeight);
-                this.right = new DynamicAtlasTree(this.x, this.y + slotHeight + spacing, this.width, this.height - slotHeight - spacing);
-            }
-
-            inserted = polydium$of(this.left).insertInner(slotWidth, slotHeight, spacing);
-        }
-
+        DynamicAtlasTree inserted = original.call(slotWidth, slotHeight, spacing);
         this.polydium$refresh();
-
         return inserted;
     }
 
