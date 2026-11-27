@@ -1,3 +1,6 @@
+## Unreleased changes
+- Fixed the game sitting at 1 FPS after raising render distance on Intel GPUs with Mesa (Linux) OpenGL
+
 ## 1.4.27
 - Stopped Hotwire from opening over the main menu on first launches
 
