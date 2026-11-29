@@ -1,5 +1,6 @@
 package org.polyfrost.polydium.early;
 
+import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint;
 //? if >= 1.21.11 {
 import oshi.SystemInfo;
@@ -22,7 +23,9 @@ public final class EarlyVulkanPreLaunch implements PreLaunchEntrypoint {
     public void onPreLaunch() {
         //? if >= 1.21.11
         showSwitchableGpus();
-        detect(/*? if >= 26.2 {*/true/*?} else {*//*false*//*?}*/);
+        // Iris picks its OpenGL or Vulkan mixins from options.txt before this runs, so switching now would crash it at
+        // RenderSystem init. With Iris the GPU is only recorded here and the next launch switches before mixin selection.
+        detect(/*? if >= 26.2 {*/!FabricLoader.getInstance().isModLoaded("iris")/*?} else {*//*false*//*?}*/);
     }
 
     public void beforeMixinSelection() {
