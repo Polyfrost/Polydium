@@ -872,6 +872,8 @@
     //? if >= 1.21.8
     "client.perf.MixinPreparedTextCacheManager",
     //? if >= 1.21.8
+    "client.perf.MixinPreparedTextVisualOrder",
+    //? if >= 1.21.8
     "client.perf.MixinGuiItemBake",
     //? if >= 1.21.8
     "client.perf.MixinGuiItemBakeModel",

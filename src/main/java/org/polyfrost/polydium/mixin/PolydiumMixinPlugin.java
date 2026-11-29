@@ -115,6 +115,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
     private static final Map<String, String[]> STAND_DOWN = Map.ofEntries(
             Map.entry("TextWidthCache", new String[]{"modernui"}),
             Map.entry("LtrTextFastPath", new String[]{"modernui"}),
+            Map.entry("TextVisualOrder", new String[]{"modernui"}),
             Map.entry("PreparedText", new String[]{"caxton"}),
             Map.entry("PreparedLanguage", new String[]{"languagereload"}),
             Map.entry("ParticleRotationReuse", new String[]{"vulkanmod"}),
