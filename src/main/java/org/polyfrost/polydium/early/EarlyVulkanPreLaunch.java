@@ -42,6 +42,8 @@ public final class EarlyVulkanPreLaunch implements PreLaunchEntrypoint {
             // Older versions must not change the backend after their Vulkan mixins were selected.
             if (decide)
                 new EarlyVulkan();
+            else
+                EarlyVulkan.decisionDeferred = true;
         } catch (Throwable ignored) {
         }
         //?}

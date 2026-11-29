@@ -107,7 +107,7 @@ public final class VulkanPrompt {
         if (!Boolean.TRUE.equals(EarlyVulkan.vulkanEligible()))
             return;
         List<Path> markers = markers();
-        if (markers.stream().anyMatch(Files::exists) || EarlyVulkan.switched())
+        if (EarlyVulkan.decisionDeferred || markers.stream().anyMatch(Files::exists) || EarlyVulkan.switched())
             return;
         // Java can't catch a native crash in the probe; the marker left behind keeps it from repeating every launch
         Path guard = writeMarker(markers);

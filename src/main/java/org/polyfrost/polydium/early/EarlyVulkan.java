@@ -49,6 +49,8 @@ public final class EarlyVulkan implements LanguageAdapter {
 
     private static Boolean vulkanAtStartup;
 
+    public static boolean decisionDeferred;
+
     //? if >= 26.2 {
     private static List<String> createdOptions;
 

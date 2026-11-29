@@ -52,6 +52,7 @@ class EarlyVulkanTest {
         Files.deleteIfExists(irisConfig)
         Files.deleteIfExists(gameDir.resolve("logs/debug-2026-11-12-1.log.gz"))
         EarlyVulkan::class.java.getDeclaredField("vulkanAtStartup").apply { isAccessible = true }.set(null, null)
+        EarlyVulkan.decisionDeferred = false
         //? if >= 26.2 {
         EarlyVulkan::class.java.getDeclaredField("irisLoaded").apply { isAccessible = true }.set(null, false)
         Files.deleteIfExists(irisConfig)
@@ -140,6 +141,7 @@ class EarlyVulkanTest {
         EarlyVulkanPreLaunch().beforeMixinSelection()
 
         assertTrue(Files.exists(marker))
+        assertFalse(EarlyVulkan.decisionDeferred)
     }
 
     //? if < 26.2 {
@@ -159,6 +161,7 @@ class EarlyVulkanTest {
         assertTrue(EarlyVulkan.discreteGpuKnown())
         assertEquals("default", EarlyVulkan.graphicsApi())
         assertFalse(Files.exists(marker))
+        assertTrue(EarlyVulkan.decisionDeferred)
     }
     *///?}
 
