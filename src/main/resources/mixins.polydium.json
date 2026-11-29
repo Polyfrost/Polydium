@@ -302,6 +302,8 @@
     "client.perf.sodium.MixinParticleSectionCull",
     "client.perf.sodium.MixinSodiumVisibleChunkCount",
     "client.perf.sodium.MixinParticleSectionTick",
+    //? if >= 26.1
+    "client.perf.sodium.MixinChunkUploadBudget",
     //? if >= 26.2
     "client.perf.sodium.MixinIndirectTerrainDraws",
     //? if >= 26.2
