@@ -43,6 +43,10 @@
     "client.perf.CameraNearPlaneAccessor",
     "client.perf.MixinSectionAirCount",
     "client.perf.MixinSpriteMipUpscale",
+    //? if >= 1.21.11
+    "client.perf.MixinMipmapCoverage",
+    //? if >= 1.21.11
+    "client.perf.MixinTextureSolidify",
     "client.perf.SpriteContentsAccessor",
     "client.perf.MixinSpriteContentsUpscale",
     //? if >= 1.21.11
