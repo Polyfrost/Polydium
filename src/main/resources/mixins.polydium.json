@@ -765,6 +765,8 @@
     //? if >= 26.3
     "client.MixinLegacyCoreShaderFallback",
     //? if >= 26.2 && < 26.3
+    //"client.MixinVulkanBuiltInUniforms",
+    //? if >= 26.2 && < 26.3
     //"client.perf.vulkan.MixinVulkanLegacyBindGroupLayout",
     //? if >= 26.2
     "client.perf.vulkan.MixinVulkanLegacyDescriptors",
