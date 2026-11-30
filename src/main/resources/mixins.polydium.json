@@ -767,6 +767,8 @@
     //? if >= 26.2 && < 26.3
     //"client.MixinVulkanBuiltInUniforms",
     //? if >= 26.2 && < 26.3
+    //"client.MixinVulkanBuiltInUniformDefaults",
+    //? if >= 26.2 && < 26.3
     //"client.perf.vulkan.MixinVulkanLegacyBindGroupLayout",
     //? if >= 26.2
     "client.perf.vulkan.MixinVulkanLegacyDescriptors",
