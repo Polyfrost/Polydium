@@ -4,6 +4,7 @@ package org.polyfrost.polydium.client.perf;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
+import com.mojang.renderpearl.api.device.DeviceType;
 import com.mojang.renderpearl.backend.opengl.GlBuffer;
 import com.mojang.renderpearl.backend.opengl.GlStateManager;
 import it.unimi.dsi.fastutil.objects.ReferenceArrayList;
@@ -26,6 +27,7 @@ public final class SodiumGlIndirect {
 
     private static int supported = -1;
     private static int persistent = -1;
+    private static int deviceCopy = -1;
     private static GpuBuffer ring;
     private static long offset;
     private static final ReferenceArrayList<Batch> pending = new ReferenceArrayList<>();
@@ -66,6 +68,19 @@ public final class SodiumGlIndirect {
         return persistent == 1;
     }
 
+    private static boolean deviceCopy() {
+        if (deviceCopy < 0) {
+            var info = RenderSystem.getDevice().getDeviceInfo();
+            deviceCopy = copiesToDevice(info.type(), info.name()) ? 1 : 0;
+        }
+
+        return deviceCopy == 1;
+    }
+
+    static boolean copiesToDevice(DeviceType type, String renderer) {
+        return (type == DeviceType.DISCRETE || type == DeviceType.OTHER) && !renderer.startsWith("Mesa Intel");
+    }
+
     public static boolean canPrepare() {
         return supported();
     }
@@ -77,7 +92,7 @@ public final class SodiumGlIndirect {
         preparedStart[context] = -1;
         if (prepares < REPORT_AFTER && ++prepares == REPORT_AFTER) {
             LOGGER.info("Sodium GL indirect terrain: {} path, {} of {} draws prepared",
-                    persistent() ? "device copy" : "buffer sub-data", preparedDraws, preparedDraws + uploadedDraws);
+                    persistent() ? deviceCopy() ? "device copy" : "mapped" : "buffer sub-data", preparedDraws, preparedDraws + uploadedDraws);
         }
     }
 
@@ -105,7 +120,7 @@ public final class SodiumGlIndirect {
 
         try {
             if (persistent()) {
-                copyToDevice(count);
+                prepareTransient(count, deviceCopy());
             } else {
                 uploadToRing(count);
             }
@@ -146,7 +161,7 @@ public final class SodiumGlIndirect {
         }
     }
 
-    private static void copyToDevice(int count) {
+    private static void prepareTransient(int count, boolean copy) {
         var encoder = RenderSystem.getDevice().createCommandEncoder();
         var memory = encoder.transientMemory();
         long prepared = generation[context()];
@@ -159,10 +174,14 @@ public final class SodiumGlIndirect {
                 end++;
             }
 
-            GpuBufferSlice target = memory.allocateGpu(total, 4, GpuBuffer.USAGE_INDIRECT_PARAMETERS | GpuBuffer.USAGE_COPY_DST);
+            GpuBufferSlice target;
             GpuBufferSlice source;
-            try (GpuBufferSlice.MappedView staging = memory.allocateStaging(total, 4, GpuBuffer.USAGE_COPY_SRC)) {
-                long dst = MemoryUtil.memAddress(staging.data());
+            try (GpuBufferSlice.MappedView view = copy
+                    ? memory.allocateStaging(total, 4, GpuBuffer.USAGE_COPY_SRC)
+                    : memory.allocateGpuMapped(total, 4, GpuBuffer.USAGE_INDIRECT_PARAMETERS)) {
+                source = view.slice();
+                target = copy ? memory.allocateGpu(total, 4, GpuBuffer.USAGE_INDIRECT_PARAMETERS | GpuBuffer.USAGE_COPY_DST) : source;
+                long dst = MemoryUtil.memAddress(view.data());
                 long written = 0;
                 for (int i = start; i < end; i++) {
                     Batch batch = pending.get(i);
@@ -171,10 +190,11 @@ public final class SodiumGlIndirect {
                     batch.polydium$prepared(target.slice(written, bytes), prepared);
                     written += bytes;
                 }
-                source = staging.slice();
             }
 
-            encoder.copyToBuffer(source, target);
+            if (copy) {
+                encoder.copyToBuffer(source, target);
+            }
             start = end;
         }
     }
