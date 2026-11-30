@@ -94,11 +94,15 @@ public final class XaeroVulkan {
   }
 
   public static int cacheVersion(int version) {
-    return VulkanActive.active ? cacheMajor() << 16 | version & 0xFFFF : version;
+    return VulkanActive.active ? cacheMajor() << 16 | cacheMinor(version & 0xFFFF) : version;
   }
 
   public static int cacheMajor() {
     return VulkanActive.active ? 3 : 2;
+  }
+
+  public static int cacheMinor(int minor) {
+    return VulkanActive.active ? Math.max(minor, 25) : minor;
   }
 
   public static boolean ignoreCache(int majorSaveVersion) {

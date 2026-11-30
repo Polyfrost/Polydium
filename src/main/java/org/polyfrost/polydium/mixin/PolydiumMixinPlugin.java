@@ -996,6 +996,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
                         && insn.getNext().getNext().getNext() instanceof IntInsnNode minor && minor.getOpcode() == Opcodes.BIPUSH
                         && minor.getNext().getOpcode() == Opcodes.IF_ICMPGT) {
                         method.instructions.set(insn, new MethodInsnNode(Opcodes.INVOKESTATIC, XAERO_VULKAN, "cacheMajor", "()I"));
+                        method.instructions.insert(minor, new MethodInsnNode(Opcodes.INVOKESTATIC, XAERO_VULKAN, "cacheMinor", "(I)I"));
                         majors++;
                     } else if (insn instanceof MethodInsnNode level && level.name.equals("getLevel") && method.name.equals("readCacheData")
                         && level.getNext().getOpcode() == Opcodes.IFNE && level.getNext().getNext().getNext().getOpcode() == Opcodes.IFEQ) {
