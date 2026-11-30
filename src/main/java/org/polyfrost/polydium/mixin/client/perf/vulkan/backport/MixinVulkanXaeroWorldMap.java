@@ -5,7 +5,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuFence;
-import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.systems.CommandEncoder;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.TextureFormat;
 import java.nio.ByteBuffer;
@@ -36,8 +36,14 @@ public class MixinVulkanXaeroWorldMap {
     @Inject(method = "copyTextureToBGRAPackBuffer", at = @At("HEAD"), cancellable = true, require = 0)
     private static void polydium$download(GpuTexture texture, GpuBuffer packBuffer, long packBufferOffset, CallbackInfo ci) {
         if (!VulkanActive.active) return;
-        RenderSystem.getDevice().createCommandEncoder().copyTextureToBuffer(texture, packBuffer, packBufferOffset, () -> {}, 0);
+        XaeroVulkan.downloadToPackBuffer(texture, packBuffer, packBufferOffset);
         ci.cancel();
+    }
+
+    @WrapOperation(method = "uploadBufferHelper*", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/CommandEncoder;mapBuffer(Lcom/mojang/blaze3d/buffers/GpuBuffer;ZZ)Lcom/mojang/blaze3d/buffers/GpuBuffer$MappedView;"), require = 0)
+    private GpuBuffer.MappedView polydium$awaitDownload(CommandEncoder encoder, GpuBuffer buffer, boolean read, boolean write, Operation<GpuBuffer.MappedView> original) {
+        if (VulkanActive.active) XaeroVulkan.awaitDownload(buffer);
+        return original.call(encoder, buffer, read, write);
     }
 
     @Inject(method = "downloadMapTextureToBGRABuffer", at = @At("HEAD"), cancellable = true, require = 0)
