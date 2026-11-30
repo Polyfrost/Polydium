@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.vulkan.glsl;
 
+import org.polyfrost.polydium.client.GlslLines;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -71,7 +73,7 @@ public final class GlslRelaxer {
     }
 
     public static String relax(String source) {
-        source = stripComments(source);
+        source = GlslLines.joinContinuations(stripComments(source));
         Map<String, List<String>> macros = new HashMap<>();
         Matcher define = OBJECT_MACRO.matcher(SPLICE.matcher(source).replaceAll(""));
         while (define.find()) {
