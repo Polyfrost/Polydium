@@ -76,6 +76,7 @@ class MipmapPerfTest {
 
     @Test
     fun `alpha coverage matches vanilla`() {
+        check(MipmapGenerator::class.java.declaredMethods.any { it.name.contains("polydium\$alphaTestCoverage") }) { "mixin not applied" }
         for (seed in 0L until 300L) {
             val width = 2 + (seed % 31).toInt()
             val height = 2 + (seed % 17).toInt()
@@ -89,6 +90,7 @@ class MipmapPerfTest {
 
     @Test
     fun `solidify matches vanilla`() {
+        check(TextureUtil::class.java.declaredMethods.any { it.name.contains("polydium\$solidify") }) { "mixin not applied" }
         for (seed in 0L until 300L) {
             val width = 1 + (seed % 31).toInt()
             val height = 1 + (seed % 17).toInt()
