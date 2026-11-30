@@ -12,11 +12,8 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.frontend.FrontendRenderPass;
-import java.util.Optional;
-import java.util.OptionalDouble;
 import net.minecraft.client.renderer.chunk.ChunkSectionsToRender;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import org.polyfrost.polydium.client.perf.GpuWaitMeter;
@@ -31,7 +28,7 @@ public abstract class MixinOcclusionDepthCapture {
     //? if >= 26.3 {
     @WrapOperation(method = "executeSolid", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/feature/FeatureRenderDispatcher$PreparedFrame;executeSolid(Lcom/mojang/renderpearl/api/commands/RenderPass;)V"))
     private void polydium$captureOpaqueDepth(FeatureRenderDispatcher.PreparedFrame frame, RenderPass pass, Operation<Void> original) {
-        boolean foreign = !(pass instanceof FrontendRenderPass);
+        boolean foreign = !(pass instanceof FrontendRenderPass) && !MainPassSwap.owns(pass);
 
         OcclusionDepth.mainPassForeign(foreign);
 
@@ -51,10 +48,8 @@ public abstract class MixinOcclusionDepthCapture {
 
         long reopen = System.nanoTime();
 
-        RenderPass features = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Main", mainTarget.getColorTextureView(), Optional.empty(), mainTarget.getDepthTextureView(), OptionalDouble.empty());
+        RenderPass features = MainPassSwap.reopen(mainTarget);
 
-        RenderSystem.bindDefaultUniforms(features);
-        MainPassSwap.reopened(features);
         GpuWaitMeter.addCullCost(closed - start + System.nanoTime() - reopen);
         original.call(frame, features);
     }

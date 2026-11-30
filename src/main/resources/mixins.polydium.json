@@ -91,6 +91,8 @@
     "client.perf.MixinExperimentalBorderless",
     //? if >= 26.3
     "client.perf.MixinMainPassExpose",
+    //? if >= 26.3
+    "client.perf.MixinMainPassSuspend",
     //? if < 26.3
     //"client.perf.MixinUnboundKeyPoll",
     //? if >= 1.21.8
