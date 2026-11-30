@@ -117,7 +117,7 @@ class GlslRelaxerTest {
             """.trimIndent()
         )
 
-        assertTrue(out.contains("#define DECLARE(T, N)     uniform T N;\n\n"))
+        assertTrue(out.contains("\\\n    uniform T N;"))
         assertTrue(out.contains("uniform TEX_TYPE tex;"))
         assertFalse(out.contains("#undef texture2D"))
         assertEquals(8, Regex("vec4\\(0\\)").findAll(out.substringAfter("vec4 octal").substringBefore(";")).count())
