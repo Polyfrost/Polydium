@@ -764,6 +764,10 @@
     "client.MixinVulkanStartupProbe",
     //? if >= 26.3
     "client.MixinLegacyCoreShaderFallback",
+    //? if >= 26.2
+    "client.MixinGlslLineContinuations",
+    //? if >= 26.3
+    "client.MixinGlslIncludeLineContinuations",
     //? if >= 26.2 && < 26.3
     //"client.MixinVulkanBuiltInUniforms",
     //? if >= 26.2 && < 26.3
