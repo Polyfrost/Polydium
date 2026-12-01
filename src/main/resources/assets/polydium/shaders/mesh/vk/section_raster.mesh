@@ -1,0 +1,64 @@
+// Copyright (C) Cortex and the Nvidium contributors
+// SPDX-License-Identifier: LGPL-3.0-only
+#version 460
+#extension GL_EXT_mesh_shader : require
+
+#import <polydium:mesh/vk/scene.glsl>
+
+#define ADD_SIZE (0.1f)
+layout(local_size_x = 32) in;
+layout(triangles, max_vertices=32, max_primitives=48) out;
+
+layout(std430, set = 0, binding = 2) readonly buffer Sections {
+    Section sectionData[];
+};
+
+layout(std430, set = 0, binding = 4) buffer SectionVisibility {
+    uint sectionVisibility[];
+};
+
+layout(location = 0) flat out uint vertexPayload[];
+
+taskPayloadSharedEXT RasterTask task;
+
+const uvec3 BOX[12] = uvec3[](
+    uvec3(0, 1, 2), uvec3(1, 3, 2), uvec3(0, 2, 6), uvec3(6, 4, 0),
+    uvec3(0, 4, 5), uvec3(5, 1, 0), uvec3(1, 5, 7), uvec3(7, 3, 1),
+    uvec3(4, 6, 7), uvec3(7, 5, 4), uvec3(2, 7, 6), uvec3(2, 3, 7)
+);
+
+void main() {
+    uint batchIdx = gl_LocalInvocationID.x / 8;
+    uint tid = gl_LocalInvocationID.x % 8;
+    uint currentSectionIdx = gl_WorkGroupID.x * 4 + batchIdx;
+    uint visibilityIndex = task.base | currentSectionIdx;
+
+    ivec4 header = currentSectionIdx < task.sectionCount ? sectionData[visibilityIndex].header : ivec4(0);
+    bool live = !sectionEmpty(header) && !sectionHidden(header);
+    uint lastData = live ? sectionVisibility[visibilityIndex] : 0u;
+    barrier();
+
+    SetMeshOutputsEXT(32u, 48u);
+
+    vec3 mins = (header.xyz&0xF)-ADD_SIZE;
+    vec3 maxs = mins+((header.xyz>>4)&0xF)+1+(ADD_SIZE*2);
+    vec3 corner = vec3((sectionChunk(header) - chunkPosition.xyz)<<4);
+    vec3 cornerCopy = corner;
+
+    corner += vec3(((tid&1)==0)?mins.x:maxs.x, ((tid&4)==0)?mins.y:maxs.y, ((tid&2)==0)?mins.z:maxs.z);
+    gl_MeshVerticesEXT[gl_LocalInvocationID.x].gl_Position = live ? MVP*vec4(corner, 1.0) : vec4(0.0);
+
+    uint payload = (visibilityIndex<<8)|(lastData&0xFFu)|1u;
+    vertexPayload[gl_LocalInvocationID.x] = payload;
+    for (uint p = gl_LocalInvocationID.x; p < 48u; p += 32u) {
+        gl_PrimitiveTriangleIndicesEXT[p] = BOX[p % 12u] + (p / 12u) * 8u;
+    }
+
+    if (tid == 0 && live) {
+        cornerCopy += subchunkOffset.xyz;
+        vec3 minPos = mins + cornerCopy;
+        vec3 maxPos = maxs + cornerCopy;
+        if (all(lessThan(minPos, vec3(ADD_SIZE))) && all(lessThan(vec3(-ADD_SIZE), maxPos)))
+            sectionVisibility[visibilityIndex] = payload & 0xFFu;
+    }
+}

@@ -1,0 +1,83 @@
+/*
+ * Copied from Nvidium (https://github.com/MCRcortex/nvidium), branch 26.3,
+ * src/main/java/me/cortex/nvidium/managers/RegionVisibilityTracker.java
+ * Copyright (C) Cortex and the Nvidium contributors
+ * Modified for Polydium.
+ * SPDX-License-Identifier: LGPL-3.0-only
+ */
+//~ identifier
+package org.polyfrost.polydium.mesh.gl;
+
+import org.polyfrost.polydium.mesh.buffers.Buffer;
+import org.polyfrost.polydium.mesh.gl.shader.Shader;
+import org.polyfrost.polydium.mesh.sodiumCompat.ShaderLoader;
+import org.polyfrost.polydium.mesh.gl.util.DownloadTaskStream;
+import net.minecraft.resources.Identifier;
+import org.lwjgl.system.MemoryUtil;
+
+import static org.polyfrost.polydium.mesh.gl.shader.ShaderType.FRAGMENT;
+import static org.polyfrost.polydium.mesh.gl.shader.ShaderType.MESH;
+import static org.lwjgl.opengl.GL42.glMemoryBarrier;
+import static org.lwjgl.opengl.GL43C.GL_SHADER_STORAGE_BARRIER_BIT;
+import static org.lwjgl.opengl.NVMeshShader.glDrawMeshTasksNV;
+
+public class RegionVisibilityTracker {
+    private final Shader shader = Shader.make()
+            .addSource(MESH, ShaderLoader.parse(Identifier.fromNamespaceAndPath("polydium", "mesh/occlusion/queries/region/mesh.glsl")))
+            .addSource(FRAGMENT, ShaderLoader.parse(Identifier.fromNamespaceAndPath("polydium", "mesh/occlusion/queries/region/fragment.frag")))
+            .compile();
+
+    private final DownloadTaskStream downStream;
+    private final int[] frustum;
+    private final int[] visible;
+    public RegionVisibilityTracker(DownloadTaskStream downStream, int maxRegions) {
+        this.downStream = downStream;
+        visible = new int[maxRegions];
+        frustum = new int[maxRegions];
+        for (int i = 0; i < maxRegions; i++) {
+            frustum[i] = 0;
+            visible[i] = 0;
+        }
+    }
+
+    private int fram = 0;
+    public void computeVisibility(int regionCount, Buffer regionVisibilityBuffer, short[] regionMapping) {
+        shader.bind();
+        fram++;
+        glDrawMeshTasksNV(0, (regionCount + 3) / 4);
+        glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
+        downStream.download(regionVisibilityBuffer, 0, regionCount, ptr -> {
+            for (int i = 0; i < regionMapping.length; i++) {
+                if (MemoryUtil.memGetByte(ptr + i) == 1) {
+                    frustum[regionMapping[i]]++;
+                    visible[regionMapping[i]] = fram;
+                } else {
+                    frustum[regionMapping[i]]++;
+                }
+            }
+        });
+    }
+
+    public void delete() {
+        shader.delete();
+    }
+
+    public void resetRegion(int id) {
+        frustum[id] = 0;
+        visible[id] = 0;
+    }
+
+    public int findMostLikelyLeastSeenRegion(int maxIndex) {
+        int maxRank = Integer.MIN_VALUE;
+        int id = -1;
+        for (int i = 0; i < maxIndex; i++) {
+            if (frustum[i] <= 200) continue;
+            int rank = - visible[i];
+            if (maxRank < rank) {
+                maxRank = rank;
+                id = i;
+            }
+        }
+        return id;
+    }
+}

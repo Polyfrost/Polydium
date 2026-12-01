@@ -1,6 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.sodium;
 
 //? if >= 26.2 {
+import org.polyfrost.polydium.mesh.Nvidium;
 import net.caffeinemc.mods.sodium.client.model.quad.properties.ModelQuadFacing;
 import net.caffeinemc.mods.sodium.client.render.chunk.compile.ChunkBuildBuffers;
 import net.caffeinemc.mods.sodium.client.render.chunk.compile.buffers.ChunkModelBuilder;
@@ -27,7 +28,7 @@ public abstract class MixinSodiumNearestPlaneOrder {
 
     @Inject(method = "createMesh", at = @At("HEAD"))
     private void polydium$nearestPlaneFirst(TerrainRenderPass pass, int visibleSlices, boolean forceUnassigned, boolean sliceReordering, CallbackInfoReturnable<BuiltSectionMeshParts> cir) {
-        if (!PolydiumToggles.nearestPlaneQuadOrder || pass.isTranslucent() || this.vertexType.getClass() != CompactChunkVertex.class)
+        if (!PolydiumToggles.nearestPlaneQuadOrder || Nvidium.IS_ENABLED || pass.isTranslucent() || this.vertexType.getClass() != CompactChunkVertex.class)
             return;
 
         ChunkModelBuilder builder = ((ChunkBuildBuffers) (Object) this).get(pass);

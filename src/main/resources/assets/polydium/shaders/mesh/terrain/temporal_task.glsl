@@ -1,0 +1,41 @@
+// Copyright (C) Cortex and the Nvidium contributors
+// SPDX-License-Identifier: LGPL-3.0-only
+#version 460
+#extension GL_ARB_shading_language_include : enable
+#pragma optionNV(unroll all)
+#define UNROLL_LOOP
+#extension GL_NV_mesh_shader : require
+#extension GL_NV_gpu_shader5 : require
+#extension GL_NV_bindless_texture : require
+
+#extension GL_KHR_shader_subgroup_basic : require
+#extension GL_KHR_shader_subgroup_ballot : require
+#extension GL_KHR_shader_subgroup_vote : require
+
+#import <polydium:mesh/occlusion/scene.glsl>
+
+layout(local_size_x=1) in;
+
+#import <polydium:mesh/terrain/task_common2.glsl>
+
+void main() {
+    uint sectionId = sectionIndices[gl_WorkGroupID.x].z + (gl_WorkGroupID.x & 0xFFFFFF00);
+
+    ivec4 header = sectionData[sectionId].header;
+    ivec3 chunk = ivec3(header.xyz)>>8;
+    chunk.y &= 0x1ff;
+    chunk.y <<= 32-9;
+    chunk.y >>= 32-9;
+    chunk -= chunkPosition.xyz;
+
+    transformationId = unpackRegionTransformId(regionData[sectionId>>8]);
+    chunk -= unpackOriginOffsetId(transformationId);
+
+    origin = vec3(chunk<<4);
+
+    populateTasks(chunk, uint(header.w), uvec4(sectionData[sectionId].renderRanges));
+
+    #ifdef STATISTICS_QUADS
+    atomicAdd(statistics_buffer+2, quadCount);
+    #endif
+}

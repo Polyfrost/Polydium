@@ -1,0 +1,403 @@
+/*
+ * Copied from Nvidium (https://github.com/MCRcortex/nvidium), branch 26.3,
+ * src/main/java/me/cortex/nvidium/managers/RegionManager.java
+ * Copyright (C) Cortex and the Nvidium contributors
+ * Modified for Polydium.
+ * SPDX-License-Identifier: LGPL-3.0-only
+ */
+package org.polyfrost.polydium.mesh.managers;
+
+import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
+import org.polyfrost.polydium.mesh.Nvidium;
+import org.polyfrost.polydium.mesh.buffers.MeshDevice;
+import org.polyfrost.polydium.mesh.buffers.IDeviceMappedBuffer;
+import org.polyfrost.polydium.mesh.mixin.sodium.ViewportAccessor;
+import org.polyfrost.polydium.mesh.util.IdProvider;
+import org.polyfrost.polydium.mesh.buffers.UploadStream;
+import net.caffeinemc.mods.sodium.client.render.viewport.Viewport;
+import net.minecraft.core.SectionPos;
+import org.lwjgl.system.MemoryUtil;
+
+import java.util.ArrayDeque;
+import java.util.Arrays;
+import java.util.function.Consumer;
+
+public class RegionManager {
+    public static final int MAX_TRANSFORMATION_SIZE_BITS = 10;
+    public static final int MAX_TRANSFORMATION_COUNT = (1 << MAX_TRANSFORMATION_SIZE_BITS);
+
+    private static final boolean SAFETY_CHECKS = Nvidium.IS_DEBUG;
+    public static final int META_SIZE = 16;
+
+    private static final int TOTAL_SECTION_META_SIZE = SectionManager.SECTION_SIZE * 256;
+
+    private final IDeviceMappedBuffer regionBuffer;
+    private final IDeviceMappedBuffer sectionBuffer;
+    private final MeshDevice device;
+    private final UploadStream uploadStream;
+
+    private final Long2IntOpenHashMap regionTransformationIdMapping = new Long2IntOpenHashMap();
+    private final Long2IntOpenHashMap regionMap = new Long2IntOpenHashMap();
+    private final IdProvider idProvider = new IdProvider();
+    private final Region[] regions;
+
+    private final ArrayDeque<Region> dirtyRegions = new ArrayDeque<>();
+
+    private final Consumer<Integer> regionUploadCallback;
+
+    public RegionManager(MeshDevice device, int maxRegions, int maxSections, UploadStream uploadStream, Consumer<Integer> regionUploaded) {
+        this.regionMap.defaultReturnValue(-1);
+        this.device = device;
+        this.regionBuffer = device.createDeviceOnlyMappedBuffer((long) maxRegions * META_SIZE);
+        this.sectionBuffer = device.createDeviceOnlyMappedBuffer((long) maxSections * SectionManager.SECTION_SIZE);
+        this.uploadStream = uploadStream;
+        this.regions = new Region[maxRegions];
+        this.regionUploadCallback = regionUploaded;
+    }
+
+    public void delete() {
+        this.regionBuffer.delete();
+        this.sectionBuffer.delete();
+    }
+
+    public void commitChanges() {
+        if (this.dirtyRegions.isEmpty())
+            return;
+
+        while (!this.dirtyRegions.isEmpty()) {
+            var region = this.dirtyRegions.pop();
+            region.isDirty = false;
+
+            if (region.isRemoved) {
+                if (this.regions[region.id] == null) {
+                    long regionUpload = this.uploadStream.upload(this.regionBuffer, (long) region.id * META_SIZE, META_SIZE);
+                    MemoryUtil.memSet(regionUpload, -1, META_SIZE);
+
+                    long sectionUpload = this.uploadStream.upload(this.sectionBuffer,
+                            (long) region.id * TOTAL_SECTION_META_SIZE,
+                            TOTAL_SECTION_META_SIZE);
+                    MemoryUtil.memSet(sectionUpload, 0, TOTAL_SECTION_META_SIZE);
+                }
+            } else {
+                long regionUpload = this.uploadStream.upload(this.regionBuffer, (long) region.id * META_SIZE, META_SIZE);
+                this.setRegionMetadata(regionUpload, region);
+
+                long sectionUpload = this.uploadStream.upload(this.sectionBuffer,
+                        (long) region.id * TOTAL_SECTION_META_SIZE,
+                        TOTAL_SECTION_META_SIZE);
+                MemoryUtil.memCopy(region.sectionData, sectionUpload, TOTAL_SECTION_META_SIZE);
+
+                this.regionUploadCallback.accept(region.id);
+            }
+        }
+    }
+
+    private void setRegionMetadata(long upload, Region region) {
+        int minX = Integer.MAX_VALUE;
+        int maxX = Integer.MIN_VALUE;
+        int minY = Integer.MAX_VALUE;
+        int maxY = Integer.MIN_VALUE;
+        int minZ = Integer.MAX_VALUE;
+        int maxZ = Integer.MIN_VALUE;
+        int lastIdx = 0;
+        for (int i = 0; i < 256; i++) {
+            if (region.pos2id[i] == -1) continue;
+            int x = i & 7;
+            int y = i >>> 6;
+            int z = (i >>> 3) & 7;
+            minX = Math.min(minX, x);
+            minY = Math.min(minY, y);
+            minZ = Math.min(minZ, z);
+            maxX = Math.max(maxX, x);
+            maxY = Math.max(maxY, y);
+            maxZ = Math.max(maxZ, z);
+            lastIdx = i;
+        }
+
+        long size = (long) (maxY - minY) << 62 | (long) (maxX - minX) << 59 | (long) (maxZ - minZ) << 56;
+        long count = (long) (lastIdx) << 48;
+        long x = ((((long) region.rx << 3) + minX) & ((1 << 24) - 1)) << 24;
+        long y = ((((long) region.ry << 2) + minY) & ((1 << 24) - 1)) << 0;
+        long z = ((((long) region.rz << 3) + minZ) & ((1 << 24) - 1)) << (64 - 24);
+        long transformationId = (((long) region.transformationId) << (64 - 24 - MAX_TRANSFORMATION_SIZE_BITS));
+        MemoryUtil.memPutLong(upload, size | count | x | y);
+        MemoryUtil.memPutLong(upload + 8, z | transformationId);
+    }
+
+    public int getSectionRefId(int section) {
+        var region = this.regions[section >>> 8];
+        int id = region.pos2id[section & 0xFF];
+        if (id < 0 || id >= 256) {
+            throw new IllegalStateException();
+        }
+        return id;
+    }
+
+    public long setSectionData(int sectionId) {
+        var region = this.regions[sectionId >>> 8];
+        sectionId &= 0xFF;
+        sectionId = region.pos2id[sectionId];
+        if (sectionId < 0 || sectionId >= 256) {
+            throw new IllegalStateException();
+        }
+        this.markDirty(region);
+        return region.sectionData + (sectionId * SectionManager.SECTION_SIZE);
+    }
+
+    public void removeSection(int sectionId) {
+        var region = this.regions[sectionId >>> 8];
+        sectionId &= 0xFF;
+        if (region == null) {
+            throw new IllegalStateException("Region is null");
+        }
+        int sectionPos = sectionId;
+        sectionId = region.pos2id[sectionId];
+
+        MemoryUtil.memSet(region.sectionData + (long) sectionId * SectionManager.SECTION_SIZE, 0, SectionManager.SECTION_SIZE);
+        region.pos2id[sectionPos] = -1;
+        region.id2pos[sectionId] = -1;
+        region.verifyIntegrity();
+
+        int endId = --region.count;
+        if (endId != sectionId) {
+            int oldPos = region.id2pos[endId];
+            if (oldPos == -1) {
+                throw new IllegalStateException();
+            }
+            MemoryUtil.memCopy(region.sectionData + (long) endId * SectionManager.SECTION_SIZE, region.sectionData + (long) sectionId * SectionManager.SECTION_SIZE, SectionManager.SECTION_SIZE);
+            MemoryUtil.memSet(region.sectionData + (long) endId * SectionManager.SECTION_SIZE, 0, SectionManager.SECTION_SIZE);
+
+            if (region.id2pos[endId] == -1 || region.pos2id[oldPos] == -1) {
+                throw new IllegalStateException();
+            }
+
+            region.id2pos[endId] = -1;
+            region.pos2id[oldPos] = -1;
+            region.id2pos[sectionId] = oldPos;
+            region.pos2id[oldPos] = sectionId;
+
+            long ptr = region.sectionData + (long) sectionId * SectionManager.SECTION_SIZE + 4;
+            int data = MemoryUtil.memGetInt(ptr);
+            data &= ~(0xFF << 18);
+            data |= sectionId << 18;
+            MemoryUtil.memPutInt(ptr, data);
+
+            region.verifyIntegrity();
+        }
+
+        if (region.count == 0) {
+            region.isRemoved = true;
+            region.delete();
+            this.regions[region.id] = null;
+            this.idProvider.release(region.id);
+            this.regionMap.remove(region.key);
+        }
+
+        this.markDirty(region);
+        region.verifyIntegrity();
+    }
+
+    public int allocateSection(int sectionX, int sectionY, int sectionZ) {
+        long regionKey = SectionPos.asLong(sectionX >> 3, sectionY >> 2, sectionZ >> 3);
+        int regionId = this.regionMap.get(regionKey);
+        if (regionId == -1) {
+            regionId = this.idProvider.provide();
+            if (regionId >= this.regions.length) {
+                this.idProvider.release(regionId);
+                return -1;
+            }
+            this.regionMap.put(regionKey, regionId);
+        }
+
+        if (this.regions[regionId] == null) {
+            this.regions[regionId] = new Region(regionId, sectionX >> 3, sectionY >> 2, sectionZ >> 3);
+            this.regions[regionId].transformationId = this.regionTransformationIdMapping.get(regionKey);
+        }
+        var region = this.regions[regionId];
+
+        int sectionKey = ((sectionY & 3) << 6 | sectionX & 7 | (sectionZ & 7) << 3);
+        int sectionId = region.count++;
+        if (region.pos2id[sectionKey] != -1 || region.id2pos[sectionId] != -1) {
+            throw new IllegalStateException("Section id not free!");
+        }
+
+        region.pos2id[sectionKey] = sectionId;
+        region.id2pos[sectionId] = sectionKey;
+
+        this.markDirty(region);
+
+        region.verifyIntegrity();
+        return sectionKey | (regionId << 8);
+    }
+
+    private void markDirty(Region region) {
+        if (region.isDirty)
+            return;
+        region.isDirty = true;
+        this.dirtyRegions.add(region);
+    }
+
+    public int regionCount() {
+        return this.regionMap.size();
+    }
+
+    public int maxRegions() {
+        return this.regions.length;
+    }
+
+    public int maxRegionIndex() {
+        return this.idProvider.maxIndex();
+    }
+
+    public boolean regionExists(int regionId) {
+        return this.regions[regionId] != null;
+    }
+
+    public boolean isRegionVisible(Viewport viewport, int regionId) {
+        var region = this.regions[regionId];
+        if (region == null) {
+            return false;
+        } else {
+            var vp = ((ViewportAccessor) (Object) viewport);
+
+            return vp.nvidium$getFrustum().testAab(
+                    ((region.rx << 7) - vp.nvidium$getTransform().intX) - vp.nvidium$getTransform().fracX,
+                    ((region.ry << 6) - vp.nvidium$getTransform().intY) - vp.nvidium$getTransform().fracY,
+                    ((region.rz << 7) - vp.nvidium$getTransform().intZ) - vp.nvidium$getTransform().fracZ,
+                    ((region.rx+1 << 7) - vp.nvidium$getTransform().intX) - vp.nvidium$getTransform().fracX,
+                    ((region.ry+1 << 6) - vp.nvidium$getTransform().intY) - vp.nvidium$getTransform().fracY,
+                    ((region.rz+1 << 7) - vp.nvidium$getTransform().intZ) - vp.nvidium$getTransform().fracZ
+            );
+        }
+    }
+
+    public int distance(int regionId, int camChunkX, int camChunkY, int camChunkZ) {
+        var region = this.regions[regionId];
+        return (Math.abs((region.rx << 3) + 4 - camChunkX) +
+                Math.abs((region.ry << 2) + 2 - camChunkY) +
+                Math.abs((region.rz << 3) + 4 - camChunkZ) +
+                Math.abs((region.rx << 3) + 3 - camChunkX) +
+                Math.abs((region.ry << 2) + 1 - camChunkY) +
+                Math.abs((region.rz << 3) + 3 - camChunkZ)) >> 1;
+    }
+
+    public boolean withinSquare(int dist, int regionId, int camChunkX, int camChunkY, int camChunkZ) {
+        var region = this.regions[regionId];
+        return Math.abs((region.rx << 3) + 4 - camChunkX) <= dist &&
+                Math.abs((region.ry << 2) + 2 - camChunkY) <= dist &&
+                Math.abs((region.rz << 3) + 4 - camChunkZ) <= dist;
+    }
+
+    public boolean isRegionInACameraAxis(int regionId, double camX, double camY, double camZ) {
+        var region = this.regions[regionId];
+        return (region.rx << 7 <= camX && camX <= ((region.rx + 1) << 7)) ||
+               (region.ry << 6 <= camY && camY <= ((region.ry + 1) << 6)) ||
+               (region.rz << 7 <= camZ && camZ <= ((region.rz + 1) << 7))
+               ;
+    }
+
+    public long getRegionBufferAddress() {
+        return this.regionBuffer.getDeviceAddress();
+    }
+
+    public long getSectionBufferAddress() {
+        return this.sectionBuffer.getDeviceAddress();
+    }
+
+    public IDeviceMappedBuffer getRegionBuffer() {
+        return this.regionBuffer;
+    }
+
+    public IDeviceMappedBuffer getSectionBuffer() {
+        return this.sectionBuffer;
+    }
+
+    public int regionIdOf(long regionKey) {
+        return this.regionMap.get(regionKey);
+    }
+
+    public int sectionSlot(int regionId, int posKey) {
+        return this.regions[regionId].pos2id[posKey];
+    }
+
+    public long regionIdToKey(int regionId) {
+        if (this.regions[regionId] == null) {
+            throw new IllegalStateException();
+        }
+        return this.regions[regionId].key;
+    }
+
+    public void setRegionTransformId(int x, int y, int z, int id) {
+        if (id < 0 || id >= MAX_TRANSFORMATION_COUNT) {
+            throw new IllegalArgumentException("Transformation id out of bounds");
+        }
+        long regionKey = SectionPos.asLong(x, y, z);
+        int oldId = this.regionTransformationIdMapping.put(regionKey, id);
+        if (oldId != id) {
+            int regionId = this.regionMap.get(regionKey);
+            if (regionId == -1) {
+                return;
+            }
+            var region = this.regions[regionId];
+            region.transformationId = id;
+            this.markDirty(region);
+        }
+    }
+
+    private static class Region {
+        private final int rx;
+        private final int ry;
+        private final int rz;
+        private final long key;
+        private final int id;
+
+        public int transformationId = 0;
+
+        private int count;
+        private final int[] pos2id = new int[256];
+        private final int[] id2pos = new int[256];
+
+        private boolean isDirty;
+        private boolean isRemoved;
+
+        private final long sectionData = MemoryUtil.nmemAlloc(8 * 4 * 8 * SectionManager.SECTION_SIZE);
+
+        private Region(int id, int rx, int ry, int rz) {
+            Arrays.fill(this.pos2id, -1);
+            Arrays.fill(this.id2pos, -1);
+
+            MemoryUtil.memSet(sectionData, 0, 256 * SectionManager.SECTION_SIZE);
+            for (int i = 0; i < 256; i++) {
+                MemoryUtil.memSet(sectionData + (SectionManager.SECTION_SIZE * i) + 32, -1, 16);
+            }
+
+            this.key = SectionPos.asLong(rx, ry, rz);
+            this.id = id;
+
+            this.rx = rx;
+            this.ry = ry;
+            this.rz = rz;
+        }
+
+        public void delete() {
+            MemoryUtil.nmemFree(this.sectionData);
+        }
+
+        public void verifyIntegrity() {
+            if (!SAFETY_CHECKS) return;
+            for (int i = 0; i < 256; i++) {
+                if (this.id2pos[i] != -1 && this.pos2id[this.id2pos[i]] != i) {
+                    throw new IllegalStateException();
+                }
+                if (this.pos2id[i] != -1 && this.id2pos[this.pos2id[i]] != i) {
+                    throw new IllegalStateException();
+                }
+            }
+        }
+    }
+
+    public void destroy() {
+        this.sectionBuffer.delete();
+        this.regionBuffer.delete();
+    }
+}

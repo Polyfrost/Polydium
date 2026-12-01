@@ -4,6 +4,8 @@ package org.polyfrost.polydium.client.perf;
 
 //? if >= 26.3
 import net.minecraft.client.Minecraft;
+import org.polyfrost.polydium.mesh.Nvidium;
+import org.polyfrost.polydium.mesh.config.MeshOcclusion;
 import org.polyfrost.polydium.client.PolydiumToggles;
 import org.polyfrost.polydium.mixin.PolydiumMixinPlugin;
 import org.polyfrost.polydium.mixin.client.perf.sodium.MixinOcclusionListAccessor;
@@ -128,6 +130,10 @@ public final class OcclusionCuller {
         return FILTERED.isEmpty() ? null : FILTERED;
     }
 
+    public static long[] hiddenSections(RenderRegion region) {
+        return CULLED_REGIONS.contains(region) ? ((RegionOcclusion) region).polydium$getHiddenSections() : null;
+    }
+
     public static void filling(RenderRegion region, TerrainRenderPass pass) {
         if (((RegionOcclusion) region).polydium$takeRefill(pass))
             fillStart = System.nanoTime();
@@ -170,6 +176,9 @@ public final class OcclusionCuller {
 
     private static boolean canCull() {
         if (!PolydiumToggles.occlusionCulling || IrisShaders.packInUse())
+            return false;
+
+        if (Nvidium.IS_ENABLED && !Nvidium.VULKAN && Nvidium.config.mesh_occlusion == MeshOcclusion.BOX)
             return false;
 
         //? if >= 26.3 {

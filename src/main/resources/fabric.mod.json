@@ -7,6 +7,13 @@
     "authors": [
         "Polyfrost"
     ],
+    "contributors": [
+        "Cortex (Nvidium, LGPL-3.0: mesh shader terrain renderer)"
+    ],
+    "license": [
+        "LicenseRef-PolyForm-Shield-1.0.0",
+        "LGPL-3.0-only"
+    ],
     "environment": "client",
     "entrypoints": {
         "preLaunch": [
@@ -26,7 +33,8 @@
         "polydium-early": "org.polyfrost.polydium.early.EarlyVulkan"
     },
     "mixins": [
-        "mixins.${mod_id}.json"
+        "mixins.${mod_id}.json",
+        "mixins.${mod_id}.mesh.json"
     ],
     "depends": {
         "minecraft": "${minor_mc_version}",

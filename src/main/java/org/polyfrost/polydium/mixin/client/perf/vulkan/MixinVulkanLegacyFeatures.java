@@ -6,6 +6,7 @@ import com.mojang.renderpearl.backend.vulkan.init.FeatureSet;
 import com.mojang.renderpearl.backend.vulkan.init.VulkanFeature;
 import com.mojang.renderpearl.backend.vulkan.init.VulkanPNextStruct;
 import org.polyfrost.polydium.client.perf.VulkanLegacyRendering;
+import org.polyfrost.polydium.mesh.vk.VkMeshSupport;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Mutable;
@@ -58,6 +59,7 @@ public abstract class MixinVulkanLegacyFeatures {
         cir.getReturnValue().add(new FeatureSet(
             "KHR Synchronization2", Set.of("VK_KHR_synchronization2"), Set.of(new VulkanFeature(SYNC2_FEATURES_STRUCT, "synchronization2"))
         ));
+        cir.getReturnValue().addAll(VkMeshSupport.optionalFeatureSets());
     }
 }
 //?} else if >= 26.2 {
