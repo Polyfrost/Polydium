@@ -738,7 +738,7 @@
     //? if >= 1.21.8
     "client.perf.opengl.MixinGlTexBufferCache",
     //? if >= 26.2
-    "client.perf.opengl.MixinGlFallbackCloseFree",
+    "client.perf.opengl.MixinGlFallbackBlockReuse",
     //? if >= 26.3
     "client.perf.opengl.MixinGlColorReadBuffer",
     //? if >= 26.2 && < 26.3
