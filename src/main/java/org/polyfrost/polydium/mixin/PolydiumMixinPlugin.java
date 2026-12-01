@@ -223,6 +223,9 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.contains("PresentThread") && Mods.loaded("slipstream") && System.getProperty("os.name", "").startsWith("Mac"))
             return true;
 
+        if (mixinClassName.contains("RenderAheadWaitMeter") && !(Mods.loaded("slipstream") && System.getProperty("os.name", "").startsWith("Mac")))
+            return true;
+
         for (Map.Entry<String, String[]> entry : STAND_DOWN.entrySet()) {
             if (!mixinClassName.contains(entry.getKey()))
                 continue;

@@ -801,6 +801,10 @@
     //? if >= 1.21.8 && < 26.2
     //"client.perf.MixinGlSwapWaitMeter",
     //? if >= 1.21.8 && < 26.2
+    //"client.perf.sodium.MixinRenderAheadWaitMeter",
+    //? if >= 1.21.8 && < 26.2
+    //"client.perf.MixinGlFenceRenderAheadWaitMeter",
+    //? if >= 1.21.8 && < 26.2
     //"client.perf.MixinFenceBatchFlush",
     //? if >= 1.21.11 && < 26.2
     //"client.perf.MixinImmediateDrawRing",
