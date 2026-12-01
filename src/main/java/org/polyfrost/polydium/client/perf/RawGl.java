@@ -5,6 +5,7 @@ import com.mojang.blaze3d.platform.Window;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ModContainer;
+import net.fabricmc.loader.api.metadata.ModOrigin;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.locale.Language;
@@ -30,7 +31,13 @@ import org.spongepowered.asm.mixin.transformer.meta.MixinMerged;
 
 import java.lang.StackWalker.StackFrame;
 import java.lang.reflect.Constructor;
+import java.net.URISyntaxException;
+import java.net.URL;
+import java.nio.file.FileSystemNotFoundException;
+import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
+import java.nio.file.Path;
+import java.security.CodeSource;
 import java.util.AbstractSet;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -49,6 +56,7 @@ public final class RawGl {
     private static final Logger LOGGER = LoggerFactory.getLogger("polydium/vulkan");
     private static final StackWalker WALKER = StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE);
     private static final String TOAST_TITLE = "polydium.rawGl.title";
+    private static final String UNKNOWN_MOD = "polydium.rawGl.unknownMod";
 
     // Minecraft's pipelines and render passes own this state on OpenGL too, so losing a mod's stray write changes nothing
     private static final Set<String> PIPELINE_STATE = Set.of("glEnable", "glDisable", "glBlendFunc", "glBlendFuncSeparate",
@@ -190,15 +198,16 @@ public final class RawGl {
             if (!reported.add(function + ' ' + caller.getClassName()))
                 return;
 
-            ModContainer mod = mod(caller);
-            String name = mod == null ? caller.getClassName() : mod.getMetadata().getName();
+            String name = name(caller);
+            String logName = name == null ? "Unknown code" : name;
             String site = caller.getClassName() + '.' + caller.getMethodName();
             if (answered || PIPELINE_STATE.contains(function)) {
-                LOGGER.warn("{} called {} directly in {}; handled without OpenGL on the Vulkan backend", name, function, site);
+                LOGGER.warn("{} called {} directly in {}; handled without OpenGL on the Vulkan backend", logName, function, site);
             } else {
-                LOGGER.warn("{} called {} directly in {}; it does nothing on the Vulkan backend, so the mod may render incorrectly", name, function, site);
-                if (toasted.add(name))
-                    pendingToasts.add(name);
+                LOGGER.warn("{} called {} directly in {}; it does nothing on the Vulkan backend, so the mod may render incorrectly", logName, function, site);
+                String toast = name == null ? UNKNOWN_MOD : name;
+                if (toasted.add(toast))
+                    pendingToasts.add(toast);
             }
         } catch (Throwable t) {
             // must not unwind into the native caller
@@ -206,20 +215,57 @@ public final class RawGl {
         }
     }
 
-    private static @Nullable ModContainer mod(StackFrame caller) {
+    private static @Nullable String name(StackFrame caller) {
         String owner = caller.getClassName();
+        boolean merged = false;
         try {
             // a mixin's code runs from the class it was merged into
-            MixinMerged merged = caller.getDeclaringClass().getDeclaredMethod(caller.getMethodName(), caller.getMethodType().parameterArray()).getAnnotation(MixinMerged.class);
-            if (merged != null)
-                owner = merged.mixin();
+            MixinMerged mixin = caller.getDeclaringClass().getDeclaredMethod(caller.getMethodName(), caller.getMethodType().parameterArray()).getAnnotation(MixinMerged.class);
+            if (mixin != null) {
+                owner = mixin.mixin();
+                merged = true;
+            }
         } catch (ReflectiveOperationException | LinkageError ignored) {
         }
 
-        String path = owner.replace('.', '/') + ".class";
+        Path source = merged ? null : codeSource(caller.getDeclaringClass());
+        ModContainer mod = source == null ? null : modAt(source);
+        if (mod == null)
+            mod = modWith(owner.replace('.', '/') + ".class");
+        if (mod != null)
+            return mod.getMetadata().getName();
+        if (source != null && Files.isRegularFile(source))
+            return source.getFileName().toString();
+        return null;
+    }
+
+    private static @Nullable Path codeSource(Class<?> type) {
+        try {
+            CodeSource source = type.getProtectionDomain().getCodeSource();
+            URL location = source == null ? null : source.getLocation();
+            return location == null ? null : Path.of(location.toURI()).toAbsolutePath().normalize();
+        } catch (URISyntaxException | IllegalArgumentException | FileSystemNotFoundException | SecurityException e) {
+            return null;
+        }
+    }
+
+    private static @Nullable ModContainer modAt(Path source) {
+        for (ModContainer mod : FabricLoader.getInstance().getAllMods()) {
+            ModOrigin origin = mod.getOrigin();
+            if (origin.getKind() != ModOrigin.Kind.PATH)
+                continue;
+            for (Path path : origin.getPaths()) {
+                if (path.toAbsolutePath().normalize().equals(source))
+                    return mod;
+            }
+        }
+        return null;
+    }
+
+    private static @Nullable ModContainer modWith(String classFile) {
         for (ModContainer mod : FabricLoader.getInstance().getAllMods()) {
             try {
-                if (mod.findPath(path).isPresent())
+                if (mod.findPath(classFile).isPresent())
                     return mod;
             } catch (InvalidPathException ignored) {
             }
@@ -232,7 +278,7 @@ public final class RawGl {
         if (pendingToasts.isEmpty() || !Language.getInstance().has(TOAST_TITLE))
             return;
         for (String mod : pendingToasts)
-            Notifications.info(I18n.get(TOAST_TITLE, mod), I18n.get("polydium.rawGl.message"), 10_000F);
+            Notifications.info(I18n.get(TOAST_TITLE, mod.equals(UNKNOWN_MOD) ? I18n.get(UNKNOWN_MOD) : mod), I18n.get("polydium.rawGl.message"), 10_000F);
         pendingToasts.clear();
     }
 }
