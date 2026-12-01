@@ -1,3 +1,6 @@
+## 1.4.27
+- Stopped Hotwire from opening over the main menu on first launches
+
 ## 1.4.26
 - Fixed a likely GPU hang from indirect draws on Intel Mesa
 - Fixed terrain flickering on OpenGL without buffer storage, such as Intel UHD on Windows
