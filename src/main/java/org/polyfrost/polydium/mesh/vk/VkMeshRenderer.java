@@ -91,6 +91,8 @@ public final class VkMeshRenderer implements MeshWorldRenderer {
     private static final int COMMAND_BYTES = 16;
     private static final int SECTION_VISIBILITY_BYTES = 256 * 4;
     private static final long EVICT_MARGIN = 100L << 20;
+    private static final long VRAM_RESERVE = 1024L << 20;
+    private static final long BUDGET_SAMPLE_MS = 60_000L;
     private static final int MAX_TERRAIN_BUFFERS = 26;
 
     private final VkMeshDevice device = new VkMeshDevice();
@@ -100,6 +102,9 @@ public final class VkMeshRenderer implements MeshWorldRenderer {
     private final VkMeshTimer timer;
     private final boolean box;
     private final long geometryBytes;
+    private final boolean liveBudget;
+    private long limitBytes;
+    private long lastBudgetSample;
     private final int terrainBuffers;
     private int maxSlots;
 
@@ -126,13 +131,15 @@ public final class VkMeshRenderer implements MeshWorldRenderer {
         boolean wantBox = occlusion != null ? occlusion.equalsIgnoreCase("box") : Nvidium.config.mesh_occlusion == MeshOcclusion.BOX;
         this.box = wantBox && VkMeshSupport.boxOcclusion;
         int vertexSize = SodiumResultCompatibility.VULKAN_VERTEX_STRIDE;
-        long budget = geometryBytes();
+        this.liveBudget = liveBudget();
+        long budget = this.liveBudget ? VkMeshSupport.deviceLocalHeap / 4L * 3L : geometryBytes();
         long maxBuffer = maxBufferBytes();
-        int maxBuffers = Math.max(1, Math.min(MAX_TERRAIN_BUFFERS, VkMeshSupport.maxPerStageStorageBuffers - 2));
+        int maxBuffers = Math.max(1, Math.min(MAX_TERRAIN_BUFFERS, VkMeshSupport.maxPerStageStorageBuffers - 3));
         this.terrainBuffers = (int) Math.max(1L, Math.min(maxBuffers, Math.max(budget >> 26, (budget + maxBuffer - 1) / maxBuffer)));
         long bufferBytes = Math.min(maxBuffer, budget / this.terrainBuffers) & -(16L << 20);
         long quadsPerBuffer = bufferBytes / (4L * vertexSize);
         this.geometryBytes = bufferBytes * this.terrainBuffers;
+        this.limitBytes = this.liveBudget ? Math.min(geometryBytes(), this.geometryBytes) : this.geometryBytes;
         Nvidium.SUPPORTS_PERSISTENT_SPARSE_ADDRESSABLE_BUFFER = false;
         Nvidium.lastDrawnSections = -1;
         this.pipelines = new VkMeshPipelines(vulkan.vkDevice(), this.box, VkMeshSupport.representativeTest, this.terrainBuffers, quadsPerBuffer);
@@ -155,9 +162,10 @@ public final class VkMeshRenderer implements MeshWorldRenderer {
             this.delete();
             throw throwable;
         }
+        this.sampleBudget();
         long[] vram = VkMeshSupport.memoryBudgetMB();
-        Nvidium.LOGGER.info("Vulkan mesh terrain started: up to {} MB terrain in {} x {} MB buffers (device-local heap {} MB, max allocation {} MB, max storage range {} MB, VRAM used/budget {}), {} occlusion, {}, GPU timestamps {}",
-            this.geometryBytes >> 20, this.terrainBuffers, bufferBytes >> 20, VkMeshSupport.deviceLocalHeap >> 20, maxAllocationBytes() >> 20, VkMeshSupport.maxStorageRange >> 20,
+        Nvidium.LOGGER.info("Vulkan mesh terrain started: up to {} MB terrain (limit {} MB, {}) in {} x {} MB buffers (device-local heap {} MB, max allocation {} MB, max storage range {} MB, VRAM used/budget {}), {} occlusion, {}, GPU timestamps {}",
+            this.geometryBytes >> 20, this.limitBytes >> 20, this.liveBudget ? "live VRAM budget" : "fixed", this.terrainBuffers, bufferBytes >> 20, VkMeshSupport.deviceLocalHeap >> 20, maxAllocationBytes() >> 20, VkMeshSupport.maxStorageRange >> 20,
             vram == null ? "unknown" : vram[0] + "/" + vram[1] + " MB", this.box ? "BOX" : "SODIUM", VkMeshSupport.meshConfig, this.timer != null ? "on" : "off");
     }
 
@@ -173,6 +181,23 @@ public final class VkMeshRenderer implements MeshWorldRenderer {
             limit = (long) Nvidium.config.max_geometry_memory << 20;
         }
         return Math.max(limit, 256L << 20);
+    }
+
+    private static boolean liveBudget() {
+        return Integer.getInteger("polydium.meshTerrainMB", 0) <= 0 && Nvidium.config.automatic_memory && !VkMeshSupport.integrated
+            && VkMeshSupport.deviceLocalHeap > 0L && VkMeshSupport.memoryBudgetMB() != null;
+    }
+
+    private void sampleBudget() {
+        if (!this.liveBudget)
+            return;
+        this.lastBudgetSample = System.currentTimeMillis();
+        long[] vram = VkMeshSupport.memoryBudgetMB();
+        if (vram == null)
+            return;
+        long free = Math.max(0L, vram[1] - vram[0]) << 20;
+        long allocated = this.sectionManager == null ? 0L : this.sectionManager.terrainAreana.getMemoryUsed();
+        this.limitBytes = Math.min(this.geometryBytes, Math.max(Math.max(allocated, Math.min(2048L << 20, geometryBytes())), allocated + free - VRAM_RESERVE));
     }
 
     private static long maxBufferBytes() {
@@ -260,7 +285,9 @@ public final class VkMeshRenderer implements MeshWorldRenderer {
             if (this.box)
                 this.drawCommands = slots;
 
-            int maxUsedMB = (int) ((this.geometryBytes - EVICT_MARGIN) >> 20);
+            if (System.currentTimeMillis() - this.lastBudgetSample >= BUDGET_SAMPLE_MS)
+                this.sampleBudget();
+            int maxUsedMB = (int) ((this.limitBytes - EVICT_MARGIN) >> 20);
             int evicted = 0;
             while (this.sectionManager.terrainAreana.getUsedMB() > maxUsedMB && this.evictFarthest(x, y, z))
                 evicted++;
@@ -577,7 +604,7 @@ public final class VkMeshRenderer implements MeshWorldRenderer {
     public void addDebugInfo(ArrayList<String> debugInfo) {
         debugInfo.add("Mesh terrain: Vulkan VK_EXT_mesh_shader " + Nvidium.MOD_VERSION + ", occlusion " + (this.box ? "BOX" : "SODIUM")
             + (Nvidium.LOCAL_READ ? ", local read" : "") + (this.broken ? ", FAILED" : ""));
-        debugInfo.add("Mem: " + this.sectionManager.terrainAreana.getUsedMB() + "/" + this.sectionManager.terrainAreana.getAllocatedMB() + "/" + (this.geometryBytes >> 20) + " in " + this.terrainBuffers
+        debugInfo.add("Mem: " + this.sectionManager.terrainAreana.getUsedMB() + "/" + this.sectionManager.terrainAreana.getAllocatedMB() + "/" + (this.limitBytes >> 20) + "/" + (this.geometryBytes >> 20) + " in " + this.terrainBuffers
             + String.format(", F: %.2f", this.sectionManager.terrainAreana.getFragmentation() * 100));
         if (Nvidium.gpuFrames > 0L)
             debugInfo.add(String.format("GPU: compact %.3f ms, draw %.3f ms (avg)", Nvidium.gpuCompactNanos / 1e6 / Nvidium.gpuFrames, Nvidium.gpuDrawNanos / 1e6 / Nvidium.gpuFrames));
@@ -592,7 +619,7 @@ public final class VkMeshRenderer implements MeshWorldRenderer {
 
     @Override
     public int getMaxGeometryMemory() {
-        return (int) (this.geometryBytes >> 20);
+        return (int) (this.limitBytes >> 20);
     }
 
     @Override
