@@ -1,5 +1,6 @@
 ## Unreleased changes
 - Fixed GUI item icons overlapping with PolyCompose's enlarged icons
+- Enchanted flat items in GUIs are now cached, with the glint drawn on top (1.21.8+)
 
 ## 1.4.27
 - Stopped Hotwire from opening over the main menu on first launches

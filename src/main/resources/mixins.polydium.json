@@ -898,6 +898,16 @@
     "client.perf.MixinGuiItemBakeSlot",
     //? if >= 26.1
     "client.perf.MixinGuiItemBakeAtlas",
+    //? if >= 1.21.8
+    "client.perf.MixinGuiItemGlint",
+    //? if >= 1.21.8
+    "client.perf.MixinGuiItemGlintFoil",
+    //? if >= 1.21.8
+    "client.perf.MixinGuiItemGlintLayer",
+    //? if >= 1.21.8
+    "client.perf.GuiItemGlintPipelinesAccessor",
+    //? if >= 1.21.8 && < 1.21.11
+    //"client.perf.GuiItemGlintTexturingInvoker",
     //? if >= 1.21.8 && < 26.1
     //"client.perf.MixinGuiItemAtlasReuse",
     //? if >= 1.21.8 && < 26.1

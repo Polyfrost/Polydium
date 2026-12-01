@@ -3,19 +3,21 @@ package org.polyfrost.polydium.client.perf;
 //? if >= 1.21.8 {
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.item.TrackingItemStackRenderState;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 //? if >= 26.1
 import net.minecraft.client.gui.render.DynamicAtlasAllocator;
+import org.polyfrost.polydium.client.PolydiumToggles;
+import org.polyfrost.polydium.mixin.PolydiumMixinPlugin;
 
 public final class GuiItemBake {
     public static final int SPRITE = 1;
-    /** Foil baked into the slot, redrawn every {@link #GLINT_INTERVAL} ms. */
-    public static final int FOIL = 2;
-    public static final int GLINT_INTERVAL = Integer.getInteger("polydium.guiGlintInterval", 0);
+    /** Foil left out of the slot and drawn on top by {@link GuiItemGlint}. */
+    public static final int GLINT = 2;
+    private static final boolean GLINT_MIXINS = !PolydiumMixinPlugin.isDisabled("GuiItemGlint");
 
     public static long textureTick;
 
     private static boolean preparing;
-    private static long glintStep;
 
     private GuiItemBake() {
     }
@@ -24,6 +26,10 @@ public final class GuiItemBake {
         void polydium$bake(int reason);
 
         int polydium$baked();
+
+        void polydium$setGlintSprite(TextureAtlasSprite sprite);
+
+        TextureAtlasSprite polydium$glintSprite();
     }
 
     public interface Slot {
@@ -34,15 +40,23 @@ public final class GuiItemBake {
 
     public static void begin() {
         preparing = true;
-        glintStep = GLINT_INTERVAL > 0 ? System.currentTimeMillis() / GLINT_INTERVAL : 0L;
     }
 
     public static void end() {
         preparing = false;
+        GuiItemGlint.clear();
+    }
+
+    public static boolean glint(ItemStackRenderState.FoilType type) {
+        return GLINT_MIXINS && PolydiumToggles.guiItemGlint && type == ItemStackRenderState.FoilType.STANDARD;
     }
 
     public static boolean animated(ItemStackRenderState state) {
         return !preparing || state.isOversizedInGui() || !(state instanceof TrackingItemStackRenderState);
+    }
+
+    public static boolean glintOverlay(ItemStackRenderState state) {
+        return preparing && (((Access) state).polydium$baked() & GLINT) != 0 && !state.isAnimated();
     }
 
     //? if >= 26.1 {
@@ -89,8 +103,8 @@ public final class GuiItemBake {
         if (reasons == 0 || item.isAnimated()) {
             return 0L;
         }
-        long time = ((reasons & SPRITE) != 0 ? textureTick : 0L) + ((reasons & FOIL) != 0 ? glintStep : 0L);
-        return time << 3 | reasons;
+        long time = (reasons & SPRITE) != 0 ? textureTick : 0L;
+        return time << 2 | reasons;
     }
 }
 //?}
