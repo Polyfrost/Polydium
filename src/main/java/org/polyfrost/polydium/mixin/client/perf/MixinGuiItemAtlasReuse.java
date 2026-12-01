@@ -22,6 +22,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.ArrayDeque;
+import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
@@ -43,8 +44,9 @@ public abstract class MixinGuiItemAtlasReuse {
     @Final
     GuiRenderState renderState;
 
+    // Per atlas, since PolyCompose swaps other slot sizes' atlases into these fields
     @Unique
-    private final ArrayDeque<Object> polydium$freeSlots = new ArrayDeque<>();
+    private final Map<GpuTexture, ArrayDeque<Object>> polydium$freeSlots = new IdentityHashMap<>();
     @Unique
     private Object polydium$reusedSlot;
     @Unique
@@ -68,13 +70,16 @@ public abstract class MixinGuiItemAtlasReuse {
         }
 
         int evict = needed - capacity;
-        Iterator<Map.Entry<Object, Object>> entries = this.atlasPositions.entrySet().iterator();
-        while (evict > 0 && entries.hasNext()) {
-            Map.Entry<Object, Object> entry = entries.next();
-            if (!frame.contains(entry.getKey())) {
-                this.polydium$freeSlots.add(entry.getValue());
-                entries.remove();
-                evict--;
+        if (evict > 0) {
+            ArrayDeque<Object> free = this.polydium$freeSlots.computeIfAbsent(this.itemsAtlas, key -> new ArrayDeque<>());
+            Iterator<Map.Entry<Object, Object>> entries = this.atlasPositions.entrySet().iterator();
+            while (evict > 0 && entries.hasNext()) {
+                Map.Entry<Object, Object> entry = entries.next();
+                if (!frame.contains(entry.getKey())) {
+                    free.add(entry.getValue());
+                    entries.remove();
+                    evict--;
+                }
             }
         }
         cir.setReturnValue(atlasSize);
@@ -82,7 +87,7 @@ public abstract class MixinGuiItemAtlasReuse {
 
     @Inject(method = "invalidateItemAtlas", at = @At("HEAD"))
     private void polydium$dropFreeSlots(CallbackInfo ci) {
-        this.polydium$freeSlots.clear();
+        this.polydium$freeSlots.remove(this.itemsAtlas);
         this.polydium$reusedSlot = null;
     }
 
@@ -97,7 +102,8 @@ public abstract class MixinGuiItemAtlasReuse {
 
     @Unique
     private Object polydium$reuseSlot(int slotSize, int atlasSize, GuiItemRenderState item) {
-        if (this.polydium$freeSlots.isEmpty()) {
+        ArrayDeque<Object> free = this.polydium$freeSlots.get(this.itemsAtlas);
+        if (free == null || free.isEmpty()) {
             return null;
         }
 
@@ -106,7 +112,7 @@ public abstract class MixinGuiItemAtlasReuse {
             return null;
         }
 
-        Object slot = this.polydium$freeSlots.poll();
+        Object slot = free.poll();
         ((GuiAtlasPositionAccessor) slot).polydium$setLastAnimatedOnFrame(this.frameNumber - 1);
         this.atlasPositions.put(item.itemStackRenderState().getModelIdentity(), slot);
         this.polydium$reusedSlot = slot;

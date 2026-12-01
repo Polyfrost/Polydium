@@ -1,3 +1,6 @@
+## Unreleased changes
+- Fixed GUI item icons overlapping with PolyCompose's enlarged icons
+
 ## 1.4.27
 - Stopped Hotwire from opening over the main menu on first launches
 
