@@ -291,7 +291,7 @@ public final class ShineVulkan {
       }
 
       void main() {""");
-    return replace(shader, "fragColor = _linearFog(color, v_FragDistance, u_FogColor, u_EnvironmentFog, u_RenderFog, fadeFactor);\n}", """
+    return replace(shader, "fragColor = _linearFog(color, v_FragDistance, u_FogColor, u_EnvironmentFog, u_RenderFog, fadeFactor);", """
       fragColor = _linearFog(color, v_FragDistance, u_FogColor, u_EnvironmentFog, u_RenderFog, fadeFactor);
           shineRimMaskColor = vec4(float(v_ShineRimLightIncluded));
           float maskValue = (u_ShineUseMasks == 0) ? 1.0 : shine_sample_mask(shine_nearest_uv(v_TexCoord, u_TexelSize));
@@ -305,7 +305,6 @@ public final class ShineVulkan {
               vec4 shineFoggedSource = _linearFog(shineSource, v_FragDistance, u_FogColor, u_EnvironmentFog, u_RenderFog, fadeFactor);
               bloomColor = vec4(shineFoggedSource.rgb * shineFoggedSource.a * fogAttenuation, clamp((bloomStrength * maskValue) / 5.0, 0.0, 1.0));
           }
-      }
       """);
   }
 
