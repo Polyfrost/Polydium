@@ -94,6 +94,12 @@
     //? if >= 26.3
     "client.perf.MixinExperimentalBorderless",
     //? if >= 26.3
+    "client.perf.vulkan.MixinVulkanBorderlessInstance",
+    //? if >= 26.3
+    "client.perf.vulkan.MixinVulkanBorderlessDevice",
+    //? if >= 26.3
+    "client.perf.vulkan.MixinVulkanBorderlessSurface",
+    //? if >= 26.3
     "client.perf.MixinMainPassExpose",
     //? if < 26.3
     //"client.perf.MixinUnboundKeyPoll",
