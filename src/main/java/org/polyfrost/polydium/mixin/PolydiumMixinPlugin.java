@@ -987,15 +987,20 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         }
 
         if (mixinClassName.endsWith("MixinVulkanXaeroWorldMap")) {
+            int versions = 0, majors = 0, ignores = 0;
             for (MethodNode method : targetClass.methods)
                 for (AbstractInsnNode insn : method.instructions.toArray())
-                    if (insn instanceof LdcInsnNode ldc && Integer.valueOf(131096).equals(ldc.cst))
-                        method.instructions.set(insn, new MethodInsnNode(Opcodes.INVOKESTATIC, XAERO_VULKAN, "cacheVersion", "()I"));
-                    else if (insn instanceof IntInsnNode minor && minor.getOpcode() == Opcodes.BIPUSH && minor.operand == 24 && method.name.equals("loadCacheTextures")
-                        && minor.getNext().getOpcode() == Opcodes.IF_ICMPGT && minor.getPrevious().getPrevious().getOpcode() == Opcodes.IF_ICMPGT
-                        && minor.getPrevious().getPrevious().getPrevious().getOpcode() == Opcodes.ICONST_2) {
-                        method.instructions.set(minor.getPrevious().getPrevious().getPrevious(), new MethodInsnNode(Opcodes.INVOKESTATIC, XAERO_VULKAN, "cacheMajor", "()I"));
-                        method.instructions.set(minor, new MethodInsnNode(Opcodes.INVOKESTATIC, XAERO_VULKAN, "cacheMinor", "()I"));
+                    if (insn instanceof LdcInsnNode ldc && ldc.cst instanceof Integer version && version >>> 16 == 2
+                        && targetClass.name.equals("xaero/map/region/LeveledRegion") && (method.name.equals("saveCacheTextures") || method.name.equals("loadCacheTextures"))) {
+                        method.instructions.insert(insn, new MethodInsnNode(Opcodes.INVOKESTATIC, XAERO_VULKAN, "cacheVersion", "(I)I"));
+                        versions++;
+                    } else if (insn.getOpcode() == Opcodes.ICONST_2 && method.name.equals("loadCacheTextures")
+                        && insn.getNext().getOpcode() == Opcodes.IF_ICMPGT && insn.getNext().getNext().getOpcode() == Opcodes.ILOAD
+                        && insn.getNext().getNext().getNext() instanceof IntInsnNode minor && minor.getOpcode() == Opcodes.BIPUSH
+                        && minor.getNext().getOpcode() == Opcodes.IF_ICMPGT) {
+                        method.instructions.set(insn, new MethodInsnNode(Opcodes.INVOKESTATIC, XAERO_VULKAN, "cacheMajor", "()I"));
+                        method.instructions.insert(minor, new MethodInsnNode(Opcodes.INVOKESTATIC, XAERO_VULKAN, "cacheMinor", "(I)I"));
+                        majors++;
                     } else if (insn instanceof MethodInsnNode level && level.name.equals("getLevel") && method.name.equals("readCacheData")
                         && level.getNext().getOpcode() == Opcodes.IFNE && level.getNext().getNext().getNext().getOpcode() == Opcodes.IFEQ) {
                         LabelNode blank = new LabelNode();
@@ -1005,7 +1010,12 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
                         old.add(new MethodInsnNode(Opcodes.INVOKESTATIC, XAERO_VULKAN, "ignoreCache", "(I)Z"));
                         old.add(new JumpInsnNode(Opcodes.IFNE, blank));
                         method.instructions.insertBefore(level.getPrevious(), old);
+                        ignores++;
                     }
+            if (targetClass.name.equals("xaero/map/region/LeveledRegion"))
+                LoggerFactory.getLogger("polydium/vulkan").info("Patched Xaero's World Map cache version ({} versions, {} major checks)", versions, majors);
+            else if (targetClass.name.equals("xaero/map/region/texture/RegionTexture"))
+                LoggerFactory.getLogger("polydium/vulkan").info("Patched Xaero's World Map cache reader ({} sites)", ignores);
             return;
         }
 
