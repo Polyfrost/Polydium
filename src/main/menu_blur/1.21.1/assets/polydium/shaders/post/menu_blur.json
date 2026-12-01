@@ -1,0 +1,50 @@
+{
+    "targets": [
+        "down",
+        "swap"
+    ],
+    "passes": [
+        {
+            "name": "polydium_menu_blur_downsample",
+            "intarget": "minecraft:main",
+            "outtarget": "down",
+            "use_linear_filter": true
+        },
+        {
+            "name": "polydium_menu_blur_gaussian",
+            "intarget": "down",
+            "outtarget": "swap",
+            "use_linear_filter": true,
+            "uniforms": [
+                {
+                    "name": "BlurDir",
+                    "values": [
+                        1.0,
+                        0.0
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "polydium_menu_blur_gaussian",
+            "intarget": "swap",
+            "outtarget": "down",
+            "use_linear_filter": true,
+            "uniforms": [
+                {
+                    "name": "BlurDir",
+                    "values": [
+                        0.0,
+                        1.0
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "polydium_menu_blur_upsample",
+            "intarget": "down",
+            "outtarget": "minecraft:main",
+            "use_linear_filter": true
+        }
+    ]
+}
