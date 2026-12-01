@@ -3,17 +3,16 @@ package org.polyfrost.polydium.mixin.client.perf;
 //? if >= 1.21.1 {
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 //? if >= 26.1 {
 import com.mojang.blaze3d.audio.DeviceList;
 //?}
 import com.mojang.blaze3d.audio.Library;
+import org.lwjgl.openal.AL10;
 import org.lwjgl.openal.ALC10;
 import org.polyfrost.polydium.client.perf.AudioDeviceReuse;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
-import org.spongepowered.asm.mixin.injection.At;
 
 import java.util.Objects;
 
@@ -47,19 +46,9 @@ public abstract class MixinAudioDeviceReuseLibrary {
     @WrapMethod(method = "cleanup")
     private void polydium$keepDevice(Operation<Void> original) {
         this.polydium$deviceKept = AudioDeviceReuse.reloading && this.polydium$opened && !this.isCurrentDeviceDisconnected();
-        original.call();
-    }
-
-    @WrapOperation(method = "cleanup", at = @At(value = "INVOKE", target = "Lorg/lwjgl/openal/ALC10;alcDestroyContext(J)V"))
-    private void polydium$keepContext(long context, Operation<Void> original) {
         if (!this.polydium$deviceKept) {
-            original.call(context);
+            original.call();
         }
-    }
-
-    @WrapOperation(method = "cleanup", at = @At(value = "INVOKE", target = "Lorg/lwjgl/openal/ALC10;alcCloseDevice(J)Z"))
-    private boolean polydium$keepOpenDevice(long device, Operation<Boolean> original) {
-        return this.polydium$deviceKept || original.call(device);
     }
 
     //? if >= 26.1 {
@@ -72,13 +61,13 @@ public abstract class MixinAudioDeviceReuseLibrary {
     *///?}
         if (this.polydium$deviceKept) {
             this.polydium$deviceKept = false;
-            if (Objects.equals(preferredDevice, this.polydium$openedPreferredDevice) && Objects.equals(currentDevices, this.polydium$openedDevices) && useHrtf == this.polydium$openedHrtf) {
+            if (Objects.equals(preferredDevice, this.polydium$openedPreferredDevice) && Objects.equals(currentDevices, this.polydium$openedDevices) && useHrtf == this.polydium$openedHrtf
+                    && !this.isCurrentDeviceDisconnected() && ALC10.alcMakeContextCurrent(this.context) && ALC10.alcGetError(this.currentDevice) == ALC10.ALC_NO_ERROR) {
+                AL10.alGetError();
                 return;
             }
-            ALC10.alcDestroyContext(this.context);
-            if (this.currentDevice != 0L) {
-                ALC10.alcCloseDevice(this.currentDevice);
-            }
+            this.polydium$opened = false;
+            ((Library) (Object) this).cleanup();
         }
         this.polydium$opened = false;
         //? if >= 26.1 {
