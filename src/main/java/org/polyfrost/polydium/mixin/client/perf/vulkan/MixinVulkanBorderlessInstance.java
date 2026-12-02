@@ -4,6 +4,7 @@ package org.polyfrost.polydium.mixin.client.perf.vulkan;
 import com.mojang.renderpearl.backend.vulkan.VulkanInstance;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.util.Util;
+import org.polyfrost.polydium.client.PolydiumToggles;
 import org.polyfrost.polydium.client.perf.BorderlessPresent;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -25,7 +26,8 @@ public abstract class MixinVulkanBorderlessInstance {
         at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/vulkan/VulkanDebug;create(IZLjava/util/Set;Ljava/util/Set;)Lcom/mojang/renderpearl/backend/vulkan/VulkanDebug;")
     )
     private void polydium$enableSurfaceCapabilities2(CallbackInfo ci, @Local(ordinal = 0) Set<String> availableExtensions) {
-        if (Util.getPlatform() == Util.OS.WINDOWS && availableExtensions.contains(BorderlessPresent.INSTANCE_EXTENSION))
+        BorderlessPresent.instanceExtensionEnabled = PolydiumToggles.experimentalBorderless && Util.getPlatform() == Util.OS.WINDOWS && availableExtensions.contains(BorderlessPresent.INSTANCE_EXTENSION);
+        if (BorderlessPresent.instanceExtensionEnabled)
             this.enabledExtensions.add(BorderlessPresent.INSTANCE_EXTENSION);
     }
 }
