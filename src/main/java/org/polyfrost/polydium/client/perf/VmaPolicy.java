@@ -8,6 +8,7 @@ import org.lwjgl.system.MemoryStack;
 import org.lwjgl.util.vma.Vma;
 import org.lwjgl.util.vma.VmaBudget;
 import org.lwjgl.vulkan.VK10;
+import org.lwjgl.vulkan.VkPhysicalDeviceMemoryProperties;
 import org.lwjgl.vulkan.VkPhysicalDeviceProperties;
 
 public final class VmaPolicy {
@@ -15,7 +16,11 @@ public final class VmaPolicy {
     private static final long DEDICATED_MIN_BYTES = Long.getLong("polydium.vmaDedicatedMiB", 4L) << 20;
     private static final long MAPPED_DEDICATED_MIN_BYTES = Long.getLong("polydium.vmaMappedDedicatedMiB", 8L) << 20;
 
+    private static final String BUDGET_FIRST = System.getProperty("polydium.vmaBudgetFirst");
+
     private static boolean transientScope;
+
+    private static volatile BudgetMode budgetMode;
 
     private VmaPolicy() {
     }
@@ -30,6 +35,18 @@ public final class VmaPolicy {
     }
 
     public static int create(final long allocator, final long bytes, final int flags, final IntUnaryOperator create) {
+        return withinBudgetFirst(allocator, flags, budgetFlags -> createDedicatedIfLarge(allocator, bytes, budgetFlags, create));
+    }
+
+    public static int withinBudgetFirst(final long allocator, final int flags, final IntUnaryOperator create) {
+        if ((flags & Vma.VMA_ALLOCATION_CREATE_WITHIN_BUDGET_BIT) != 0 || !budgetFirst(allocator)) {
+            return create.applyAsInt(flags);
+        }
+        int result = create.applyAsInt(flags | Vma.VMA_ALLOCATION_CREATE_WITHIN_BUDGET_BIT);
+        return result < 0 ? create.applyAsInt(flags) : result;
+    }
+
+    private static int createDedicatedIfLarge(final long allocator, final long bytes, final int flags, final IntUnaryOperator create) {
         if (bytes < ((flags & Vma.VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT) != 0 ? MAPPED_DEDICATED_MIN_BYTES : DEDICATED_MIN_BYTES)
             || transientScope
             || (flags & (Vma.VMA_ALLOCATION_CREATE_DEDICATED_MEMORY_BIT | Vma.VMA_ALLOCATION_CREATE_HOST_ACCESS_RANDOM_BIT)) != 0
@@ -38,6 +55,36 @@ public final class VmaPolicy {
         }
         int result = create.applyAsInt(flags | Vma.VMA_ALLOCATION_CREATE_DEDICATED_MEMORY_BIT);
         return result < 0 ? create.applyAsInt(flags) : result;
+    }
+
+    private static boolean budgetFirst(final long allocator) {
+        BudgetMode mode = budgetMode;
+        if (mode == null || mode.allocator != allocator) {
+            mode = new BudgetMode(allocator, BUDGET_FIRST != null ? Boolean.parseBoolean(BUDGET_FIRST) : integratedWithHostHeap(allocator));
+            budgetMode = mode;
+        }
+        return mode.enabled;
+    }
+
+    private static boolean integratedWithHostHeap(final long allocator) {
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            PointerBuffer props = stack.mallocPointer(1);
+            Vma.vmaGetPhysicalDeviceProperties(allocator, props);
+            if (VkPhysicalDeviceProperties.create(props.get(0)).deviceType() != VK10.VK_PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU) {
+                return false;
+            }
+            Vma.vmaGetMemoryProperties(allocator, props);
+            VkPhysicalDeviceMemoryProperties memory = VkPhysicalDeviceMemoryProperties.create(props.get(0));
+            for (int i = 0; i < memory.memoryHeapCount(); i++) {
+                if ((memory.memoryHeaps(i).flags() & VK10.VK_MEMORY_HEAP_DEVICE_LOCAL_BIT) == 0) {
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
+
+    private record BudgetMode(long allocator, boolean enabled) {
     }
 
     private static boolean nearAllocationLimit(final long allocator) {

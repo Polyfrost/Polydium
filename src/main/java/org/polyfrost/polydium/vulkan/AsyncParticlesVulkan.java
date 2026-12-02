@@ -1,6 +1,7 @@
 package org.polyfrost.polydium.vulkan;
 
 import org.polyfrost.polydium.client.perf.PresentThread;
+import org.polyfrost.polydium.client.perf.VmaPolicy;
 import org.polyfrost.polydium.vulkan.compat.VkMappedView;
 import java.nio.LongBuffer;
 import org.lwjgl.PointerBuffer;
@@ -124,7 +125,11 @@ public final class AsyncParticlesVulkan {
         VmaAllocationCreateInfo allocationInfo = VmaAllocationCreateInfo.calloc(stack).usage(1).preferredFlags(memoryProperties);
         LongBuffer bufferPointer = stack.callocLong(1);
         PointerBuffer allocationPointer = stack.callocPointer(1);
-        int result = Vma.vmaCreateBuffer(VulkanDevice.active.vma(), bufferInfo, allocationInfo, bufferPointer, allocationPointer, null);
+        long vma = VulkanDevice.active.vma();
+        int result = VmaPolicy.withinBudgetFirst(vma, allocationInfo.flags(), flags -> {
+          allocationInfo.flags(flags);
+          return Vma.vmaCreateBuffer(vma, bufferInfo, allocationInfo, bufferPointer, allocationPointer, null);
+        });
         if (result != VK10.VK_SUCCESS)
           throw new IllegalStateException("vmaCreateBuffer failed for GPU particle buffer: " + result);
         buffer.id = bufferPointer.get(0);
