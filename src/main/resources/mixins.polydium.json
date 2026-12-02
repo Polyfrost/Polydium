@@ -947,6 +947,11 @@
     //? if >= 1.21.8
     "client.compat.mountopacity.MixinMountOpacityAlpha",
     "client.compat.flashback.MixinReplayUI",
+    "client.compat.cwb.MixinCwbWindowedName",
+    "client.compat.cwb.MixinCwbOptionsSync",
+    "client.compat.cwb.MixinCwbOverlayClosed",
+    "client.compat.cwb.MixinCwbWindowClose",
+    "client.compat.cwb.OptionInstanceValueAccessor",
     //? if >= 26.3
     "client.compat.flashback.MixinImGuiWindowerSdl",
     "client.perf.immediatelyfast.MixinBatchableBufferSetPool",
