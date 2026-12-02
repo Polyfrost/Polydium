@@ -10,6 +10,9 @@ public class PolydiumToggles {
     //? if >= 1.21.8
     @Switch(title = "GUI Item Baking", description = "Redraws animated GUI items only when their animation actually moves.")
     public static boolean guiItemBake = true;
+    //? if >= 1.21.8
+    @Switch(title = "GUI Item Glint Overlay", description = "Keeps enchanted GUI items cached, instead of redrawing them every frame. Needs GUI Item Baking.")
+    public static boolean guiItemGlint = true;
     @Switch(title = "Particle Section Culling", description = "Skips particles in chunk sections Sodium has culled.")
     public static boolean particleSectionCull = true;
     @Switch(title = "Larger Section Copy Cache", description = "Keeps more copied chunk sections for meshing. Uses more memory.")
