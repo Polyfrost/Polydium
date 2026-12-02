@@ -51,7 +51,10 @@ public final class IntelSafePresent {
 
     public static boolean present(int srcFbo, int dstFbo, int srcX0, int srcY0, int srcX1, int srcY1,
                                   int dstX0, int dstY0, int dstX1, int dstY1) {
-        if (srcX1 <= srcX0 || srcY1 <= srcY0 || dstX1 <= dstX0 || dstY1 <= dstY0)
+        if (srcX1 < srcX0 || srcY1 < srcY0 || dstX1 < dstX0 || dstY1 < dstY0)
+            return false;
+
+        if (srcX1 == srcX0 || srcY1 == srcY0 || dstX1 == dstX0 || dstY1 == dstY0)
             return true;
 
         if (!initialized && !init())
