@@ -302,7 +302,13 @@ public final class ShineVulkan {
               float fogValue = max(1.0 - fadeFactor, total_fog_value(v_FragDistance.y, v_FragDistance.x, u_EnvironmentFog.x, u_EnvironmentFog.y, u_RenderFog.x, u_RenderFog.y));
               float fogAttenuation = 1.0 - fogValue;
               vec4 shineSource = shine_sample_base_texel(u_BlockTex, shine_nearest_uv(v_TexCoord, u_TexelSize)) * v_Color;
+      #ifdef SSS_SATURATION
+              if (u_SaturationMultiplier < 0.0) applySaturation(shineSource);
+      #endif
               vec4 shineFoggedSource = _linearFog(shineSource, v_FragDistance, u_FogColor, u_EnvironmentFog, u_RenderFog, fadeFactor);
+      #ifdef SSS_SATURATION
+              if (u_SaturationMultiplier >= 0.0) applySaturation(shineFoggedSource);
+      #endif
               bloomColor = vec4(shineFoggedSource.rgb * shineFoggedSource.a * fogAttenuation, clamp((bloomStrength * maskValue) / 5.0, 0.0, 1.0));
           }
       """);
