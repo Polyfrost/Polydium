@@ -947,6 +947,7 @@
     //? if >= 1.21.8
     "client.compat.mountopacity.MixinMountOpacityAlpha",
     "client.compat.flashback.MixinReplayUI",
+    "client.compat.hotwire.MixinHotwireTripwire",
     //? if >= 26.3
     "client.compat.flashback.MixinImGuiWindowerSdl",
     "client.perf.immediatelyfast.MixinBatchableBufferSetPool",
