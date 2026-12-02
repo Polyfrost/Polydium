@@ -19,6 +19,7 @@ import com.mojang.renderpearl.util.TextureViewAndSampler;
 import org.polyfrost.polydium.client.perf.IrisShaders;
 import org.polyfrost.polydium.client.perf.PipelineUniforms;
 import org.polyfrost.polydium.client.perf.TextureList;
+import org.polyfrost.polydium.client.perf.VulkanPassPool;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -72,6 +73,9 @@ public abstract class MixinFrontendRenderPassUniforms implements TextureList.Bin
 
     @Shadow
     private boolean constantsPushed;
+
+    @Shadow
+    private boolean isClosed;
 
     @Shadow
     private void setUniform(String name, Object value) {
@@ -155,6 +159,9 @@ public abstract class MixinFrontendRenderPassUniforms implements TextureList.Bin
             original.call(uniforms, action);
             return;
         }
+        if (this.isClosed) {
+            return;
+        }
         PipelineUniforms layout = (PipelineUniforms) pipeline;
         String[] names = layout.polydium$uniformNames();
         int[] slots = layout.polydium$uniformSlots();
@@ -172,11 +179,19 @@ public abstract class MixinFrontendRenderPassUniforms implements TextureList.Bin
     )
     private TextureViewAndSampler polydium$reuseBoundTexture(GpuTextureView textureView, GpuSampler sampler, Operation<TextureViewAndSampler> original,
                                                              @Local(argsOnly = true) String name) {
-        if (this.polydium$tracksBackend()
-            && this.uniforms.get(name) instanceof TextureViewAndSampler bound && bound.view() == textureView && bound.sampler() == sampler) {
+        if (!this.polydium$tracksBackend()) {
+            return original.call(textureView, sampler);
+        }
+        if (this.uniforms.get(name) instanceof TextureViewAndSampler bound && bound.view() == textureView && bound.sampler() == sampler) {
             return bound;
         }
-        return original.call(textureView, sampler);
+        Object shared = VulkanPassPool.binding(textureView, sampler);
+        if (shared != null) {
+            return (TextureViewAndSampler) shared;
+        }
+        TextureViewAndSampler created = original.call(textureView, sampler);
+        VulkanPassPool.remember(created);
+        return created;
     }
 
     @ModifyExpressionValue(
