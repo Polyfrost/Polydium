@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Set;
 import net.minecraft.SharedConstants;
 import net.minecraft.util.Util;
+import org.polyfrost.polydium.compat.CwbBorderlessPresent;
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.glfw.GLFWVulkan;
 import org.lwjgl.system.MemoryStack;
@@ -65,6 +66,8 @@ public class VulkanInstance implements AutoCloseable {
       while (glfwExtensions.remaining() > 0) {
         this.enabledExtensions.add(MemoryUtil.memUTF8(glfwExtensions.get()));
       }
+
+      CwbBorderlessPresent.enableInstanceExtension(availableExtensions, this.enabledExtensions);
 
       this.debug = VulkanDebug.create(debugVerbosity, wantsDebugLabels, availableExtensions, this.enabledExtensions);
       boolean usePortability = availableExtensions.contains("VK_KHR_portability_enumeration") && Util.getPlatform() == Util.OS.OSX;

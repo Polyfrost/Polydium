@@ -6,7 +6,6 @@ import com.mojang.renderpearl.api.device.GpuDebugOptions;
 import com.mojang.renderpearl.api.device.GpuDevice;
 import com.mojang.renderpearl.backend.vulkan.VulkanBackend;
 import com.mojang.renderpearl.backend.vulkan.init.FeatureSet;
-import org.lwjgl.vulkan.EXTFullScreenExclusive;
 import org.polyfrost.polydium.compat.CwbBorderlessPresent;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -21,7 +20,7 @@ import java.util.Set;
 public abstract class MixinCwbVulkanBorderlessDevice {
     @Unique
     private static final FeatureSet polydium$FULL_SCREEN_EXCLUSIVE =
-        new FeatureSet("Full Screen Exclusive Control", Set.of(EXTFullScreenExclusive.VK_EXT_FULL_SCREEN_EXCLUSIVE_EXTENSION_NAME), Set.of());
+        new FeatureSet("Full Screen Exclusive Control", Set.of(CwbBorderlessPresent.DEVICE_EXTENSION), Set.of());
 
     @Inject(
         method = "createDevice(Lcom/mojang/renderpearl/api/device/GpuDebugOptions;)Lcom/mojang/renderpearl/api/device/GpuDevice;",
@@ -38,8 +37,32 @@ public abstract class MixinCwbVulkanBorderlessDevice {
         index = 2
     )
     private FeatureSet polydium$recordFullScreenExclusive(FeatureSet enabled) {
-        CwbBorderlessPresent.deviceSupported = enabled.extensions().contains(EXTFullScreenExclusive.VK_EXT_FULL_SCREEN_EXCLUSIVE_EXTENSION_NAME);
+        CwbBorderlessPresent.deviceSupported = enabled.extensions().contains(CwbBorderlessPresent.DEVICE_EXTENSION);
         return enabled;
     }
 }
-//?}
+//?} else if >= 26.2 {
+/*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.mojang.blaze3d.vulkan.VulkanBackend;
+import com.mojang.blaze3d.vulkan.VulkanPhysicalDevice;
+import org.lwjgl.vulkan.VkDevice;
+import org.polyfrost.polydium.compat.CwbBorderlessPresent;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+
+import java.util.Collection;
+import java.util.Set;
+
+@Mixin(VulkanBackend.class)
+public abstract class MixinCwbVulkanBorderlessDevice {
+    @WrapOperation(
+        method = "createDevice(JLcom/mojang/blaze3d/shaders/ShaderSource;Lcom/mojang/blaze3d/shaders/GpuDebugOptions;Ljava/lang/Runnable;)Lcom/mojang/blaze3d/systems/GpuDevice;",
+        at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vulkan/VulkanBackend;createDevice(Ljava/util/Collection;Lcom/mojang/blaze3d/vulkan/VulkanPhysicalDevice;Ljava/util/Set;)Lorg/lwjgl/vulkan/VkDevice;")
+    )
+    private VkDevice polydium$addFullScreenExclusive(Collection<String> extensions, VulkanPhysicalDevice physicalDevice, Set<?> features, Operation<VkDevice> original) {
+        CwbBorderlessPresent.enableDeviceExtension(extensions, physicalDevice.hasDeviceExtension(CwbBorderlessPresent.DEVICE_EXTENSION));
+        return original.call(extensions, physicalDevice, features);
+    }
+}
+*///?}

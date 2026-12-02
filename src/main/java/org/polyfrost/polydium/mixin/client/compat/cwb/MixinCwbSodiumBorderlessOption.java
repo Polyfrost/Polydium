@@ -1,6 +1,6 @@
 package org.polyfrost.polydium.mixin.client.compat.cwb;
 
-//? if >= 26.3 {
+//? if >= 1.21.11 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -8,7 +8,6 @@ import net.caffeinemc.mods.sodium.api.config.option.OptionImpact;
 import net.caffeinemc.mods.sodium.api.config.structure.ConfigBuilder;
 import net.caffeinemc.mods.sodium.api.config.structure.OptionBuilder;
 import net.caffeinemc.mods.sodium.api.config.structure.OptionGroupBuilder;
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
@@ -41,7 +40,7 @@ public abstract class MixinCwbSodiumBorderlessOption {
             .setDefaultValue(false)
             .setEnabled(CwbBorderlessPresent.deviceSupported)
             .setBinding(value -> PolydiumToggles.captureFriendlyBorderless = value, () -> PolydiumToggles.captureFriendlyBorderless)
-            .setApplyHook(state -> Minecraft.getInstance().invalidateSurfaceConfiguration()));
+            .setApplyHook(state -> CwbBorderlessPresent.invalidateSurface()));
     }
 }
 //?}

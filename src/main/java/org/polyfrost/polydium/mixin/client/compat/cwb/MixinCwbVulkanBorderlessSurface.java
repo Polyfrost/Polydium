@@ -1,6 +1,6 @@
 package org.polyfrost.polydium.mixin.client.compat.cwb;
 
-//? if >= 26.3 {
+//? if >= 26.2 {
 import com.mojang.renderpearl.backend.vulkan.VulkanGpuSurface;
 import org.lwjgl.vulkan.VkSwapchainCreateInfoKHR;
 import org.polyfrost.polydium.compat.CwbBorderlessPresent;

@@ -957,13 +957,13 @@
     "client.compat.flashback.MixinReplayUI",
     "client.compat.hotwire.MixinHotwireTripwire",
     "client.compat.cwb.MixinCwbWindowedName",
-    //? if >= 26.3
+    //? if >= 26.2
     "client.compat.cwb.MixinCwbVulkanBorderlessInstance",
-    //? if >= 26.3
+    //? if >= 26.2
     "client.compat.cwb.MixinCwbVulkanBorderlessDevice",
-    //? if >= 26.3
+    //? if >= 26.2
     "client.compat.cwb.MixinCwbVulkanBorderlessSurface",
-    //? if >= 26.3
+    //? if >= 1.21.11
     "client.compat.cwb.MixinCwbSodiumBorderlessOption",
     "client.compat.cwb.MixinCwbOptionsSync",
     "client.compat.cwb.MixinCwbOverlayClosed",

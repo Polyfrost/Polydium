@@ -45,7 +45,7 @@ public class PolydiumToggles {
     //? if >= 26.3
     @Switch(title = "Sky In Main Pass", description = "On Vulkan, draws the deferred sky inside the main render pass instead of closing and reopening it.")
     public static boolean skyMainPass = true;
-    //? if >= 26.3
+    //? if >= 1.21.11
     @Switch(title = "Capture-Friendly Borderless", description = "On Windows with Vulkan and Cubes Without Borders, stops the driver from turning Borderless into exclusive fullscreen so Discord and other screen capture keep working. Turn on if your stream freezes in Borderless. May add slight latency.")
     public static boolean captureFriendlyBorderless = false;
     //? if >= 1.21.8
