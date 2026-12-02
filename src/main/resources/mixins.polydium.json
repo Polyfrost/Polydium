@@ -682,6 +682,8 @@
     //? if >= 26.3
     "client.perf.MixinGlSdlContextApi",
     //? if >= 26.2
+    "client.compat.MixinGlSurfaceIntelUnfocusedBlit",
+    //? if >= 26.2
     "client.perf.vulkan.MixinKeepVulkanOptions",
     //? if >= 1.21.11
     "client.perf.vulkan.MixinIrisUppercasePaths",
