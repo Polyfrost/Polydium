@@ -275,6 +275,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             Map.entry("CullTreeRelease", new String[]{"CullTaskTreePool"}),
             Map.entry("OitlessRenderTypeFallback", new String[]{"RenderTypeSetupAccessor", "RenderSetupOitAccessor"}),
             Map.entry("VulkanDeferral", new String[]{"VulkanSampledAttachment", "VulkanBlitLayout", "VulkanTextureViewsAccessor"}),
+            Map.entry("GuiItemBake", new String[]{"GuiItemBakeState", "GuiItemBakeTick", "GuiItemBakeSlot", "GuiItemBakeAtlas", "GuiItemAtlasReuse"}),
             Map.entry("ParticleAirCollision", new String[]{"ParticleCollisionReach", "ParticleCollisionReachSection", "ParticleCollisionReachChunk", "ParticleCollisionReachViewRadius", "EntityCollideShapesInvoker"}),
             //? if >= 1.21.4 {
             Map.entry("SkinTextureNoPackProbe", new String[]{"TextureManagerAccessor"})
@@ -411,16 +412,6 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.endsWith(".MixinParticleExtractDefer") && isDisabled(mixinClassName + "Submit"))
             return false;
 
-        // Baked items need the slot stamp to know when to redraw
-        if (mixinClassName.contains(".MixinGuiItemBake") && isDisabled("org.polyfrost.polydium.mixin.client.perf.MixinGuiItemBakeSlot"))
-            return false;
-
-        //? if < 26.1 {
-        /*// Below 26.1 the atlas reuse mixin is the only thing that redraws baked items
-        if (mixinClassName.contains(".MixinGuiItemBake") && isDisabled("org.polyfrost.polydium.mixin.client.perf.MixinGuiItemAtlasReuse"))
-            return false;
-        *///?}
-
         if (standsDown(mixinClassName))
             return false;
 
@@ -523,6 +514,9 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             return false;
 
         if (mixinClassName.contains(".compat.flashback.") && !Mods.loaded("flashback"))
+            return false;
+
+        if (mixinClassName.contains(".compat.cwb.") && !Mods.loaded("cwb"))
             return false;
 
         if (mixinClassName.endsWith(".MixinReplayEntityTickets") && !Mods.loaded("flashback"))
