@@ -10,6 +10,7 @@
 - Skipped Hotwire tripwire work for mods it isn't watching
 - Fixed GUI item icons overlapping with PolyCompose's enlarged icons
 - Enchanted flat items in GUIs are now cached, with the glint drawn on top (1.21.8+)
+- Blur+ fade times can be set to 0 ms for instant GUI blur
 
 ## 1.4.27
 - Stopped Hotwire from opening over the main menu on first launches

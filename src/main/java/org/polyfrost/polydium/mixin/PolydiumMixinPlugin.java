@@ -519,6 +519,9 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.contains(".compat.cwb.") && !Mods.loaded("cwb"))
             return false;
 
+        if (mixinClassName.contains(".compat.blur.") && (!Mods.loaded("blur") || Mods.loadedBefore("blur", "6.3.1")))
+            return false;
+
         if (mixinClassName.endsWith(".MixinReplayEntityTickets") && !Mods.loaded("flashback"))
             return false;
 
@@ -625,6 +628,22 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public void preApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
+        if (mixinClassName.endsWith(".MixinBlurConfigZeroFade"))
+            allowZeroBlurFade(targetClass);
+    }
+
+    private static void allowZeroBlurFade(ClassNode config) {
+        for (FieldNode field : config.fields) {
+            if (!field.name.equals("fadeTimeMillis") && !field.name.equals("fadeOutTimeMillis") || field.visibleAnnotations == null)
+                continue;
+            for (AnnotationNode annotation : field.visibleAnnotations) {
+                if (!annotation.desc.endsWith("MidnightConfig$Entry;") || annotation.values == null)
+                    continue;
+                for (int i = 0; i < annotation.values.size(); i += 2)
+                    if (annotation.values.get(i).equals("min"))
+                        annotation.values.set(i + 1, 0.0D);
+            }
+        }
     }
 
     private static final String[] SODIUM_GL_HANDLERS = {"sodium$preRender", "sodium$postRender", "sodium$preSwapBuffers", "sodium$postContextReady"};

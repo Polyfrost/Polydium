@@ -956,6 +956,10 @@
     "client.compat.mountopacity.MixinMountOpacityAlpha",
     "client.compat.flashback.MixinReplayUI",
     "client.compat.hotwire.MixinHotwireTripwire",
+    "client.compat.blur.MixinBlurAnimationInstantFade",
+    "client.compat.blur.MixinBlurConfigZeroFade",
+    "client.compat.blur.MixinBlurGuiInstantFade",
+    "client.compat.blur.MixinBlurScreenInstantFade",
     "client.compat.cwb.MixinCwbWindowedName",
     //? if >= 26.2
     "client.compat.cwb.MixinCwbVulkanBorderlessInstance",

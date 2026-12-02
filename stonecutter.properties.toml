@@ -19,6 +19,7 @@ publish.modrinth = "hbSfT032"
 publish.curseforge = "1740837"
 
 ["1.21.1"]
+deps.blur = "6.3.1+1.21.1-fabric"
 deps.xaerominimap = "ZD6hK4GV"
 deps.xaeroworldmap = "XIR7GzC3"
 mod.mc_compat = "1.21.1"
@@ -29,6 +30,7 @@ mod.sodium_min = "0.6.9"
 deps.iris = "1.8.14-beta.1+1.21.1-fabric"
 
 ["1.21.4"]
+deps.blur = "6.3.1+1.21.5-fabric"
 deps.xaerominimap = "XsKw9RY8"
 deps.xaeroworldmap = "IoGJS3fE"
 mod.mc_compat = "1.21.4"
@@ -40,6 +42,7 @@ deps.iris = "1.8.8+1.21.4-fabric"
 deps.skyboxify = "dNqmsXMW"
 
 ["1.21.5"]
+deps.blur = "6.3.1+1.21.5-fabric"
 deps.xaerominimap = "UiyvcqIl"
 deps.xaeroworldmap = "kJhXAZVZ"
 mod.mc_compat = "1.21.5"
@@ -50,6 +53,7 @@ mod.sodium_min = "0.6.11"
 deps.iris = "1.8.11+1.21.5-fabric"
 
 ["1.21.8"]
+deps.blur = "6.3.1+1.21.8-fabric"
 deps.xaerominimap = "bSWbd7fk"
 deps.xaeroworldmap = "WTWCNOyA"
 mod.mc_compat = "1.21.8"
@@ -61,6 +65,7 @@ deps.iris = "1.9.6+1.21.8-fabric"
 deps.skyboxify = "amGtgssn"
 
 ["1.21.10"]
+deps.blur = "6.3.1+1.21.10-fabric"
 deps.xaerominimap = "F8LrvYl9"
 deps.xaeroworldmap = "rWIkQfu0"
 mod.mc_compat = "1.21.10"
@@ -72,6 +77,7 @@ deps.iris = "1.9.7+1.21.10-fabric"
 deps.skyboxify = "uCGJogDJ"
 
 ["1.21.11"]
+deps.blur = "6.3.1+1.21.11-fabric"
 deps.xaerominimap = "VNYP3B0c"
 deps.xaeroworldmap = "ksfmc45B"
 mod.mc_compat = "1.21.11"
@@ -85,6 +91,7 @@ deps.iris = "1.10.8+1.21.11-fabric"
 deps.skyboxify = "kANba6Nw"
 
 ["26.1"]
+deps.blur = "6.3.1+26.1-fabric"
 deps.xaerominimap = "kWf58HtH"
 deps.xaeroworldmap = "ZpUBkoFm"
 mod.mc_compat = "~26.1"
@@ -97,6 +104,7 @@ deps.iris = "1.11.4+26.1-fabric"
 deps.skyboxify = "3bBTLzlD"
 
 ["26.2"]
+deps.blur = "6.3.1+26.2-fabric"
 deps.xaerominimap = "VlMbRW2O"
 deps.xaeroworldmap = "W8qSt5Gs"
 mod.mc_compat = "~26.2"
@@ -108,6 +116,7 @@ deps.iris = "1.11.4+26.2-fabric"
 deps.skyboxify = "XPGqw2i5"
 
 ["26.3"]
+deps.blur = "6.3.1+26.3-fabric"
 deps.xaerominimap = "MfxfgXaO"
 deps.xaeroworldmap = "VM8lNSSM"
 mod.mc_compat = "~26.3"
