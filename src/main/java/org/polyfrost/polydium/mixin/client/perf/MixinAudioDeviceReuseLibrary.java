@@ -62,8 +62,7 @@ public abstract class MixinAudioDeviceReuseLibrary {
         if (this.polydium$deviceKept) {
             this.polydium$deviceKept = false;
             if (Objects.equals(preferredDevice, this.polydium$openedPreferredDevice) && Objects.equals(currentDevices, this.polydium$openedDevices) && useHrtf == this.polydium$openedHrtf
-                    && !this.isCurrentDeviceDisconnected() && ALC10.alcMakeContextCurrent(this.context) && ALC10.alcGetError(this.currentDevice) == ALC10.ALC_NO_ERROR) {
-                AL10.alGetError();
+                    && !this.isCurrentDeviceDisconnected() && ALC10.alcMakeContextCurrent(this.context) && ALC10.alcGetError(this.currentDevice) == ALC10.ALC_NO_ERROR && AL10.alGetError() == AL10.AL_NO_ERROR) {
                 return;
             }
             this.polydium$opened = false;
