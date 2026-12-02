@@ -80,6 +80,7 @@ public final class VulkanDeferral {
     private boolean openPassContinued;
     private boolean openPassSampledAttachment;
     private final Reference2IntOpenHashMap<GpuTexture> layouts = new Reference2IntOpenHashMap<>();
+    private boolean irisPack;
 
     public interface Host {
         VkCommandBuffer polydium$currentCommandBuffer();
@@ -117,7 +118,32 @@ public final class VulkanDeferral {
         this.layouts.defaultReturnValue(VK10.VK_IMAGE_LAYOUT_GENERAL);
     }
 
+    // Iris tracks image layouts and begins its own render passes on Vulkan, so held clears, merged passes and
+    // attachment-optimal layouts make it read stale contents. Call only outside a render pass.
+    public boolean irisPack() {
+        boolean active = IrisShaders.packInUse();
+        if (active == this.irisPack) {
+            return active;
+        }
+        this.irisPack = active;
+        if (active) {
+            this.endSuspendedPass();
+            this.flushClears();
+            this.flushBarrier();
+            this.openDescriptor = null;
+            for (GpuTexture texture : new ArrayList<>(this.layouts.keySet())) {
+                if (released(texture)) {
+                    this.layouts.removeInt(texture);
+                } else {
+                    this.toGeneral(texture, false);
+                }
+            }
+        }
+        return active;
+    }
+
     public void flushBeforeCommand() {
+        this.irisPack();
         this.endSuspendedPass();
         if (this.deferDepth == 0) {
             if (!persistLayouts()) {
@@ -134,6 +160,7 @@ public final class VulkanDeferral {
     }
 
     public void flushBeforeEnd() {
+        this.irisPack();
         this.endSuspendedPass();
         this.flushClears();
         this.flushBarrier();
@@ -223,7 +250,7 @@ public final class VulkanDeferral {
     }
 
     public VulkanRenderPass continueSuspendedPass(RenderPassDescriptor descriptor) {
-        if (!this.canContinue(descriptor)) {
+        if (this.irisPack() || !this.canContinue(descriptor)) {
             if (RenderPassStats.ENABLED && this.suspendedPass != null) {
                 RenderPassStats.refused(this.suspendedPass.getLabel(), descriptor.label(), this.barrierPending ? "upload barrier pending" : "attachments, area or clear differ");
             }
@@ -267,6 +294,9 @@ public final class VulkanDeferral {
     }
 
     public void rememberDescriptor(RenderPassDescriptor descriptor) {
+        if (this.irisPack) {
+            return;
+        }
         this.openDescriptor = descriptor;
         this.openPassContinued = false;
         this.openPassSampledAttachment = false;
@@ -506,7 +536,7 @@ public final class VulkanDeferral {
     }
 
     public void beginRendering(VkCommandBuffer commandBuffer, VkRenderingInfo renderingInfo, RenderPassDescriptor descriptor) {
-        if (!persistLayouts()) {
+        if (!persistLayouts() || this.irisPack) {
             return;
         }
         List<RenderPassDescriptor.Attachment<Optional<Vector4fc>>> colors = descriptor.colorAttachments();
