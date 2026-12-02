@@ -1,2 +1,2 @@
-## 1.4.29
-- API: Added PolydiumText API for mod developers
+## Unreleased changes
+- Fixed a crash on launch with Jab's Fixed Minecraft

@@ -549,6 +549,11 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
                 && PolydiumMixinPlugin.class.getClassLoader().getResource("org/embeddedt/modernfix/common/mixin/perf/reduce_blockstate_cache_rebuilds/BlocksMixin.class") != null)
             return false;
 
+        // fixedminecraft registers its blocks from inside a block state cache build; deferring that build past the
+        // point where Fabric API starts initializing caches of newly registered blocks makes it re-enter itself
+        if (mixinClassName.endsWith("MixinBlocksParallelCache") && Mods.loaded("fixedminecraft"))
+            return false;
+
         if (mixinClassName.endsWith("MixinFontrastConfig") && !Mods.loaded("fontrast"))
             return false;
 
