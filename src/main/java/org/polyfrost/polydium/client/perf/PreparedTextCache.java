@@ -8,6 +8,8 @@ import net.minecraft.util.FormattedCharSequence;
 import org.polyfrost.polydium.compat.FontrastCompat;
 
 import com.google.common.collect.ImmutableList;
+import it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap;
+import org.polyfrost.polydium.api.PolydiumText;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
@@ -126,6 +128,7 @@ public final class PreparedTextCache<V> {
     }
 
     private static final Object SEEN = new Object();
+    private static final Reference2IntOpenHashMap<Object> HELD = new Reference2IntOpenHashMap<>();
     private static final Object MUTABLE = new Object();
     private static final ClassValue<Field[]> CAPTURED = new ClassValue<>() {
         @Override
@@ -178,13 +181,34 @@ public final class PreparedTextCache<V> {
         this.scratch.styles = new Object[MAX_LENGTH];
     }
 
-    private static <K, T> LinkedHashMap<K, T> lru(int limit) {
+    private static <K, T> LinkedHashMap<K, Slot<T>> lru(int limit) {
         return new LinkedHashMap<>(64, 0.75F, true) {
             @Override
-            protected boolean removeEldestEntry(Map.Entry<K, T> eldest) {
-                return this.size() > limit;
+            protected boolean removeEldestEntry(Map.Entry<K, Slot<T>> eldest) {
+                if (this.size() <= limit) {
+                    return false;
+                }
+                release(eldest.getValue().value);
+                return true;
             }
         };
+    }
+
+    public static boolean held(Object value) {
+        return HELD.containsKey(value);
+    }
+
+    private static void hold(Object value) {
+        HELD.addTo(value, 1);
+    }
+
+    private static void release(Object value) {
+        int count = HELD.getInt(value);
+        if (count > 1) {
+            HELD.put(value, count - 1);
+        } else if (count == 1) {
+            HELD.removeInt(value);
+        }
     }
 
     @SuppressWarnings("unchecked")
@@ -219,12 +243,13 @@ public final class PreparedTextCache<V> {
         if (this.pending != null) {
             this.pending.value = value;
             this.pending = null;
+            hold(value);
         }
         return value;
     }
 
     private static boolean immutable(Object value) {
-        if (value instanceof String || value instanceof Style || value instanceof Integer) {
+        if (value instanceof String || value instanceof Style || value instanceof Integer || value instanceof PolydiumText.Immutable) {
             return true;
         }
         if (value instanceof ImmutableList<?> list) {
@@ -256,6 +281,8 @@ public final class PreparedTextCache<V> {
 
     public void begin(int generation) {
         if (generation != this.generation) {
+            this.entries.values().forEach(slot -> release(slot.value));
+            this.seen.values().forEach(slot -> release(slot.value));
             this.entries.clear();
             this.seen.clear();
             this.generation = generation;
@@ -328,7 +355,11 @@ public final class PreparedTextCache<V> {
     public void put(Key key, V value) {
         if (this.entriesUsed < this.limit) {
             this.entriesUsed++;
-            this.entries.put(key, new Slot<>(value, this.frame));
+            hold(value);
+            Slot<V> old = this.entries.put(key, new Slot<>(value, this.frame));
+            if (old != null) {
+                release(old.value);
+            }
         }
     }
 }

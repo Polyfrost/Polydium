@@ -21,6 +21,8 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import net.minecraft.util.FormattedCharSink
+import org.polyfrost.polydium.api.PolydiumText
 import org.polyfrost.polydium.client.perf.PerfClock
 import org.polyfrost.polydium.client.perf.PreparedTextCache
 
@@ -168,4 +170,33 @@ class PreparedTextCacheTest {
         assertEquals("other", lookup(cache, hover(Component.literal("other")), "copy"))
     }
     //?}
+
+    @Test
+    fun `held values are released on eviction and generation change`() {
+        val cache = PreparedTextCache<String>(2)
+        PerfClock.frame++
+        (0 until 2).forEach { lookup(cache, it) }
+        val first = lookup(cache, 0)!!
+        assertTrue(PreparedTextCache.held(first))
+        PerfClock.frame++
+        (2 until 4).forEach { lookup(cache, it) }
+        assertFalse(PreparedTextCache.held(first))
+        val kept = lookup(cache, 3)!!
+        cache.begin(2)
+        assertFalse(PreparedTextCache.held(kept))
+    }
+
+    @Test
+    fun `marked sequences are reused by identity`() {
+        val marked = object : PolydiumText.Immutable {
+            override fun accept(sink: FormattedCharSink) = true
+        }
+        val cache = PreparedTextCache<String>(4)
+        repeat(2) {
+            cache.begin(1)
+            if (cache.seen(marked, 0f, 0f, 0, 0, 0) == null) cache.remember("v")
+        }
+        cache.begin(1)
+        assertEquals("v", cache.seen(marked, 0f, 0f, 0, 0, 0))
+    }
 }
