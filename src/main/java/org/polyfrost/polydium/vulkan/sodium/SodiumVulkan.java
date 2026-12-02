@@ -132,6 +132,9 @@ public final class SodiumVulkan {
             } else if (p.supportsFragmentDiscard()) {
                 builder.withShaderDefine("ALPHA_CUTOUT", 0.5f);
             }
+            if (SssVulkan.LOADED) {
+                builder.withShaderDefine("SSS_SATURATION").withUniform(SssVulkan.UNIFORM, UniformType.UNIFORM_BUFFER);
+            }
             if (!ShineVulkan.LOADED) {
                 return builder.build();
             }
@@ -224,6 +227,8 @@ public final class SodiumVulkan {
             reserveIndirect(commands * VkDrawIndexedIndirectCommand.SIZEOF);
         }
 
+        GpuBufferSlice saturation = SssVulkan.LOADED ? SssVulkan.slice() : null;
+
         if (ShineVulkan.LOADED) {
             ShineVulkan.beginPass();
             Iterator<ChunkRenderList> regions = renderLists.iterator(renderPass.isTranslucent());
@@ -246,6 +251,9 @@ public final class SodiumVulkan {
             }
 
             pass.setUniform("u_Globals", uniformData);
+            if (saturation != null) {
+                pass.setUniform(SssVulkan.UNIFORM, saturation);
+            }
             if (!SODIUM_08) {
                 pass.setUniform("u_SectionTimeInfo", sectionTimeInfo);
             }
@@ -439,6 +447,7 @@ public final class SodiumVulkan {
 
     public static void endFrame() {
         ShineVulkan.endFrame();
+        SssVulkan.endFrame();
         if (globals08 != null) {
             globals08.endFrame();
         }
