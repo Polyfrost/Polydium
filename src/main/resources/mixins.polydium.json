@@ -92,8 +92,6 @@
     //? if >= 26.3
     "client.perf.MixinWindowMinimizedPoll",
     //? if >= 26.3
-    "client.perf.MixinExperimentalBorderless",
-    //? if >= 26.3
     "client.perf.MixinMainPassExpose",
     //? if < 26.3
     //"client.perf.MixinUnboundKeyPoll",
@@ -959,6 +957,14 @@
     "client.compat.flashback.MixinReplayUI",
     "client.compat.hotwire.MixinHotwireTripwire",
     "client.compat.cwb.MixinCwbWindowedName",
+    //? if >= 26.2
+    "client.compat.cwb.MixinCwbVulkanBorderlessInstance",
+    //? if >= 26.2
+    "client.compat.cwb.MixinCwbVulkanBorderlessDevice",
+    //? if >= 26.2
+    "client.compat.cwb.MixinCwbVulkanBorderlessSurface",
+    //? if >= 1.21.11
+    "client.compat.cwb.MixinCwbSodiumBorderlessOption",
     "client.compat.cwb.MixinCwbOptionsSync",
     "client.compat.cwb.MixinCwbOverlayClosed",
     "client.compat.cwb.MixinCwbWindowClose",
