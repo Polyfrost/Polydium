@@ -1,4 +1,13 @@
-## Unreleased changes
+## 1.4.28
+- Added Capture-Friendly Borderless, an option to stop Discord stream freezes in Cubes Without Borders borderless on Windows Vulkan (1.21.11+)
+- Removed the Experimental Borderless toggle; use Cubes Without Borders instead
+- Cubes Without Borders fullscreen state now syncs with options.txt, and its windowed mode is renamed to Compatibility Borderless
+- Undoes the automatic Vulkan switch when it lands on an integrated GPU
+- Vulkan allocations stay within the memory budget on integrated GPUs
+- Added Shade & Saturation Slider support on Vulkan terrain
+- Fixed no sound after a resource pack reload with Audio Device Reuse
+- Fixed Cosmetica icons missing from cached text
+- Skipped Hotwire tripwire work for mods it isn't watching
 - Fixed GUI item icons overlapping with PolyCompose's enlarged icons
 - Enchanted flat items in GUIs are now cached, with the glint drawn on top (1.21.8+)
 
