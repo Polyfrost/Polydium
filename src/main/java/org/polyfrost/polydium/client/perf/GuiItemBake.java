@@ -62,10 +62,11 @@ public final class GuiItemBake {
     //? if >= 26.1 {
     public static DynamicAtlasAllocator.SlotState refresh(DynamicAtlasAllocator.SlotState state, DynamicAtlasAllocator.Slot slot, TrackingItemStackRenderState item) {
         long stamp = stamp(item);
+        Slot stamped = (Slot) slot;
         if (stamp == 0L) {
+            stamped.polydium$setStamp(0L);
             return state;
         }
-        Slot stamped = (Slot) slot;
         boolean ready = state == DynamicAtlasAllocator.SlotState.READY;
         if (ready && stamped.polydium$stamp() == stamp) {
             return state;
@@ -75,8 +76,12 @@ public final class GuiItemBake {
     }
     //?} else {
     /*public static boolean redraw(TrackingItemStackRenderState item, Object slot) {
+        if (!(slot instanceof Slot stamped)) {
+            return false;
+        }
         long stamp = stamp(item);
-        if (stamp == 0L || !(slot instanceof Slot stamped)) {
+        if (stamp == 0L) {
+            stamped.polydium$setStamp(0L);
             return false;
         }
         if (stamped.polydium$stamp() == stamp) {
