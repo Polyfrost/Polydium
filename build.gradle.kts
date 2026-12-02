@@ -181,6 +181,9 @@ dependencies {
     optionalProperty("deps.xaerominimap")?.let {
         modCompileOnly("maven.modrinth:xaeros-minimap:$it") { isTransitive = false }
     }
+    optionalProperty("deps.blur")?.let {
+        modCompileOnly("maven.modrinth:blur-plus:$it") { isTransitive = false }
+    }
     optionalProperty("deps.xaeroworldmap")?.let {
         modCompileOnly("maven.modrinth:xaeros-world-map:$it") { isTransitive = false }
     }
