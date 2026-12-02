@@ -24,6 +24,8 @@ public final class VulkanActive {
 
   public static boolean active;
 
+  public static boolean integrated;
+
   public static Scissor postPassScissor;
 
   public static final Set<RenderPipeline> CULL_FRONT = Collections.newSetFromMap(new IdentityHashMap<>());

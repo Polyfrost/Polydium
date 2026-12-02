@@ -5,6 +5,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.renderpearl.api.device.DeviceType;
 import com.mojang.renderpearl.api.device.GpuBackend;
 import com.mojang.renderpearl.api.device.GpuDevice;
 import net.fabricmc.loader.api.FabricLoader;
@@ -47,6 +48,14 @@ public abstract class MixinAutoVulkan {
         if (this.options.preferredGraphicsBackend().get() == PreferredGraphicsApi.VULKAN
                 && !"Vulkan".equalsIgnoreCase(device.getDeviceInfo().backendName())) {
             EarlyVulkan.markFailed("automatic Vulkan switch failed, started on " + device.getDeviceInfo().backendName());
+            this.options.preferredGraphicsBackend().set(PreferredGraphicsApi.DEFAULT);
+            this.options.save();
+            return device;
+        }
+        // A dGPU without a Vulkan driver (e.g. GeForce 210) passes the name check, then Vulkan lands on the iGPU
+        if (this.options.preferredGraphicsBackend().get() == PreferredGraphicsApi.VULKAN
+                && device.getDeviceInfo().type() == DeviceType.INTEGRATED && !EarlyVulkan.appleArm()) {
+            EarlyVulkan.markFailed("automatic Vulkan switch picked integrated GPU " + device.getDeviceInfo().name());
             this.options.preferredGraphicsBackend().set(PreferredGraphicsApi.DEFAULT);
             this.options.save();
             return device;
@@ -167,6 +176,11 @@ public abstract class MixinAutoVulkan {
             return;
         if (EarlyVulkan.vulkanAtStartup() && !VulkanActive.active) {
             EarlyVulkan.markFailed("automatic Vulkan switch failed");
+            EarlyVulkan.setGraphicsApi("default");
+            return;
+        }
+        if (EarlyVulkan.vulkanAtStartup() && VulkanActive.integrated && !EarlyVulkan.appleArm()) {
+            EarlyVulkan.markFailed("automatic Vulkan switch picked an integrated GPU");
             EarlyVulkan.setGraphicsApi("default");
             return;
         }

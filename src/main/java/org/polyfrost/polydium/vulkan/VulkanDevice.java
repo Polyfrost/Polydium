@@ -161,6 +161,7 @@ public class VulkanDevice implements GpuDeviceBackend {
     this.isIntegratedIntelMoltenVK = physicalDevice.vkPhysicalDeviceProperties().deviceType() == 1
       && physicalDevice.vkPhysicalDeviceProperties().vendorID() == 32902
       && physicalDevice.vkPhysicalDeviceDriverProperties().driverID() == 14;
+    VulkanActive.integrated = physicalDevice.vkPhysicalDeviceProperties().deviceType() == 1;
     physicalDevice.close();
     this.commandEncoder = new VulkanCommandEncoder(this);
     active = this;
