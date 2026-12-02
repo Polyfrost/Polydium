@@ -3,6 +3,7 @@
 #moj_import <polydium:sodium/globals.glsl>
 #moj_import <polydium:sodium/fog.glsl>
 #moj_import <polydium:sodium/chunk_material.glsl>
+#moj_import <polydium:sodium/saturation.glsl>
 
 in vec4 v_Color; // The interpolated vertex color
 in vec2 v_TexCoord; // The interpolated block texture coordinates
@@ -86,5 +87,11 @@ void main() {
     }
 #endif
 
+#ifdef SSS_SATURATION
+    if (u_SaturationMultiplier < 0.0) applySaturation(color);
+#endif
     fragColor = _linearFog(color, v_FragDistance, u_FogColor, u_EnvironmentFog, u_RenderFog, fadeFactor);
+#ifdef SSS_SATURATION
+    if (u_SaturationMultiplier >= 0.0) applySaturation(fragColor);
+#endif
 }
