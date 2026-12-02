@@ -14,18 +14,18 @@ public abstract class MixinArmorHudConfigCache {
     @Unique
     private static Object polydium$cached;
 
-    @Inject(method = "load()Lcom/armor/hud/mc/Config/ArmorConfig;", at = @At("HEAD"), cancellable = true, remap = false)
+    @Inject(method = "load()Lcom/armor/hud/mc/Config/ArmorConfig;", at = @At("HEAD"), cancellable = true, remap = false, require = 0)
     private static void polydium$returnCached(CallbackInfoReturnable<Object> cir) {
         if (polydium$cached != null)
             cir.setReturnValue(polydium$cached);
     }
 
-    @Inject(method = "load()Lcom/armor/hud/mc/Config/ArmorConfig;", at = @At("RETURN"), remap = false)
+    @Inject(method = "load()Lcom/armor/hud/mc/Config/ArmorConfig;", at = @At("RETURN"), remap = false, require = 0)
     private static void polydium$storeCached(CallbackInfoReturnable<Object> cir) {
         polydium$cached = cir.getReturnValue();
     }
 
-    @Inject(method = "save()V", at = @At("RETURN"), remap = false)
+    @Inject(method = "save()V", at = @At("RETURN"), remap = false, require = 0)
     private void polydium$updateCached(CallbackInfo ci) {
         polydium$cached = this;
     }
