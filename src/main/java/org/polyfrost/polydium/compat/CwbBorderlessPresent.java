@@ -7,6 +7,7 @@ import org.lwjgl.system.MemoryStack;
 import org.lwjgl.vulkan.EXTFullScreenExclusive;
 import org.lwjgl.vulkan.VkSurfaceFullScreenExclusiveInfoEXT;
 import org.lwjgl.vulkan.VkSwapchainCreateInfoKHR;
+import org.polyfrost.polydium.client.PolydiumToggles;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -26,7 +27,7 @@ public final class CwbBorderlessPresent {
     }
 
     public static void chainSwapchain(VkSwapchainCreateInfoKHR info) {
-        if (!deviceSupported || !exactBorderless())
+        if (!PolydiumToggles.captureFriendlyBorderless || !deviceSupported || !exactBorderless())
             return;
 
         VkSurfaceFullScreenExclusiveInfoEXT exclusive = VkSurfaceFullScreenExclusiveInfoEXT.calloc(MemoryStack.stackGet())

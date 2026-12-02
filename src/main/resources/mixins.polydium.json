@@ -963,6 +963,8 @@
     "client.compat.cwb.MixinCwbVulkanBorderlessDevice",
     //? if >= 26.3
     "client.compat.cwb.MixinCwbVulkanBorderlessSurface",
+    //? if >= 26.3
+    "client.compat.cwb.MixinCwbSodiumBorderlessOption",
     "client.compat.cwb.MixinCwbOptionsSync",
     "client.compat.cwb.MixinCwbOverlayClosed",
     "client.compat.cwb.MixinCwbWindowClose",
