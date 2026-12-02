@@ -519,7 +519,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.contains(".compat.cwb.") && !Mods.loaded("cwb"))
             return false;
 
-        if (mixinClassName.contains(".compat.blur.") && !Mods.loaded("blur"))
+        if (mixinClassName.contains(".compat.blur.") && (!Mods.loaded("blur") || Mods.loadedBefore("blur", "6.3.1")))
             return false;
 
         if (mixinClassName.endsWith(".MixinReplayEntityTickets") && !Mods.loaded("flashback"))
