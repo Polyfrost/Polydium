@@ -38,7 +38,7 @@ public final class VmaPolicy {
         return withinBudgetFirst(allocator, flags, budgetFlags -> createDedicatedIfLarge(allocator, bytes, budgetFlags, create));
     }
 
-    public static int withinBudgetFirst(final long allocator, final int flags, final IntUnaryOperator create) {
+    private static int withinBudgetFirst(final long allocator, final int flags, final IntUnaryOperator create) {
         if ((flags & Vma.VMA_ALLOCATION_CREATE_WITHIN_BUDGET_BIT) != 0 || !budgetFirst(allocator)) {
             return create.applyAsInt(flags);
         }

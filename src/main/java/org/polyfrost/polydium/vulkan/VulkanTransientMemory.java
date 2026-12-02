@@ -1,6 +1,5 @@
 package org.polyfrost.polydium.vulkan;
 
-import org.polyfrost.polydium.client.perf.VmaPolicy;
 import org.polyfrost.polydium.vulkan.compat.VkMappedView;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
@@ -263,10 +262,7 @@ public class VulkanTransientMemory implements TransientMemory, Destroyable {
       LongBuffer bufferPtr = stack.callocLong(1);
       PointerBuffer allocPtr = stack.callocPointer(1);
       VmaAllocationInfo allocationInfo = VmaAllocationInfo.calloc(stack);
-      int result = VmaPolicy.withinBudgetFirst(this.device.vma(), allocCreateInfo.flags(), flags -> {
-        allocCreateInfo.flags(flags);
-        return Vma.vmaCreateBuffer(this.device.vma(), bufferCreateInfo, allocCreateInfo, bufferPtr, allocPtr, allocationInfo);
-      });
+      int result = Vma.vmaCreateBuffer(this.device.vma(), bufferCreateInfo, allocCreateInfo, bufferPtr, allocPtr, allocationInfo);
       VulkanUtils.crashIfFailure(this.device, result, "Failed to allocate VkBuffer");
       PointerBuffer hostPtrPtr = stack.callocPointer(1);
       if (staging || this.useDeviceMemoryForMappedGpuStaging) {
