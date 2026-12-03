@@ -23,7 +23,7 @@ public abstract class MixinSodiumIntelGlStaging {
     @WrapOperation(method = "<init>", at = @At(value = "INVOKE", target = /*? if >= 26.3 {*/"Lcom/mojang/renderpearl/api/device/DeviceFeatures;persistentMapping()Z"/*?} else {*//*"Lcom/mojang/blaze3d/systems/DeviceFeatures;persistentMapping()Z"*//*?}*/))
     private boolean polydium$noMappedStagingOnIntelGl(DeviceFeatures features, Operation<Boolean> original) {
         DeviceInfo info = RenderSystem.getDevice().getDeviceInfo();
-        if ("OpenGL".equals(info.backendName()) && info.vendorName().toLowerCase(Locale.ROOT).contains("intel"))
+        if ("OpenGL".equals(info.backendName()) && info.vendorName().toLowerCase(Locale.ROOT).contains("intel") && !info.driverInfo().contains("Mesa"))
             return false;
         return original.call(features);
     }
