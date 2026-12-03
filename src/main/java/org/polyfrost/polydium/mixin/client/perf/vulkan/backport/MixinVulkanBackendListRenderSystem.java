@@ -1,26 +1,30 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan.backport;
 
-//? if < 26.1 {
+//? if < 26.2 {
 /*import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.mojang.blaze3d.shaders.GpuDebugOptions;
-import com.mojang.blaze3d.shaders.ShaderSource;
 import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderSystem;
+import org.polyfrost.polydium.vulkan.VulkanDevice;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+//? if < 26.1 {
+/^import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.mojang.blaze3d.shaders.GpuDebugOptions;
+import com.mojang.blaze3d.shaders.ShaderSource;
 import com.mojang.blaze3d.systems.SamplerCache;
 import net.minecraft.client.renderer.DynamicUniforms;
 import org.jspecify.annotations.Nullable;
 import org.polyfrost.polydium.vulkan.VulkanActive;
-import org.polyfrost.polydium.vulkan.VulkanDevice;
-import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.injection.At;
+^///?}
 
 @Mixin(RenderSystem.class)
 public class MixinVulkanBackendListRenderSystem {
-    @Shadow private static @Nullable GpuDevice DEVICE;
+    //? if < 26.1 {
+    /^@Shadow private static @Nullable GpuDevice DEVICE;
     @Shadow private static String apiDescription;
     @Shadow private static @Nullable DynamicUniforms dynamicUniforms;
     @Shadow private static SamplerCache samplerCache;
@@ -45,14 +49,17 @@ public class MixinVulkanBackendListRenderSystem {
     private static boolean polydium$pollAfterPresent() {
         return VulkanDevice.active == null;
     }
+    ^///?}
 
-    @WrapOperation(method = "flipFrame", at = @At(value = "INVOKE", target = "Lorg/lwjgl/glfw/GLFW;glfwSwapBuffers(J)V", remap = false))
-    private static void polydium$present(long window, Operation<Void> original) {
-        if (VulkanDevice.active != null) {
+    @Inject(method = "flipFrame", at = @At(value = "INVOKE", target = /^? if >= 26.1 {^/"Lcom/mojang/blaze3d/systems/GpuDevice;presentFrame()V"/^?} else {^//^"Lorg/lwjgl/glfw/GLFW;glfwSwapBuffers(J)V", remap = false^//^?}^/))
+    private static void polydium$present(CallbackInfo ci) {
+        if (VulkanDevice.active != null)
             VulkanDevice.active.presentFrame();
-        } else {
-            original.call(window);
-        }
+    }
+
+    @WrapWithCondition(method = "flipFrame", at = @At(value = "INVOKE", target = /^? if >= 26.1 {^/"Lcom/mojang/blaze3d/systems/GpuDevice;presentFrame()V"/^?} else {^//^"Lorg/lwjgl/glfw/GLFW;glfwSwapBuffers(J)V", remap = false^//^?}^/))
+    private static boolean polydium$skipGlPresent(/^? if >= 26.1 {^/GpuDevice device/^?} else {^//^long window^//^?}^/) {
+        return VulkanDevice.active == null;
     }
 }
 *///?}

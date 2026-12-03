@@ -65,6 +65,9 @@ public abstract class MixinMinecraftPresentThread {
     @Unique
     private boolean polydium$frameAcquiredEarly;
 
+    @Unique
+    private boolean polydium$acquireUsesEarly;
+
     @WrapOperation(method = "renderFrame", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/device/GpuSurface;isAcquired()Z", ordinal = 0))
     private boolean polydium$startWithEarlyImage(GpuSurface surface, Operation<Boolean> original) {
         if (this.polydium$imageAcquiredEarly)
@@ -104,9 +107,16 @@ public abstract class MixinMinecraftPresentThread {
         original.call(surface, config);
     }
 
+    @Inject(method = "renderFrame", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/device/GpuSurface;acquireNextTexture()V"))
+    private void polydium$takeEarlyAcquire(boolean advanceGameTime, CallbackInfo ci) {
+        this.polydium$acquireUsesEarly = this.polydium$frameAcquiredEarly;
+        this.polydium$frameAcquiredEarly = false;
+        this.polydium$imageAcquiredEarly = false;
+    }
+
     @WrapOperation(method = "renderFrame", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/device/GpuSurface;acquireNextTexture()V"))
     private void polydium$useEarlyAcquire(GpuSurface surface, Operation<Void> original) throws SurfaceException {
-        if (!this.polydium$frameAcquiredEarly) {
+        if (!this.polydium$acquireUsesEarly) {
             original.call(surface);
 
             return;
@@ -114,8 +124,7 @@ public abstract class MixinMinecraftPresentThread {
 
         SurfaceException failure = this.polydium$earlyAcquireFailure;
 
-        this.polydium$frameAcquiredEarly = false;
-        this.polydium$imageAcquiredEarly = false;
+        this.polydium$acquireUsesEarly = false;
         this.polydium$earlyAcquireFailure = null;
 
         if (failure != null)
@@ -182,6 +191,11 @@ public abstract class MixinMinecraftPresentThread {
 
     @Inject(method = "renderFrame", at = @At("TAIL"))
     private void polydium$acquireNextEarly(boolean advanceGameTime, CallbackInfo ci) {
+        if (this.polydium$acquireUsesEarly) {
+            this.polydium$acquireUsesEarly = false;
+            this.polydium$earlyAcquireFailure = null;
+        }
+
         if (this.polydium$frameAcquiredEarly)
             throw new IllegalStateException("The screen image acquired early was not used by its frame");
 
@@ -220,6 +234,7 @@ public abstract class MixinMinecraftPresentThread {
         this.polydium$imageAcquiredEarly = false;
         this.polydium$earlyAcquireFailure = null;
         this.polydium$frameAcquiredEarly = false;
+        this.polydium$acquireUsesEarly = false;
     }
 
     @Unique
