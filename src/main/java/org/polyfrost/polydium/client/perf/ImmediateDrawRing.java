@@ -39,7 +39,9 @@ public final class ImmediateDrawRing {
 
     public static int upload(ByteBuffer src, int align) {
         int length = src.remaining();
-        demand += length + align;
+        if (length + align <= MAX_SIZE) {
+            demand += length + align;
+        }
         int offset = (cursor + align - 1) / align * align;
         if ((long) offset + length > size) {
             return -1;
