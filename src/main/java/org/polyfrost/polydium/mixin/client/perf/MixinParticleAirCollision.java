@@ -1,6 +1,5 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
-//? if >= 1.21.1 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.particle.Particle;
@@ -51,4 +50,3 @@ public abstract class MixinParticleAirCollision {
         return original.call(context, movement, box, level, colliders);
     }
 }
-//?}

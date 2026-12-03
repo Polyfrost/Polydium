@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.sodium;
 
+//? if >= 1.21.1 {
+
 //? if >= 1.21.8 || < 1.21.4 {
 import net.caffeinemc.mods.sodium.client.render.chunk.translucent_sorting.quad.FullTQuad;
 import net.caffeinemc.mods.sodium.client.render.chunk.vertex.format.ChunkVertexEncoder;
@@ -111,4 +113,5 @@ public abstract class MixinFullTQuadPackedVertices {
         return vertices;
     }
 }
+//?}
 //?}

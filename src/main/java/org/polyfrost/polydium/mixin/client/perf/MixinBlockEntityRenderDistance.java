@@ -1,6 +1,5 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
-//? if >= 1.21.1 {
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -29,4 +28,3 @@ public interface MixinBlockEntityRenderDistance {
         return xd * xd + yd * yd + zd * zd < distance * distance;
     }
 }
-//?}

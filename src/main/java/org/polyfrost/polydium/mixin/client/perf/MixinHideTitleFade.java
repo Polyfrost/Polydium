@@ -2,7 +2,6 @@ package org.polyfrost.polydium.mixin.client.perf;
 
 import org.polyfrost.polydium.client.PolydiumToggles;
 
-//? if >= 1.21.1 {
 //? if >= 26.1 {
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 //?} else {
@@ -32,4 +31,3 @@ public abstract class MixinHideTitleFade {
         this.fading = false;
     }
 }
-//?}

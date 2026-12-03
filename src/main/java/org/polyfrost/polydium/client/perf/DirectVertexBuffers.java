@@ -1,7 +1,13 @@
 package org.polyfrost.polydium.client.perf;
 
 import com.mojang.blaze3d.vertex.BufferBuilder;
+//? if >= 1.21.1 {
 import com.mojang.renderpearl.api.vertex.VertexFormat;
+//?} else {
+/*import net.caffeinemc.mods.sodium.api.vertex.format.VertexFormatDescription;
+import net.caffeinemc.mods.sodium.client.render.vertex.buffer.ExtendedBufferBuilder;
+import org.lwjgl.system.MemoryUtil;
+*///?}
 import org.polyfrost.polydium.mixin.client.perf.ParticleBufferBuilderAccessor;
 import org.slf4j.LoggerFactory;
 import org.spongepowered.asm.mixin.transformer.ClassInfo;
@@ -12,7 +18,10 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 public final class DirectVertexBuffers {
+    //? if >= 1.21.1 {
     private static final String SODIUM_MIXINS = "net.caffeinemc.mods.sodium.";
+    //?} else
+    /*private static final String SODIUM_MIXINS = "me.jellysquid.mods.sodium.";*/
     private static final String OWN_MIXINS = "org.polyfrost.polydium.";
     private static final String IRIS_MIXINS = "net.irisshaders.iris.mixin.vertices.";
     private static final Set<String> HARMLESS_MIXINS = Set.of(
@@ -28,6 +37,7 @@ public final class DirectVertexBuffers {
     private DirectVertexBuffers() {
     }
 
+    //? if >= 1.21.1 {
     public static long reserve(Object writer, VertexFormat format, int stride, int vertices) {
         if (writer.getClass() != BufferBuilder.class || !supported()) {
             return 0L;
@@ -47,6 +57,24 @@ public final class DirectVertexBuffers {
     public static VertexFormat formatOf(Object writer) {
         return writer instanceof BufferBuilder ? ((ParticleBufferBuilderAccessor) writer).polydium$format() : null;
     }
+    //?} else {
+    /*public static long reserve(Object writer, VertexFormatDescription format, int stride, int vertices) {
+        if (writer.getClass() != BufferBuilder.class || !supported()) {
+            return 0L;
+        }
+        if (((ExtendedBufferBuilder) writer).sodium$getFormatDescription() != format) {
+            return 0L;
+        }
+        ParticleBufferBuilderAccessor target = (ParticleBufferBuilderAccessor) writer;
+        int bytes = vertices * stride;
+        target.polydium$ensureCapacity(bytes + stride);
+        int offset = target.polydium$nextElementByte();
+        long pointer = MemoryUtil.memAddress(target.polydium$buffer(), offset);
+        target.polydium$setNextElementByte(offset + bytes);
+        target.polydium$setVertices(target.polydium$vertices() + vertices);
+        return pointer;
+    }
+    *///?}
 
     public static boolean harmless(String mixin, Method method) {
         return mixin.startsWith(OWN_MIXINS)

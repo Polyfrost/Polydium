@@ -1,6 +1,5 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
-//? if >= 1.21.1 {
 import net.minecraft.world.phys.AABB;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Mutable;
@@ -32,4 +31,3 @@ public interface AABBAccessor {
     @Accessor("maxZ")
     void polydium$setMaxZ(double maxZ);
 }
-//?}

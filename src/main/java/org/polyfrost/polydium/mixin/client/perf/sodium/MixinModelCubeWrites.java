@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.sodium;
 
+//? if >= 1.21.1 {
+
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -85,3 +87,4 @@ public abstract class MixinModelCubeWrites {
         return Collections.emptyList();
     }
 }
+//?}

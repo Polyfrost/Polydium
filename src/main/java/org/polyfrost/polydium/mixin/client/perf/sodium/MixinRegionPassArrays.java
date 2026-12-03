@@ -29,7 +29,7 @@ public abstract class MixinRegionPassArrays {
         return this.polydium$lookup(this.polydium$storages, map, pass, original);
     }
 
-    //? if >= 1.21.8 || < 1.21.4 {
+    //? if >= 1.21.8 || (>= 1.21.1 && < 1.21.4) {
     @WrapOperation(
             method = "getCachedBatch",
             at = @At(value = "INVOKE", target = "Ljava/util/Map;get(Ljava/lang/Object;)Ljava/lang/Object;")

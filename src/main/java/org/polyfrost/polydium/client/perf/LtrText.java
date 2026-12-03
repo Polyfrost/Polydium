@@ -1,6 +1,5 @@
 package org.polyfrost.polydium.client.perf;
 
-//? if >= 1.21.1 {
 import com.ibm.icu.lang.UCharacter;
 import com.ibm.icu.lang.UCharacterDirection;
 
@@ -34,4 +33,3 @@ public final class LtrText {
         return true;
     }
 }
-//?}

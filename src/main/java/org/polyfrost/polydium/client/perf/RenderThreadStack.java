@@ -1,6 +1,5 @@
 package org.polyfrost.polydium.client.perf;
 
-//? if >= 1.21.1 {
 import org.lwjgl.system.MemoryStack;
 
 public final class RenderThreadStack {
@@ -25,4 +24,3 @@ public final class RenderThreadStack {
         return stack;
     }
 }
-//?}

@@ -24,7 +24,7 @@ public abstract class MixinGpuProfileSodiumPass {
 
         polydium$outerLabels = GpuProfiler.labels();
         GpuProfiler.pass("sodium terrain");
-        GpuProfiler.pipeline(pass, p -> "sodium:terrain/" + (p.isTranslucent() ? "translucent" : p.supportsFragmentDiscard() ? "cutout" : "solid"));
+        GpuProfiler.pipeline(pass, p -> "sodium:terrain/" + (p./^? if >= 1.21.1 {^/isTranslucent/^?} else {^//^isReverseOrder^//^?}^/() ? "translucent" : p.supportsFragmentDiscard() ? "cutout" : "solid"));
     }
 
     @Inject(method = "render", at = @At("RETURN"), require = 0)

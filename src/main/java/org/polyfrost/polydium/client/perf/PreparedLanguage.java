@@ -1,6 +1,5 @@
 package org.polyfrost.polydium.client.perf;
 
-//? if >= 1.21.1 {
 import net.minecraft.client.resources.language.ClientLanguage;
 import net.minecraft.client.resources.language.LanguageInfo;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
@@ -18,4 +17,3 @@ public record PreparedLanguage(Map<String, LanguageInfo> languages, List<String>
         CompletableFuture<Void> polydium$reload(PreparableReloadListener.PreparationBarrier preparationBarrier, ResourceManager manager, Executor taskExecutor, Executor reloadExecutor/*? if < 1.21.4 {*//*, ProfilerFiller reloadProfiler*//*?}*/);
     }
 }
-//?}

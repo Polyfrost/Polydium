@@ -17,8 +17,15 @@ public class MixinBlockEntityLightCacheChunks {
         BlockEntityLight.invalidateAround(pos.getX(), pos.getY(), pos.getZ());
     }
 
+    //? if >= 1.21.1 {
     @Inject(method = "drop", at = @At("HEAD"))
     private void polydium$forgetChunk(ChunkPos pos, CallbackInfo ci) {
         BlockEntityLight.forgetChunk(pos.getMinBlockX() >> 4, pos.getMinBlockZ() >> 4);
     }
+    //?} else {
+    /*@Inject(method = "drop", at = @At("HEAD"))
+    private void polydium$forgetChunk(int x, int z, CallbackInfo ci) {
+        BlockEntityLight.forgetChunk(x, z);
+    }
+    *///?}
 }

@@ -1,6 +1,5 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
-//? if >= 1.21.1 {
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
@@ -29,4 +28,3 @@ public abstract class MixinBrushableBlockSkip {
         return renderer;
     }
 }
-//?}

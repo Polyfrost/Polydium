@@ -1,6 +1,5 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
-//? if >= 1.21.1 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -17,8 +16,10 @@ import java.util.zip.ZipFile;
 
 @Mixin(FilePackResources.class)
 public abstract class MixinZipPackIndex {
+    //? if >= 1.21.1 {
     @Shadow
     protected abstract String addPrefix(String path);
+    //?}
 
     @WrapOperation(method = "listResources", at = @At(value = "INVOKE", target = "Ljava/util/zip/ZipFile;entries()Ljava/util/Enumeration;"))
     private Enumeration<? extends ZipEntry> polydium$listFromIndex(
@@ -28,7 +29,9 @@ public abstract class MixinZipPackIndex {
         @Local(argsOnly = true, ordinal = 0) String namespace,
         @Local(argsOnly = true, ordinal = 1) String directory
     ) {
+        //? if >= 1.21.1 {
         return ZipPackIndex.entries(zipFile, this.addPrefix(type.getDirectory() + "/" + namespace + "/") + directory + "/");
+        //?} else
+        /*return ZipPackIndex.entries(zipFile, type.getDirectory() + "/" + namespace + "/" + directory + "/");*/
     }
 }
-//?}

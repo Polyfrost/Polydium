@@ -18,6 +18,16 @@ loomx.loom_version = "1.19-SNAPSHOT"
 publish.modrinth = "hbSfT032"
 publish.curseforge = "1740837"
 
+["1.20.1"]
+deps.xaerominimap = "PTqhBV8t"
+deps.xaeroworldmap = "rjV8OOdS"
+mod.mc_compat = "1.20.1"
+mod.mc_releases = ["1.20.1"]
+deps.fabric_api = "0.92.12+1.20.1"
+deps.sodium = "mc1.20.1-0.5.13-fabric"
+mod.sodium_min = "0.5.11"
+deps.iris = "1.7.6+1.20.1"
+
 ["1.21.1"]
 deps.xaerominimap = "ZD6hK4GV"
 deps.xaeroworldmap = "XIR7GzC3"

@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+//? if >= 1.21.1 {
+
 import com.google.common.collect.ImmutableList;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -29,3 +31,4 @@ public abstract class MixinPlayerPassengerCount {
         return count;
     }
 }
+//?}

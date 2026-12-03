@@ -51,6 +51,30 @@ public abstract class MixinEntityCullPartialTick {
         EntityCullLerp.end();
     }
 }
+*///?} else if < 1.21.1 {
+/*import com.llamalad7.mixinextras.sugar.Local;
+import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.world.entity.Entity;
+import org.polyfrost.polydium.client.perf.EntityCullLerp;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+@Mixin(LevelRenderer.class)
+public abstract class MixinEntityCullPartialTick {
+    @ModifyArg(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/EntityRenderDispatcher;shouldRender(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/renderer/culling/Frustum;DDD)Z"), index = 0)
+    private Entity polydium$cullAtPartialTick(Entity entity, @Local(argsOnly = true) float partialTick) {
+        EntityCullLerp.begin(partialTick);
+        return entity;
+    }
+
+    @Inject(method = "renderLevel", at = @At("RETURN"))
+    private void polydium$endCullLerp(CallbackInfo ci) {
+        EntityCullLerp.end();
+    }
+}
 *///?} else if < 26.2 {
 /*import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.DeltaTracker;

@@ -96,7 +96,10 @@ public abstract class MixinDirectVertexGlyph {
             original.call(italic, x, y, pose, builder, red, green, blue, alpha, light);
             return;
         }
+        //? if >= 1.21.1 {
         int color = ColorARGB.fromABGR(ColorABGR.pack(red, green, blue, alpha));
+        //?} else
+        /^int color = Integer.rotateRight(Integer.reverseBytes(ColorABGR.pack(red, green, blue, alpha)), 8);^/
         this.polydium$writeQuad(pointer, true, italic, x, y, 0.0F, pose, color, false, light);
     }
     *///?}
@@ -105,10 +108,17 @@ public abstract class MixinDirectVertexGlyph {
     private void polydium$writeQuad(long pointer, boolean lit, boolean italic, float x, float y, float z, /*? if >= 1.21.5 {*/Matrix4fc/*?} else {*//*Matrix4f*//*?}*/ pose, int color, boolean bold, int light) {
         float x1 = x + this.left;
         float x2 = x + this.right;
-        float h1 = y + this.up;
-        float h2 = y + this.down;
-        float w1 = italic ? 1.0F - 0.25F * this.up : 0.0F;
-        float w2 = italic ? 1.0F - 0.25F * this.down : 0.0F;
+        //? if >= 1.21.1 {
+        float up = this.up;
+        float down = this.down;
+        //?} else {
+        /*float up = this.up - 3.0F;
+        float down = this.down - 3.0F;
+        *///?}
+        float h1 = y + up;
+        float h2 = y + down;
+        float w1 = italic ? 1.0F - 0.25F * up : 0.0F;
+        float w2 = italic ? 1.0F - 0.25F * down : 0.0F;
         float offset = bold ? 0.1F : 0.0F;
         int abgr = ColorARGB.toABGR(color);
         long stride = lit ? GlyphVertex.STRIDE : POLYDIUM_TEXT_STRIDE;

@@ -5,6 +5,8 @@ import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderingRegistry;
 //?} else {
 /*import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandlerRegistry;
 *///?}
+//? if < 1.21.1
+/*import net.fabricmc.fabric.impl.client.rendering.fluid.FluidRenderHandlerRegistryImpl;*/
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
@@ -26,8 +28,10 @@ public final class EnclosedFluid {
 
         //? if >= 26.1 {
         if (FluidRenderingRegistry.getOverride(fluid) != null)
-        //?} else
-        /*if (FluidRenderHandlerRegistry.INSTANCE.getOverride(fluid) != null)*/
+        //?} else if >= 1.21.1 {
+        /*if (FluidRenderHandlerRegistry.INSTANCE.getOverride(fluid) != null)
+        *///?} else
+        /*if (((FluidRenderHandlerRegistryImpl) FluidRenderHandlerRegistry.INSTANCE).getOverride(fluid) != null)*/
             return false;
 
         for (Direction direction : NEIGHBORS) {

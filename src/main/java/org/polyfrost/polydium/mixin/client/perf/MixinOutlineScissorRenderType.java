@@ -13,7 +13,12 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 //?} else {
 /*import com.mojang.blaze3d.systems.RenderSystem;
+//? if >= 1.21.1 {
 import com.mojang.blaze3d.vertex.MeshData;
+//?} else {
+/^import com.llamalad7.mixinextras.sugar.Local;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+^///?}
 import org.polyfrost.polydium.client.PolydiumToggles;
 import org.polyfrost.polydium.client.perf.OutlineScissor;
 import org.spongepowered.asm.mixin.Mixin;
@@ -107,7 +112,7 @@ public abstract class MixinOutlineScissorRenderType {
         }
     }
 }
-*///?} else {
+*///?} else if >= 1.21.1 {
 /*@Mixin(RenderType.class)
 public abstract class MixinOutlineScissorRenderType {
     @Shadow
@@ -123,6 +128,18 @@ public abstract class MixinOutlineScissorRenderType {
             ^///?}
             OutlineScissor.measureDraw(vanillaShader, mesh, RenderSystem.getProjectionMatrix(), RenderSystem.getModelViewMatrix());
         }
+    }
+}
+*///?} else {
+/*@Mixin(RenderType.class)
+public abstract class MixinOutlineScissorRenderType {
+    @Shadow
+    public abstract boolean isOutline();
+
+    @Inject(method = "end", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/BufferUploader;drawWithShader(Lcom/mojang/blaze3d/vertex/BufferBuilder$RenderedBuffer;)V"))
+    private void polydium$measureOutline(CallbackInfo ci, @Local BufferBuilder.RenderedBuffer mesh) {
+        if (PolydiumToggles.outlineScissor && this.isOutline())
+            OutlineScissor.measureDraw(RenderSystem.getShader() == GameRenderer.getRendertypeOutlineShader(), mesh, RenderSystem.getProjectionMatrix(), RenderSystem.getModelViewMatrix());
     }
 }
 *///?}

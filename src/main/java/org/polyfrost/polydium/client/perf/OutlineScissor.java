@@ -3,7 +3,10 @@ package org.polyfrost.polydium.client.perf;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+//? if >= 1.21.1 {
 import com.mojang.blaze3d.vertex.MeshData;
+//?} else
+/*import com.mojang.blaze3d.vertex.BufferBuilder;*/
 //? if >= 1.21.8
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 //? if >= 1.21.5
@@ -206,7 +209,7 @@ public final class OutlineScissor {
         state = BOUNDED;
     }
 
-    public static void measureDraw(boolean vanillaPipeline, MeshData mesh, Matrix4fc projection, Matrix4fc modelView) {
+    public static void measureDraw(boolean vanillaPipeline, /^? if >= 1.21.1 {^/MeshData/^?} else {^//^BufferBuilder.RenderedBuffer^//^?}^/ mesh, Matrix4fc projection, Matrix4fc modelView) {
         if (state != BOUNDED || mesh.drawState().vertexCount() == 0)
             return;
         if (!vanillaPipeline || projection == null) {
@@ -226,8 +229,13 @@ public final class OutlineScissor {
     }
     *///?}
 
+    //? if >= 1.21.1 {
     public static void measureVertices(MeshData mesh, float[] boxes, int offset) {
         MeshData.DrawState drawState = mesh.drawState();
+    //?} else {
+    /*public static void measureVertices(BufferBuilder.RenderedBuffer mesh, float[] boxes, int offset) {
+        BufferBuilder.DrawState drawState = mesh.drawState();
+    *///?}
         ByteBuffer buffer = mesh.vertexBuffer();
         int stride = drawState.format().getVertexSize();
         int count = drawState.vertexCount();
@@ -406,7 +414,7 @@ public final class OutlineScissor {
 
     private static boolean isVanillaChain() {
         for (String file : VANILLA_FILES) {
-            Optional<Resource> resource = Minecraft.getInstance().getResourceManager().getResource(Identifier.withDefaultNamespace(file));
+            Optional<Resource> resource = Minecraft.getInstance().getResourceManager().getResource(/*? if >= 1.21.1 {*/Identifier.withDefaultNamespace(file)/*?} else {*//*new Identifier(file)*//*?}*/);
             if (resource.isPresent() && !resource.get().sourcePackId().equals(BuiltInPackSource.VANILLA_ID))
                 return false;
         }

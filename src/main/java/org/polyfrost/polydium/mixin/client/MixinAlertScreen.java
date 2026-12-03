@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client;
 
+//? if >= 1.21.1 {
+
 import net.minecraft.client.gui.screens.AlertScreen;
 import org.polyfrost.polydium.client.VulkanPrompt;
 import org.spongepowered.asm.mixin.Mixin;
@@ -13,3 +15,4 @@ public abstract class MixinAlertScreen {
         return (Object) this instanceof VulkanPrompt.Notice ? Math.min(width, VulkanPrompt.Notice.MAX_WIDTH) : width;
     }
 }
+//?}

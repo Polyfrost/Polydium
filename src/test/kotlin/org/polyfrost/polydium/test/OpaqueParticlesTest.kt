@@ -25,8 +25,10 @@ import net.minecraft.resources.Identifier
 //?} else {
 /^import net.minecraft.resources.ResourceLocation
 ^///?}
-//? if < 1.21.10
+//? if >= 1.21.1 && < 1.21.10
 /^import net.minecraft.server.packs.resources.ResourceMetadata^/
+//? if < 1.21.1
+/^import net.minecraft.client.resources.metadata.animation.AnimationMetadataSection^/
 
 class OpaqueParticlesTest {
     //? if < 1.21.10 {
@@ -44,13 +46,17 @@ class OpaqueParticlesTest {
         ^///?}
         //? if >= 1.21.11 {
         val id = Identifier.withDefaultNamespace("test")
-        //?} else {
+        //?} else if >= 1.21.1 {
         /^val id = ResourceLocation.withDefaultNamespace("test")
+        ^///?} else {
+        /^val id = ResourceLocation("test")
         ^///?}
         //? if >= 1.21.10 {
         val contents = SpriteContents(id, FrameSize(1, 1), image)
-        //?} else {
+        //?} else if >= 1.21.1 {
         /^val contents = SpriteContents(id, FrameSize(1, 1), image, ResourceMetadata.EMPTY)
+        ^///?} else {
+        /^val contents = SpriteContents(id, FrameSize(1, 1), image, AnimationMetadataSection.EMPTY)
         ^///?}
         return contents.use {
             val constructor = TextureAtlasSprite::class.java.declaredConstructors.single().apply { isAccessible = true }

@@ -1,6 +1,5 @@
 package org.polyfrost.polydium.client.perf;
 
-//? if >= 1.21.1 {
 import net.minecraft.world.level.material.MapColor;
 
 public final class MapColorTable {
@@ -19,4 +18,3 @@ public final class MapColorTable {
         return COLORS[packedId & 0xFF];
     }
 }
-//?}

@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.sodium;
 
+//? if >= 1.21.1 {
+
 //? if >= 1.21.8 || < 1.21.4 {
 import java.util.Arrays;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -63,4 +65,5 @@ public abstract class MixinSortReuse implements SharedQuadSorter {
         return perm;
     }
 }
+//?}
 //?}

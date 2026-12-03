@@ -16,7 +16,10 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.MeshData;
 *///?} else {
 /*import com.mojang.blaze3d.systems.RenderSystem;
+//? if >= 1.21.1 {
 import com.mojang.blaze3d.vertex.MeshData;
+//?} else
+/^import com.mojang.blaze3d.vertex.BufferBuilder;^/
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Shadow;
 *///?}
@@ -79,8 +82,13 @@ public abstract class MixinOutlineScissorPostPass {
     @Final
     public RenderTarget outTarget;
 
+    //? if >= 1.21.1 {
     @WrapOperation(method = "process", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/BufferUploader;draw(Lcom/mojang/blaze3d/vertex/MeshData;)V"))
     private void polydium$drawInsideOutline(MeshData mesh, Operation<Void> original) {
+    //?} else {
+    /^@WrapOperation(method = "process", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/BufferUploader;draw(Lcom/mojang/blaze3d/vertex/BufferBuilder$RenderedBuffer;)V"))
+    private void polydium$drawInsideOutline(BufferBuilder.RenderedBuffer mesh, Operation<Void> original) {
+    ^///?}
         boolean scissor = OutlineScissor.isOutlinePass((PostPass) (Object) this) && OutlineScissor.enableGlScissor(this.outTarget.width, this.outTarget.height);
         try {
             original.call(mesh);

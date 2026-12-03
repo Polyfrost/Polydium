@@ -1,6 +1,5 @@
 package org.polyfrost.polydium.client.perf;
 
-//? if >= 1.21.1 {
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -18,4 +17,3 @@ public final class BackgroundCleanup {
         EXECUTOR.execute(task);
     }
 }
-//?}

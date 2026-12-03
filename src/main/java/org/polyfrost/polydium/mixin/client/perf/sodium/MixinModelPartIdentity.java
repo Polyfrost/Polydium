@@ -38,7 +38,7 @@ public abstract class MixinModelPartIdentity {
     }
 
     @WrapWithCondition(
-            method = "render(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;III)V",
+            method = /*? if >= 1.21.1 {*/"render(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;III)V"/*?} else {*//*"render(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;IIFFFF)V"*//*?}*/,
             at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;pushPose()V")
     )
     private boolean polydium$skipIdentityPush(PoseStack poseStack) {
@@ -46,7 +46,7 @@ public abstract class MixinModelPartIdentity {
     }
 
     @WrapWithCondition(
-            method = "render(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;III)V",
+            method = /*? if >= 1.21.1 {*/"render(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;III)V"/*?} else {*//*"render(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;IIFFFF)V"*//*?}*/,
             at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;popPose()V")
     )
     private boolean polydium$skipIdentityPop(PoseStack poseStack) {

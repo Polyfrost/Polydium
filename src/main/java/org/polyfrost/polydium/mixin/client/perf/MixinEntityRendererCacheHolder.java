@@ -1,6 +1,5 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
-//? if >= 1.21.1 {
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import org.polyfrost.polydium.client.perf.EntityRendererCacheHolder;
@@ -22,4 +21,3 @@ public class MixinEntityRendererCacheHolder implements EntityRendererCacheHolder
         this.polydium$rendererCache = entry;
     }
 }
-//?}

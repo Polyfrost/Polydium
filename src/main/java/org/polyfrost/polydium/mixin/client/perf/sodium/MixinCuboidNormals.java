@@ -28,7 +28,10 @@ public abstract class MixinCuboidNormals {
     private static int polydium$flipOppositeNormal(Matrix3f matrix, boolean skipNormalization, Direction direction) {
         if (polydium$lastDirection == direction.getOpposite()) {
             polydium$lastDirection = null;
+            //? if >= 1.21.1 {
             return NormI8.flipPacked(polydium$lastNormal);
+            //?} else
+            /*return (-(polydium$lastNormal >> 16) & 0xFF) << 16 | (-(polydium$lastNormal >> 8) & 0xFF) << 8 | -polydium$lastNormal & 0xFF;*/
         }
         int normal = MatrixHelper.transformNormal(matrix, skipNormalization, direction);
         polydium$lastDirection = direction;

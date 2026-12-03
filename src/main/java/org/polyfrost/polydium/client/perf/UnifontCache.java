@@ -1,7 +1,6 @@
 //~ identifier
 package org.polyfrost.polydium.client.perf;
 
-//? if >= 1.21.1 {
 import net.minecraft.client.gui.font.providers.UnihexProvider;
 import net.minecraft.resources.Identifier;
 
@@ -50,4 +49,3 @@ public final class UnifontCache {
     private record Entry(byte[] digest, UnihexProvider provider) {
     }
 }
-//?}

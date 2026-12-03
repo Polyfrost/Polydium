@@ -1,6 +1,5 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
-//? if >= 1.21.1 {
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import org.lwjgl.system.MemoryStack;
@@ -17,4 +16,3 @@ public class MixinRenderThreadStack {
         return original.call();
     }
 }
-//?}

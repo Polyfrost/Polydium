@@ -1,6 +1,5 @@
 package org.polyfrost.polydium.client.perf;
 
-//? if >= 1.21.1 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 
 import java.util.Map;
@@ -26,4 +25,3 @@ public interface EntityRendererCacheHolder {
         return renderer;
     }
 }
-//?}

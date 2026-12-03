@@ -1,6 +1,5 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
-//? if >= 1.21.1 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.SheetedDecalTextureGenerator;
@@ -15,7 +14,7 @@ public abstract class MixinDecalRotationCache {
     @Unique
     private static final Quaternionf[] polydium$ROTATIONS = polydium$rotations();
 
-    @WrapOperation(method = "setNormal", at = @At(value = "INVOKE", target = "Lnet/minecraft/core/Direction;getRotation()Lorg/joml/Quaternionf;"))
+    @WrapOperation(method = /*? if >= 1.21.1 {*/"setNormal"/*?} else {*//*"endVertex"*//*?}*/, at = @At(value = "INVOKE", target = "Lnet/minecraft/core/Direction;getRotation()Lorg/joml/Quaternionf;"))
     private Quaternionf polydium$cachedRotation(Direction direction, Operation<Quaternionf> original) {
         return polydium$ROTATIONS[direction.ordinal()];
     }
@@ -37,4 +36,3 @@ public abstract class MixinDecalRotationCache {
         return rotations;
     }
 }
-//?}

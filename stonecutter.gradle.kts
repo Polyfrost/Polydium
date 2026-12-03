@@ -91,6 +91,16 @@ stonecutter parameters {
                 "systems.GpuBackend", "systems.GpuDeviceBackend", "systems.RenderPassBackend",
             )) replace("com.mojang.blaze3d.$name", "org.polyfrost.polydium.vulkan.compat.${name.substringAfterLast('.')}")
         }
+        string(eval(current.version, "< 1.21.1")) {
+            replace("chat.contents.PlainTextContents", "chat.contents.LiteralContents")
+            replace("instanceof PlainTextContents", "instanceof LiteralContents")
+            replace("world.level.chunk.status.ChunkStatus", "world.level.chunk.ChunkStatus")
+            replace("net.caffeinemc.mods.sodium.client.", "me.jellysquid.mods.sodium.client.")
+            replace("net/caffeinemc/mods/sodium/client/", "me/jellysquid/mods/sodium/client/")
+            replace("EntityVertex", "ModelVertex")
+            replace("LevelSlice", "WorldSlice")
+            replace("PalettedContainerROExtension", "ReadableContainerExtended")
+        }
         string(eval(current.version, "< 26.3")) {
             for ((new, old) in renderpearlRenames) {
                 replace("com.mojang.$new", "com.mojang.$old")

@@ -1,6 +1,5 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
-//? if >= 1.21.1 {
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 //? if >= 1.21.4
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -28,4 +27,3 @@ public abstract class MixinFullCubeShape {
         return FullCubeShape.canonical(face);
     }
 }
-//?}

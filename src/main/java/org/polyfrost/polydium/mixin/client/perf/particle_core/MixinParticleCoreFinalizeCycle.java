@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.particle_core;
 
+//? if >= 1.21.1 {
+
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.particle.ParticleEngine;
@@ -28,3 +30,4 @@ public abstract class MixinParticleCoreFinalizeCycle {
         return cycling != null ? cycling : original.call(particles);
     }
 }
+//?}

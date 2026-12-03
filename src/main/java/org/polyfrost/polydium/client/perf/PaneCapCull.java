@@ -1,7 +1,6 @@
 //~ identifier
 package org.polyfrost.polydium.client.perf;
 
-//? if >= 1.21.1 {
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
@@ -51,7 +50,7 @@ public final class PaneCapCull {
         ResourceManager resources = minecraft.getResourceManager();
         for (String template : TEMPLATES) {
             String path = "models/block/" + template + ".json";
-            String pack = resources.getResource(Identifier.withDefaultNamespace(path))
+            String pack = resources.getResource(/*? if >= 1.21.1 {*/Identifier.withDefaultNamespace(path)/*?} else {*//*new Identifier(path)*//*?}*/)
                     .map(resource -> resource.sourcePackId()).orElse("vanilla");
             if (!"vanilla".equals(pack)) {
                 return standDown(path + " comes from pack " + pack);
@@ -68,4 +67,3 @@ public final class PaneCapCull {
         return false;
     }
 }
-//?}

@@ -1,6 +1,5 @@
 package org.polyfrost.polydium.client.perf;
 
-//? if >= 1.21.1 {
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.lang.ref.WeakReference;
 import net.minecraft.core.BlockPos;
@@ -52,4 +51,3 @@ public final class EntityShadowBlockCache {
     public record Entry(VoxelShape shape, int brightness) {
     }
 }
-//?}

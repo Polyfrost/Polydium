@@ -70,8 +70,10 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
     /*private static final String[] SODIUM_PERF_VERSIONS = {"0.7.3"};
     *///?} else if >= 1.21.4 {
     /*private static final String[] SODIUM_PERF_VERSIONS = {"0.6.13"};
-    *///?} else {
+    *///?} else if >= 1.21.1 {
     /*private static final String[] SODIUM_PERF_VERSIONS = {"0.8.13"};
+    *///?} else {
+    /*private static final String[] SODIUM_PERF_VERSIONS = {"0.5.13"};
     *///?}
 
     private static final String SODIUM_VERSION = FabricLoader.getInstance().getModContainer("sodium")

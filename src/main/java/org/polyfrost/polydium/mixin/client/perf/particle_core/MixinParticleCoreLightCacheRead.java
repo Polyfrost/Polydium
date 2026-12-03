@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.particle_core;
 
+//? if >= 1.21.1 {
+
 import net.minecraft.client.particle.Particle;
 import org.polyfrost.polydium.client.PolydiumToggles;
 import org.spongepowered.asm.mixin.Mixin;
@@ -24,3 +26,4 @@ public abstract class MixinParticleCoreLightCacheRead {
         return raced != null ? raced : light;
     }
 }
+//?}

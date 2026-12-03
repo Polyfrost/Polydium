@@ -1,6 +1,5 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
-//? if >= 1.21.1 {
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -53,7 +52,7 @@ public class MixinEntityShadowBlockCache {
     }
     //?} else {
     /*@Shadow
-    private static void shadowVertex(PoseStack.Pose pose, VertexConsumer buffer, int color, float x, float y, float z, float u, float v) {
+    private static void shadowVertex(PoseStack.Pose pose, VertexConsumer buffer, /^? if >= 1.21.1 {^/int/^?} else {^//^float^//^?}^/ color, float x, float y, float z, float u, float v) {
         throw new AssertionError();
     }
 
@@ -71,7 +70,10 @@ public class MixinEntityShadowBlockCache {
         if (alpha < 0.0F) {
             return;
         }
+        //? if >= 1.21.1 {
         int color = Mth.floor(Math.min(alpha, 1.0F) * 255.0F) << 24 | 0xFFFFFF;
+        //?} else
+        /^float color = Math.min(alpha, 1.0F);^/
         AABB bounds = entry.shape().bounds();
         float minX = (float) (pos.getX() + bounds.minX - x);
         float maxX = (float) (pos.getX() + bounds.maxX - x);
@@ -89,4 +91,3 @@ public class MixinEntityShadowBlockCache {
     }
     *///?}
 }
-//?}

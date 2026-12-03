@@ -1,6 +1,5 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
-//? if >= 1.21.1 {
 //? if >= 1.21.10 {
 import com.mojang.blaze3d.vertex.CompactVectorArray;
 //?} else {
@@ -9,7 +8,14 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import org.joml.Vector3f;
 import org.polyfrost.polydium.client.perf.SortCentroidScope;
 *///?}
+//? if >= 1.21.1 {
 import com.mojang.blaze3d.vertex.MeshData;
+//?} else {
+/*import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import java.nio.ByteBuffer;
+import org.spongepowered.asm.mixin.Shadow;
+*///?}
 import com.mojang.renderpearl.api.vertex.VertexFormat;
 import com.mojang.renderpearl.api.vertex.VertexFormatElement;
 import org.lwjgl.system.MemoryUtil;
@@ -29,7 +35,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 
+//? if >= 1.21.1 {
 @Mixin(MeshData.class)
+//?} else
+/*@Mixin(BufferBuilder.class)*/
 public abstract class MixinTranslucentSortCentroids {
     //? if >= 26.2 {
     @WrapMethod(method = "decodeQuadCentroids")
@@ -53,6 +62,7 @@ public abstract class MixinTranslucentSortCentroids {
     /*@Unique
     private static final Int2ObjectOpenHashMap<Vector3f[]> POLYDIUM_CENTROIDS = new Int2ObjectOpenHashMap<>();
 
+    //? if >= 1.21.1 {
     @WrapMethod(method = "unpackQuadCentroids")
     private static Vector3f[] polydium$decodeFromMemory(ByteBuffer buffer, int vertexCount, VertexFormat format, Operation<Vector3f[]> original) {
         if (format.getOffset(VertexFormatElement.POSITION) == 0 && format.getVertexSize() % 4 == 0) {
@@ -63,6 +73,30 @@ public abstract class MixinTranslucentSortCentroids {
         }
         return original.call(buffer, vertexCount, format);
     }
+    //?} else {
+    /^@Shadow
+    private ByteBuffer buffer;
+
+    @Shadow
+    private int renderedBufferPointer;
+
+    @Shadow
+    private int vertices;
+
+    @Shadow
+    private VertexFormat format;
+
+    @WrapMethod(method = "makeQuadSortingPoints")
+    private Vector3f[] polydium$decodeFromMemory(Operation<Vector3f[]> original) {
+        if (this.format.getElements().get(0) == DefaultVertexFormat.ELEMENT_POSITION && this.format.getVertexSize() % 4 == 0) {
+            Vector3f[] centroids = polydium$centroids(this.vertices / 4);
+            if (polydium$decode(this.buffer, this.vertices, this.format.getVertexSize(), this.renderedBufferPointer - this.buffer.position(), centroids, 0)) {
+                return centroids;
+            }
+        }
+        return original.call();
+    }
+    ^///?}
 
     @Unique
     private static Vector3f[] polydium$centroids(int count) {
@@ -116,4 +150,3 @@ public abstract class MixinTranslucentSortCentroids {
         return true;
     }
 }
-//?}

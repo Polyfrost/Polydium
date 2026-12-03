@@ -46,7 +46,7 @@ public final class OpaqueParticles {
     }
     //?} else if >= 1.21.4 {
     /^public static final ParticleRenderType TERRAIN_SHEET = new ParticleRenderType("POLYDIUM_TERRAIN_SHEET_OPAQUE", RenderType.opaqueParticle(TextureAtlas.LOCATION_BLOCKS));
-    ^///?} else {
+    ^///?} else if >= 1.21.1 {
     /^public static final ParticleRenderType TERRAIN_SHEET = new ParticleRenderType() {
         @Override
         public BufferBuilder begin(Tesselator tesselator, TextureManager textureManager) {
@@ -54,6 +54,26 @@ public final class OpaqueParticles {
             RenderSystem.depthMask(true);
             RenderSystem.setShaderTexture(0, TextureAtlas.LOCATION_BLOCKS);
             return tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
+        }
+
+        @Override
+        public String toString() {
+            return "POLYDIUM_TERRAIN_SHEET_OPAQUE";
+        }
+    };
+    ^///?} else {
+    /^public static final ParticleRenderType TERRAIN_SHEET = new ParticleRenderType() {
+        @Override
+        public void begin(BufferBuilder bufferBuilder, TextureManager textureManager) {
+            RenderSystem.disableBlend();
+            RenderSystem.depthMask(true);
+            RenderSystem.setShaderTexture(0, TextureAtlas.LOCATION_BLOCKS);
+            bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
+        }
+
+        @Override
+        public void end(Tesselator tesselator) {
+            tesselator.end();
         }
 
         @Override

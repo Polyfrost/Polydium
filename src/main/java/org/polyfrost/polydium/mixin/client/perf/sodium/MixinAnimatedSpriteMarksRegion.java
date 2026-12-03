@@ -18,9 +18,12 @@ public abstract class MixinAnimatedSpriteMarksRegion {
     //? if >= 26.1 {
     @Inject(method = {"setSectionRenderState", "clearSectionRenderState"}, at = @At("TAIL"))
     private void polydium$invalidateSpriteMarks(CallbackInfo ci) {
-    //?} else {
+    //?} else if >= 1.21.1 {
     /*@Inject(method = {"setRenderState", "clearRenderState"}, at = @At("TAIL"))
     private void polydium$invalidateSpriteMarks(CallbackInfoReturnable<Boolean> cir) {
+    *///?} else {
+    /*@Inject(method = {"setRenderState", "clearRenderState"}, at = @At("TAIL"))
+    private void polydium$invalidateSpriteMarks(CallbackInfo ci) {
     *///?}
         SpriteMarkVersion.bump();
     }

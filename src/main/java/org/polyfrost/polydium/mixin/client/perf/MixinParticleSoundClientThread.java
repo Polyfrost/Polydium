@@ -36,11 +36,13 @@ public abstract class MixinParticleSoundClientThread {
             ci.cancel();
     }
 
+    //? if >= 1.21.1 {
     @Inject(method = "playLocalSound(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/sounds/SoundEvent;Lnet/minecraft/sounds/SoundSource;FF)V", at = @At("HEAD"), cancellable = true)
     private void polydium$playEntityOnClientThread(Entity entity, SoundEvent sound, SoundSource source, float volume, float pitch, CallbackInfo ci) {
         if (polydium$handOff(() -> ((ClientLevel) (Object) this).playLocalSound(entity, sound, source, volume, pitch)))
             ci.cancel();
     }
+    //?}
 
     //? if >= 1.21.5 {
     @Inject(method = "playPlayerSound", at = @At("HEAD"), cancellable = true)

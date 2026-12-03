@@ -1,6 +1,5 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
-//? if >= 1.21.1 {
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 //? if >= 26.1 {
@@ -18,6 +17,8 @@ import net.minecraft.client.renderer.block.model.BlockModel;
 *///?}
 import net.minecraft.core.Direction;
 import org.joml.Vector3fc;
+//? if < 1.21.1
+/*import org.objectweb.asm.Opcodes;*/
 import org.polyfrost.polydium.client.perf.PaneCapCull;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -33,13 +34,17 @@ public abstract class MixinPaneCapCull {
             /*method = "method_67933",
             *///?} else if >= 1.21.4 {
             /*method = "bakeElements",
-            *///?} else {
+            *///?} else if >= 1.21.1 {
             /*method = "bake(Lnet/minecraft/client/resources/model/ModelBaker;Lnet/minecraft/client/renderer/block/model/BlockModel;Ljava/util/function/Function;Lnet/minecraft/client/resources/model/ModelState;Z)Lnet/minecraft/client/resources/model/BakedModel;",
+            *///?} else {
+            /*method = "bake(Lnet/minecraft/client/resources/model/ModelBaker;Lnet/minecraft/client/renderer/block/model/BlockModel;Ljava/util/function/Function;Lnet/minecraft/client/resources/model/ModelState;Lnet/minecraft/resources/ResourceLocation;Z)Lnet/minecraft/client/resources/model/BakedModel;",
             *///?}
             //? if >= 26.1 {
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/resources/model/cuboid/CuboidFace;cullForDirection()Lnet/minecraft/core/Direction;")
-            //?} else {
+            //?} else if >= 1.21.1 {
             /*at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/block/model/BlockElementFace;cullForDirection()Lnet/minecraft/core/Direction;")
+            *///?} else {
+            /*at = @At(value = "FIELD", opcode = Opcodes.GETFIELD, target = "Lnet/minecraft/client/renderer/block/model/BlockElementFace;cullForDirection:Lnet/minecraft/core/Direction;")
             *///?}
     )
     private /*? if >= 1.21.4 {*/static /*?}*/Direction polydium$capCullFace(Direction cullFace, @Local /*? if >= 26.1 {*/CuboidModelElement/*?} else {*//*BlockElement*//*?}*/ element, @Local Direction facing) {
@@ -59,4 +64,3 @@ public abstract class MixinPaneCapCull {
         return PaneCapCull.cullFace(from.x(), from.y(), from.z(), to.x(), to.y(), to.z(), facing);
     }
 }
-//?}

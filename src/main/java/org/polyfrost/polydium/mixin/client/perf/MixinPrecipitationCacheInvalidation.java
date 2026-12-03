@@ -1,6 +1,5 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
-//? if >= 1.21.1 {
 import net.minecraft.client.multiplayer.ClientChunkCache;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -29,4 +28,3 @@ public class MixinPrecipitationCacheInvalidation {
         ((PrecipitationCache.Access) this.level).polydium$precipitationCache().clear();
     }
 }
-//?}

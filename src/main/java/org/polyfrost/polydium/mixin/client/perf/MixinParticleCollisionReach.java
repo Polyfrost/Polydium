@@ -1,6 +1,5 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
-//? if >= 1.21.1 {
 import net.minecraft.world.level.chunk.PalettedContainer;
 import org.polyfrost.polydium.client.perf.ParticleAirCollision;
 import org.spongepowered.asm.mixin.Mixin;
@@ -62,4 +61,3 @@ public abstract class MixinParticleCollisionReach implements ParticleAirCollisio
         this.polydium$bumpPaletteVersion();
     }
 }
-//?}

@@ -23,7 +23,10 @@ public abstract class MixinRegionList {
 
     @Unique
     private final SwapRemoveIterator<RenderRegion> polydium$regionList =
+        //? if >= 1.21.1 {
         new SwapRemoveIterator<>(region -> this.regions.remove(RenderRegion.key(region.getX(), region.getY(), region.getZ())));
+        //?} else
+        /*new SwapRemoveIterator<>(region -> this.regions.remove(RenderRegion.key(region.getChunkX() / RenderRegion.REGION_WIDTH, region.getChunkY() / RenderRegion.REGION_HEIGHT, region.getChunkZ() / RenderRegion.REGION_LENGTH)));*/
 
     @WrapOperation(method = "update", at = @At(value = "INVOKE", target = "Lit/unimi/dsi/fastutil/objects/ReferenceCollection;iterator()Lit/unimi/dsi/fastutil/objects/ObjectIterator;"))
     private ObjectIterator<RenderRegion> polydium$iterateList(ReferenceCollection<RenderRegion> values, Operation<ObjectIterator<RenderRegion>> original) {
