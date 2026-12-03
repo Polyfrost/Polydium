@@ -82,7 +82,6 @@ public class PolydiumToggles {
     //? if >= 1.21.11
     @Switch(title = "Animated Sprite Order", description = "Draws interpolated animated textures before frame-switching ones so each atlas pass binds each pipeline once. Applies from the next resource reload.")
     public static boolean animatedSpriteOrder = true;
-    //? if >= 26.2
     @Switch(title = "Nearest Plane Quad Order", description = "With Sodium, draws each terrain face direction's quads nearest plane first so the GPU shades fewer hidden faces. Applies to sections built after the change.")
     public static boolean nearestPlaneQuadOrder = true;
     //? if >= 26.2
