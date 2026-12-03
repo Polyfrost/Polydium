@@ -9,13 +9,17 @@ import java.nio.ByteBuffer;
 
 public final class ImmediateDrawRing {
     private static final int USAGE = GpuBuffer.USAGE_MAP_WRITE | GpuBuffer.USAGE_VERTEX | GpuBuffer.USAGE_INDEX;
-    private static final int MAX_SIZE = 1 << 30;
+    private static final int MIN_SIZE = 4 << 20;
+    private static final int MAX_SIZE = 32 << 20;
+    private static final int SHRINK_FRAMES = 600;
 
     private static MappableRingBuffer ring;
     private static GpuBuffer active;
-    private static int size = 4 << 20;
+    private static int size = MIN_SIZE;
     private static int cursor;
     private static long demand;
+    private static long peakDemand;
+    private static int peakFrames;
     private static int vertexOffset;
 
     private ImmediateDrawRing() {
@@ -69,6 +73,17 @@ public final class ImmediateDrawRing {
         if (demand > size && size < MAX_SIZE) {
             size = (int) Math.min(MAX_SIZE, Long.highestOneBit(demand - 1) << 1);
             close();
+            peakDemand = 0;
+            peakFrames = 0;
+        }
+        peakDemand = Math.max(peakDemand, demand);
+        if (++peakFrames >= SHRINK_FRAMES) {
+            if (size > MIN_SIZE && peakDemand <= size / 4) {
+                size = (int) Math.max(MIN_SIZE, Long.highestOneBit(Math.max(peakDemand, 2) - 1) << 1);
+                close();
+            }
+            peakDemand = 0;
+            peakFrames = 0;
         }
         demand = 0;
     }
