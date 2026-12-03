@@ -67,6 +67,7 @@ val renderpearlRenames = mapOf(
     "renderpearl.backend.vulkan.VulkanGpuSurface" to "blaze3d.vulkan.VulkanGpuSurface",
     "renderpearl.backend.vulkan.VulkanGpuTexture" to "blaze3d.vulkan.VulkanGpuTexture",
     "renderpearl.backend.vulkan.VulkanGpuTextureView" to "blaze3d.vulkan.VulkanGpuTextureView",
+    "renderpearl.backend.vulkan.VulkanInstance" to "blaze3d.vulkan.VulkanInstance",
     "renderpearl.backend.vulkan.VulkanQueue" to "blaze3d.vulkan.VulkanQueue",
     "renderpearl.backend.vulkan.VulkanQueryPool" to "blaze3d.vulkan.VulkanQueryPool",
     "renderpearl.backend.vulkan.VulkanRenderPass" to "blaze3d.vulkan.VulkanRenderPass",

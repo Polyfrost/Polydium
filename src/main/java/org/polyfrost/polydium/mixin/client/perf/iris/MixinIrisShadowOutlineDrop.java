@@ -1,6 +1,6 @@
 package org.polyfrost.polydium.mixin.client.perf.iris;
 
-//? if >= 1.21.11 && < 26.2 {
+//? if >= 1.21.10 && < 26.2 {
 /*import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.MeshData;
 import net.minecraft.client.renderer.OutlineBufferSource;

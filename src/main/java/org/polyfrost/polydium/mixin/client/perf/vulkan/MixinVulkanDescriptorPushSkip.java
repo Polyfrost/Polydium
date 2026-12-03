@@ -2,27 +2,33 @@ package org.polyfrost.polydium.mixin.client.perf.vulkan;
 
 //? if >= 26.2 {
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.backend.vulkan.VulkanRenderPass;
 import com.mojang.renderpearl.backend.vulkan.VulkanRenderPipeline;
-//? if < 26.3 {
-/*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.mojang.blaze3d.vulkan.VulkanBindGroupLayout;
+//? if >= 26.3 {
+import it.unimi.dsi.fastutil.objects.ReferenceArrayList;
+//?} else {
+/*import com.mojang.blaze3d.vulkan.VulkanBindGroupLayout;
+import com.mojang.blaze3d.vulkan.VulkanGpuSampler;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
+import com.mojang.renderpearl.backend.vulkan.VulkanGpuTextureView;
+import org.spongepowered.asm.mixin.injection.Coerce;
 import java.util.HashMap;
 *///?}
 import it.unimi.dsi.fastutil.objects.ReferenceList;
 import org.lwjgl.vulkan.VkCommandBuffer;
 import org.polyfrost.polydium.client.perf.VulkanDynamicState;
+import org.polyfrost.polydium.client.perf.VulkanPassPool;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
-//? if < 26.3
-/*import org.spongepowered.asm.mixin.Unique;*/
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(VulkanRenderPass.class)
-public abstract class MixinVulkanDescriptorPushSkip {
+public abstract class MixinVulkanDescriptorPushSkip implements VulkanPassPool.Releasable {
     @Shadow
     protected VulkanRenderPipeline pipeline;
 
@@ -33,10 +39,30 @@ public abstract class MixinVulkanDescriptorPushSkip {
     @Final
     private VkCommandBuffer commandBuffer;
 
+    @Unique
+    private boolean polydium$released;
+
     //? if >= 26.3 {
     @Shadow
     @Final
     protected ReferenceList<Object> uniforms;
+
+    @WrapOperation(method = "<init>", at = @At(value = "NEW", target = "()Lit/unimi/dsi/fastutil/objects/ReferenceArrayList;"))
+    private ReferenceArrayList<Object> polydium$pooledUniforms(Operation<ReferenceArrayList<Object>> original) {
+        ReferenceArrayList<Object> list = VulkanPassPool.pollList();
+        return list != null ? list : original.call();
+    }
+
+    @Override
+    public void polydium$release() {
+        if (this.polydium$released || !RenderSystem.isOnRenderThread()) {
+            return;
+        }
+        this.polydium$released = true;
+        if (this.uniforms instanceof ReferenceArrayList<Object> list) {
+            VulkanPassPool.offer(list);
+        }
+    }
     //?} else {
     /*@Shadow
     @Final
@@ -47,10 +73,44 @@ public abstract class MixinVulkanDescriptorPushSkip {
     protected HashMap<String, Object> textures;
 
     @Unique
-    private Object[] polydium$uniformSlots = VulkanDynamicState.NO_SLOTS;
+    private Object[] polydium$uniformSlots = VulkanPassPool.pollSlots();
 
     @Unique
-    private Object[] polydium$textureSlots = VulkanDynamicState.NO_SLOTS;
+    private Object[] polydium$textureSlots = VulkanPassPool.pollSlots();
+
+    @WrapOperation(method = "<init>", at = @At(value = "NEW", target = "()Ljava/util/HashMap;"))
+    private HashMap<Object, Object> polydium$pooledMap(Operation<HashMap<Object, Object>> original) {
+        HashMap<Object, Object> map = VulkanPassPool.pollMap();
+        return map != null ? map : original.call();
+    }
+
+    @Override
+    public void polydium$release() {
+        if (this.polydium$released || !RenderSystem.isOnRenderThread()) {
+            return;
+        }
+        this.polydium$released = true;
+        VulkanPassPool.offer(this.uniforms);
+        VulkanPassPool.offer(this.textures);
+        VulkanPassPool.offer(this.polydium$uniformSlots);
+        VulkanPassPool.offer(this.polydium$textureSlots);
+        this.polydium$uniformSlots = VulkanDynamicState.NO_SLOTS;
+        this.polydium$textureSlots = VulkanDynamicState.NO_SLOTS;
+    }
+
+    @Coerce
+    @WrapOperation(
+        method = "bindTexture",
+        at = @At(value = "NEW", target = "(Lcom/mojang/renderpearl/backend/vulkan/VulkanGpuTextureView;Lcom/mojang/blaze3d/vulkan/VulkanGpuSampler;)Lcom/mojang/renderpearl/backend/vulkan/VulkanRenderPass$TextureViewAndSampler;")
+    )
+    private Object polydium$sharedBinding(VulkanGpuTextureView view, VulkanGpuSampler sampler, Operation<Object> original) {
+        Object binding = VulkanPassPool.binding(view, sampler);
+        if (binding == null) {
+            binding = original.call(view, sampler);
+            VulkanPassPool.remember(binding);
+        }
+        return binding;
+    }
 
     @WrapOperation(
         method = {

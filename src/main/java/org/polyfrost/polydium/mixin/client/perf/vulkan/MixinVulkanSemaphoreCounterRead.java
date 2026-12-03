@@ -34,6 +34,9 @@ public class MixinVulkanSemaphoreCounterRead {
     @WrapMethod(method = "awaitSubmitCompletion(JJ)Z")
     private boolean polydium$readSubmitCounter(long submitIndex, long timeout, Operation<Boolean> original) {
         if (timeout != 0L) {
+            if (submitIndex == currentSubmitIndex && submitIndex > completedSubmitIndex) {
+                ((VulkanCommandEncoder) (Object) this).submit();
+            }
             GpuWaitMeter.beginWait();
             boolean done = original.call(submitIndex, timeout);
             GpuWaitMeter.endWait();

@@ -2,6 +2,7 @@ package org.polyfrost.polydium.vulkan;
 
 import org.polyfrost.polydium.client.perf.VmaPolicy;
 import org.polyfrost.polydium.client.perf.VulkanSync;
+import org.polyfrost.polydium.compat.CwbBorderlessPresent;
 import com.mojang.blaze3d.GLFWErrorCapture;
 import com.mojang.blaze3d.shaders.GpuDebugOptions;
 import com.mojang.blaze3d.shaders.ShaderSource;
@@ -240,6 +241,7 @@ public class VulkanBackend implements GpuBackend {
           enabledFeatures.add(WIREFRAME_FEATURE);
         }
 
+        CwbBorderlessPresent.enableDeviceExtension(deviceExtensions, physicalDevice.hasDeviceExtension(CwbBorderlessPresent.DEVICE_EXTENSION));
         device = createDevice(deviceExtensions, physicalDevice, enabledFeatures);
         vma = createVma(device);
       } catch (BackendCreationException var15) {

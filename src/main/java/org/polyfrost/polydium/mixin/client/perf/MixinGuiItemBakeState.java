@@ -3,6 +3,7 @@ package org.polyfrost.polydium.mixin.client.perf;
 //? if >= 1.21.8 {
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import org.polyfrost.polydium.client.perf.GuiItemBake;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -14,6 +15,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class MixinGuiItemBakeState implements GuiItemBake.Access {
     @Unique
     private int polydium$baked;
+    @Unique
+    private TextureAtlasSprite polydium$glintSprite;
 
     @Override
     public void polydium$bake(int reason) {
@@ -23,6 +26,16 @@ public class MixinGuiItemBakeState implements GuiItemBake.Access {
     @Override
     public int polydium$baked() {
         return this.polydium$baked;
+    }
+
+    @Override
+    public void polydium$setGlintSprite(TextureAtlasSprite sprite) {
+        this.polydium$glintSprite = sprite;
+    }
+
+    @Override
+    public TextureAtlasSprite polydium$glintSprite() {
+        return this.polydium$glintSprite;
     }
 
     @Inject(method = "clear", at = @At("TAIL"))
