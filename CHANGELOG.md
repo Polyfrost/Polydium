@@ -1,2 +1,5 @@
-## 1.4.30
-- Fixed a crash on launch with Jab's Fixed Minecraft
+## Unreleased changes
+- Enabled several optimizations on more Minecraft versions
+- Ported missing fixes between the native and backported Vulkan backends
+- Stopped using indirect terrain drawing on GPUs where vanilla disables multi-draw indirect, such as older Intel GPUs on OpenGL
+- Removed the Hotwire tripwire workaround, as Hotwire 0.9.7.2-beta fixes the issue
