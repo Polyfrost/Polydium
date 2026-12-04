@@ -44,6 +44,37 @@ public abstract class MixinHideReloadOverlay {
     @Shadow
     private long fadeOutStart;
 
+    //? if >= 26.4 {
+    /*@WrapMethod(method = "extractRenderState")
+    private void polydium$skipReloadRender(GuiGraphicsExtractor graphics, Operation<Void> original) {
+        if (!PolydiumToggles.hideReloadOverlay || !this.fadeIn) {
+            original.call(graphics);
+            return;
+        }
+        if (this.minecraft.level == null && this.polydium$screen() == null) {
+            original.call(graphics);
+            return;
+        }
+        if (this.polydium$screen() != null) {
+            this.polydium$screen().extractRenderStateWithTooltipAndSubtitles(graphics);
+        }
+        if (this.reload.isDone()) {
+            if (this.fadeOutStart == -1L) {
+                try {
+                    this.reload.checkExceptions();
+                    this.onFinish.accept(Optional.empty());
+                } catch (Throwable t) {
+                    this.onFinish.accept(Optional.of(t));
+                }
+                if (this.polydium$screen() != null) {
+                    Window window = this.minecraft.getWindow();
+                    this.polydium$screen().init(window.getGuiScaledWidth(), window.getGuiScaledHeight());
+                }
+            }
+            this.polydium$closeOverlay();
+        }
+    }
+    *///?} else {
     @WrapMethod(method = /*? if >= 26.1 {*/"extractRenderState"/*?} else {*//*"render"*//*?}*/)
     private void polydium$skipReloadRender(/*? if >= 26.1 {*/GuiGraphicsExtractor/*?} else {*//*GuiGraphics*//*?}*/ graphics, int mouseX, int mouseY, float partialTick, Operation<Void> original) {
         if (!PolydiumToggles.hideReloadOverlay || !this.fadeIn) {
@@ -71,6 +102,7 @@ public abstract class MixinHideReloadOverlay {
             this.polydium$closeOverlay();
         }
     }
+    //?}
 
     @Unique
     private Screen polydium$screen() {
@@ -84,9 +116,13 @@ public abstract class MixinHideReloadOverlay {
     @Unique
     private void polydium$closeOverlay() {
         //? if >= 26.2 {
-        this.minecraft.gui.setOverlay(null);
+        if (this.minecraft.gui.overlay() == (Object) this) {
+            this.minecraft.gui.setOverlay(null);
+        }
         //?} else {
-        /*this.minecraft.setOverlay(null);
+        /*if (this.minecraft.getOverlay() == (Object) this) {
+            this.minecraft.setOverlay(null);
+        }
         *///?}
     }
 }

@@ -144,6 +144,9 @@ if (vulkanBackport) {
 }
 
 val loomExt = extensions.getByName<LoomGradleExtensionAPI>("loom")
+val classTweaker = stonecutter.current.parsed >= "26.4"
+if (classTweaker) loomExt.accessWidenerPath.set(rootProject.file("src/main/resources/polydium.classtweaker"))
+else sourceSets.main { resources.exclude("polydium.classtweaker") }
 
 dependencies {
     // use the newest patch version so dependencies like Sodium work in dev runtime and mixin test
@@ -163,7 +166,7 @@ dependencies {
     runtimeOnly("net.fabricmc:fabric-language-kotlin:$fabricLanguageKotlinVersion")
 
     val oneconfigVersion = property("deps.oneconfig") as String
-    modImplementation("org.polyfrost.oneconfig:$mcVersion-fabric:$oneconfigVersion")
+    modImplementation("org.polyfrost.oneconfig:${optionalProperty("deps.oneconfig_mc") ?: mcVersion}-fabric:$oneconfigVersion")
 
     optionalProperty("deps.sodium")?.let {
         modCompileOnly("maven.modrinth:sodium:$it") { isTransitive = false }
@@ -275,6 +278,7 @@ tasks.withType<ProcessResources>().configureEach {
     inputs.property("oneconfigVersion", oneconfigVersion)
     inputs.property("sodiumMin", sodiumMin)
     filesMatching("fabric.mod.json") {
+        if (!classTweaker) filter { line -> if ("\"accessWidener\"" in line) "" else line }
         expand(
             mapOf(
                 "mod_id" to modId,

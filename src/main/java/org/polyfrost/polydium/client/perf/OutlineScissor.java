@@ -229,9 +229,14 @@ public final class OutlineScissor {
     public static void measureVertices(MeshData mesh, float[] boxes, int offset) {
         MeshData.DrawState drawState = mesh.drawState();
         ByteBuffer buffer = mesh.vertexBuffer();
-        int stride = drawState.format().getVertexSize();
         int count = drawState.vertexCount();
+        //? if >= 26.4 {
+        /*int stride = DefaultVertexFormat.POSITION_TEX_COLOR.getVertexSize();
+        if (buffer.remaining() != count * stride) {
+        *///?} else {
+        int stride = drawState.format().getVertexSize();
         if (drawState.format() != DefaultVertexFormat.POSITION_TEX_COLOR || buffer.remaining() != count * stride) {
+        //?}
             boxes[offset] = Float.NaN;
             return;
         }
@@ -344,7 +349,11 @@ public final class OutlineScissor {
     private static boolean includeDraw(StagedVertexBuffer.Draw draw, PreparedRenderType type) {
         if (draw.isEmpty())
             return true;
+        //? if >= 26.4 {
+        /*RenderPipeline pipeline = type.pipelineProvider().apply(null);
+        *///?} else {
         RenderPipeline pipeline = type.pipeline();
+        //?}
         if (pipeline != RenderPipelines.OUTLINE_CULL && pipeline != RenderPipelines.OUTLINE_NO_CULL)
             return false;
 

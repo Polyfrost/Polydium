@@ -6,6 +6,8 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.BufferBuilder;
+//? if >= 26.4
+/*import com.mojang.blaze3d.vertex.DefaultVertexFormat;*/
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.caffeinemc.mods.sodium.api.util.ColorARGB;
 import net.caffeinemc.mods.sodium.api.vertex.buffer.VertexBufferWriter;
@@ -68,7 +70,7 @@ public abstract class MixinQuadParticleBatchWrite {
         }
         Object storage = this.particles.get(layer);
         if (storage == null
-                || ((ParticleBufferBuilderAccessor) builder).polydium$format() != ParticleVertex.FORMAT
+                || ((ParticleBufferBuilderAccessor) builder).polydium$format() != /*? if >= 26.4 {*//*DefaultVertexFormat.PARTICLE*//*?} else {*/ParticleVertex.FORMAT/*?}*/
                 || !ParticleQuadSupport.canBatch(QuadParticleRenderState.class, storage.getClass())) {
             return false;
         }
@@ -84,6 +86,12 @@ public abstract class MixinQuadParticleBatchWrite {
         ParticleBufferBuilderAccessor target = (ParticleBufferBuilderAccessor) builder;
         int bytes = count * POLYDIUM_QUAD_BYTES;
         boolean direct = target.polydium$vertexSize() == ParticleVertex.STRIDE && ParticleQuadSupport.canWriteDirect(BufferBuilder.class);
+        //? if >= 26.4 {
+        /*// The 26.3 Sodium API takes the renderpearl VertexFormat, so the scratch push path cannot link here.
+        if (!direct) {
+            return false;
+        }
+        *///?}
         long buffer = direct ? target.polydium$buffer().reserve(bytes) : polydium$scratch(bytes);
         long ptr = buffer;
 
@@ -117,9 +125,11 @@ public abstract class MixinQuadParticleBatchWrite {
             target.polydium$setElementsToFill(0);
             return true;
         }
+        //? if < 26.4 {
         try (MemoryStack stack = MemoryStack.stackPush()) {
             writer.push(stack, buffer, count * 4, ParticleVertex.FORMAT);
         }
+        //?}
         return true;
     }
 

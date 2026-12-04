@@ -8,6 +8,7 @@
         "Polyfrost"
     ],
     "environment": "client",
+    "accessWidener": "polydium.classtweaker",
     "entrypoints": {
         "preLaunch": [
             "org.polyfrost.polydium.early.EarlyVulkanPreLaunch"

@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import org.jspecify.annotations.Nullable;
+import org.polyfrost.polydium.client.PolydiumToggles;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.vulkan.VK12;
 import org.lwjgl.vulkan.VkGraphicsPipelineCreateInfo;
@@ -40,23 +41,106 @@ import org.lwjgl.vulkan.VkVertexInputAttributeDescription;
 import org.lwjgl.vulkan.VkVertexInputBindingDescription;
 import org.lwjgl.vulkan.VkPipelineShaderStageCreateInfo.Buffer;
 
-public record VulkanRenderPipeline(
-  RenderPipeline info,
-  @Nullable DepthStencilState depth,
-  VulkanDevice device,
-  long withDepthPipeline,
-  long withoutDepthPipeline,
-  long pipelineLayout,
-  VulkanBindGroupLayout layout,
-  long vertexModule,
-  long fragmentModule
-) implements CompiledRenderPipeline, Destroyable {
+public final class VulkanRenderPipeline implements CompiledRenderPipeline, Destroyable {
   public static final long INVALID_PIPELINE = 0L;
   public static final int SODIUM_PUSH_CONSTANT_RANGE = 20;
+  private final RenderPipeline info;
+  private final @Nullable DepthStencilState depth;
+  private final VulkanDevice device;
+  private final long withDepthPipeline;
+  private volatile long withoutDepthPipeline;
+  private final long pipelineLayout;
+  private final VulkanBindGroupLayout layout;
+  private final long vertexModule;
+  private final long fragmentModule;
+  private final Map<String, Integer> inputTypes;
+
+  public VulkanRenderPipeline(
+    final RenderPipeline info,
+    final @Nullable DepthStencilState depth,
+    final VulkanDevice device,
+    final long withDepthPipeline,
+    final long withoutDepthPipeline,
+    final long pipelineLayout,
+    final VulkanBindGroupLayout layout,
+    final long vertexModule,
+    final long fragmentModule
+  ) {
+    this(info, depth, device, withDepthPipeline, withoutDepthPipeline, pipelineLayout, layout, vertexModule, fragmentModule, Map.of());
+  }
+
+  private VulkanRenderPipeline(
+    final RenderPipeline info,
+    final @Nullable DepthStencilState depth,
+    final VulkanDevice device,
+    final long withDepthPipeline,
+    final long withoutDepthPipeline,
+    final long pipelineLayout,
+    final VulkanBindGroupLayout layout,
+    final long vertexModule,
+    final long fragmentModule,
+    final Map<String, Integer> inputTypes
+  ) {
+    this.info = info;
+    this.depth = depth;
+    this.device = device;
+    this.withDepthPipeline = withDepthPipeline;
+    this.withoutDepthPipeline = withoutDepthPipeline;
+    this.pipelineLayout = pipelineLayout;
+    this.layout = layout;
+    this.vertexModule = vertexModule;
+    this.fragmentModule = fragmentModule;
+    this.inputTypes = inputTypes;
+  }
 
   @Override
   public boolean isValid() {
     return this.withDepthPipeline != 0L;
+  }
+
+  public RenderPipeline info() {
+    return this.info;
+  }
+
+  public @Nullable DepthStencilState depth() {
+    return this.depth;
+  }
+
+  public VulkanDevice device() {
+    return this.device;
+  }
+
+  public long withDepthPipeline() {
+    return this.withDepthPipeline;
+  }
+
+  public long withoutDepthPipeline() {
+    long pipeline = this.withoutDepthPipeline;
+    if (pipeline != 0L || this.withDepthPipeline == 0L) {
+      return pipeline;
+    }
+    synchronized (this) {
+      if (this.withoutDepthPipeline == 0L) {
+        compile(this.device, this.layout, this.info, this.depth, this.vertexModule, this.fragmentModule, this.inputTypes, this);
+      }
+      return this.withoutDepthPipeline;
+    }
+  }
+
+  public long pipelineLayout() {
+    return this.pipelineLayout;
+  }
+
+  public VulkanBindGroupLayout layout() {
+    return this.layout;
+  }
+
+  public long vertexModule() {
+    return this.vertexModule;
+  }
+
+  public long fragmentModule() {
+    return this.fragmentModule;
   }
 
   public static @Nullable DepthStencilState depthState(final RenderPipeline pipeline) {
@@ -122,39 +206,25 @@ public record VulkanRenderPipeline(
 
   public static VulkanRenderPipeline compile(
     final VulkanDevice device, final VulkanBindGroupLayout layout, final RenderPipeline pipeline, final @Nullable DepthStencilState depth,
-    final long vertexModule, final long fragmentModule, final Map<String, Integer> inputTypes
+    final long vertexModule, final long fragmentModule, final Map<String, Integer> inputTypes, final @Nullable VulkanRenderPipeline existing
   ) {
-    MemoryStack stack = MemoryStack.stackPush();
-
-    long pipelineLayout;
-    try {
-      VkPipelineLayoutCreateInfo createInfo = VkPipelineLayoutCreateInfo.calloc(stack).sType$Default().pSetLayouts(stack.longs(layout.handle()));
-      if (pipeline.getLocation().getNamespace().equals("sodium")) {
-        createInfo.pPushConstantRanges(VkPushConstantRange.calloc(1, stack).offset(0).size(SODIUM_PUSH_CONSTANT_RANGE).stageFlags(VK12.VK_SHADER_STAGE_ALL));
-      }
-      LongBuffer pointer = stack.callocLong(1);
-      VulkanUtils.crashIfFailure(
-        device, VK12.vkCreatePipelineLayout(device.vkDevice(), createInfo, null, pointer), "Can't create pipeline for " + pipeline.getLocation()
-      );
-      pipelineLayout = pointer.get(0);
-      device.instance().debug().setObjectName(device.vkDevice(), 17, pipelineLayout, () -> "Pipeline layout for " + pipeline.getLocation());
-    } catch (Throwable var41) {
-      if (stack != null) {
-        try {
-          stack.close();
-        } catch (Throwable var40) {
-          var41.addSuppressed(var40);
+    long pipelineLayout = existing == null ? 0L : existing.pipelineLayout;
+    if (existing == null) {
+      try (MemoryStack stack = MemoryStack.stackPush()) {
+        VkPipelineLayoutCreateInfo createInfo = VkPipelineLayoutCreateInfo.calloc(stack).sType$Default().pSetLayouts(stack.longs(layout.handle()));
+        if (pipeline.getLocation().getNamespace().equals("sodium")) {
+          createInfo.pPushConstantRanges(VkPushConstantRange.calloc(1, stack).offset(0).size(SODIUM_PUSH_CONSTANT_RANGE).stageFlags(VK12.VK_SHADER_STAGE_ALL));
         }
+        LongBuffer pointer = stack.callocLong(1);
+        VulkanUtils.crashIfFailure(
+          device, VK12.vkCreatePipelineLayout(device.vkDevice(), createInfo, null, pointer), "Can't create pipeline for " + pipeline.getLocation()
+        );
+        pipelineLayout = pointer.get(0);
+        device.instance().debug().setObjectName(device.vkDevice(), 17, pipelineLayout, () -> "Pipeline layout for " + pipeline.getLocation());
       }
-
-      throw var41;
     }
 
-    if (stack != null) {
-      stack.close();
-    }
-
-    stack = MemoryStack.stackPush();
+    MemoryStack stack = MemoryStack.stackPush();
 
     VulkanRenderPipeline var38;
     try {
@@ -254,23 +324,36 @@ public record VulkanRenderPipeline(
         createInfo.renderPass(device.renderPassCache().getRenderPass(126, colorFormats)).subpass(0);
       }
       LongBuffer pointer = stack.callocLong(1);
-      VulkanUtils.crashIfFailure(
-        device, VK12.vkCreateGraphicsPipelines(device.vkDevice(), 0L, createInfo, null, pointer), "Can't compile pipeline " + pipeline.getLocation()
-      );
-      long withDepthPipeline = pointer.get(0);
-      device.instance().debug().setObjectName(device.vkDevice(), 19, withDepthPipeline, () -> "Pipeline " + pipeline.getLocation());
-      // Built even for depth-tested pipelines: mods written against GL may use them in passes without a depth attachment
-      renderingInfo.depthAttachmentFormat(0);
-      if (!device.dynamicRendering()) {
-        createInfo.renderPass(device.renderPassCache().getRenderPass(0, colorFormats));
+      long withDepthPipeline = existing == null ? 0L : existing.withDepthPipeline;
+      if (existing == null) {
+        VulkanUtils.crashIfFailure(
+          device, VK12.vkCreateGraphicsPipelines(device.vkDevice(), 0L, createInfo, null, pointer), "Can't compile pipeline " + pipeline.getLocation()
+        );
+        withDepthPipeline = pointer.get(0);
+        device.instance().debug().setObjectName(device.vkDevice(), 19, withDepthPipeline, () -> "Pipeline " + pipeline.getLocation());
       }
-      VulkanUtils.crashIfFailure(
-        device, VK12.vkCreateGraphicsPipelines(device.vkDevice(), 0L, createInfo, null, pointer), "Can't compile pipeline " + pipeline.getLocation()
-      );
-      long withoutDepthPipeline = pointer.get(0);
-      device.instance().debug().setObjectName(device.vkDevice(), 19, withoutDepthPipeline, () -> "Pipeline " + pipeline.getLocation());
+      // Built even for depth-tested pipelines: mods written against GL may use them in passes without a depth attachment
+      long withoutDepthPipeline = 0L;
+      if (existing != null || !PolydiumToggles.lazyDepthlessPipelines) {
+        renderingInfo.depthAttachmentFormat(0);
+        if (!device.dynamicRendering()) {
+          createInfo.renderPass(device.renderPassCache().getRenderPass(0, colorFormats));
+        }
+        VulkanUtils.crashIfFailure(
+          device, VK12.vkCreateGraphicsPipelines(device.vkDevice(), 0L, createInfo, null, pointer), "Can't compile pipeline " + pipeline.getLocation()
+        );
+        withoutDepthPipeline = pointer.get(0);
+        device.instance().debug().setObjectName(device.vkDevice(), 19, withoutDepthPipeline, () -> "Pipeline " + pipeline.getLocation());
+      }
 
-      var38 = new VulkanRenderPipeline(pipeline, depth, device, withDepthPipeline, withoutDepthPipeline, pipelineLayout, layout, vertexModule, fragmentModule);
+      if (existing != null) {
+        existing.withoutDepthPipeline = withoutDepthPipeline;
+        var38 = existing;
+      } else {
+        var38 = new VulkanRenderPipeline(
+          pipeline, depth, device, withDepthPipeline, withoutDepthPipeline, pipelineLayout, layout, vertexModule, fragmentModule, inputTypes
+        );
+      }
     } catch (Throwable var42) {
       if (stack != null) {
         try {
@@ -291,7 +374,7 @@ public record VulkanRenderPipeline(
   }
 
   @Override
-  public void destroy() {
+  public synchronized void destroy() {
     if (this.withDepthPipeline != 0L) {
       VK12.vkDestroyPipeline(this.device.vkDevice(), this.withoutDepthPipeline, null);
       VK12.vkDestroyPipeline(this.device.vkDevice(), this.withDepthPipeline, null);

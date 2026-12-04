@@ -14,7 +14,7 @@ import net.minecraft.SharedConstants;
 @Mixin(Blocks.class)
 public abstract class MixinBlocksParallelCache {
     //? if >= 26.3 {
-    @WrapOperation(method = "lambda$static$429", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;initCache()V"))
+    @WrapOperation(method = /*? if >= 26.4 {*//*"lambda$static$435"*//*?} else {*/"lambda$static$429"/*?}*/, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;initCache()V"))
     //?} else
     //@WrapOperation(method = "<clinit>", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;initCache()V"))
     private static void polydium$deferCache(BlockState state, Operation<Void> original) {

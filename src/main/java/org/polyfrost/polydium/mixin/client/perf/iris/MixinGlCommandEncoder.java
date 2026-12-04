@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Coerce;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-//? if >= 26.3 {
+//? if >= 26.3 && < 26.4 {
 import com.mojang.renderpearl.backend.opengl.GlRenderPipeline;
 import net.irisshaders.iris.Iris;
 import net.irisshaders.iris.pbr.TextureTracker;
@@ -78,7 +78,7 @@ public class MixinGlCommandEncoder {
     private void polydium$dropLastPass(@Coerce Object pass, Operation<Void> original) {
     }
 
-    //? if >= 26.3 {
+    //? if >= 26.3 && < 26.4 {
     @Shadow
     private GlRenderPipeline lastPipeline;
 

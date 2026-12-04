@@ -1,5 +1,6 @@
 package org.polyfrost.polydium.mixin.client.perf.sodium;
 
+//? if < 26.4 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -48,3 +49,4 @@ public abstract class MixinDirectVertexItemQuad {
         }
     }
 }
+//?}

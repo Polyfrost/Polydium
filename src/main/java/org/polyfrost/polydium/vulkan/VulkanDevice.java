@@ -396,7 +396,7 @@ public class VulkanDevice implements GpuDeviceBackend {
     } else {
       try {
         GlslCompiler.CompiledModules modules = this.glslCompiler.compile(this, pipeline, vertexShader, fragmentShader);
-        return VulkanRenderPipeline.compile(this, modules.layout(), pipeline, depth, modules.vertex(), modules.fragment(), modules.inputTypes());
+        return VulkanRenderPipeline.compile(this, modules.layout(), pipeline, depth, modules.vertex(), modules.fragment(), modules.inputTypes(), null);
       } catch (ShaderCompileException var6) {
         LOGGER.error("Couldn't compile pipeline {}: {}", pipeline.getLocation(), var6.getMessage());
         return new VulkanRenderPipeline(pipeline, depth, this, 0L, 0L, 0L, VulkanBindGroupLayout.INVALID_LAYOUT, 0L, 0L);

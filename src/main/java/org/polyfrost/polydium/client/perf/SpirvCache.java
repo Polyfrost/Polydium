@@ -3,6 +3,9 @@ package org.polyfrost.polydium.client.perf;
 //? if >= 26.2 {
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
+//? if >= 26.4 {
+/*import com.mojang.blaze3d.pipeline.ShaderSource;
+*///?} else
 import com.mojang.renderpearl.api.pipeline.ShaderSource;
 import com.mojang.renderpearl.api.pipeline.ShaderType;
 import net.fabricmc.loader.api.FabricLoader;

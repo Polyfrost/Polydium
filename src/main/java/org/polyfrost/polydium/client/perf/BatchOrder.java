@@ -5,6 +5,10 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 //?} else if >= 1.21.10 {
 /*import net.minecraft.client.renderer.RenderType;
 *///?}
+//? if >= 26.4 {
+/*import org.polyfrost.polydium.mixin.client.perf.RenderSetupOitAccessor;
+import org.polyfrost.polydium.mixin.client.perf.RenderTypeSetupAccessor;
+*///?}
 
 import java.util.Comparator;
 import java.util.List;
@@ -12,7 +16,11 @@ import java.util.Map;
 import java.util.function.Predicate;
 
 public final class BatchOrder {
-    //? if >= 1.21.10 {
+    //? if >= 26.4 {
+    /*// RenderType keeps its pipeline private; the provider returns the same cached instance for a null stage.
+    public static final Comparator<Object> BY_PIPELINE = Comparator.comparingInt(
+            entry -> System.identityHashCode(((RenderSetupOitAccessor) (Object) ((RenderTypeSetupAccessor) ((Map.Entry<?, ?>) entry).getKey()).polydium$state()).polydium$pipelineProvider().apply(null)));
+    *///?} else if >= 1.21.10 {
     public static final Comparator<Object> BY_PIPELINE = Comparator.comparingInt(
             entry -> System.identityHashCode(((RenderType) ((Map.Entry<?, ?>) entry).getKey()).pipeline()));
     //?}
