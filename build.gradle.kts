@@ -232,6 +232,11 @@ loomExt.mixin {
     defaultRefmapName.set("mixins.$modId.refmap.json")
 }
 
+loomExt.accessWidenerPath = stonecutter.process(
+    rootProject.file("src/main/resources/$modId.accesswidener"),
+    "build/processed.accesswidener",
+)
+
 val modOutputGroup = sourceSets.main.get().output
     .let { files(it.classesDirs, it.resourcesDir) }
     .joinToString(File.pathSeparator) { it.absolutePath }
