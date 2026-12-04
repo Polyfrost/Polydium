@@ -21,7 +21,5 @@
   "polydium.cwb.fullscreenMode.windowed": "Compatibility Borderless",
   "polydium.cwb.options.fullscreenMode.tooltip.windows": "§lExclusive§r fullscreen delivers great performance with minimal latency at the cost of usability, making it cumbersome or outright impossible to use other apps while the game is running.\n\n§lBorderless§r fullscreen aims to preserve the performance characteristics of exclusive fullscreen while incorporating common behaviors typically associated with windowed applications.\n\n§lCompatibility Borderless§r fullscreen prioritizes the characteristics of a windowed application over performance. Use it if Borderless causes black screens or blinking when alt-tabbing. You will experience higher latency and may encounter significant performance degradation, depending on your system, hardware, and drivers.\n",
   "polydium.cwb.options.windowedFullscreenType": "Compatibility Borderless Fullscreen Type",
-  "polydium.options.captureFriendlyBorderless": "Capture-Friendly Borderless",
-  "polydium.options.captureFriendlyBorderless.tooltip": "Stops the graphics driver from silently turning §oBorderless§r into exclusive fullscreen, so Discord and other screen capture keep working.\n\nTurn on if your stream freezes in Borderless. May add slight latency. Only affects §oBorderless§r on Vulkan.",
   "polydium.cwb.options.windowedFullscreenType.tooltip": "Controls which fullscreen mode is enabled when §oFullscreen§r is set to §oCompatibility Borderless§r in §oVideo Settings§r."
 }

@@ -8,9 +8,6 @@ import org.lwjgl.system.MemoryStack;
 import org.lwjgl.vulkan.EXTFullScreenExclusive;
 import org.lwjgl.vulkan.VkSurfaceFullScreenExclusiveInfoEXT;
 import org.lwjgl.vulkan.VkSwapchainCreateInfoKHR;
-import org.polyfrost.polydium.client.PolydiumToggles;
-//? if < 26.2
-/*import org.polyfrost.polydium.vulkan.VulkanDevice;*/
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -44,19 +41,8 @@ public final class CwbBorderlessPresent {
             enabled.add(DEVICE_EXTENSION);
     }
 
-    public static void invalidateSurface() {
-        //? if >= 26.2 {
-        Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft != null)
-            minecraft.invalidateSurfaceConfiguration();
-        //?} else {
-        /*if (VulkanDevice.active != null)
-            VulkanDevice.active.markSurfaceResized();
-        *///?}
-    }
-
     public static void chainSwapchain(VkSwapchainCreateInfoKHR info) {
-        if (!PolydiumToggles.captureFriendlyBorderless || !deviceSupported || !exactBorderless())
+        if (!deviceSupported || !exactBorderless())
             return;
 
         VkSurfaceFullScreenExclusiveInfoEXT exclusive = VkSurfaceFullScreenExclusiveInfoEXT.calloc(MemoryStack.stackGet())
