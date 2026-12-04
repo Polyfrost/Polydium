@@ -232,6 +232,10 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
 
             for (String mod : entry.getValue()) {
                 if (Mods.loaded(mod)) {
+                    if (mod.equals("modernui")
+                            && (entry.getKey().equals("VulkanBackendList") || entry.getKey().equals("GraphicsApiOption"))
+                            && Mods.modernUiSupportsPolydiumVulkan())
+                        continue;
                     LoggerFactory.getLogger("polydium/perf").debug("{} stands down: {} is loaded", mixinClassName, mod);
                     return true;
                 }
