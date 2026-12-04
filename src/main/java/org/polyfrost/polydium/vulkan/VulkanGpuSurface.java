@@ -8,6 +8,7 @@ import org.polyfrost.polydium.client.perf.VulkanDeferral;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import net.minecraft.client.Minecraft;
 import org.polyfrost.polydium.client.perf.VulkanSync;
+import org.polyfrost.polydium.compat.CwbBorderlessPresent;
 import org.polyfrost.polydium.client.perf.gpuprofile.GpuProfileFlag;
 import org.polyfrost.polydium.client.perf.gpuprofile.GpuProfiler;
 import org.polyfrost.polydium.vulkan.checkpoints.CheckpointExtension;
@@ -253,6 +254,7 @@ public class VulkanGpuSurface implements GpuSurfaceBackend {
         swapchainCreateInfo.compositeAlpha(1);
         swapchainCreateInfo.presentMode(currentPresentMode);
         swapchainCreateInfo.clipped(true);
+        CwbBorderlessPresent.chainSwapchain(swapchainCreateInfo);
         LongBuffer swapchainPtr = stack.callocLong(1);
         throwIfFailure(KHRSwapchain.vkCreateSwapchainKHR(this.device.vkDevice(), swapchainCreateInfo, null, swapchainPtr), "Failed to create Swapchain");
         this.swapchain = swapchainPtr.get(0);

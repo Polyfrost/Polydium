@@ -6,15 +6,19 @@ import com.mojang.blaze3d.shaders.ShaderType;
 import net.minecraft.client.renderer.ShaderDefines;
 import org.lwjgl.system.MemoryUtil;
 import org.lwjgl.util.shaderc.Shaderc;
+import org.polyfrost.polydium.client.perf.SpirvCache;
 import org.polyfrost.polydium.vulkan.VulkanBindGroupLayout;
 import org.polyfrost.polydium.vulkan.VulkanConst;
 import org.polyfrost.polydium.vulkan.VulkanDevice;
 import org.polyfrost.polydium.vulkan.compat.GpuFormat;
 
 import java.nio.ByteBuffer;
+import java.nio.file.Path;
 import java.util.*;
 
 public class GlslCompiler implements AutoCloseable {
+    public static final String OPTIONS = "vulkan1.2 auto-bind auto-map debug-info O0";
+
     private final long shaderCompiler = Shaderc.shaderc_compiler_initialize();
     private final long shaderOptions = Shaderc.shaderc_compile_options_initialize();
     private final ShaderDefines globalDefines;
@@ -71,6 +75,16 @@ public class GlslCompiler implements AutoCloseable {
 
     public IntermediaryShaderModule createIntermediary(final String filename, String source, final ShaderType type) throws ShaderCompileException {
         source = GlslPreprocessor.injectDefines(GlslRelaxer.relax(source), this.globalDefines);
+        boolean vertex = type == ShaderType.VERTEX;
+        Path cacheFile = SpirvCache.file(filename, source, type);
+        ByteBuffer cached = cacheFile == null ? null : SpirvCache.read(cacheFile);
+        if (cached != null) {
+            try {
+                return IntermediaryShaderModule.createFromSpirv(filename, cached, vertex);
+            } catch (ShaderCompileException e) {
+                MemoryUtil.memFree(cached);
+            }
+        }
         int shaderType = type == ShaderType.FRAGMENT ? 1 : 0;
         ByteBuffer sourceBuffer = MemoryUtil.memUTF8(source, false);
         ByteBuffer filenameBuffer = MemoryUtil.memUTF8(filename);
@@ -87,7 +101,10 @@ public class GlslCompiler implements AutoCloseable {
             ByteBuffer spirv = Shaderc.shaderc_result_get_bytes(result);
             ByteBuffer copy = MemoryUtil.memCalloc(spirv.remaining());
             MemoryUtil.memCopy(spirv, copy);
-            var13 = IntermediaryShaderModule.createFromSpirv(filename, copy, type == ShaderType.VERTEX);
+            if (cacheFile != null) {
+                SpirvCache.write(cacheFile, copy);
+            }
+            var13 = IntermediaryShaderModule.createFromSpirv(filename, copy, vertex);
         } finally {
             Shaderc.shaderc_result_release(result);
             MemoryUtil.memFree(entrypointBuffer);

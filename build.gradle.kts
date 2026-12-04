@@ -126,6 +126,8 @@ if (!vulkanBackport) sourceSets.main {
     )
 }
 
+if (stonecutter.current.parsed < "1.21.8") sourceSets.main { resources.exclude("assets/polydium/shaders/core/gui_item_glint*") }
+
 if (vulkanBackport && stonecutter.current.parsed < "26.1") sourceSets.main {
     resources.exclude("assets/polydium/shaders/core/odin_*", "assets/polydium/shaders/include/odin_*")
 }

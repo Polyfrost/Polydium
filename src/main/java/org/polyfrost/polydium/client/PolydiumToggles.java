@@ -10,6 +10,9 @@ public class PolydiumToggles {
     //? if >= 1.21.8
     @Switch(title = "GUI Item Baking", description = "Redraws animated GUI items only when their animation actually moves.")
     public static boolean guiItemBake = true;
+    //? if >= 1.21.8
+    @Switch(title = "GUI Item Glint Overlay", description = "Keeps enchanted GUI items cached, instead of redrawing them every frame. Needs GUI Item Baking.")
+    public static boolean guiItemGlint = true;
     @Switch(title = "Particle Section Culling", description = "Skips particles in chunk sections Sodium has culled.")
     public static boolean particleSectionCull = true;
     @Switch(title = "Larger Section Copy Cache", description = "Keeps more copied chunk sections for meshing. Uses more memory.")
@@ -42,9 +45,9 @@ public class PolydiumToggles {
     //? if >= 26.3
     @Switch(title = "Sky In Main Pass", description = "On Vulkan, draws the deferred sky inside the main render pass instead of closing and reopening it.")
     public static boolean skyMainPass = true;
-    //? if >= 26.3
-    @Switch(title = "Experimental Borderless", description = "On Windows, makes borderless fullscreen exactly the size of the monitor instead of 1px larger, so Windows can stop compositing it for higher FPS. Adaptive sync (G-Sync, FreeSync) will not work. Turn off if alt-tabbing causes black screens. Applies the next time fullscreen is entered.")
-    public static boolean experimentalBorderless = false;
+    //? if >= 1.21.11
+    @Switch(title = "Capture-Friendly Borderless", description = "On Windows with Vulkan and Cubes Without Borders, stops the driver from turning Borderless into exclusive fullscreen so Discord and other screen capture keep working. Turn on if your stream freezes in Borderless. May add slight latency.")
+    public static boolean captureFriendlyBorderless = false;
     //? if >= 1.21.8
     @Switch(title = "Occlusion Culling", description = "Skips chunk sections hidden behind nearer terrain when the GPU is the bottleneck.")
     public static boolean occlusionCulling = true;
@@ -79,7 +82,6 @@ public class PolydiumToggles {
     //? if >= 1.21.11
     @Switch(title = "Animated Sprite Order", description = "Draws interpolated animated textures before frame-switching ones so each atlas pass binds each pipeline once. Applies from the next resource reload.")
     public static boolean animatedSpriteOrder = true;
-    //? if >= 26.2
     @Switch(title = "Nearest Plane Quad Order", description = "With Sodium, draws each terrain face direction's quads nearest plane first so the GPU shades fewer hidden faces. Applies to sections built after the change.")
     public static boolean nearestPlaneQuadOrder = true;
     //? if >= 26.2

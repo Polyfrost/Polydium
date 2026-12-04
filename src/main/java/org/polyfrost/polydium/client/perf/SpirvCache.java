@@ -1,6 +1,6 @@
 package org.polyfrost.polydium.client.perf;
 
-//? if >= 26.2 {
+//? if >= 1.21.11 {
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
 import com.mojang.renderpearl.api.pipeline.ShaderSource;
@@ -12,6 +12,9 @@ import net.minecraft.resources.Identifier;
 import org.lwjgl.Version;
 import org.lwjgl.system.MemoryUtil;
 import org.lwjgl.util.shaderc.ShadercIncludeResult;
+//? if < 26.2 {
+/*import org.polyfrost.polydium.vulkan.glsl.GlslCompiler;
+*///?}
 import org.slf4j.Logger;
 
 import java.io.IOException;
@@ -60,6 +63,10 @@ public final class SpirvCache {
             update(digest, "polydium-spirv-1");
             update(digest, Game.VERSION);
             update(digest, Version.getVersion());
+            //? if < 26.2 {
+            /*update(digest, "backport");
+            update(digest, GlslCompiler.OPTIONS);
+            *///?}
             //? if >= 26.3 {
             update(digest, Boolean.toString(zeroToOne));
             update(digest, Boolean.toString(drawParameters));
