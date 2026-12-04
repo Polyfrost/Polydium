@@ -63,7 +63,12 @@ public final class CwbBorderlessPresent {
             if (currentType == null) {
                 currentType = Window.class.getDeclaredField("currentFullscreenType");
                 currentType.setAccessible(true);
-                typeId = Class.forName("dev.kirant.cwb.FullscreenType").getMethod("id");
+                Class<?> typeClass = Class.forName("dev.kirant.cwb.FullscreenType");
+                try {
+                    typeId = typeClass.getMethod("id");
+                } catch (NoSuchMethodException e) {
+                    typeId = typeClass.getMethod("getId");
+                }
             }
             Object type = currentType.get(window);
             return type != null && EXACT_TYPE.equals(typeId.invoke(type));
