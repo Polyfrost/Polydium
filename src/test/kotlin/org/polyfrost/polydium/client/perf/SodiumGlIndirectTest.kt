@@ -20,5 +20,13 @@ class SodiumGlIndirectTest {
         assertFalse(SodiumGlIndirect.copiesToDevice(DeviceType.INTEGRATED, "Intel(R) HD Graphics 4000"))
         assertFalse(SodiumGlIndirect.copiesToDevice(DeviceType.CPU, "llvmpipe"))
     }
+
+    @Test
+    fun `blocks MDI on Intel OpenGL except Arc`() {
+        assertTrue(SodiumGlIndirect.hasIntelGlMultiDrawIndirectIssues("OpenGL", "Intel", "Intel(R) UHD Graphics 620"))
+        assertFalse(SodiumGlIndirect.hasIntelGlMultiDrawIndirectIssues("OpenGL", "Intel", "Intel(R) Arc(TM) A770 Graphics"))
+        assertFalse(SodiumGlIndirect.hasIntelGlMultiDrawIndirectIssues("Vulkan", "Intel Corporation", "Intel(R) UHD Graphics 620"))
+        assertFalse(SodiumGlIndirect.hasIntelGlMultiDrawIndirectIssues("OpenGL", "NVIDIA Corporation", "NVIDIA GeForce RTX 4070"))
+    }
 }
 //?}

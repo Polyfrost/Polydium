@@ -8,6 +8,7 @@ import com.mojang.renderpearl.api.device.DeviceType;
 import com.mojang.renderpearl.backend.opengl.GlBuffer;
 import com.mojang.renderpearl.backend.opengl.GlStateManager;
 import it.unimi.dsi.fastutil.objects.ReferenceArrayList;
+import java.util.Locale;
 import org.lwjgl.opengl.GL15C;
 import org.lwjgl.opengl.GL40C;
 import org.lwjgl.system.MemoryUtil;
@@ -201,10 +202,30 @@ public final class SodiumGlIndirect {
 
     public static boolean supported() {
         if (supported < 0) {
-            supported = RenderSystem.getDevice().getDeviceInfo().features().multiDrawIndirect() ? 1 : 0;
+            supported = vanillaAllowsMultiDrawIndirect() ? 1 : 0;
         }
 
         return supported == 1;
+    }
+
+    public static boolean vanillaAllowsMultiDrawIndirect() {
+        var info = RenderSystem.getDevice().getDeviceInfo();
+        var features = info.features();
+        if (!features.multiDrawIndirect() || !features.nonZeroFirstInstance()) {
+            return false;
+        }
+
+        //? if >= 26.3 {
+        return info.limits().maxDrawIndirectDrawCount() > 0 && !info.hintsAndWorkarounds().multiDrawIndirectHasKnownIssues();
+        //?} else {
+        /*return !hasIntelGlMultiDrawIndirectIssues(info.backendName(), info.vendorName(), info.name());
+        *///?}
+    }
+
+    static boolean hasIntelGlMultiDrawIndirectIssues(String backend, String vendor, String renderer) {
+        return "OpenGL".equals(backend)
+                && vendor.toLowerCase(Locale.ROOT).contains("intel")
+                && !renderer.toLowerCase(Locale.ROOT).contains("arc");
     }
 
     public static GpuBufferSlice upload(long commands, int bytes) {
