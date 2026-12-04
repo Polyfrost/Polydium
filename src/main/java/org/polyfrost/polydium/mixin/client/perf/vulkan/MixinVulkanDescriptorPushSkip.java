@@ -15,6 +15,8 @@ import com.mojang.blaze3d.vulkan.VulkanGpuSampler;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.backend.vulkan.VulkanGpuTextureView;
 import org.spongepowered.asm.mixin.injection.Coerce;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.HashMap;
 *///?}
 import it.unimi.dsi.fastutil.objects.ReferenceList;
@@ -73,10 +75,16 @@ public abstract class MixinVulkanDescriptorPushSkip implements VulkanPassPool.Re
     protected HashMap<String, Object> textures;
 
     @Unique
-    private Object[] polydium$uniformSlots = VulkanPassPool.pollSlots();
+    private Object[] polydium$uniformSlots;
 
     @Unique
-    private Object[] polydium$textureSlots = VulkanPassPool.pollSlots();
+    private Object[] polydium$textureSlots;
+
+    @Inject(method = "<init>", at = @At("RETURN"))
+    private void polydium$pollSlots(CallbackInfo ci) {
+        this.polydium$uniformSlots = VulkanPassPool.pollSlots();
+        this.polydium$textureSlots = VulkanPassPool.pollSlots();
+    }
 
     @WrapOperation(method = "<init>", at = @At(value = "NEW", target = "()Ljava/util/HashMap;"))
     private HashMap<Object, Object> polydium$pooledMap(Operation<HashMap<Object, Object>> original) {
