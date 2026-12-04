@@ -17,7 +17,8 @@ class VkMeshShaderTest {
 
     @Test
     fun `vulkan mesh shaders compile`() {
-        val base = listOf(listOf(), listOf("RENDER_FOG", "CULL_DEGENERATE_TRIANGLES"), listOf("SODIUM_OCCLUSION"), listOf("TERRAIN_BUFFERS 8", "QUADS_PER_BUFFER 23488102u"))
+        val base = listOf(listOf(), listOf("RENDER_FOG", "CULL_DEGENERATE_TRIANGLES"), listOf("SODIUM_OCCLUSION"), listOf("TERRAIN_BUFFERS 8", "QUADS_PER_BUFFER 23488102u"),
+            listOf("MAX_MESH_GROUPS_X 8192u", "MAX_MESH_GROUPS_Y 1u", "MAX_MESH_GROUPS_TOTAL 8192u", "LOW_ALPHA_CUTOFF 0.1"))
         val outputs = listOf(listOf(), listOf("LOCAL_PRIMITIVE_OUTPUT"), listOf("LOCAL_VERTEX_OUTPUT", "COHERENT_TASK_READS"))
         val sizes = listOf(16, 32, 64).flatMap { task -> listOf(32, 64, 128).flatMap { mesh -> outputs.flatMap { output -> listOf(1, 8, 26).map { buffers ->
             output + listOfNotNull("TASK_SECTIONS $task", "MESH_INVOCATIONS $mesh", "CULL_DEGENERATE_TRIANGLES".takeIf { mesh == 64 },

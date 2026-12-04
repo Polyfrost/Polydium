@@ -259,14 +259,15 @@ public class RegionManager {
             return false;
         } else {
             var vp = ((ViewportAccessor) (Object) viewport);
-
+            var t = vp.nvidium$getTransform();
+            final float pad = 8.0f;
             return vp.nvidium$getFrustum().testAab(
-                    ((region.rx << 7) - vp.nvidium$getTransform().intX) - vp.nvidium$getTransform().fracX,
-                    ((region.ry << 6) - vp.nvidium$getTransform().intY) - vp.nvidium$getTransform().fracY,
-                    ((region.rz << 7) - vp.nvidium$getTransform().intZ) - vp.nvidium$getTransform().fracZ,
-                    ((region.rx+1 << 7) - vp.nvidium$getTransform().intX) - vp.nvidium$getTransform().fracX,
-                    ((region.ry+1 << 6) - vp.nvidium$getTransform().intY) - vp.nvidium$getTransform().fracY,
-                    ((region.rz+1 << 7) - vp.nvidium$getTransform().intZ) - vp.nvidium$getTransform().fracZ
+                    ((region.rx << 7) - t.intX) - t.fracX - pad,
+                    ((region.ry << 6) - t.intY) - t.fracY - pad,
+                    ((region.rz << 7) - t.intZ) - t.fracZ - pad,
+                    ((region.rx+1 << 7) - t.intX) - t.fracX + pad,
+                    ((region.ry+1 << 6) - t.intY) - t.fracY + pad,
+                    ((region.rz+1 << 7) - t.intZ) - t.fracZ + pad
             );
         }
     }
@@ -397,6 +398,11 @@ public class RegionManager {
     }
 
     public void destroy() {
+        for (Region region : this.regions) {
+            if (region != null) {
+                region.delete();
+            }
+        }
         this.sectionBuffer.delete();
         this.regionBuffer.delete();
     }

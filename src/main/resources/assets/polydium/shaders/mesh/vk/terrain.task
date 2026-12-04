@@ -5,7 +5,11 @@
 
 #import <polydium:mesh/vk/scene.glsl>
 
+#ifndef MAX_MESH_GROUPS_X
 #define MAX_MESH_GROUPS_X 65535u
+#define MAX_MESH_GROUPS_Y 65535u
+#define MAX_MESH_GROUPS_TOTAL 4194304u
+#endif
 
 layout(local_size_x = TASK_SECTIONS) in;
 
@@ -116,6 +120,8 @@ void main() {
     }
     task.groupEnd[lane] = groupScan[lane];
 
-    uint total = groupScan[TASK_SECTIONS - 1u];
-    EmitMeshTasksEXT(min(total, MAX_MESH_GROUPS_X), (total + MAX_MESH_GROUPS_X - 1u) / MAX_MESH_GROUPS_X, 1u);
+    uint total = min(groupScan[TASK_SECTIONS - 1u], MAX_MESH_GROUPS_TOTAL);
+    uint x = min(total, MAX_MESH_GROUPS_X);
+    uint y = x == 0u ? 0u : min((total + x - 1u) / x, min(MAX_MESH_GROUPS_Y, MAX_MESH_GROUPS_TOTAL / x));
+    EmitMeshTasksEXT(x, y, 1u);
 }

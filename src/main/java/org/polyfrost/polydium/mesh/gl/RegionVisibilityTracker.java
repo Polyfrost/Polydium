@@ -48,11 +48,10 @@ public class RegionVisibilityTracker {
         glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
         downStream.download(regionVisibilityBuffer, 0, regionCount, ptr -> {
             for (int i = 0; i < regionMapping.length; i++) {
+                int region = Short.toUnsignedInt(regionMapping[i]);
+                frustum[region]++;
                 if (MemoryUtil.memGetByte(ptr + i) == 1) {
-                    frustum[regionMapping[i]]++;
-                    visible[regionMapping[i]] = fram;
-                } else {
-                    frustum[regionMapping[i]]++;
+                    visible[region] = fram;
                 }
             }
         });

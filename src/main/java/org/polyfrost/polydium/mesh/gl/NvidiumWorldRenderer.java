@@ -64,15 +64,24 @@ public class NvidiumWorldRenderer implements MeshWorldRenderer {
         int frames = 3;
         //?} else
         /*int frames = SodiumClientMod.options().advanced.cpuRenderAheadLimit+1;*/
-        this.uploadStream = new UploadingBufferStream(device, 32000000);
-        this.downloadStream = new DownloadTaskStream(device, frames, 8000000);
+        try {
+            this.uploadStream = new UploadingBufferStream(device, 32000000);
+            this.downloadStream = new DownloadTaskStream(device, frames, 8000000);
 
-        update_allowed_memory();
-        //? if >= 26.2 {
-        this.sectionManager = new SectionManager(device, max_geometry_memory*1024*1024, uploadStream, Nvidium.config.use_sodium_vertex_format ? ChunkMeshFormats.COMPACT.getVertexFormat().getVertexSize() : NvidiumCompactChunkVertex.STRIDE, this);
-        //?} else
-        /*this.sectionManager = new SectionManager(device, max_geometry_memory*1024*1024, uploadStream, Nvidium.config.use_sodium_vertex_format ? ChunkMeshFormats.COMPACT.getVertexFormat().getStride() : NvidiumCompactChunkVertex.STRIDE, this);*/
-        this.renderPipeline = new RenderPipeline(device, uploadStream, downloadStream, sectionManager);
+            update_allowed_memory();
+            //? if >= 26.2 {
+            this.sectionManager = new SectionManager(device, max_geometry_memory*1024*1024, uploadStream, Nvidium.config.use_sodium_vertex_format ? ChunkMeshFormats.COMPACT.getVertexFormat().getVertexSize() : NvidiumCompactChunkVertex.STRIDE, this);
+            //?} else
+            /*this.sectionManager = new SectionManager(device, max_geometry_memory*1024*1024, uploadStream, Nvidium.config.use_sodium_vertex_format ? ChunkMeshFormats.COMPACT.getVertexFormat().getStride() : NvidiumCompactChunkVertex.STRIDE, this);*/
+            this.renderPipeline = new RenderPipeline(device, uploadStream, downloadStream, sectionManager);
+        } catch (Throwable throwable) {
+            try {
+                delete();
+            } catch (Throwable cleanup) {
+                throwable.addSuppressed(cleanup);
+            }
+            throw throwable;
+        }
     }
 
     public void enqueueRegionSort(int regionId) {
@@ -80,10 +89,10 @@ public class NvidiumWorldRenderer implements MeshWorldRenderer {
     }
 
     public void delete() {
-        uploadStream.delete();
-        downloadStream.delete();
-        renderPipeline.delete();
-        sectionManager.destroy();
+        if (uploadStream != null) uploadStream.delete();
+        if (downloadStream != null) downloadStream.delete();
+        if (renderPipeline != null) renderPipeline.delete();
+        if (sectionManager != null) sectionManager.destroy();
     }
 
     public void reloadShaders() {

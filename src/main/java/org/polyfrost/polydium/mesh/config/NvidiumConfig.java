@@ -10,6 +10,7 @@ package org.polyfrost.polydium.mesh.config;
 import com.google.gson.FieldNamingPolicy;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonParseException;
 import org.polyfrost.polydium.mesh.Nvidium;
 import net.fabricmc.loader.api.FabricLoader;
 
@@ -48,8 +49,9 @@ public class NvidiumConfig {
         var path = getConfigPath();
         if (Files.exists(path)) {
             try (FileReader reader = new FileReader(path.toFile())) {
-                return GSON.fromJson(reader, NvidiumConfig.class);
-            } catch (IOException e) {
+                NvidiumConfig config = GSON.fromJson(reader, NvidiumConfig.class);
+                if (config != null) return config;
+            } catch (IOException | JsonParseException e) {
                 Nvidium.LOGGER.error("Could not parse config", e);
             }
         }

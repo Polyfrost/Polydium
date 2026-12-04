@@ -65,8 +65,13 @@ public class NvidiumCompactChunkVertex implements ChunkVertexType {
     }
 
     private static int compactLight(int light) {
-        int sky = Mth.clamp((light >>> 16) & 0xFF, 8, 248);
+        //? if >= 1.21.10 {
+        int sky = Mth.clamp(((light >>> 16) & 0xFF) + 8, 8, 248);
+        int block = Mth.clamp(((light >>> 0) & 0xFF) + 8, 8, 248);
+        //?} else {
+        /*int sky = Mth.clamp((light >>> 16) & 0xFF, 8, 248);
         int block = Mth.clamp((light >>> 0) & 0xFF, 8, 248);
+        *///?}
 
         return (block << 0) | (sky << 8);
     }

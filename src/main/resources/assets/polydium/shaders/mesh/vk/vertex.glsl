@@ -31,10 +31,14 @@ vec2 decodeLightUV(Vertex v) {
 
 vec4 decodeVertexColour(Vertex v) {
     uvec4 c = (uvec4(v.color) >> uvec4(0u, 8u, 16u, 24u)) & uvec4(0xFFu);
-    c.a |= 1u;
+    c.a |= 3u;
     return vec4(c) / 255.0;
 }
 
+#ifndef LOW_ALPHA_CUTOFF
+#define LOW_ALPHA_CUTOFF 0.0001
+#endif
+
 float decodeAlphaCutoff(Vertex v) {
-    return ((v.color >> 24) & 1u) != 0u ? 0.5 : 0.0;
+    return float[](0.0, LOW_ALPHA_CUTOFF, 0.5, 1.0)[(v.color >> 24) & 3u];
 }

@@ -42,6 +42,10 @@ void populateTasks(ivec3 relative, uint baseOffset, uvec4 ranges) {
     uvec3 cA = uvec3(cA_.x,cB_.x,cA_.y);
     uvec3 cB = uvec3(cB_.y,cA_.z,cB_.z);
 
+    if (!useBlockFaceCulling()) {
+        relative = ivec3(0);
+    }
+
     bvec3 a = and(notEqual(cA, uvec3(0)), lessThanEqual(relative, ivec3(0)));
     bvec3 b = and(notEqual(cB, uvec3(0)), lessThanEqual(ivec3(0), relative));
 

@@ -14,7 +14,8 @@ public record RepackagedSectionOutput(int quads,
                                       NativeBuffer geometry,
                                       int[] offsets,
                                       Vector3i min,
-                                      Vector3i size) {
+                                      Vector3i size,
+                                      boolean overhang) {
     public void delete() {
         geometry.free();
     }

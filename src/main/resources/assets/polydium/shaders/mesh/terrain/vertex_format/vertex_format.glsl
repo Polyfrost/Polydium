@@ -8,11 +8,9 @@
 #import <polydium:mesh/terrain/vertex_format/nvidium_vertex_format.glsl>
 #endif
 
-//? if < 26.3 {
-/*float getVertexAlphaCutoff(uint v) {
-    return (float[](0.0f,0.0001f,0.5f,1.0f))[v];
+float getVertexAlphaCutoff(uint v) {
+    return (float[](0.0f,LOW_ALPHA_CUTOFF,0.5f,1.0f))[v];
 }
-*///?}
 
 vec4 sampleLight(vec2 uv) {
 #ifdef OIT_ALPHA_ONLY

@@ -129,6 +129,12 @@ public class SectionManager {
                 indexDataAddress = this.terrainAreana.allocQuads(idxBufferLength);
             }
 
+            if (indexDataAddress == SegmentedManager.SIZE_LIMIT) {
+                Nvidium.dropped(1, "terrain memory full, translucent section skipped (used " + this.terrainAreana.getUsedMB() + " MB of " + this.worldRenderer.getMaxGeometryMemory() + " MB)");
+                deleteSection(sectionKey);
+                return;
+            }
+
             this.section2index.put(sectionKey, indexDataAddress);
             this.section2idxDataCount.put(sectionKey, indexBuffer.getLength() / 24);
 
@@ -218,7 +224,7 @@ public class SectionManager {
         Vector3i size = output.size();
 
         int px = section.getChunkX()<<8 | size.x<<4 | min.x;
-        int py = (section.getChunkY()&0x1FF)<<8 | size.y<<4 | min.y | (hideSectionBitSet?1<<17:0) | ((regionManager.getSectionRefId(sectionIdx))<<18);
+        int py = (section.getChunkY()&0x1FF)<<8 | size.y<<4 | min.y | (hideSectionBitSet?1<<17:0) | ((regionManager.getSectionRefId(sectionIdx))<<18) | (output.overhang()?1<<26:0);
         int pz = section.getChunkZ()<<8 | size.z<<4 | min.z;
         int pw = terrainAddress;
         new Vector4i(px, py, pz, pw).getToAddress(metadata);

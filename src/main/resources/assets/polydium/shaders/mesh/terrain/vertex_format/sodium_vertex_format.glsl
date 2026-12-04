@@ -42,11 +42,9 @@ bool hasMipping(Vertex v) {
     return bool(int(v.material) & 1);
 }
 
-//? if < 26.3 {
-/*uint rawVertexAlphaCutoff(Vertex v) {
+uint rawVertexAlphaCutoff(Vertex v) {
     return (int(v.material) >> 1) & 3;
 }
-*///?}
 
 vec4 decodeVertexColour(Vertex v) {
     uvec3 packed_color = (uvec3(v.color) >> uvec3(0, 8, 16)) & uvec3(0xFFu);

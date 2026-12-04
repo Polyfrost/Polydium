@@ -2,6 +2,7 @@ package org.polyfrost.polydium.mesh.vk;
 
 //? if >= 1.21.11 {
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+import net.caffeinemc.mods.sodium.client.SodiumClientMod;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.vulkan.EXTMeshShader;
 import org.lwjgl.vulkan.KHRPushDescriptor;
@@ -75,12 +76,16 @@ final class VkMeshPipelines {
         String degenerate = System.getProperty("polydium.meshDegenerateCull");
         if (degenerate != null ? Boolean.parseBoolean(degenerate) : Nvidium.config.cull_degenerate_triangles)
             defines.add("CULL_DEGENERATE_TRIANGLES");
-        if ("false".equals(System.getProperty("polydium.meshFaceCull")))
+        if ("false".equals(System.getProperty("polydium.meshFaceCull")) || !SodiumClientMod.options().performance.useBlockFaceCulling)
             defines.add("NO_FACE_CULL");
         defines.add("TERRAIN_BUFFERS " + terrainBuffers);
         defines.add("QUADS_PER_BUFFER " + quadsPerBuffer + "u");
         defines.add("TASK_SECTIONS " + VkMeshSupport.taskSections);
         defines.add("MESH_INVOCATIONS " + VkMeshSupport.meshInvocations);
+        defines.add("LOW_ALPHA_CUTOFF " + Nvidium.lowAlphaCutoff());
+        defines.add("MAX_MESH_GROUPS_X " + VkMeshSupport.maxMeshGroupsX + "u");
+        defines.add("MAX_MESH_GROUPS_Y " + VkMeshSupport.maxMeshGroupsY + "u");
+        defines.add("MAX_MESH_GROUPS_TOTAL " + VkMeshSupport.maxMeshGroupsTotal + "u");
         if (VkMeshSupport.localPrimitives)
             defines.add("LOCAL_PRIMITIVE_OUTPUT");
         if (VkMeshSupport.localVertices)

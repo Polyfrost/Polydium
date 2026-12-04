@@ -14,7 +14,7 @@ struct Section {
 };
 
 bool sectionEmpty(ivec4 header) {
-    header.y &= ~0x1FF<<17;
+    header.y &= ~0x3FF<<17;
     return header == ivec4(0);
 }
 

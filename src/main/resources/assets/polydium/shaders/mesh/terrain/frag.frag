@@ -148,9 +148,9 @@ void main() {
 
     //? if >= 26.3 {
     #ifdef ALPHA_CUTOUT
-        if (color.a < ALPHA_CUTOUT) {
-        discard;
-    }
+        if (color.a < ALPHA_CUTOUT) discard;
+    #else
+        if (color.a < getVertexAlphaCutoff(rawVertexAlphaCutoff(V0))) discard;
     #endif
     //?} else if >= 26.1 {
     /*uint alphaCutoff = rawVertexAlphaCutoff(V0);

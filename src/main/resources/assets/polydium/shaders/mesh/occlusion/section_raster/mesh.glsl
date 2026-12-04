@@ -91,6 +91,10 @@ void main() {
 
     vec3 mins = (header.xyz&0xF)-ADD_SIZE;
     vec3 maxs = mins+((header.xyz>>4)&0xF)+1+(ADD_SIZE*2);
+    if ((header.y&(1<<26)) != 0) {
+        mins -= 8.0;
+        maxs += 8.0;
+    }
     ivec3 chunk = ivec3(header.xyz)>>8;
     chunk.y &= 0x1ff;
     chunk.y <<= 32-9;

@@ -96,6 +96,7 @@ public class SodiumResultCompatibility {
         var max = new Vector3i(-2000);
         packageSectionGeometry(formatSize, outStride, output, offsets, result, min, max, translucent);
 
+        boolean overhang = min.x < 0 || min.y < 0 || min.z < 0 || max.x > 16 || max.y > 16 || max.z > 16;
         Vector3i size;
         {
             min.x = Math.max(min.x, 0);
@@ -118,7 +119,7 @@ public class SodiumResultCompatibility {
             size.y = Math.min(15, Math.max(size.y, 0));
             size.z = Math.min(15, Math.max(size.z, 0));
         }
-        var repackagedGeometry = new RepackagedSectionOutput((geometryBytes/formatSize)/4, output, offsets, min, size);
+        var repackagedGeometry = new RepackagedSectionOutput((geometryBytes/formatSize)/4, output, offsets, min, size, overhang);
         return repackagedGeometry;
     }
 
@@ -180,11 +181,11 @@ public class SodiumResultCompatibility {
         int lo = MemoryUtil.memGetInt(src + 4);
         int colour = MemoryUtil.memGetInt(src + 8);
         int light = MemoryUtil.memGetInt(src + 16);
-        int cutout = ((light >>> 17) & 3) != 0 ? 1 : 0;
+        int cutoff = (light >>> 17) & 3;
         MemoryUtil.memPutInt(dst, position16(hi, lo, 0) | position16(hi, lo, 10) << 16);
         MemoryUtil.memPutInt(dst + 4, position16(hi, lo, 20) | (light & 0xFFFF) << 16);
         MemoryUtil.memPutInt(dst + 8, MemoryUtil.memGetInt(src + 12));
-        MemoryUtil.memPutInt(dst + 12, (colour & ~(1 << 24)) | cutout << 24);
+        MemoryUtil.memPutInt(dst + 12, (colour & ~(3 << 24)) | cutoff << 24);
     }
 
     private static int position16(int hi, int lo, int shift) {

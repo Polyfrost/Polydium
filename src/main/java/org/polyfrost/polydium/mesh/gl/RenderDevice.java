@@ -32,7 +32,12 @@ public class RenderDevice implements MeshDevice {
                 cap.GL_NV_vertex_buffer_unified_memory &&
                 cap.GL_NV_representative_fragment_test &&
                 cap.GL_ARB_sparse_buffer &&
-                cap.GL_NV_bindless_multi_draw_indirect;
+                cap.GL_NV_bindless_multi_draw_indirect &&
+                cap.GL_NV_gpu_shader5 &&
+                cap.GL_NV_bindless_texture &&
+                cap.GL_NV_shader_buffer_load &&
+                cap.GL_KHR_shader_subgroup;
+        Nvidium.GL_BARYCENTRIC = cap.GL_NV_fragment_shader_barycentric;
         Nvidium.MESH_UNSUPPORTED_REASON = supported ? Nvidium.gpuTierReason(true, false, false, String.valueOf(glGetString(GL_RENDERER))) : "missing NVIDIA GL extensions";
         supported = Nvidium.MESH_UNSUPPORTED_REASON == null;
         Nvidium.GL_COMPATIBLE = supported;

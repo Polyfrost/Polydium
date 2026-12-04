@@ -15,10 +15,6 @@ import com.mojang.renderpearl.api.textures.GpuSampler;
 import org.polyfrost.polydium.mesh.gl.shader.Shader;
 import org.polyfrost.polydium.mesh.sodiumCompat.ShaderLoader;
 import net.caffeinemc.mods.sodium.client.render.chunk.terrain.TerrainRenderPass;
-//? if >= 1.21.4 {
-import net.minecraft.client.renderer.ShaderDefines;
-//?} else
-/*import org.polyfrost.polydium.mesh.util.ShaderDefines;*/
 import net.minecraft.resources.Identifier;
 import org.lwjgl.opengl.*;
 
@@ -31,9 +27,7 @@ public class PrimaryTerrainRasterizer extends Phase {
     private final Shader shader = Shader.make()
             .addSource(TASK, ShaderLoader.parse(Identifier.fromNamespaceAndPath("polydium", "mesh/terrain/task.glsl")))
             .addSource(MESH, ShaderLoader.parse(Identifier.fromNamespaceAndPath("polydium", "mesh/terrain/mesh.glsl")))
-            .addSource(FRAGMENT, ShaderLoader.parse(Identifier.fromNamespaceAndPath("polydium", "mesh/terrain/frag.frag"),
-                    ShaderDefines.builder().define("ALPHA_CUTOUT", 0.5f)
-            )).compile();
+            .addSource(FRAGMENT, ShaderLoader.parse(Identifier.fromNamespaceAndPath("polydium", "mesh/terrain/frag.frag"))).compile();
 
     public PrimaryTerrainRasterizer() {
     }

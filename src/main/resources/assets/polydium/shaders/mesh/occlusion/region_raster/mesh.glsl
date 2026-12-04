@@ -11,7 +11,7 @@
 
 #import <polydium:mesh/occlusion/scene.glsl>
 
-#define ADD_SIZE (0.1f/16)
+#define ADD_SIZE (8.1f/16)
 
 layout(local_size_x = 32) in;
 layout(triangles, max_vertices=32, max_primitives=48) out;

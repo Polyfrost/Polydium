@@ -57,10 +57,11 @@ public class ShaderLoader {
         if (Nvidium.config.cull_degenerate_triangles) {
             builder.define("CULL_DEGENERATE_TRIANGLES");
         }
-        if (Nvidium.config.use_nv_fragment_shader_barycentric) {
+        if (Nvidium.config.use_nv_fragment_shader_barycentric && Nvidium.GL_BARYCENTRIC) {
             builder.define("USE_NV_FRAGMENT_SHADER_BARYCENTRIC");
         }
 
+        builder.define("LOW_ALPHA_CUTOFF", Nvidium.lowAlphaCutoff());
         builder.define("TEXTURE_MAX_SCALE", String.valueOf(NvidiumCompactChunkVertex.TEXTURE_MAX_VALUE));
 
         GlslPreprocessor preprocessor = new GlslPreprocessor(builder.build());

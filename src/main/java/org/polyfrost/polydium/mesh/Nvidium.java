@@ -19,7 +19,9 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import org.polyfrost.polydium.mesh.vk.VkMeshRenderer;
 import org.polyfrost.polydium.mesh.vk.VkMeshSupport;
 //?}
+import net.caffeinemc.mods.sodium.client.render.chunk.terrain.material.parameters.AlphaCutoffParameter;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.Minecraft;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -29,6 +31,7 @@ public class Nvidium {
     public static final Logger LOGGER = LoggerFactory.getLogger("polydium/mesh");
     public static boolean IS_COMPATIBLE = false;
     public static boolean GL_COMPATIBLE = false;
+    public static boolean GL_BARYCENTRIC = false;
     public static boolean IS_ENABLED = false;
     public static boolean IS_DEBUG = Boolean.getBoolean("polydium.mesh.debug");
     public static boolean SUPPORTS_PERSISTENT_SPARSE_ADDRESSABLE_BUFFER = true;
@@ -43,7 +46,6 @@ public class Nvidium {
     public static volatile long gpuFrames = 0L;
     public static volatile long gpuCompactNanos = 0L;
     public static volatile long gpuDrawNanos = 0L;
-    private static long lastDropWarn;
 
     public static NvidiumConfig config = NvidiumConfig.loadOrCreate();
 
@@ -77,6 +79,10 @@ public class Nvidium {
         return "Mesh terrain: off (" + reason + ")";
     }
 
+    public static String lowAlphaCutoff() {
+        return "TINY".equals(AlphaCutoffParameter.values()[1].name()) ? "0.0001" : "0.1";
+    }
+
     public static boolean sodiumVertexFormat() {
         return VULKAN || config.use_sodium_vertex_format;
     }
@@ -99,7 +105,16 @@ public class Nvidium {
             }
         }
         //?}
-        return new NvidiumWorldRenderer();
+        try {
+            return new NvidiumWorldRenderer();
+        } catch (Throwable throwable) {
+            LOGGER.error("OpenGL mesh terrain failed to start; Sodium draws terrain", throwable);
+            MESH_UNSUPPORTED_REASON = "failed to start: " + throwable;
+            IS_ENABLED = false;
+            FORCE_DISABLE = true;
+            reloadTerrain();
+            return null;
+        }
     }
 
     public static String gpuTierReason(boolean nvidia, boolean intel, boolean integrated, String name) {
@@ -122,10 +137,21 @@ public class Nvidium {
 
     public static void dropped(int count, String what) {
         evictions += count;
-        long now = System.currentTimeMillis();
-        if (now - lastDropWarn >= 10_000L) {
-            lastDropWarn = now;
-            LOGGER.warn("Mesh terrain dropped terrain: {} ({} dropped since the renderer started)", what, evictions);
-        }
+        if (FORCE_DISABLE)
+            return;
+        FORCE_DISABLE = true;
+        MESH_UNSUPPORTED_REASON = "terrain memory full";
+        LOGGER.warn("Mesh terrain dropped terrain: {}; Sodium draws terrain after a reload", what);
+        reloadTerrain();
+    }
+
+    private static void reloadTerrain() {
+        Minecraft minecraft = Minecraft.getInstance();
+        //? if >= 26.2 {
+        minecraft.schedule(minecraft.levelExtractor::allChanged);
+        //?} else if >= 1.21.4 {
+        /*minecraft.schedule(minecraft.levelRenderer::allChanged);
+        *///?} else
+        /*minecraft.tell(minecraft.levelRenderer::allChanged);*/
     }
 }

@@ -99,6 +99,9 @@ public final class VkMeshSupport {
     private static boolean memoryBudget;
     static int taskSections = 32;
     static int meshInvocations = 32;
+    static long maxMeshGroupsX = MESH_GROUPS_PER_TASK;
+    static long maxMeshGroupsY = 1L;
+    static long maxMeshGroupsTotal = MESH_GROUPS_PER_TASK;
     static boolean localPrimitives;
     static boolean localVertices;
     static boolean coherentTaskReads;
@@ -234,6 +237,9 @@ public final class VkMeshSupport {
             invocations >>= 1;
         taskSections = task;
         meshInvocations = invocations;
+        maxMeshGroupsX = Integer.toUnsignedLong(mesh.maxMeshWorkGroupCount(0));
+        maxMeshGroupsY = Integer.toUnsignedLong(mesh.maxMeshWorkGroupCount(1));
+        maxMeshGroupsTotal = Integer.toUnsignedLong(mesh.maxMeshWorkGroupTotalCount());
         String local = System.getProperty("polydium.meshLocalPrimitives");
         localPrimitives = local != null ? Boolean.parseBoolean(local) : !mesh.prefersCompactPrimitiveOutput();
         String localVertex = System.getProperty("polydium.meshLocalVertices");

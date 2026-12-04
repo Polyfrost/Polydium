@@ -150,42 +150,51 @@ public class RenderPipeline {
         this.sodiumOcclusion = Nvidium.config.mesh_occlusion == MeshOcclusion.SODIUM;
         Nvidium.lastDrawnSections = -1;
 
-        terrainRasterizer = new PrimaryTerrainRasterizer();
-        regionRasterizer = new RegionRasterizer();
-        sectionRasterizer = new SectionRasterizer();
-        temporalRasterizer = new TemporalTerrainRasterizer();
-        translucencyTerrainRasterizer = new TranslucentTerrainRasterizer();
-        regionSectionSorter = new SortRegionSectionPhase();
-        cmdBufferBuilder = new CmdBufferBuilder();
+        try {
+            terrainRasterizer = new PrimaryTerrainRasterizer();
+            regionRasterizer = new RegionRasterizer();
+            sectionRasterizer = new SectionRasterizer();
+            temporalRasterizer = new TemporalTerrainRasterizer();
+            translucencyTerrainRasterizer = new TranslucentTerrainRasterizer();
+            regionSectionSorter = new SortRegionSectionPhase();
+            cmdBufferBuilder = new CmdBufferBuilder();
 
-        int maxRegions = sectionManager.getRegionManager().maxRegions();
+            int maxRegions = sectionManager.getRegionManager().maxRegions();
 
-        sceneUniform = device.createDeviceOnlyMappedBuffer(SCENE_SIZE + maxRegions*2L);
-        regionVisibility = device.createDeviceOnlyMappedBuffer(maxRegions);
-        sectionVisibility = device.createDeviceOnlyMappedBuffer(maxRegions * 256L);
-        sectionIndices = device.createDeviceOnlyMappedBuffer(maxRegions * 256L * 3L);
-        terrainCommandBuffer = device.createDeviceOnlyMappedBuffer(maxRegions*8L);
-        translucencyCommandBuffer = device.createDeviceOnlyMappedBuffer(maxRegions*8L);
-        temporalCommandBuffer = device.createDeviceOnlyMappedBuffer(maxRegions*8L);
-        regionSortingList = device.createDeviceOnlyMappedBuffer(maxRegions*2L);
-        this.transformationArray = device.createDeviceOnlyMappedBuffer(RegionManager.MAX_TRANSFORMATION_COUNT * (4*4*4));
-        this.originOffsetArray = device.createDeviceOnlyMappedBuffer(RegionManager.MAX_TRANSFORMATION_COUNT * 8);
+            sceneUniform = device.createDeviceOnlyMappedBuffer(SCENE_SIZE + maxRegions*2L);
+            regionVisibility = device.createDeviceOnlyMappedBuffer(maxRegions);
+            sectionVisibility = device.createDeviceOnlyMappedBuffer(maxRegions * 256L);
+            sectionIndices = device.createDeviceOnlyMappedBuffer(maxRegions * 256L * 3L);
+            terrainCommandBuffer = device.createDeviceOnlyMappedBuffer(maxRegions*8L);
+            translucencyCommandBuffer = device.createDeviceOnlyMappedBuffer(maxRegions*8L);
+            temporalCommandBuffer = device.createDeviceOnlyMappedBuffer(maxRegions*8L);
+            regionSortingList = device.createDeviceOnlyMappedBuffer(maxRegions*2L);
+            this.transformationArray = device.createDeviceOnlyMappedBuffer(RegionManager.MAX_TRANSFORMATION_COUNT * (4*4*4));
+            this.originOffsetArray = device.createDeviceOnlyMappedBuffer(RegionManager.MAX_TRANSFORMATION_COUNT * 8);
 
-        regionVisibilityTracker = new BitSet(maxRegions);
-        regionVisibilityTracking = new RegionVisibilityTracker(downloadStream, maxRegions);
+            regionVisibilityTracker = new BitSet(maxRegions);
+            regionVisibilityTracking = new RegionVisibilityTracker(downloadStream, maxRegions);
 
-        statisticsBuffer = device.createDeviceOnlyMappedBuffer(4*4);
-        stats = new Statistics();
+            statisticsBuffer = device.createDeviceOnlyMappedBuffer(4*4);
+            stats = new Statistics();
 
-        {
-            long ptr = this.uploadStream.upload(this.transformationArray, 0, RegionManager.MAX_TRANSFORMATION_COUNT * (4*4*4));
-            var transform = new Matrix4f().identity();
-            for (int i = 0; i < RegionManager.MAX_TRANSFORMATION_COUNT; i++) {
-                transform.getToAddress(ptr);
-                ptr += 4*4*4;
+            {
+                long ptr = this.uploadStream.upload(this.transformationArray, 0, RegionManager.MAX_TRANSFORMATION_COUNT * (4*4*4));
+                var transform = new Matrix4f().identity();
+                for (int i = 0; i < RegionManager.MAX_TRANSFORMATION_COUNT; i++) {
+                    transform.getToAddress(ptr);
+                    ptr += 4*4*4;
+                }
             }
+            nglClearNamedBufferData(this.originOffsetArray.getId(), GL_R8UI, GL_RED_INTEGER, GL_UNSIGNED_BYTE, 0);
+        } catch (Throwable throwable) {
+            try {
+                delete();
+            } catch (Throwable cleanup) {
+                throwable.addSuppressed(cleanup);
+            }
+            throw throwable;
         }
-        nglClearNamedBufferData(this.originOffsetArray.getId(), GL_R8UI, GL_RED_INTEGER, GL_UNSIGNED_BYTE, 0);
 
     }
 
@@ -216,7 +225,10 @@ public class RenderPipeline {
     private boolean sodiumOcclusion;
 
     public void renderFrame(TerrainRenderPass pass, Viewport viewport, FogParameters fogParameters, ChunkRenderMatrices crm, double px, double py, double pz, GpuSampler terrainSampler) {
-        if (sectionManager.getRegionManager().regionCount() == 0) return;
+        if (sectionManager.getRegionManager().regionCount() == 0) {
+            prevRegionCount = 0;
+            return;
+        }
 
         final int DEBUG_RENDER_LEVEL = 0;
         final boolean WRITE_DEPTH = false;
@@ -478,6 +490,8 @@ public class RenderPipeline {
             if (Nvidium.config.enable_temporal_coherence) {
                 glMemoryBarrier(GL_COMMAND_BARRIER_BIT);
                 temporalRasterizer.raster(pass, visibleRegions, temporalCommandBuffer.getDeviceAddress(), terrainSampler);
+            } else {
+                terrainRasterizer.raster(pass, visibleRegions, terrainCommandBuffer.getDeviceAddress(), terrainSampler);
             }
         }
 
@@ -562,30 +576,25 @@ public class RenderPipeline {
     }
 
     public void delete() {
-        regionVisibilityTracking.delete();
-
-        sceneUniform.delete();
-        regionVisibility.delete();
-        sectionVisibility.delete();
-        sectionIndices.delete();
-        terrainCommandBuffer.delete();
-        translucencyCommandBuffer.delete();
-        temporalCommandBuffer.delete();
-        regionSortingList.delete();
-
-        terrainRasterizer.delete();
-        regionRasterizer.delete();
-        sectionRasterizer.delete();
-        temporalRasterizer.delete();
-        translucencyTerrainRasterizer.delete();
-        regionSectionSorter.delete();
-        cmdBufferBuilder.delete();
-        this.transformationArray.delete();
-        this.originOffsetArray.delete();
-
-        if (statisticsBuffer != null) {
-            statisticsBuffer.delete();
-        }
+        if (regionVisibilityTracking != null) regionVisibilityTracking.delete();
+        if (sceneUniform != null) sceneUniform.delete();
+        if (regionVisibility != null) regionVisibility.delete();
+        if (sectionVisibility != null) sectionVisibility.delete();
+        if (sectionIndices != null) sectionIndices.delete();
+        if (terrainCommandBuffer != null) terrainCommandBuffer.delete();
+        if (translucencyCommandBuffer != null) translucencyCommandBuffer.delete();
+        if (temporalCommandBuffer != null) temporalCommandBuffer.delete();
+        if (regionSortingList != null) regionSortingList.delete();
+        if (terrainRasterizer != null) terrainRasterizer.delete();
+        if (regionRasterizer != null) regionRasterizer.delete();
+        if (sectionRasterizer != null) sectionRasterizer.delete();
+        if (temporalRasterizer != null) temporalRasterizer.delete();
+        if (translucencyTerrainRasterizer != null) translucencyTerrainRasterizer.delete();
+        if (regionSectionSorter != null) regionSectionSorter.delete();
+        if (cmdBufferBuilder != null) cmdBufferBuilder.delete();
+        if (transformationArray != null) transformationArray.delete();
+        if (originOffsetArray != null) originOffsetArray.delete();
+        if (statisticsBuffer != null) statisticsBuffer.delete();
     }
 
     public void addDebugInfo(List<String> info) {
