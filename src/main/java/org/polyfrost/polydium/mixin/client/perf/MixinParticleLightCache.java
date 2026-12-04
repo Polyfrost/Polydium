@@ -13,6 +13,8 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Particle.class)
 public class MixinParticleLightCache {
@@ -24,7 +26,7 @@ public class MixinParticleLightCache {
     protected double z;
 
     @Unique
-    private long polydium$lightTick = -1L;
+    private long polydium$lightTick;
     @Unique
     private double polydium$lightX;
     @Unique
@@ -33,6 +35,12 @@ public class MixinParticleLightCache {
     private double polydium$lightZ;
     @Unique
     private int polydium$light;
+
+    // not a field initialiser, which Mixin drops for this class (see MixinInitialiserTest)
+    @Inject(method = "<init>", at = @At("RETURN"))
+    private void polydium$invalidateLight(CallbackInfo ci) {
+        this.polydium$lightTick = -1L;
+    }
 
     @WrapOperation(method = /*? if >= 26.1 {*/"getLightCoords(F)I"/*?} else {*//*"getLightColor(F)I"*//*?}*/, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientLevel;hasChunkAt(Lnet/minecraft/core/BlockPos;)Z"))
     private boolean polydium$skipCachedLookup(ClientLevel level, BlockPos pos, Operation<Boolean> original) {
