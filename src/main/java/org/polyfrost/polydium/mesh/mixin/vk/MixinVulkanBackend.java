@@ -68,9 +68,10 @@ public abstract class MixinVulkanBackend {
     /^@Inject(method = "createDevice(Ljava/util/Collection;Lorg/polyfrost/polydium/vulkan/VulkanPhysicalDevice;Ljava/util/Set;)Lorg/lwjgl/vulkan/VkDevice;", at = @At("HEAD"))^/
     private static void polydium$recordMeshSupport(Collection<String> extensions, VulkanPhysicalDevice physicalDevice, Set<VulkanFeature> features, CallbackInfoReturnable<VkDevice> cir) {
         try {
-            boolean mesh = polydium$enable(extensions, features, physicalDevice, VkMeshSupport.MESH_EXTENSION, VkMeshSupport.MESH_FEATURE_LIST);
-            boolean fragmentStores = polydium$enable(extensions, features, physicalDevice, null, VkMeshSupport.FRAGMENT_STORES_FEATURE_LIST);
-            boolean representative = polydium$enable(extensions, features, physicalDevice, VkMeshSupport.REPRESENTATIVE_EXTENSION, VkMeshSupport.REPRESENTATIVE_FEATURE_LIST);
+            boolean requested = VkMeshSupport.requested();
+            boolean mesh = requested && polydium$enable(extensions, features, physicalDevice, VkMeshSupport.MESH_EXTENSION, VkMeshSupport.MESH_FEATURE_LIST);
+            boolean fragmentStores = requested && polydium$enable(extensions, features, physicalDevice, null, VkMeshSupport.FRAGMENT_STORES_FEATURE_LIST);
+            boolean representative = requested && polydium$enable(extensions, features, physicalDevice, VkMeshSupport.REPRESENTATIVE_EXTENSION, VkMeshSupport.REPRESENTATIVE_FEATURE_LIST);
             VkMeshSupport.onCreateDevice(mesh, fragmentStores, representative, extensions, physicalDevice);
         } catch (Throwable t) {
             Nvidium.LOGGER.error("VK_EXT_mesh_shader probe failed; mesh terrain stays off", t);

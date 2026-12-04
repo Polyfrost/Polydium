@@ -43,6 +43,7 @@ import org.lwjgl.vulkan.VkPhysicalDeviceMeshShaderPropertiesEXT;
 import org.lwjgl.vulkan.VkPhysicalDeviceProperties2;
 import org.lwjgl.vulkan.VkPhysicalDeviceRepresentativeFragmentTestFeaturesNV;
 import org.lwjgl.vulkan.VkQueueFamilyProperties;
+import org.polyfrost.polydium.client.PolydiumToggles;
 import org.polyfrost.polydium.client.perf.MeshTerrainMixinPlugin;
 import org.polyfrost.polydium.mesh.Nvidium;
 
@@ -108,13 +109,17 @@ public final class VkMeshSupport {
 
     //? if >= 26.3 {
     public static Set<FeatureSet> optionalFeatureSets() {
-        return MeshTerrainMixinPlugin.APPLY ? Set.of(MESH, FRAGMENT_STORES, REPRESENTATIVE) : Set.of();
+        return requested() ? Set.of(MESH, FRAGMENT_STORES, REPRESENTATIVE) : Set.of();
     }
 
     public static void onCreateDevice(FeatureSet enabled, VulkanPhysicalDevice physicalDevice) {
         onCreateDevice(enabled.contains(MESH), enabled.contains(FRAGMENT_STORES), enabled.contains(REPRESENTATIVE), enabled.extensions(), physicalDevice);
     }
     //?}
+
+    public static boolean requested() {
+        return MeshTerrainMixinPlugin.APPLY && PolydiumToggles.meshTerrain;
+    }
 
     public static boolean supported() {
         return supported;
@@ -129,7 +134,9 @@ public final class VkMeshSupport {
         representativeTest = representative;
 
         String reason = null;
-        if (!meshEnabled) {
+        if (!meshEnabled && !requested()) {
+            reason = Nvidium.RESTART_REASON;
+        } else if (!meshEnabled) {
             reason = "device lacks VK_EXT_mesh_shader with taskShader and meshShader";
         } else if (!extensions.contains("VK_KHR_dynamic_rendering")) {
             reason = "VK_KHR_dynamic_rendering is not enabled";

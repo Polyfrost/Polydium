@@ -1,6 +1,6 @@
 {
   "package": "org.polyfrost.polydium.mesh.mixin",
-  "required": true,
+  "required": false,
   "compatibilityLevel": "JAVA_21",
   "minVersion": "0.8",
   "plugin": "org.polyfrost.polydium.client.perf.MeshTerrainMixinPlugin",
@@ -39,6 +39,6 @@
     "sodium.ViewportAccessor"
   ],
   "injectors": {
-    "defaultRequire": 1
+    "defaultRequire": 0
   }
 }

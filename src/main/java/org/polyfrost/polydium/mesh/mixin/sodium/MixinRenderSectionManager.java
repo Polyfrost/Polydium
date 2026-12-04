@@ -7,6 +7,7 @@
  */
 package org.polyfrost.polydium.mesh.mixin.sodium;
 
+import org.polyfrost.polydium.client.PolydiumToggles;
 import org.polyfrost.polydium.mesh.Nvidium;
 import org.polyfrost.polydium.mesh.MeshWorldRenderer;
 import org.polyfrost.polydium.mesh.SodiumSectionMask;
@@ -117,7 +118,7 @@ public class MixinRenderSectionManager implements INvidiumWorldRendererGetter {
 
     @Inject(method = "getDebugStrings", at = @At("RETURN"), cancellable = true)
     private void addMeshOffReason(CallbackInfoReturnable<Collection<String>> cir) {
-        if (!Nvidium.IS_ENABLED) {
+        if (!Nvidium.IS_ENABLED && PolydiumToggles.meshTerrain) {
             var debugStrings = new ArrayList<>(cir.getReturnValue());
             debugStrings.add(Nvidium.offReason());
             cir.setReturnValue(debugStrings);

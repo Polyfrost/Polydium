@@ -35,6 +35,7 @@ public class Nvidium {
     public static boolean FORCE_DISABLE = false;
     public static boolean VULKAN = false;
     public static boolean LOCAL_READ = false;
+    public static final String RESTART_REASON = "restart to apply";
     public static String MESH_UNSUPPORTED_REASON = null;
     public static volatile int lastDrawnSections = -1;
     public static volatile int evictions = 0;
@@ -61,7 +62,7 @@ public class Nvidium {
     public static String offReason() {
         String reason;
         boolean usable = !FORCE_DISABLE && IS_COMPATIBLE;
-        if (usable && !PolydiumToggles.meshTerrain)
+        if (!PolydiumToggles.meshTerrain)
             reason = "turned off";
         else if (usable && IrisShaders.packInUse())
             reason = "shader pack in use";
