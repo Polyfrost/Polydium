@@ -28,6 +28,7 @@
     "mixins": [
         "mixins.${mod_id}.json"
     ],
+    "accessWidener": "${mod_id}.accesswidener",
     "depends": {
         "minecraft": "${minor_mc_version}",
         "fabric-api": "*",

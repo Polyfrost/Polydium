@@ -84,6 +84,9 @@ stonecutter parameters {
         string(eval(current.version, ">= 1.21.11"), "identifier") {
             replace("ResourceLocation", "Identifier")
         }
+        string(eval(current.version, ">= 26.1")) {
+            replace("accessWidener v2 named", "accessWidener v2 official")
+        }
         string(eval(current.version, "< 26.1")) {
             for (name in listOf(
                 "GLFWErrorCapture", "pipeline.ColorTargetState", "pipeline.DepthStencilState", "platform.CompareOp",

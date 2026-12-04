@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -22,8 +23,6 @@ import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-
-import org.polyfrost.polydium.mixin.client.perf.EntityCollideShapesInvoker;
 
 import java.lang.invoke.VarHandle;
 import java.util.ArrayList;
@@ -139,7 +138,7 @@ public final class ParticleAirCollision {
             }
         }
         if (shapes != null)
-            return EntityCollideShapesInvoker.polydium$collideWithShapes(movement, box, shapes);
+            return Entity.collideWithShapes(movement, box, shapes);
         if (memoizable && only != null && pos == null && onlyVersion >= 0)
             memo.remember(only, onlyStates, onlyVersion, minX, minY, minZ, maxX, maxY, maxZ);
         return movement;
