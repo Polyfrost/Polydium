@@ -1,4 +1,4 @@
-## Unreleased changes
+## 1.4.31
 - Enabled several optimizations on more Minecraft versions
 - Ported missing fixes between the native and backported Vulkan backends
 - Stopped using indirect terrain drawing on GPUs where vanilla disables multi-draw indirect, such as older Intel GPUs on OpenGL
