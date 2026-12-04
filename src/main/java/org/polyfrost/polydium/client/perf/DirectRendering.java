@@ -25,6 +25,7 @@ public final class DirectRendering {
     //?} else {
     /*private static final boolean glBackend = true;
     *///?}
+    private static boolean defaultApplied;
     private static boolean inFrame;
     private static boolean active;
     private static boolean offscreenRequested;
@@ -64,6 +65,10 @@ public final class DirectRendering {
     }
 
     public static void beginFrame(boolean screenOpen, Object color, Object depth) {
+        if (!defaultApplied && glBackend) {
+            defaultApplied = true;
+            DirectRenderingDefault.apply();
+        }
         inFrame = true;
         active = enabled() && !screenOpen && !offscreenRequested && AFTER_OFFSCREEN_FRAME.isEmpty() && !(IRIS && Iris.packInUse());
         offscreenRequested = false;
