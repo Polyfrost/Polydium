@@ -1023,6 +1023,24 @@
     *///?}
     //? if = 1.21.4
     //"client.perf.gpuprofile.MixinGpuProfileLegacyShader",
+    "client.perf.direct.MixinDirectRenderingFrame",
+    "client.perf.direct.MixinDirectRenderingScreenshot",
+    "client.perf.direct.MixinDirectRenderingWorldIcon",
+    //? if < 1.21.5
+    //"client.perf.direct.MixinDirectRenderingLegacyTarget",
+    //? if >= 1.21.5 {
+    "client.perf.direct.MixinDirectRenderingGlDevice",
+    "client.perf.direct.MixinDirectRenderingGlEncoder",
+    "client.perf.direct.MixinDirectRenderingPassRead",
+    //?}
+    //? if >= 1.21.5 && < 26.2
+    //"client.perf.direct.MixinDirectRenderingGlTexture",
+    //? if >= 1.21.11 && < 26.2
+    //"client.perf.direct.MixinDirectRenderingGlTextureView",
+    //? if >= 26.2
+    "client.perf.direct.MixinDirectRenderingFboCache",
+    //? if >= 26.3
+    "client.perf.direct.MixinDirectRenderingWindowDepth",
     "client.perf.punchy.MixinPunchyAnimationMergeCache",
     "client.perf.punchy.MixinPunchyArmorArmCloneCache",
     "client.perf.punchy.MixinPunchyIrisHandRendererCache",

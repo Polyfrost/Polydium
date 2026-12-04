@@ -121,6 +121,12 @@ public final class OcclusionDepth {
     }
 
     public static boolean canCapture() {
+        // A frame drawn into the window leaves the main depth texture stale, so the capture waits for the next offscreen frame.
+        if (captureDue && DirectRendering.active()) {
+            DirectRendering.requestOffscreen();
+            return false;
+        }
+
         return captureDue;
     }
 
@@ -159,31 +165,38 @@ public final class OcclusionDepth {
         //? if >= 26.3
         GpuTexture depth = mainTarget.getDepthTexture();
 
-        //? if >= 26.3 {
-        try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Polydium depth downsample", targetView, Optional.empty());
-             MemoryStack stack = MemoryStack.stackPush()) {
-            ByteBuffer sizes = stack.malloc(PUSH_CONSTANTS);
+        // The pass samples main depth, which would otherwise make DirectRendering keep the next frame offscreen too.
+        DirectRendering.ignoreReads(true);
 
-            sizes.putInt(depth.getWidth(0)).putInt(depth.getHeight(0)).putInt(WIDTH).putInt(HEIGHT).flip();
-            pass.setPipeline(RenderSystem.getCompiledPipeline(canGather() ? PIPELINE : FETCH_PIPELINE));
-            pass.setUniform("DepthSampler", mainTarget.getDepthTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
-            pass.pushConstants(sizes);
-            pass.draw(3, 1, 0, 0);
+        try {
+            //? if >= 26.3 {
+            try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Polydium depth downsample", targetView, Optional.empty());
+                 MemoryStack stack = MemoryStack.stackPush()) {
+                ByteBuffer sizes = stack.malloc(PUSH_CONSTANTS);
+
+                sizes.putInt(depth.getWidth(0)).putInt(depth.getHeight(0)).putInt(WIDTH).putInt(HEIGHT).flip();
+                pass.setPipeline(RenderSystem.getCompiledPipeline(canGather() ? PIPELINE : FETCH_PIPELINE));
+                pass.setUniform("DepthSampler", mainTarget.getDepthTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+                pass.pushConstants(sizes);
+                pass.draw(3, 1, 0, 0);
+            }
+            //?} else if >= 26.2 {
+            /*try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Polydium depth downsample", targetView, Optional.empty())) {
+                pass.setPipeline(PIPELINE);
+                pass.bindTexture("DepthSampler", mainTarget.getDepthTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+                pass.draw(3, 1, 0, 0);
+            }
+            *///?} else {
+            /*try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Polydium depth downsample", targetView, OptionalInt.empty())) {
+                pass.setPipeline(PIPELINE);
+                pass./^? if >= 1.21.11 {^/bindTexture("DepthSampler", mainTarget.getDepthTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST))/^?} else {^//^bindSampler("DepthSampler", mainTarget.getDepthTextureView())^//^?}^/;
+                /^? if < 1.21.10 {^//^pass.setVertexBuffer(0, RenderSystem.getQuadVertexBuffer());^//^?}^/
+                pass.draw(0, 3);
+            }
+            *///?}
+        } finally {
+            DirectRendering.ignoreReads(false);
         }
-        //?} else if >= 26.2 {
-        /*try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Polydium depth downsample", targetView, Optional.empty())) {
-            pass.setPipeline(PIPELINE);
-            pass.bindTexture("DepthSampler", mainTarget.getDepthTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
-            pass.draw(3, 1, 0, 0);
-        }
-        *///?} else {
-        /*try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Polydium depth downsample", targetView, OptionalInt.empty())) {
-            pass.setPipeline(PIPELINE);
-            pass./^? if >= 1.21.11 {^/bindTexture("DepthSampler", mainTarget.getDepthTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST))/^?} else {^//^bindSampler("DepthSampler", mainTarget.getDepthTextureView())^//^?}^/;
-            /^? if < 1.21.10 {^//^pass.setVertexBuffer(0, RenderSystem.getQuadVertexBuffer());^//^?}^/
-            pass.draw(0, 3);
-        }
-        *///?}
 
         long captureGeneration = generation;
 
