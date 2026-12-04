@@ -1,0 +1,27 @@
+// Copyright (C) Cortex and the Nvidium contributors
+// SPDX-License-Identifier: LGPL-3.0-only
+#version 460
+#extension GL_EXT_mesh_shader : require
+
+#import <polydium:mesh/vk/scene.glsl>
+
+layout(local_size_x = 1) in;
+
+layout(std430, set = 0, binding = 1) readonly buffer Regions {
+    uvec4 regionData[];
+};
+
+layout(std430, set = 0, binding = 3) readonly buffer RegionIndices {
+    uint regionIndicies[];
+};
+
+taskPayloadSharedEXT RasterTask task;
+
+void main() {
+    uint regionId = regionIndicies[gl_WorkGroupID.x];
+    uint count = ((regionData[regionId].y >> 16) & 0xFFu) + 1u;
+
+    task.base = regionId << 8;
+    task.sectionCount = count;
+    EmitMeshTasksEXT((count + 3u) / 4u, 1u, 1u);
+}

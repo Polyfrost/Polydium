@@ -1,0 +1,127 @@
+// Copyright (C) Cortex and the Nvidium contributors
+// SPDX-License-Identifier: LGPL-3.0-only
+#version 460
+#extension GL_EXT_mesh_shader : require
+
+#import <polydium:mesh/vk/scene.glsl>
+
+#ifndef MAX_MESH_GROUPS_X
+#define MAX_MESH_GROUPS_X 65535u
+#define MAX_MESH_GROUPS_Y 65535u
+#define MAX_MESH_GROUPS_TOTAL 4194304u
+#endif
+
+layout(local_size_x = TASK_SECTIONS) in;
+
+#ifdef COHERENT_TASK_READS
+#define TASK_READS coherent
+#else
+#define TASK_READS
+#endif
+
+layout(std430, set = 0, binding = 1) TASK_READS readonly buffer Sections {
+    Section sectionData[];
+};
+
+layout(std430, set = 0, binding = 2) TASK_READS readonly buffer SectionIndices {
+    uint sectionIndices[];
+};
+
+layout(std430, set = 0, binding = 6) TASK_READS readonly buffer Commands {
+    uvec4 commands[];
+};
+
+taskPayloadSharedEXT TerrainTask task;
+
+shared uint groupScan[TASK_SECTIONS];
+
+bvec3 and(bvec3 a, bvec3 b) {
+    return bvec3(a.x&&b.x, a.y&&b.y, a.z&&b.z);
+}
+
+void setBin(inout uvec4 v, uint i, uint value) {
+    if (i == 0u) v.x = value;
+    else if (i == 1u) v.y = value;
+    else if (i == 2u) v.z = value;
+    else v.w = value;
+}
+
+#define BIN(br, cnt) if (br) { if (!pset) {setBin(starts, i, sum); setBin(offsets, i, off); i++;} sum += cnt; } pset = br; off += cnt;
+uint buildBinData(out uvec4 starts, out uvec4 offsets, out uint sum, uint off, uint naa, bvec3 a, bvec3 b, uvec3 cA, uvec3 cB) {
+    bool pset = false;
+    sum = 0;
+    starts = uvec4(-1);
+    offsets = uvec4(-1);
+    uint i = 0;
+
+    BIN(a.x, cA.x);
+    BIN(a.y, cA.y);
+    BIN(a.z, cA.z);
+    BIN(b.x, cB.x);
+    BIN(b.y, cB.y);
+    BIN(b.z, cB.z);
+
+    BIN(naa!=0, naa);
+
+    return i;
+}
+#undef BIN
+
+uint populateTasks(uint lane, ivec3 relative, uint baseOffset, uvec4 ranges) {
+    uvec3 cA_ = ranges.xyz&0xFFFFu;
+    uvec3 cB_ = ranges.xyz>>16;
+    uvec3 cA = uvec3(cA_.x,cB_.x,cA_.y);
+    uvec3 cB = uvec3(cB_.y,cA_.z,cB_.z);
+
+#ifdef NO_FACE_CULL
+    bvec3 a = notEqual(cA, uvec3(0));
+    bvec3 b = notEqual(cB, uvec3(0));
+#else
+    bvec3 a = and(notEqual(cA, uvec3(0)), lessThanEqual(relative, ivec3(0)));
+    bvec3 b = and(notEqual(cB, uvec3(0)), lessThanEqual(ivec3(0), relative));
+#endif
+
+    uvec4 starts;
+    uvec4 offsets;
+    uint sum;
+    buildBinData(starts, offsets, sum, (ranges.w>>16)+baseOffset, ranges.w&0xFFFFu, a, b, cA, cB);
+
+    task.binStarts[lane] = starts;
+    task.binOffsets[lane] = offsets-starts;
+
+    task.quadCount[lane] = sum;
+    return (sum+MESH_QUADS-1)/MESH_QUADS;
+}
+
+void main() {
+    uint lane = gl_LocalInvocationIndex;
+    uint sectionId = sectionIndices[commands[gl_DrawID].w + gl_WorkGroupID.x * TASK_SECTIONS + lane];
+
+    uint groups = 0u;
+    ivec4 header = sectionId != NO_SECTION ? sectionData[sectionId].header : ivec4(0);
+    if (!sectionEmpty(header) && !sectionHidden(header)) {
+        ivec3 chunk = sectionChunk(header) - chunkPosition.xyz;
+
+        uint base = uint(header.w);
+        uint terrainBuffer = base / QUADS_PER_BUFFER;
+        base -= terrainBuffer * QUADS_PER_BUFFER;
+
+        task.originBuffer[lane] = ivec4(chunk<<4, int(terrainBuffer));
+        groups = populateTasks(lane, chunk, base, uvec4(sectionData[sectionId].renderRanges));
+    }
+
+    groupScan[lane] = groups;
+    barrier();
+    for (uint d = 1u; d < TASK_SECTIONS; d <<= 1u) {
+        uint add = lane >= d ? groupScan[lane - d] : 0u;
+        barrier();
+        groupScan[lane] += add;
+        barrier();
+    }
+    task.groupEnd[lane] = groupScan[lane];
+
+    uint total = min(groupScan[TASK_SECTIONS - 1u], MAX_MESH_GROUPS_TOTAL);
+    uint x = min(total, MAX_MESH_GROUPS_X);
+    uint y = x == 0u ? 0u : min((total + x - 1u) / x, min(MAX_MESH_GROUPS_Y, MAX_MESH_GROUPS_TOTAL / x));
+    EmitMeshTasksEXT(x, y, 1u);
+}

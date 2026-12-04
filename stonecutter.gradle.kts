@@ -6,6 +6,9 @@ stonecutter active "26.3-fabric"
 
 stonecutter handlers {
     inherit("json5", "json")
+    inherit("fsh", "glsl")
+    inherit("fsh", "frag")
+    inherit("fsh", "comp")
 }
 
 val renderpearlRenames = mapOf(
@@ -42,6 +45,8 @@ val renderpearlRenames = mapOf(
     "renderpearl.backend.opengl.DirectStateAccess" to "blaze3d.opengl.DirectStateAccess",
     "renderpearl.backend.opengl.GlConst" to "blaze3d.opengl.GlConst",
     "renderpearl.backend.opengl.GlProgram" to "blaze3d.opengl.GlProgram",
+    "renderpearl.backend.opengl.GlSampler" to "blaze3d.opengl.GlSampler",
+    "renderpearl.backend.opengl.GlTexture" to "blaze3d.opengl.GlTexture",
     "renderpearl.backend.opengl.Uniform" to "blaze3d.opengl.Uniform",
     "renderpearl.backend.opengl.GlStateManager" to "blaze3d.opengl.GlStateManager",
     "renderpearl.backend.opengl.GlCommandEncoder" to "blaze3d.opengl.GlCommandEncoder",
@@ -67,6 +72,10 @@ val renderpearlRenames = mapOf(
     "renderpearl.backend.vulkan.VulkanGpuSurface" to "blaze3d.vulkan.VulkanGpuSurface",
     "renderpearl.backend.vulkan.VulkanGpuTexture" to "blaze3d.vulkan.VulkanGpuTexture",
     "renderpearl.backend.vulkan.VulkanGpuTextureView" to "blaze3d.vulkan.VulkanGpuTextureView",
+    "renderpearl.backend.vulkan.VulkanGpuSampler" to "blaze3d.vulkan.VulkanGpuSampler",
+    "renderpearl.backend.vulkan.init.VulkanFeature" to "blaze3d.vulkan.init.VulkanFeature",
+    "renderpearl.backend.vulkan.init.VulkanPNextStruct" to "blaze3d.vulkan.init.VulkanPNextStruct",
+    "renderpearl.api.buffers.TransientMemory" to "blaze3d.systems.TransientMemory",
     "renderpearl.backend.vulkan.VulkanInstance" to "blaze3d.vulkan.VulkanInstance",
     "renderpearl.backend.vulkan.VulkanQueue" to "blaze3d.vulkan.VulkanQueue",
     "renderpearl.backend.vulkan.VulkanQueryPool" to "blaze3d.vulkan.VulkanQueryPool",
