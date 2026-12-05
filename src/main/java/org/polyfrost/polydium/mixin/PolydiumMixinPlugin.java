@@ -853,6 +853,22 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             return;
         }
 
+        if (mixinClassName.endsWith("MixinVulkanMelinoe")) {
+            boolean companion = targetClass.name.endsWith("$Companion");
+            for (MethodNode method : targetClass.methods) {
+                for (AbstractInsnNode insn : method.instructions)
+                    if (insn instanceof MethodInsnNode call && call.owner.startsWith("org/lwjgl/nanovg/NanoVG") && MELINOE_NVG.contains(call.name + call.desc))
+                        call.owner = MELINOE_VULKAN;
+
+                if ((method.access & (Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC)) != Opcodes.ACC_PUBLIC || method.name.equals("<init>")
+                    || (companion ? !method.name.equals("draw") : MELINOE_KEEP.contains(method.name)))
+                    continue;
+                method.instructions.insert(vulkanReturn(melinoeVulkan(targetClass.name, method)));
+                method.maxStack = Math.max(method.maxStack, (Type.getArgumentsAndReturnSizes(method.desc) >> 2) + 1);
+            }
+            return;
+        }
+
         if (mixinClassName.endsWith("MixinVulkanShine")) {
             for (MethodNode method : targetClass.methods)
                 for (AbstractInsnNode insn : method.instructions.toArray())
@@ -1081,6 +1097,41 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         }
         if (ret.getSort() == Type.BOOLEAN)
             body.add(new InsnNode(Opcodes.ICONST_1));
+        body.add(new InsnNode(ret.getOpcode(Opcodes.IRETURN)));
+        return body;
+    }
+
+    private static final String MELINOE_VULKAN = "org/polyfrost/polydium/vulkan/MelinoeVulkan";
+    private static final String MELINOE_IMAGE = "Lme/melinoe/utils/ui/rendering/Image;";
+    private static final Set<String> MELINOE_NVG = Set.of("nvgCreate(I)J", "nvgCreateImageRGBA(JIIILjava/nio/ByteBuffer;)I", "nvgDeleteImage(JI)V");
+    private static final Set<String> MELINOE_KEEP = Set.of("createImage", "deleteImage", "devicePixelRatio", "getDefaultFont", "hasDrawableSize");
+    private static final Set<String> MELINOE_NOOP = Set.of("beginFrame(FF)V", "endFrame()V", "createNVGImage(III)I", "image(IIIIIIIFFFFF)V");
+
+    private static InsnList melinoeVulkan(String owner, MethodNode method) {
+        InsnList body = new InsnList();
+        Type ret = Type.getReturnType(method.desc);
+        if (MELINOE_NOOP.contains(method.name + method.desc)) {
+            if (ret.getSort() == Type.INT) body.add(new InsnNode(Opcodes.ICONST_0));
+            body.add(new InsnNode(ret.getOpcode(Opcodes.IRETURN)));
+            return body;
+        }
+
+        StringBuilder desc = new StringBuilder("(");
+        int slot = 1;
+        for (Type arg : Type.getArgumentTypes(method.desc)) {
+            if (arg.getDescriptor().equals(MELINOE_IMAGE)) {
+                body.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                body.add(new VarInsnNode(Opcodes.ALOAD, slot));
+                body.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, owner, "getImage", "(" + MELINOE_IMAGE + ")I"));
+                desc.append('I');
+            } else {
+                body.add(new VarInsnNode(arg.getOpcode(Opcodes.ILOAD), slot));
+                boolean foreign = arg.getSort() == Type.OBJECT && !arg.getInternalName().startsWith("java/") && !arg.getInternalName().startsWith("net/minecraft/");
+                desc.append(foreign ? "Ljava/lang/Object;" : arg.getDescriptor());
+            }
+            slot += arg.getSize();
+        }
+        body.add(new MethodInsnNode(Opcodes.INVOKESTATIC, MELINOE_VULKAN, method.name, desc.append(')').append(ret.getDescriptor()).toString()));
         body.add(new InsnNode(ret.getOpcode(Opcodes.IRETURN)));
         return body;
     }
