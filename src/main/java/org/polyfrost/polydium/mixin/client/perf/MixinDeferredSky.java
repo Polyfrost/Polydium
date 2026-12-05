@@ -91,7 +91,7 @@ public abstract class MixinDeferredSky {
         SkyFarPlane.drawDeferred(null);
         RenderPass afterSky = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Main", mainTarget.getColorTextureView(), Optional.empty(), mainTarget.getDepthTextureView(), OptionalDouble.empty());
         RenderSystem.bindDefaultUniforms(afterSky);
-        MainPassSwap.reopened(afterSky);
+        MainPassSwap.reopened(pass, afterSky);
         original.call(frame, afterSky);
     }
 

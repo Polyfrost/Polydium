@@ -1,8 +1,14 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
 //? if >= 26.3 {
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
+import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.chunk.ChunkSectionsToRender;
+import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import org.polyfrost.polydium.client.perf.MainPassSwap;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -15,6 +21,16 @@ public abstract class MixinMainPassExpose {
         RenderPass reopened = MainPassSwap.peek();
 
         return reopened != null ? reopened : pass;
+    }
+
+    @WrapOperation(method = "lambda$addMainPass$0", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;executeClassicTransparency(Lnet/minecraft/client/renderer/chunk/ChunkSectionsToRender;Lnet/minecraft/client/renderer/feature/FeatureRenderDispatcher$PreparedFrame;Lcom/mojang/renderpearl/api/commands/RenderPass;)V"))
+    private void polydium$reclaimReopenedPass(LevelRenderer renderer, ChunkSectionsToRender sections, FeatureRenderDispatcher.PreparedFrame frame, RenderPass pass, Operation<Void> original, @Local LocalRef<RenderPass> mainPass) {
+        RenderPass reclaimed = MainPassSwap.reclaim(pass);
+
+        if (reclaimed != pass)
+            mainPass.set(reclaimed);
+
+        original.call(renderer, sections, frame, reclaimed);
     }
 }
 //?}
