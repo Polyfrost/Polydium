@@ -127,6 +127,8 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             Map.entry("HideReloadOverlay", new String[]{"forcecloseworldloadingscreen", "rrls"}),
             Map.entry("FpsLimit", new String[]{"sodiumfpscapfix", "not-enough-fps"}),
             Map.entry("WaitMeter", new String[]{"vulkanmod"}),
+            // Voxy draws its LODs with raw GL in the middle of Sodium's cutout pass, after which indirect terrain draws drop most opaque sections
+            Map.entry("GlIndirectTerrain", new String[]{"voxy"}),
             // Vitrail wraps VulkanRenderPass.pushDescriptors to swap in its comparison samplers and storage bindings, which writing the descriptors directly would skip
             Map.entry("VulkanDescriptorWrite", new String[]{"vitrail"})
     );
