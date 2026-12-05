@@ -120,18 +120,12 @@ if (!vulkanBackport) sourceSets.main {
     resources.exclude(
         "mixins.polydium.late.json",
         "assets/polydium/shaders/core/imgui.*",
-        "assets/polydium/shaders/core/odin_*",
-        "assets/polydium/shaders/include/odin_*",
         "assets/polydium/shaders/include/sodium/**",
         "assets/polydium/shaders/sodium/**",
     )
 }
 
 if (stonecutter.current.parsed < "1.21.8") sourceSets.main { resources.exclude("assets/polydium/shaders/core/gui_item_glint*") }
-
-if (vulkanBackport && stonecutter.current.parsed < "26.1") sourceSets.main {
-    resources.exclude("assets/polydium/shaders/core/odin_*", "assets/polydium/shaders/include/odin_*")
-}
 
 if (vulkanBackport) {
     val moltenVk = configurations.detachedConfiguration(*listOf("macos", "macos-arm64").map {

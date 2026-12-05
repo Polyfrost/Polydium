@@ -388,10 +388,8 @@
     /*"client.perf.sodium.vulkan.MixinVulkanChunkRenderer",
     "client.perf.sodium.vulkan.MixinVulkanGlTexelBuffer",
     "client.perf.sodium.vulkan.MixinVulkanGpuBufferHandle",
-    "client.perf.vulkan.backport.MixinVulkanOdin",
     "client.perf.vulkan.backport.MixinVulkanOwoBraid",
     "client.perf.vulkan.backport.MixinVulkanShine",
-    "client.perf.vulkan.backport.MixinVulkanStella",
     *///?}
     //? if >= 26.2
     "client.perf.vulkan.MixinStagedRecyclePoll",
