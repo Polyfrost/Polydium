@@ -73,5 +73,25 @@ class MainPassSwapTest {
         assertSame(foreign.proxy, MainPassSwap.reclaim(foreign.proxy))
         assertNull(MainPassSwap.take())
     }
+
+    @Test
+    fun `the pass closed at the end of the frame is the reclaimed one`() {
+        val foreign = Pass()
+        val reopened = Pass()
+        MainPassSwap.reopened(foreign.proxy, reopened.proxy)
+        MainPassSwap.take()
+        val drawn = MainPassSwap.reclaim(foreign.proxy)
+        assertSame(reopened.proxy, MainPassSwap.reclaim(drawn))
+    }
+
+    @Test
+    fun `a frame without classic transparency still closes the reopened pass`() {
+        val foreign = Pass()
+        val reopened = Pass()
+        MainPassSwap.reopened(foreign.proxy, reopened.proxy)
+        MainPassSwap.take()
+        assertSame(reopened.proxy, MainPassSwap.reclaim(foreign.proxy))
+        assertNull(MainPassSwap.take())
+    }
 }
 //?}

@@ -32,5 +32,10 @@ public abstract class MixinMainPassExpose {
 
         original.call(renderer, sections, frame, reclaimed);
     }
+
+    @WrapOperation(method = "lambda$addMainPass$0", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/commands/RenderPass;close()V"))
+    private void polydium$closeReclaimedPass(RenderPass pass, Operation<Void> original) {
+        original.call(MainPassSwap.reclaim(pass));
+    }
 }
 //?}
