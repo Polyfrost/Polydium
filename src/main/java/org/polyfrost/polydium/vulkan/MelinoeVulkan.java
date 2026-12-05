@@ -33,6 +33,7 @@ import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.FormattedCharSequence;
 import org.joml.Matrix3x2f;
 import org.joml.Matrix3x2fStack;
@@ -78,6 +79,7 @@ public final class MelinoeVulkan {
   private static int nextImage = 1;
   private static @Nullable GuiGraphicsExtractor graphics;
   private static int scissors;
+  private static float alpha = 1.0F;
 
   private MelinoeVulkan() {
   }
@@ -103,13 +105,14 @@ public final class MelinoeVulkan {
     }
 
     var window = Minecraft.getInstance().getWindow();
-    float dpr = window.getScreenWidth() == 0 ? 1.0F : (float) (window.getWidth() / window.getScreenWidth());
+    float dpr = window.getScreenWidth() == 0 ? 1.0F : (float) window.getWidth() / window.getScreenWidth();
     float scale = dpr / window.getGuiScale();
     Matrix3x2fStack pose = context.pose();
     pose.pushMatrix();
     pose.translate(x, y);
     pose.scale(scale, scale);
     graphics = context;
+    alpha = 1.0F;
     try {
       Object unused = invoke.invokeExact(renderContent);
     } finally {
@@ -117,6 +120,10 @@ public final class MelinoeVulkan {
       graphics = null;
       pose.popMatrix();
     }
+  }
+
+  public static void globalAlpha(float value) {
+    alpha = Math.clamp(value, 0.0F, 1.0F);
   }
 
   public static void push() {
@@ -207,7 +214,7 @@ public final class MelinoeVulkan {
     pose.pushMatrix();
     pose.translate(x, y + size * TEXT_SHIFT);
     pose.scale(size * TEXT_SCALE, size * TEXT_SCALE);
-    graphics.text(Minecraft.getInstance().font, text, 0, 0, color, false);
+    graphics.text(Minecraft.getInstance().font, text, 0, 0, fade(color), false);
     pose.popMatrix();
   }
 
@@ -229,7 +236,7 @@ public final class MelinoeVulkan {
       pose.pushMatrix();
       pose.translate(x, y + size * (TEXT_SHIFT + i * lineHeight));
       pose.scale(size * TEXT_SCALE, size * TEXT_SCALE);
-      graphics.text(mcFont, lines.get(i), 0, 0, color, false);
+      graphics.text(mcFont, lines.get(i), 0, 0, fade(color), false);
       pose.popMatrix();
     }
   }
@@ -334,10 +341,17 @@ public final class MelinoeVulkan {
 
   private static void emit(float x0, float y0, float x1, float y1, int tlColor, int trColor, int brColor, int blColor,
                            float tl, float tr, float br, float bl, float edge, float padding, RenderPipeline pipeline, TextureSetup textureSetup) {
+    tlColor = fade(tlColor);
+    trColor = fade(trColor);
+    brColor = fade(brColor);
+    blColor = fade(blColor);
     if (graphics == null || ((tlColor | trColor | brColor | blColor) & 0xFF000000) == 0) return;
     float left = Math.min(x0, x1), top = Math.min(y0, y1), right = Math.max(x0, x1), bottom = Math.max(y0, y1);
     float halfWidth = (right - left) * 0.5F, halfHeight = (bottom - top) * 0.5F;
     if (halfWidth <= 0.0F || halfHeight <= 0.0F) return;
+
+    float radius = Math.min(Math.max(Math.max(tl, tr), Math.max(br, bl)), Math.min(halfWidth, halfHeight));
+    float scale = Math.max(1.0F, Math.max(Math.max(halfWidth, halfHeight) / 4095.0F, radius / 63.75F));
 
     Matrix3x2f pose = new Matrix3x2f(graphics.pose());
     int quadX0 = (int) Math.floor(left - padding), quadY0 = (int) Math.floor(top - padding);
@@ -346,13 +360,18 @@ public final class MelinoeVulkan {
     try {
       ScreenRectangle scissor = (ScreenRectangle) SCISSOR_PEEK.invokeExact(SCISSOR_STACK.invokeExact(graphics));
       GuiRenderState state = (GuiRenderState) GUI_RENDER_STATE.invokeExact(graphics);
-      state.addGuiElement(new Element(pose, quadX0, quadY0, quadX1, quadY1, (left + right) * 0.5F, (top + bottom) * 0.5F,
-        tlColor, trColor, brColor, blColor, fixedPoint(halfWidth), fixedPoint(halfHeight),
-        packRadius(tl) | packRadius(tr) << 8, packRadius(br) | packRadius(bl) << 8, edge, pipeline, textureSetup,
+      state.addGuiElement(new Element(pose, quadX0, quadY0, quadX1, quadY1, (left + right) * 0.5F, (top + bottom) * 0.5F, scale,
+        tlColor, trColor, brColor, blColor, fixedPoint(halfWidth / scale), fixedPoint(halfHeight / scale),
+        packRadius(tl / scale) | packRadius(tr / scale) << 8, packRadius(br / scale) | packRadius(bl / scale) << 8,
+        edge / scale, pipeline, textureSetup,
         scissor, scissor != null ? scissor.intersection(area) : area));
     } catch (Throwable t) {
       throw new RuntimeException(t);
     }
+  }
+
+  private static int fade(int color) {
+    return alpha >= 1.0F ? color : ARGB.multiplyAlpha(color, alpha);
   }
 
   private static int fixedPoint(float value) {
@@ -363,7 +382,7 @@ public final class MelinoeVulkan {
     return Math.clamp(Math.round(Math.clamp(radius, 0.0F, 63.75F) * 4.0F), 0, 255);
   }
 
-  private record Element(Matrix3x2f pose, float x0, float y0, float x1, float y1, float centerX, float centerY,
+  private record Element(Matrix3x2f pose, float x0, float y0, float x1, float y1, float centerX, float centerY, float scale,
                          int topLeftColor, int topRightColor, int bottomRightColor, int bottomLeftColor,
                          int packedHalfWidth, int packedHalfHeight, int packedRadiiTop, int packedRadiiBottom, float edgeWidth,
                          RenderPipeline pipeline, TextureSetup textureSetup, @Nullable ScreenRectangle scissorArea,
@@ -379,7 +398,7 @@ public final class MelinoeVulkan {
     private void vertex(VertexConsumer consumer, float x, float y, int color) {
       consumer.addVertexWith2DPose(pose, x, y)
         .setColor(color)
-        .setUv(x - centerX, y - centerY)
+        .setUv((x - centerX) / scale, (y - centerY) / scale)
         .setUv1(packedHalfWidth, packedHalfHeight)
         .setUv2(packedRadiiTop, packedRadiiBottom)
         .setLineWidth(edgeWidth);

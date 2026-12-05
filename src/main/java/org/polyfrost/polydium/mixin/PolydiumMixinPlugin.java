@@ -1105,7 +1105,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
     private static final String MELINOE_IMAGE = "Lme/melinoe/utils/ui/rendering/Image;";
     private static final Set<String> MELINOE_NVG = Set.of("nvgCreate(I)J", "nvgCreateImageRGBA(JIIILjava/nio/ByteBuffer;)I", "nvgDeleteImage(JI)V");
     private static final Set<String> MELINOE_KEEP = Set.of("createImage", "deleteImage", "devicePixelRatio", "getDefaultFont", "hasDrawableSize");
-    private static final Set<String> MELINOE_NOOP = Set.of("beginFrame(FF)V", "endFrame()V", "globalAlpha(F)V", "createNVGImage(III)I", "image(IIIIIIIFFFFF)V");
+    private static final Set<String> MELINOE_NOOP = Set.of("beginFrame(FF)V", "endFrame()V", "createNVGImage(III)I", "image(IIIIIIIFFFFF)V");
 
     private static InsnList melinoeVulkan(String owner, MethodNode method) {
         InsnList body = new InsnList();
