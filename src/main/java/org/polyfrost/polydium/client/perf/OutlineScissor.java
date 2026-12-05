@@ -37,6 +37,9 @@ import net.minecraft.client.renderer.oit.OitStage;
 import net.minecraft.client.renderer.rendertype.PreparedRenderType;
 import org.polyfrost.polydium.mixin.client.perf.OutlineScissorGroupAccessor;
 import org.polyfrost.polydium.mixin.client.perf.OutlineScissorRendererAccessor;
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
+import java.util.Arrays;
 import java.util.Map;
 //?}
 
@@ -104,6 +107,9 @@ public final class OutlineScissor {
             }
         }
     };
+    private static final Field[] VANILLA_PHASES = Arrays.stream(SubmitNodeCollection.class.getFields())
+        .filter(field -> !Modifier.isStatic(field.getModifiers()) && FeatureRenderPhase.class.isAssignableFrom(field.getType()))
+        .toArray(Field[]::new);
     //?} else {
     /*private static final float[] BOX = new float[BOX_VALUES];
     *///?}
@@ -185,7 +191,7 @@ public final class OutlineScissor {
 
     public static void measure(SubmitNodeStorage storage, Map<FeatureRenderPhase<?>, ? extends List<?>> groupsByPhase, FeatureRendererMap renderers) {
         state = UNBOUNDED;
-        if (!active() || storage == null || RenderSystem.getProjectionMatrixBuffer() != projectionSlice)
+        if (!active() || storage == null || RenderSystem.getProjectionMatrixBuffer() != projectionSlice || hasModPhase(storage, groupsByPhase))
             return;
 
         resetBounds();
@@ -326,6 +332,28 @@ public final class OutlineScissor {
     }
 
     //? if >= 26.2 {
+    private static boolean hasModPhase(SubmitNodeStorage storage, Map<FeatureRenderPhase<?>, ? extends List<?>> groupsByPhase) {
+        for (Map.Entry<FeatureRenderPhase<?>, ? extends List<?>> entry : groupsByPhase.entrySet()) {
+            if (!entry.getValue().isEmpty() && !isVanillaPhase(storage, entry.getKey()))
+                return true;
+        }
+        return false;
+    }
+
+    private static boolean isVanillaPhase(SubmitNodeStorage storage, FeatureRenderPhase<?> phase) {
+        try {
+            for (SubmitNodeCollection collection : storage.getSubmitsPerOrder().values()) {
+                for (Field field : VANILLA_PHASES) {
+                    if (field.get(collection) == phase)
+                        return true;
+                }
+            }
+        } catch (IllegalAccessException e) {
+            return false;
+        }
+        return false;
+    }
+
     private static boolean includeGroup(OutlineScissorGroupAccessor group, FeatureRendererMap renderers) {
         FeatureRenderer<?> renderer = renderers.getOrThrow(group.polydium$featureType());
         if (!(renderer instanceof RenderTypeFeatureRenderer<?> typed) || !PLAIN_EXECUTION.get(renderer.getClass()))
