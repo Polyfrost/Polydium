@@ -1,6 +1,7 @@
 package org.polyfrost.polydium.vulkan;
 
 import org.polyfrost.polydium.client.perf.VmaPolicy;
+import org.polyfrost.polydium.client.perf.VulkanHooks;
 import org.polyfrost.polydium.client.perf.VulkanSync;
 import org.polyfrost.polydium.compat.CwbBorderlessPresent;
 import com.mojang.blaze3d.GLFWErrorCapture;
@@ -678,6 +679,7 @@ public class VulkanBackend implements GpuBackend {
       deviceCreateInfo.ppEnabledExtensionNames(enabledExtensionsBufferx);
       deviceCreateInfo.pEnabledFeatures(deviceFeatures.features());
       PointerBuffer pointer = stack.callocPointer(1);
+      VulkanHooks.beforeCreateDevice(physicalDevice.vkPhysicalDevice(), deviceCreateInfo, stack);
       VulkanUtils.throwIfFailure(
         SlipstreamMac.createDevice(physicalDevice.vkPhysicalDevice(), deviceCreateInfo, pointer),
         "Failed to create device"
