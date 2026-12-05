@@ -84,7 +84,6 @@ public class PolydiumToggles {
     public static boolean animatedSpriteOrder = true;
     @Switch(title = "Nearest Plane Quad Order", description = "With Sodium, draws each terrain face direction's quads nearest plane first so the GPU shades fewer hidden faces. Applies to sections built after the change.")
     public static boolean nearestPlaneQuadOrder = true;
-    //? if >= 26.2
     @Switch(title = "Indirect Terrain Draws", description = "With Sodium on OpenGL, has the GPU read terrain draw commands from a buffer instead of passing each one through the driver.")
     public static boolean glIndirectTerrain = true;
     //? if >= 26.2

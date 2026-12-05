@@ -4,6 +4,8 @@ package org.polyfrost.polydium.client.perf;
 
 //? if >= 26.3
 import net.minecraft.client.Minecraft;
+//? if >= 26.1 && < 26.2
+/*import com.mojang.blaze3d.systems.RenderSystem;*/
 import org.polyfrost.polydium.client.PolydiumToggles;
 import org.polyfrost.polydium.mixin.PolydiumMixinPlugin;
 import org.polyfrost.polydium.mixin.client.perf.sodium.MixinOcclusionListAccessor;
@@ -26,7 +28,7 @@ import org.joml.Matrix4f;
 
 public final class OcclusionCuller {
 
-    private static final boolean ENABLED = !PolydiumMixinPlugin.isDisabled("OcclusionCull");
+    private static final boolean ENABLED = PolydiumMixinPlugin.SODIUM_PERF && !PolydiumMixinPlugin.isDisabled("OcclusionCull");
     private static final boolean FORCE = Boolean.getBoolean("polydium.forceOcclusionCull");
     private static final int WIDTH = OcclusionDepth.WIDTH;
     private static final int HEIGHT = OcclusionDepth.HEIGHT;
@@ -181,7 +183,12 @@ public final class OcclusionCuller {
     }
 
     private static void update(ChunkRenderListIterable lists, ChunkRenderMatrices matrices, double cameraX, double cameraY, double cameraZ) {
-        //? if < 26.2 {
+        //? if >= 26.1 && < 26.2 {
+        /*float depthScale = RenderSystem.getDevice().isZZeroToOne() ? 1.0F : 0.5F;
+
+        for (int column = 0; column < 16; column += 4)
+            MATRIX[column + 2] = (MATRIX[column + 3] - MATRIX[column + 2]) * depthScale;
+        *///?} else if < 26.2 {
         /*for (int column = 0; column < 16; column += 4)
             MATRIX[column + 2] = (MATRIX[column + 3] - MATRIX[column + 2]) * 0.5F;
         *///?} else {

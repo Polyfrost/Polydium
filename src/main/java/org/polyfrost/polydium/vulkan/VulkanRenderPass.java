@@ -72,6 +72,7 @@ public class VulkanRenderPass implements RenderPassBackend {
   protected int pushedDebugGroups = 0;
   private final VkCommandBuffer commandBuffer;
   protected @Nullable VulkanRenderPipeline pipeline;
+  private @Nullable RenderPipeline requestedPipeline;
   private boolean anyDescriptorDirty = false;
   protected final HashMap<String, GpuBufferSlice> uniforms;
   protected final HashMap<String, VulkanRenderPass.TextureViewAndSampler> textures;
@@ -202,6 +203,10 @@ public class VulkanRenderPass implements RenderPassBackend {
 
   @Override
   public void setPipeline(final RenderPipeline pipeline) {
+    if (pipeline == this.requestedPipeline) {
+      return;
+    }
+    this.requestedPipeline = null;
     VulkanRenderPipeline previous = this.pipeline;
     this.pipeline = this.device.getOrCompilePipeline(pipeline);
     if (!this.pipeline.isValid()) {
@@ -213,6 +218,7 @@ public class VulkanRenderPass implements RenderPassBackend {
       if (GpuProfileFlag.ENABLED && GpuProfiler.recording)
         GpuProfiler.pipeline(pipeline, p -> p.getLocation().toString());
       VK12.vkCmdBindPipeline(this.commandBuffer(), 0, this.hasDepth ? this.pipeline.withDepthPipeline() : this.pipeline.withoutDepthPipeline());
+      this.requestedPipeline = pipeline;
     }
   }
 
@@ -525,6 +531,19 @@ public class VulkanRenderPass implements RenderPassBackend {
     }
   }
 
+  private static @Nullable GpuBufferSlice builtInUniform(final String name) {
+    return switch (name) {
+      case "Projection" -> RenderSystem.getProjectionMatrixBuffer();
+      case "Fog" -> RenderSystem.getShaderFog();
+      case "Lighting" -> RenderSystem.getShaderLights();
+      case "Globals" -> {
+        GpuBuffer globals = RenderSystem.getGlobalSettingsUniform();
+        yield globals != null ? globals.slice() : null;
+      }
+      default -> null;
+    };
+  }
+
   // leaves anyDescriptorDirty set when a sampled texture view was closed; callers must then skip the draw
   private void pushDescriptors() {
     if (this.anyDescriptorDirty) {
@@ -578,6 +597,10 @@ public class VulkanRenderPass implements RenderPassBackend {
             // OpenGL leaves the previous draw's transforms bound, which some mods (e.g. Teamviewer) rely on by never setting their own
             if (buffer == null && entry.name().equals("DynamicTransforms") && lastDynamicTransforms != null && !lastDynamicTransforms.buffer().isClosed()) {
               buffer = lastDynamicTransforms;
+            }
+
+            if (buffer == null) {
+              buffer = builtInUniform(entry.name());
             }
 
             if (buffer == null && !this.uniforms.isEmpty() && this.pipeline.info().getUniforms().stream().noneMatch(u -> u.name().equals(entry.name()))) {

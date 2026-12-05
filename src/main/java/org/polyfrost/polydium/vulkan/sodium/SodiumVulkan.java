@@ -46,12 +46,14 @@ import org.lwjgl.system.MemoryUtil;
 import org.lwjgl.system.Pointer;
 import org.lwjgl.vulkan.VkDrawIndexedIndirectCommand;
 import org.lwjgl.vulkan.VkMultiDrawIndexedInfoEXT;
+import org.polyfrost.polydium.client.perf.SodiumGlIndirect;
 import org.polyfrost.polydium.mixin.PolydiumMixinPlugin;
 import org.polyfrost.polydium.mixin.client.perf.sodium.vulkan.MixinVulkanChunkRendererInvoker;
 import org.polyfrost.polydium.vulkan.MoulberryVulkan;
 import org.polyfrost.polydium.vulkan.VulkanDevice;
 import org.polyfrost.polydium.vulkan.VulkanRenderPass;
 import org.polyfrost.polydium.vulkan.VulkanRenderPipeline;
+import org.polyfrost.polydium.vulkan.compat.DeviceInfo;
 
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
@@ -212,8 +214,10 @@ public final class SodiumVulkan {
                             GpuSampler terrainSampler, GpuBufferSlice uniformData) {
         RenderTarget target = renderPass.getTarget();
         VulkanDevice device = VulkanDevice.active;
-        boolean multiDraw = device.getDeviceInfo().features().multiDrawDirectInterleaved();
-        boolean indirect = !multiDraw && device.getDeviceInfo().features().multiDrawIndirect();
+        DeviceInfo info = device.getDeviceInfo();
+        boolean indirect = SodiumGlIndirect.allowsMultiDrawIndirect(info.features().multiDrawIndirect(), info.features().nonZeroFirstInstance(),
+                info.backendName(), info.vendorName(), info.name());
+        boolean multiDraw = !indirect && info.features().multiDrawDirectInterleaved();
 
         if (indirect) {
             int commands = 0;
