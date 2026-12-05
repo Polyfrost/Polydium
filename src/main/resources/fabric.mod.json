@@ -40,10 +40,7 @@
     "recommends": {
         "sodium": ">=${sodium_min}"
     },
-    "breaks": {
-        "gpu_booster": "*",
-        "sodium": "<${sodium_min}"
-    },
+    "breaks": "${breaks}",
     "conflicts": {
         "vulkanmod": "*"
     }

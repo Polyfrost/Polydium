@@ -4,6 +4,7 @@ import dev.detekt.gradle.Detekt
 import dev.kikugie.loomx.LoomCompatDependencyExtension
 import dev.kikugie.loomx.LoomCompatProjectExtension
 import dev.kikugie.stonecutter.build.StonecutterBuildExtension
+import groovy.json.JsonOutput
 import net.fabricmc.loom.api.LoomGradleExtensionAPI
 import net.fabricmc.loom.task.NestJarsAction
 import net.fabricmc.loom.task.prod.ClientProductionRunTask
@@ -273,13 +274,24 @@ tasks.withType<ProcessResources>().configureEach {
     val modName = project.property("mod.name") as String
     val oneconfigVersion = project.property("deps.oneconfig") as String
     val sodiumMin = project.property("mod.sodium_min") as String
+    val asyncParticlesMin: String? = providers.gradleProperty("mod.asyncparticles_min").orNull
     inputs.property("modId", modId)
     inputs.property("modName", modName)
     inputs.property("modVersion", modVersion)
     inputs.property("minorMcVersion", minecraftPredicate)
     inputs.property("oneconfigVersion", oneconfigVersion)
     inputs.property("sodiumMin", sodiumMin)
+    inputs.property("asyncParticlesMin", asyncParticlesMin).optional(true)
+    val breaks = buildMap {
+        put("gpu_booster", "*")
+        put("sodium", "<$sodiumMin")
+        if (asyncParticlesMin != null) {
+            put("asyncparticles", "<${asyncParticlesMin}")
+        }
+    }
     filesMatching("fabric.mod.json") {
+        // the source quotes `${deps}` to stay valid JSON, since Loom parses it unexpanded
+        filter { line -> line.replace("\"\${breaks}\"", "\${breaks}") }
         expand(
             mapOf(
                 "mod_id" to modId,
@@ -289,6 +301,7 @@ tasks.withType<ProcessResources>().configureEach {
                 "minor_mc_version" to minecraftPredicate,
                 "oneconfig_version" to oneconfigVersion,
                 "sodium_min" to sodiumMin,
+                "breaks" to JsonOutput.toJson(breaks),
             ),
         )
     }
