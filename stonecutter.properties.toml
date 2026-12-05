@@ -48,6 +48,7 @@ deps.fabric_api = "0.128.2+1.21.5"
 deps.sodium = "mc1.21.5-0.6.13-fabric"
 mod.sodium_min = "0.6.11"
 deps.iris = "1.8.11+1.21.5-fabric"
+deps.skyboxify = "ltkjV0Fd"
 
 ["1.21.8"]
 deps.xaerominimap = "bSWbd7fk"

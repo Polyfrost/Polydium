@@ -156,4 +156,59 @@ public abstract class MixinDeferredSky {
     }
     *///?}
 }
-//?}
+//?} else if >= 1.21.5 {
+/*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
+import com.mojang.blaze3d.framegraph.FramePass;
+import net.minecraft.client.renderer.DimensionSpecialEffects;
+import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.LevelTargetBundle;
+//? if >= 1.21.6 {
+import net.minecraft.client.renderer.chunk.ChunkSectionLayerGroup;
+import net.minecraft.client.renderer.chunk.ChunkSectionsToRender;
+//?} else {
+/^import net.minecraft.client.renderer.RenderType;
+import org.joml.Matrix4f;
+^///?}
+import org.polyfrost.polydium.client.perf.SkyFarPlane;
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+
+@Mixin(LevelRenderer.class)
+public abstract class MixinDeferredSky {
+    @Shadow @Final
+    private LevelTargetBundle targets;
+
+    @WrapOperation(method = "addSkyPass", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/framegraph/FramePass;executes(Ljava/lang/Runnable;)V"))
+    private void polydium$deferSky(FramePass pass, Runnable sky, Operation<Void> original, @Local DimensionSpecialEffects.SkyType skyType) {
+        original.call(pass, (Runnable) () -> {
+            if (PolydiumToggles.deferredSky && SkyFarPlane.canDefer(skyType, this.targets.translucent != null)) {
+                SkyFarPlane.defer(sky);
+            } else {
+                sky.run();
+            }
+        });
+    }
+
+    //? if >= 1.21.6 {
+    @WrapOperation(method = "method_62214", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/chunk/ChunkSectionsToRender;renderGroup(Lnet/minecraft/client/renderer/chunk/ChunkSectionLayerGroup;)V"))
+    private void polydium$drawSkyAfterTerrain(ChunkSectionsToRender sections, ChunkSectionLayerGroup group, Operation<Void> original) {
+        original.call(sections, group);
+        if (group == ChunkSectionLayerGroup.OPAQUE && SkyFarPlane.hasDeferred()) {
+            SkyFarPlane.drawDeferred();
+        }
+    }
+    //?} else {
+    /^@WrapOperation(method = "method_62214", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;renderSectionLayer(Lnet/minecraft/client/renderer/RenderType;DDDLorg/joml/Matrix4f;Lorg/joml/Matrix4f;)V"))
+    private void polydium$drawSkyAfterTerrain(LevelRenderer renderer, RenderType type, double x, double y, double z, Matrix4f modelView, Matrix4f projection, Operation<Void> original) {
+        original.call(renderer, type, x, y, z, modelView, projection);
+        if (type == RenderType.cutout() && SkyFarPlane.hasDeferred()) {
+            SkyFarPlane.drawDeferred();
+        }
+    }
+    ^///?}
+}
+*///?}

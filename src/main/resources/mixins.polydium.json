@@ -26,6 +26,8 @@
     "client.perf.MixinUtilPlatformCache",
     //? if >= 1.21.10
     "client.perf.MixinDebugEntryCache",
+    //? if < 1.21.10
+    //"client.perf.MixinDebugTextCache",
     //? if >= 1.21.8
     "client.perf.MixinDebugChartMerge",
     //? if >= 1.21.8
@@ -76,6 +78,10 @@
     "client.perf.MixinEntityShadowBlockCache",
     //? if >= 1.21.11
     "client.perf.MixinEnvironmentAttributeMemo",
+    //? if < 1.21.11
+    //"client.perf.MixinSkyColorMemo",
+    //? if < 1.21.11
+    //"client.perf.MixinFogColorMemo",
     //? if >= 26.2
     "client.perf.MixinFeatureRendererList",
     //? if >= 1.21.4
@@ -101,7 +107,6 @@
     //? if >= 26.3
     "client.perf.MixinSamplerContextCacheRelease",
     "client.perf.XoroshiroPositionalFactoryAccessor",
-    //? if >= 1.21.4
     "client.perf.MixinModelPoseReset",
     "client.perf.MixinParticleAirCollision",
     "client.perf.MixinParticleCollisionReach",
@@ -139,7 +144,7 @@
     //? if >= 1.21.8 && < 26.2
     //"client.perf.MixinGuiSharedVertexMap",
     "client.perf.MixinParticleTickCycle",
-    //? if >= 1.21.10 && < 26.2
+    //? if < 26.2
     //"client.perf.MixinParticleReservoirCap",
     //? if >= 26.2
     "client.perf.MixinOutlineScissorDraw",
@@ -199,6 +204,8 @@
     "client.perf.MixinTransformEquality",
     //? if >= 1.21.8 && < 26.2
     //"client.perf.MixinTransformSharedDefaults",
+    //? if >= 1.21.8 && < 1.21.11
+    //"client.perf.MixinCompositeRenderTypeSharedDefaults",
     "client.perf.MixinTranslationTemplateCache",
     "client.perf.MixinTranslucentSortCentroids",
     //? if >= 1.21.10 && < 26.2
@@ -281,6 +288,8 @@
     "client.perf.sodium.MixinIndirectTerrainDraws",
     //? if >= 26.2
     "client.perf.sodium.MixinIndirectRingRotate",
+    //? if < 26.2
+    //"client.perf.sodium.MixinGlIndirectLegacyDraw",
     //? if >= 26.2
     "client.perf.sodium.MixinGlIndirectTerrainBatch",
     //? if >= 26.2
@@ -301,7 +310,6 @@
     "client.perf.sodium.MixinSodiumBoxPredicate",
     //? if >= 1.21.8 || < 1.21.4
     "client.perf.sodium.MixinSodiumPerFrameChecksEstimator",
-    //? if >= 1.21.8 || < 1.21.4
     "client.perf.sodium.MixinSortReuse",
     //? if >= 1.21.8 || < 1.21.4
     "client.perf.sodium.MixinTranslucentSortSmall",
@@ -425,7 +433,6 @@
     //"client.perf.vulkan.MixinVulkanPortabilityTriangleFans",
     //? if >= 26.2
     "client.perf.vulkan.MixinVulkanTexelViewCache",
-    //? if >= 1.21.11
     "client.perf.MixinSodiumExtraFrameCounter",
     "client.perf.MixinFpsLimitOptions",
     //? if >= 1.21.10
@@ -524,14 +531,15 @@
     //? if >= 1.21.10
     "client.perf.MixinSortCentroidPool",
     "client.perf.MixinSortCentroidScope",
-    //? if >= 1.21.8 || < 1.21.4
     "client.perf.MixinSortSharedOrder",
     "client.perf.sodium.MixinUnusedRegionCache",
-    //? if >= 1.21.10
+    //? if >= 1.21.5
     "client.perf.MixinDeferredSky",
-    //? if >= 1.21.10
+    //? if >= 1.21.5
     "client.perf.MixinSkyFarPlane",
-    //? if >= 1.21.10
+    //? if >= 1.21.5 && < 1.21.10
+    //"client.perf.MixinSkyFarPlaneRenderType",
+    //? if >= 1.21.5
     "client.perf.MixinShaderSourcePatch",
     //? if >= 1.21.10
     "client.perf.cirrus.MixinCirrusSkyRenderer",
@@ -563,6 +571,8 @@
     "client.perf.vulkan.MixinVulkanDescriptorPushSkip",
     //? if >= 26.2
     "client.perf.vulkan.MixinRenderPassPoolRelease",
+    //? if >= 26.2 && < 26.3
+    //"client.perf.vulkan.MixinRenderPassPipelineSkip",
     //? if >= 26.2
     "client.perf.vulkan.MixinVulkanDescriptorWrite",
     //? if >= 26.2
@@ -609,8 +619,10 @@
     "client.perf.MixinSpirvCache",
     //? if >= 1.21.11
     "client.perf.MixinShaderConfigsIncludesDigest",
-    //? if >= 1.21.5
+    //? if >= 1.21.4
     "client.perf.MixinLazyPipelines",
+    //? if >= 1.21.4 && < 1.21.5
+    //"client.perf.ShaderCompilationCacheAccessor",
     //? if >= 1.21.5
     "client.perf.PipelineCacheAccessor",
     //? if >= 26.1
@@ -665,7 +677,7 @@
     //"client.perf.MixinDisplayCullLerp",
     //? if >= 26.2 && < 26.3
     //"client.perf.MixinScissorRenderAreaY",
-    //? if >= 1.21.4 && < 26.3
+    //? if < 26.3
     //"client.perf.MixinUnfocusedFullscreenThrottle",
     //? if >= 26.2 && < 26.3
     //"client.perf.WindowExclusiveFullscreenAccessor",
@@ -683,6 +695,8 @@
     //"client.perf.opengl.MixinGlBufferStorageCoherent",
     //? if >= 1.21.8 && < 26.3
     //"client.perf.opengl.MixinGlBufferMapFlags",
+    //? if >= 1.21.8 && < 26.2
+    //"client.perf.opengl.MixinGlMapInvalidateDx12",
     //? if >= 1.21.8 && < 26.3
     //"client.perf.opengl.MixinGlBufferNoUnmapFlush",
     //? if >= 26.2 && < 26.3
@@ -775,15 +789,15 @@
     //"client.perf.MixinGlFenceRenderAheadWaitMeter",
     //? if >= 1.21.8 && < 26.2
     //"client.perf.MixinFenceBatchFlush",
-    //? if >= 1.21.11 && < 26.2
+    //? if >= 1.21.8 && < 26.2
     //"client.perf.MixinImmediateDrawRing",
-    //? if >= 1.21.11 && < 26.2
+    //? if >= 1.21.8 && < 26.2
     //"client.perf.opengl.MixinImmediateDrawRingSeparate",
-    //? if >= 1.21.11 && < 26.2
+    //? if >= 1.21.8 && < 26.2
     //"client.perf.opengl.MixinImmediateDrawRingEmulated",
-    //? if >= 1.21.11 && < 26.2
+    //? if >= 1.21.8 && < 26.2
     //"client.perf.MixinImmediateDrawRingFrame",
-    //? if >= 1.21.11 && < 26.2
+    //? if >= 1.21.8 && < 26.2
     //"client.perf.MixinImmediateDrawRingClose",
     //? if >= 1.21.8 && < 26.2
     //"client.perf.MixinFenceBatchRingBuffer",
@@ -826,11 +840,8 @@
     "client.perf.MixinBobbySkyFog",
     //? if >= 26.2
     "client.perf.MixinBobbySkyFogUpdate",
-    //? if >= 1.21.10
     "client.perf.MixinEntityCullingBlockEntityBox",
-    //? if >= 1.21.10
     "client.perf.MixinEntityCullingPrefetch",
-    //? if >= 1.21.10
     "client.perf.MixinEntityCullingPrefetchChunk",
     "client.perf.MixinBlockEntityLightCacheChunks",
     "client.perf.MixinBlockEntityLightCacheCombiner",
@@ -840,10 +851,12 @@
     "client.perf.MixinFontrastConfig",
     "client.perf.MixinTextWidthCache",
     "client.perf.MixinTextWidthCacheManager",
-    //? if >= 1.21.8
+    //? if >= 1.21.4
     "client.perf.MixinPreparedTextCache",
-    //? if >= 1.21.8
+    //? if >= 1.21.4
     "client.perf.MixinPreparedTextCacheManager",
+    //? if >= 1.21.4 && < 1.21.8
+    //"client.perf.PreparedTextOutputAccessor",
     //? if >= 1.21.8
     "client.perf.MixinGuiItemBake",
     //? if >= 1.21.8
@@ -973,13 +986,9 @@
     //? if >= 1.21.10
     "client.perf.particle_core.MixinParticleGroupVanillaOnly",
     "client.perf.MixinParticleSoundClientThread",
-    //? if >= 1.21.10
     "client.perf.lambdynlights.ParticleLightSourceInvoker",
-    //? if >= 1.21.10
     "client.perf.lambdynlights.ParticleLevelAccessor",
-    //? if >= 1.21.10
     "client.perf.lambdynlights.MixinParticleLightBatch",
-    //? if >= 1.21.10
     "client.perf.lambdynlights.MixinParticleLightDrain",
     "client.perf.sodium.MixinBlockRendererLambdaCache",
     //? if >= 1.21.8 || < 1.21.4
@@ -990,7 +999,6 @@
     "client.perf.sodium.BitArrayAccessor",
     //? if >= 26.1
     "client.perf.sodium.MixinVisGraphScratch",
-    //? if >= 26.1
     "client.perf.sodium.MixinFluidDefaultDirect",
     //? if >= 26.1
     "client.perf.MixinBlockModelHookPrecheck",

@@ -1,14 +1,14 @@
 //~ identifier
 package org.polyfrost.polydium.client.perf;
 
-//? if >= 1.21.10 {
+//? if >= 1.21.5 {
 //? if < 26.2
 /*import com.mojang.blaze3d.shaders.UniformType;*/
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 //? if >= 26.3 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
@@ -34,10 +34,12 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.renderer.BindGroupLayouts;
 //? if < 1.21.11
 /*import net.minecraft.client.renderer.DimensionSpecialEffects;*/
+//? if < 1.21.10
+/*import net.minecraft.client.renderer.RenderPipelines;*/
 import net.minecraft.client.renderer.SkyRenderer;
 //? if >= 26.1 {
 import net.minecraft.client.renderer.state.level.SkyRenderState;
-//?} else {
+//?} else if >= 1.21.10 {
 /*import net.minecraft.client.renderer.state.SkyRenderState;
 *///?}
 import net.minecraft.resources.Identifier;
@@ -61,7 +63,12 @@ public final class SkyFarPlane {
     private static final String EXACT_DEFINE = "POLYDIUM_FAR_PLANE_EXACT";
     private static final String POSITION = "gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);";
     private static final String CIRRUS_POSITION = "gl_Position = clipPosition;";
+    //? if >= 1.21.10 {
     private static final Set<String> SHADERS = Set.of("minecraft:shaders/core/sky.vsh", "minecraft:shaders/core/stars.vsh", "minecraft:shaders/core/position_color.vsh", "minecraft:shaders/core/position_tex.vsh");
+    //?} else if >= 1.21.6 {
+    /*private static final Set<String> SHADERS = Set.of("minecraft:shaders/core/sky.vsh", "minecraft:shaders/core/stars.vsh", "minecraft:shaders/core/position_color.vsh", "minecraft:shaders/core/position_tex_color.vsh");
+    *///?} else
+    /*private static final Set<String> SHADERS = Set.of("minecraft:shaders/core/position.vsh", "minecraft:shaders/core/position_color.vsh", "minecraft:shaders/core/position_tex_color.vsh");*/
     private static final String NUIT_END_SKY_SHADER = "minecraft:shaders/core/position_tex_color.vsh";
     private static final String CIRRUS_MASK_SHADER = "cirrus:shaders/core/cirrus_cloud_mask.vsh";
     private static final Map<String, String> MOD_SHADERS = Map.of(
@@ -81,12 +88,16 @@ public final class SkyFarPlane {
     private static final boolean CIRRUS = FabricLoader.getInstance().isModLoaded("cirrus");
     private static final MethodHandle NUIT_ACTIVE_SKYBOXES = NUIT ? nuitActiveSkyboxes() : null;
     private static final boolean OVERFLOW = FabricLoader.getInstance().isModLoaded("overflowanimations");
-    //? if >= 26.2 {
+    //? if >= 1.21.10 {
     private static final String[] OVERFLOW_UNHOOKED_SKY = {"planarSkyFog"};
     //?} else
     /*private static final String[] OVERFLOW_UNHOOKED_SKY = {"planarSkyFog", "blueVoidSky", "playerVoidBox"};*/
     private static final MethodHandle[] OVERFLOW_SKY_OPTIONS = OVERFLOW ? overflowSkyOptions() : null;
+    //? if >= 1.21.10 {
     private static final boolean SKY_MOD = Stream.of("optiboxes", "vitrail", "immersivevfx").anyMatch(FabricLoader.getInstance()::isModLoaded);
+    //?} else {
+    /*private static final boolean SKY_MOD = Stream.of("optiboxes", "vitrail", "immersivevfx", "distanthorizons").anyMatch(FabricLoader.getInstance()::isModLoaded);
+    *///?}
     private static final boolean VOXY_CLAMP = CIRRUS && !SKY_MOD && FabricLoader.getInstance().isModLoaded("voxy");
     private static final String VOXY_BLIT_SHADER = "voxy:post/blit_texture_depth_cutout.frag";
     private static final String VOXY_CLAMP_SOURCE = "CLOSER_SIGN*(2.0f/((1<<24)-1))";
@@ -111,7 +122,7 @@ public final class SkyFarPlane {
 
     private static final Map<RenderPipeline, RenderPipeline> FAR = new IdentityHashMap<>();
     private static final Map<RenderPipeline, RenderPipeline> FAR_DEPTH_WRITE = new IdentityHashMap<>();
-    //? if >= 26.2 {
+    //? if >= 1.21.10 {
     public static final String OVERFLOW_SKY_SHADER = "overflowanimations:shaders/core/legacy_sky.vsh";
     private static final String OVERFLOW_SKY_POSITION = "gl_Position = ProjMat * eye;";
     //?}
@@ -195,7 +206,7 @@ public final class SkyFarPlane {
             .build();
 
         public static final RenderPipeline SUN = copy(CELESTIAL, "_sun", EXACT_DEFINE, false);
-        //?} else {
+        //?} else if >= 1.21.10 {
         /*public static final RenderPipeline SKY = far("sky_far", "sky", DefaultVertexFormat.POSITION, VertexFormat.Mode.TRIANGLE_FAN)
             .withUniform("Fog", UniformType.UNIFORM_BUFFER)
             .build();
@@ -226,6 +237,12 @@ public final class SkyFarPlane {
                 .withVertexFormat(format, mode)
                 /^? if >= 26.1 {^/.withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))/^?} else {^//^.withDepthWrite(false)^//^?}^/;
         }
+        *///?} else {
+        /*public static final RenderPipeline SKY = copy(RenderPipelines.SKY, "_polydium_far", DEFINE, false);
+        public static final RenderPipeline SUNRISE_SUNSET = copy(RenderPipelines.SUNRISE_SUNSET, "_polydium_far", DEFINE, false);
+        public static final RenderPipeline STARS = copy(RenderPipelines.STARS, "_polydium_far", DEFINE, false);
+        public static final RenderPipeline CELESTIAL = copy(RenderPipelines.CELESTIAL, "_polydium_far", DEFINE, false);
+        public static final RenderPipeline SUN = copy(CELESTIAL, "_sun", EXACT_DEFINE, false);
         *///?}
 
         private Pipelines() {
@@ -396,7 +413,7 @@ public final class SkyFarPlane {
         if (SHADERS.contains(id) || SKYBOXIFY_SHADER.equals(id) || NUIT_END_SKY_SHADER.equals(id)) {
             return POSITION;
         }
-        //? if >= 26.2 {
+        //? if >= 1.21.10 {
         if (OVERFLOW_SKY_SHADER.equals(id)) {
             return OVERFLOW_SKY_POSITION;
         }
@@ -421,9 +438,11 @@ public final class SkyFarPlane {
         if (VOXY_CLAMP && !voxyClampPatched) {
             return false;
         }
+        //? if >= 1.21.10 {
         if (!DhLodDepth.ready()) {
             return false;
         }
+        //?}
         return PATCHED.containsAll(SHADERS);
     }
 
@@ -479,18 +498,28 @@ public final class SkyFarPlane {
         blockDefer = true;
     }
 
+    //? if >= 1.21.11 {
     public static boolean canDefer(SkyRenderState state, boolean improvedTransparency) {
+        return canDefer(state.skybox == DimensionType.Skybox.OVERWORLD, improvedTransparency);
+    }
+    //?} else if >= 1.21.10 {
+    /*public static boolean canDefer(SkyRenderState state, boolean improvedTransparency) {
+        return canDefer(state.skyType, improvedTransparency);
+    }
+    *///?}
+
+    //? if < 1.21.11 {
+    /*public static boolean canDefer(DimensionSpecialEffects.SkyType skyType, boolean improvedTransparency) {
+        return canDefer(skyType == DimensionSpecialEffects.SkyType.OVERWORLD, improvedTransparency);
+    }
+    *///?}
+
+    private static boolean canDefer(boolean overworld, boolean improvedTransparency) {
         boolean blocked = blockDefer;
         blockDefer = false;
-        //? if >= 1.21.11 {
         return !blocked
-                && state.skybox == DimensionType.Skybox.OVERWORLD
+                && overworld
                 && !IrisShaders.packInUse()
-        //?} else {
-        /*return !blocked
-                && state.skyType == DimensionSpecialEffects.SkyType.OVERWORLD
-                && !IrisShaders.packInUse()
-        *///?}
                 && !improvedTransparency
                 && !SKY_MOD
                 && !overflowSkyOverTerrain()
@@ -512,6 +541,7 @@ public final class SkyFarPlane {
     //?} else {
     /*public static void defer(Runnable sky) {
         deferredSky = sky;
+        //? if >= 1.21.10
         DhLodDepth.skyDeferred();
     }
 
@@ -539,9 +569,9 @@ public final class SkyFarPlane {
         *///?}
         //? if >= 26.3 {
         DhLodDepth.fill(host);
-        //?} else
+        //?} else if >= 1.21.10
         /*DhLodDepth.fill();*/
-        GpuBufferSlice mainFog = RenderSystem.getShaderFog();
+        var mainFog = RenderSystem.getShaderFog();
         drawing = true;
         //? if >= 26.3
         hostPass = host;
