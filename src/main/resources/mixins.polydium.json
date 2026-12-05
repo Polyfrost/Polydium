@@ -388,6 +388,7 @@
     /*"client.perf.sodium.vulkan.MixinVulkanChunkRenderer",
     "client.perf.sodium.vulkan.MixinVulkanGlTexelBuffer",
     "client.perf.sodium.vulkan.MixinVulkanGpuBufferHandle",
+    "client.perf.vulkan.backport.MixinVulkanMelinoe",
     "client.perf.vulkan.backport.MixinVulkanOwoBraid",
     "client.perf.vulkan.backport.MixinVulkanShine",
     *///?}
