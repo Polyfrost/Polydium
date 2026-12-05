@@ -28,5 +28,13 @@ class SodiumGlIndirectTest {
         assertFalse(SodiumGlIndirect.hasIntelGlMultiDrawIndirectIssues("Vulkan", "Intel Corporation", "Intel(R) UHD Graphics 620"))
         assertFalse(SodiumGlIndirect.hasIntelGlMultiDrawIndirectIssues("OpenGL", "NVIDIA Corporation", "NVIDIA GeForce RTX 4070"))
     }
+
+    @Test
+    fun `blocks MDI on Intel integrated on any backend`() {
+        assertTrue(SodiumGlIndirect.isIntelIntegrated("INTEL", DeviceType.INTEGRATED))
+        assertTrue(SodiumGlIndirect.isIntelIntegrated("Intel", DeviceType.INTEGRATED))
+        assertFalse(SodiumGlIndirect.isIntelIntegrated("INTEL", DeviceType.DISCRETE))
+        assertFalse(SodiumGlIndirect.isIntelIntegrated("AMD", DeviceType.INTEGRATED))
+    }
 }
 //?}

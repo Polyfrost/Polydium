@@ -211,7 +211,7 @@ public final class SodiumGlIndirect {
     public static boolean vanillaAllowsMultiDrawIndirect() {
         var info = RenderSystem.getDevice().getDeviceInfo();
         var features = info.features();
-        if (!features.multiDrawIndirect() || !features.nonZeroFirstInstance()) {
+        if (!features.multiDrawIndirect() || !features.nonZeroFirstInstance() || isIntelIntegrated(info.vendorName(), info.type())) {
             return false;
         }
 
@@ -220,6 +220,11 @@ public final class SodiumGlIndirect {
         //?} else {
         /*return !hasIntelGlMultiDrawIndirectIssues(info.backendName(), info.vendorName(), info.name());
         *///?}
+    }
+
+    // Batched multidraw beat MDI on Intel iGPUs on both backends in tester A/Bs.
+    static boolean isIntelIntegrated(String vendor, DeviceType type) {
+        return type == DeviceType.INTEGRATED && vendor.toLowerCase(Locale.ROOT).contains("intel");
     }
 
     static boolean hasIntelGlMultiDrawIndirectIssues(String backend, String vendor, String renderer) {
