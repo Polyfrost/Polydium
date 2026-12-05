@@ -40,9 +40,6 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
-import java.util.Optional;
-import java.util.OptionalDouble;
-
 @Mixin(LevelRenderer.class)
 public abstract class MixinDeferredSky {
     //? if >= 26.3 {
@@ -89,9 +86,7 @@ public abstract class MixinDeferredSky {
         RenderTarget mainTarget = this.gameRenderer.mainRenderTarget();
         pass.close();
         SkyFarPlane.drawDeferred(null);
-        RenderPass afterSky = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Main", mainTarget.getColorTextureView(), Optional.empty(), mainTarget.getDepthTextureView(), OptionalDouble.empty());
-        RenderSystem.bindDefaultUniforms(afterSky);
-        MainPassSwap.reopened(afterSky);
+        RenderPass afterSky = MainPassSwap.reopen(mainTarget);
         original.call(frame, afterSky);
     }
 
