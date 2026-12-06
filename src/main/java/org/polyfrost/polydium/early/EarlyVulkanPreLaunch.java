@@ -54,13 +54,11 @@ public final class EarlyVulkanPreLaunch implements PreLaunchEntrypoint {
             if (windowsPrefersPowerSaving())
                 return;
             long setEnv = kernel32.getFunctionAddress("SetEnvironmentVariableW");
-            for (String name : new String[]{"DISABLE_LAYER_NV_OPTIMUS_1", "DISABLE_LAYER_AMD_SWITCHABLE_GRAPHICS_1"}) {
-                ByteBuffer key = memUTF16(name);
-                ByteBuffer value = memUTF16("1");
-                JNI.callPPI(memAddress(key), memAddress(value), setEnv);
-                memFree(key);
-                memFree(value);
-            }
+            ByteBuffer key = memUTF16("DISABLE_LAYER_AMD_SWITCHABLE_GRAPHICS_1");
+            ByteBuffer value = memUTF16("1");
+            JNI.callPPI(memAddress(key), memAddress(value), setEnv);
+            memFree(key);
+            memFree(value);
         } catch (Throwable ignored) {
         }
     }
