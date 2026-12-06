@@ -5,7 +5,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 //?}
-//? if >= 1.21.5 && < 26.3
+//? if >= 1.21.8 && < 26.3
 /*import org.spongepowered.asm.mixin.Shadow;*/
 //? if >= 1.21.8 {
 import com.mojang.renderpearl.backend.opengl.GlRenderPipeline;
@@ -13,7 +13,8 @@ import net.irisshaders.iris.pipeline.programs.IrisProgram;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 //?} else if >= 1.21.5 {
-/*import com.mojang.renderpearl.backend.opengl.GlProgram;
+/*import com.llamalad7.mixinextras.sugar.Local;
+import com.mojang.renderpearl.backend.opengl.GlProgram;
 import net.irisshaders.iris.gl.program.ProgramSamplers;
 import net.irisshaders.iris.gl.program.ProgramUniforms;
 import net.irisshaders.iris.pipeline.programs.ExtendedShader;
@@ -66,12 +67,9 @@ public abstract class MixinIrisForeignProgramBind {
 *///?} else if >= 1.21.5 {
 /*@Mixin(targets = "com.mojang.renderpearl.backend.opengl.GlCommandEncoder")
 public abstract class MixinIrisForeignProgramBind {
-    @Shadow
-    private GlProgram lastProgram;
-
-    @Inject(method = "trySetup", at = @At("RETURN"))
-    private void polydium$dropStaleIrisListeners(CallbackInfoReturnable<Boolean> cir) {
-        if (cir.getReturnValueZ() && !(lastProgram instanceof ExtendedShader)) {
+    @Inject(method = "trySetup", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/opengl/GlStateManager;_glUseProgram(I)V"))
+    private void polydium$dropStaleIrisListeners(CallbackInfoReturnable<Boolean> cir, @Local GlProgram program) {
+        if (!(program instanceof ExtendedShader)) {
             ProgramUniforms.clearActiveUniforms();
             ProgramSamplers.clearActiveSamplers();
         }
