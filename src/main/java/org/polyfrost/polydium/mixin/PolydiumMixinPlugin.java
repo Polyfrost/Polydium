@@ -606,6 +606,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
                 .anyMatch(line -> line.startsWith("preferredGraphicsBackend:") && line.toLowerCase(Locale.ROOT).contains("vulkan"));
             MixinService.getService().getClassProvider().findClass("net.irisshaders.iris.mixin.IrisMixinPlugin", true)
                 .getField("usingVulkan").setBoolean(null, vulkan);
+        } catch (ClassNotFoundException ignored) {
         } catch (Throwable t) {
             LoggerFactory.getLogger("polydium/perf").warn("Couldn't sync Iris graphics backend", t);
         }

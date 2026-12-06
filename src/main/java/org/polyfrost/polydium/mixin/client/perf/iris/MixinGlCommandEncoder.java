@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 //? if >= 26.3 {
 import com.mojang.renderpearl.backend.opengl.GlRenderPipeline;
 import net.irisshaders.iris.Iris;
-import net.irisshaders.iris.pbr.TextureTracker;
+import org.polyfrost.polydium.compat.IrisTextureLookup;
 import net.irisshaders.iris.pipeline.IrisRenderingPipeline;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import org.spongepowered.asm.mixin.Shadow;
@@ -98,7 +98,7 @@ public class MixinGlCommandEncoder {
             return;
         }
         polydium$albedo = albedo;
-        TextureAtlas atlas = TextureTracker.INSTANCE.getTexture(albedo) instanceof TextureAtlas bound ? bound : null;
+        TextureAtlas atlas = IrisTextureLookup.albedo(albedo) instanceof TextureAtlas bound ? bound : null;
         if (atlas != polydium$albedoAtlas) {
             polydium$albedoAtlas = atlas;
             lastPipeline = null;
