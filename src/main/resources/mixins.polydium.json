@@ -359,7 +359,6 @@
     "client.perf.vulkan.backport.MixinVulkanSampledAttachmentBackport",
     "client.perf.vulkan.backport.MixinVulkanDescriptorPushSkipBackport",
     "client.perf.vulkan.backport.MixinVulkanDescriptorWriteBackport",
-    "client.perf.vulkan.backport.MixinVulkanEncoderRenderThreadBackport",
     "client.perf.vulkan.backport.MixinVulkanDhLightmap",
     "client.perf.vulkan.backport.MixinVulkanDynamicStateBackport",
     "client.perf.vulkan.backport.MixinVulkanDynamicStateResetBackport",
@@ -714,8 +713,6 @@
     "client.perf.MixinSkipFirstMainClear",
     //? if >= 26.2
     "client.perf.vulkan.MixinVulkanDeferral",
-    //? if >= 26.2
-    "client.perf.vulkan.MixinVulkanEncoderRenderThread",
     //? if >= 26.2
     "client.perf.vulkan.MixinVulkanSampledAttachment",
     //? if >= 26.2
