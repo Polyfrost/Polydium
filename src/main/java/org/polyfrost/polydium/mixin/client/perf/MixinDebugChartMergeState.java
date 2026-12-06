@@ -25,10 +25,8 @@ public class MixinDebugChartMergeState {
 
     //? if >= 26.1 {
     @Inject(method = {"addText", "addItem", "addPicturesInPictureState", "addBlitToCurrentLayer", "addGlyphToCurrentLayer", "nextStratum", "blurBeforeThisStratum", "up", "reset"}, at = @At("HEAD"))
-    //?} else if >= 1.21.10 {
+    //?} else {
     /*@Inject(method = {"submitText", "submitItem", "submitPicturesInPictureState", "submitBlitToCurrentLayer", "submitGlyphToCurrentLayer", "nextStratum", "blurBeforeThisStratum", "up", "reset"}, at = @At("HEAD"))
-    *///?} else {
-    /*@Inject(method = {"submitText", "submitItem", "submitPicturesInPictureState", "submitBlitToCurrentLayer", "submitGlyphToCurrentLayer", "nextStratum", "blurBeforeThisStratum", "up", "down", "reset"}, at = @At("HEAD"))
     *///?}
     private void polydium$flushRectangles(CallbackInfo ci) {
         DebugChartMerge.flush();

@@ -103,7 +103,7 @@ public abstract class MixinDecoratedPotSpriteCache {
     private final Reference2ObjectOpenHashMap<Material, TextureAtlasSprite> polydium$sprites = new Reference2ObjectOpenHashMap<>();
 
     @SuppressWarnings({"rawtypes", "unchecked"})
-    @WrapOperation(method = {/^? if >= 1.21.4 {^/"render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;IILnet/minecraft/world/level/block/entity/PotDecorations;)V"/^?} else {^//^"render(Lnet/minecraft/world/level/block/entity/DecoratedPotBlockEntity;FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;II)V"^//^?}^/, "renderSide"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/resources/model/Material;buffer(Lnet/minecraft/client/renderer/MultiBufferSource;Ljava/util/function/Function;)Lcom/mojang/blaze3d/vertex/VertexConsumer;"))
+    @WrapOperation(method = {"render(Lnet/minecraft/world/level/block/entity/DecoratedPotBlockEntity;FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;II)V", "renderSide"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/resources/model/Material;buffer(Lnet/minecraft/client/renderer/MultiBufferSource;Ljava/util/function/Function;)Lcom/mojang/blaze3d/vertex/VertexConsumer;"))
     private VertexConsumer polydium$cachedBuffer(Material material, MultiBufferSource buffers, Function factory, Operation<VertexConsumer> original) {
         if (!((Object) material instanceof SpriteHandoff handoff)) {
             return original.call(material, buffers, factory);

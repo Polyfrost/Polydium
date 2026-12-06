@@ -38,7 +38,7 @@ public final class PersistentUniformView implements GpuBuffer.MappedView {
             return;
         }
         GlBufferAccessor accessor = (GlBufferAccessor) glBuffer;
-        ((DirectStateAccessInvoker) accessor.polydium$dsa()).polydium$flushMappedBufferRange(accessor.polydium$handle(), /^? if >= 1.21.11 {^/this.offset, this.length/^?} else {^//^(int) this.offset, (int) this.length^//^?}^/ /^? if >= 1.21.10 {^/, glBuffer.usage()/^?}^/);
+        ((DirectStateAccessInvoker) accessor.polydium$dsa()).polydium$flushMappedBufferRange(accessor.polydium$handle(), this.offset, this.length, glBuffer.usage());
     }
 }
 *///?}

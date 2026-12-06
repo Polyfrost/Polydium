@@ -179,8 +179,7 @@ public final class OcclusionDepth {
         *///?} else {
         /*try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Polydium depth downsample", targetView, OptionalInt.empty())) {
             pass.setPipeline(PIPELINE);
-            pass./^? if >= 1.21.11 {^/bindTexture("DepthSampler", mainTarget.getDepthTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST))/^?} else {^//^bindSampler("DepthSampler", mainTarget.getDepthTextureView())^//^?}^/;
-            /^? if < 1.21.10 {^//^pass.setVertexBuffer(0, RenderSystem.getQuadVertexBuffer());^//^?}^/
+            pass.bindTexture("DepthSampler", mainTarget.getDepthTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
             pass.draw(0, 3);
         }
         *///?}
@@ -204,7 +203,7 @@ public final class OcclusionDepth {
         captureDue = false;
         captureRequested = false;
 
-        RenderSystem.getDevice().createCommandEncoder().copyTextureToBuffer(target, slot.buffer, /*? if >= 1.21.11 {*/0L/*?} else {*//*0*//*?}*/, () -> complete(slot, captureGeneration), 0);
+        RenderSystem.getDevice().createCommandEncoder().copyTextureToBuffer(target, slot.buffer, 0L, () -> complete(slot, captureGeneration), 0);
         GpuWaitMeter.addCullCost(System.nanoTime() - start);
     }
 
@@ -325,7 +324,7 @@ public final class OcclusionDepth {
 
     private static final class Slot {
 
-        private final GpuBuffer buffer = RenderSystem.getDevice().createBuffer(() -> "Polydium occlusion readback", BUFFER_USAGE, /*? if >= 1.21.11 {*/(long) TEXELS * Float.BYTES/*?} else {*//*TEXELS * Float.BYTES*//*?}*/);
+        private final GpuBuffer buffer = RenderSystem.getDevice().createBuffer(() -> "Polydium occlusion readback", BUFFER_USAGE, (long) TEXELS * Float.BYTES);
         private final float[] matrix = new float[16];
         private final IntArrayList excluded = new IntArrayList();
         private boolean pending;

@@ -100,18 +100,10 @@ class PreparedTextCacheTest {
 
         override fun equals(other: Any?): Boolean = this === other
 
-        //? if >= 1.21.10 {
         override fun codec(): MapCodec<out ComponentContents> = throw UnsupportedOperationException()
-        //?} else {
-        /*override fun type(): ComponentContents.Type<*> = throw UnsupportedOperationException()
-        *///?}
     }
 
-    //? if >= 1.21.10 {
     private val uniform = FontDescription.Resource(Identifier.withDefaultNamespace("uniform"))
-    //?} else {
-    /*private val uniform = Identifier.withDefaultNamespace("uniform")
-    *///?}
 
     private fun hover(text: Component): Style = Style.EMPTY.withHoverEvent(HoverEvent.ShowText(text))
 

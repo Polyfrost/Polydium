@@ -66,11 +66,7 @@ public abstract class MixinBareArmorStand {
     @Unique
     private static boolean polydium$isBare(ArmorStandRenderState state) {
         return state.headEquipment.isEmpty() && state.chestEquipment.isEmpty() && state.legsEquipment.isEmpty() && state.feetEquipment.isEmpty()
-                //? if >= 1.21.11 {
                 && state.rightHandItemState.isEmpty() && state.leftHandItemState.isEmpty()
-                //?} else {
-                /*&& state.rightHandItem.isEmpty() && state.leftHandItem.isEmpty()
-                *///?}
                 && state.headItem.isEmpty() && state.wornHeadType == null;
     }
 }

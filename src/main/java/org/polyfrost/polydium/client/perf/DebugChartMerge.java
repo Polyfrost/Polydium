@@ -102,21 +102,12 @@ public final class DebugChartMerge {
             this.bounds = new ScreenRectangle(left, top, right - left, bottom - top);
         }
 
-        //? if >= 1.21.10 {
         @Override
         public void buildVertices(VertexConsumer consumer) {
             for (ColoredRectangleRenderState rectangle : this.rectangles) {
                 rectangle.buildVertices(consumer);
             }
         }
-        //?} else {
-        /*@Override
-        public void buildVertices(VertexConsumer consumer, float z) {
-            for (ColoredRectangleRenderState rectangle : this.rectangles) {
-                rectangle.buildVertices(consumer, z);
-            }
-        }
-        *///?}
 
         @Override
         public RenderPipeline pipeline() {

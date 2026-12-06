@@ -12,14 +12,7 @@ import com.mojang.renderpearl.backend.opengl.GlRenderPipeline;
 import net.irisshaders.iris.pipeline.programs.IrisProgram;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-//?} else if >= 1.21.5 {
-/*import com.llamalad7.mixinextras.sugar.Local;
-import com.mojang.renderpearl.backend.opengl.GlProgram;
-import net.irisshaders.iris.gl.program.ProgramSamplers;
-import net.irisshaders.iris.gl.program.ProgramUniforms;
-import net.irisshaders.iris.pipeline.programs.ExtendedShader;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-*///?}
+//?}
 
 //? if >= 26.3 {
 @Mixin(GlRenderPipeline.class)
@@ -62,17 +55,6 @@ public abstract class MixinIrisForeignProgramBind {
             previous.iris$clearState();
         }
         polydium$current = program instanceof IrisProgram iris ? iris : null;
-    }
-}
-*///?} else if >= 1.21.5 {
-/*@Mixin(targets = "com.mojang.renderpearl.backend.opengl.GlCommandEncoder")
-public abstract class MixinIrisForeignProgramBind {
-    @Inject(method = "trySetup", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/opengl/GlStateManager;_glUseProgram(I)V"))
-    private void polydium$dropStaleIrisListeners(CallbackInfoReturnable<Boolean> cir, @Local GlProgram program) {
-        if (!(program instanceof ExtendedShader)) {
-            ProgramUniforms.clearActiveUniforms();
-            ProgramSamplers.clearActiveSamplers();
-        }
     }
 }
 *///?}

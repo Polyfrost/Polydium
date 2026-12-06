@@ -14,10 +14,7 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class MixinMountOpacityAlpha {
     @WrapOperation(method = "setOpacity(I)I", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/ARGB;colorFromFloat(FFFF)I", remap = true), remap = false)
     private static int polydium$multiplyAlpha(float alpha, float red, float green, float blue, Operation<Integer> original, @Local(argsOnly = true) int color) {
-        //? if >= 1.21.11 {
         return ARGB.multiplyAlpha(color, alpha);
-        //?} else
-        /*return ARGB.color(ARGB.alphaFloat(color) * alpha, color);*/
     }
 }
 //?}

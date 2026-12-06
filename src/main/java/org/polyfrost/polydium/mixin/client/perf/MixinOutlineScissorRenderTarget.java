@@ -22,7 +22,7 @@ public abstract class MixinOutlineScissorRenderTarget {
         }
         original.call(renderPass, vertexCount, instanceCount, firstVertex, firstInstance);
     }
-    //?} else if >= 1.21.10 {
+    //?} else {
     /*@WrapOperation(method = "blitAndBlendToTexture", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/commands/RenderPass;draw(II)V"))
     private void polydium$blendInsideOutline(RenderPass renderPass, int firstVertex, int vertexCount, Operation<Void> original) {
         if (OutlineScissor.isBlitting()) {
@@ -32,28 +32,6 @@ public abstract class MixinOutlineScissorRenderTarget {
             OutlineScissor.enableScissor(renderPass, target.width, target.height);
         }
         original.call(renderPass, firstVertex, vertexCount);
-    }
-    *///?} else if >= 1.21.8 {
-    /*@WrapOperation(method = "blitAndBlendToTexture", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/commands/RenderPass;drawIndexed(IIII)V"))
-    private void polydium$blendInsideOutline(RenderPass renderPass, int baseVertex, int firstIndex, int indexCount, int instanceCount, Operation<Void> original) {
-        if (OutlineScissor.isBlitting()) {
-            RenderTarget target = (RenderTarget) (Object) this;
-            if (OutlineScissor.isEmpty(target.width, target.height))
-                return;
-            OutlineScissor.enableScissor(renderPass, target.width, target.height);
-        }
-        original.call(renderPass, baseVertex, firstIndex, indexCount, instanceCount);
-    }
-    *///?} else {
-    /*@WrapOperation(method = "blitAndBlendToTexture", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/commands/RenderPass;drawIndexed(II)V"))
-    private void polydium$blendInsideOutline(RenderPass renderPass, int firstIndex, int indexCount, Operation<Void> original) {
-        if (OutlineScissor.isBlitting()) {
-            RenderTarget target = (RenderTarget) (Object) this;
-            if (OutlineScissor.isEmpty(target.width, target.height))
-                return;
-            OutlineScissor.enableScissor(renderPass, target.width, target.height);
-        }
-        original.call(renderPass, firstIndex, indexCount);
     }
     *///?}
 }
