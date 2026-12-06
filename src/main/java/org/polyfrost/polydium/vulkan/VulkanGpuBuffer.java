@@ -93,10 +93,7 @@ public abstract class VulkanGpuBuffer extends GpuBuffer implements Destroyable {
 
         LongBuffer bufferPtr = stack.callocLong(1);
         PointerBuffer allocPtr = stack.callocPointer(1);
-        int result = VmaPolicy.create(device.vma(), size, allocCreateInfo.flags(), flags -> {
-          allocCreateInfo.flags(flags);
-          return Vma.vmaCreateBuffer(device.vma(), bufferCreateInfo, allocCreateInfo, bufferPtr, allocPtr, null);
-        });
+        int result = VmaPolicy.create(device.vma(), size, allocCreateInfo, () -> Vma.vmaCreateBuffer(device.vma(), bufferCreateInfo, allocCreateInfo, bufferPtr, allocPtr, null));
         VulkanUtils.crashIfFailure(device, result, "Failed to allocate VkBuffer");
         vkBuffer = bufferPtr.get(0);
         vmaAllocation = allocPtr.get(0);

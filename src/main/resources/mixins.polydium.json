@@ -404,6 +404,8 @@
     //? if >= 26.2
     "client.perf.vulkan.MixinVmaImagePolicy",
     //? if >= 26.2
+    "client.perf.vulkan.MixinVmaTransientPolicy",
+    //? if >= 26.2
     "client.perf.vulkan.MixinVulkanBufferMappingUnmap",
     //? if >= 26.2
     "client.perf.vulkan.MixinVulkanDynamicState",
