@@ -211,26 +211,20 @@ public final class SodiumGlIndirect {
     public static boolean vanillaAllowsMultiDrawIndirect() {
         var info = RenderSystem.getDevice().getDeviceInfo();
         var features = info.features();
-        if (!features.multiDrawIndirect() || !features.nonZeroFirstInstance() || isIntelIntegrated(info.vendorName(), info.type())) {
+        if (!features.multiDrawIndirect() || !features.nonZeroFirstInstance() || isIntel(info.vendorName())) {
             return false;
         }
 
         //? if >= 26.3 {
         return info.limits().maxDrawIndirectDrawCount() > 0 && !info.hintsAndWorkarounds().multiDrawIndirectHasKnownIssues();
         //?} else {
-        /*return !hasIntelGlMultiDrawIndirectIssues(info.backendName(), info.vendorName(), info.name());
+        /*return true;
         *///?}
     }
 
-    // Batched multidraw beat MDI on Intel iGPUs on both backends in tester A/Bs.
-    static boolean isIntelIntegrated(String vendor, DeviceType type) {
-        return type == DeviceType.INTEGRATED && vendor.toLowerCase(Locale.ROOT).contains("intel");
-    }
-
-    static boolean hasIntelGlMultiDrawIndirectIssues(String backend, String vendor, String renderer) {
-        return "OpenGL".equals(backend)
-                && vendor.toLowerCase(Locale.ROOT).contains("intel")
-                && !renderer.toLowerCase(Locale.ROOT).contains("arc");
+    // Batched multidraw beat MDI on every Intel GPU tested (iGPUs and Arc A770) on both backends.
+    static boolean isIntel(String vendor) {
+        return vendor.toLowerCase(Locale.ROOT).contains("intel");
     }
 
     public static GpuBufferSlice upload(long commands, int bytes) {

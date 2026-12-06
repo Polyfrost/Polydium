@@ -22,19 +22,12 @@ class SodiumGlIndirectTest {
     }
 
     @Test
-    fun `blocks MDI on Intel OpenGL except Arc`() {
-        assertTrue(SodiumGlIndirect.hasIntelGlMultiDrawIndirectIssues("OpenGL", "Intel", "Intel(R) UHD Graphics 620"))
-        assertFalse(SodiumGlIndirect.hasIntelGlMultiDrawIndirectIssues("OpenGL", "Intel", "Intel(R) Arc(TM) A770 Graphics"))
-        assertFalse(SodiumGlIndirect.hasIntelGlMultiDrawIndirectIssues("Vulkan", "Intel Corporation", "Intel(R) UHD Graphics 620"))
-        assertFalse(SodiumGlIndirect.hasIntelGlMultiDrawIndirectIssues("OpenGL", "NVIDIA Corporation", "NVIDIA GeForce RTX 4070"))
-    }
-
-    @Test
-    fun `blocks MDI on Intel integrated on any backend`() {
-        assertTrue(SodiumGlIndirect.isIntelIntegrated("INTEL", DeviceType.INTEGRATED))
-        assertTrue(SodiumGlIndirect.isIntelIntegrated("Intel", DeviceType.INTEGRATED))
-        assertFalse(SodiumGlIndirect.isIntelIntegrated("INTEL", DeviceType.DISCRETE))
-        assertFalse(SodiumGlIndirect.isIntelIntegrated("AMD", DeviceType.INTEGRATED))
+    fun `blocks MDI on every Intel GPU`() {
+        assertTrue(SodiumGlIndirect.isIntel("INTEL"))
+        assertTrue(SodiumGlIndirect.isIntel("Intel"))
+        assertTrue(SodiumGlIndirect.isIntel("Intel Corporation"))
+        assertFalse(SodiumGlIndirect.isIntel("AMD"))
+        assertFalse(SodiumGlIndirect.isIntel("NVIDIA Corporation"))
     }
 }
 //?}
