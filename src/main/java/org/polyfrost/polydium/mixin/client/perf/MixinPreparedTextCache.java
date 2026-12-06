@@ -167,7 +167,7 @@ public abstract class MixinPreparedTextCache implements PreparedTextCache.Access
     }
 
     @WrapOperation(
-            method = "renderText",
+            method = "renderText(Lnet/minecraft/util/FormattedCharSequence;FFIZLorg/joml/Matrix4f;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/client/gui/Font$DisplayMode;IIZ)F",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/util/FormattedCharSequence;accept(Lnet/minecraft/util/FormattedCharSink;)Z")
     )
     private boolean polydium$cachedSequence(FormattedCharSequence text, FormattedCharSink output, Operation<Boolean> original) {
@@ -203,7 +203,7 @@ public abstract class MixinPreparedTextCache implements PreparedTextCache.Access
     }
 
     @WrapOperation(
-            method = "renderText",
+            method = "renderText(Ljava/lang/String;FFIZLorg/joml/Matrix4f;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/client/gui/Font$DisplayMode;IIZ)F",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/util/StringDecomposer;iterateFormatted(Ljava/lang/String;Lnet/minecraft/network/chat/Style;Lnet/minecraft/util/FormattedCharSink;)Z")
     )
     private boolean polydium$cachedString(String text, Style style, FormattedCharSink output, Operation<Boolean> original) {
