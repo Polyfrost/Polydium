@@ -216,7 +216,7 @@ public final class SodiumVulkan {
         VulkanDevice device = VulkanDevice.active;
         DeviceInfo info = device.getDeviceInfo();
         boolean indirect = SodiumGlIndirect.allowsMultiDrawIndirect(info.features().multiDrawIndirect(), info.features().nonZeroFirstInstance(),
-                info.backendName(), info.vendorName(), info.name());
+                info.vendorName());
         boolean multiDraw = !indirect && info.features().multiDrawDirectInterleaved();
 
         if (indirect) {
