@@ -224,8 +224,10 @@
     //? if >= 26.1
     "client.perf.iris.MixinClientLevelData",
     "client.perf.iris.MixinFogRenderer",
-    //? if >= 1.21.5
+    //? if >= 1.21.5 {
     "client.perf.iris.MixinGlCommandEncoder",
+    "client.perf.iris.MixinIrisForeignProgramBind",
+    //?}
     "client.perf.iris.MixinHandRenderer",
     //? if >= 26.3
     "client.perf.iris.MixinIrisOverrideBaseClose",
@@ -615,6 +617,8 @@
     "client.perf.vulkan.MixinVulkanPipelineCache",
     //? if >= 26.2
     "client.perf.vulkan.MixinVulkanPipelineCacheUse",
+    //? if >= 26.3
+    "client.perf.vulkan.MixinPipelineBuilderCompileGuard",
     //? if >= 26.2
     "client.perf.MixinSpirvCache",
     //? if >= 1.21.11
@@ -924,6 +928,8 @@
     "client.perf.tiertagger.MixinTierTaggerModeCache",
     //? if >= 1.21.8
     "client.perf.shieldstatus.MixinShieldStatusIdentityCheck",
+    //? if >= 1.21.8
+    "client.perf.shieldstatus.MixinShieldStatusGuiKey",
     //? if >= 1.21.8
     "client.compat.mountopacity.MixinMountOpacityAlpha",
     "client.compat.flashback.MixinReplayUI",

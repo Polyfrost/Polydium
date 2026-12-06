@@ -22,21 +22,20 @@ class SodiumGlIndirectTest {
     }
 
     @Test
-    fun `blocks MDI on Intel OpenGL except Arc`() {
-        assertTrue(SodiumGlIndirect.hasIntelGlMultiDrawIndirectIssues("OpenGL", "Intel", "Intel(R) UHD Graphics 620"))
-        assertFalse(SodiumGlIndirect.hasIntelGlMultiDrawIndirectIssues("OpenGL", "Intel", "Intel(R) Arc(TM) A770 Graphics"))
-        assertFalse(SodiumGlIndirect.hasIntelGlMultiDrawIndirectIssues("Vulkan", "Intel Corporation", "Intel(R) UHD Graphics 620"))
-        assertFalse(SodiumGlIndirect.hasIntelGlMultiDrawIndirectIssues("OpenGL", "NVIDIA Corporation", "NVIDIA GeForce RTX 4070"))
+    fun `blocks MDI on every Intel GPU`() {
+        assertTrue(SodiumGlIndirect.isIntel("INTEL"))
+        assertTrue(SodiumGlIndirect.isIntel("Intel"))
+        assertTrue(SodiumGlIndirect.isIntel("Intel Corporation"))
+        assertFalse(SodiumGlIndirect.isIntel("AMD"))
+        assertFalse(SodiumGlIndirect.isIntel("NVIDIA Corporation"))
     }
 
     @Test
-    fun `allows MDI only with base instance support and no Intel GL issue`() {
-        assertTrue(SodiumGlIndirect.allowsMultiDrawIndirect(true, true, "OpenGL", "NVIDIA Corporation", "NVIDIA GeForce RTX 4070"))
-        assertTrue(SodiumGlIndirect.allowsMultiDrawIndirect(true, true, "Vulkan", "Intel Corporation", "Intel(R) UHD Graphics 620"))
-        assertTrue(SodiumGlIndirect.allowsMultiDrawIndirect(true, true, "OpenGL", "Intel", "Mesa Intel(R) Arc(tm) Graphics (MTL)"))
-        assertFalse(SodiumGlIndirect.allowsMultiDrawIndirect(true, true, "OpenGL", "Intel", "Mesa Intel(R) UHD Graphics 620 (KBL GT2)"))
-        assertFalse(SodiumGlIndirect.allowsMultiDrawIndirect(false, true, "OpenGL", "ATI Technologies Inc.", "AMD Radeon RX 6600"))
-        assertFalse(SodiumGlIndirect.allowsMultiDrawIndirect(true, false, "OpenGL", "ATI Technologies Inc.", "AMD Radeon RX 6600"))
+    fun `allows MDI only with base instance support on non-Intel GPUs`() {
+        assertTrue(SodiumGlIndirect.allowsMultiDrawIndirect(true, true, "NVIDIA Corporation"))
+        assertFalse(SodiumGlIndirect.allowsMultiDrawIndirect(true, true, "Intel Corporation"))
+        assertFalse(SodiumGlIndirect.allowsMultiDrawIndirect(false, true, "ATI Technologies Inc."))
+        assertFalse(SodiumGlIndirect.allowsMultiDrawIndirect(true, false, "ATI Technologies Inc."))
     }
 }
 //?}

@@ -108,6 +108,8 @@ public final class PresentThread {
 
         drain();
 
+        VulkanHooks.frameHandedOff();
+
         handedFrame = GpuProfileFlag.ENABLED ? GpuProfiler.presentHandedOff() : -1L;
 
         if (!FramePath.frameUsesWorker()) {
@@ -154,11 +156,15 @@ public final class PresentThread {
             presentInfo.pSwapchains(stack.longs(swapchain));
             presentInfo.pImageIndices(stack.ints(imageIndex));
 
+            VulkanHooks.beforePresent(queue, presentInfo, stack);
+
             long start = GpuProfileFlag.ENABLED ? GpuProfiler.presentStart() : 0L;
             int result = KHRSwapchain.vkQueuePresentKHR(queue, presentInfo);
 
             if (GpuProfileFlag.ENABLED)
                 GpuProfiler.presentWait(start, true, handedFrame);
+
+            VulkanHooks.afterPresent(queue, presentInfo, result, stack);
 
             return result;
         }
@@ -285,6 +291,7 @@ public final class PresentThread {
         handedSubmission = null;
         handedPresent = null;
 
+        VulkanHooks.presentingHandedOffFrame();
         submission.close();
         present.run();
     }

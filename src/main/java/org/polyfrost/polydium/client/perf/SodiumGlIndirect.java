@@ -35,14 +35,13 @@ public final class SodiumGlIndirect {
     private SodiumGlIndirect() {
     }
 
-    public static boolean allowsMultiDrawIndirect(boolean multiDrawIndirect, boolean nonZeroFirstInstance, String backend, String vendor, String renderer) {
-        return multiDrawIndirect && nonZeroFirstInstance && !hasIntelGlMultiDrawIndirectIssues(backend, vendor, renderer);
+    public static boolean allowsMultiDrawIndirect(boolean multiDrawIndirect, boolean nonZeroFirstInstance, String vendor) {
+        return multiDrawIndirect && nonZeroFirstInstance && !isIntel(vendor);
     }
 
-    static boolean hasIntelGlMultiDrawIndirectIssues(String backend, String vendor, String renderer) {
-        return "OpenGL".equals(backend)
-                && vendor.toLowerCase(Locale.ROOT).contains("intel")
-                && !renderer.toLowerCase(Locale.ROOT).contains("arc");
+    // Batched multidraw beat MDI on every Intel GPU tested (iGPUs and Arc A770) on both backends.
+    static boolean isIntel(String vendor) {
+        return vendor.toLowerCase(Locale.ROOT).contains("intel");
     }
 
     //? if >= 26.2 {
@@ -232,10 +231,10 @@ public final class SodiumGlIndirect {
         var info = RenderSystem.getDevice().getDeviceInfo();
         var features = info.features();
         //? if >= 26.3 {
-        return features.multiDrawIndirect() && features.nonZeroFirstInstance()
+        return allowsMultiDrawIndirect(features.multiDrawIndirect(), features.nonZeroFirstInstance(), info.vendorName())
                 && info.limits().maxDrawIndirectDrawCount() > 0 && !info.hintsAndWorkarounds().multiDrawIndirectHasKnownIssues();
         //?} else {
-        /*return allowsMultiDrawIndirect(features.multiDrawIndirect(), features.nonZeroFirstInstance(), info.backendName(), info.vendorName(), info.name());
+        /*return allowsMultiDrawIndirect(features.multiDrawIndirect(), features.nonZeroFirstInstance(), info.vendorName());
         *///?}
     }
 
@@ -283,8 +282,8 @@ public final class SodiumGlIndirect {
     public static boolean supported() {
         if (supported < 0) {
             GLCapabilities caps = GL.getCapabilities();
-            supported = allowsMultiDrawIndirect(caps.OpenGL43 || caps.GL_ARB_multi_draw_indirect, caps.OpenGL42 || caps.GL_ARB_base_instance, "OpenGL",
-                    Objects.toString(GL11C.glGetString(GL11C.GL_VENDOR), ""), Objects.toString(GL11C.glGetString(GL11C.GL_RENDERER), "")) ? 1 : 0;
+            supported = allowsMultiDrawIndirect(caps.OpenGL43 || caps.GL_ARB_multi_draw_indirect, caps.OpenGL42 || caps.GL_ARB_base_instance,
+                    Objects.toString(GL11C.glGetString(GL11C.GL_VENDOR), "")) ? 1 : 0;
             LOGGER.info("Sodium GL indirect terrain: {}", supported == 1 ? "enabled" : "unsupported on this driver");
         }
 

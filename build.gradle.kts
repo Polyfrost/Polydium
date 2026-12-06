@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 plugins {
     java
+    `maven-publish`
     kotlin("jvm")
     id("dev.kikugie.loom-back-compat")
     id("me.modmuss50.mod-publish-plugin") version "2.2.0"
@@ -340,6 +341,14 @@ tasks.matching { it.name == "publishModrinth" }.configureEach {
 }
 
 val modJar = extensions.getByType<LoomCompatProjectExtension>().modJar
+
+// lets dependents such as PolyReflex test against unreleased builds via mavenLocal
+publishing {
+    publications.create<MavenPublication>("mod") {
+        artifactId = modId
+        artifact(modJar)
+    }
+}
 
 publishMods {
     file = modJar.flatMap { it.archiveFile }
