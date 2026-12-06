@@ -605,6 +605,8 @@
     "client.perf.vulkan.MixinVulkanPipelineCache",
     //? if >= 26.2
     "client.perf.vulkan.MixinVulkanPipelineCacheUse",
+    //? if >= 26.3
+    "client.perf.vulkan.MixinPipelineBuilderCompileGuard",
     //? if >= 26.2
     "client.perf.MixinSpirvCache",
     //? if >= 1.21.11

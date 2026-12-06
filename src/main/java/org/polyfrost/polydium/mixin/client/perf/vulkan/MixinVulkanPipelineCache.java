@@ -41,11 +41,6 @@ public abstract class MixinVulkanPipelineCache implements VulkanPipelineCache.Ho
     private BackendRenderPipeline.Pending polydium$compileWhileOpen(BackendRenderPipeline.CreateInfo createInfo, Operation<BackendRenderPipeline.Pending> original) {
         return this.polydium$pipelineCache.compile(() -> original.call(createInfo));
     }
-
-    @Inject(method = "close", at = @At("HEAD"))
-    private void polydium$stopCompiles(CallbackInfo ci) {
-        this.polydium$pipelineCache.closeDevice();
-    }
     //?}
 
     @Inject(method = "close", at = @At(value = "INVOKE", target = "Lorg/lwjgl/vulkan/VK12;vkDestroyDevice(Lorg/lwjgl/vulkan/VkDevice;Lorg/lwjgl/vulkan/VkAllocationCallbacks;)V"))
