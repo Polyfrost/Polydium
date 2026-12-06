@@ -74,4 +74,63 @@ public abstract class MixinLazyPipelines {
     }
     *///?}
 }
-//?}
+//?} else if >= 1.21.4 {
+/*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.client.renderer.ShaderManager;
+import net.minecraft.client.renderer.ShaderProgram;
+import org.objectweb.asm.Opcodes;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Coerce;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+@Mixin(ShaderManager.class)
+public abstract class MixinLazyPipelines {
+    @Unique
+    private List<ShaderProgram> polydium$lazyPrograms = List.of();
+
+    @Inject(method = "apply(Lnet/minecraft/client/renderer/ShaderManager$Configs;Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;)V", at = @At("HEAD"))
+    private void polydium$forgetLazyPrograms(CallbackInfo ci) {
+        this.polydium$lazyPrograms = List.of();
+    }
+
+    @WrapOperation(
+        method = "apply(Lnet/minecraft/client/renderer/ShaderManager$Configs;Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;)V",
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ShaderManager$CompilationCache;close()V")
+    )
+    private void polydium$rememberLazyPrograms(@Coerce Object cache, Operation<Void> original) {
+        List<ShaderProgram> programs = new ArrayList<>();
+        ((ShaderCompilationCacheAccessor) cache).polydium$programs().forEach((program, compiled) -> {
+            if (compiled.isPresent()) {
+                programs.add(program);
+            }
+        });
+        this.polydium$lazyPrograms = programs;
+        original.call(cache);
+    }
+
+    @WrapOperation(
+        method = "apply(Lnet/minecraft/client/renderer/ShaderManager$Configs;Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;)V",
+        at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/ShaderManager;compilationCache:Lnet/minecraft/client/renderer/ShaderManager$CompilationCache;", opcode = Opcodes.PUTFIELD)
+    )
+    private void polydium$compileLazyPrograms(ShaderManager manager, @Coerce Object cache, Operation<Void> original) {
+        original.call(manager, cache);
+        List<ShaderProgram> programs = this.polydium$lazyPrograms;
+        this.polydium$lazyPrograms = List.of();
+        ShaderCompilationCacheAccessor compilation = (ShaderCompilationCacheAccessor) cache;
+        for (ShaderProgram program : programs) {
+            if (!compilation.polydium$programs().containsKey(program)) {
+                try {
+                    compilation.polydium$getOrCompileProgram(program);
+                } catch (Exception e) {
+                }
+            }
+        }
+    }
+}
+*///?}

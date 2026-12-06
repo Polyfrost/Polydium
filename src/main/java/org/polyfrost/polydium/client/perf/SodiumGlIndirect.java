@@ -1,5 +1,11 @@
 package org.polyfrost.polydium.client.perf;
 
+import java.util.Locale;
+import org.lwjgl.opengl.GL15C;
+import org.lwjgl.opengl.GL40C;
+import org.lwjgl.system.MemoryUtil;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 //? if >= 26.2 {
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
@@ -8,42 +14,55 @@ import com.mojang.renderpearl.api.device.DeviceType;
 import com.mojang.renderpearl.backend.opengl.GlBuffer;
 import com.mojang.renderpearl.backend.opengl.GlStateManager;
 import it.unimi.dsi.fastutil.objects.ReferenceArrayList;
-import java.util.Locale;
-import org.lwjgl.opengl.GL15C;
-import org.lwjgl.opengl.GL40C;
-import org.lwjgl.system.MemoryUtil;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+//?} else {
+/*import java.util.Objects;
+import org.lwjgl.opengl.GL;
+import org.lwjgl.opengl.GL11C;
+import org.lwjgl.opengl.GL43C;
+import org.lwjgl.opengl.GLCapabilities;
+*///?}
 
 public final class SodiumGlIndirect {
     public static final int COMMAND_SIZE = 20;
     private static final long RING_SIZE = 4L << 20;
+    private static final Logger LOGGER = LoggerFactory.getLogger("polydium/perf");
+
+    private static int supported = -1;
+    private static long offset;
+    private static long scratch;
+    private static long scratchSize;
+
+    private SodiumGlIndirect() {
+    }
+
+    public static boolean allowsMultiDrawIndirect(boolean multiDrawIndirect, boolean nonZeroFirstInstance, String vendor) {
+        return multiDrawIndirect && nonZeroFirstInstance && !isIntel(vendor);
+    }
+
+    // Batched multidraw beat MDI on every Intel GPU tested (iGPUs and Arc A770) on both backends.
+    static boolean isIntel(String vendor) {
+        return vendor.toLowerCase(Locale.ROOT).contains("intel");
+    }
+
+    //? if >= 26.2 {
     private static final long PREPARED_GROUP_SIZE = 512L << 10;
     private static final int REPORT_AFTER = 1000;
-    private static final Logger LOGGER = LoggerFactory.getLogger("polydium/perf");
 
     public static boolean batchDrawing;
 
     public static boolean irisTessellation;
 
-    private static int supported = -1;
     private static int persistent = -1;
     private static int deviceCopy = -1;
     private static GpuBuffer ring;
-    private static long offset;
     private static final ReferenceArrayList<Batch> pending = new ReferenceArrayList<>();
     private static long generationCounter;
     private static final long[] generation = new long[2];
-    private static long scratch;
-    private static long scratchSize;
     private static final long[] preparedStart = {-1, -1};
     private static final long[] preparedEnd = new long[2];
     private static int prepares;
     private static long preparedDraws;
     private static long uploadedDraws;
-
-    private SodiumGlIndirect() {
-    }
 
     public interface Batch {
         long polydium$commands();
@@ -211,20 +230,12 @@ public final class SodiumGlIndirect {
     public static boolean vanillaAllowsMultiDrawIndirect() {
         var info = RenderSystem.getDevice().getDeviceInfo();
         var features = info.features();
-        if (!features.multiDrawIndirect() || !features.nonZeroFirstInstance() || isIntel(info.vendorName())) {
-            return false;
-        }
-
         //? if >= 26.3 {
-        return info.limits().maxDrawIndirectDrawCount() > 0 && !info.hintsAndWorkarounds().multiDrawIndirectHasKnownIssues();
+        return allowsMultiDrawIndirect(features.multiDrawIndirect(), features.nonZeroFirstInstance(), info.vendorName())
+                && info.limits().maxDrawIndirectDrawCount() > 0 && !info.hintsAndWorkarounds().multiDrawIndirectHasKnownIssues();
         //?} else {
-        /*return true;
+        /*return allowsMultiDrawIndirect(features.multiDrawIndirect(), features.nonZeroFirstInstance(), info.vendorName());
         *///?}
-    }
-
-    // Batched multidraw beat MDI on every Intel GPU tested (iGPUs and Arc A770) on both backends.
-    static boolean isIntel(String vendor) {
-        return vendor.toLowerCase(Locale.ROOT).contains("intel");
     }
 
     public static GpuBufferSlice upload(long commands, int bytes) {
@@ -264,5 +275,52 @@ public final class SodiumGlIndirect {
         offset += bytes;
         return slice;
     }
+    //?} else {
+    /*private static int ring;
+    private static long ringSize;
+
+    public static boolean supported() {
+        if (supported < 0) {
+            GLCapabilities caps = GL.getCapabilities();
+            supported = allowsMultiDrawIndirect(caps.OpenGL43 || caps.GL_ARB_multi_draw_indirect, caps.OpenGL42 || caps.GL_ARB_base_instance,
+                    Objects.toString(GL11C.glGetString(GL11C.GL_VENDOR), "")) ? 1 : 0;
+            LOGGER.info("Sodium GL indirect terrain: {}", supported == 1 ? "enabled" : "unsupported on this driver");
+        }
+
+        return supported == 1;
+    }
+
+    public static void multiDrawElementsIndirect(int mode, int indexType, int indexStride, long pointers, long counts, long baseVertices, int size) {
+        int bytes = size * COMMAND_SIZE;
+        if (bytes > scratchSize) {
+            scratch = MemoryUtil.nmemRealloc(scratch, bytes);
+            scratchSize = bytes;
+        }
+
+        int shift = Integer.numberOfTrailingZeros(indexStride);
+        for (int i = 0; i < size; i++) {
+            long command = scratch + (long) i * COMMAND_SIZE;
+            MemoryUtil.memPutInt(command, MemoryUtil.memGetInt(counts + ((long) i << 2)));
+            MemoryUtil.memPutInt(command + 4, 1);
+            MemoryUtil.memPutInt(command + 8, (int) (MemoryUtil.memGetAddress(pointers + ((long) i << 3)) >>> shift));
+            MemoryUtil.memPutInt(command + 12, MemoryUtil.memGetInt(baseVertices + ((long) i << 2)));
+            MemoryUtil.memPutInt(command + 16, 0);
+        }
+
+        if (ring == 0) {
+            ring = GL15C.glGenBuffers();
+        }
+        GL15C.glBindBuffer(GL40C.GL_DRAW_INDIRECT_BUFFER, ring);
+        if (ringSize == 0 || offset + bytes > ringSize) {
+            ringSize = Math.max(Math.max(ringSize, RING_SIZE), bytes);
+            GL15C.nglBufferData(GL40C.GL_DRAW_INDIRECT_BUFFER, ringSize, 0L, GL15C.GL_STREAM_DRAW);
+            offset = 0;
+        }
+
+        GL15C.nglBufferSubData(GL40C.GL_DRAW_INDIRECT_BUFFER, offset, bytes, scratch);
+        GL43C.nglMultiDrawElementsIndirect(mode, indexType, offset, size, 0);
+        GL15C.glBindBuffer(GL40C.GL_DRAW_INDIRECT_BUFFER, 0);
+        offset += bytes;
+    }
+    *///?}
 }
-//?}

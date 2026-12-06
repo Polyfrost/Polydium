@@ -1,6 +1,6 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
-//? if >= 1.21.10 {
+//? if >= 1.21.5 {
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 //? if >= 26.3 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -19,8 +19,10 @@ import net.minecraft.client.renderer.SkyRenderer;
 import org.polyfrost.polydium.client.perf.SkyFarPlane;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+//? if >= 1.21.10 {
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+//?}
 
 @Mixin(SkyRenderer.class)
 public abstract class MixinSkyFarPlane {
@@ -29,14 +31,15 @@ public abstract class MixinSkyFarPlane {
         return SkyFarPlane.isDrawing() ? SkyFarPlane.Pipelines.SKY : pipeline;
     }
 
-    @ModifyExpressionValue(method = "*", at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/RenderPipelines;SUNRISE_SUNSET:Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;"))
-    private RenderPipeline polydium$farSunrise(RenderPipeline pipeline) {
-        return SkyFarPlane.isDrawing() ? SkyFarPlane.Pipelines.SUNRISE_SUNSET : pipeline;
-    }
-
     @ModifyExpressionValue(method = "*", at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/RenderPipelines;STARS:Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;"))
     private RenderPipeline polydium$farStars(RenderPipeline pipeline) {
         return SkyFarPlane.isDrawing() ? SkyFarPlane.Pipelines.STARS : pipeline;
+    }
+
+    //? if >= 1.21.10 {
+    @ModifyExpressionValue(method = "*", at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/RenderPipelines;SUNRISE_SUNSET:Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;"))
+    private RenderPipeline polydium$farSunrise(RenderPipeline pipeline) {
+        return SkyFarPlane.isDrawing() ? SkyFarPlane.Pipelines.SUNRISE_SUNSET : pipeline;
     }
 
     @ModifyExpressionValue(method = "*", at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/RenderPipelines;CELESTIAL:Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;"))
@@ -53,6 +56,7 @@ public abstract class MixinSkyFarPlane {
     private void polydium$sunEnd(CallbackInfo ci) {
         SkyFarPlane.drawingSun(false);
     }
+    //?}
 
     //? if >= 26.3 {
     @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/commands/CommandEncoder;createRenderPass(Ljava/util/function/Supplier;Lcom/mojang/renderpearl/api/textures/GpuTextureView;Ljava/util/Optional;Lcom/mojang/renderpearl/api/textures/GpuTextureView;Ljava/util/OptionalDouble;)Lcom/mojang/renderpearl/api/commands/RenderPass;"))

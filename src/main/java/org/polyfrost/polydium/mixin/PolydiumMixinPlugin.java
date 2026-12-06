@@ -94,8 +94,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             SODIUM_PERF_PACKAGE + "MixinCullTaskTreePool",
             SODIUM_PERF_PACKAGE + "MixinCullTreeArray",
             SODIUM_PERF_PACKAGE + "MixinCullTreeRelease",
-            SODIUM_PERF_PACKAGE + "MixinVisGraphScratch",
-            SODIUM_PERF_PACKAGE + "MixinFluidDefaultDirect"
+            SODIUM_PERF_PACKAGE + "MixinVisGraphScratch"
     );
     //? if >= 26.1 && < 26.2 {
     /*private static final boolean SODIUM_08 = SODIUM_VERSION.startsWith("0.8.");
@@ -127,6 +126,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             Map.entry("HideReloadOverlay", new String[]{"forcecloseworldloadingscreen", "rrls"}),
             Map.entry("FpsLimit", new String[]{"sodiumfpscapfix", "not-enough-fps"}),
             Map.entry("WaitMeter", new String[]{"vulkanmod"}),
+            Map.entry("GlIndirectLegacy", new String[]{"voxy"}),
             // Vitrail wraps VulkanRenderPass.pushDescriptors to swap in its comparison samplers and storage bindings, which writing the descriptors directly would skip
             Map.entry("VulkanDescriptorWrite", new String[]{"vitrail"})
     );
@@ -219,6 +219,12 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         if ((mixinClassName.contains("VulkanBackendList") || mixinClassName.contains("GraphicsApiOption")) && FabricLoader.getInstance().getModContainer("distanthorizons")
                 .map(mod -> mod.getMetadata().getVersion().getFriendlyString().startsWith("2.")).orElse(false))
             return true;
+
+        //? if = 1.21.5 {
+        /*if (mixinClassName.contains(".skyboxify.") && FabricLoader.getInstance().getModContainer("skyboxify")
+                .map(mod -> mod.getMetadata().getVersion().getFriendlyString().matches("2\\.[0-6](\\D.*)?|[01]\\..*")).orElse(false))
+            return true;
+        *///?}
 
         if (mixinClassName.contains("PresentThread") && Mods.loaded("slipstream") && System.getProperty("os.name", "").startsWith("Mac"))
             return true;
