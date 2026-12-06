@@ -90,6 +90,8 @@ public class PolydiumToggles {
     //? if >= 26.2
     @Switch(title = "Background Vertex Copy", description = "On Vulkan, copies the world's entity, text, item and particle vertices into GPU memory on a separate thread while terrain is prepared.")
     public static boolean backgroundVertexCopy = true;
+    @Switch(title = "Direct Rendering", description = "On OpenGL, draws straight to the window instead of to an offscreen image that is then copied to it, which can help integrated graphics. On by default for integrated and low-end graphics, except on Mac. The offscreen image is still used while a menu is open or something needs to read it, such as Fabulous graphics, menu blur and screenshots. Some mods that draw their own screen effects may not work with this on.")
+    public static boolean directRendering = false;
     @Switch(title = "Xaero's Minimap HUD Caching", description = "Caches Xaero's Minimap and redraws it at most 60 times per second, or 20 while the camera is still.")
     public static boolean xaeroMinimapHudCache = true;
     @Switch(title = "Xaero's Radar Icon Caching", description = "Remembers each entity's radar icon for a second instead of looking it up on every minimap redraw.")
