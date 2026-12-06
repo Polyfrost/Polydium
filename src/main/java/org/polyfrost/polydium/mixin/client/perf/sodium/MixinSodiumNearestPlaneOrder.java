@@ -25,10 +25,7 @@ public abstract class MixinSodiumNearestPlaneOrder {
     @Shadow @Final private ChunkVertexType vertexType;
 
     @Inject(method = "createMesh", at = @At("HEAD"))
-    //? if >= 1.21.8 || < 1.21.4 {
     private void polydium$nearestPlaneFirst(TerrainRenderPass pass, int visibleSlices, boolean forceUnassigned, boolean sliceReordering, CallbackInfoReturnable<BuiltSectionMeshParts> cir) {
-    //?} else
-    /*private void polydium$nearestPlaneFirst(TerrainRenderPass pass, boolean forceUnassigned, CallbackInfoReturnable<BuiltSectionMeshParts> cir) {*/
         if (!PolydiumToggles.nearestPlaneQuadOrder || pass.isTranslucent() || this.vertexType.getClass() != CompactChunkVertex.class)
             return;
 

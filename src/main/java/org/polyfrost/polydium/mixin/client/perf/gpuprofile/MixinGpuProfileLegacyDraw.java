@@ -8,9 +8,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-//? if < 1.21.4 {
 import net.minecraft.client.renderer.ShaderInstance;
-//?}
 
 @Mixin(GlStateManager.class)
 public abstract class MixinGpuProfileLegacyDraw {
@@ -50,12 +48,9 @@ public abstract class MixinGpuProfileLegacyDraw {
         if (label != null)
             return label;
 
-        //? if < 1.21.4 {
         ShaderInstance shader = RenderSystem.getShader();
 
         return shader == null ? "(no shader)" : "shader " + shader.getName();
-        //?} else
-        /^return GpuProfiler.shaderName(RenderSystem.getShader());^/
     }
 }
 *///?}

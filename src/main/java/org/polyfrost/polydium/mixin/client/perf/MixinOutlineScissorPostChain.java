@@ -45,11 +45,6 @@ public abstract class MixinOutlineScissorPostChain implements OutlineScissor.Pas
     private boolean polydium$dropOutlineDepth(boolean useDepth) {
         return useDepth && !OutlineScissor.isOutlineChain((PostChain) (Object) this);
     }
-    *///?} else if >= 1.21.4 {
-    /*@ModifyArg(method = "addToFrame", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/resource/RenderTargetDescriptor;<init>(IIZ)V"), index = 2)
-    private boolean polydium$dropOutlineDepth(boolean useDepth) {
-        return useDepth && !OutlineScissor.isOutlineChain((PostChain) (Object) this);
-    }
     *///?} else {
     /*@Shadow
     @Final

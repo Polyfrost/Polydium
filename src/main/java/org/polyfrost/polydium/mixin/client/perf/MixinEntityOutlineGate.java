@@ -59,36 +59,6 @@ public abstract class MixinEntityOutlineGate {
         return show && this.polydium$anyOutline;
     }
 }
-*///?} else if >= 1.21.4 && < 1.21.10 {
-/*import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-import net.minecraft.client.renderer.LevelRenderer;
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Unique;
-import org.spongepowered.asm.mixin.injection.At;
-
-@Mixin(LevelRenderer.class)
-public abstract class MixinEntityOutlineGate {
-
-    @Unique
-    private boolean polydium$anyOutline;
-
-    @ModifyReturnValue(method = "collectVisibleEntities", at = @At("RETURN"))
-    private boolean polydium$captureGlowing(boolean glowing) {
-        this.polydium$anyOutline = glowing;
-        return glowing;
-    }
-
-    @ModifyExpressionValue(method = "method_62214", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;shouldShowEntityOutlines()Z"))
-    private boolean polydium$clearOnlyWithOutlines(boolean show) {
-        return show && this.polydium$anyOutline;
-    }
-
-    @ModifyExpressionValue(method = "doEntityOutline", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;shouldShowEntityOutlines()Z"))
-    private boolean polydium$blitOnlyWithOutlines(boolean show) {
-        return show && this.polydium$anyOutline;
-    }
-}
 *///?} else if < 1.21.4 {
 /*import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.client.Minecraft;

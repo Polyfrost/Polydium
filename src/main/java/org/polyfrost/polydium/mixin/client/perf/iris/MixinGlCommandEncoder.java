@@ -51,10 +51,8 @@ public class MixinGlCommandEncoder {
     @Inject(method = "@MixinSquared:Handler", at = @At("HEAD"), require = 0, expect = 0)
     //? if >= 26.3 {
     private void polydium$readCustomPass(@Coerce Object pass, CallbackInfo irisCi, CallbackInfo ci) {
-    //?} else if >= 1.21.8 {
+    //?} else {
     /*private void polydium$readCustomPass(@Coerce Object pass, Collection<String> uniforms, CallbackInfoReturnable<Boolean> irisCir, CallbackInfo ci) {
-    *///?} else {
-    /*private void polydium$readCustomPass(@Coerce Object pass, CallbackInfoReturnable<Boolean> irisCir, CallbackInfo ci) {
     *///?}
         polydium$customPass = ((RenderPassInterface) pass).iris$getCustomPass();
     }

@@ -3,11 +3,7 @@ package org.polyfrost.polydium.mixin.client.perf.opengl;
 //? if >= 1.21.8 && < 26.2 {
 /*import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.mojang.blaze3d.opengl.GlStateManager;
-//? if >= 1.21.11 {
 import net.minecraft.util.Util;
-//?} else {
-/^import net.minecraft.Util;
-^///?}
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;

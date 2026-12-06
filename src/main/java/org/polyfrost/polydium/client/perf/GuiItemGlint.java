@@ -17,10 +17,7 @@ import net.minecraft.resources.Identifier;
 import org.joml.Matrix3x2fc;
 import org.joml.Matrix4f;
 import org.polyfrost.polydium.mixin.client.perf.GuiItemGlintPipelinesAccessor;
-//? if >= 1.21.11 {
 import net.minecraft.client.renderer.rendertype.TextureTransform;
-//?} else
-//import org.polyfrost.polydium.mixin.client.perf.GuiItemGlintTexturingInvoker;
 //? if >= 26.1 {
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import net.minecraft.client.renderer.state.gui.BlitRenderState;
@@ -33,8 +30,6 @@ import net.minecraft.client.gui.render.state.GuiElementRenderState;
 import net.minecraft.client.renderer.BindGroupLayouts;
 //?} else
 //import com.mojang.blaze3d.shaders.UniformType;
-//? if = 1.21.8
-//import com.mojang.blaze3d.platform.DepthTestFunction;
 
 public final class GuiItemGlint {
     public static boolean withoutFoil;
@@ -84,13 +79,8 @@ public final class GuiItemGlint {
         transformed = true;
         //? if >= 26.2 {
         Matrix4f matrix = TextureTransform.GLINT_TEXTURING.createMatrix();
-        //?} elif >= 1.21.11 {
+        //?} else {
         /*Matrix4f matrix = TextureTransform.GLINT_TEXTURING.getMatrix();
-        *///?} else {
-        /*Matrix4f previous = RenderSystem.getTextureMatrix();
-        GuiItemGlintTexturingInvoker.polydium$setupGlintTexturing(8.0F);
-        Matrix4f matrix = RenderSystem.getTextureMatrix();
-        RenderSystem.setTextureMatrix(previous);
         *///?}
         m00 = matrix.m00();
         m10 = matrix.m10();
@@ -103,10 +93,7 @@ public final class GuiItemGlint {
     private static TextureSetup textures(GpuTextureView atlas) {
         GpuTextureView glint = Minecraft.getInstance().getTextureManager().getTexture(TEXTURE).getTextureView();
         if (textures == null || textures.texure0() != atlas || textures.texure1() != glint) {
-            //? if >= 1.21.11 {
             textures = TextureSetup.doubleTexture(atlas, RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST), glint, RenderSystem.getSamplerCache().getRepeat(FilterMode.LINEAR));
-            //?} else
-            //textures = TextureSetup.doubleTexture(atlas, glint);
         }
         return textures;
     }
@@ -133,9 +120,6 @@ public final class GuiItemGlint {
             .withColorTargetState(new ColorTargetState(BlendFunction.GLINT))
             //?} else
             //.withBlend(BlendFunction.GLINT)
-            // z holds the tint, so turn off 1.21.8's depth test
-            //? if = 1.21.8
-            //.withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST).withDepthWrite(false)
             .build();
     }
 
@@ -151,7 +135,6 @@ public final class GuiItemGlint {
         }
 
         @Override
-        //~ if < 1.21.10 'consumer)' -> 'consumer, float depth)'
         public void buildVertices(VertexConsumer consumer) {
             BlitRenderState b = this.blit;
             TextureAtlasSprite s = this.sprite;

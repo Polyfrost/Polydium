@@ -66,10 +66,6 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
     /*private static final String[] SODIUM_PERF_VERSIONS = {"0.9.2", "0.8.9", "0.8.10", "0.8.11", "0.8.12"};
     *///?} else if >= 1.21.11 {
     /*private static final String[] SODIUM_PERF_VERSIONS = {"0.8.14", "0.8.15"};
-    *///?} else if >= 1.21.8 {
-    /*private static final String[] SODIUM_PERF_VERSIONS = {"0.7.3"};
-    *///?} else if >= 1.21.4 {
-    /*private static final String[] SODIUM_PERF_VERSIONS = {"0.6.13"};
     *///?} else {
     /*private static final String[] SODIUM_PERF_VERSIONS = {"0.8.13"};
     *///?}
@@ -219,12 +215,6 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         if ((mixinClassName.contains("VulkanBackendList") || mixinClassName.contains("GraphicsApiOption")) && FabricLoader.getInstance().getModContainer("distanthorizons")
                 .map(mod -> mod.getMetadata().getVersion().getFriendlyString().startsWith("2.")).orElse(false))
             return true;
-
-        //? if = 1.21.5 {
-        /*if (mixinClassName.contains(".skyboxify.") && FabricLoader.getInstance().getModContainer("skyboxify")
-                .map(mod -> mod.getMetadata().getVersion().getFriendlyString().matches("2\\.[0-6](\\D.*)?|[01]\\..*")).orElse(false))
-            return true;
-        *///?}
 
         if (mixinClassName.contains("PresentThread") && Mods.loaded("slipstream") && System.getProperty("os.name", "").startsWith("Mac"))
             return true;

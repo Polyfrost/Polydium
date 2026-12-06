@@ -4,10 +4,7 @@ package org.polyfrost.polydium.client.perf;
 /*//? if >= 1.21.10 {
 import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.renderer.RenderPipelines;
-//?} else if >= 1.21.4 {
-/^import net.minecraft.client.particle.ParticleRenderType;
-import net.minecraft.client.renderer.RenderType;
-^///?} else {
+//?} else {
 /^import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
@@ -27,7 +24,6 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 public final class OpaqueParticles {
     //? if >= 1.21.10 {
     public static final SingleQuadParticle.Layer TERRAIN = new SingleQuadParticle.Layer(false, TextureAtlas.LOCATION_BLOCKS, RenderPipelines.OPAQUE_PARTICLE);
-    //? if >= 1.21.11
     public static final SingleQuadParticle.Layer ITEMS = new SingleQuadParticle.Layer(false, TextureAtlas.LOCATION_ITEMS, RenderPipelines.OPAQUE_PARTICLE);
 
     public static SingleQuadParticle.Layer layer(SingleQuadParticle.Layer layer, TextureAtlasSprite sprite, float alpha) {
@@ -37,16 +33,12 @@ public final class OpaqueParticles {
         if (layer == SingleQuadParticle.Layer.TERRAIN) {
             return SpriteTransparency.hasTranslucent(sprite) ? layer : TERRAIN;
         }
-        //? if >= 1.21.11 {
         if (layer == SingleQuadParticle.Layer.ITEMS) {
             return SpriteTransparency.hasTranslucent(sprite) ? layer : ITEMS;
         }
-        //?}
         return layer;
     }
-    //?} else if >= 1.21.4 {
-    /^public static final ParticleRenderType TERRAIN_SHEET = new ParticleRenderType("POLYDIUM_TERRAIN_SHEET_OPAQUE", RenderType.opaqueParticle(TextureAtlas.LOCATION_BLOCKS));
-    ^///?} else {
+    //?} else {
     /^public static final ParticleRenderType TERRAIN_SHEET = new ParticleRenderType() {
         @Override
         public BufferBuilder begin(Tesselator tesselator, TextureManager textureManager) {

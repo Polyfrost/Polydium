@@ -9,11 +9,7 @@ import java.util.List;
 import net.minecraft.client.gui.components.debug.DebugEntryFps;
 import net.minecraft.client.gui.components.debug.DebugScreenDisplayer;
 import net.minecraft.client.gui.components.debug.DebugScreenEntry;
-//? if >= 1.21.11 {
 import net.minecraft.resources.Identifier;
-//?} else {
-/*import net.minecraft.resources.ResourceLocation;
-*///?}
 
 // Ported from Argentum with permission from rdh
 public final class DebugEntryCache {
@@ -86,14 +82,14 @@ public final class DebugEntryCache {
         }
 
         @Override
-        public void addToGroup(/*? if >= 1.21.11 {*/Identifier/*?} else {*//*ResourceLocation*//*?}*/ group, Collection<String> lines) {
+        public void addToGroup(Identifier group, Collection<String> lines) {
             this.lines.add(group);
             this.lines.add(List.copyOf(lines));
             this.target.addToGroup(group, lines);
         }
 
         @Override
-        public void addToGroup(/*? if >= 1.21.11 {*/Identifier/*?} else {*//*ResourceLocation*//*?}*/ group, String line) {
+        public void addToGroup(Identifier group, String line) {
             this.lines.add(group);
             this.lines.add(line);
             this.target.addToGroup(group, line);
@@ -109,9 +105,9 @@ public final class DebugEntryCache {
                 } else if (kind == REGULAR) {
                     displayer.addLine((String) value);
                 } else if (value instanceof String line) {
-                    displayer.addToGroup((/*? if >= 1.21.11 {*/Identifier/*?} else {*//*ResourceLocation*//*?}*/) kind, line);
+                    displayer.addToGroup((Identifier) kind, line);
                 } else {
-                    displayer.addToGroup((/*? if >= 1.21.11 {*/Identifier/*?} else {*//*ResourceLocation*//*?}*/) kind, (Collection<String>) value);
+                    displayer.addToGroup((Identifier) kind, (Collection<String>) value);
                 }
             }
         }

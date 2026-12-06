@@ -28,50 +28,6 @@ deps.sodium = "mc1.21.1-0.8.13-fabric"
 mod.sodium_min = "0.6.9"
 deps.iris = "1.8.14-beta.1+1.21.1-fabric"
 
-["1.21.4"]
-deps.xaerominimap = "XsKw9RY8"
-deps.xaeroworldmap = "IoGJS3fE"
-mod.mc_compat = "1.21.4"
-mod.mc_releases = ["1.21.4"]
-deps.fabric_api = "0.119.4+1.21.4"
-deps.sodium = "mc1.21.4-0.6.13-fabric"
-mod.sodium_min = "0.6.9"
-deps.iris = "1.8.8+1.21.4-fabric"
-deps.skyboxify = "dNqmsXMW"
-
-["1.21.5"]
-deps.xaerominimap = "UiyvcqIl"
-deps.xaeroworldmap = "kJhXAZVZ"
-mod.mc_compat = "1.21.5"
-mod.mc_releases = ["1.21.5"]
-deps.fabric_api = "0.128.2+1.21.5"
-deps.sodium = "mc1.21.5-0.6.13-fabric"
-mod.sodium_min = "0.6.11"
-deps.iris = "1.8.11+1.21.5-fabric"
-deps.skyboxify = "ltkjV0Fd"
-
-["1.21.8"]
-deps.xaerominimap = "bSWbd7fk"
-deps.xaeroworldmap = "WTWCNOyA"
-mod.mc_compat = "1.21.8"
-mod.mc_releases = ["1.21.8"]
-deps.fabric_api = "0.136.1+1.21.8"
-deps.sodium = "mc1.21.8-0.7.3-fabric"
-mod.sodium_min = "0.6.13"
-deps.iris = "1.9.6+1.21.8-fabric"
-deps.skyboxify = "amGtgssn"
-
-["1.21.10"]
-deps.xaerominimap = "F8LrvYl9"
-deps.xaeroworldmap = "rWIkQfu0"
-mod.mc_compat = "1.21.10"
-mod.mc_releases = ["1.21.10"]
-deps.fabric_api = "0.138.4+1.21.10"
-deps.sodium = "mc1.21.10-0.7.3-fabric"
-mod.sodium_min = "0.7.0"
-deps.iris = "1.9.7+1.21.10-fabric"
-deps.skyboxify = "uCGJogDJ"
-
 ["1.21.11"]
 deps.xaerominimap = "VNYP3B0c"
 deps.xaeroworldmap = "ksfmc45B"

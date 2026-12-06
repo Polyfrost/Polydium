@@ -1,6 +1,5 @@
 package org.polyfrost.polydium.mixin.client.perf.sodium;
 
-//? if >= 1.21.8 || < 1.21.4 {
 import java.util.Arrays;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -63,59 +62,3 @@ public abstract class MixinSortReuse implements SharedQuadSorter {
         return perm;
     }
 }
-//?} else {
-/*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.mojang.blaze3d.systems.RenderSystem;
-import org.joml.Vector3f;
-import org.polyfrost.polydium.client.perf.LegacyQuadSort;
-import org.polyfrost.polydium.client.perf.PerfClock;
-import org.polyfrost.polydium.client.perf.QuadSort;
-import org.polyfrost.polydium.client.perf.SharedQuadSorter;
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Pseudo;
-import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.injection.At;
-
-@Pseudo
-@Mixin(targets = "net.caffeinemc.mods.sodium.client.util.sorting.VertexSorters$AbstractVertexSorter", remap = false)
-public abstract class MixinSortReuse implements SharedQuadSorter {
-    @Shadow
-    protected abstract float getKey(Vector3f position);
-
-    @WrapOperation(method = "mergeSort", at = @At(value = "INVOKE", target = "Lnet/caffeinemc/mods/sodium/client/util/sorting/MergeSort;mergeSort([F)[I"))
-    private int[] polydium$reuseOrder(float[] distances, Operation<int[]> original) {
-        if (!RenderSystem.isOnRenderThread()) {
-            return original.call(distances);
-        }
-        int length = distances.length;
-        int[] keys = QuadSort.keys(length);
-        for (int index = 0; index < length; index++) {
-            keys[index] = LegacyQuadSort.descendingKey(distances[index]);
-        }
-        int[] order = QuadSort.reuseShared(PerfClock.frame, keys, length);
-        if (order != null) {
-            return order.clone();
-        }
-        int[] perm = original.call(distances);
-        QuadSort.remember(perm);
-        return perm;
-    }
-
-    @Override
-    public int[] polydium$sortShared(Vector3f[] centroids) {
-        int length = centroids.length;
-        int[] keys = QuadSort.keys(length);
-        for (int index = 0; index < length; index++) {
-            keys[index] = LegacyQuadSort.descendingKey(this.getKey(centroids[index]));
-        }
-        int[] order = QuadSort.reuseShared(PerfClock.frame, keys, length);
-        if (order != null) {
-            return order;
-        }
-        int[] perm = LegacyQuadSort.order(keys, length);
-        QuadSort.rememberOwned(perm);
-        return perm;
-    }
-}
-*///?}

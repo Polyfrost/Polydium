@@ -2,9 +2,7 @@ package org.polyfrost.polydium.client.perf;
 
 //? if >= 1.21.11 {
 import net.minecraft.client.renderer.rendertype.RenderType;
-//?} else if >= 1.21.10 {
-/*import net.minecraft.client.renderer.RenderType;
-*///?}
+//?}
 
 import java.util.Comparator;
 import java.util.List;

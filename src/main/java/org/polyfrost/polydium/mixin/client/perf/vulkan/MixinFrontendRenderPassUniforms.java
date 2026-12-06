@@ -294,7 +294,7 @@ public abstract class MixinFrontendRenderPassUniforms {
         method = {
             "setUniform(Ljava/lang/String;Lcom/mojang/renderpearl/api/buffers/GpuBuffer;)V",
             "setUniform(Ljava/lang/String;Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;)V",
-            /^? if >= 1.21.11 {^/"bindTexture"/^?} else {^//^"bindSampler"^//^?}^/
+"bindTexture"
         },
         at = @At(value = "INVOKE", target = "Ljava/util/HashMap;put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;")
     )
@@ -308,7 +308,7 @@ public abstract class MixinFrontendRenderPassUniforms {
         method = {
             "setUniform(Ljava/lang/String;Lcom/mojang/renderpearl/api/buffers/GpuBuffer;)V",
             "setUniform(Ljava/lang/String;Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;)V",
-            /^? if >= 1.21.11 {^/"bindTexture"/^?} else {^//^"bindSampler"^//^?}^/
+"bindTexture"
         },
         at = @At(value = "INVOKE", target = "Ljava/util/Set;add(Ljava/lang/Object;)Z")
     )

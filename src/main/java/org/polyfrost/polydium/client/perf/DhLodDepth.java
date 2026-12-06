@@ -8,12 +8,7 @@ import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
-//? if >= 1.21.11 {
 import com.mojang.renderpearl.api.textures.FilterMode;
-//?} else {
-/*import com.mojang.blaze3d.textures.AddressMode;
-import com.mojang.blaze3d.textures.FilterMode;
-*///?}
 //? if >= 26.1 {
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.CompareOp;
@@ -163,10 +158,9 @@ public final class DhLodDepth {
         }
         //? if >= 26.2 {
         boolean gl = "OpenGL".equals(RenderSystem.getDevice().getDeviceInfo().backendName());
-        //?} else if >= 1.21.11 {
+        //?} else {
         /*boolean gl = !VulkanActive.active;
-        *///?} else
-        /*boolean gl = true;*/
+        *///?}
         return "OPEN_GL".equals(engine) && gl && PolydiumMixinPlugin.farSkyHooked(GL_HOOK, GL_FADE_HOOK);
     }
 
@@ -233,7 +227,7 @@ public final class DhLodDepth {
         pass.draw(3, 1, 0, 0);
         *///?} else {
         /*pass.setPipeline(PIPELINE);
-        pass./^? if >= 1.21.11 {^/bindTexture(SAMPLER, depth, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST))/^?} else {^//^bindSampler(SAMPLER, depth)^//^?}^/;
+        pass.bindTexture(SAMPLER, depth, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
         pass.draw(0, 3);
         *///?}
     }
@@ -277,11 +271,6 @@ public final class DhLodDepth {
                 public void close() {
                 }
             };
-            //? if < 1.21.11 {
-            /*// Binding writes these onto the GL texture itself, so they must match the NEAREST / clamp DH created it with
-            glTexture.setTextureFilter(FilterMode.NEAREST, false);
-            glTexture.setAddressMode(AddressMode.CLAMP_TO_EDGE);
-            *///?}
             glTextureView = RenderSystem.getDevice().createTextureView(glTexture);
             glId = id;
         }

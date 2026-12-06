@@ -1,6 +1,5 @@
 package org.polyfrost.polydium.mixin.client.perf.sodium;
 
-//? if >= 1.21.8 || < 1.21.4 {
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import org.polyfrost.polydium.client.perf.QuadSort;
@@ -19,4 +18,3 @@ public abstract class MixinTranslucentSortSmall {
         }
     }
 }
-//?}
