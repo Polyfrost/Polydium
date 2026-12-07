@@ -116,6 +116,11 @@ public final class VmaPolicy {
         }
     }
 
+    public static boolean memoryConstrained() {
+        BudgetMode mode = budgetMode;
+        return mode != null && mode.enabled();
+    }
+
     private static BudgetMode budgetMode(final long allocator) {
         BudgetMode mode = budgetMode;
         if (mode == null || mode.allocator() != allocator) {

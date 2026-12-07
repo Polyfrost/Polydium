@@ -5,6 +5,7 @@ package org.polyfrost.polydium.client.perf;
 import com.mojang.blaze3d.systems.RenderSystem;
 //?} else {
 /*import org.polyfrost.polydium.vulkan.VulkanActive;
+import org.polyfrost.polydium.vulkan.VulkanCommandEncoder;
 import org.polyfrost.polydium.vulkan.VulkanDevice;
 *///?}
 import java.util.ArrayList;
@@ -15,7 +16,8 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 public final class AtlasUploadMemory {
     public static final long BATCH_BYTES = Long.getLong("polydium.atlasBatchMiB", 32L) << 20;
     public static final long RELEASE_BYTES = Long.getLong("polydium.atlasReleaseMiB", 64L) << 20;
-    private static final int RETIRE_SUBMITS = 3;
+    private static final long MIN_IMAGE_BYTES = 64L << 10;
+    private static long pendingBytes;
 
     private AtlasUploadMemory() {
     }
@@ -33,7 +35,7 @@ public final class AtlasUploadMemory {
             if (contents.isAnimated()) {
                 continue;
             }
-            long bytes = atlasBytes(contents.width(), contents.height(), mipLevels);
+            long bytes = spriteBytes(contents, mipLevels);
             if (!batch.isEmpty() && batchBytes + bytes > BATCH_BYTES) {
                 batches.add(batch);
                 batch = new ArrayList<>();
@@ -48,21 +50,50 @@ public final class AtlasUploadMemory {
         return batches;
     }
 
-    public static void submit() {
-        //? if >= 26.2 {
-        RenderSystem.getDevice().createCommandEncoder().submit();
-        //?} else {
-        /*if (VulkanActive.active) {
-            VulkanDevice.active.createCommandEncoder().submit();
+    private static long spriteBytes(final SpriteContents contents, final int mipLevels) {
+        return Math.max(atlasBytes(contents.width(), contents.height(), mipLevels), MIN_IMAGE_BYTES);
+    }
+
+    public static void beforeUpload(final List<TextureAtlasSprite> batch, final int mipLevels) {
+        long bytes = 0;
+        for (TextureAtlasSprite sprite : batch) {
+            bytes += spriteBytes(sprite.contents(), mipLevels);
         }
-        *///?}
+        if (pendingBytes > 0 && pendingBytes + bytes > BATCH_BYTES) {
+            retire();
+        }
+        pendingBytes += bytes;
+    }
+
+    public static boolean enabled() {
+        if (!VmaPolicy.memoryConstrained()) {
+            return false;
+        }
+        //? if >= 26.2 {
+        return "Vulkan".equalsIgnoreCase(RenderSystem.getDevice().getDeviceInfo().backendName());
+        //?} else
+        /*return VulkanActive.active;*/
+    }
+
+    public static void retirePending() {
+        if (pendingBytes > 0) {
+            retire();
+        }
     }
 
     public static void retire() {
-        for (int i = 0; i < RETIRE_SUBMITS; i++) {
-            submit();
+        //? if >= 26.2 {
+        int submits = 3;
+        //?} else
+        /*int submits = VulkanCommandEncoder.MAX_SUBMITS_IN_FLIGHT + 1;*/
+        for (int i = 0; i < submits; i++) {
+            //? if >= 26.2 {
+            RenderSystem.getDevice().createCommandEncoder().submit();
+            //?} else
+            /*VulkanDevice.active.createCommandEncoder().submit();*/
         }
         BackgroundDestroyer.drain();
+        pendingBytes = 0;
     }
 }
 //?}
