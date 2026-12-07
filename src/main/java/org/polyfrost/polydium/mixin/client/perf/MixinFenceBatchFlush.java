@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(RenderSystem.class)
 public abstract class MixinFenceBatchFlush {
-    @Inject(method = "flipFrame", at = @At("HEAD"))
+    @Inject(method = "flipFrame", at = @At("RETURN"))
     private static void polydium$flushFences(CallbackInfo ci) {
         FenceBatcher.flush();
     }

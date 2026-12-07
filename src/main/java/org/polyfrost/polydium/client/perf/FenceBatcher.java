@@ -3,6 +3,7 @@ package org.polyfrost.polydium.client.perf;
 //? if >= 1.21.8 && < 26.2 {
 /*import com.mojang.blaze3d.buffers.GpuFence;
 import com.mojang.blaze3d.systems.RenderSystem;
+import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import java.util.function.Supplier;
 import org.lwjgl.opengl.GL11;
 
@@ -10,9 +11,14 @@ public final class FenceBatcher {
     static Supplier<GpuFence> factory = () -> RenderSystem.getDevice().createCommandEncoder().createFence();
     static Runnable glFlush = GL11::glFlush;
 
+    private static final ReferenceOpenHashSet<Object> owners = new ReferenceOpenHashSet<>();
     private static Batch pending;
 
-    public static GpuFence defer() {
+    public static GpuFence defer(Object owner) {
+        if (!owners.add(owner)) {
+            flush();
+            owners.add(owner);
+        }
         if (pending == null) {
             pending = new Batch();
         }
@@ -21,6 +27,7 @@ public final class FenceBatcher {
     }
 
     public static void flush() {
+        owners.clear();
         Batch batch = pending;
         if (batch == null) {
             return;
