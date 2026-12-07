@@ -9,6 +9,7 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import org.polyfrost.polydium.iris.gl.blending.BlendMode;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
@@ -22,7 +23,7 @@ public record PipelineState(FramebufferDescription framebuffer, List<BlendMode> 
 	public PipelineState(FramebufferDescription framebuffer, List<BlendMode> blendModes, List<Attribute> vertexAttributes, int vertexStride,
 		RenderPipeline vanillaPipeline, boolean shadowPass, GpuBuffer zeroVertexBuffer) {
 		this(framebuffer, blendModes, vertexAttributes, vertexStride, vanillaPipeline, shadowPass, zeroVertexBuffer,
-			vanillaPipeline == null ? List.of() : List.of(vanillaPipeline.getVertexFormatBindings()));
+			vanillaPipeline == null ? List.of() : Arrays.asList(vanillaPipeline.getVertexFormatBindings()));
 	}
 
 	public PipelineState {
