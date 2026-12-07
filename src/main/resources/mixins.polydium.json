@@ -348,6 +348,7 @@
     "client.perf.sodium.vulkan.MixinVulkanStagingBuffer",
     "client.perf.vulkan.backport.MixinMinecraftPresentThreadBackport",
     "client.perf.vulkan.backport.MixinVulkanBackendListAsyncParticles",
+    "client.perf.vulkan.backport.MixinVulkanBackendListDhRenderApi",
     "client.perf.vulkan.backport.MixinVulkanBackendListDistantHorizons",
     "client.perf.vulkan.backport.MixinVulkanBackendListFlashbackExport",
     "client.perf.vulkan.backport.MixinVulkanBackendListGlState",

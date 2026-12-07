@@ -1,0 +1,27 @@
+package org.polyfrost.polydium.mixin.client.perf.vulkan.backport;
+
+import org.polyfrost.polydium.vulkan.VulkanActive;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Pseudo;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+@Pseudo
+@Mixin(targets = "com.seibel.distanthorizons.common.wrappers.minecraft.MinecraftRenderWrapper", remap = false)
+public class MixinVulkanBackendListDhRenderApi {
+    @Unique
+    private static Object polydium$vulkan;
+
+    // DH builds before 26.2 always report OPEN_GL, which rejects Iris's Vulkan DH renderer
+    @Inject(method = "getMcRenderingApi", at = @At("HEAD"), cancellable = true, require = 0)
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private void polydium$vulkanApi(CallbackInfoReturnable<Object> cir) throws ClassNotFoundException {
+        if (!VulkanActive.active)
+            return;
+        if (polydium$vulkan == null)
+            polydium$vulkan = Enum.valueOf((Class) Class.forName("com.seibel.distanthorizons.api.enums.config.EDhApiRenderingApi"), "VULKAN");
+        cir.setReturnValue(polydium$vulkan);
+    }
+}
