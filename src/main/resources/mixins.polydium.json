@@ -714,6 +714,10 @@
     "client.perf.opengl.MixinGlFallbackBlockReuse",
     //? if >= 26.3
     "client.perf.opengl.MixinGlColorReadBuffer",
+    //? if >= 26.3
+    "client.perf.opengl.MixinGlNvidiaBufferStorage",
+    //? if >= 26.3
+    "client.perf.opengl.MixinGlLazyFramebufferUnbind",
     //? if >= 26.2 && < 26.3
     //"client.perf.opengl.MixinVertexArrayLookup",
     //? if >= 26.2
