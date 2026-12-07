@@ -33,7 +33,7 @@ import org.polyfrost.polydium.early.EarlyVulkan;
 import org.polyfrost.polydium.early.EarlyVulkanPreLaunch;
 import org.polyfrost.polydium.early.LocalRefHoister;
 import org.polyfrost.polydium.early.OperationInliner;
-//? if >= 1.21.11 && < 26.2
+//? if >= 1.21.11 && < 26.3
 /*import org.polyfrost.polydium.vulkan.IrisVulkanGate;*/
 import org.slf4j.LoggerFactory;
 
@@ -602,6 +602,11 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
                 .anyMatch(line -> line.startsWith("preferredGraphicsBackend:") && line.toLowerCase(Locale.ROOT).contains("vulkan"));
             MixinService.getService().getClassProvider().findClass("net.irisshaders.iris.mixin.IrisMixinPlugin", true)
                 .getField("usingVulkan").setBoolean(null, vulkan);
+            //? if >= 26.2 && < 26.3 {
+            /*// the nested polydium-iris-vulkan mod takes over, so stock Iris's Vulkan placeholders must not apply
+            if (vulkan && Mods.loaded("polydium-iris-vulkan"))
+                IrisVulkanGate.apply();
+            *///?}
         } catch (Throwable t) {
             LoggerFactory.getLogger("polydium/perf").warn("Couldn't sync Iris graphics backend", t);
         }

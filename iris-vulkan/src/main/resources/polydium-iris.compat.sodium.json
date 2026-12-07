@@ -1,0 +1,36 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "org.polyfrost.polydium.iris.compat.sodium.mixin",
+  "plugin": "org.polyfrost.polydium.irisvk.GatePlugin",
+  "refmap": "polydium-iris.refmap.json",
+  "compatibilityLevel": "JAVA_8",
+  "client": [
+    "BlockRendererAccessor",
+    "EnumOptionBuilderImplAccessor",
+    "IntegerOptionBuilderImplAccessor",
+    "MixinAbstractBlockRenderContext",
+    "MixinArenaAggregator",
+    "MixinBlockRenderer",
+    "MixinChunkMeshBuildTask",
+    "MixinChunkMeshFormats",
+    "MixinChunkVertex",
+    "MixinChunkVertexConsumer",
+    "MixinDefaultChunkRenderer",
+    "MixinDefaultFluidRenderer",
+    "MixinRenderRegion",
+    "MixinRenderRegionManager",
+    "MixinRenderSectionManager",
+    "MixinRenderSectionManagerShadow",
+    "MixinRenderSectionManagerSphericalFog",
+    "MixinShaderChunkRenderer",
+    "MixinSodiumGameOptions",
+    "MixinSodiumOptions",
+    "MixinSodiumWorldRenderer",
+    "MixinUniformData",
+    "MixinVKDrawContext"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
