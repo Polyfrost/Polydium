@@ -54,7 +54,7 @@ public abstract class MixinOcclusionDepthCapture {
         RenderPass features = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Main", mainTarget.getColorTextureView(), Optional.empty(), mainTarget.getDepthTextureView(), OptionalDouble.empty());
 
         RenderSystem.bindDefaultUniforms(features);
-        MainPassSwap.reopened(features);
+        MainPassSwap.reopened(pass, features);
         GpuWaitMeter.addCullCost(closed - start + System.nanoTime() - reopen);
         original.call(frame, features);
     }
