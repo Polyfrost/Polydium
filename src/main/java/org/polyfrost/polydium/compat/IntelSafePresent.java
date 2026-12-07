@@ -1,6 +1,7 @@
 package org.polyfrost.polydium.compat;
 
 import com.mojang.logging.LogUtils;
+import org.lwjgl.opengl.GL;
 import org.lwjgl.opengl.GL33C;
 import org.lwjgl.system.MemoryStack;
 import org.slf4j.Logger;
@@ -146,6 +147,11 @@ public final class IntelSafePresent {
 
     private static boolean init() {
         initialized = true;
+
+        if (!GL.getCapabilities().OpenGL33) {
+            broken = true;
+            return false;
+        }
 
         int vertex = compile(GL33C.GL_VERTEX_SHADER, VERTEX);
         int fragment = compile(GL33C.GL_FRAGMENT_SHADER, FRAGMENT);
