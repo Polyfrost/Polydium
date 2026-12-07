@@ -89,6 +89,7 @@ public class VulkanUtils {
     if (result < 0) {
       String error = resultToString(result) + ": " + message;
       if (result == -4) {
+        device.markLost();
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft != null && !PresentThread.isWorker()) minecraft.stop();
         GpuDeviceLossException loss;

@@ -77,6 +77,7 @@ public class VulkanDevice implements GpuDeviceBackend {
   private final GlslCompiler glslCompiler = new GlslCompiler();
   private final DeviceInfo deviceInfo;
   private final VulkanQueue graphicsQueue;
+  private volatile boolean lost;
   private final VulkanQueue computeQueue;
   private final VulkanQueue transferQueue;
   private final boolean isIntegratedIntelMoltenVK;
@@ -169,9 +170,19 @@ public class VulkanDevice implements GpuDeviceBackend {
     RawGl.install(getVendor(), getRenderer(), getVersion(), getMaxTextureSize());
   }
 
+  public void markLost() {
+    this.lost = true;
+  }
+
+  public boolean isLost() {
+    return this.lost;
+  }
+
   @Override
   public void close() {
-    this.graphicsQueue.waitIdle();
+    if (!this.lost) {
+      this.graphicsQueue.waitIdle();
+    }
     if (GpuProfileFlag.ENABLED)
       GpuProfiler.shutdown();
     if (this.surface != null) {

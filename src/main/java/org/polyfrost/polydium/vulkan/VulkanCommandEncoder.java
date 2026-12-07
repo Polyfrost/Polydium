@@ -134,8 +134,10 @@ public class VulkanCommandEncoder implements CommandEncoderBackend, Destroyable 
     }
     this.releaseUnusedAttachment();
     this.transientMemory.endSubmit();
-    this.submissionBuilder.close();
-    this.device.graphicsQueue().waitIdle();
+    if (!this.device.isLost()) {
+      this.submissionBuilder.close();
+      this.device.graphicsQueue().waitIdle();
+    }
     this.destroyQueue.close();
     this.transientMemory.destroy();
     this.destroyQueue.close();
