@@ -553,7 +553,7 @@
     //? if >= 1.21.10
     "client.perf.dh.MixinDhGlShader",
     //? if >= 1.21.11 && < 26.3
-    "client.perf.dh.MixinDhIrisMultiBackend",
+    //"client.perf.dh.MixinDhIrisMultiBackend",
     "client.perf.sodium.MixinSectionCopyCacheCleanup",
     "client.perf.sodium.MixinSharedStateUnpack",
     "client.perf.sodium.MixinSharedStateUnpackSection",
