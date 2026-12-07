@@ -70,7 +70,7 @@ public abstract class MixinHideReloadOverlay implements HiddenReloadOverlay {
             }
             if (this.polydium$screen() != null) {
                 Window window = this.minecraft.getWindow();
-                this.polydium$screen().init(/*? if < 1.21.11 {*//*this.minecraft, *//*?}*/window.getGuiScaledWidth(), window.getGuiScaledHeight());
+                this.polydium$screen().resize(/*? if < 1.21.11 {*//*this.minecraft, *//*?}*/window.getGuiScaledWidth(), window.getGuiScaledHeight());
             }
         }
         this.polydium$closeOverlay();
