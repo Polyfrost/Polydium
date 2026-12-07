@@ -436,139 +436,10 @@ public class VulkanGpuSurface implements GpuSurfaceBackend {
         GpuProfiler.beginOp(blitCommandBuffer, GpuProfiler.OP_PRESENT);
       }
       long swapchainImage = direct != null ? direct.image() : this.swapchainImages.getLong(this.currentImageIndex);
-      MemoryStack stack = MemoryStack.stackGet();
-      MemoryStack var8 = stack.push();
-
-      try {
-        org.lwjgl.vulkan.VkImageMemoryBarrier2.Buffer imageBarrier = VkImageMemoryBarrier2.calloc(1, stack).sType$Default();
-        imageBarrier.srcStageMask(0L);
-        imageBarrier.srcAccessMask(0L);
-        imageBarrier.dstStageMask(4096L);
-        imageBarrier.dstAccessMask(4096L);
-        imageBarrier.oldLayout(0);
-        imageBarrier.newLayout(7);
-        imageBarrier.srcQueueFamilyIndex(-1);
-        imageBarrier.dstQueueFamilyIndex(-1);
-        imageBarrier.image(swapchainImage);
-        VkImageSubresourceRange subresourceRange = imageBarrier.subresourceRange();
-        subresourceRange.aspectMask(1);
-        subresourceRange.baseMipLevel(0);
-        subresourceRange.levelCount(1);
-        subresourceRange.baseArrayLayer(0);
-        subresourceRange.layerCount(1);
-        VkDependencyInfo depinfo = VkDependencyInfo.calloc(stack).sType$Default();
-        depinfo.pImageMemoryBarriers(imageBarrier);
-        VulkanSync.pipelineBarrier(blitCommandBuffer, depinfo);
-      } catch (Throwable var21) {
-        if (var8 != null) {
-          try {
-            var8.close();
-          } catch (Throwable var18) {
-            var21.addSuppressed(var18);
-          }
-        }
-
-        throw var21;
-      }
-
-      if (var8 != null) {
-        var8.close();
-      }
-
-      var8 = stack.push();
-
-      try {
-        int copyWidth = Math.min(this.swapchainWidth, textureView.getWidth(0));
-        int copyHeight = Math.min(this.swapchainHeight, textureView.getHeight(0));
-        org.lwjgl.vulkan.VkOffset3D.Buffer srcOffsets = VkOffset3D.calloc(2, stack);
-        srcOffsets.x(0).y(0).z(0);
-        srcOffsets.position(1);
-        srcOffsets.x(copyWidth).y(copyHeight).z(1);
-        srcOffsets.position(0);
-        boolean stretch = (copyWidth < this.swapchainWidth || copyHeight < this.swapchainHeight) && SodiumExtraMac.enabled();
-        int dstWidth = stretch ? this.swapchainWidth : copyWidth;
-        int dstHeight = stretch ? this.swapchainHeight : copyHeight;
-        org.lwjgl.vulkan.VkOffset3D.Buffer dstOffsets = VkOffset3D.calloc(2, stack);
-        dstOffsets.x(0).y(dstHeight).z(0);
-        dstOffsets.position(1);
-        dstOffsets.x(dstWidth).y(0).z(1);
-        dstOffsets.position(0);
-        VkImageSubresourceLayers srcSubresource = VkImageSubresourceLayers.calloc(stack);
-        srcSubresource.aspectMask(1);
-        srcSubresource.mipLevel(textureView.baseMipLevel());
-        srcSubresource.baseArrayLayer(0);
-        srcSubresource.layerCount(1);
-        VkImageSubresourceLayers dstSubresource = VkImageSubresourceLayers.calloc(stack);
-        dstSubresource.aspectMask(1);
-        dstSubresource.mipLevel(0);
-        dstSubresource.baseArrayLayer(0);
-        dstSubresource.layerCount(1);
-        org.lwjgl.vulkan.VkImageBlit.Buffer blitRegion = VkImageBlit.calloc(1, stack);
-        blitRegion.srcSubresource(srcSubresource);
-        blitRegion.srcOffsets(srcOffsets);
-        blitRegion.dstSubresource(dstSubresource);
-        blitRegion.dstOffsets(dstOffsets);
-        VK12.vkCmdBlitImage(blitCommandBuffer, ((VulkanGpuTexture)textureView.texture()).vkImage(), 1, swapchainImage, 7, blitRegion, 0);
-      } catch (Throwable var20) {
-        if (var8 != null) {
-          try {
-            var8.close();
-          } catch (Throwable var17) {
-            var20.addSuppressed(var17);
-          }
-        }
-
-        throw var20;
-      }
-
-      if (var8 != null) {
-        var8.close();
-      }
-
-      var8 = stack.push();
-
-      try {
-        org.lwjgl.vulkan.VkImageMemoryBarrier2.Buffer imageBarrier = VkImageMemoryBarrier2.calloc(1, stack).sType$Default();
-        imageBarrier.srcStageMask(4096L);
-        imageBarrier.srcAccessMask(4096L);
-        imageBarrier.dstStageMask(65536L);
-        imageBarrier.dstAccessMask(0L);
-        imageBarrier.oldLayout(7);
-        // IOSurfaces are read by Core Animation, not vkQueuePresentKHR, so they stay in GENERAL
-        imageBarrier.newLayout(direct != null ? 1 : 1000001002);
-        imageBarrier.srcQueueFamilyIndex(-1);
-        imageBarrier.dstQueueFamilyIndex(-1);
-        imageBarrier.image(swapchainImage);
-        VkImageSubresourceRange subresourceRange = imageBarrier.subresourceRange();
-        subresourceRange.aspectMask(1);
-        subresourceRange.baseMipLevel(0);
-        subresourceRange.levelCount(1);
-        subresourceRange.baseArrayLayer(0);
-        subresourceRange.layerCount(1);
-        org.lwjgl.vulkan.VkMemoryBarrier2.Buffer memoryBarrier = VkMemoryBarrier2.calloc(1, stack).sType$Default();
-        memoryBarrier.srcStageMask(4096L);
-        memoryBarrier.srcAccessMask(2048L);
-        memoryBarrier.dstStageMask(65536L);
-        memoryBarrier.dstAccessMask(98304L);
-        VkDependencyInfo depinfo = VkDependencyInfo.calloc(stack).sType$Default();
-        depinfo.pMemoryBarriers(memoryBarrier);
-        depinfo.pImageMemoryBarriers(imageBarrier);
-        VulkanSync.pipelineBarrier(blitCommandBuffer, depinfo);
-      } catch (Throwable var19) {
-        if (var8 != null) {
-          try {
-            var8.close();
-          } catch (Throwable var16) {
-            var19.addSuppressed(var16);
-          }
-        }
-
-        throw var19;
-      }
-
-      if (var8 != null) {
-        var8.close();
-      }
+      // Split into helpers: one method holding every inlined LWJGL struct setter overflows the C1 compiler thread stack
+      recordAcquireBarrier(blitCommandBuffer, swapchainImage);
+      this.recordBlit(blitCommandBuffer, textureView, swapchainImage);
+      recordPresentBarrier(blitCommandBuffer, swapchainImage, direct != null);
 
       if (profiled) {
         GpuProfiler.end(blitCommandBuffer);
@@ -585,6 +456,92 @@ public class VulkanGpuSurface implements GpuSurfaceBackend {
       vulkanCommandEncoder.execute(blitCommandBuffer);
       vulkanCommandEncoder.signalSemaphore(this.presentSemaphores[this.currentImageIndex], 0L, 4096L);
     }
+  }
+
+  private static void recordAcquireBarrier(VkCommandBuffer commandBuffer, long swapchainImage) {
+    try (MemoryStack stack = MemoryStack.stackPush()) {
+      VkImageMemoryBarrier2.Buffer imageBarrier = VkImageMemoryBarrier2.calloc(1, stack).sType$Default();
+      imageBarrier.srcStageMask(0L);
+      imageBarrier.srcAccessMask(0L);
+      imageBarrier.dstStageMask(4096L);
+      imageBarrier.dstAccessMask(4096L);
+      imageBarrier.oldLayout(0);
+      imageBarrier.newLayout(7);
+      imageBarrier.srcQueueFamilyIndex(-1);
+      imageBarrier.dstQueueFamilyIndex(-1);
+      imageBarrier.image(swapchainImage);
+      setColorRange(imageBarrier.subresourceRange());
+      VkDependencyInfo depinfo = VkDependencyInfo.calloc(stack).sType$Default();
+      depinfo.pImageMemoryBarriers(imageBarrier);
+      VulkanSync.pipelineBarrier(commandBuffer, depinfo);
+    }
+  }
+
+  private void recordBlit(VkCommandBuffer commandBuffer, GpuTextureView textureView, long swapchainImage) {
+    try (MemoryStack stack = MemoryStack.stackPush()) {
+      int copyWidth = Math.min(this.swapchainWidth, textureView.getWidth(0));
+      int copyHeight = Math.min(this.swapchainHeight, textureView.getHeight(0));
+      VkOffset3D.Buffer srcOffsets = VkOffset3D.calloc(2, stack);
+      srcOffsets.x(0).y(0).z(0);
+      srcOffsets.position(1);
+      srcOffsets.x(copyWidth).y(copyHeight).z(1);
+      srcOffsets.position(0);
+      boolean stretch = (copyWidth < this.swapchainWidth || copyHeight < this.swapchainHeight) && SodiumExtraMac.enabled();
+      int dstWidth = stretch ? this.swapchainWidth : copyWidth;
+      int dstHeight = stretch ? this.swapchainHeight : copyHeight;
+      VkOffset3D.Buffer dstOffsets = VkOffset3D.calloc(2, stack);
+      dstOffsets.x(0).y(dstHeight).z(0);
+      dstOffsets.position(1);
+      dstOffsets.x(dstWidth).y(0).z(1);
+      dstOffsets.position(0);
+      VkImageBlit.Buffer blitRegion = VkImageBlit.calloc(1, stack);
+      setColorLayers(blitRegion.srcSubresource(), textureView.baseMipLevel());
+      blitRegion.srcOffsets(srcOffsets);
+      setColorLayers(blitRegion.dstSubresource(), 0);
+      blitRegion.dstOffsets(dstOffsets);
+      VK12.vkCmdBlitImage(commandBuffer, ((VulkanGpuTexture)textureView.texture()).vkImage(), 1, swapchainImage, 7, blitRegion, 0);
+    }
+  }
+
+  private static void recordPresentBarrier(VkCommandBuffer commandBuffer, long swapchainImage, boolean direct) {
+    try (MemoryStack stack = MemoryStack.stackPush()) {
+      VkImageMemoryBarrier2.Buffer imageBarrier = VkImageMemoryBarrier2.calloc(1, stack).sType$Default();
+      imageBarrier.srcStageMask(4096L);
+      imageBarrier.srcAccessMask(4096L);
+      imageBarrier.dstStageMask(65536L);
+      imageBarrier.dstAccessMask(0L);
+      imageBarrier.oldLayout(7);
+      // IOSurfaces are read by Core Animation, not vkQueuePresentKHR, so they stay in GENERAL
+      imageBarrier.newLayout(direct ? 1 : 1000001002);
+      imageBarrier.srcQueueFamilyIndex(-1);
+      imageBarrier.dstQueueFamilyIndex(-1);
+      imageBarrier.image(swapchainImage);
+      setColorRange(imageBarrier.subresourceRange());
+      VkMemoryBarrier2.Buffer memoryBarrier = VkMemoryBarrier2.calloc(1, stack).sType$Default();
+      memoryBarrier.srcStageMask(4096L);
+      memoryBarrier.srcAccessMask(2048L);
+      memoryBarrier.dstStageMask(65536L);
+      memoryBarrier.dstAccessMask(98304L);
+      VkDependencyInfo depinfo = VkDependencyInfo.calloc(stack).sType$Default();
+      depinfo.pMemoryBarriers(memoryBarrier);
+      depinfo.pImageMemoryBarriers(imageBarrier);
+      VulkanSync.pipelineBarrier(commandBuffer, depinfo);
+    }
+  }
+
+  private static void setColorRange(VkImageSubresourceRange range) {
+    range.aspectMask(1);
+    range.baseMipLevel(0);
+    range.levelCount(1);
+    range.baseArrayLayer(0);
+    range.layerCount(1);
+  }
+
+  private static void setColorLayers(VkImageSubresourceLayers layers, int mipLevel) {
+    layers.aspectMask(1);
+    layers.mipLevel(mipLevel);
+    layers.baseArrayLayer(0);
+    layers.layerCount(1);
   }
 
   @Override
