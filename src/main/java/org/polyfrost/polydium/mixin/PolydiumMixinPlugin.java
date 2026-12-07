@@ -59,7 +59,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
     /*private static final String GL_TEXTURE = "net/minecraft/class_10868", GL_ID = "method_68427", RENDER_TARGET = "Lnet/minecraft/class_276;";*/
     private static final String SODIUM_PERF_PACKAGE = "org.polyfrost.polydium.mixin.client.perf.sodium.";
     //? if >= 26.3 {
-    private static final String[] SODIUM_PERF_VERSIONS = {"0.9.2", "0.9.3"};
+    private static final String[] SODIUM_PERF_VERSIONS = {"0.9.2", "0.9.3", "0.9.4"};
     //?} else if >= 26.2 {
     /*private static final String[] SODIUM_PERF_VERSIONS = {"0.9.2"};
     *///?} else if >= 26.1 {
