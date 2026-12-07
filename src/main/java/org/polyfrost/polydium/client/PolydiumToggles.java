@@ -53,7 +53,7 @@ public class PolydiumToggles {
     public static boolean occlusionCulling = true;
     public static boolean skipItemQuadStack = true;
     @Switch(title = "Fast Menu Blur", description = "Blurs menu backgrounds at a lower resolution with one gaussian instead of six full-resolution passes. Looks the same, much cheaper on weak GPUs.")
-    public static boolean fastMenuBlur = true;
+    public static boolean fastMenuBlur = false;
     @Switch(title = "Entity Outline Scissor", description = "Runs the glowing outline post passes only over the screen area the outlines can reach.")
     public static boolean outlineScissor = true;
     @Switch(title = "Idle Block Entity Ticks", description = "Skips client ticks of chests with resting lids and of spawners with no player nearby.")
