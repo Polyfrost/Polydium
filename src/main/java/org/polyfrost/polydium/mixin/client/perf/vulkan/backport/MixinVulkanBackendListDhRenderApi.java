@@ -9,13 +9,17 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Pseudo
-@Mixin(targets = "com.seibel.distanthorizons.common.wrappers.minecraft.MinecraftRenderWrapper", remap = false)
+@Mixin(targets = {
+    "com.seibel.distanthorizons.common.wrappers.minecraft.MinecraftRenderWrapper",
+    "com.seibel.distanthorizons.common.render.blaze.BlazeDhRenderApiDefinition"
+}, remap = false)
 public class MixinVulkanBackendListDhRenderApi {
     @Unique
     private static Object polydium$vulkan;
 
-    // DH builds before 26.2 always report OPEN_GL, which rejects Iris's Vulkan DH renderer
-    @Inject(method = "getMcRenderingApi", at = @At("HEAD"), cancellable = true, require = 0)
+    // DH builds before 26.2 hardcode OPEN_GL for both Minecraft and their Blaze3D renderer; on Polydium's Vulkan both run on Vulkan,
+    // and Iris's DH renderer is only accepted when Minecraft reports VULKAN
+    @Inject(method = {"getMcRenderingApi", "getRenderApi"}, at = @At("HEAD"), cancellable = true, require = 0)
     @SuppressWarnings({"unchecked", "rawtypes"})
     private void polydium$vulkanApi(CallbackInfoReturnable<Object> cir) throws ClassNotFoundException {
         if (!VulkanActive.active)
