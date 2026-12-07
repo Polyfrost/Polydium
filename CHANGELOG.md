@@ -1,3 +1,6 @@
+## 1.4.36
+- Fixed a crash on Minecraft 1.21.1 with Particle Core and LambDynLights
+
 ## 1.4.35
 - Added support for Iris 1.12 on Minecraft 26.3
 
