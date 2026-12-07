@@ -63,7 +63,11 @@ def relocate_path(rel):
 
 
 TEXT = (".java", ".json", ".accesswidener")
-SKIP = {"META-INF/MANIFEST.MF", "fabric.mod.json", "mixins.iris.devenvironment.json", "mixins.iris.fantastic.json"}
+SKIP = {"META-INF/MANIFEST.MF", "fabric.mod.json", "mixins.iris.devenvironment.json"}
+# Trees whose renderer dropped the particle mixins still ship this config; only the 1.21.11 one lists it.
+with open(os.path.join(iris, "common/src/main/resources/fabric.mod.json"), encoding="utf-8") as f:
+    if "mixins.iris.fantastic.json" not in json.load(f)["mixins"]:
+        SKIP.add("mixins.iris.fantastic.json")
 
 
 def copy_tree(src, dest, relocate):

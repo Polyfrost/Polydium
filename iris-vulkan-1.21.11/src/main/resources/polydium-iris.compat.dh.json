@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "plugin": "org.polyfrost.polydium.irisvk.DhGatePlugin",
+  "package": "org.polyfrost.polydium.iris.compat.dh.mixin",
+  "compatibilityLevel": "JAVA_8",
+  "client": [
+    "MixinAdvancedShadowCullingFrustum",
+    "MixinBoxCullingFrustum",
+    "MixinCullEverythingFrustum",
+    "MixinNonCullingFrustum"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

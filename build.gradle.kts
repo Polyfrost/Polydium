@@ -182,6 +182,7 @@ dependencies {
     }
 
     when (mcVersion) {
+        "1.21.11" -> include(project(":iris-vulkan-1.21.11"))
         "26.1" -> include(project(":iris-vulkan-26.1"))
         "26.2" -> include(project(":iris-vulkan"))
     }
