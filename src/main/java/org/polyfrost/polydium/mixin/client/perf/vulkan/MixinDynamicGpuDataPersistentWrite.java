@@ -102,6 +102,12 @@ public abstract class MixinDynamicGpuDataPersistentWrite {
         return this.polydium$lastSlice = original.call(buffer, offset, length);
     }
 
+    @WrapOperation(method = {"endFrame", "close"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/MappableRingBuffer;close()V"))
+    private void polydium$releaseBeforeClose(MappableRingBuffer ring, Operation<Void> original) {
+        PersistentRingBuffer.release(ring);
+        original.call(ring);
+    }
+
     //? if >= 26.2 {
     @WrapOperation(
         //? if >= 26.3 {

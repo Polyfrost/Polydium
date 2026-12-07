@@ -15,6 +15,7 @@ import net.minecraft.client.renderer.ProjectionMatrixBuffer;
 import org.joml.Matrix4f;
 import org.lwjgl.system.MemoryStack;
 import org.polyfrost.polydium.client.perf.LevelProjectionRing;
+import org.polyfrost.polydium.client.perf.PersistentRingBuffer;
 import org.polyfrost.polydium.client.perf.UniformRing;
 import org.spongepowered.asm.mixin.Mixin;
 //? if >= 26.1
@@ -74,6 +75,7 @@ public abstract class MixinLevelProjectionRing implements LevelProjectionRing {
     @Inject(method = "close", at = @At("RETURN"))
     private void polydium$closeRing(CallbackInfo ci) {
         if (this.polydium$ring != null) {
+            PersistentRingBuffer.release(this.polydium$ring);
             this.polydium$ring.close();
             this.polydium$ring = null;
         }
