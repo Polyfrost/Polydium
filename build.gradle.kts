@@ -181,7 +181,10 @@ dependencies {
         modCompileOnly("maven.modrinth:xaeros-world-map:$it") { isTransitive = false }
     }
 
-    if (mcVersion == "26.2") include(project(":iris-vulkan"))
+    when (mcVersion) {
+        "26.1" -> include(project(":iris-vulkan-26.1"))
+        "26.2" -> include(project(":iris-vulkan"))
+    }
 
     if (vulkanBackport) {
         val lwjgl = property("deps.lwjgl") as String

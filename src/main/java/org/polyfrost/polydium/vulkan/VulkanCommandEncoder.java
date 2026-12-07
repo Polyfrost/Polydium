@@ -14,6 +14,7 @@ import com.mojang.blaze3d.buffers.GpuFence;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.CommandEncoderBackend;
 import com.mojang.blaze3d.systems.GpuQuery;
+import org.polyfrost.polydium.vulkan.compat.GpuFormat;
 import org.polyfrost.polydium.vulkan.compat.GpuQueryPool;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderPassBackend;
@@ -550,9 +551,10 @@ public class VulkanCommandEncoder implements CommandEncoderBackend, Destroyable 
 
   private long unusedAttachment(final GpuTexture like, final int width, final int height) {
     GpuTexture texture = this.unusedTexture;
-    if (texture == null || texture.getFormat() != like.getFormat() || texture.getWidth(0) != width || texture.getHeight(0) != height) {
+    GpuFormat format = ((VulkanGpuTexture) like).gpuFormat();
+    if (texture == null || ((VulkanGpuTexture) texture).gpuFormat() != format || texture.getWidth(0) != width || texture.getHeight(0) != height) {
       this.releaseUnusedAttachment();
-      texture = this.device.createTexture("Unused color attachment", GpuTexture.USAGE_RENDER_ATTACHMENT, like.getFormat(), width, height, 1, 1);
+      texture = this.device.createTexture(() -> "Unused color attachment", GpuTexture.USAGE_RENDER_ATTACHMENT, format, width, height, 1, 1);
       this.unusedTexture = texture;
       this.unusedView = this.device.createTextureView(texture);
     }

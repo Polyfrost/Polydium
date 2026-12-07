@@ -33,9 +33,39 @@ public class VulkanGpuTexture extends GpuTexture implements Destroyable {
     final int depthOrLayers,
     final int mipLevels
   ) {
+    this(device, usage, label, textureFormat, VulkanConst.toGpuFormat(textureFormat), width, height, depthOrLayers, mipLevels);
+  }
+
+  /**
+   * For formats {@link TextureFormat} cannot name. {@link #getFormat()} then only reports the aspect; {@link #gpuFormat()}
+   * is the image's real format.
+   */
+  public VulkanGpuTexture(
+    final VulkanDevice device,
+    final @GpuTexture.Usage int usage,
+    final String label,
+    final GpuFormat format,
+    final int width,
+    final int height,
+    final int depthOrLayers,
+    final int mipLevels
+  ) {
+    this(device, usage, label, format.hasColorAspect() ? TextureFormat.RGBA8 : TextureFormat.DEPTH32, format, width, height, depthOrLayers, mipLevels);
+  }
+
+  private VulkanGpuTexture(
+    final VulkanDevice device,
+    final @GpuTexture.Usage int usage,
+    final String label,
+    final TextureFormat textureFormat,
+    final GpuFormat format,
+    final int width,
+    final int height,
+    final int depthOrLayers,
+    final int mipLevels
+  ) {
     super(usage, label, textureFormat, width, height, depthOrLayers, mipLevels);
     this.device = device;
-    final GpuFormat format = VulkanConst.toGpuFormat(textureFormat);
     this.gpuFormat = format;
     MemoryStack stack = MemoryStack.stackPush();
 

@@ -13,6 +13,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import org.polyfrost.polydium.compat.Mods;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Proxy;
@@ -24,7 +25,7 @@ public final class IrisVulkan {
     }
 
     public static void init() {
-        if (!IrisVulkanGate.applied)
+        if (!IrisVulkanGate.placeholder())
             return;
         shaderpackScreenKeybind = /*? if >= 26.1 {*/KeyMappingHelper.registerKeyMapping/*?} else {*//*KeyBindingHelper.registerKeyBinding*//*?}*/(new KeyMapping("iris.keybind.shaderPackSelection", InputConstants.Type.KEYSYM, 73,
                 irisKeybindCategory()));
@@ -73,7 +74,7 @@ public final class IrisVulkan {
 
     public static void selectGraphicsApi(GraphicsApi value) {
         Minecraft mc = Minecraft.getInstance();
-        if (IrisVulkanGate.applied || VulkanActive.active || value != GraphicsApi.VULKAN || !FabricLoader.getInstance().isModLoaded("iris")) {
+        if (IrisVulkanGate.applied || VulkanActive.active || Mods.loaded("polydium-iris-vulkan") || value != GraphicsApi.VULKAN || !FabricLoader.getInstance().isModLoaded("iris")) {
             GraphicsApi.OPTION.set(value);
             return;
         }

@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import java.util.Arrays;
 import java.util.function.Supplier;
+import org.polyfrost.polydium.vulkan.IrisVulkanGate;
 import org.polyfrost.polydium.vulkan.VulkanActive;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
@@ -22,13 +23,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class MixinVulkanBackendListDistantHorizons {
     @Inject(method = "tryCreateModCompatAccessor(Ljava/lang/String;Ljava/lang/Class;Ljava/util/function/Supplier;)V", at = @At("HEAD"), cancellable = true, require = 0)
     private void polydium$skipIris(String modId, Class<?> accessorClass, Supplier<?> accessorConstructor, CallbackInfo ci) {
-        if ("iris".equals(modId))
+        if (IrisVulkanGate.placeholder() && "iris".equals(modId))
             ci.cancel();
     }
 
     @Inject(method = "tryCreateModCompatAccessor([Ljava/lang/String;Ljava/lang/Class;Ljava/util/function/Supplier;)V", at = @At("HEAD"), cancellable = true, require = 0)
     private void polydium$skipIris(String[] modIds, Class<?> accessorClass, Supplier<?> accessorConstructor, CallbackInfo ci) {
-        if (Arrays.asList(modIds).contains("iris"))
+        if (IrisVulkanGate.placeholder() && Arrays.asList(modIds).contains("iris"))
             ci.cancel();
     }
 

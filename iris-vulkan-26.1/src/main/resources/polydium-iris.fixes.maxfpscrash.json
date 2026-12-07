@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "org.polyfrost.polydium.iris.mixin",
+  "compatibilityLevel": "JAVA_8",
+  "refmap": "polydium-iris.refmap.json",
+  "client": [
+    "MixinMaxFpsCrashFix"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "plugin": "org.polyfrost.polydium.irisvk.GatePlugin"
+}

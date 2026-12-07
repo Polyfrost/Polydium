@@ -1,5 +1,6 @@
 package org.polyfrost.polydium.vulkan;
 
+import org.polyfrost.polydium.compat.Mods;
 import org.spongepowered.asm.mixin.MixinEnvironment;
 import org.spongepowered.asm.mixin.Mixins;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfig;
@@ -15,6 +16,13 @@ public final class IrisVulkanGate {
   public static boolean applied;
 
   private IrisVulkanGate() {
+  }
+
+  /**
+   * Stock Iris is off on Vulkan and no nested polydium-iris-vulkan renderer replaces it, so its screens and key need stand-ins.
+   */
+  public static boolean placeholder() {
+    return applied && !Mods.loaded("polydium-iris-vulkan");
   }
 
   public static void apply() {

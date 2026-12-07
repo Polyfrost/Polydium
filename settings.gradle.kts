@@ -27,4 +27,4 @@ stonecutter.create(rootProject) {
 
 rootProject.name = "Polydium"
 
-include("iris-vulkan")
+include("iris-vulkan", "iris-vulkan-26.1")

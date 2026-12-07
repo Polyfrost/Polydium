@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Regenerates src/main, src/headers and libs from an Iris tree, relocated so it can load next to stock Iris.
-# src/forward is hand-written and left alone.
+# src/forward is hand-written and left alone. The optional second argument is the subproject to write (default: this one).
 set -euo pipefail
 
-iris=$(cd "${1:?usage: sync.sh <iris-tree>}" && pwd)
-here=$(cd "$(dirname "$0")" && pwd)
+iris=$(cd "${1:?usage: sync.sh <iris-tree> [subproject-dir]}" && pwd)
+here=$(cd "${2:-$(dirname "$0")}" && pwd)
 
 rm -rf "$here/src/main" "$here/src/headers" "$here/libs"
 

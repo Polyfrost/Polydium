@@ -15,6 +15,6 @@ public class MixinIrisVulkanModMenu {
     @Coerce
     @WrapMethod(method = "getModConfigScreenFactory")
     private Object polydium$vulkan(Operation<Object> original) throws ClassNotFoundException {
-        return IrisVulkanGate.applied ? IrisVulkan.modMenuFactory(getClass().getClassLoader()) : original.call();
+        return IrisVulkanGate.placeholder() ? IrisVulkan.modMenuFactory(getClass().getClassLoader()) : original.call();
     }
 }

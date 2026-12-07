@@ -17,6 +17,7 @@ import org.polyfrost.polydium.vulkan.compat.DeviceFeatures;
 import org.polyfrost.polydium.vulkan.compat.DeviceInfo;
 import org.polyfrost.polydium.vulkan.compat.DeviceLimits;
 import com.mojang.blaze3d.systems.GpuDeviceBackend;
+import org.polyfrost.polydium.vulkan.compat.GpuFormat;
 import org.polyfrost.polydium.vulkan.compat.GpuQueryPool;
 import org.polyfrost.polydium.vulkan.compat.GpuSurfaceBackend;
 import org.polyfrost.polydium.vulkan.compat.HintsAndWorkarounds;
@@ -277,6 +278,18 @@ public class VulkanDevice implements GpuDeviceBackend {
     final int mipLevels
   ) {
     return new VulkanGpuTexture(this, usage, this.isDebuggingEnabled() && label != null ? label : "", format, width, height, depthOrLayers, maxMipLevels(width, height, mipLevels));
+  }
+
+  public GpuTexture createTexture(
+    final @Nullable Supplier<String> label,
+    final @GpuTexture.Usage int usage,
+    final GpuFormat format,
+    final int width,
+    final int height,
+    final int depthOrLayers,
+    final int mipLevels
+  ) {
+    return new VulkanGpuTexture(this, usage, this.isDebuggingEnabled() && label != null ? label.get() : "", format, width, height, depthOrLayers, maxMipLevels(width, height, mipLevels));
   }
 
   private static int maxMipLevels(final int width, final int height, final int mipLevels) {

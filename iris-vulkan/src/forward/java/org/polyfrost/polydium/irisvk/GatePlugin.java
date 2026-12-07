@@ -2,6 +2,7 @@ package org.polyfrost.polydium.irisvk;
 
 import net.fabricmc.loader.api.FabricLoader;
 import org.objectweb.asm.tree.ClassNode;
+import org.polyfrost.polydium.iris.compat.sodium.SodiumMixinPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
@@ -15,6 +16,7 @@ import java.util.Set;
  * Turns every polydium-iris mixin off unless Iris is installed and the game starts on Vulkan.
  */
 public class GatePlugin implements IMixinConfigPlugin {
+    private static final SodiumMixinPlugin SODIUM = new SodiumMixinPlugin();
     private static Boolean active;
 
     /**
@@ -51,7 +53,8 @@ public class GatePlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        return active();
+        // sync.sh replaces Iris's own config plugins with this one, so their checks run here
+        return active() && SODIUM.shouldApplyMixin(targetClassName, mixinClassName);
     }
 
     @Override

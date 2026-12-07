@@ -1,0 +1,24 @@
+package org.polyfrost.polydium.iris.backend;
+
+import org.polyfrost.polydium.iris.gl.texture.TextureType;
+
+import java.nio.ByteBuffer;
+
+public interface IrisImage extends AutoCloseable {
+	TextureType getType();
+
+	int getWidth();
+
+	int getHeight();
+
+	int getDepth();
+
+	long getView();
+
+	void upload(ByteBuffer pixels);
+
+	void clear();
+
+	@Override
+	void close();
+}
