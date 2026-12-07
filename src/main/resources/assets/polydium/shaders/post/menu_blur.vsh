@@ -2,14 +2,14 @@
 
 in vec4 Position;
 
-//? if < 1.21.5 {
+//? if < 1.21.11 {
 /*uniform vec2 OutSize;
 *///?}
 
 out vec2 texCoord;
 
 void main() {
-    //? if >= 1.21.5 {
+    //? if >= 1.21.11 {
     vec2 uv = Position.xy;
     //?} else {
     /*vec2 uv = Position.xy / OutSize;

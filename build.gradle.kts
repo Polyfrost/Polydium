@@ -128,10 +128,10 @@ if (!vulkanBackport) sourceSets.main {
 
 if (stonecutter.current.parsed < "1.21.8") sourceSets.main { resources.exclude("assets/polydium/shaders/core/gui_item_glint*") }
 
-val menuBlurFormat = if (stonecutter.current.parsed >= "1.21.10") "1.21.10" else "1.21.1"
+val menuBlurFormat = if (stonecutter.current.parsed >= "1.21.11") "1.21.11" else "1.21.1"
 sourceSets.main {
     resources.srcDir(rootProject.file("src/main/menu_blur/$menuBlurFormat"))
-    if (menuBlurFormat == "1.21.10") resources.exclude("assets/polydium/shaders/post/menu_blur.vsh")
+    if (menuBlurFormat == "1.21.11") resources.exclude("assets/polydium/shaders/post/menu_blur.vsh")
 }
 
 if (vulkanBackport) {
@@ -309,7 +309,7 @@ tasks.withType<ProcessResources>().configureEach {
     filesMatching("mixins.*.json") {
         expand("id" to modId)
     }
-    if (stonecutter.current.parsed < "1.21.4") {
+    if (stonecutter.current.parsed < "1.21.11") {
         filesMatching("assets/polydium/shaders/post/menu_blur*.?sh") { path = "assets/minecraft/shaders/program/polydium_$name" }
     }
 }

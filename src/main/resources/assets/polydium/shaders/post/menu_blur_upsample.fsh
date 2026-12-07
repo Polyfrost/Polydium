@@ -3,7 +3,7 @@
 #extension GL_ARB_separate_shader_objects : require
 //?}
 
-//? if >= 1.21.4 {
+//? if >= 1.21.11 {
 uniform sampler2D InSampler;
 //?} else {
 /*uniform sampler2D DiffuseSampler;

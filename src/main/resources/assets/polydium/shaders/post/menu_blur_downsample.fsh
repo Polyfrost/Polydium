@@ -3,14 +3,14 @@
 #extension GL_ARB_separate_shader_objects : require
 //?}
 
-//? if >= 1.21.4 {
+//? if >= 1.21.11 {
 uniform sampler2D InSampler;
 //?} else {
 /*uniform sampler2D DiffuseSampler;
 #define InSampler DiffuseSampler
 *///?}
 
-//? if >= 1.21.8 {
+//? if >= 1.21.11 {
 layout(std140) uniform SamplerInfo {
     vec2 OutSize;
     vec2 InSize;

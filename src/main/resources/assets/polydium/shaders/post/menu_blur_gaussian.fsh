@@ -3,21 +3,19 @@
 #extension GL_ARB_separate_shader_objects : require
 
 #include <minecraft:globals.glsl>
-//?} else if >= 1.21.8 {
+//?} else if >= 1.21.11 {
 /*#moj_import <minecraft:globals.glsl>
 *///?}
 
-//? if >= 1.21.8 {
+//? if >= 1.21.11 {
 uniform sampler2D InSampler;
 uniform sampler2D MainSampler;
-//?} else if >= 1.21.4 {
-/*uniform sampler2D InSampler;
-*///?} else {
+//?} else {
 /*uniform sampler2D DiffuseSampler;
 #define InSampler DiffuseSampler
 *///?}
 
-//? if >= 1.21.8 {
+//? if >= 1.21.11 {
 layout(std140) uniform SamplerInfo {
     vec2 OutSize;
     vec2 InSize;
@@ -44,7 +42,7 @@ out vec4 fragColor;
 *///?}
 
 void main() {
-    //? if >= 1.21.8 {
+    //? if >= 1.21.11 {
     float radius = float(MenuBlurRadius);
     float scale = max(floor(float(textureSize(MainSampler, 0).x) / InSize.x + 0.5), 1.0);
     //?} else {
