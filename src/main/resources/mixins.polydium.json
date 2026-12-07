@@ -644,6 +644,8 @@
     //? if >= 26.2
     "client.perf.vulkan.MixinMinecraftPresentThread",
     //? if >= 1.21.11
+    "client.perf.vulkan.MixinVulkanIconifyRelease",
+    //? if >= 1.21.11
     "client.perf.vulkan.MixinAutoVulkan",
     //? if >= 26.3
     "client.perf.MixinGlSdlContextApi",

@@ -5,6 +5,7 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.platform.Window;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.commands.CommandEncoder;
 import com.mojang.renderpearl.api.device.GpuSurface;
 import com.mojang.renderpearl.api.device.SurfaceException;
@@ -12,6 +13,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 //? if < 26.3
 /*import org.lwjgl.glfw.GLFW;*/
+import org.lwjgl.system.Platform;
 import org.objectweb.asm.Opcodes;
 import org.polyfrost.polydium.client.PolydiumToggles;
 import org.polyfrost.polydium.client.perf.FramePath;
@@ -27,7 +29,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Minecraft.class)
-public abstract class MixinMinecraftPresentThread {
+public abstract class MixinMinecraftPresentThread implements PresentThread.IconifyRelease {
 
     @Shadow
     @Final
@@ -65,6 +67,9 @@ public abstract class MixinMinecraftPresentThread {
 
     @Unique
     private boolean polydium$frameAcquiredEarly;
+
+    @Unique
+    private volatile boolean polydium$releaseAfterFrame;
 
     @WrapOperation(method = "renderFrame", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/device/GpuSurface;isAcquired()Z", ordinal = 0))
     private boolean polydium$startWithEarlyImage(GpuSurface surface, Operation<Boolean> original) {
@@ -179,6 +184,43 @@ public abstract class MixinMinecraftPresentThread {
     private void polydium$skipHandedOffPresent(GpuSurface surface, Operation<Void> original) {
         if (!PresentThread.takeHandedOff())
             original.call(surface);
+    }
+
+    @Override
+    public void polydium$onWindowIconified(boolean iconified) {
+        if (!iconified) {
+            this.polydium$releaseAfterFrame = false;
+            return;
+        }
+
+        //? if >= 26.3 {
+        boolean exclusiveFullscreen = this.window.isExclusiveFullscreen();
+        //?} else
+        /*boolean exclusiveFullscreen = GLFW.glfwGetWindowMonitor(this.window.handle()) != 0L;*/
+        if (Platform.get() != Platform.WINDOWS || !exclusiveFullscreen)
+            return;
+
+        if (!RenderSystem.isOnRenderThread() || this.windowSurface.isAcquired() && !this.polydium$imageAcquiredEarly) {
+            this.polydium$releaseAfterFrame = true;
+            return;
+        }
+
+        this.polydium$releaseSwapchainWhileIconified();
+    }
+
+    @Inject(method = "renderFrame", at = @At("TAIL"))
+    private void polydium$releaseAfterIconify(boolean advanceGameTime, CallbackInfo ci) {
+        if (this.polydium$releaseAfterFrame && this.window.isIconified() && !this.windowSurface.isAcquired())
+            this.polydium$releaseSwapchainWhileIconified();
+    }
+
+    @Unique
+    private void polydium$releaseSwapchainWhileIconified() {
+        this.polydium$releaseAfterFrame = false;
+        this.polydium$dropEarlyAcquire(this.windowSurface);
+
+        if (((PresentThread.SwapchainRelease) this.windowSurface).polydium$releaseSwapchain())
+            this.windowSurfaceNeedsReconfiguring = true;
     }
 
     @Inject(method = "renderFrame", at = @At("TAIL"))

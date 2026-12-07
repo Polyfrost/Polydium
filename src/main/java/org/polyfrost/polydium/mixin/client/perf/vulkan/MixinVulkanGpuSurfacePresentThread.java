@@ -26,7 +26,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(VulkanGpuSurface.class)
-public abstract class MixinVulkanGpuSurfacePresentThread implements PresentThread.Discard {
+public abstract class MixinVulkanGpuSurfacePresentThread implements PresentThread.Discard, PresentThread.SwapchainRelease {
 
     @Shadow
     @Final
@@ -60,6 +60,23 @@ public abstract class MixinVulkanGpuSurfacePresentThread implements PresentThrea
 
     @Shadow
     private boolean swapchainOutOfDate;
+
+    @Shadow
+    private void destroySwapchain() {
+        throw new AssertionError();
+    }
+
+    @Override
+    public boolean polydium$releaseSwapchain() {
+        if (this.currentImageIndex != -1)
+            throw new IllegalStateException("Cannot release a swapchain while an image is acquired");
+
+        PresentThread.drain();
+        this.destroySwapchain();
+        this.swapchainSuboptimal = true;
+        this.swapchainOutOfDate = true;
+        return true;
+    }
 
     @Inject(method = "close", at = @At("HEAD"))
     private void polydium$stopPresentThread(CallbackInfo ci) {

@@ -38,6 +38,17 @@ public abstract class MixinMinecraftPresentThreadBackport {
         original.call(surface, config);
     }
 
+    @WrapOperation(method = "onWindowIconified", at = @At(value = "INVOKE", target = "Lorg/polyfrost/polydium/vulkan/compat/GpuSurface;isAcquired()Z"))
+    private boolean polydium$earlyAcquireIsReleasable(GpuSurface surface, Operation<Boolean> original) {
+        return !this.polydium$imageAcquiredEarly && original.call(surface);
+    }
+
+    @WrapOperation(method = "releaseSwapchainWhileIconified", at = @At(value = "INVOKE", target = "Lorg/polyfrost/polydium/vulkan/compat/GpuSurface;releaseSwapchain()V"))
+    private void polydium$dropEarlyBeforeRelease(GpuSurface surface, Operation<Void> original) {
+        this.polydium$dropEarlyAcquire(surface);
+        original.call(surface);
+    }
+
     @WrapOperation(method = "close", at = @At(value = "INVOKE", target = "Lorg/polyfrost/polydium/vulkan/compat/GpuSurface;close()V"))
     private void polydium$dropEarlyBeforeClose(GpuSurface surface, Operation<Void> original) {
         this.polydium$dropEarlyAcquire(surface);
