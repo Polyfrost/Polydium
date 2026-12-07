@@ -195,9 +195,7 @@ public class VulkanGpuSurface implements GpuSurfaceBackend {
   private void destroySwapchain() {
     this.closeDirectPresenter();
     if (this.swapchain != 0L) {
-      if (!this.device.isLost()) {
-        this.device.graphicsQueue().waitIdle();
-      }
+      this.device.graphicsQueue().waitIdle();
       VulkanHooks.beforeDestroySwapchain(this.device.vkDevice(), this.swapchain);
       KHRSwapchain.vkDestroySwapchainKHR(this.device.vkDevice(), this.swapchain, null);
 

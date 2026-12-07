@@ -126,18 +126,28 @@ public class VulkanCommandEncoder implements CommandEncoderBackend, Destroyable 
     this.transientMemory.beginSubmit();
   }
 
+  void finishFinalSubmit() {
+    if (!this.device.isLost()) {
+      try {
+        if ((this.currentCommandBuffer != null || this.currentInitCommandBuffer != null) && this.currentRenderPass == null) {
+          LoggerFactory.getLogger("polydium/vulkan").warn("Ending open Vulkan command buffer before device shutdown");
+          this.endCommandBuffer();
+        }
+        this.transientMemory.endSubmit();
+        this.submissionBuilder.close();
+      } catch (RuntimeException exception) {
+        if (!this.device.isLost()) {
+          throw exception;
+        }
+        LoggerFactory.getLogger("polydium/vulkan").warn("Couldn't finish final Vulkan submit during shutdown", exception);
+      }
+    }
+  }
+
   @Override
   public void destroy() {
-    if ((this.currentCommandBuffer != null || this.currentInitCommandBuffer != null) && this.currentRenderPass == null) {
-      LoggerFactory.getLogger("polydium/vulkan").warn("Ending open Vulkan command buffer before device shutdown");
-      this.endCommandBuffer();
-    }
     this.releaseUnusedAttachment();
-    this.transientMemory.endSubmit();
-    if (!this.device.isLost()) {
-      this.submissionBuilder.close();
-      this.device.graphicsQueue().waitIdle();
-    }
+    this.device.graphicsQueue().waitIdle();
     this.destroyQueue.close();
     this.transientMemory.destroy();
     this.destroyQueue.close();
@@ -943,7 +953,20 @@ public class VulkanCommandEncoder implements CommandEncoderBackend, Destroyable 
       stack.close();
     }
 
-    this.queueForDestroy(callback::run);
+    this.queueForDestroy(() -> {
+      if (!this.device.isLost()) {
+        callback.run();
+        return;
+      }
+      destination.close();
+      if (callback instanceof LossAwareCallback lossAware) {
+        lossAware.onDeviceLost();
+      }
+    });
+  }
+
+  public interface LossAwareCallback extends Runnable {
+    void onDeviceLost();
   }
 
   @Override

@@ -1,5 +1,6 @@
 package org.polyfrost.polydium.vulkan;
 
+import org.polyfrost.polydium.client.perf.PresentThread;
 import org.polyfrost.polydium.client.perf.RawGl;
 import org.polyfrost.polydium.client.perf.VulkanSync;
 import org.polyfrost.polydium.client.perf.gpuprofile.GpuProfileFlag;
@@ -55,6 +56,7 @@ import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.util.vma.Vma;
+import org.lwjgl.vulkan.VK10;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.vulkan.VK12;
@@ -180,13 +182,31 @@ public class VulkanDevice implements GpuDeviceBackend {
 
   @Override
   public void close() {
-    if (!this.lost) {
-      this.graphicsQueue.waitIdle();
+    try {
+      PresentThread.drain();
+    } catch (RuntimeException exception) {
+      if (!this.lost) {
+        throw exception;
+      }
+      LOGGER.warn("Present thread failed after Vulkan device loss", exception);
+    }
+    this.commandEncoder.finishFinalSubmit();
+    if (VK12.vkQueueWaitIdle(this.graphicsQueue.vkQueue()) == VK10.VK_ERROR_DEVICE_LOST) {
+      this.lost = true;
     }
     if (GpuProfileFlag.ENABLED)
       GpuProfiler.shutdown();
     if (this.surface != null) {
-      this.surface.close();
+      if (this.lost) {
+        this.surface.closeAfterDeviceLoss();
+      } else {
+        try {
+          this.surface.close();
+        } catch (IllegalStateException exception) {
+          LOGGER.warn("Closing acquired Vulkan surface during shutdown", exception);
+          this.surface.closeAfterDeviceLoss();
+        }
+      }
     }
 
     this.checkpointExtension.close();
