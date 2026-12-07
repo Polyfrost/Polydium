@@ -13,6 +13,7 @@ public final class FenceBatcher {
 
     private static final ReferenceOpenHashSet<Object> owners = new ReferenceOpenHashSet<>();
     private static Batch pending;
+    private static int epoch;
 
     public static GpuFence defer(Object owner) {
         if (!owners.add(owner)) {
@@ -26,6 +27,10 @@ public final class FenceBatcher {
         return new Handle(pending);
     }
 
+    public static void swapped() {
+        epoch++;
+    }
+
     public static void flush() {
         owners.clear();
         Batch batch = pending;
@@ -35,12 +40,14 @@ public final class FenceBatcher {
         pending = null;
         if (batch.refs > 0) {
             batch.fence = factory.get();
+            batch.epoch = epoch;
         }
     }
 
     private static final class Batch {
         GpuFence fence;
         int refs;
+        int epoch;
         boolean signaled;
     }
 
@@ -59,8 +66,11 @@ public final class FenceBatcher {
             }
             if (b.fence == null) {
                 flush();
-                // the fence was only just queued, and drivers like Intel's and Apple's never signal it before a flush
+            }
+            if (b.epoch == epoch) {
+                // the fence is still queued, and drivers like Intel's and Apple's never signal it before a flush
                 glFlush.run();
+                epoch++;
             }
             return b.signaled = b.fence.awaitCompletion(timeout);
         }

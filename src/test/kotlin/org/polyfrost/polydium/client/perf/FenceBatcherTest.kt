@@ -101,6 +101,33 @@ class FenceBatcherTest {
         assertEquals(1, created[1].closes)
     }
 
+    @Test
+    fun `flushes before waiting on fences created by a repeated rotate or after the swap`() {
+        val created = mutableListOf<UnflushedFence>()
+        FenceBatcher.factory = Supplier { UnflushedFence().also(created::add) }
+        FenceBatcher.glFlush = Runnable { created.forEach { it.flushed = true } }
+        val swap = { created.forEach { it.flushed = true }; FenceBatcher.swapped() }
+        swap()
+        FenceBatcher.flush()
+
+        val ring = Any()
+        val first = FenceBatcher.defer(ring)
+        FenceBatcher.defer(ring)
+        FenceBatcher.defer(ring)
+        assertTrue(first.awaitCompletion(Long.MAX_VALUE))
+
+        val beforeSwap = FenceBatcher.defer(ring)
+        swap()
+        FenceBatcher.defer(ring)
+        FenceBatcher.flush()
+        assertTrue(beforeSwap.awaitCompletion(Long.MAX_VALUE))
+
+        val last = FenceBatcher.defer(Any())
+        swap()
+        FenceBatcher.flush()
+        assertTrue(last.awaitCompletion(Long.MAX_VALUE))
+    }
+
     private class UnflushedFence : GpuFence {
         var flushed = false
 

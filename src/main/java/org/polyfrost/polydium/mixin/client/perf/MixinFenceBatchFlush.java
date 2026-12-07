@@ -10,6 +10,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(RenderSystem.class)
 public abstract class MixinFenceBatchFlush {
+    @Inject(method = "flipFrame", at = {
+        @At(value = "INVOKE", target = "Lorg/lwjgl/glfw/GLFW;glfwSwapBuffers(J)V", shift = At.Shift.AFTER, remap = false),
+        @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/GpuDevice;presentFrame()V", shift = At.Shift.AFTER)
+    })
+    private static void polydium$swapped(CallbackInfo ci) {
+        FenceBatcher.swapped();
+    }
+
     @Inject(method = "flipFrame", at = @At("RETURN"))
     private static void polydium$flushFences(CallbackInfo ci) {
         FenceBatcher.flush();
