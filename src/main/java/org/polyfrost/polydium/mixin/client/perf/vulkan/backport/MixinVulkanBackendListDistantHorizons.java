@@ -12,13 +12,15 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Coerce;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Pseudo
 @Mixin(targets = {
     "com.seibel.distanthorizons.common.AbstractModInitializer",
     "com.seibel.distanthorizons.common.wrappers.DependencySetup",
     "com.seibel.distanthorizons.common.render.blaze.util.BlazeDhVertexFormatUtil",
-    "com.seibel.distanthorizons.core.util.math.Mat4f"
+    "com.seibel.distanthorizons.core.util.math.Mat4f",
+    "com.seibel.distanthorizons.fabric.wrappers.modAccessor.IrisAccessor"
 }, remap = false)
 public class MixinVulkanBackendListDistantHorizons {
     @Inject(method = "tryCreateModCompatAccessor(Ljava/lang/String;Ljava/lang/Class;Ljava/util/function/Supplier;)V", at = @At("HEAD"), cancellable = true, require = 0)
@@ -33,9 +35,21 @@ public class MixinVulkanBackendListDistantHorizons {
             ci.cancel();
     }
 
+    // DH builds before 26.3 hardcode false here and force OpenGL whenever Iris is present
+    @Inject(method = "supportsMultiBackend()Z", at = @At("HEAD"), cancellable = true, require = 0)
+    private void polydium$nestedIrisVulkan(CallbackInfoReturnable<Boolean> cir) {
+        if (IrisVulkanGate.applied && !IrisVulkanGate.placeholder())
+            cir.setReturnValue(true);
+    }
+
     @WrapOperation(method = {"setRenderingApiBindings", "<clinit>"}, at = @At(value = "INVOKE", target = "Lcom/seibel/distanthorizons/core/config/types/ConfigEntry;get()Ljava/lang/Object;"), require = 0)
     private static Object polydium$blazeOnVulkan(@Coerce Object entry, Operation<Object> original) {
         Object api = original.call(entry);
         return VulkanActive.active && api instanceof Enum<?> value ? Enum.valueOf(value.getDeclaringClass(), "BLAZE_3D") : api;
+    }
+
+    @WrapOperation(method = "setRenderingApiBindingsFromConfigAsync", at = @At(value = "INVOKE", target = "Lcom/seibel/distanthorizons/core/config/types/ConfigEntry;get()Ljava/lang/Object;"), require = 0)
+    private Object polydium$blazeOnVulkanAsync(@Coerce Object entry, Operation<Object> original) {
+        return polydium$blazeOnVulkan(entry, original);
     }
 }
