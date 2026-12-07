@@ -687,9 +687,12 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         }
 
         if (mixinClassName.endsWith(".MixinParticleLightDrain") || mixinClassName.endsWith(".MixinParticleCoreFinalizeDead")) {
+            // ParticleTickOverlap only exists on 1.21.10+; below that ParticleLightBatch keys off the common pool Particle Core already uses.
+            //? if >= 1.21.10 {
             for (MethodNode method : targetClass.methods)
                 if (method.name.endsWith("asyncParticleTicking") && method.desc.startsWith("(Ljava/util/Map;Ljava/util/function/BiConsumer;"))
                     trackParticleCoreTasks(method);
+            //?}
             return;
         }
 
