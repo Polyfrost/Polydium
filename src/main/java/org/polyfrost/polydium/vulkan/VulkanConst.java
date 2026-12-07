@@ -237,6 +237,10 @@ public final class VulkanConst {
       case D24_UNORM_S8_UINT -> 129;
       case D16_UNORM -> 124;
       case S8_UINT -> 127;
+      case IRIS_RGB565_UNORM -> 4;
+      case IRIS_RGB5A1_UNORM -> 8;
+      case IRIS_RGBA4_UNORM -> 2;
+      case IRIS_RGB9E5_FLOAT -> 123;
     };
   }
 
