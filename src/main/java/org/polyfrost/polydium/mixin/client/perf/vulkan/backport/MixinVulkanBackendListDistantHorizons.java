@@ -12,15 +12,13 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Coerce;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Pseudo
 @Mixin(targets = {
     "com.seibel.distanthorizons.common.AbstractModInitializer",
     "com.seibel.distanthorizons.common.wrappers.DependencySetup",
     "com.seibel.distanthorizons.common.render.blaze.util.BlazeDhVertexFormatUtil",
-    "com.seibel.distanthorizons.core.util.math.Mat4f",
-    "com.seibel.distanthorizons.fabric.wrappers.modAccessor.IrisAccessor"
+    "com.seibel.distanthorizons.core.util.math.Mat4f"
 }, remap = false)
 public class MixinVulkanBackendListDistantHorizons {
     @Inject(method = "tryCreateModCompatAccessor(Ljava/lang/String;Ljava/lang/Class;Ljava/util/function/Supplier;)V", at = @At("HEAD"), cancellable = true, require = 0)
@@ -33,13 +31,6 @@ public class MixinVulkanBackendListDistantHorizons {
     private void polydium$skipIris(String[] modIds, Class<?> accessorClass, Supplier<?> accessorConstructor, CallbackInfo ci) {
         if (IrisVulkanGate.placeholder() && Arrays.asList(modIds).contains("iris"))
             ci.cancel();
-    }
-
-    // DH builds before 26.3 hardcode false here and force OpenGL whenever Iris is present
-    @Inject(method = "supportsMultiBackend()Z", at = @At("HEAD"), cancellable = true, require = 0)
-    private void polydium$nestedIrisVulkan(CallbackInfoReturnable<Boolean> cir) {
-        if (IrisVulkanGate.applied && !IrisVulkanGate.placeholder())
-            cir.setReturnValue(true);
     }
 
     @WrapOperation(method = {"setRenderingApiBindings", "<clinit>"}, at = @At(value = "INVOKE", target = "Lcom/seibel/distanthorizons/core/config/types/ConfigEntry;get()Ljava/lang/Object;"), require = 0)
