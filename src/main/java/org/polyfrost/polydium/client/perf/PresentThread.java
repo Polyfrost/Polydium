@@ -3,11 +3,13 @@ package org.polyfrost.polydium.client.perf;
 //? if >= 1.21.11 {
 //? if >= 26.2 {
 import com.mojang.renderpearl.api.device.GpuSurface;
+import com.mojang.renderpearl.api.device.SurfaceException;
 import com.mojang.renderpearl.backend.vulkan.VulkanQueue;
 //?} else {
 /*import org.polyfrost.polydium.vulkan.VulkanQueue;
 import org.polyfrost.polydium.vulkan.compat.GpuDeviceLossException;
 import org.polyfrost.polydium.vulkan.compat.GpuSurface;
+import org.polyfrost.polydium.vulkan.compat.SurfaceException;
 import net.minecraft.client.Minecraft;
 *///?}
 import org.lwjgl.system.MemoryStack;
@@ -39,16 +41,45 @@ public final class PresentThread {
     private static VulkanQueue.Submission handedSubmission;
     private static Runnable handedPresent;
     private static long handedFrame = -1L;
+    private static GpuSurface handedAcquire;
+    private static boolean acquireAhead;
+    private static boolean acquiringAhead;
+    private static boolean acquiredAhead;
+    private static SurfaceException aheadFailure;
 
     private PresentThread() {
     }
 
-    public static void arm(GpuSurface frameSurface) {
+    public static void arm(GpuSurface frameSurface, boolean acquireNext) {
         if (armed != null)
             throw new IllegalStateException("The frame present is already armed");
 
         armed = frameSurface;
+        acquireAhead = acquireNext;
         handedOff = false;
+    }
+
+    public static boolean isAcquiringAhead() {
+        return acquiringAhead;
+    }
+
+    public static boolean takeAcquiredAhead() throws SurfaceException {
+        if (!acquiringAhead)
+            return false;
+
+        acquiringAhead = false;
+        drain();
+
+        boolean acquired = acquiredAhead;
+        SurfaceException thrown = aheadFailure;
+
+        acquiredAhead = false;
+        aheadFailure = null;
+
+        if (thrown != null)
+            throw thrown;
+
+        return acquired;
     }
 
     public static boolean isHandedOff() {
@@ -65,6 +96,7 @@ public final class PresentThread {
 
     public static void disarm() {
         armed = null;
+        acquireAhead = false;
     }
 
     public static boolean isArmed() {
@@ -87,8 +119,10 @@ public final class PresentThread {
 
     public static void handOff(VulkanQueue.Submission submission) {
         GpuSurface surface = armed;
+        boolean acquireNext = acquireAhead;
 
         armed = null;
+        acquireAhead = false;
         capturing = true;
 
         try {
@@ -119,6 +153,11 @@ public final class PresentThread {
         }
 
         Thread thread = worker;
+
+        if (acquireNext) {
+            handedAcquire = surface;
+            acquiringAhead = true;
+        }
 
         if (thread == null) {
             running = true;
@@ -287,13 +326,25 @@ public final class PresentThread {
     private static void presentHandedOff() {
         VulkanQueue.Submission submission = handedSubmission;
         Runnable present = handedPresent;
+        GpuSurface next = handedAcquire;
 
         handedSubmission = null;
         handedPresent = null;
+        handedAcquire = null;
 
         VulkanHooks.presentingHandedOffFrame();
         submission.close();
         present.run();
+
+        if (next == null || next.isSuboptimal())
+            return;
+
+        try {
+            next.acquireNextTexture();
+            acquiredAhead = true;
+        } catch (SurfaceException exception) {
+            aheadFailure = exception;
+        }
     }
 }
 //?}
