@@ -67,8 +67,8 @@ public final class PresentThread {
         if (!acquiringAhead)
             return false;
 
-        acquiringAhead = false;
         drain();
+        acquiringAhead = false;
 
         boolean acquired = acquiredAhead;
         SurfaceException thrown = aheadFailure;
@@ -213,7 +213,12 @@ public final class PresentThread {
         if (Thread.currentThread() == worker)
             return;
 
+        long acquireStart = acquiringAhead ? System.nanoTime() : 0L;
+
         await();
+
+        if (acquireStart != 0L)
+            FramePath.recordAcquire(System.nanoTime() - acquireStart);
 
         Throwable thrown = failure;
 

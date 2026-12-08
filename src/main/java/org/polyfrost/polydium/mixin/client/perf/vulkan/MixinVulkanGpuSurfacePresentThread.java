@@ -1,6 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan;
 
 //? if >= 26.2 {
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -60,6 +61,11 @@ public abstract class MixinVulkanGpuSurfacePresentThread implements PresentThrea
 
     @Shadow
     private boolean swapchainOutOfDate;
+
+    @ModifyExpressionValue(method = "<init>", at = @At(value = "CONSTANT", args = "intValue=2", ordinal = 0))
+    private int polydium$spareAcquireSemaphore(int submitsInFlight) {
+        return submitsInFlight + 1;
+    }
 
     @Inject(method = "close", at = @At("HEAD"))
     private void polydium$stopPresentThread(CallbackInfo ci) {
