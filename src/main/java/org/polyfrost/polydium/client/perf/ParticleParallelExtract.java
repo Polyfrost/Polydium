@@ -29,6 +29,30 @@ public final class ParticleParallelExtract {
         return Math.min(particles / MIN_PER_TASK, WORKERS + 1);
     }
 
+    /**
+     * Whether every particle is a vanilla class. A mod's particle may override extract or the methods it calls with code
+     * that shares scratch state or needs the render thread, so groups holding one stay on the render thread.
+     */
+    public static boolean vanillaOnly(Iterable<?> particles) {
+        Class<?> last = null;
+        for (Object particle : particles) {
+            Class<?> type = particle.getClass();
+            if (type != last) {
+                if (!VANILLA.get(type))
+                    return false;
+                last = type;
+            }
+        }
+        return true;
+    }
+
+    private static final ClassValue<Boolean> VANILLA = new ClassValue<>() {
+        @Override
+        protected Boolean computeValue(Class<?> type) {
+            return type.getName().startsWith("net.minecraft.");
+        }
+    };
+
     public static ForkJoinPool pool() {
         ForkJoinPool p = pool;
         if (p == null)

@@ -106,16 +106,13 @@ public abstract class MixinModelCubeWrites {
      */
     @Unique
     private static void polydium$renderChild(ModelPart part, PoseStack poseStack, VertexConsumer buffer, int lightCoords, int overlayCoords, int color) {
-        if (!part.visible) {
-            return;
-        }
         MixinModelCubeWrites self = (MixinModelCubeWrites) (Object) part;
         Map<String, ModelPart> children = self.children;
         if (part.getClass() != ModelPart.class || children.getClass() != Object2ObjectArrayMap.class || SodiumModelParts.hasInjectedMesh(part)) {
             part.render(poseStack, buffer, lightCoords, overlayCoords, color);
             return;
         }
-        if (self.cubes.isEmpty() && children.isEmpty()) {
+        if (!part.visible || self.cubes.isEmpty() && children.isEmpty()) {
             return;
         }
         boolean identity = part.x == 0.0F && part.y == 0.0F && part.z == 0.0F
