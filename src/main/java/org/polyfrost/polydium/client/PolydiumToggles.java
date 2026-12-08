@@ -106,4 +106,7 @@ public class PolydiumToggles {
     public static boolean xaeroRadarIconCache = true;
     @Switch(title = "Xaero's World Map Region Throttling", description = "Checks map regions with nothing to upload every 8 frames instead of every frame.")
     public static boolean xaeroWorldMapRegionThrottle = true;
+    //? if < 26.4
+    @Switch(title = "Cheap Name and Biome Checks", description = "Checks mob names for Dinnerbone, jeb_ and Toast without building the whole name every frame. On 1.21.1, also finds the biome for ambient particles like 1.21.11 does.")
+    public static boolean cheapNameBiomeChecks = true;
 }

@@ -447,6 +447,16 @@
     "client.perf.MixinFpsLimitSodiumFormatterInterface",
     "client.perf.MixinSparkBackgroundProfiler",
     "client.perf.MixinAnimateTickFluid",
+    //? if < 26.4
+    "client.perf.MixinEasterEggNameUpsideDown",
+    //? if >= 1.21.10 && < 26.4
+    "client.perf.MixinEasterEggNameMagic",
+    //? if < 1.21.10
+    //"client.perf.MixinEasterEggNameRabbit",
+    //? if < 1.21.10
+    //"client.perf.MixinEasterEggNameSheep",
+    //? if < 1.21.11
+    //"client.perf.MixinAmbientParticleBiome",
     "client.perf.MixinBlockEntityRenderDistance",
     "client.perf.MixinBrushableBlockSkip",
     "client.perf.MixinDecalRotationCache",
