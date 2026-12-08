@@ -491,7 +491,7 @@
     //? if >= 1.21.10
     "client.perf.MixinFpsLimitDebugEntry",
     "client.perf.MixinFpsLimitMinecraft",
-    //? if sodium
+    //? if sodium && < 26.4
     "client.perf.MixinFpsLimitSodium",
     //? if sodium
     "client.perf.MixinFpsLimitSodiumFormatter",

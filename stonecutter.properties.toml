@@ -84,4 +84,6 @@ mod.mc_compat = ">=26.4-alpha <26.5-alpha"
 mod.mc_releases = ["26.4"]
 deps.fabric_api = "0.169.2+26.4"
 deps.fabric_loader = "0.20.1"
-# Sodium and Iris have no 26.4 builds yet; set deps.sodium, mod.sodium_min and deps.iris to turn their compat back on
+deps.sodium = "mc26.4-0.9.4-fabric"
+mod.sodium_min = "0.9.4"
+# Iris has no 26.4 build yet; set deps.iris to turn its compat back on

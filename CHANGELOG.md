@@ -1,5 +1,5 @@
 ## Unreleased changes
-- Added support for Minecraft 26.4, for now without Sodium and Iris compatibility
+- Added support for Minecraft 26.4, including Sodium 0.9.4 but not Iris yet
 - Improved recovery when the game didn't finish starting on Vulkan
 
 ## 1.4.39
