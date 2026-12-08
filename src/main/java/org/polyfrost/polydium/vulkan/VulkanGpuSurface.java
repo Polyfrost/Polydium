@@ -176,7 +176,9 @@ public class VulkanGpuSurface implements GpuSurfaceBackend {
   }
 
   private void throwIfFailure(final int result, final String message) throws SurfaceException {
-    VulkanUtils.markLostIfDeviceLost(this.device, result);
+    if (result == VK12.VK_ERROR_DEVICE_LOST) {
+      VulkanUtils.crashIfFailure(this.device, result, message);
+    }
     if (result < 0) {
       throw new SurfaceException(VulkanUtils.resultToString(result) + ": " + message);
     }

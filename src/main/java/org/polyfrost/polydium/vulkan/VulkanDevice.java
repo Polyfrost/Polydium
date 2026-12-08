@@ -7,6 +7,7 @@ import org.polyfrost.polydium.client.perf.gpuprofile.GpuProfileFlag;
 import org.polyfrost.polydium.client.perf.gpuprofile.GpuProfiler;
 import org.polyfrost.polydium.vulkan.compat.SurfaceException;
 import org.polyfrost.polydium.vulkan.compat.GpuSurface;
+import org.polyfrost.polydium.vulkan.compat.GpuDeviceLossException;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.pipeline.CompiledRenderPipeline;
 import com.mojang.blaze3d.pipeline.DepthStencilState;
@@ -199,8 +200,8 @@ public class VulkanDevice implements GpuDeviceBackend {
       } else {
         try {
           this.surface.close();
-        } catch (IllegalStateException exception) {
-          LOGGER.warn("Closing acquired Vulkan surface during shutdown", exception);
+        } catch (GpuDeviceLossException exception) {
+          LOGGER.warn("Vulkan device lost while closing surface", exception);
           this.surface.closeAfterDeviceLoss();
         }
       }
