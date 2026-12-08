@@ -636,6 +636,11 @@
     "client.perf.MixinModelWarningsBackground",
     "client.perf.MixinZipPackIndex",
     "client.perf.MixinHideReloadOverlay",
+    "client.perf.MixinHideReloadOverlayMouse",
+    "client.perf.MixinHideReloadOverlayKeyboard",
+    "client.perf.MixinHideReloadOverlayKeybinds",
+    //? if >= 26.2
+    "client.perf.MixinHideReloadOverlayGui",
     //? if >= 1.21.10
     "client.perf.MixinLevelLoadCloseDelay",
     "client.perf.MixinHideTitleFade",
