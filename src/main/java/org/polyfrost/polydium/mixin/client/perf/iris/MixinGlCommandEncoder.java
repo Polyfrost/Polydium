@@ -14,7 +14,12 @@ import org.spongepowered.asm.mixin.injection.Coerce;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 //? if >= 26.3 {
+import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.mojang.renderpearl.backend.opengl.GlRenderPipeline;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
+import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.irisshaders.iris.Iris;
 import net.irisshaders.iris.pbr.TextureTracker;
 import net.irisshaders.iris.pipeline.IrisRenderingPipeline;
@@ -86,6 +91,34 @@ public class MixinGlCommandEncoder {
     @Unique
     private TextureAtlas polydium$albedoAtlas;
 
+    // Iris 1.12 tracks textures by GpuTexture instead of GL id
+    @Unique
+    private static final MethodHandle POLYDIUM$BOUND_TEXTURE = polydium$boundTexture();
+
+    @Unique
+    private static MethodHandle polydium$boundTexture() {
+        try {
+            MethodHandles.Lookup lookup = MethodHandles.publicLookup();
+            MethodHandle bound = lookup.findVirtual(TextureTracker.class, "getBoundTexture", MethodType.methodType(GpuTexture.class));
+            MethodHandle texture = lookup.findVirtual(TextureTracker.class, "getTexture", MethodType.methodType(AbstractTexture.class, GpuTexture.class));
+            return MethodHandles.permuteArguments(MethodHandles.collectArguments(texture, 1, bound), MethodType.methodType(AbstractTexture.class, TextureTracker.class), 0, 0);
+        } catch (ReflectiveOperationException e) {
+            return null;
+        }
+    }
+
+    @Unique
+    private static AbstractTexture polydium$albedoTexture(int albedo) {
+        if (POLYDIUM$BOUND_TEXTURE == null) {
+            return TextureTracker.INSTANCE.getTexture(albedo);
+        }
+        try {
+            return (AbstractTexture) POLYDIUM$BOUND_TEXTURE.invokeExact(TextureTracker.INSTANCE);
+        } catch (Throwable e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     @Inject(method = "setupDraw", at = @At("HEAD"))
     private void polydium$rebindOnAtlasChange(CallbackInfo ci) {
         if (!(Iris.getPipelineManager().getPipelineNullable() instanceof IrisRenderingPipeline pipeline)) {
@@ -96,7 +129,7 @@ public class MixinGlCommandEncoder {
             return;
         }
         polydium$albedo = albedo;
-        TextureAtlas atlas = TextureTracker.INSTANCE.getTexture(albedo) instanceof TextureAtlas bound ? bound : null;
+        TextureAtlas atlas = polydium$albedoTexture(albedo) instanceof TextureAtlas bound ? bound : null;
         if (atlas != polydium$albedoAtlas) {
             polydium$albedoAtlas = atlas;
             lastPipeline = null;

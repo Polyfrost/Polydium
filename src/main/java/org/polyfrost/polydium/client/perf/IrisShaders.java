@@ -9,6 +9,10 @@ public final class IrisShaders {
     private IrisShaders() {
     }
 
+    public static boolean loaded() {
+        return IRIS;
+    }
+
     public static boolean packInUse() {
         return IRIS && Api.packInUse();
     }
