@@ -52,7 +52,7 @@ public class PolydiumToggles {
     @Switch(title = "Occlusion Culling", description = "Skips chunk sections hidden behind nearer terrain when the GPU is the bottleneck.")
     public static boolean occlusionCulling = true;
     public static boolean skipItemQuadStack = true;
-    @Switch(title = "Fast Menu Blur", description = "Blurs menu backgrounds at a lower resolution with one gaussian instead of six full-resolution passes. Looks the same, much cheaper on weak GPUs.")
+    @Switch(title = "Fast Menu Blur", description = "Experimental. Blurs menu backgrounds at a lower resolution with a single gaussian pass. Frame time impact is not measured yet.")
     public static boolean fastMenuBlur = false;
     @Switch(title = "Entity Outline Scissor", description = "Runs the glowing outline post passes only over the screen area the outlines can reach.")
     public static boolean outlineScissor = true;
