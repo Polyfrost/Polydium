@@ -3,6 +3,7 @@ package org.polyfrost.polydium.mixin.client.perf;
 //? if >= 1.21.1 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.particle.SingleQuadParticle;
 import org.joml.Quaternionf;
 import org.spongepowered.asm.mixin.Mixin;
@@ -25,7 +26,8 @@ public class MixinParticleRotationReuse {
             at = @At(value = "NEW", target = "()Lorg/joml/Quaternionf;")
     )
     private Quaternionf polydium$reuseRotation(Operation<Quaternionf> original) {
-        return polydium$ROTATION.identity();
+        // One shared quaternion: only the render thread may use it (parallel particle extraction runs this on workers).
+        return RenderSystem.isOnRenderThread() ? polydium$ROTATION.identity() : original.call();
     }
 }
 //?}

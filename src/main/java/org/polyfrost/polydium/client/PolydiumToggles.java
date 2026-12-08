@@ -73,6 +73,11 @@ public class PolydiumToggles {
     //? if >= 1.21.10
     @Switch(title = "Overlapped Particle Ticking", description = "Runs Particle Core's particle tick on its own high-priority threads and lets it keep running while the frame's other rendering work starts, collecting particles for drawing only when they are submitted.")
     public static boolean particleTickOverlap = true;
+    //? if >= 1.21.10
+    @Switch(title = "Parallel Particle Extraction", description = "Collects large particle groups for drawing on several threads.")
+    public static boolean particleParallelExtract = true;
+    @Switch(title = "Direct Model Part Rendering", description = "Renders an entity model's child parts directly instead of through each part's full render call.")
+    public static boolean modelFastChildren = true;
     @Switch(title = "Synced Data Copies", description = "Reads entity flags, custom names and display view ranges from plain copies instead of the synced entity data table.")
     public static boolean syncedDataCopies = true;
     @Switch(title = "Parallel Block State Caches", description = "Builds the shape and light caches of all block states on all cores at startup.")
