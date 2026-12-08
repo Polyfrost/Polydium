@@ -109,4 +109,7 @@ public class PolydiumToggles {
     //? if < 26.4
     @Switch(title = "Cheap Name and Biome Checks", description = "Checks mob names for Dinnerbone, jeb_ and Toast without building the whole name every frame. On 1.21.1, also finds the biome for ambient particles like 1.21.11 does.")
     public static boolean cheapNameBiomeChecks = true;
+    //? if >= 1.21.11 && < 26.4
+    @Switch(title = "Skip Unused GPU Work", description = "On Vulkan, leaves the depth buffer out of GUI, post effect, panorama and glowing outline passes that never use it.")
+    public static boolean skipUnusedGpuWork = true;
 }
