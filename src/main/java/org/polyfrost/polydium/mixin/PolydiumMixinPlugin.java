@@ -61,13 +61,13 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
     //? if >= 26.3 {
     private static final String[] SODIUM_PERF_VERSIONS = {"0.9.2", "0.9.3", "0.9.4"};
     //?} else if >= 26.2 {
-    /*private static final String[] SODIUM_PERF_VERSIONS = {"0.9.2"};
+    /*private static final String[] SODIUM_PERF_VERSIONS = {"0.9.2", "0.9.4"};
     *///?} else if >= 26.1 {
-    /*private static final String[] SODIUM_PERF_VERSIONS = {"0.9.2", "0.8.9", "0.8.10", "0.8.11", "0.8.12"};
+    /*private static final String[] SODIUM_PERF_VERSIONS = {"0.9.2", "0.9.4", "0.8.9", "0.8.10", "0.8.11", "0.8.12"};
     *///?} else if >= 1.21.11 {
     /*private static final String[] SODIUM_PERF_VERSIONS = {"0.8.14", "0.8.15"};
     *///?} else {
-    /*private static final String[] SODIUM_PERF_VERSIONS = {"0.8.13"};
+    /*private static final String[] SODIUM_PERF_VERSIONS = {"0.8.13", "0.8.14"};
     *///?}
 
     private static final String SODIUM_VERSION = FabricLoader.getInstance().getModContainer("sodium")
@@ -98,7 +98,6 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
     private static final boolean SODIUM_08 = false;
     //?}
     public static final boolean SODIUM_V08 = SODIUM_VERSION.startsWith("0.8.");
-    private static final boolean SODIUM_PREFIXED_WRITER = !Mods.loadedBefore("sodium", "0.9.3-beta.2");
     private static final String SODIUM_WRITER = "net/caffeinemc/mods/sodium/api/vertex/buffer/VertexBufferWriter";
     private static final String SODIUM_VULKAN_PACKAGE = SODIUM_PERF_PACKAGE + "vulkan.";
     private static final String[] SODIUM_VULKAN_09_ONLY = {"MixinVulkanGlTexelBuffer", "MixinVulkanGpuBufferHandle", "MixinVulkanChunkRenderer"};
@@ -631,8 +630,8 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
-        if (SODIUM_PREFIXED_WRITER && mixinClassName.startsWith(SODIUM_PERF_PACKAGE))
-            prefixSodiumWriterCalls(targetClass);
+        if (mixinClassName.startsWith(SODIUM_PERF_PACKAGE))
+            prefixSodiumWriterCalls(targetClass, sodiumWriterMethods());
 
         if (mixinClassName.endsWith(".skyboxify.MixinSkyFeatureRenderer")) {
             // MixinExtras only wires up @WrapOperation call sites after every postApply, so inspect the class once it's fully transformed
@@ -1023,12 +1022,28 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         }
     }
 
-    // We compile against the unprefixed names, which still have to link on older Sodium. Several mixins can share a target, so this runs more than once per class.
-    public static void prefixSodiumWriterCalls(ClassNode targetClass) {
+    // We compile against the unprefixed names. Sodium releases prefix different subsets of them with sodium$ (26.3 all, 26.2 and 1.21.1 only the
+    // instance methods), so each call takes whichever name the installed Sodium has. Several mixins can share a target, so this runs more than once per class.
+    public static void prefixSodiumWriterCalls(ClassNode targetClass, Set<String> writerMethods) {
         for (MethodNode method : targetClass.methods)
             for (AbstractInsnNode insn : method.instructions)
-                if (insn instanceof MethodInsnNode call && call.owner.equals(SODIUM_WRITER) && !call.name.startsWith("sodium$"))
+                if (insn instanceof MethodInsnNode call && call.owner.equals(SODIUM_WRITER) && !writerMethods.contains(call.name)
+                        && !call.name.startsWith("sodium$") && writerMethods.contains("sodium$" + call.name))
                     call.name = "sodium$" + call.name;
+    }
+
+    private static volatile Set<String> sodiumWriterMethods;
+
+    private static Set<String> sodiumWriterMethods() {
+        Set<String> names = sodiumWriterMethods;
+        if (names != null) return names;
+        names = new HashSet<>();
+        try {
+            for (MethodNode method : MixinService.getService().getBytecodeProvider().getClassNode(SODIUM_WRITER).methods)
+                names.add(method.name);
+        } catch (Exception ignored) {
+        }
+        return sodiumWriterMethods = names;
     }
 
     private static final String OWO_VULKAN = "org/polyfrost/polydium/vulkan/OwoVulkan";

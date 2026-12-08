@@ -163,8 +163,9 @@ dependencies {
 
     optionalProperty("deps.sodium")?.let {
         modCompileOnly("maven.modrinth:sodium:$it") { isTransitive = false }
-        if (providers.gradleProperty("polydium.runtimeSodium").isPresent) {
-            modLocalRuntime("maven.modrinth:sodium:$it") { isTransitive = false }
+        // -Ppolydium.runtimeSodium runs dev/tests with Sodium; a value like mc26.3-0.9.4-fabric picks a release other than the compile one
+        providers.gradleProperty("polydium.runtimeSodium").orNull?.let { runtime ->
+            modLocalRuntime("maven.modrinth:sodium:${runtime.takeIf { "-" in it } ?: it}") { isTransitive = false }
             project.configurations.getByName("testRuntimeClasspath").extendsFrom(project.configurations.getByName("localRuntime"))
         }
     }
