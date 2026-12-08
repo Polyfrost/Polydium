@@ -109,6 +109,9 @@ public class PolydiumToggles {
     //? if < 26.4
     @Switch(title = "Cheap Name and Biome Checks", description = "Checks mob names for Dinnerbone, jeb_ and Toast without building the whole name every frame. On 1.21.1, also finds the biome for ambient particles like 1.21.11 does.")
     public static boolean cheapNameBiomeChecks = true;
+    //? if >= 1.21.11 && < 26.2
+    //@Switch(title = "Lazy Depthless Pipelines", description = "On Vulkan, builds each pipeline's variant for passes without a depth buffer only when a pass first needs it, instead of on every resource reload.")
+    public static boolean lazyDepthlessPipelines = true;
     //? if >= 1.21.11 && < 26.4
     @Switch(title = "Skip Unused GPU Work", description = "On Vulkan, leaves the depth buffer out of GUI, post effect, panorama and glowing outline passes that never use it. On 26.3, a resource reload only compiles the shaders the current video settings use; the rest compile when first needed.")
     public static boolean skipUnusedGpuWork = true;
