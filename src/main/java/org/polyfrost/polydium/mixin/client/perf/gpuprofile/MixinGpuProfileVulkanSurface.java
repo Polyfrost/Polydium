@@ -9,6 +9,7 @@ import org.lwjgl.vulkan.VkCommandBuffer;
 import org.lwjgl.vulkan.VkDevice;
 import org.lwjgl.vulkan.VkPresentInfoKHR;
 import org.lwjgl.vulkan.VkQueue;
+import org.polyfrost.polydium.client.perf.PresentThread;
 import org.polyfrost.polydium.client.perf.gpuprofile.GpuProfiler;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -44,7 +45,8 @@ public abstract class MixinGpuProfileVulkanSurface {
         long start = GpuProfiler.presentStart();
         int result = original.call(device, swapchain, timeout, semaphore, fence, index);
 
-        GpuProfiler.presentWait(start, false);
+        if (!PresentThread.isWorker())
+            GpuProfiler.presentWait(start, false);
 
         return result;
     }

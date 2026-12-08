@@ -227,15 +227,11 @@ public abstract class MixinMinecraftPresentThread {
         if (!PresentThread.isAcquiringAhead())
             return;
 
-        long start = System.nanoTime();
-
         try {
             this.polydium$imageAcquiredEarly = PresentThread.takeAcquiredAhead();
         } catch (SurfaceException exception) {
             this.polydium$earlyAcquireFailure = exception;
         }
-
-        FramePath.recordAcquire(System.nanoTime() - start);
     }
 
     @Unique

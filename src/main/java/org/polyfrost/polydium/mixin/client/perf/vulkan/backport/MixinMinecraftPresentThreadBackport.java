@@ -49,15 +49,11 @@ public abstract class MixinMinecraftPresentThreadBackport {
         if (!PresentThread.isAcquiringAhead())
             return;
 
-        long start = System.nanoTime();
-
         try {
             this.polydium$imageAcquiredEarly = PresentThread.takeAcquiredAhead();
         } catch (SurfaceException exception) {
             this.polydium$earlyAcquireFailure = exception;
         }
-
-        FramePath.recordAcquire(System.nanoTime() - start);
     }
 
     @WrapOperation(method = "close", at = @At(value = "INVOKE", target = "Lorg/polyfrost/polydium/vulkan/compat/GpuSurface;close()V"))

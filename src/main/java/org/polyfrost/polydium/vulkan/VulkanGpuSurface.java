@@ -7,6 +7,7 @@ import org.polyfrost.polydium.vulkan.compat.SurfaceException;
 import org.polyfrost.polydium.client.perf.VulkanDeferral;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import net.minecraft.client.Minecraft;
+import org.polyfrost.polydium.client.perf.PresentThread;
 import org.polyfrost.polydium.client.perf.VulkanHooks;
 import org.polyfrost.polydium.client.perf.VulkanSync;
 import org.polyfrost.polydium.compat.CwbBorderlessPresent;
@@ -58,7 +59,7 @@ public class VulkanGpuSurface implements GpuSurfaceBackend {
   private int swapchainWidth;
   private int swapchainHeight;
   private final LongList swapchainImages = new LongArrayList();
-  private final long[] acquireSemaphores = new long[VulkanCommandEncoder.MAX_SUBMITS_IN_FLIGHT];
+  private final long[] acquireSemaphores = new long[VulkanCommandEncoder.MAX_SUBMITS_IN_FLIGHT + 1];
   private int currentAcquireSemaphore = 0;
   private long[] presentSemaphores = LongArrays.EMPTY_ARRAY;
   private int currentImageIndex = -1;
@@ -373,7 +374,7 @@ public class VulkanGpuSurface implements GpuSurfaceBackend {
         long acquireSemaphore = this.acquireSemaphores[this.currentAcquireSemaphore];
         long acquireStart = GpuProfileFlag.ENABLED ? GpuProfiler.presentStart() : 0L;
         int result = KHRSwapchain.vkAcquireNextImageKHR(this.device.vkDevice(), this.swapchain, 5000000000L, acquireSemaphore, 0L, frameIndexPtr);
-        if (GpuProfileFlag.ENABLED)
+        if (GpuProfileFlag.ENABLED && !PresentThread.isWorker())
           GpuProfiler.presentWait(acquireStart, false);
         if (result == 2) {
           List<CheckpointExtension.QueueCheckpoints> checkpoints = this.device.checkpointExtension().retrieveCheckpoints(false);
