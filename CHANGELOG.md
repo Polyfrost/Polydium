@@ -1,3 +1,6 @@
+## 1.4.39
+- Fixed a crash on Vulkan when a resource pack shader fails to compile
+
 ## 1.4.38
 - Added support for Sodium 0.9.4 on Minecraft 26.1.2 and 26.2, and Sodium 0.8.14 on Minecraft 1.21.1
 - Improved particle rendering performance by collecting large particle groups on several threads
