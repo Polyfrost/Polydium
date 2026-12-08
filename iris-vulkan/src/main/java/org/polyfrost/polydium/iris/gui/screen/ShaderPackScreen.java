@@ -2,7 +2,7 @@ package org.polyfrost.polydium.iris.gui.screen;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import org.polyfrost.polydium.iris.Iris;
-import net.irisshaders.iris.api.v0.IrisApi;
+import org.polyfrost.polydium.iris.apiimpl.IrisApiV0Impl;
 import org.polyfrost.polydium.iris.gui.GuiUtil;
 import org.polyfrost.polydium.iris.gui.NavigationController;
 import org.polyfrost.polydium.iris.gui.OldImageButton;
@@ -613,7 +613,7 @@ public class ShaderPackScreen extends Screen implements HudHideable {
 		boolean previousShadersEnabled = Iris.getIrisConfig().areShadersEnabled();
 
 		if (enabled != previousShadersEnabled) {
-			IrisApi.getInstance().getConfig().setShadersEnabledAndApply(enabled);
+			IrisApiV0Impl.INSTANCE.getConfig().setShadersEnabledAndApply(enabled);
 		}
 
 		if (!(base instanceof ShaderPackSelectionList.ShaderPackEntry entry)) {
@@ -637,7 +637,7 @@ public class ShaderPackScreen extends Screen implements HudHideable {
 		if (!name.equals(previousPackName) || !Iris.getShaderPackOptionQueue()
 			.isEmpty() || Iris.shouldResetShaderPackOptionsOnNextReload()) {
 			Iris.getIrisConfig().setShaderPackName(name);
-			IrisApi.getInstance().getConfig().setShadersEnabledAndApply(enabled);
+			IrisApiV0Impl.INSTANCE.getConfig().setShadersEnabledAndApply(enabled);
 		}
 
 		refreshForChangedPack();

@@ -15,7 +15,7 @@ import net.caffeinemc.mods.sodium.client.util.GameRendererStorage;
 import org.polyfrost.polydium.iris.Iris;
 import org.polyfrost.polydium.iris.MojLambdas;
 import org.polyfrost.polydium.iris.NeoLambdas;
-import net.irisshaders.iris.api.v0.IrisApi;
+import org.polyfrost.polydium.iris.apiimpl.IrisApiV0Impl;
 import org.polyfrost.polydium.iris.compat.dh.DHCompat;
 import org.polyfrost.polydium.iris.gl.IrisRenderSystem;
 import org.polyfrost.polydium.iris.layer.IsOutlineRenderStateShard;
@@ -107,7 +107,7 @@ public abstract class MixinLevelRenderer {
 
 	@WrapOperation(method = "lambda$addLateDebugPass$0", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/CommandEncoder;clearDepthTexture(Lcom/mojang/blaze3d/textures/GpuTexture;D)V"))
 	private void skip(CommandEncoder instance, GpuTexture texture, double v, Operation<Void> original) {
-		if (!IrisApi.getInstance().isShaderPackInUse()) {
+		if (!IrisApiV0Impl.INSTANCE.isShaderPackInUse()) {
 			original.call(instance, texture, v);
 		}
 	}
