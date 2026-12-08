@@ -10,7 +10,13 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 
 import java.util.Map;
 
-//? if >= 26.3 {
+//? if >= 26.4 {
+/*@Mixin(PipelineCache.class)
+public interface PipelineCacheAccessor {
+    @Accessor("cache")
+    Map<PipelineCache.Key, CompiledRenderPipeline> polydium$cache();
+}
+*///?} else if >= 26.3 {
 @Mixin(PipelineCache.class)
 public interface PipelineCacheAccessor {
     @Accessor("cache")

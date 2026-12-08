@@ -13,7 +13,11 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(VulkanRenderPass.class)
 public abstract class MixinVulkanDynamicState {
     @WrapWithCondition(
+        //? if >= 26.4 {
+        /*method = "setViewport",
+        *///?} else {
         method = "<init>",
+        //?}
         at = @At(value = "INVOKE", target = "Lorg/lwjgl/vulkan/VK12;vkCmdSetViewport(Lorg/lwjgl/vulkan/VkCommandBuffer;ILorg/lwjgl/vulkan/VkViewport$Buffer;)V")
     )
     private boolean polydium$setChangedViewport(VkCommandBuffer commandBuffer, int firstViewport, VkViewport.Buffer viewports) {

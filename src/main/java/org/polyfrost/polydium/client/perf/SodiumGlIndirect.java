@@ -269,6 +269,9 @@ public final class SodiumGlIndirect {
             }
         }
 
+        //? if >= 26.4 {
+        /*GL15C.glBindBuffer(GL40C.GL_DRAW_INDIRECT_BUFFER, ((GlBuffer) ring).handle());
+        *///?} else
         GlStateManager._glBindBuffer(GL40C.GL_DRAW_INDIRECT_BUFFER, ((GlBuffer) ring).handle());
         GL15C.nglBufferSubData(GL40C.GL_DRAW_INDIRECT_BUFFER, offset, bytes, commands);
         GpuBufferSlice slice = ring.slice(offset, bytes);

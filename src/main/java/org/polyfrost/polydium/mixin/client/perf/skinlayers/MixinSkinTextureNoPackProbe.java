@@ -1,5 +1,6 @@
 package org.polyfrost.polydium.mixin.client.perf.skinlayers;
 
+//? if < 26.4 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.Minecraft;
@@ -42,3 +43,4 @@ public abstract class MixinSkinTextureNoPackProbe {
         return original.call(manager, id);
     }
 }
+//?}

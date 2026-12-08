@@ -8,6 +8,17 @@ stonecutter handlers {
     inherit("json5", "json")
 }
 
+val renderpearl264Moves = mapOf(
+    "renderpearl.backend.api.SpvModule" to "renderpearl.api.pipeline.SpvModule",
+    "blaze3d.systems.ScissorState" to "renderpearl.util.ScissorState",
+)
+
+val renderpearlRevertedIn264 = setOf(
+    "renderpearl.api.pipeline.RenderPipeline",
+    "renderpearl.api.vertex.VertexFormat",
+    "renderpearl.api.vertex.VertexFormatElement",
+)
+
 val renderpearlRenames = mapOf(
     "renderpearl.api.GpuFormat" to "blaze3d.GpuFormat",
     "renderpearl.api.pipeline.BindGroupLayout" to "blaze3d.pipeline.BindGroupLayout",
@@ -94,8 +105,22 @@ stonecutter parameters {
                 "systems.GpuBackend", "systems.GpuDeviceBackend", "systems.RenderPassBackend",
             )) replace("com.mojang.blaze3d.$name", "org.polyfrost.polydium.vulkan.compat.${name.substringAfterLast('.')}")
         }
+        string(eval(current.version, ">= 26.4")) {
+            replace("net.minecraft.client.renderer.RenderPipelines", "net.minecraft.client.renderer.pipeline.RenderPipelines")
+            replace("net/minecraft/client/renderer/RenderPipelines", "net/minecraft/client/renderer/pipeline/RenderPipelines")
+            for ((old, new) in renderpearl264Moves) {
+                replace("com.mojang.$old", "com.mojang.$new")
+                replace("com/mojang/${old.replace('.', '/')}", "com/mojang/${new.replace('.', '/')}")
+            }
+        }
+        string(eval(current.version, "< 26.3") || eval(current.version, ">= 26.4")) {
+            for ((new, old) in renderpearlRenames.filterKeys { it in renderpearlRevertedIn264 }) {
+                replace("com.mojang.$new", "com.mojang.$old")
+                replace("com/mojang/${new.replace('.', '/')}", "com/mojang/${old.replace('.', '/')}")
+            }
+        }
         string(eval(current.version, "< 26.3")) {
-            for ((new, old) in renderpearlRenames) {
+            for ((new, old) in renderpearlRenames.filterKeys { it !in renderpearlRevertedIn264 }) {
                 replace("com.mojang.$new", "com.mojang.$old")
                 replace("com/mojang/${new.replace('.', '/')}", "com/mojang/${old.replace('.', '/')}")
             }

@@ -1,2 +1,7 @@
 accessWidener v2 official
 accessible method net/minecraft/world/entity/Entity collideWithShapes (Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/AABB;Ljava/util/List;)Lnet/minecraft/world/phys/Vec3;
+#? if >= 26.4 {
+#accessible class com/mojang/renderpearl/backend/opengl/GlBuffer
+#accessible class com/mojang/renderpearl/backend/opengl/GlBuffer$Direct
+#accessible class com/mojang/renderpearl/backend/opengl/GlTexture
+#?}

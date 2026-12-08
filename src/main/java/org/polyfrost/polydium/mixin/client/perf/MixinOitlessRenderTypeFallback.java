@@ -8,6 +8,11 @@ import net.minecraft.client.renderer.feature.phase.FeatureRenderPhase;
 import net.minecraft.client.renderer.feature.phase.SimpleFeatureRenderPhase;
 import net.minecraft.client.renderer.item.ItemStackRenderState.FoilType;
 import net.minecraft.client.renderer.rendertype.RenderType;
+//? if >= 26.4 {
+/*import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import net.minecraft.client.renderer.oit.OitStage;
+import java.util.function.Function;
+*///?}
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.geometry.ItemQuads;
 import org.spongepowered.asm.mixin.Final;
@@ -75,7 +80,14 @@ public class MixinOitlessRenderTypeFallback {
 
     @Unique
     private static boolean polydium$lacksOitPipeline(RenderType renderType) {
+        //? if >= 26.4 {
+        /*// Modded providers often ignore the stage and return their plain pipeline, which cannot run in an OIT subpass.
+        Function<OitStage, RenderPipeline> provider = ((RenderSetupOitAccessor) (Object) ((RenderTypeSetupAccessor) renderType).polydium$state()).polydium$pipelineProvider();
+        RenderPipeline oit = provider.apply(OitStage.ACCUMULATE);
+        return oit == null || oit == provider.apply(null);
+        *///?} else {
         return ((RenderSetupOitAccessor) (Object) ((RenderTypeSetupAccessor) renderType).polydium$state()).polydium$oitPipelineSet() == null;
+        //?}
     }
 }
 //?}

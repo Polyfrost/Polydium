@@ -49,6 +49,15 @@ import org.lwjgl.vulkan.VkImageMemoryBarrier2;
 import org.lwjgl.vulkan.VkRect2D;
 import org.lwjgl.vulkan.VkRenderingAttachmentInfo;
 import org.lwjgl.vulkan.VkRenderingInfo;
+//? if >= 26.4 {
+/*import com.mojang.renderpearl.backend.vulkan.VulkanUtils;
+import org.lwjgl.vulkan.VK12;
+import org.lwjgl.vulkan.VkFramebufferCreateInfo;
+import org.lwjgl.vulkan.VkRenderPassBeginInfo;
+import org.lwjgl.vulkan.VkSubpassBeginInfo;
+import org.lwjgl.vulkan.VkSubpassEndInfo;
+import java.nio.LongBuffer;
+*///?}
 
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
@@ -100,9 +109,11 @@ public final class VulkanDeferral {
 
         void polydium$sampled(GpuTextureView view);
 
+        //? if < 26.4 {
         boolean polydium$dynamicRendering();
 
         void polydium$beginLegacyRenderPass(MemoryStack stack, RenderPassDescriptor descriptor, VkRect2D renderArea);
+        //?}
 
         default VkCommandBuffer polydium$commandBuffer() {
             return this.polydium$currentCommandBuffer();
@@ -184,6 +195,29 @@ public final class VulkanDeferral {
         }
 
         RenderArea area = area(descriptor);
+        //? if >= 26.4 {
+        /*List<RenderPassDescriptor.Attachment> attachments = new ArrayList<>(descriptor.attachments());
+        for (int index = 0; index < attachments.size(); index++) {
+            RenderPassDescriptor.Attachment attachment = attachments.get(index);
+            GpuTextureView view = attachment.textureView();
+            boolean color = view.texture().getFormat().hasColorAspect();
+            GpuTexture pending = color ? this.clearColorTexture : this.clearDepthTexture;
+            if (pending == null || !coversTexture(view, pending, area) || hasStencil(pending)) {
+                continue;
+            }
+            if (attachment.load() && attachment.clearValue() == null) {
+                RenderPassDescriptor.Attachment.ClearValue clear = color
+                    ? new RenderPassDescriptor.Attachment.ClearValue(this.clearColor, 0.0F, (byte) 0)
+                    : new RenderPassDescriptor.Attachment.ClearValue(new Vector4f(), (float) this.clearDepth, (byte) 0);
+                attachments.set(index, new RenderPassDescriptor.Attachment(view, true, attachment.store(), clear));
+            }
+            if (color) {
+                this.clearColorTexture = null;
+            } else {
+                this.clearDepthTexture = null;
+            }
+        }
+        *///?} else {
         List<RenderPassDescriptor.Attachment<Optional<Vector4fc>>> colors = new ArrayList<>(descriptor.colorAttachments());
         RenderPassDescriptor.Attachment<OptionalDouble> depth = descriptor.depthAttachment();
         for (int index = 0; index < colors.size(); index++) {
@@ -202,14 +236,20 @@ public final class VulkanDeferral {
             }
             this.clearDepthTexture = null;
         }
+        //?}
         if (!persistLayouts()) {
             this.flushClears();
         } else {
             this.flush(attaches(descriptor, this.clearColorTexture), attaches(descriptor, this.clearDepthTexture));
         }
+        //? if >= 26.4 {
+        /*return new RenderPassDescriptor(descriptor.label(), descriptor.layout(), attachments, area);
+        *///?} else {
         return replaced(descriptor, colors, depth, area);
+        //?}
     }
 
+    //? if < 26.4 {
     private static RenderPassDescriptor replaced(RenderPassDescriptor descriptor, List<RenderPassDescriptor.Attachment<Optional<Vector4fc>>> colors, RenderPassDescriptor.Attachment<OptionalDouble> depth, RenderArea area) {
         //? if >= 26.3 {
         return new RenderPassDescriptor(descriptor.label(), colors, depth, area);
@@ -221,6 +261,7 @@ public final class VulkanDeferral {
         return replaced;
         *///?}
     }
+    //?}
 
     public VulkanRenderPass continueSuspendedPass(RenderPassDescriptor descriptor) {
         if (!this.canContinue(descriptor)) {
@@ -233,8 +274,15 @@ public final class VulkanDeferral {
             RenderPassStats.merged();
         }
 
+        //? if >= 26.4 {
+        /*RenderPassDescriptor.Attachment depthAttachment = depthAttachment(descriptor);
+        OptionalDouble depthClear = depthAttachment == null || depthAttachment.clearValue() == null ? OptionalDouble.empty() : OptionalDouble.of(depthAttachment.clearValue().depth());
+        GpuTextureView depthView = depthAttachment == null ? null : depthAttachment.textureView();
+        *///?} else {
         OptionalDouble depthClear = descriptor.depthAttachment() == null ? OptionalDouble.empty() : descriptor.depthAttachment().clearValue();
-        if (this.clearDepthTexture != null && descriptor.depthAttachment() != null && descriptor.depthAttachment().textureView().texture() == this.clearDepthTexture) {
+        GpuTextureView depthView = descriptor.depthAttachment() == null ? null : descriptor.depthAttachment().textureView();
+        //?}
+        if (this.clearDepthTexture != null && depthView != null && depthView.texture() == this.clearDepthTexture) {
             if (depthClear.isEmpty()) {
                 depthClear = OptionalDouble.of(this.clearDepth);
             }
@@ -255,19 +303,27 @@ public final class VulkanDeferral {
         this.openDescriptor = descriptor;
         this.openPassContinued = true;
         this.openPassSampledAttachment = false;
+        //? if >= 26.4 {
+        /*VulkanRenderPass pass = new VulkanRenderPass(device, (VulkanCommandEncoder) (Object) this.host, commandBuffer, checkpointStorage, area(descriptor), outputWidth(descriptor), outputHeight(descriptor), descriptor.label());
+        *///?} else {
         VulkanRenderPass pass = new VulkanRenderPass(device, (VulkanCommandEncoder) (Object) this.host, commandBuffer, checkpointStorage, area(descriptor), outputWidth(descriptor), outputHeight(descriptor), descriptor.depthAttachment() != null, descriptor.label());
+        //?}
         this.host.polydium$setCurrentRenderPass(pass);
         if (GpuProfileFlag.ENABLED && GpuProfiler.recording) {
             GpuProfiler.passContinued();
         }
         if (depthClear.isPresent()) {
-            clearDepthInPass(commandBuffer, area(descriptor), (float) depthClear.getAsDouble(), descriptor.depthAttachment().textureView().texture());
+            clearDepthInPass(commandBuffer, area(descriptor), (float) depthClear.getAsDouble(), depthView.texture());
         }
         return pass;
     }
 
     public void rememberDescriptor(RenderPassDescriptor descriptor) {
+        //? if >= 26.4 {
+        /*this.openDescriptor = descriptor.layout().subpasses().size() == 1 ? descriptor : null;
+        *///?} else {
         this.openDescriptor = descriptor;
+        //?}
         this.openPassContinued = false;
         this.openPassSampledAttachment = false;
         if (RenderPassStats.ENABLED) {
@@ -373,6 +429,27 @@ public final class VulkanDeferral {
             return false;
         }
         boolean depthClearElsewhere = this.clearDepthTexture == null || persistLayouts() && !attaches(descriptor, this.clearDepthTexture);
+        //? if >= 26.4 {
+        /*if (!area(descriptor).equals(area(previous)) || descriptor.layout().subpasses().size() != 1 || !descriptor.layout().equals(previous.layout())) {
+            return false;
+        }
+        int depthIndex = descriptor.layout().subpass(0).depthStencilAttachment();
+        for (int index = 0; index < descriptor.attachments().size(); index++) {
+            RenderPassDescriptor.Attachment attachment = descriptor.attachments().get(index);
+            RenderPassDescriptor.Attachment previousAttachment = previous.attachments().get(index);
+            if (attachment.textureView() != previousAttachment.textureView() || !previousAttachment.store()) {
+                return false;
+            }
+            if (attachment.clearValue() != null && (index != depthIndex || hasStencil(attachment.textureView().texture()))) {
+                return false;
+            }
+        }
+        RenderPassDescriptor.Attachment depth = depthAttachment(descriptor);
+        if (depth == null) {
+            return depthClearElsewhere;
+        }
+        return depthClearElsewhere || coversTexture(depth.textureView(), this.clearDepthTexture, area(descriptor));
+        *///?} else {
         if (!area(descriptor).equals(area(previous)) || descriptor.colorAttachments().size() != previous.colorAttachments().size()) {
             return false;
         }
@@ -398,6 +475,7 @@ public final class VulkanDeferral {
             return false;
         }
         return depthClearElsewhere || coversTexture(depth.textureView(), this.clearDepthTexture, area(descriptor));
+        //?}
     }
 
     private static void clearDepthInPass(VkCommandBuffer commandBuffer, RenderArea area, float depth, GpuTexture texture) {
@@ -424,6 +502,13 @@ public final class VulkanDeferral {
         }
         VkCommandBuffer commandBuffer = this.host.polydium$currentCommandBuffer();
         RenderArea area = area(descriptor);
+        //? if >= 26.4 {
+        /*List<RenderPassDescriptor.Attachment> attachments = new ArrayList<>(descriptor.attachments().size());
+        for (RenderPassDescriptor.Attachment attachment : descriptor.attachments()) {
+            attachments.add(new RenderPassDescriptor.Attachment(attachment.textureView(), true, attachment.store(), null));
+        }
+        RenderPassDescriptor loaded = new RenderPassDescriptor(descriptor.label(), descriptor.layout(), attachments, area);
+        *///?} else {
         RenderPassDescriptor.Attachment<OptionalDouble> depth = descriptor.depthAttachment();
         if (depth != null) {
             depth = new RenderPassDescriptor.Attachment<>(depth.textureView(), OptionalDouble.empty());
@@ -436,6 +521,7 @@ public final class VulkanDeferral {
             }
         }
         RenderPassDescriptor loaded = replaced(descriptor, colors, depth, area);
+        //?}
         this.endRendering(commandBuffer);
         int current = this.layouts.getInt(sampled);
         if (current != VK10.VK_IMAGE_LAYOUT_GENERAL) {
@@ -451,13 +537,44 @@ public final class VulkanDeferral {
             VkRect2D renderArea = VkRect2D.calloc(stack);
             renderArea.offset().set(area.x(), area.y());
             renderArea.extent().set(area.width(), area.height());
+            //? if >= 26.4 {
+            /*this.beginLoadedPass(stack, commandBuffer, loaded, renderArea);
+            *///?} else {
             if (this.host.polydium$dynamicRendering()) {
                 this.beginLoadedRendering(stack, commandBuffer, loaded, renderArea);
             } else {
                 this.host.polydium$beginLegacyRenderPass(stack, loaded, renderArea);
             }
+            //?}
         }
     }
+
+    //? if >= 26.4 {
+    /*private void beginLoadedPass(MemoryStack stack, VkCommandBuffer commandBuffer, RenderPassDescriptor descriptor, VkRect2D renderArea) {
+        VulkanDevice device = this.host.polydium$device();
+        List<RenderPassDescriptor.Attachment> attachments = descriptor.attachments();
+        LongBuffer views = stack.mallocLong(attachments.size());
+        for (int index = 0; index < attachments.size(); index++) {
+            views.put(index, ((VulkanGpuTextureView) attachments.get(index).textureView()).vkImageView());
+        }
+        long renderPass = device.renderpassCache().getRenderPass(descriptor.layout(), attachments);
+        VkFramebufferCreateInfo framebufferInfo = VkFramebufferCreateInfo.calloc(stack).sType$Default()
+            .renderPass(renderPass)
+            .pAttachments(views)
+            .width(outputWidth(descriptor))
+            .height(outputHeight(descriptor))
+            .layers(1);
+        LongBuffer pointer = stack.mallocLong(1);
+        VulkanUtils.crashIfFailure(device, VK12.vkCreateFramebuffer(device.vkDevice(), framebufferInfo, null, pointer), "Failed to create VkFramebuffer");
+        long framebuffer = pointer.get(0);
+        ((VulkanCommandEncoder) (Object) this.host).queueForDestroy(() -> VK12.vkDestroyFramebuffer(device.vkDevice(), framebuffer, null));
+        VkRenderPassBeginInfo beginInfo = VkRenderPassBeginInfo.calloc(stack).sType$Default()
+            .renderPass(renderPass)
+            .framebuffer(framebuffer)
+            .renderArea(renderArea);
+        VK12.vkCmdBeginRenderPass2(commandBuffer, beginInfo, VkSubpassBeginInfo.calloc(stack).sType$Default().contents(VK12.VK_SUBPASS_CONTENTS_INLINE));
+    }
+    *///?} else {
 
     private void beginLoadedRendering(MemoryStack stack, VkCommandBuffer commandBuffer, RenderPassDescriptor descriptor, VkRect2D renderArea) {
         List<RenderPassDescriptor.Attachment<Optional<Vector4fc>>> colors = descriptor.colorAttachments();
@@ -484,9 +601,14 @@ public final class VulkanDeferral {
             .loadOp(VK10.VK_ATTACHMENT_LOAD_OP_LOAD)
             .storeOp(VK10.VK_ATTACHMENT_STORE_OP_STORE);
     }
+    //?}
 
     private void endRendering(VkCommandBuffer commandBuffer) {
-        //? if >= 26.2 {
+        //? if >= 26.4 {
+        /*try (MemoryStack stack = MemoryStack.stackPush()) {
+            VK12.vkCmdEndRenderPass2(commandBuffer, VkSubpassEndInfo.calloc(stack).sType$Default());
+        }
+        *///?} else if >= 26.2 {
         VulkanLegacyRendering.endRendering(this.host.polydium$device(), commandBuffer);
         //?} else {
         /*VulkanCommandEncoder.endRendering(this.host.polydium$device(), commandBuffer);
@@ -495,6 +617,9 @@ public final class VulkanDeferral {
 
     // Attachment-optimal layouts and held clears stay off NVIDIA, which keeps every image in GENERAL.
     private static boolean persistLayouts() {
+        //? if >= 26.4 {
+        /*return false;
+        *///?} else {
         if (nvidia == 0) {
             String vendor = RawGl.vendor();
             if (vendor == null) {
@@ -503,8 +628,10 @@ public final class VulkanDeferral {
             nvidia = vendor.toLowerCase(Locale.ROOT).contains("nvidia") ? 1 : -1;
         }
         return nvidia < 0;
+        //?}
     }
 
+    //? if < 26.4 {
     public void beginRendering(VkCommandBuffer commandBuffer, VkRenderingInfo renderingInfo, RenderPassDescriptor descriptor) {
         if (!persistLayouts()) {
             return;
@@ -543,6 +670,7 @@ public final class VulkanDeferral {
         }
         info.imageLayout(layout);
     }
+    //?}
 
     public void toGeneral(GpuTexture texture, boolean discard) {
         int current = this.layouts.getInt(texture);
@@ -685,6 +813,32 @@ public final class VulkanDeferral {
         *///?}
     }
 
+    //? if >= 26.4 {
+    /*public static int outputWidth(RenderPassDescriptor descriptor) {
+        return descriptor.attachments().getFirst().textureView().getWidth(0);
+    }
+
+    public static int outputHeight(RenderPassDescriptor descriptor) {
+        return descriptor.attachments().getFirst().textureView().getHeight(0);
+    }
+
+    private static boolean attaches(RenderPassDescriptor descriptor, GpuTexture texture) {
+        if (texture == null) {
+            return false;
+        }
+        for (RenderPassDescriptor.Attachment attachment : descriptor.attachments()) {
+            if (attachment.textureView().texture() == texture) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static RenderPassDescriptor.Attachment depthAttachment(RenderPassDescriptor descriptor) {
+        int index = descriptor.layout().subpass(0).depthStencilAttachment();
+        return index < 0 ? null : descriptor.attachments().get(index);
+    }
+    *///?} else {
     public static int outputWidth(RenderPassDescriptor descriptor) {
         int width = 0;
         for (RenderPassDescriptor.Attachment<Optional<Vector4fc>> color : descriptor.colorAttachments()) {
@@ -722,6 +876,7 @@ public final class VulkanDeferral {
         }
         return descriptor.depthAttachment() != null && descriptor.depthAttachment().textureView().texture() == texture;
     }
+    //?}
 
     private static boolean coversTexture(GpuTextureView view, GpuTexture texture, RenderArea area) {
         return view.texture() == texture && texture.getMipLevels() == 1 && view.baseMipLevel() == 0 && view.mipLevels() == 1 && area.fillsTexture(view);

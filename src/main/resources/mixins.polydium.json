@@ -61,6 +61,7 @@
     "client.perf.MixinBufferBuilderElements",
     //? if >= 1.21.11
     "client.perf.MixinBufferBuilderElementsFormat",
+    //? if < 26.4
     "client.perf.MixinCameraFluidCache",
     "client.perf.MixinBlocksParallelCache",
     "client.perf.MixinBootstrapParallelCache",
@@ -568,7 +569,7 @@
     "client.perf.MixinRenderTypeTextures",
     //? if >= 26.3
     "client.perf.MixinPreparedTextureBinding",
-    //? if >= 1.21.11
+    //? if >= 1.21.11 && < 26.4
     "client.perf.MixinRenderTypeTexturesVersion",
     //? if >= 1.21.11
     "client.perf.RenderSetupBindingAccessor",
@@ -586,6 +587,7 @@
     "client.perf.MixinWholeBufferSliceHolder",
     //? if >= 1.21.10
     "client.perf.MixinSortCentroidPool",
+    //? if < 26.4
     "client.perf.MixinSortCentroidScope",
     "client.perf.MixinSortSharedOrder",
     //? if sodium
@@ -633,7 +635,7 @@
     "client.perf.vulkan.MixinRenderPassPoolRelease",
     //? if >= 26.2 && < 26.3
     //"client.perf.vulkan.MixinRenderPassPipelineSkip",
-    //? if >= 26.2
+    //? if >= 26.2 && < 26.4
     "client.perf.vulkan.MixinVulkanDescriptorWrite",
     //? if >= 26.2
     "client.perf.vulkan.MixinVulkanClosedTextureSkip",
@@ -687,6 +689,8 @@
     "client.perf.PipelineCacheAccessor",
     //? if >= 26.1
     "client.perf.RenderSystemPipelineCacheAccessor",
+    //? if >= 26.4
+    //"client.perf.FrontendGpuDeviceAccessor",
     //? if >= 26.3
     "client.perf.MixinShaderModuleBackgroundClose",
     "client.perf.MixinUnifontCache",
@@ -714,7 +718,7 @@
     "client.perf.vulkan.MixinMinecraftPresentThread",
     //? if >= 1.21.11
     "client.perf.vulkan.MixinAutoVulkan",
-    //? if >= 26.3
+    //? if >= 26.3 && < 26.4
     "client.perf.MixinGlSdlContextApi",
     //? if >= 26.2
     "client.perf.vulkan.MixinKeepVulkanOptions",
@@ -776,7 +780,7 @@
     "client.perf.opengl.MixinGlTexBufferCache",
     //? if >= 26.2
     "client.perf.opengl.MixinGlFallbackBlockReuse",
-    //? if >= 26.3
+    //? if >= 26.3 && < 26.4
     "client.perf.opengl.MixinGlColorReadBuffer",
     //? if >= 26.3
     "client.perf.opengl.MixinGlNvidiaBufferStorage",
@@ -792,7 +796,7 @@
     "client.perf.vulkan.MixinVulkanQueuePresentDrain",
     //? if >= 26.2
     "client.perf.vulkan.MixinVulkanSubmissionPresentDrain",
-    //? if >= 1.21.5
+    //? if >= 1.21.5 && < 26.4
     "client.perf.MixinSkipFirstMainClear",
     //? if >= 26.2
     "client.perf.vulkan.MixinVulkanDeferral",
@@ -818,7 +822,7 @@
     //"client.MixinVulkanBuiltInUniformDefaults",
     //? if >= 26.2 && < 26.3
     //"client.perf.vulkan.MixinVulkanLegacyBindGroupLayout",
-    //? if >= 26.2
+    //? if >= 26.2 && < 26.4
     "client.perf.vulkan.MixinVulkanLegacyDescriptors",
     //? if >= 26.2
     "client.perf.vulkan.MixinVulkanLegacyDevice",
@@ -830,7 +834,7 @@
     "client.perf.vulkan.MixinVulkanLegacyFeatures",
     //? if >= 26.2
     "client.perf.vulkan.MixinVulkanCheckpointsOff",
-    //? if >= 26.2
+    //? if >= 26.2 && < 26.4
     "client.perf.vulkan.MixinVulkanLegacyPipeline",
     //? if >= 26.2
     "client.perf.vulkan.MixinVulkanLegacyRenderPass",
@@ -878,6 +882,8 @@
     "client.perf.MixinGlSubmitWaitMeter",
     //? if >= 1.21.8
     "client.perf.opengl.MixinGlCreateBufferErrorSync",
+    //? if >= 26.4
+    //"client.perf.opengl.MixinGlTextureUploadErrorSync",
     //? if sodium && >= 26.3
     "client.perf.sodium.MixinOcclusionCull",
     //? if sodium && >= 1.21.8
@@ -942,7 +948,7 @@
     "client.perf.MixinGuiItemGlintFoil",
     //? if >= 1.21.8
     "client.perf.MixinGuiItemGlintLayer",
-    //? if >= 1.21.8
+    //? if >= 1.21.8 && < 26.4
     "client.perf.GuiItemGlintPipelinesAccessor",
     //? if >= 1.21.8 && < 26.1
     //"client.perf.MixinGuiItemAtlasReuse",
@@ -1027,6 +1033,7 @@
     "client.perf.TextureManagerAccessor",
     //? if < 1.21.4
     //"client.perf.HttpTextureAccessor",
+    //? if < 26.4
     "client.perf.skinlayers.MixinSkinTextureNoPackProbe",
     "client.perf.scalablelux.MixinClientLightBudget",
     "client.perf.scalablelux.MixinClientLightBudgetTick",
