@@ -1,21 +1,11 @@
 diff --git a/src/main/resources/polydium-iris.accesswidener b/src/main/resources/polydium-iris.accesswidener
 --- a/src/main/resources/polydium-iris.accesswidener
 +++ b/src/main/resources/polydium-iris.accesswidener
-@@ -1,4 +1,4 @@
--accessWidener	v1	official
-+classTweaker	v2	official
- 
- accessible  class   com/mojang/blaze3d/opengl/GlStateManager$BlendState
- accessible  class   com/mojang/blaze3d/opengl/GlStateManager$BooleanState
-@@ -33,3 +33,11 @@ accessible class com/mojang/blaze3d/opengl/GlDevice
- accessible class com/mojang/blaze3d/opengl/GlCommandEncoder
- accessible field com/mojang/blaze3d/opengl/GlBuffer handle I
- accessible field net/minecraft/client/renderer/blockentity/state/BlockEntityRenderState blockState Lnet/minecraft/world/level/block/state/BlockState;
-+extendable class com/mojang/blaze3d/opengl/GlRenderPipeline
-+accessible method com/mojang/blaze3d/vulkan/VulkanCommandEncoder commandBuffer ()Lorg/lwjgl/vulkan/VkCommandBuffer;
-+accessible field com/mojang/blaze3d/vulkan/VulkanCommandEncoder currentRenderPass Lcom/mojang/blaze3d/vulkan/VulkanRenderPass;
-+
-+extend-enum com/mojang/blaze3d/GpuFormat IRIS_RGB565_UNORM
-+extend-enum com/mojang/blaze3d/GpuFormat IRIS_RGB5A1_UNORM
-+extend-enum com/mojang/blaze3d/GpuFormat IRIS_RGBA4_UNORM
-+extend-enum com/mojang/blaze3d/GpuFormat IRIS_RGB9E5_FLOAT
+@@ -15,6 +15,7 @@ accessible  class   net/minecraft/client/OptionInstance$ValueSet
+ extendable  class   net/minecraft/client/OptionInstance
+ accessible method com/mojang/blaze3d/opengl/GlProgram <init> (ILjava/lang/String;)V
+ accessible field com/mojang/blaze3d/opengl/GlProgram uniformsByName Ljava/util/Map;
++accessible  class   net/minecraft/client/renderer/chunk/SectionRenderDispatcher$RenderSection$RebuildTask
+ extendable  class   net/minecraft/core/RegistryAccess$RegistryEntry
+ accessible field com/mojang/blaze3d/platform/NativeImage pixels J
+ mutable field net/minecraft/client/renderer/LevelRenderer renderBuffers Lnet/minecraft/client/renderer/RenderBuffers;

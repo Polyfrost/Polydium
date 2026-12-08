@@ -1,12 +1,39 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinLevelRenderer_Sky.java b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinLevelRenderer_Sky.java
 --- a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinLevelRenderer_Sky.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinLevelRenderer_Sky.java
-@@ -43,7 +40,7 @@ public class MixinLevelRenderer_Sky {
- 	 * <p>When updating Sodium to new releases of the game, please check for new
- 	 * ways the fog can be reduced in {@link FogRenderer#setupFog}.</p>
- 	 */
--	@Inject(method = {MojLambdas.RENDER_SKY, NeoLambdas.NEO_RENDER_SKY }, require = 1, at = @At("HEAD"), cancellable = true)
-+	@Inject(method = {MojLambdas.RENDER_SKY, NeoLambdas.NEO_RENDER_SKY}, require = 1, at = @At("HEAD"), cancellable = true)
+@@ -9,7 +9,9 @@ import net.minecraft.client.renderer.LevelRenderer;
+ import net.minecraft.world.entity.Entity;
+ import net.minecraft.world.level.material.FogType;
+ import net.minecraft.world.phys.Vec3;
++import org.spongepowered.asm.mixin.Final;
+ import org.spongepowered.asm.mixin.Mixin;
++import org.spongepowered.asm.mixin.Shadow;
+ import org.spongepowered.asm.mixin.injection.At;
+ import org.spongepowered.asm.mixin.injection.Inject;
+ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+@@ -17,6 +19,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+ // This is a modified version of a mixin in Sodium, with a check for if a shader pack is active.
+ @Mixin(LevelRenderer.class)
+ public class MixinLevelRenderer_Sky {
++	@Shadow
++	@Final
++	private Minecraft minecraft;
+ 
+ 	/**
+ 	 * <p>Prevents the sky layer from rendering when the fog distance is reduced
+@@ -38,13 +43,13 @@ public class MixinLevelRenderer_Sky {
+ 	@Inject(method = {MojLambdas.RENDER_SKY, NeoLambdas.NEO_RENDER_SKY}, require = 1, at = @At("HEAD"), cancellable = true)
  	private static void preRenderSky(CallbackInfo ci) {
  		if (Iris.getCurrentPack().isEmpty()) {
- 			Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
+-			Camera camera = Minecraft.getInstance().gameRenderer.mainCamera();
++			Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
+ 			Vec3 cameraPosition = camera.position();
+ 			Entity cameraEntity = camera.entity();
+ 
+ 			boolean isSubmersed = camera.getFluidInCamera() != FogType.NONE;
+ 			boolean blockSky = ((LevelRendererAccessor) Minecraft.getInstance().levelRenderer).getLevelRenderState().cameraRenderState.entityRenderState.doesMobEffectBlockSky;
+-			boolean useThickFog = Minecraft.getInstance().gui.hud.getBossOverlay().shouldCreateWorldFog();
++			boolean useThickFog = Minecraft.getInstance().gui.getBossOverlay().shouldCreateWorldFog();
+ 
+ 			if (isSubmersed || blockSky || useThickFog) {
+ 				ci.cancel();

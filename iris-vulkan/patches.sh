@@ -1,177 +1,137 @@
 #!/usr/bin/env bash
 set -euo pipefail
+shopt -s inherit_errexit 2>/dev/null || true
 
 cmd=${1:?usage: patches.sh apply|rebuild <project-dir>}
 proj=$(cd "${2:?usage: patches.sh apply|rebuild <project-dir>}" && pwd)
 here=$(cd "$(dirname "$0")" && pwd)
-base=$(basename "$proj")
-ver=${base#iris-vulkan-}
-[[ $ver == "$base" ]] && ver=26.2
-patchroot=$here/patches
-sha=$(tr -d '[:space:]' < "$proj/iris-commit")
+dirs=(src/main src/headers libs)
 work=$proj/build/iris-work
 marker=$proj/build/iris-applied
-dirs=(src/main src/headers libs)
+
+version() {
+    local b v
+    b=$(basename "$1")
+    v=${b#iris-vulkan-}
+    if [[ $v == "$b" ]]; then v=26.2; fi
+    echo "$v"
+}
+patches_of() { echo "$here/patches/$(version "$1")"; }
+parent_of() {
+    if [[ -f $1/iris-parent ]]; then (cd "$1/$(tr -d '[:space:]' < "$1/iris-parent")" && pwd); fi
+}
 
 hash_files() {
     find "$@" -type f -print0 2>/dev/null | LC_ALL=C sort -z | xargs -0 shasum 2>/dev/null | shasum | cut -c1-40
 }
-groups() {
-    local g
-    for g in "$patchroot"/*/; do
-        if [[ -d $g && "+$(basename "$g")+" == *"+$ver+"* ]]; then echo "${g%/}"; fi
-    done
+inputs_hash() {
+    local parent
+    parent=$(parent_of "$1")
+    {
+        if [[ -n $parent ]]; then inputs_hash "$parent"; else tr -d '[:space:]' < "$1/iris-commit"; echo; fi
+        hash_files "$(patches_of "$1")"
+        shasum "$here/sync.sh" "$here/patches.sh" | cut -c1-40
+    } | shasum | cut -c1-40
 }
-inputs_hash() { (echo "$sha" && groups | while read -r g; do echo "$g" && hash_files "$g"; done && shasum "$here/sync.sh" "$here/patches.sh" | cut -c1-40) | shasum | cut -c1-40; }
 tree_hash() { (cd "$proj" && hash_files "${dirs[@]}"); }
 
-pristine() {
-    if [[ ! -d $work/.git || "$(git -C "$work" log -1 --format=%s)" != "iris $sha" ]]; then
-        rm -rf "$work"
-        local src=$proj/build/iris-$sha
+patch_into() {
+    local pd fresh=0
+    pd=$(patches_of "$1")
+    [[ -d $pd ]] || return 0
+    if [[ ! -d $2/.git ]]; then git -C "$2" init -q || exit 1; fresh=1; fi
+    if [[ -f $pd/deleted.txt ]]; then
+        (cd "$2" && tr '\n' '\0' < "$pd/deleted.txt" | xargs -0 rm -f --)
+        find "$2" -type d -empty -not -path "$2/.git*" -delete
+    fi
+    if [[ -n "$(find "$pd" -name '*.patch' | head -1)" ]]; then
+        (cd "$pd" && find . -name '*.patch' -print0 | LC_ALL=C sort -z | xargs -0 cat) | git -C "$2" apply --whitespace=nowarn || exit 1
+    fi
+    if (( fresh )); then rm -rf "$2/.git"; fi
+}
+
+base_tree() {
+    local parent sha src out
+    parent=$(parent_of "$1")
+    if [[ -n $parent ]]; then
+        result_tree "$parent" || exit 1
+        return
+    fi
+    sha=$(tr -d '[:space:]' < "$1/iris-commit")
+    src=$1/build/iris-src-$sha
+    out=$1/build/iris-upstream-$sha
+    if [[ ! -d $out ]]; then
         if [[ ! -d $src ]]; then
             rm -rf "$src.tmp" && mkdir -p "$src.tmp"
-            curl -fsSL "https://codeload.github.com/IrisShaders/Iris/tar.gz/$sha" | tar -xz -C "$src.tmp" --strip-components=1
-            mv "$src.tmp" "$src"
+            curl -fsSL "https://codeload.github.com/IrisShaders/Iris/tar.gz/$sha" | tar -xz -C "$src.tmp" --strip-components=1 || exit 1
+            mv "$src.tmp" "$src" || exit 1
         fi
-        mkdir -p "$work"
-        bash "$here/sync.sh" "$src" "$work" >/dev/null
-        git -C "$work" init -q
-        git -C "$work" add -A
-        git -C "$work" -c user.name=iris -c user.email=iris@localhost -c commit.gpgsign=false commit -qm "iris $sha"
+        rm -rf "$out.tmp" && mkdir -p "$out.tmp"
+        bash "$here/sync.sh" "$src" "$out.tmp" >/dev/null || exit 1
+        mv "$out.tmp" "$out" || exit 1
     fi
-    git -C "$work" reset -q --hard
-    git -C "$work" clean -qfdx
+    echo "$out"
+}
+
+result_tree() {
+    local h out base
+    h=$(inputs_hash "$1")
+    out=$1/build/iris-result-$h
+    if [[ ! -d $out ]]; then
+        base=$(base_tree "$1") || exit 1
+        rm -rf "$1"/build/iris-result-* "$1/build/iris-result.tmp"
+        mkdir -p "$1/build"
+        cp -R "$base" "$1/build/iris-result.tmp" || exit 1
+        patch_into "$1" "$1/build/iris-result.tmp" || exit 1
+        mv "$1/build/iris-result.tmp" "$out" || exit 1
+    fi
+    echo "$out"
 }
 
 case $cmd in
 apply)
-    [[ -f $marker && "$(sed -n 1p "$marker")" == "$(inputs_hash)" ]] && exit 0
+    [[ -f $marker && "$(sed -n 1p "$marker")" == "$(inputs_hash "$proj")" ]] && exit 0
     if [[ -f $marker && "$(sed -n 2p "$marker")" != "$(tree_hash)" ]] || [[ ! -f $marker && -d $proj/src/main ]]; then
-        echo "$proj has edits in ${dirs[*]} that are not in $patchroot. Run 'patches.sh rebuild $proj' to keep them, or delete those directories." >&2
+        echo "$proj has edits in ${dirs[*]} that are not in $(patches_of "$proj"). Run 'patches.sh rebuild $proj' to keep them, or delete those directories." >&2
         exit 1
     fi
-    pristine
-    groups | while read -r g; do
-        if [[ -f $g/deleted.txt ]]; then (cd "$work" && tr '\n' '\0' < "$g/deleted.txt" | xargs -0 rm -f --); fi
-        if [[ -n "$(find "$g" -name '*.patch' | head -1)" ]]; then
-            (cd "$g" && find . -name '*.patch' -print0 | LC_ALL=C sort -z | xargs -0 cat) | git -C "$work" apply --whitespace=nowarn
-        fi
-    done
-    find "$work" -type d -empty -not -path "$work/.git*" -delete
+    result=$(result_tree "$proj")
     for d in "${dirs[@]}"; do
         rm -rf "${proj:?}/$d"
         mkdir -p "$(dirname "$proj/$d")"
-        cp -R "$work/$d" "$proj/$d"
+        cp -R "$result/$d" "$proj/$d"
     done
     ;;
 rebuild)
-    pristine
+    base=$(base_tree "$proj")
+    if [[ ! -d $work/.git || "$(git -C "$work" log -1 --format=%s)" != "base $base" ]]; then
+        rm -rf "$work"
+        mkdir -p "$(dirname "$work")"
+        cp -R "$base" "$work"
+        git -C "$work" init -q
+        git -C "$work" add -A
+        git -C "$work" -c user.name=iris -c user.email=iris@localhost -c commit.gpgsign=false commit -qm "base $base"
+    fi
+    git -C "$work" reset -q --hard
+    git -C "$work" clean -qfdx
     for d in "${dirs[@]}"; do
         rm -rf "${work:?}/$d"
         cp -R "$proj/$d" "$work/$d"
     done
     git -C "$work" add -A
-    fresh=$proj/build/iris-patches
-    rm -rf "$fresh" && mkdir -p "$fresh"
-    git -C "$work" diff --cached --name-only --no-renames --diff-filter=D > "$fresh/deleted.txt"
+    pd=$(patches_of "$proj")
+    rm -rf "$pd" && mkdir -p "$pd"
+    git -C "$work" diff --cached --name-only --no-renames --diff-filter=D > "$pd/deleted.txt"
+    [[ -s $pd/deleted.txt ]] || rm "$pd/deleted.txt"
     git -C "$work" diff --cached --name-only --no-renames --diff-filter=d -z | while IFS= read -r -d '' f; do
-        mkdir -p "$(dirname "$fresh/$f")"
-        git -C "$work" diff --cached --binary --no-renames -- "$f" > "$fresh/$f.patch"
+        mkdir -p "$(dirname "$pd/$f")"
+        git -C "$work" diff --cached --binary --no-renames -- "$f" > "$pd/$f.patch"
+        if ! grep -q '^GIT binary patch' "$pd/$f.patch"; then
+            sed -i.bak -E '/^index [0-9a-f]+\.\.[0-9a-f]+/d' "$pd/$f.patch" && rm "$pd/$f.patch.bak"
+        fi
     done
     git -C "$work" reset -q --hard
-    python3 - "$patchroot" "$ver" "$fresh" <<'PY'
-import collections, os, re, shutil, sys
-
-root, ver, fresh = sys.argv[1:]
-ORDER = ["26.2", "26.1", "1.21.11"]
-patches = collections.defaultdict(dict)
-deleted = collections.defaultdict(set)
-
-
-def load(d, versions):
-    for r, _, files in os.walk(d):
-        for name in files:
-            path = os.path.join(r, name)
-            rel = os.path.relpath(path, d)
-            data = open(path, "rb").read()
-            if rel == "deleted.txt":
-                for v in versions:
-                    deleted[v].update(l for l in data.decode().splitlines() if l)
-            elif name.endswith(".patch"):
-                if b"GIT binary patch" in data:
-                    header, hunks = data, []
-                else:
-                    data = re.sub(rb"(?m)^index [0-9a-f]+\.\.[0-9a-f]+.*\n", b"", data)
-                    header, *hunks = re.split(rb"(?m)^(?=@@ )", data)
-                for v in versions:
-                    entry = patches[v].setdefault(rel, [header, []])
-                    entry[1].extend(hunks)
-
-
-if os.path.isdir(root):
-    for group in os.listdir(root):
-        versions = [v for v in group.split("+") if v != ver]
-        if versions and os.path.isdir(os.path.join(root, group)):
-            load(os.path.join(root, group), versions)
-load(fresh, [ver])
-shutil.rmtree(root, ignore_errors=True)
-
-
-def version_key(v):
-    return ORDER.index(v) if v in ORDER else len(ORDER), v
-
-
-def group_dir(versions):
-    return os.path.join(root, "+".join(sorted(versions, key=version_key)))
-
-
-def body(hunk):
-    return re.sub(rb"^@@ [^@]*@@", b"@@", hunk)
-
-
-def old_start(hunk):
-    return int(re.match(rb"@@ -(\d+)", hunk).group(1))
-
-
-shared = collections.defaultdict(list)
-for v, files in patches.items():
-    for rel, (header, hunks) in files.items():
-        if not hunks:
-            shared[(rel, header, None, 0)].append(v)
-        seen = collections.Counter()
-        for hunk in hunks:
-            seen[body(hunk)] += 1
-            shared[(rel, None, body(hunk), seen[body(hunk)])].append(v)
-
-out_files = collections.defaultdict(list)
-for (rel, binary, hunk_body, n), versions in shared.items():
-    rep = min(versions, key=version_key)
-    if binary is not None:
-        out_files[(group_dir(versions), rel, rep)].append((0, binary))
-        continue
-    matches = [h for h in patches[rep][rel][1] if body(h) == hunk_body]
-    hunk = matches[n - 1]
-    out_files[(group_dir(versions), rel, rep)].append((old_start(hunk), hunk))
-for (d, rel, rep), hunks in out_files.items():
-    header, own = patches[rep][rel]
-    out = os.path.join(d, rel)
-    os.makedirs(os.path.dirname(out), exist_ok=True)
-    data = header + b"".join(h for _, h in sorted(hunks, key=lambda x: x[0])) if own else hunks[0][1]
-    open(out, "wb").write(data)
-
-lists = collections.defaultdict(list)
-by_path = collections.defaultdict(list)
-for v, paths in deleted.items():
-    for p in paths:
-        by_path[p].append(v)
-for p, versions in by_path.items():
-    lists[group_dir(versions)].append(p)
-for d, paths in lists.items():
-    os.makedirs(d, exist_ok=True)
-    open(os.path.join(d, "deleted.txt"), "w").write("".join(p + "\n" for p in sorted(paths)))
-PY
-    echo "wrote $(find "$patchroot" -name '*.patch' | wc -l | tr -d ' ') patches in $patchroot"
+    echo "wrote $(find "$pd" -name '*.patch' | wc -l | tr -d ' ') patches in $pd"
     ;;
 *)
     echo "unknown command: $cmd" >&2
@@ -180,4 +140,4 @@ PY
 esac
 
 mkdir -p "$(dirname "$marker")"
-printf '%s\n%s\n' "$(inputs_hash)" "$(tree_hash)" > "$marker"
+printf '%s\n%s\n' "$(inputs_hash "$proj")" "$(tree_hash)" > "$marker"

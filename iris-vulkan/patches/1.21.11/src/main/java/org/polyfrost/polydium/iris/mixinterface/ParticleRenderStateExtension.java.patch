@@ -1,0 +1,12 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixinterface/ParticleRenderStateExtension.java b/src/main/java/org/polyfrost/polydium/iris/mixinterface/ParticleRenderStateExtension.java
+--- a/src/main/java/org/polyfrost/polydium/iris/mixinterface/ParticleRenderStateExtension.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixinterface/ParticleRenderStateExtension.java
+@@ -1,7 +1,7 @@
+ package org.polyfrost.polydium.iris.mixinterface;
+ 
+ import net.minecraft.client.renderer.SubmitNodeStorage;
+-import net.minecraft.client.renderer.state.level.CameraRenderState;
++import net.minecraft.client.renderer.state.CameraRenderState;
+ 
+ public interface ParticleRenderStateExtension {
+ 	void submitWithoutItems(SubmitNodeStorage submitNodeStorage, CameraRenderState cameraRenderState);

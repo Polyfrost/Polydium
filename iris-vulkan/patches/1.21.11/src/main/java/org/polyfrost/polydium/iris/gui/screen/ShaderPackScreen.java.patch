@@ -1,38 +1,112 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/screen/ShaderPackScreen.java b/src/main/java/org/polyfrost/polydium/iris/gui/screen/ShaderPackScreen.java
 --- a/src/main/java/org/polyfrost/polydium/iris/gui/screen/ShaderPackScreen.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/gui/screen/ShaderPackScreen.java
-@@ -11,7 +11,6 @@ import org.polyfrost.polydium.iris.gui.element.ShaderPackSelectionList;
- import org.polyfrost.polydium.iris.gui.element.screen.IrisButton;
- import org.polyfrost.polydium.iris.gui.element.widget.AbstractElementWidget;
- import org.polyfrost.polydium.iris.gui.element.widget.CommentedElementWidget;
--import org.polyfrost.polydium.iris.mixin.GameRendererAccessor;
- import org.polyfrost.polydium.iris.platform.IrisPlatformHelpers;
- import org.polyfrost.polydium.iris.shaderpack.ShaderPack;
+@@ -16,8 +16,9 @@ import org.polyfrost.polydium.iris.shaderpack.ShaderPack;
  import org.polyfrost.polydium.iris.uniforms.FrameUpdateNotifier;
-@@ -161,7 +163,10 @@ public class ShaderPackScreen extends Screen implements HudHideable {
- 				Component.literal("Disable")));
+ import org.polyfrost.polydium.iris.uniforms.transforms.SmoothedFloat;
+ import net.minecraft.ChatFormatting;
++import net.minecraft.util.Util;
+ import net.minecraft.client.Minecraft;
+-import net.minecraft.client.gui.GuiGraphicsExtractor;
++import net.minecraft.client.gui.GuiGraphics;
+ import net.minecraft.client.gui.components.Button;
+ import net.minecraft.client.gui.components.Tooltip;
+ import net.minecraft.client.gui.screens.ConfirmLinkScreen;
+@@ -135,15 +136,7 @@ public class ShaderPackScreen extends Screen implements HudHideable {
+ 	}
+ 
+ 	@Override
+-	protected void extractBlurredBackground(final GuiGraphicsExtractor graphics) {
+-		float blurRadius = Math.min(this.minecraft.options.getMenuBackgroundBlurriness(), this.blurTransition.getAsFloat());
+-		if (blurRadius >= 1.0F) {
+-			graphics.blurBeforeThisStratum();
+-		}
+-	}
+-
+-	@Override
+-	public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
++	public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
+ 		notifier.onNewFrame();
+ 		backgroundInit = 1.0f;
+ 
+@@ -174,9 +167,15 @@ public class ShaderPackScreen extends Screen implements HudHideable {
+ 			// only render dragged button from realtime settings, everything else is hidden
+ 			this.draggedButton.render(guiGraphics, mouseX, mouseY, delta, false);
+ 		} else if (!this.guiHidden) {
+-			super.extractRenderState(guiGraphics, mouseX, mouseY, delta);
++			super.render(guiGraphics, mouseX, mouseY, delta);
++
++			if (optionMenuOpen && this.shaderOptionList != null) {
++				this.shaderOptionList.render(guiGraphics, mouseX, mouseY, delta);
++			} else {
++				this.shaderPackList.render(guiGraphics, mouseX, mouseY, delta);
++			}
+ 		} else {
+-			this.showHideButton.extractRenderState(guiGraphics, mouseX, mouseY, delta);
++			this.showHideButton.render(guiGraphics, mouseX, mouseY, delta);
  		}
  
--		if (!this.guiHidden) {
-+		if (this.draggedButton != null) {
-+			// only render dragged button from realtime settings, everything else is hidden
-+			this.draggedButton.render(guiGraphics, mouseX, mouseY, delta, false);
-+		} else if (!this.guiHidden) {
- 			super.render(guiGraphics, mouseX, mouseY, delta);
+ 		float previousHoverTimer = this.guiButtonHoverTimer;
+@@ -184,16 +183,16 @@ public class ShaderPackScreen extends Screen implements HudHideable {
+ 			this.guiButtonHoverTimer = 0.0f;
+ 		}
  
- 			if (optionMenuOpen && this.shaderOptionList != null) {
-@@ -224,6 +229,14 @@ public class ShaderPackScreen extends Screen implements HudHideable {
+-		if (!this.guiHidden && this.draggedButton == null) {
+-			guiGraphics.centeredText(this.font, this.title, (int) (this.width * 0.5), 8, 0xFFFFFFFF);
++		if (!this.guiHidden) {
++			guiGraphics.drawCenteredString(this.font, this.title, (int) (this.width * 0.5), 8, 0xFFFFFFFF);
+ 
+ 			if (notificationDialog != null && notificationDialogTimer > 0) {
+-				guiGraphics.centeredText(this.font, notificationDialog, (int) (this.width * 0.5), 21, 0xFFFFFFFF);
++				guiGraphics.drawCenteredString(this.font, notificationDialog, (int) (this.width * 0.5), 21, 0xFFFFFFFF);
+ 			} else {
+ 				if (optionMenuOpen) {
+-					guiGraphics.centeredText(this.font, CONFIGURE_TITLE, (int) (this.width * 0.5), 21, 0xFFFFFFFF);
++					guiGraphics.drawCenteredString(this.font, CONFIGURE_TITLE, (int) (this.width * 0.5), 21, 0xFFFFFFFF);
+ 				} else {
+-					guiGraphics.centeredText(this.font, SELECT_TITLE, (int) (this.width * 0.5), 21, 0xFFFFFFFF);
++					guiGraphics.drawCenteredString(this.font, SELECT_TITLE, (int) (this.width * 0.5), 21, 0xFFFFFFFF);
+ 				}
+ 			}
+ 
+@@ -206,9 +205,9 @@ public class ShaderPackScreen extends Screen implements HudHideable {
+ 				// Draw panel
+ 				GuiUtil.drawPanel(guiGraphics, x, y, COMMENT_PANEL_WIDTH, panelHeight);
+ 				// Draw text
+-				guiGraphics.text(font, this.hoveredElementCommentTitle.orElse(Component.empty()), x + 4, y + 4, 0xFFFFFFFF);
++				guiGraphics.drawString(font, this.hoveredElementCommentTitle.orElse(Component.empty()), x + 4, y + 4, 0xFFFFFFFF);
+ 				for (int i = 0; i < this.hoveredElementCommentBody.size(); i++) {
+-					guiGraphics.text(font, this.hoveredElementCommentBody.get(i), x + 4, (y + 16) + (i * 10), 0xFFFFFFFF);
++					guiGraphics.drawString(font, this.hoveredElementCommentBody.get(i), x + 4, (y + 16) + (i * 10), 0xFFFFFFFF);
+ 				}
+ 			}
+ 		}
+@@ -220,21 +219,21 @@ public class ShaderPackScreen extends Screen implements HudHideable {
+ 		TOP_LAYER_RENDER_QUEUE.clear();
+ 
+ 		if (this.developmentComponent != null) {
+-			guiGraphics.text(font, developmentComponent, 2, this.height - 10, 0xFFFFFFFF);
+-			guiGraphics.text(font, irisTextComponent, 2, this.height - 20, 0xFFFFFFFF);
++			guiGraphics.drawString(font, developmentComponent, 2, this.height - 10, 0xFFFFFFFF);
++			guiGraphics.drawString(font, irisTextComponent, 2, this.height - 20, 0xFFFFFFFF);
+ 		} else if (this.updateComponent != null) {
+-			guiGraphics.text(font, updateComponent, 2, this.height - 10, 0xFFFFFFFF);
+-			guiGraphics.text(font, irisTextComponent, 2, this.height - 20, 0xFFFFFFFF);
++			guiGraphics.drawString(font, updateComponent, 2, this.height - 10, 0xFFFFFFFF);
++			guiGraphics.drawString(font, irisTextComponent, 2, this.height - 20, 0xFFFFFFFF);
+ 		} else {
+-			guiGraphics.text(font, irisTextComponent, 2, this.height - 10, 0xFFFFFFFF);
++			guiGraphics.drawString(font, irisTextComponent, 2, this.height - 10, 0xFFFFFFFF);
  		}
  	}
  
-+
-+	@Override // remove the darkening background
+ 
+ 	@Override // remove the darkening background
+-	public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
 +	public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
-+		if (this.draggedButton == null) {
+ 		if (this.draggedButton == null) {
+-			super.extractBackground(guiGraphics, mouseX, mouseY, delta);
 +			super.renderBackground(guiGraphics, mouseX, mouseY, delta);
-+		}
-+	}
-+
- 	@Override
- 	public boolean mouseClicked(MouseButtonEvent event, boolean bl2) {
- 		int widthValue = this.font.width("New update available!");
+ 		}
+ 	}
+ 

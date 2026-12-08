@@ -1,0 +1,38 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/IrisRenderPipeline.java b/src/main/java/org/polyfrost/polydium/iris/pipeline/IrisRenderPipeline.java
+--- a/src/main/java/org/polyfrost/polydium/iris/pipeline/IrisRenderPipeline.java
++++ b/src/main/java/org/polyfrost/polydium/iris/pipeline/IrisRenderPipeline.java
+@@ -1,10 +1,10 @@
+ package org.polyfrost.polydium.iris.pipeline;
+ 
+-import com.mojang.blaze3d.pipeline.BindGroupLayout;
+-import com.mojang.blaze3d.pipeline.BindGroupLayout.UniformDescription;
+ import com.mojang.blaze3d.pipeline.RenderPipeline;
+ import com.mojang.blaze3d.vertex.VertexFormat;
+ import org.polyfrost.polydium.iris.pipeline.programs.ExtendedShader;
++import org.polyfrost.polydium.vulkan.VulkanConst;
++import org.polyfrost.polydium.vulkan.compat.BindGroupLayout.UniformDescription;
+ 
+ import java.util.ArrayList;
+ import java.util.Collections;
+@@ -16,7 +16,7 @@ import java.util.Set;
+ public record IrisRenderPipeline(ExtendedShader shader, RenderPipeline source, List<VertexFormat> vertexFormats,
+ 	Map<String, UniformDescription> uniforms, Set<String> samplers) {
+ 	public IrisRenderPipeline(ExtendedShader shader, RenderPipeline source, List<VertexFormat> vertexFormats) {
+-		this(shader, source, vertexFormats, uniforms(source), Set.copyOf(BindGroupLayout.flattenSamplers(source.getBindGroupLayouts())));
++		this(shader, source, vertexFormats, uniforms(source), Set.copyOf(source.getSamplers()));
+ 	}
+ 
+ 	public IrisRenderPipeline {
+@@ -28,8 +28,10 @@ public record IrisRenderPipeline(ExtendedShader shader, RenderPipeline source, L
+ 	private static Map<String, UniformDescription> uniforms(RenderPipeline source) {
+ 		var uniforms = new LinkedHashMap<String, UniformDescription>();
+ 
+-		for (var uniform : BindGroupLayout.flattenUniforms(source.getBindGroupLayouts())) {
+-			uniforms.put(uniform.name(), uniform);
++		for (var uniform : source.getUniforms()) {
++			var format = uniform.textureFormat();
++			uniforms.put(uniform.name(), format == null ? new UniformDescription(uniform.name(), uniform.type())
++				: new UniformDescription(uniform.name(), VulkanConst.toGpuFormat(format)));
+ 		}
+ 
+ 		return uniforms;

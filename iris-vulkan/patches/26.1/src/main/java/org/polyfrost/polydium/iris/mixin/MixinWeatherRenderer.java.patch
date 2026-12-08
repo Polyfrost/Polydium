@@ -1,22 +1,16 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinWeatherRenderer.java b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinWeatherRenderer.java
 --- a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinWeatherRenderer.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinWeatherRenderer.java
-@@ -5,18 +5,12 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
- import org.polyfrost.polydium.iris.Iris;
- import org.polyfrost.polydium.iris.pipeline.WorldRenderingPipeline;
- import net.minecraft.client.Camera;
--import net.minecraft.client.Minecraft;
- import net.minecraft.client.multiplayer.ClientLevel;
--import net.minecraft.client.renderer.MultiBufferSource;
- import net.minecraft.client.renderer.WeatherEffectRenderer;
- import net.minecraft.client.renderer.state.level.WeatherRenderState;
- import net.minecraft.server.level.ParticleStatus;
--import net.minecraft.world.level.Level;
- import net.minecraft.world.phys.Vec3;
- import org.spongepowered.asm.mixin.Mixin;
--import org.spongepowered.asm.mixin.injection.At;
--import org.spongepowered.asm.mixin.injection.ModifyArg;
--import org.spongepowered.asm.mixin.injection.Redirect;
+@@ -21,10 +21,8 @@ public class MixinWeatherRenderer {
+ 		}
+ 	}
  
- @Mixin(WeatherEffectRenderer.class)
- public class MixinWeatherRenderer {
+-	// TODO 26.2
+-	//@WrapMethod(method = "extractRenderState")
+-	private void disableRainParticles(ClientLevel clientLevel, Camera camera, int i, ParticleStatus particleStatus, int j,
+-		Operation<Void> original) {
++	@WrapMethod(method = "tickRainParticles")
++	private void disableRainParticles(ClientLevel clientLevel, Camera camera, int i, ParticleStatus particleStatus, int j, Operation<Void> original) {
+ 		if (!Iris.getPipelineManager().getPipeline().map(WorldRenderingPipeline::shouldRenderWeatherParticles).orElse(true)) {
+ 			original.call(clientLevel, camera, i, ParticleStatus.MINIMAL, j);
+ 		} else {

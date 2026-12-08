@@ -1,0 +1,48 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/vertices/BufferBuilderPolygonView.java b/src/main/java/org/polyfrost/polydium/iris/vertices/BufferBuilderPolygonView.java
+--- a/src/main/java/org/polyfrost/polydium/iris/vertices/BufferBuilderPolygonView.java
++++ b/src/main/java/org/polyfrost/polydium/iris/vertices/BufferBuilderPolygonView.java
+@@ -6,38 +6,34 @@ import org.lwjgl.system.MemoryUtil;
+ public class BufferBuilderPolygonView implements QuadView {
+ 	private long[] writeOffsets;
+ 	private long pointer;
+-	private int positionOffset;
+-	private int uvOffset;
+ 
+-	public void setup(long pointer, long[] writeOffsets, int positionOffset, int uvOffset) {
++	public void setup(long pointer, long[] writeOffsets, int stride, int vertexAmount) {
+ 		this.pointer = pointer;
+ 		this.writeOffsets = writeOffsets;
+-		this.positionOffset = positionOffset;
+-		this.uvOffset = uvOffset;
+ 	}
+ 
+ 	@Override
+ 	public float x(int index) {
+-		return MemoryUtil.memGetFloat(pointer + writeOffsets[index] + positionOffset);
++		return MemoryAccess.getFloat(pointer + writeOffsets[index]);
+ 	}
+ 
+ 	@Override
+ 	public float y(int index) {
+-		return MemoryUtil.memGetFloat(pointer + writeOffsets[index] + positionOffset + 4);
++		return MemoryAccess.getFloat(pointer + writeOffsets[index] + 4);
+ 	}
+ 
+ 	@Override
+ 	public float z(int index) {
+-		return MemoryUtil.memGetFloat(pointer + writeOffsets[index] + positionOffset + 8);
++		return MemoryAccess.getFloat(pointer + writeOffsets[index] + 8);
+ 	}
+ 
+ 	@Override
+ 	public float u(int index) {
+-		return MemoryUtil.memGetFloat(pointer + writeOffsets[index] + uvOffset);
++		return MemoryAccess.getFloat(pointer + writeOffsets[index] + 16);
+ 	}
+ 
+ 	@Override
+ 	public float v(int index) {
+-		return MemoryUtil.memGetFloat(pointer + writeOffsets[index] + uvOffset + 4);
++		return MemoryAccess.getFloat(pointer + writeOffsets[index] + 20);
+ 	}
+ }

@@ -1,0 +1,34 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanSamplerHeap.java b/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanSamplerHeap.java
+--- a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanSamplerHeap.java
++++ b/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanSamplerHeap.java
+@@ -1,8 +1,9 @@
+ package org.polyfrost.polydium.iris.vulkan;
+ 
+ import com.mojang.blaze3d.buffers.GpuBufferSlice;
+-import com.mojang.blaze3d.vulkan.VulkanDevice;
+-import com.mojang.blaze3d.vulkan.VulkanGpuBuffer;
++import org.polyfrost.polydium.vulkan.VulkanCommandEncoder;
++import org.polyfrost.polydium.vulkan.VulkanDevice;
++import org.polyfrost.polydium.vulkan.VulkanGpuBuffer;
+ import it.unimi.dsi.fastutil.longs.Long2IntMap;
+ import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
+ import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
+@@ -39,7 +40,8 @@ public class VulkanSamplerHeap implements AutoCloseable {
+ 	private GpuBufferSlice frameUniforms;
+ 	private VulkanStorageBuffer mipmapCounter;
+ 	private int mipmapCounterIndex;
+-	private final Frame[] frames = new Frame[VulkanHeapLayout.FRAMES_IN_FLIGHT];
++	private static final int FRAMES = Math.max(VulkanHeapLayout.FRAMES_IN_FLIGHT, VulkanCommandEncoder.MAX_SUBMITS_IN_FLIGHT);
++	private final Frame[] frames = new Frame[FRAMES];
+ 	private long setLayout;
+ 	private long graphicsLayout;
+ 	private long computeLayout;
+@@ -147,7 +149,7 @@ public class VulkanSamplerHeap implements AutoCloseable {
+ 			Math.min(Integer.toUnsignedLong(indexing.maxPerStageDescriptorUpdateAfterBindStorageBuffers()),
+ 				Integer.toUnsignedLong(indexing.maxDescriptorSetUpdateAfterBindStorageBuffers())));
+ 		long resources = Math.min(Integer.toUnsignedLong(indexing.maxPerStageUpdateAfterBindResources()) - draw,
+-			Integer.toUnsignedLong(indexing.maxUpdateAfterBindDescriptorsInAllPools()) / VulkanHeapLayout.FRAMES_IN_FLIGHT);
++			Integer.toUnsignedLong(indexing.maxUpdateAfterBindDescriptorsInAllPools()) / FRAMES);
+ 		long sampledImages = Math.min(Integer.toUnsignedLong(indexing.maxPerStageDescriptorUpdateAfterBindSampledImages()),
+ 			Integer.toUnsignedLong(indexing.maxDescriptorSetUpdateAfterBindSampledImages())) - draw;
+ 		// WHY DOES THIS LIMIT EXIST???

@@ -1,0 +1,39 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowRenderTargets.java b/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowRenderTargets.java
+--- a/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowRenderTargets.java
++++ b/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowRenderTargets.java
+@@ -2,12 +2,13 @@ package org.polyfrost.polydium.iris.shadows;
+ 
+ import com.google.common.collect.ImmutableSet;
+ import com.mojang.blaze3d.systems.RenderSystem;
+-import com.mojang.blaze3d.GpuFormat;
+ import com.mojang.blaze3d.textures.GpuTexture;
+ import com.mojang.blaze3d.textures.GpuTextureView;
++import com.mojang.blaze3d.textures.TextureFormat;
+ import it.unimi.dsi.fastutil.ints.IntArrayList;
+ import it.unimi.dsi.fastutil.ints.IntList;
+ import org.polyfrost.polydium.iris.Iris;
++import org.polyfrost.polydium.iris.backend.FramebufferDescription;
+ import org.polyfrost.polydium.iris.features.FeatureFlags;
+ import org.polyfrost.polydium.iris.gl.sampler.GlSampler;
+ import org.polyfrost.polydium.iris.gl.texture.InternalTextureFormat;
+@@ -68,9 +69,9 @@ public class ShadowRenderTargets {
+ 
+ 		this.mainDepth = RenderSystem.getDevice().createTexture("Shadow Map",
+ 			GpuTexture.USAGE_COPY_SRC | GpuTexture.USAGE_COPY_DST | GpuTexture.USAGE_RENDER_ATTACHMENT | GpuTexture.USAGE_TEXTURE_BINDING,
+-			GpuFormat.D32_FLOAT, resolution, resolution, 1, this.mipped[0] ? log2(resolution) + 1 : 1);
++			TextureFormat.DEPTH32, resolution, resolution, 1, this.mipped[0] ? log2(resolution) + 1 : 1);
+ 		this.noTranslucents = RenderSystem.getDevice().createTexture("Shadow Map / Opaque",
+-			GpuTexture.USAGE_COPY_DST | GpuTexture.USAGE_RENDER_ATTACHMENT | GpuTexture.USAGE_TEXTURE_BINDING, GpuFormat.D32_FLOAT,
++			GpuTexture.USAGE_COPY_DST | GpuTexture.USAGE_RENDER_ATTACHMENT | GpuTexture.USAGE_TEXTURE_BINDING, TextureFormat.DEPTH32,
+ 			resolution, resolution, 1, this.mipped[1] ? log2(resolution) + 1 : 1);
+ 		this.depthViews = new GpuTextureView[]{RenderSystem.getDevice().createTextureView(
+ 			this.mainDepth), RenderSystem.getDevice().createTextureView(this.noTranslucents)};
+@@ -118,7 +119,7 @@ public class ShadowRenderTargets {
+ 	}
+ 
+ 	public int maxDrawBuffers() {
+-		return RenderSystem.getDevice().getDeviceInfo().limits().maxColorAttachments();
++		return FramebufferDescription.MAX_COLOR_ATTACHMENTS;
+ 	}
+ 
+ 	public GpuTextureView getDepthTextureView(int index) {

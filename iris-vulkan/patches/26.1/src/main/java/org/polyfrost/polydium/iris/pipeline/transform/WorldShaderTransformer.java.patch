@@ -1,0 +1,53 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/WorldShaderTransformer.java b/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/WorldShaderTransformer.java
+--- a/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/WorldShaderTransformer.java
++++ b/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/WorldShaderTransformer.java
+@@ -1,6 +1,6 @@
+ package org.polyfrost.polydium.iris.pipeline.transform;
+ 
+-import com.mojang.blaze3d.GpuFormat;
++import org.polyfrost.polydium.vulkan.compat.GpuFormat;
+ import com.mojang.blaze3d.vertex.VertexFormat;
+ import io.github.douira.glsl_transformer.ast.node.declaration.TypeAndInitDeclaration;
+ import io.github.douira.glsl_transformer.ast.node.expression.ReferenceExpression;
+@@ -19,6 +19,7 @@ import io.github.douira.glsl_transformer.util.Type;
+ import org.polyfrost.polydium.iris.backend.PipelineState;
+ import org.polyfrost.polydium.iris.pipeline.transform.transformer.CommonTransformer;
+ import org.polyfrost.polydium.iris.pipeline.transform.transformer.DepthTransformer;
++import org.polyfrost.polydium.iris.vertices.IrisVertexFormats;
+ 
+ import java.util.ArrayList;
+ import java.util.Collections;
+@@ -48,9 +49,13 @@ public class WorldShaderTransformer {
+ 
+ 		for (var format : formats) {
+ 			if (format != null) {
+-				for (var element : format.getElements()) {
+-					available.put(element.name(), element.format());
+-					available.put("iris_" + element.name(), element.format());
++				var names = format.getElementAttributeNames();
++				var elements = format.getElements();
++
++				for (int i = 0; i < elements.size(); i++) {
++					var elementFormat = IrisVertexFormats.gpuFormat(elements.get(i));
++					available.put(names.get(i), elementFormat);
++					available.put("iris_" + names.get(i), elementFormat);
+ 				}
+ 			}
+ 		}
+@@ -87,9 +92,13 @@ public class WorldShaderTransformer {
+ 						continue;
+ 					}
+ 
+-					for (var element : format.getElements()) {
+-						if (name.equals(element.name()) || vertexAttributeName(name).equals(element.name())) {
+-							result.add(new PipelineState.Attribute(location, binding, element.format(), element.offset(), name));
++					var names = format.getElementAttributeNames();
++					var elements = format.getElements();
++
++					for (int i = 0; i < elements.size(); i++) {
++						var element = elements.get(i);
++						if (name.equals(names.get(i)) || vertexAttributeName(name).equals(names.get(i))) {
++							result.add(new PipelineState.Attribute(location, binding, IrisVertexFormats.gpuFormat(element), format.getOffset(element), name));
+ 							found = true;
+ 						}
+ 					}

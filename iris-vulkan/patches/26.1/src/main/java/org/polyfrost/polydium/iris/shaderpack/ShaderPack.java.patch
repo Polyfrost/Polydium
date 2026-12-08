@@ -1,0 +1,24 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/shaderpack/ShaderPack.java b/src/main/java/org/polyfrost/polydium/iris/shaderpack/ShaderPack.java
+--- a/src/main/java/org/polyfrost/polydium/iris/shaderpack/ShaderPack.java
++++ b/src/main/java/org/polyfrost/polydium/iris/shaderpack/ShaderPack.java
+@@ -236,16 +236,13 @@ public class ShaderPack {
+ 		List<String> invalidFeatureFlags = invalidFlagList.stream().map(FeatureFlags::getHumanReadableName).toList();
+ 
+ 		if (!invalidFeatureFlags.isEmpty()) {
+-			if (Minecraft.getInstance().gui.screen() instanceof ShaderPackScreen) {
+-				MutableComponent component = Component.translatable("iris.unsupported.pack.description",
+-					FeatureFlags.getInvalidStatus(invalidFlagList),
+-					invalidFeatureFlags.stream().collect(Collectors.joining(", ", ": ", ".")));
++			if (Minecraft.getInstance().screen instanceof ShaderPackScreen) {
++				MutableComponent component = Component.translatable("iris.unsupported.pack.description", FeatureFlags.getInvalidStatus(invalidFlagList), invalidFeatureFlags.stream()
++					.collect(Collectors.joining(", ", ": ", ".")));
+ 				if (SystemUtils.IS_OS_MAC) {
+ 					component = component.append(Component.translatable("iris.unsupported.pack.macos"));
+ 				}
+-				Minecraft.getInstance().gui.setScreen(
+-					new FeatureMissingErrorScreen(Minecraft.getInstance().gui.screen(), Component.translatable("iris.unsupported.pack"),
+-						component));
++				Minecraft.getInstance().setScreen(new FeatureMissingErrorScreen(Minecraft.getInstance().screen, Component.translatable("iris.unsupported.pack"), component));
+ 			}
+ 			IrisApiV0Impl.INSTANCE.getConfig().setShadersEnabledAndApply(false);
+ 		}

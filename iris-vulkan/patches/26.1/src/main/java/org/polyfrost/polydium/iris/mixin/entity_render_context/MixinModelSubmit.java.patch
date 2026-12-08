@@ -1,0 +1,17 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_context/MixinModelSubmit.java b/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_context/MixinModelSubmit.java
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_context/MixinModelSubmit.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_context/MixinModelSubmit.java
+@@ -3,11 +3,11 @@ package org.polyfrost.polydium.iris.mixin.entity_render_context;
+ import org.polyfrost.polydium.iris.mixinterface.ModelStorage;
+ import org.polyfrost.polydium.iris.uniforms.CapturedRenderingState;
+ import org.polyfrost.polydium.iris.vertices.ImmediateState;
+-import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.Unique;
++import net.minecraft.client.renderer.SubmitNodeStorage;
+ 
+-@Mixin(ModelFeatureRenderer.Submit.class)
++@Mixin(SubmitNodeStorage.ModelSubmit.class)
+ public class MixinModelSubmit implements ModelStorage {
+ 	@Unique
+ 	private int entityId, beId, itemId;

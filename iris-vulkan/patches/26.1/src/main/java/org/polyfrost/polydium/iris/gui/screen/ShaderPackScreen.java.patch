@@ -1,56 +1,59 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/screen/ShaderPackScreen.java b/src/main/java/org/polyfrost/polydium/iris/gui/screen/ShaderPackScreen.java
 --- a/src/main/java/org/polyfrost/polydium/iris/gui/screen/ShaderPackScreen.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/gui/screen/ShaderPackScreen.java
-@@ -11,15 +11,13 @@ import org.polyfrost.polydium.iris.gui.element.ShaderPackSelectionList;
- import org.polyfrost.polydium.iris.gui.element.screen.IrisButton;
- import org.polyfrost.polydium.iris.gui.element.widget.AbstractElementWidget;
- import org.polyfrost.polydium.iris.gui.element.widget.CommentedElementWidget;
--import org.polyfrost.polydium.iris.mixin.GameRendererAccessor;
- import org.polyfrost.polydium.iris.platform.IrisPlatformHelpers;
- import org.polyfrost.polydium.iris.shaderpack.ShaderPack;
- import org.polyfrost.polydium.iris.uniforms.FrameUpdateNotifier;
- import org.polyfrost.polydium.iris.uniforms.transforms.SmoothedFloat;
- import net.minecraft.ChatFormatting;
--import net.minecraft.client.gui.GuiGraphicsExtractor;
--import net.minecraft.util.Util;
- import net.minecraft.client.Minecraft;
-+import net.minecraft.client.gui.GuiGraphicsExtractor;
- import net.minecraft.client.gui.components.Button;
- import net.minecraft.client.gui.components.Tooltip;
- import net.minecraft.client.gui.screens.ConfirmLinkScreen;
-@@ -169,7 +170,10 @@ public class ShaderPackScreen extends Screen implements HudHideable {
- 				Component.literal("Disable")));
+@@ -148,24 +148,26 @@ public class ShaderPackScreen extends Screen implements HudHideable {
+ 		backgroundInit = 1.0f;
+ 
+ 		if (Minecraft.getInstance().hasControlDown() && InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), GLFW.GLFW_KEY_D)) {
+-			Minecraft.getInstance().gui.setScreen(new ConfirmScreen((option) -> {
++			Minecraft.getInstance().setScreen(new ConfirmScreen((option) -> {
+ 				Iris.setDebug(option);
+-				Minecraft.getInstance().gui.setScreen(this);
++				Minecraft.getInstance().setScreen(this);
+ 			}, Component.literal("Shader debug mode toggle"),
+ 				Component.literal("Debug mode helps investigate problems and shows shader errors. Would you like to enable it?"),
+ 				Component.literal("Yes"), Component.literal("No")));
  		}
  
--		if (!this.guiHidden) {
-+		if (this.draggedButton != null) {
-+			// only render dragged button from realtime settings, everything else is hidden
-+			this.draggedButton.render(guiGraphics, mouseX, mouseY, delta, false);
-+		} else if (!this.guiHidden) {
- 			super.extractRenderState(guiGraphics, mouseX, mouseY, delta);
- 		} else {
- 			this.showHideButton.extractRenderState(guiGraphics, mouseX, mouseY, delta);
-@@ -180,7 +184,7 @@ public class ShaderPackScreen extends Screen implements HudHideable {
- 			this.guiButtonHoverTimer = 0.0f;
+ 		if (Minecraft.getInstance().hasControlDown() && InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), GLFW.GLFW_KEY_G)) {
+-			Minecraft.getInstance().gui.setScreen(new ConfirmScreen((option) -> {
++			Minecraft.getInstance().setScreen(new ConfirmScreen((option) -> {
+ 				try {
+ 					Iris.getIrisConfig().setUnknown(option);
+ 				} catch (IOException e) {
+ 					throw new RuntimeException(e);
+ 				}
+-				Minecraft.getInstance().gui.setScreen(this);
+-			}, Component.literal("Unknown shader toggle"), Component.literal("This allows unknown shaders to load in."),
+-				Component.literal("Enable"), Component.literal("Disable")));
++				Minecraft.getInstance().setScreen(this);
++			}, Component.literal("Unknown shader toggle"),
++				Component.literal("This allows unknown shaders to load in."),
++				Component.literal("Enable"),
++				Component.literal("Disable")));
  		}
  
--		if (!this.guiHidden) {
-+		if (!this.guiHidden && this.draggedButton == null) {
- 			guiGraphics.centeredText(this.font, this.title, (int) (this.width * 0.5), 8, 0xFFFFFFFF);
- 
- 			if (notificationDialog != null && notificationDialogTimer > 0) {
-@@ -226,6 +230,14 @@ public class ShaderPackScreen extends Screen implements HudHideable {
+ 		if (this.draggedButton != null) {
+@@ -242,11 +244,11 @@ public class ShaderPackScreen extends Screen implements HudHideable {
+ 		double x = event.x();
+ 		double y = event.y();
+ 		if (this.updateComponent != null && x < widthValue && y > (this.height - 10) && y < this.height) {
+-			this.minecraft.gui.setScreen(new ConfirmLinkScreen(bl -> {
++			this.minecraft.setScreen(new ConfirmLinkScreen(bl -> {
+ 				if (bl) {
+ 					Iris.getUpdateChecker().getUpdateLink().ifPresent(Util.getPlatform()::openUri);
+ 				}
+-				this.minecraft.gui.setScreen(this);
++				this.minecraft.setScreen(this);
+ 			}, Iris.getUpdateChecker().getUpdateLink().map(URI::toString).orElse(""), true));
  		}
+ 		return super.mouseClicked(event, bl2);
+@@ -599,7 +601,7 @@ public class ShaderPackScreen extends Screen implements HudHideable {
+ 			Iris.logger.error("Failed to safely close shaderpack selection!", e);
+ 		}
+ 
+-		this.minecraft.gui.setScreen(parent);
++		this.minecraft.setScreen(parent);
  	}
  
-+
-+	@Override // remove the darkening background
-+	public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
-+		if (this.draggedButton == null) {
-+			super.extractBackground(guiGraphics, mouseX, mouseY, delta);
-+		}
-+	}
-+
- 	@Override
- 	public boolean mouseClicked(MouseButtonEvent event, boolean bl2) {
- 		int widthValue = this.font.width("New update available!");
+ 	private void dropChangesAndClose() {

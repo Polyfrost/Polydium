@@ -1,15 +1,49 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/apiimpl/IrisApiV0Impl.java b/src/main/java/org/polyfrost/polydium/iris/apiimpl/IrisApiV0Impl.java
 --- a/src/main/java/org/polyfrost/polydium/iris/apiimpl/IrisApiV0Impl.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/apiimpl/IrisApiV0Impl.java
-@@ -28,6 +28,11 @@ public class IrisApiV0Impl implements IrisApi {
- 		return 3;
+@@ -5,8 +5,6 @@ import org.polyfrost.polydium.iris.Iris;
+ import net.irisshaders.iris.api.v0.IrisApi;
+ import net.irisshaders.iris.api.v0.IrisApiConfig;
+ import net.irisshaders.iris.api.v0.IrisProgram;
+-import net.irisshaders.iris.api.v0.IrisShadowProgram;
+-import net.irisshaders.iris.api.v0.IrisShadowRenderCallback;
+ import net.irisshaders.iris.api.v0.IrisTextVertexSink;
+ import org.polyfrost.polydium.iris.gui.screen.ShaderPackScreen;
+ import org.polyfrost.polydium.iris.pipeline.IrisPipelines;
+@@ -14,7 +12,6 @@ import org.polyfrost.polydium.iris.pipeline.VanillaRenderingPipeline;
+ import org.polyfrost.polydium.iris.pipeline.WorldRenderingPipeline;
+ import org.polyfrost.polydium.iris.pipeline.programs.ShaderKey;
+ import org.polyfrost.polydium.iris.shaderpack.loading.ProgramId;
+-import org.polyfrost.polydium.iris.shadows.ShadowRenderCallbacks;
+ import org.polyfrost.polydium.iris.shadows.ShadowRenderingState;
+ import org.polyfrost.polydium.iris.vertices.IrisTextVertexSinkImpl;
+ import net.minecraft.client.gui.screens.Screen;
+@@ -28,7 +25,7 @@ public class IrisApiV0Impl implements IrisApi {
+ 
+ 	@Override
+ 	public int getMinorApiRevision() {
+-		return 4;
++		return 3;
  	}
  
-+	@Override
-+	public boolean supportsMultiBackend() {
-+		return true;
-+	}
-+
  	@Override
- 	public boolean isShaderPackInUse() {
- 		WorldRenderingPipeline pipeline = Iris.getPipelineManager().getPipelineNullable();
+@@ -87,19 +84,4 @@ public class IrisApiV0Impl implements IrisApi {
+ 	public void assignPipeline(RenderPipeline pipeline, IrisProgram program) {
+ 		IrisPipelines.assignPipeline(pipeline, ShaderKey.findBestMatch(pipeline, ProgramId.fromAPI(program)));
+ 	}
+-
+-	@Override
+-	public void assignPipelineShadow(RenderPipeline pipeline, IrisShadowProgram program) {
+-		IrisPipelines.assignPipelineShadow(pipeline, ShaderKey.findBestMatch(pipeline, ProgramId.fromAPI(program)));
+-	}
+-
+-	@Override
+-	public void registerShadowRenderCallback(IrisShadowRenderCallback callback) {
+-		ShadowRenderCallbacks.register(callback);
+-	}
+-
+-	@Override
+-	public boolean isReverseZDuringShaders() {
+-		return false;
+-	}
+ }

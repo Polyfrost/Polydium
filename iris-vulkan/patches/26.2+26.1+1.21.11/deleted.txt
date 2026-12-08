@@ -1,3 +1,0 @@
-src/main/java/org/polyfrost/polydium/iris/mixin/MixinGpuTexture.java
-src/main/java/org/polyfrost/polydium/iris/mixin/MixinShaderManager_Overrides.java
-src/main/java/org/polyfrost/polydium/iris/mixin/statelisteners/BooleanStateAccessor.java

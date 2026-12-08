@@ -1,0 +1,12 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/uniforms/HardcodedCustomUniforms.java b/src/main/java/org/polyfrost/polydium/iris/uniforms/HardcodedCustomUniforms.java
+--- a/src/main/java/org/polyfrost/polydium/iris/uniforms/HardcodedCustomUniforms.java
++++ b/src/main/java/org/polyfrost/polydium/iris/uniforms/HardcodedCustomUniforms.java
+@@ -159,7 +159,7 @@ public class HardcodedCustomUniforms {
+ 
+ 	private static int getWorldDayTime() {
+ 		Level level = Minecraft.getInstance().level;
+-		long timeOfDay = level.getDefaultClockTime();
++		long timeOfDay = level.getDayTime();
+ 		long dayTime = level.dimensionType().hasFixedTime() ? 0 : (timeOfDay % 24000L);
+ 
+ 		return (int) dayTime;

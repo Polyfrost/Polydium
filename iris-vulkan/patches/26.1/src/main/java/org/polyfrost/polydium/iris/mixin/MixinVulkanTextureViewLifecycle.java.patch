@@ -1,0 +1,25 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanTextureViewLifecycle.java b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanTextureViewLifecycle.java
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanTextureViewLifecycle.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanTextureViewLifecycle.java
+@@ -2,9 +2,9 @@ package org.polyfrost.polydium.iris.mixin;
+ 
+ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+-import com.mojang.blaze3d.vulkan.Destroyable;
+-import com.mojang.blaze3d.vulkan.VulkanCommandEncoder;
+-import com.mojang.blaze3d.vulkan.VulkanGpuTextureView;
++import org.polyfrost.polydium.vulkan.Destroyable;
++import org.polyfrost.polydium.vulkan.VulkanCommandEncoder;
++import org.polyfrost.polydium.vulkan.VulkanGpuTextureView;
+ import org.polyfrost.polydium.iris.Iris;
+ import org.polyfrost.polydium.iris.pipeline.GraphicsBackend;
+ import org.polyfrost.polydium.iris.vulkan.VulkanRenderBackend;
+@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.At;
+ 
+ @Mixin(VulkanGpuTextureView.class)
+ public class MixinVulkanTextureViewLifecycle {
+-	@WrapOperation(method = "close", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vulkan/VulkanCommandEncoder;queueForDestroy(Lcom/mojang/blaze3d/vulkan/Destroyable;)V"))
++	@WrapOperation(method = "close", at = @At(value = "INVOKE", target = "Lorg/polyfrost/polydium/vulkan/VulkanCommandEncoder;queueForDestroy(Lorg/polyfrost/polydium/vulkan/Destroyable;)V"))
+ 	private void iris$releaseFramebuffers(VulkanCommandEncoder encoder, Destroyable view, Operation<Void> original) {
+ 		if (GraphicsBackend.isVulkan()) {
+ 			var framebuffers = ((VulkanRenderBackend) Iris.getRenderBackend()).getRenderPassCache();

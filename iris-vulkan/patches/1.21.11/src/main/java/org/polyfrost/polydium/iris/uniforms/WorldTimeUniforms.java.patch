@@ -1,0 +1,21 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/uniforms/WorldTimeUniforms.java b/src/main/java/org/polyfrost/polydium/iris/uniforms/WorldTimeUniforms.java
+--- a/src/main/java/org/polyfrost/polydium/iris/uniforms/WorldTimeUniforms.java
++++ b/src/main/java/org/polyfrost/polydium/iris/uniforms/WorldTimeUniforms.java
+@@ -25,7 +25,7 @@ public final class WorldTimeUniforms {
+ 	}
+ 
+ 	static int getWorldDayTime() {
+-		long timeOfDay = getWorld().getDefaultClockTime();
++		long timeOfDay = getWorld().getDayTime();
+ 
+ 		if (Iris.getCurrentDimension() == DimensionId.END || Iris.getCurrentDimension() == DimensionId.NETHER) {
+ 			// If the dimension is the nether or the end, don't override the fixed time.
+@@ -39,7 +39,7 @@ public final class WorldTimeUniforms {
+ 	}
+ 
+ 	private static int getWorldDay() {
+-		long timeOfDay = getWorld().getDefaultClockTime();
++		long timeOfDay = getWorld().getDayTime();
+ 		long day = timeOfDay / 24000L;
+ 
+ 		return (int) day;

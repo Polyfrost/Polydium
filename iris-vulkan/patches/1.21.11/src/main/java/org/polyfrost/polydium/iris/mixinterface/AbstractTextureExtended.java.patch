@@ -1,15 +1,11 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/mixinterface/AbstractTextureExtended.java b/src/main/java/org/polyfrost/polydium/iris/mixinterface/AbstractTextureExtended.java
 --- a/src/main/java/org/polyfrost/polydium/iris/mixinterface/AbstractTextureExtended.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/mixinterface/AbstractTextureExtended.java
-@@ -1,4 +1,11 @@
+@@ -1,6 +1,6 @@
  package org.polyfrost.polydium.iris.mixinterface;
  
+-import com.mojang.blaze3d.platform.Transparency;
 +import org.polyfrost.polydium.iris.pathways.SkinRenderType.Transparency;
-+import org.jetbrains.annotations.Nullable;
-+
-+// for stupid player skin fix
- public interface AbstractTextureExtended {
-+	@Nullable Transparency iris$getTransparency();
-+
-+	void iris$setTransparency(@Nullable Transparency transparency);
- }
+ import org.jetbrains.annotations.Nullable;
+ 
+ // for stupid player skin fix

@@ -1,0 +1,14 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/PipelineManager.java b/src/main/java/org/polyfrost/polydium/iris/pipeline/PipelineManager.java
+--- a/src/main/java/org/polyfrost/polydium/iris/pipeline/PipelineManager.java
++++ b/src/main/java/org/polyfrost/polydium/iris/pipeline/PipelineManager.java
+@@ -33,8 +33,8 @@ public class PipelineManager {
+ 			pipelinesPerDimension.put(currentDimension, pipeline);
+ 
+ 			if (WorldRenderingSettings.INSTANCE.isReloadRequired()) {
+-				if (Minecraft.getInstance().levelExtractor != null) {
+-					Minecraft.getInstance().levelExtractor.allChanged();
++				if (Minecraft.getInstance().levelRenderer != null) {
++					Minecraft.getInstance().levelRenderer.allChanged();
+ 				}
+ 
+ 				WorldRenderingSettings.INSTANCE.clearReloadRequired();

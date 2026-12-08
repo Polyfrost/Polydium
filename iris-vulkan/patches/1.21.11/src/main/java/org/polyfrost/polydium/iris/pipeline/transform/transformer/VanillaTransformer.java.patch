@@ -1,92 +1,56 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/transformer/VanillaTransformer.java b/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/transformer/VanillaTransformer.java
 --- a/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/transformer/VanillaTransformer.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/transformer/VanillaTransformer.java
-@@ -55,54 +41,44 @@ public class VanillaTransformer {
- 			    vec3 ModelOffset;
- 			    mat4 TextureMat;
- 			} iris_transforms;
--			""",
--			"""
--				layout(std140) uniform iris_Projection {
--				    mat4 iris_ProjMat;
--				};
--				""",
--			"""
--				layout(std140) uniform iris_Globals {
--    ivec3 CameraBlockPos;
--    vec3 CameraOffset;
--    vec2 ScreenSize;
--    float GlintAlpha;
--    float GameTime;
--    int MenuBlurRadius;
--				} iris_globalInfo;
--				""");
-+			""", """
-+			layout(std140) uniform iris_Projection {
-+			    mat4 iris_ProjMat;
-+			};
-+			""", """
-+			layout(std140) uniform iris_Globals {
-+			ivec3 CameraBlockPos;
-+			vec3 CameraOffset;
-+			vec2 ScreenSize;
-+			float GlintAlpha;
-+			float GameTime;
-+			int MenuBlurRadius;
-+			int UseRgss;
-+			} iris_globalInfo;
-+			""");
+@@ -57,8 +57,6 @@ public class VanillaTransformer {
+ 			} iris_globalInfo;
+ 			""");
  		if (parameters.type.glShaderType == ShaderType.VERTEX) {
+-			CommonTransformer.patchIntegerAttribute(t, tree, root, "mc_Entity", "iris_Entity", parameters.inputs.getEntityComponents());
+-
  			// Alias of gl_MultiTexCoord1 on 1.15+ for OptiFine
  			// See https://github.com/IrisShaders/Iris/issues/1149
  			root.rename("gl_MultiTexCoord2", "gl_MultiTexCoord1");
--			tree.parseAndInjectNode(t, ASTInjectionPoint.BEFORE_DECLARATIONS,
--				"in float iris_LineWidth;");
-+			tree.parseAndInjectNode(t, ASTInjectionPoint.BEFORE_DECLARATIONS, "in float iris_LineWidth;");
- 
- 			if (parameters.inputs.hasTex() && !parameters.isClouds()) {
--				root.replaceReferenceExpressions(t, "gl_MultiTexCoord0",
--					"vec4(iris_UV0, 0.0, 1.0)");
--				tree.parseAndInjectNode(t, ASTInjectionPoint.BEFORE_DECLARATIONS,
--					"in vec2 iris_UV0;");
-+				root.replaceReferenceExpressions(t, "gl_MultiTexCoord0", "vec4(iris_UV0, 0.0, 1.0)");
-+				tree.parseAndInjectNode(t, ASTInjectionPoint.BEFORE_DECLARATIONS, "in vec2 iris_UV0;");
- 			} else {
--				root.replaceReferenceExpressions(t, "gl_MultiTexCoord0",
--					"vec4(0.5, 0.5, 0.0, 1.0)");
-+				root.replaceReferenceExpressions(t, "gl_MultiTexCoord0", "vec4(0.5, 0.5, 0.0, 1.0)");
- 			}
- 
- 			if (parameters.inputs.isIE()) {
--				root.replaceReferenceExpressions(t, "gl_MultiTexCoord1",
--					"vec4(iris_LightUV, 0.0, 1.0)");
-+				root.replaceReferenceExpressions(t, "gl_MultiTexCoord1", "vec4(iris_LightUV, 0.0, 1.0)");
- 
--				tree.parseAndInjectNode(t, ASTInjectionPoint.BEFORE_DECLARATIONS,
--					"uniform ivec2 iris_LightUV;");
-+				tree.parseAndInjectNode(t, ASTInjectionPoint.BEFORE_DECLARATIONS, "uniform ivec2 iris_LightUV;");
- 			} else if (parameters.inputs.hasLight()) {
--				root.replaceReferenceExpressions(t, "gl_MultiTexCoord1",
--					"vec4(iris_UV2, 0.0, 1.0)");
-+				root.replaceReferenceExpressions(t, "gl_MultiTexCoord1", "vec4(iris_UV2, 0.0, 1.0)");
- 
--				tree.parseAndInjectNode(t, ASTInjectionPoint.BEFORE_DECLARATIONS,
--					"in ivec2 iris_UV2;");
-+				tree.parseAndInjectNode(t, ASTInjectionPoint.BEFORE_DECLARATIONS, "in ivec2 iris_UV2;");
- 			} else {
--				root.replaceReferenceExpressions(t, "gl_MultiTexCoord1",
--					"vec4(240.0, 240.0, 0.0, 1.0)");
-+				root.replaceReferenceExpressions(t, "gl_MultiTexCoord1", "vec4(240.0, 240.0, 0.0, 1.0)");
- 			}
- 
- 			CommonTransformer.patchMultiTexCoord3(t, tree, root, parameters);
-@@ -337,8 +273,7 @@ public class VanillaTransformer {
- 
- 		// TODO: All of the transformed variants of the input matrices, preferably
+@@ -277,21 +275,30 @@ public class VanillaTransformer {
  		// computed on the CPU side...
--		root.replaceReferenceExpressions(t, "gl_ModelViewProjectionMatrix",
--			"(gl_ProjectionMatrix * gl_ModelViewMatrix)");
-+		root.replaceReferenceExpressions(t, "gl_ModelViewProjectionMatrix", "(gl_ProjectionMatrix * gl_ModelViewMatrix)");
+ 		root.replaceReferenceExpressions(t, "gl_ModelViewProjectionMatrix", "(gl_ProjectionMatrix * gl_ModelViewMatrix)");
  
+-		StringBuilder transform = new StringBuilder("(");
+-		// `hasChunkOffset` is always true currently. We need move this branch out to get correct line scale.
+-		if (parameters.inputs.isNewLines()) {
+-			tree.parseAndInjectNodes(t, ASTInjectionPoint.BEFORE_DECLARATIONS, "const float iris_VIEW_SHRINK = 1.0 - (1.0 / 256.0);",
+-				"const mat4 iris_VIEW_SCALE = mat4(" + "iris_VIEW_SHRINK, 0.0, 0.0, 0.0," + "0.0, iris_VIEW_SHRINK, 0.0, 0.0," + "0.0, 0.0, iris_VIEW_SHRINK, 0.0," + "0.0, 0.0, 0.0, 1.0);");
+-			transform.append("iris_VIEW_SCALE * ");
+-		}
+-		transform.append("iris_transforms.ModelViewMat");
  		if (parameters.hasChunkOffset) {
- 			boolean doInjection = root.replaceReferenceExpressionsReport(t, "gl_ModelViewMatrix",
+-			tree.parseAndInjectNodes(t, ASTInjectionPoint.BEFORE_FUNCTIONS,
+-				"mat4 _iris_internal_translate(vec3 offset) {" + "return mat4(1.0, 0.0, 0.0, 0.0," + "0.0, 1.0, 0.0, 0.0," + "0.0, 0.0, 1.0, 0.0," + "offset.x, offset.y, offset.z, 1.0); }");
+-			transform.append(" * _iris_internal_translate(iris_transforms.ModelOffset)");
++			boolean doInjection = root.replaceReferenceExpressionsReport(t, "gl_ModelViewMatrix",
++				"(iris_transforms.ModelViewMat * _iris_internal_translate(iris_transforms.ModelOffset))");
++			if (doInjection) {
++				tree.parseAndInjectNodes(t, ASTInjectionPoint.BEFORE_FUNCTIONS,
++					"mat4 _iris_internal_translate(vec3 offset) {" +
++						"return mat4(1.0, 0.0, 0.0, 0.0," +
++						"0.0, 1.0, 0.0, 0.0," +
++						"0.0, 0.0, 1.0, 0.0," +
++						"offset.x, offset.y, offset.z, 1.0); }");
++			}
++		} else if (parameters.inputs.isNewLines()) {
++			tree.parseAndInjectNodes(t, ASTInjectionPoint.BEFORE_DECLARATIONS,
++				"const float iris_VIEW_SHRINK = 1.0 - (1.0 / 256.0);",
++				"const mat4 iris_VIEW_SCALE = mat4(" +
++					"iris_VIEW_SHRINK, 0.0, 0.0, 0.0," +
++					"0.0, iris_VIEW_SHRINK, 0.0, 0.0," +
++					"0.0, 0.0, iris_VIEW_SHRINK, 0.0," +
++					"0.0, 0.0, 0.0, 1.0);");
++			root.replaceReferenceExpressions(t, "gl_ModelViewMatrix",
++				"(iris_VIEW_SCALE * iris_transforms.ModelViewMat)");
++		} else {
++			root.rename("gl_ModelViewMatrix", "iris_transforms.ModelViewMat");
+ 		}
+-		transform.append(")");
+-		root.replaceReferenceExpressions(t, "gl_ModelViewMatrix", transform.toString());
+ 
+ 		root.rename("gl_ProjectionMatrix", "iris_ProjMat");
+ 	}

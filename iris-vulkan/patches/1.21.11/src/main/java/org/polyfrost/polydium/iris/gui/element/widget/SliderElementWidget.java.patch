@@ -1,61 +1,40 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/element/widget/SliderElementWidget.java b/src/main/java/org/polyfrost/polydium/iris/gui/element/widget/SliderElementWidget.java
 --- a/src/main/java/org/polyfrost/polydium/iris/gui/element/widget/SliderElementWidget.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/gui/element/widget/SliderElementWidget.java
-@@ -7,7 +7,6 @@ import net.minecraft.client.gui.Font;
- import net.minecraft.client.gui.GuiGraphics;
+@@ -4,7 +4,7 @@ import org.polyfrost.polydium.iris.gui.GuiUtil;
+ import org.polyfrost.polydium.iris.shaderpack.option.menu.OptionMenuStringOptionElement;
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.gui.Font;
+-import net.minecraft.client.gui.GuiGraphicsExtractor;
++import net.minecraft.client.gui.GuiGraphics;
  import net.minecraft.client.gui.navigation.ScreenAxis;
  import net.minecraft.client.gui.navigation.ScreenDirection;
--import net.minecraft.client.gui.screens.Screen;
  import net.minecraft.client.input.KeyEvent;
- import net.minecraft.client.input.MouseButtonEvent;
- import net.minecraft.util.Mth;
-@@ -27,8 +26,7 @@ public class SliderElementWidget extends StringElementWidget {
- 	public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float tickDelta, boolean hovered) {
- 		this.updateRenderParams(35);
- 
--
--		if (!hovered && !isFocused()) {
-+		if (!hovered && !isFocused() && !isDragging()) {
- 			if (usedKeyboard) {
- 				usedKeyboard = false;
- 				mouseDown = false;
-@@ -59,30 +59,31 @@ public class SliderElementWidget extends StringElementWidget {
- 			}
- 		}
- 
--		if (this.mouseDown && !usedKeyboard) {
--			// Release if the mouse went off the slider
--			if (!hovered) {
--				this.onReleased();
--			}
--
-+		if (isDragging()) {
- 			whileDragging(mouseX);
- 		}
+@@ -23,7 +23,7 @@ public class SliderElementWidget extends StringElementWidget {
  	}
  
-+	private boolean isDragging() {
-+		return this.mouseDown && !usedKeyboard;
-+	}
-+
- 	private void renderSlider(GuiGraphics guiGraphics) {
+ 	@Override
+-	public void render(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float tickDelta, boolean hovered) {
++	public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float tickDelta, boolean hovered) {
+ 		this.updateRenderParams(35);
+ 
+ 		if (!hovered && !isFocused() && !isDragging()) {
+@@ -68,7 +68,7 @@ public class SliderElementWidget extends StringElementWidget {
+ 		return this.mouseDown && !usedKeyboard;
+ 	}
+ 
+-	private void renderSlider(GuiGraphicsExtractor guiGraphics) {
++	private void renderSlider(GuiGraphics guiGraphics) {
  		GuiUtil.bindIrisWidgetsTexture();
  
  		// Draw background button
- 		GuiUtil.drawButton(guiGraphics, bounds.position().x(), bounds.position().y(), bounds.width(), bounds.height(), isFocused(), false);
- 		// Draw slider area
--		GuiUtil.drawButton(guiGraphics, bounds.position().x() + 2, bounds.position().y() + 2, bounds.width() - 4, bounds.height() - 4, false, true);
-+		GuiUtil.drawButton(guiGraphics, bounds.position().x() + 2, bounds.position().y() + 2, bounds.width() - 4, bounds.height() - 4,
-+			false, true);
- 
- 		// Range of x values the slider can occupy
- 		int sliderSpace = (bounds.width() - 8) - ACTIVE_SLIDER_WIDTH;
- 		// Position of slider
- 		int sliderPos = (bounds.position().x() + 4) + (int) (((float) valueIndex / (valueCount - 1)) * sliderSpace);
- 		// Draw slider
--		GuiUtil.drawButton(guiGraphics, sliderPos, bounds.position().y() + 4, ACTIVE_SLIDER_WIDTH, bounds.height() - 8, this.mouseDown, false);
-+		GuiUtil.drawButton(guiGraphics, sliderPos, bounds.position().y() + 4, ACTIVE_SLIDER_WIDTH, bounds.height() - 8, this.mouseDown,
-+			false);
+@@ -87,8 +87,7 @@ public class SliderElementWidget extends StringElementWidget {
  
  		// Draw value label
  		Font font = Minecraft.getInstance().font;
+-		guiGraphics.text(font, this.valueLabel, bounds.getCenterInAxis(ScreenAxis.HORIZONTAL) - (int) (font.width(this.valueLabel) * 0.5),
+-			bounds.position().y() + 7, 0xFFFFFFFF);
++		guiGraphics.drawString(font, this.valueLabel, bounds.getCenterInAxis(ScreenAxis.HORIZONTAL) - (int) (font.width(this.valueLabel) * 0.5), bounds.position().y() + 7, 0xFFFFFFFF);
+ 	}
+ 
+ 	private void whileDragging(int mouseX) {

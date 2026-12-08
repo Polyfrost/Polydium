@@ -1,20 +1,15 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinQuickPlayDev.java b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinQuickPlayDev.java
 --- a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinQuickPlayDev.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinQuickPlayDev.java
-@@ -4,16 +4,6 @@ import org.polyfrost.polydium.iris.platform.IrisPlatformHelpers;
- import net.minecraft.client.Minecraft;
- import net.minecraft.client.gui.screens.TitleScreen;
- import net.minecraft.client.quickplay.QuickPlay;
--import net.minecraft.world.Difficulty;
--import net.minecraft.world.flag.FeatureFlag;
--import net.minecraft.world.flag.FeatureFlagSet;
--import net.minecraft.world.flag.FeatureFlags;
--import net.minecraft.world.level.GameType;
--import net.minecraft.world.level.LevelSettings;
--import net.minecraft.world.level.WorldDataConfiguration;
--import net.minecraft.world.level.gamerules.GameRules;
--import net.minecraft.world.level.levelgen.WorldOptions;
--import net.minecraft.world.level.levelgen.presets.WorldPresets;
- import org.spongepowered.asm.mixin.Mixin;
- import org.spongepowered.asm.mixin.injection.At;
- import org.spongepowered.asm.mixin.injection.Inject;
+@@ -18,9 +18,9 @@ public class MixinQuickPlayDev {
+ 
+ 			if (!minecraft.getLevelSource().levelExists(string)) {
+ 				//minecraft.createWorldOpenFlows().createFreshLevel(string, new LevelSettings(string, GameType.CREATIVE, false, Difficulty.HARD, true, new GameRules(FeatureFlagSet.of(FeatureFlags.MINECART_IMPROVEMENTS, FeatureFlags.REDSTONE_EXPERIMENTS)), WorldDataConfiguration.DEFAULT),
+-				//	WorldOptions.defaultWithRandomSeed(), WorldPresets::createNormalWorldDimensions, Minecraft.getInstance().gui.screen());
++				//	WorldOptions.defaultWithRandomSeed(), WorldPresets::createNormalWorldDimensions, Minecraft.getInstance().screen);
+ 			} else {
+-				minecraft.createWorldOpenFlows().openWorld(string, () -> minecraft.gui.setScreen(new TitleScreen()));
++				minecraft.createWorldOpenFlows().openWorld(string, () -> minecraft.setScreen(new TitleScreen()));
+ 			}
+ 		}
+ 	}

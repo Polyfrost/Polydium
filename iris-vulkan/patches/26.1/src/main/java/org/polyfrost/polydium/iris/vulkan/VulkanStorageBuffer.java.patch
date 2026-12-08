@@ -1,0 +1,33 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanStorageBuffer.java b/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanStorageBuffer.java
+--- a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanStorageBuffer.java
++++ b/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanStorageBuffer.java
+@@ -1,9 +1,9 @@
+ package org.polyfrost.polydium.iris.vulkan;
+ 
+ import com.mojang.blaze3d.buffers.GpuBuffer;
+-import com.mojang.blaze3d.buffers.GpuBufferSlice.MappedView;
+-import com.mojang.blaze3d.vulkan.VulkanDevice;
+-import com.mojang.blaze3d.vulkan.VulkanGpuBuffer;
++import org.polyfrost.polydium.vulkan.compat.VkMappedView;
++import org.polyfrost.polydium.vulkan.VulkanDevice;
++import org.polyfrost.polydium.vulkan.VulkanGpuBuffer;
+ import org.polyfrost.polydium.iris.Iris;
+ import org.lwjgl.system.MemoryStack;
+ import org.lwjgl.system.MemoryUtil;
+@@ -19,6 +19,7 @@ import static org.polyfrost.polydium.iris.vulkan.VulkanChecks.check;
+ import static org.lwjgl.vulkan.KHRSynchronization2.*;
+ 
+ public class VulkanStorageBuffer extends VulkanGpuBuffer {
++	private static final int USAGE_INDIRECT_PARAMETERS = 512;
+ 	private final VulkanDevice device;
+ 	private final long allocation;
+ 	private boolean closed;
+@@ -112,7 +113,7 @@ public class VulkanStorageBuffer extends VulkanGpuBuffer {
+ 	}
+ 
+ 	@Override
+-	public MappedView map(long offset, long length, boolean read, boolean write) {
++	public VkMappedView map(long offset, long length, boolean read, boolean write) {
+ 		throw new UnsupportedOperationException("storage buffers use staging uploads and readback buffers");
+ 	}
+ 

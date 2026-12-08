@@ -1,0 +1,42 @@
+diff --git a/src/main/resources/fabric.mod.json b/src/main/resources/fabric.mod.json
+--- a/src/main/resources/fabric.mod.json
++++ b/src/main/resources/fabric.mod.json
+@@ -29,6 +29,7 @@
+   "mixins": [
+     "polydium-iris.json",
+     "polydium-iris.fabric.json",
++    "polydium-iris.fantastic.json",
+     "polydium-iris.vertexformat.json",
+     "polydium-iris.bettermipmaps.json",
+     "polydium-iris.compat.sodium.json",
+@@ -38,26 +39,23 @@
+   ],
+   "accessWidener": "polydium-iris.accesswidener",
+   "depends": {
+-    "fabricloader": ">=0.19.0"
++    "fabricloader": ">=0.12.3"
+   },
+   "custom": {
+     "loom:injected_interfaces": {
+-      "com/mojang/blaze3d/pipeline/RenderTarget": [
++      "net/minecraft/class_276": [
+         "org/polyfrost/polydium/iris/mixinterface/RenderTargetInterface"
+       ],
+       "com/mojang/blaze3d/textures/GpuTexture": [
+         "org/polyfrost/polydium/iris/mixinterface/GpuTextureInterface"
+       ],
+-      "com/mojang/blaze3d/systems/RenderPassBackend": [
+-        "org/polyfrost/polydium/iris/mixinterface/RenderPassInterface"
+-      ],
+       "com/mojang/blaze3d/systems/RenderPass": [
+         "org/polyfrost/polydium/iris/mixinterface/RenderPassInterface"
+       ],
+-      "net/minecraft/client/renderer/rendertype/RenderType": [
++      "net/minecraft/class_1921": [
+         "org/polyfrost/polydium/iris/mixinterface/RenderTypeInterface"
+       ],
+-      "net/minecraft/client/renderer/ItemInHandRenderer": [
++      "net/minecraft/class_759": [
+         "org/polyfrost/polydium/iris/mixinterface/ItemInHandInterface"
+       ]
+     }

@@ -1,18 +1,14 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowMatrices.java b/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowMatrices.java
 --- a/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowMatrices.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowMatrices.java
-@@ -1,17 +1,15 @@
+@@ -1,6 +1,5 @@
  package org.polyfrost.polydium.iris.shadows;
  
--import com.mojang.blaze3d.platform.InputConstants;
+-import com.mojang.blaze3d.systems.RenderSystem;
  import com.mojang.blaze3d.vertex.PoseStack;
  import com.mojang.math.Axis;
  import org.polyfrost.polydium.iris.Iris;
--import org.polyfrost.polydium.iris.mixin.EndFlashAccess;
- import org.polyfrost.polydium.iris.pipeline.WorldRenderingPipeline;
- import net.minecraft.client.Minecraft;
--import net.minecraft.client.gui.screens.Screen;
- import net.minecraft.client.renderer.EndFlashState;
+@@ -10,6 +9,7 @@ import net.minecraft.client.renderer.EndFlashState;
  import net.minecraft.world.level.Level;
  import org.joml.Matrix4f;
  import org.lwjgl.glfw.GLFW;
@@ -20,37 +16,38 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowMatrices.ja
  
  public class ShadowMatrices {
  	public static final float NEAR = -100.05f;
-@@ -22,6 +20,17 @@ public class ShadowMatrices {
- 		return new Matrix4f().setOrthoSymmetric(halfPlaneLength * 2, halfPlaneLength * 2, nearPlane, farPlane);
+@@ -17,12 +17,12 @@ public class ShadowMatrices {
+ 
+ 	public static Matrix4f createOrthoMatrix(float halfPlaneLength, float nearPlane, float farPlane) {
+ 		//System.out.println("making a matrix with " + nearPlane + " / " + farPlane + " * " + halfPlaneLength);
+-		return new Matrix4f().setOrthoSymmetric(halfPlaneLength * 2, halfPlaneLength * 2, nearPlane, farPlane, RenderSystem.getDevice().isZZeroToOne());
++		return new Matrix4f().setOrthoSymmetric(halfPlaneLength * 2, halfPlaneLength * 2, nearPlane, farPlane);
  	}
  
-+	public static Matrix4f toMinusOneToOne(Matrix4f matrix) {
-+		Matrix4f m = new Matrix4f(matrix);
+ 	public static Matrix4f toMinusOneToOne(Matrix4f matrix) {
+ 		Matrix4f m = new Matrix4f(matrix);
+-		if (RenderSystem.getDevice().isZZeroToOne()) {
 +		if (VulkanActive.zZeroToOne()) {
-+			m.m02(2.0f * m.m02() - m.m03());
-+			m.m12(2.0f * m.m12() - m.m13());
-+			m.m22(2.0f * m.m22() - m.m23());
-+			m.m32(2.0f * m.m32() - m.m33());
-+		}
-+		return m;
-+	}
-+
+ 			m.m02(2.0f * m.m02() - m.m03());
+ 			m.m12(2.0f * m.m12() - m.m13());
+ 			m.m22(2.0f * m.m22() - m.m23());
+@@ -33,7 +33,6 @@ public class ShadowMatrices {
+ 
  	public static Matrix4f createPerspectiveMatrix(float fov) {
  		// This converts from degrees to radians.
+-		boolean zZeroToOne = RenderSystem.getDevice().isZZeroToOne();
  		float yScale = (float) (1.0f / Math.tan(Math.toRadians(fov) * 0.5f));
-@@ -37,11 +46,13 @@ public class ShadowMatrices {
+ 		return new Matrix4f(
+ 			// column 1
+@@ -41,9 +40,9 @@ public class ShadowMatrices {
+ 			// column 2
+ 			0f, yScale, 0f, 0f,
+ 			// column 3
+-			0f, 0f, (zZeroToOne ? FAR : (FAR + NEAR)) / (NEAR - FAR), -1.0F,
++			0f, 0f, (FAR + NEAR) / (NEAR - FAR), -1.0F,
+ 			// column 4
+-			0f, 0f, (RenderSystem.getDevice().isZZeroToOne() ? FAR : (2.0F * FAR)) * NEAR / (NEAR - FAR), 1f
++			0f, 0f, 2.0F * FAR * NEAR / (NEAR - FAR), 1f
  		);
  	}
  
--	public static void createBaselineModelViewMatrix(PoseStack target, float shadowAngle, float sunPathRotation, float nearPlane, float farPlane) {
-+	public static void createBaselineModelViewMatrix(PoseStack target, float shadowAngle, float sunPathRotation, float nearPlane,
-+		float farPlane) {
- 		target.last().normal().identity();
- 		target.last().pose().identity();
- 
--		if (Minecraft.getInstance().level.dimension() == Level.END && Iris.getPipelineManager().getPipeline().map(WorldRenderingPipeline::supportsEndFlash).orElse(false)) {
-+		if (Minecraft.getInstance().level.dimension() == Level.END && Iris.getPipelineManager().getPipeline()
-+			.map(WorldRenderingPipeline::supportsEndFlash).orElse(false)) {
- 
- 			EndFlashState state = Minecraft.getInstance().level.endFlashState();
- 			float skyAngle = state.getXAngle();

@@ -1,0 +1,32 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/vertices/block_rendering/MixinChunkRebuildTask.java b/src/main/java/org/polyfrost/polydium/iris/mixin/vertices/block_rendering/MixinChunkRebuildTask.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/vertices/block_rendering/MixinChunkRebuildTask.java
+@@ -0,0 +1,27 @@
++package org.polyfrost.polydium.iris.mixin.vertices.block_rendering;
++
++import it.unimi.dsi.fastutil.objects.Object2IntMap;
++import org.polyfrost.polydium.iris.shaderpack.materialmap.WorldRenderingSettings;
++import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;
++import net.minecraft.world.level.block.state.BlockState;
++import org.spongepowered.asm.mixin.Mixin;
++import org.spongepowered.asm.mixin.Unique;
++
++/**
++ * Captures and tracks the current block being rendered.
++ * <p>
++ * Uses a priority of 999 so that we apply before Indigo's mixins.
++ */
++@Mixin(value = SectionRenderDispatcher.RenderSection.RebuildTask.class, priority = 999)
++public class MixinChunkRebuildTask {
++	// Resolve the ID map on the main thread to avoid thread safety issues
++	@Unique
++	private final Object2IntMap<BlockState> blockStateIds = getBlockStateIds();
++
++	@Unique
++	private Object2IntMap<BlockState> getBlockStateIds() {
++		return WorldRenderingSettings.INSTANCE.getBlockStateIds();
++	}
++
++	// TODO: consider adding this back.
++}

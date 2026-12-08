@@ -1,0 +1,12 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/state_tracking/MixinRenderTarget.java b/src/main/java/org/polyfrost/polydium/iris/mixin/state_tracking/MixinRenderTarget.java
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/state_tracking/MixinRenderTarget.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/state_tracking/MixinRenderTarget.java
+@@ -41,7 +41,7 @@ public class MixinRenderTarget {
+ 	//@Inject(method = "bindWrite(Z)V", at = @At("RETURN"))
+ 	private void iris$onBindFramebuffer(boolean bl, CallbackInfo ci) {
+ 		// IntelliJ is wrong here. It doesn't understand how Mixin works.
+-		boolean mainBound = this == (Object) Minecraft.getInstance().gameRenderer.mainRenderTarget();
++		boolean mainBound = this == (Object) Minecraft.getInstance().getMainRenderTarget();
+ 
+ 		Iris.getPipelineManager().getPipeline().ifPresent(pipeline -> pipeline.setIsMainBound(mainBound));
+ 	}

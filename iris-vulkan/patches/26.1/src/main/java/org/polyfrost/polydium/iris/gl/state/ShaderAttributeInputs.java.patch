@@ -1,13 +1,53 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/gl/state/ShaderAttributeInputs.java b/src/main/java/org/polyfrost/polydium/iris/gl/state/ShaderAttributeInputs.java
 --- a/src/main/java/org/polyfrost/polydium/iris/gl/state/ShaderAttributeInputs.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/gl/state/ShaderAttributeInputs.java
-@@ -1,8 +1,8 @@
+@@ -1,9 +1,8 @@
  package org.polyfrost.polydium.iris.gl.state;
  
--import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+-import com.mojang.blaze3d.GpuFormat;
  import com.mojang.blaze3d.vertex.VertexFormat;
  import com.mojang.blaze3d.vertex.VertexFormatElement;
+-import org.polyfrost.polydium.iris.shaderpack.materialmap.WorldRenderingSettings;
 +import org.polyfrost.polydium.iris.vertices.IrisVertexFormats;
  
  import java.util.List;
  
+@@ -29,12 +28,10 @@ public class ShaderAttributeInputs {
+ 
+ 		if (format == null) {
+ 			// Sodium. Get current.
+-			format = WorldRenderingSettings.INSTANCE.getVertexFormat().getVertexFormat();
++			format = IrisVertexFormats.sodiumTerrain();
+ 		}
+ 
+-		format.getElements().forEach(n -> {
+-			var name = n.name();
+-
++		format.getElementAttributeNames().forEach(name -> {
+ 			if ("Color".equals(name) || "a_Color".equals(name)) {
+ 				color = true;
+ 			}
+@@ -62,14 +59,18 @@ public class ShaderAttributeInputs {
+ 
+ 		// Packs declare mc_Entity as a float, so it reads back zero and the transformer has to
+ 		// redeclare it. Zero here means there is nothing to fix.
++		List<String> names = format.getElementAttributeNames();
+ 		List<VertexFormatElement> elements = format.getElements();
+-		for (int index = 0; index < elements.size(); index++) {
++		for (int index = 0; index < names.size(); index++) {
+ 			VertexFormatElement element = elements.get(index);
+-			String name = element.name();
++			String name = names.get(index);
++
++			if (element.normalized() || element.type() == VertexFormatElement.Type.FLOAT) {
++				continue;
++			}
+ 
+-			if ("mc_Entity".equals(name) && (element.format().componentType() == GpuFormat.ComponentType.SINT_16 || element.format()
+-				.componentType() == GpuFormat.ComponentType.SINT_32)) {
+-				entityComponents = element.format().componentCount();
++			if ("mc_Entity".equals(name)) {
++				entityComponents = element.count();
+ 			}
+ 		}
+ 	}

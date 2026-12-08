@@ -1,19 +1,12 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/mixinterface/VulkanWorldPassAccess.java b/src/main/java/org/polyfrost/polydium/iris/mixinterface/VulkanWorldPassAccess.java
-new file mode 100644
---- /dev/null
+--- a/src/main/java/org/polyfrost/polydium/iris/mixinterface/VulkanWorldPassAccess.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/mixinterface/VulkanWorldPassAccess.java
-@@ -0,0 +1,14 @@
-+package org.polyfrost.polydium.iris.mixinterface;
-+
-+import org.polyfrost.polydium.vulkan.compat.RenderPassDescriptor;
+@@ -1,7 +1,7 @@
+ package org.polyfrost.polydium.iris.mixinterface;
+ 
+ import org.polyfrost.polydium.vulkan.compat.RenderPassDescriptor;
+-import com.mojang.blaze3d.systems.RenderPassBackend;
 +import org.polyfrost.polydium.vulkan.compat.RenderPassBackend;
-+import org.polyfrost.polydium.iris.vulkan.VulkanTextureState;
-+import org.polyfrost.polydium.iris.vulkan.VulkanWorldCommands;
-+
-+public interface VulkanWorldPassAccess {
-+	RenderPassBackend iris$createRenderPass(RenderPassDescriptor descriptor);
-+
-+	void iris$setWorldPass(VulkanWorldCommands pass);
-+
-+	void iris$setTextureState(VulkanTextureState textures);
-+}
+ import org.polyfrost.polydium.iris.vulkan.VulkanTextureState;
+ import org.polyfrost.polydium.iris.vulkan.VulkanWorldCommands;
+ 

@@ -1,32 +1,21 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/gl/texture/TextureAccess.java b/src/main/java/org/polyfrost/polydium/iris/gl/texture/TextureAccess.java
 --- a/src/main/java/org/polyfrost/polydium/iris/gl/texture/TextureAccess.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/gl/texture/TextureAccess.java
-@@ -1,13 +1,27 @@
- package org.polyfrost.polydium.iris.gl.texture;
+@@ -2,6 +2,7 @@ package org.polyfrost.polydium.iris.gl.texture;
  
-+import com.mojang.blaze3d.textures.GpuTextureView;
+ import com.mojang.blaze3d.textures.GpuTextureView;
  import org.polyfrost.polydium.iris.gl.sampler.GlSampler;
 +import net.minecraft.client.renderer.texture.AbstractTexture;
-+import org.polyfrost.polydium.iris.gl.sampler.SamplerHolder;
+ import org.polyfrost.polydium.iris.gl.sampler.SamplerHolder;
  
  import java.util.function.IntSupplier;
- 
- public interface TextureAccess {
+@@ -10,6 +11,9 @@ public interface TextureAccess {
  	TextureType getType();
  
-+	default GpuTextureView getTextureView() {
+ 	default GpuTextureView getTextureView() {
 +		if (this instanceof AbstractTexture texture) {
 +			return texture.getTextureView();
 +		}
-+		throw new UnsupportedOperationException("texture has not been ported to Vulkan: " + this.getClass().getSimpleName());
-+	}
-+
-+	default SamplerHolder.TextureBinding samplerBinding() {
-+		return new SamplerHolder.TextureBinding(this, this::getTextureView, this::getSampling);
-+	}
-+
- 	IntSupplier getTextureId();
+ 		throw new UnsupportedOperationException("texture has not been ported to Vulkan: " + this.getClass().getSimpleName());
+ 	}
  
--    GlSampler getSampling();
-+	GlSampler getSampling();
- }

@@ -1,22 +1,12 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/backend/WorldPassCommands.java b/src/main/java/org/polyfrost/polydium/iris/backend/WorldPassCommands.java
-new file mode 100644
---- /dev/null
+--- a/src/main/java/org/polyfrost/polydium/iris/backend/WorldPassCommands.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/backend/WorldPassCommands.java
-@@ -0,0 +1,17 @@
-+package org.polyfrost.polydium.iris.backend;
-+
-+import org.polyfrost.polydium.vulkan.compat.GpuFormat;
-+import com.mojang.blaze3d.buffers.GpuBufferSlice;
-+import org.polyfrost.polydium.vulkan.compat.RenderArea;
-+import com.mojang.blaze3d.textures.GpuTextureView;
+@@ -4,7 +4,7 @@ import org.polyfrost.polydium.vulkan.compat.GpuFormat;
+ import com.mojang.blaze3d.buffers.GpuBufferSlice;
+ import org.polyfrost.polydium.vulkan.compat.RenderArea;
+ import com.mojang.blaze3d.textures.GpuTextureView;
+-import com.mojang.blaze3d.systems.RenderPassBackend;
 +import org.polyfrost.polydium.vulkan.compat.RenderPassBackend;
-+
-+import java.util.List;
-+
-+public interface WorldPassCommands extends RenderPassBackend, IrisRenderPass {
-+	void end();
-+
-+	public long getTexelBufferView(GpuBufferSlice slice, GpuFormat format);
-+
-+	public void setAttachments(List<GpuTextureView> colors, GpuTextureView depth, RenderArea area);
-+}
+ 
+ import java.util.List;
+ 

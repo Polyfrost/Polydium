@@ -1,0 +1,29 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/compat/dh/IrisDhVertexBuffer.java b/src/main/java/org/polyfrost/polydium/iris/compat/dh/IrisDhVertexBuffer.java
+--- a/src/main/java/org/polyfrost/polydium/iris/compat/dh/IrisDhVertexBuffer.java
++++ b/src/main/java/org/polyfrost/polydium/iris/compat/dh/IrisDhVertexBuffer.java
+@@ -2,8 +2,8 @@ package org.polyfrost.polydium.iris.compat.dh;
+ 
+ import com.mojang.blaze3d.systems.RenderSystem;
+ import com.mojang.blaze3d.buffers.GpuBuffer;
+-import com.mojang.blaze3d.IndexType;
+-import com.mojang.blaze3d.PrimitiveTopology;
++import com.mojang.blaze3d.vertex.VertexFormat;
++import org.polyfrost.polydium.vulkan.compat.IndexType;
+ import com.seibel.distanthorizons.api.interfaces.render.renderDef.objects.IDhApiVertexBufferWrapper;
+ import net.minecraft.client.Minecraft;
+ 
+@@ -57,12 +57,12 @@ public class IrisDhVertexBuffer implements IDhApiVertexBufferWrapper {
+ 	}
+ 
+ 	public GpuBuffer getIndexBuffer() {
+-		return this.indices != null ? this.indices : RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS)
++		return this.indices != null ? this.indices : RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS)
+ 			.getBuffer(this.getIndexCount());
+ 	}
+ 
+ 	public IndexType getIndexType() {
+-		return this.indices != null ? IndexType.INT : RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS).type();
++		return this.indices != null ? IndexType.INT : IndexType.valueOf(RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS).type().name());
+ 	}
+ 
+ 	@Override

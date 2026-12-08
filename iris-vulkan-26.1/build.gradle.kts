@@ -6,8 +6,8 @@ plugins {
 }
 
 val irisPatches = rootDir.resolve("iris-vulkan/patches.sh").path
-for (dir in listOf(rootDir.resolve("iris-vulkan"), projectDir)) providers.exec {
-    commandLine("bash", irisPatches, "apply", dir.path)
+providers.exec {
+    commandLine("bash", irisPatches, "apply", projectDir.path)
     isIgnoreExitValue = true
 }.let { if (it.result.get().exitValue != 0) error(it.standardError.asText.get()) }
 tasks.register<Exec>("rebuildIrisPatches") { commandLine("bash", irisPatches, "rebuild", projectDir.path) }
@@ -61,7 +61,7 @@ dependencies {
     compileOnly("org.antlr:antlr4-runtime:4.13.1")
     compileOnly("io.github.douira:glsl-transformer:3.0.0-pre3")
     compileOnly("org.anarres:jcpp:1.4.14")
-    compileOnly(files(rootDir.resolve("iris-vulkan/libs/DHApi.jar")))
+    compileOnly(files("libs/DHApi.jar"))
     compileOnly("org.lwjgl:lwjgl-vulkan:3.4.1")
     compileOnly("org.lwjgl:lwjgl-vma:3.4.1")
     compileOnly("org.lwjgl:lwjgl-shaderc:3.4.1")

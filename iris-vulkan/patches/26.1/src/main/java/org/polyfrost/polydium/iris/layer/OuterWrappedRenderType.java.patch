@@ -1,0 +1,57 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/layer/OuterWrappedRenderType.java b/src/main/java/org/polyfrost/polydium/iris/layer/OuterWrappedRenderType.java
+--- a/src/main/java/org/polyfrost/polydium/iris/layer/OuterWrappedRenderType.java
++++ b/src/main/java/org/polyfrost/polydium/iris/layer/OuterWrappedRenderType.java
+@@ -1,12 +1,10 @@
+ package org.polyfrost.polydium.iris.layer;
+ 
+ import com.mojang.blaze3d.pipeline.RenderTarget;
+-import com.mojang.blaze3d.PrimitiveTopology;
++import com.mojang.blaze3d.vertex.MeshData;
+ import com.mojang.blaze3d.pipeline.RenderPipeline;
+ import com.mojang.blaze3d.vertex.VertexFormat;
+ import net.minecraft.client.renderer.RenderPipelines;
+-import net.minecraft.client.renderer.rendertype.OutputTarget;
+-import net.minecraft.client.renderer.rendertype.PreparedRenderType;
+ import net.minecraft.client.renderer.rendertype.RenderSetup;
+ import net.minecraft.client.renderer.rendertype.RenderType;
+ import org.jetbrains.annotations.Nullable;
+@@ -59,10 +57,10 @@ public class OuterWrappedRenderType extends RenderType {
+ 	}
+ 
+ 	@Override
+-	public PreparedRenderType prepare() {
+-		var x = wrapped.prepare();
+-		((WrappedPreparedRenderType) (Object) x).setRenderWrapper(extra);
+-		return x;
++	public void draw(MeshData meshData) {
++		extra.setup();
++		wrapped.draw(meshData);
++		extra.clear();
+ 	}
+ 
+ 	@Override
+@@ -91,18 +89,18 @@ public class OuterWrappedRenderType extends RenderType {
+ 	}
+ 
+ 	@Override
+-	public VertexFormat format() {
+-		return wrapped.format();
++	public int bufferSize() {
++		return wrapped.bufferSize();
+ 	}
+ 
+ 	@Override
+-	public PrimitiveTopology primitiveTopology() {
+-		return wrapped.primitiveTopology();
++	public VertexFormat format() {
++		return wrapped.format();
+ 	}
+ 
+ 	@Override
+-	public OutputTarget outputTarget() {
+-		return wrapped.outputTarget();
++	public VertexFormat.Mode mode() {
++		return wrapped.mode();
+ 	}
+ 
+ 	@Override

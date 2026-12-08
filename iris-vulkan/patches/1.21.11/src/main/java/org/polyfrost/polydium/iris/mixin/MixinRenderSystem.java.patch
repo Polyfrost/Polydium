@@ -1,40 +1,25 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinRenderSystem.java b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinRenderSystem.java
 --- a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinRenderSystem.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinRenderSystem.java
-@@ -1,30 +1,22 @@
+@@ -1,6 +1,6 @@
  package org.polyfrost.polydium.iris.mixin;
  
--import com.mojang.blaze3d.shaders.ShaderSource;
--import com.mojang.blaze3d.shaders.ShaderType;
 -import com.mojang.blaze3d.systems.RenderSystem;
--import com.mojang.blaze3d.textures.GpuSampler;
--import com.mojang.blaze3d.textures.GpuTexture;
--import com.mojang.blaze3d.textures.GpuTextureView;
 +import net.minecraft.client.Minecraft;
  import org.polyfrost.polydium.iris.Iris;
  import org.polyfrost.polydium.iris.gl.GLDebug;
  import org.polyfrost.polydium.iris.gl.IrisRenderSystem;
--import org.polyfrost.polydium.iris.pbr.TextureTracker;
- import org.polyfrost.polydium.iris.samplers.IrisSamplers;
--import net.minecraft.resources.Identifier;
- import org.spongepowered.asm.mixin.Mixin;
- import org.spongepowered.asm.mixin.injection.At;
+@@ -10,10 +10,10 @@ import org.spongepowered.asm.mixin.injection.At;
  import org.spongepowered.asm.mixin.injection.Inject;
  import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  
--import java.util.function.BiFunction;
--
 -@Mixin(RenderSystem.class)
 +@Mixin(Minecraft.class)
  public class MixinRenderSystem {
 -	@Inject(method = "initRenderer", at = @At("RETURN"), remap = false)
--	private static void iris$onRendererInit(long l, int i, boolean bl, ShaderSource shaderSource, boolean bl2, CallbackInfo ci) {
--		Iris.duringRenderSystemInit();
+-	private static void iris$onRendererInit(CallbackInfo ci) {
 +	@Inject(method = "<init>", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;initRenderer", shift = At.Shift.AFTER))
 +	private void iris$onRendererInit(CallbackInfo ci) {
-+		Iris.initializeRenderBackend();
+ 		Iris.initializeRenderBackend();
  		GLDebug.reloadDebugState();
-+		Iris.duringRenderSystemInit();
- 		IrisRenderSystem.initRenderer();
- 		IrisSamplers.initRenderer();
- 		Iris.onRenderSystemInit();
+ 		Iris.duringRenderSystemInit();

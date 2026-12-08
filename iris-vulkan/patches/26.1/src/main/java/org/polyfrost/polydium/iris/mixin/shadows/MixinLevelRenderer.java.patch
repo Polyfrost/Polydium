@@ -1,0 +1,30 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/shadows/MixinLevelRenderer.java b/src/main/java/org/polyfrost/polydium/iris/mixin/shadows/MixinLevelRenderer.java
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/shadows/MixinLevelRenderer.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/shadows/MixinLevelRenderer.java
+@@ -21,6 +21,12 @@ public class MixinLevelRenderer implements CullingDataCache {
+ 	private ObjectArrayList<SectionRenderDispatcher.RenderSection> savedRenderChunks = new ObjectArrayList<>(69696);
+ 
+ 
++	@Shadow
++	private double prevCamRotX;
++
++	@Shadow
++	private double prevCamRotY;
++
+ 	@Unique
+ 	private double savedLastCameraX;
+ 
+@@ -52,5 +58,13 @@ public class MixinLevelRenderer implements CullingDataCache {
+ 		visibleSections = savedRenderChunks;
+ 		savedRenderChunks = tmpList;
+ 		double tmp;
++
++		tmp = prevCamRotX;
++		prevCamRotX = savedLastCameraPitch;
++		savedLastCameraPitch = tmp;
++
++		tmp = prevCamRotY;
++		prevCamRotY = savedLastCameraYaw;
++		savedLastCameraYaw = tmp;
+ 	}
+ }

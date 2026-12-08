@@ -1,0 +1,12 @@
+diff --git a/src/main/resources/assets/polydium_iris/lang/en_us.json b/src/main/resources/assets/polydium_iris/lang/en_us.json
+--- a/src/main/resources/assets/polydium_iris/lang/en_us.json
++++ b/src/main/resources/assets/polydium_iris/lang/en_us.json
+@@ -10,7 +10,7 @@
+   "iris.load.failure.shader": "The shaderpack failed to load! Please report the error to the shader developer. ",
+   "iris.load.failure.generic": "Iris encountered an issue trying to load the shader; please report this to Iris developers. ",
+   "iris.shaders.ssbofailure": "The shader requested a specific feature (SSBO) that is not supported by your GPU, it may not work correctly.",
+-  "polydium_iris.keybind.reload": "Reload Shaders (F3 + )",
++  "polydium_iris.keybind.reload": "Reload Shaders",
+   "polydium_iris.keybind.shaderPackSelection": "Shaderpack Selection Screen",
+   "polydium_iris.keybind.wireframe": "Wireframe (SP only)",
+   "polydium_iris.keybind.toggleShaders": "Toggle Shaders",

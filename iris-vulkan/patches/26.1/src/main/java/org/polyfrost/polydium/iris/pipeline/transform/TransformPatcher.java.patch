@@ -1,152 +1,95 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/TransformPatcher.java b/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/TransformPatcher.java
 --- a/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/TransformPatcher.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/TransformPatcher.java
-@@ -1,5 +1,6 @@
- package org.polyfrost.polydium.iris.pipeline.transform;
- 
-+import com.mojang.blaze3d.systems.RenderSystem;
- import io.github.douira.glsl_transformer.ast.node.Profile;
- import io.github.douira.glsl_transformer.ast.node.TranslationUnit;
- import io.github.douira.glsl_transformer.ast.node.Version;
-@@ -34,13 +38,21 @@ import org.polyfrost.polydium.iris.pipeline.transform.transformer.CompositeCoreT
+@@ -9,7 +9,6 @@ import io.github.douira.glsl_transformer.ast.print.PrintType;
+ import io.github.douira.glsl_transformer.ast.query.Root;
+ import io.github.douira.glsl_transformer.ast.query.RootSupplier;
+ import io.github.douira.glsl_transformer.ast.transform.EnumASTTransformer;
+-import io.github.douira.glsl_transformer.ast.transform.SingleASTTransformer;
+ import io.github.douira.glsl_transformer.ast.transform.TransformationException;
+ import io.github.douira.glsl_transformer.parser.ParsingException;
+ import io.github.douira.glsl_transformer.token_filter.ChannelFilter;
+@@ -23,7 +22,6 @@ import org.polyfrost.polydium.iris.Iris;
+ import org.polyfrost.polydium.iris.gl.IrisLimits;
+ import org.polyfrost.polydium.iris.gl.blending.AlphaTest;
+ import org.polyfrost.polydium.iris.gl.shader.ShaderCompileException;
+-import org.polyfrost.polydium.iris.gl.shader.ShaderType;
+ import org.polyfrost.polydium.iris.gl.state.ShaderAttributeInputs;
+ import org.polyfrost.polydium.iris.gl.texture.TextureType;
+ import org.polyfrost.polydium.iris.helpers.Tri;
+@@ -40,7 +38,6 @@ import org.polyfrost.polydium.iris.pipeline.transform.transformer.CompositeCoreT
  import org.polyfrost.polydium.iris.pipeline.transform.transformer.CompositeTransformer;
  import org.polyfrost.polydium.iris.pipeline.transform.transformer.DHGenericTransformer;
  import org.polyfrost.polydium.iris.pipeline.transform.transformer.DHTerrainTransformer;
-+import org.polyfrost.polydium.iris.pipeline.transform.transformer.GlintTransformer;
+-import org.polyfrost.polydium.iris.pipeline.transform.transformer.DepthTransformer;
+ import org.polyfrost.polydium.iris.pipeline.transform.transformer.GlintTransformer;
  import org.polyfrost.polydium.iris.pipeline.transform.transformer.LayoutTransformer;
  import org.polyfrost.polydium.iris.pipeline.transform.transformer.SodiumCoreTransformer;
- import org.polyfrost.polydium.iris.pipeline.transform.transformer.SodiumTransformer;
- import org.polyfrost.polydium.iris.pipeline.transform.transformer.TextureTransformer;
- import org.polyfrost.polydium.iris.pipeline.transform.transformer.VanillaCoreTransformer;
- import org.polyfrost.polydium.iris.pipeline.transform.transformer.VanillaTransformer;
-+import org.polyfrost.polydium.iris.pipeline.transform.vulkan.VulkanResourceTransformer;
-+import org.polyfrost.polydium.iris.pipeline.transform.vulkan.VulkanShaderPatcher;
-+import org.polyfrost.polydium.iris.samplers.ProgramSamplers;
-+import org.polyfrost.polydium.iris.samplers.SamplerBindingPlan;
+@@ -55,6 +52,7 @@ import org.polyfrost.polydium.iris.samplers.SamplerBindingPlan;
  import org.polyfrost.polydium.iris.shaderpack.texture.TextureStage;
-+import org.polyfrost.polydium.iris.targets.ColorAttachmentPlan;
-+import org.polyfrost.polydium.iris.uniforms.buffer.DrawUniforms;
+ import org.polyfrost.polydium.iris.targets.ColorAttachmentPlan;
+ import org.polyfrost.polydium.iris.uniforms.buffer.DrawUniforms;
 +import org.polyfrost.polydium.iris.vulkan.VulkanPackResources;
  import org.antlr.v4.runtime.Token;
  import org.apache.logging.log4j.LogManager;
  import org.apache.logging.log4j.Logger;
-@@ -49,6 +61,7 @@ import java.util.EnumMap;
- import java.util.List;
- import java.util.Map;
- import java.util.Objects;
-+import java.util.Set;
- import java.util.regex.Matcher;
- import java.util.regex.Pattern;
- 
-@@ -292,56 +307,79 @@ public class TransformPatcher {
+@@ -211,7 +209,6 @@ public class TransformPatcher {
+ 					CommonTransformer.transformTextureFunctions(transformer, root);
+ 					GlintTransformer.transform(transformer, tree, root, parameters);
+ 					TextureTransformer.transform(transformer, tree, root, parameters.getTextureStage(), parameters.getTextureMap());
+-					CommonTransformer.transformDepth(transformer, tree, root, parameters);
+ 					CompatibilityTransformer.transformEach(transformer, tree, root, parameters);
+ 				});
+ 			}
+@@ -319,9 +316,9 @@ public class TransformPatcher {
+ 				inputs.put(stage, source);
+ 			}
+ 		});
+-		var samplers = vulkan ? ((org.polyfrost.polydium.iris.vulkan.VulkanPackResources) resources.getPackSamplers().getResources())
++		var samplers = vulkan ? ((VulkanPackResources) resources.getPackSamplers().getResources())
+ 			.assign(resources) : null;
+-		var buffers = vulkan ? ((org.polyfrost.polydium.iris.vulkan.VulkanPackResources) resources.getPackSamplers().getResources())
++		var buffers = vulkan ? ((VulkanPackResources) resources.getPackSamplers().getResources())
+ 			.assignStorageBuffers(resources) : Int2IntMaps.EMPTY_MAP;
+ 		var key = new ProgramCacheKey(Map.copyOf(inputs), samplers, buffers,
+ 			outputs == null ? null : outputs.outputLocations(), outputs == null ? 0 : outputs.attachmentCount(),
+@@ -334,30 +331,6 @@ public class TransformPatcher {
  		return result;
  	}
  
--	public static Map<PatchShaderType, String> patchVanilla(
--		String name, String vertex, String geometry, String tessControl, String tessEval, String fragment,
--		AlphaTest alpha, boolean isLines, boolean isClouds,
--		boolean hasChunkOffset,
--		ShaderAttributeInputs inputs,
--		Object2ObjectMap<Tri<String, TextureType, TextureStage>, String> textureMap) {
--		return transform(name, vertex, geometry, tessControl, tessEval, fragment,
--			new VanillaParameters(Patch.VANILLA, textureMap, alpha, isLines, isClouds, hasChunkOffset, inputs, geometry != null, tessControl != null || tessEval != null));
-+	public static PatchedShader patchProgram(String name, Map<PatchShaderType, String> sources, ProgramSamplers resources,
-+		DrawUniforms uniforms, ColorAttachmentPlan.Program outputs) {
-+		boolean vulkan = GraphicsBackend.isVulkan();
-+		var inputs = new EnumMap<PatchShaderType, String>(PatchShaderType.class);
-+		sources.forEach((stage, source) -> {
-+			if (source != null) {
-+				inputs.put(stage, source);
-+			}
-+		});
-+		var samplers = vulkan ? ((VulkanPackResources) resources.getPackSamplers().getResources())
-+			.assign(resources) : null;
-+		var buffers = vulkan ? ((VulkanPackResources) resources.getPackSamplers().getResources())
-+			.assignStorageBuffers(resources) : Int2IntMaps.EMPTY_MAP;
-+		var key = new ProgramCacheKey(Map.copyOf(inputs), samplers, buffers,
-+			outputs == null ? null : outputs.outputLocations(), outputs == null ? 0 : outputs.attachmentCount(),
-+			uniforms.registeredUniforms(), uniforms.plan(), vulkan);
-+		var result = programCache.computeIfAbsent(key, unused -> VulkanShaderPatcher.patch(key.sources(), key.samplers(), outputs,
-+			key.registered()::contains, key.uniforms(), key.vulkan(), key.buffers()));
-+		if (Iris.getIrisConfig() != null && Iris.getIrisConfig().areDebugOptionsEnabled()) {
-+			ShaderPrinter.printProgram(name).addSources(result.sources()).print();
-+		}
-+		return result;
- 	}
- 
+-	public static String patchDepth(String input, ShaderType type) {
+-		if (input == null) {
+-			return null;
+-		}
 -
--	public static Map<PatchShaderType, String> patchDHTerrain(
--		String name, String vertex, String tessControl, String tessEval, String geometry, String fragment,
--		Object2ObjectMap<Tri<String, TextureType, TextureStage>, String> textureMap) {
-+	public static Map<PatchShaderType, String> patchVanilla(String name, String vertex, String geometry, String tessControl,
-+		String tessEval, String fragment, AlphaTest alpha, boolean isLines, boolean isClouds, boolean hasChunkOffset,
-+		ShaderAttributeInputs inputs, Object2ObjectMap<Tri<String, TextureType, TextureStage>, String> textureMap,
-+		Set<String> textureOverrides) {
- 		return transform(name, vertex, geometry, tessControl, tessEval, fragment,
--			new DHParameters(Patch.DH_TERRAIN, textureMap));
-+			new VanillaParameters(Patch.VANILLA, textureMap, textureOverrides, alpha, isLines, isClouds, hasChunkOffset, inputs,
-+				geometry != null, tessControl != null || tessEval != null));
- 	}
- 
-+	public static Map<PatchShaderType, String> patchDHTerrain(String name, String vertex, String tessControl, String tessEval,
-+		String geometry, String fragment, Object2ObjectMap<Tri<String, TextureType, TextureStage>, String> textureMap,
-+		Set<String> textureOverrides) {
-+		return transform(name, vertex, geometry, tessControl, tessEval, fragment,
-+			new DHParameters(Patch.DH_TERRAIN, textureMap, textureOverrides));
-+	}
- 
--	public static Map<PatchShaderType, String> patchDHGeneric(
--		String name, String vertex, String tessControl, String tessEval, String geometry, String fragment,
--		Object2ObjectMap<Tri<String, TextureType, TextureStage>, String> textureMap) {
-+	public static Map<PatchShaderType, String> patchDHGeneric(String name, String vertex, String tessControl, String tessEval,
-+		String geometry, String fragment, Object2ObjectMap<Tri<String, TextureType, TextureStage>, String> textureMap,
-+		Set<String> textureOverrides) {
- 		return transform(name, vertex, geometry, tessControl, tessEval, fragment,
--			new DHParameters(Patch.DH_GENERIC, textureMap));
-+			new DHParameters(Patch.DH_GENERIC, textureMap, textureOverrides));
- 
- 	}
- 
--	public static Map<PatchShaderType, String> patchSodium(String name, String vertex, String geometry, String tessControl, String tessEval, String fragment,
--														   AlphaTest alpha,
--														   Object2ObjectMap<Tri<String, TextureType, TextureStage>, String> textureMap, boolean shadow) {
-+	public static Map<PatchShaderType, String> patchSodium(String name, String vertex, String geometry, String tessControl, String tessEval,
-+		String fragment, AlphaTest alpha, Object2ObjectMap<Tri<String, TextureType, TextureStage>, String> textureMap,
-+		Set<String> textureOverrides, boolean shadow) {
- 		return transform(name, vertex, geometry, tessControl, tessEval, fragment,
--			new SodiumParameters(Patch.SODIUM, textureMap, alpha, shadow));
-+			new SodiumParameters(Patch.SODIUM, textureMap, textureOverrides, alpha, shadow));
- 	}
- 
--	public static Map<PatchShaderType, String> patchComposite(
--		String name, String vertex, String geometry, String fragment,
--		TextureStage stage,
--		Object2ObjectMap<Tri<String, TextureType, TextureStage>, String> textureMap) {
--		return transform(name, vertex, geometry, null, null, fragment, new TextureStageParameters(Patch.COMPOSITE, stage, textureMap));
-+	public static Map<PatchShaderType, String> patchComposite(String name, String vertex, String geometry, String fragment,
-+		TextureStage stage, Object2ObjectMap<Tri<String, TextureType, TextureStage>, String> textureMap, Set<String> textureOverrides) {
-+		return transform(name, vertex, geometry, null, null, fragment,
-+			new TextureStageParameters(Patch.COMPOSITE, stage, textureMap, textureOverrides));
- 	}
- 
--	public static String patchCompute(
--		String name, String compute,
--		TextureStage stage,
--		Object2ObjectMap<Tri<String, TextureType, TextureStage>, String> textureMap) {
--		return transformCompute(name, compute, new ComputeParameters(Patch.COMPUTE, stage, textureMap))
--			.getOrDefault(PatchShaderType.COMPUTE, null);
-+	public static String patchCompute(String name, String compute, TextureStage stage,
-+		Object2ObjectMap<Tri<String, TextureType, TextureStage>, String> textureMap, Set<String> textureOverrides) {
-+		return transformCompute(name, compute, new ComputeParameters(Patch.COMPUTE, stage, textureMap, textureOverrides)).getOrDefault(
-+			PatchShaderType.COMPUTE, null);
-+	}
-+
-+	private record ProgramCacheKey(Map<PatchShaderType, String> sources, SamplerBindingPlan samplers, Int2IntMap buffers, List<Integer> outputs, int attachmentCount, Set<String> registered, UniformPlan uniforms, boolean vulkan) {
+-		Matcher matcher = versionPattern.matcher(input);
+-		if (!matcher.find()) {
+-			throw new IllegalArgumentException("No #version directive found in source code!");
+-		}
+-
+-		PatchShaderType patchType = PatchShaderType.fromGlShaderType(type)[0];
+-		boolean zZeroToOne = RenderSystem.getDevice().getDeviceInfo().isZZeroToOne();
+-		SingleASTTransformer<Parameters> depthTransformer = new SingleASTTransformer<>();
+-		depthTransformer.setRootSupplier(RootSupplier.PREFIX_UNORDERED_ED_EXACT);
+-		depthTransformer.setTokenFilter(parseTokenFilter);
+-		depthTransformer.setPrintType(PrintType.SIMPLE);
+-		depthTransformer.getLexer().version = Version.fromNumber(Integer.parseInt(matcher.group(1)));
+-		depthTransformer.setTransformation((tree, root) -> root.indexBuildSession(() -> {
+-			DepthTransformer.transform(depthTransformer, tree, root, patchType, false, zZeroToOne);
+-			DepthTransformer.transformPosition(depthTransformer, Map.of(patchType, tree), zZeroToOne, false);
+-		}));
+-		return depthTransformer.transform(input);
+-	}
+-
+ 	public static Map<PatchShaderType, String> patchVanilla(String name, String vertex, String geometry, String tessControl,
+ 		String tessEval, String fragment, AlphaTest alpha, boolean isLines, boolean isClouds, boolean hasChunkOffset,
+ 		ShaderAttributeInputs inputs, Object2ObjectMap<Tri<String, TextureType, TextureStage>, String> textureMap,
+@@ -405,7 +378,7 @@ public class TransformPatcher {
  	}
  
  	private static class CacheKey {
+-		final boolean zZeroToOne = RenderSystem.getDevice().getDeviceInfo().isZZeroToOne();
 +		final boolean zZeroToOne = RenderSystem.getDevice().isZZeroToOne();
-+		final boolean shadow;
+ 		final boolean shadow;
  		final Parameters parameters;
  		final String vertex;
- 		final String geometry;

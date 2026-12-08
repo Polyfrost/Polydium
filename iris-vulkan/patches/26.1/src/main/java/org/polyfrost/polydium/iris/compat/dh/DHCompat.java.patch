@@ -1,0 +1,12 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/compat/dh/DHCompat.java b/src/main/java/org/polyfrost/polydium/iris/compat/dh/DHCompat.java
+--- a/src/main/java/org/polyfrost/polydium/iris/compat/dh/DHCompat.java
++++ b/src/main/java/org/polyfrost/polydium/iris/compat/dh/DHCompat.java
+@@ -76,7 +76,7 @@ public class DHCompat {
+ 	private static SamplerHolder.TextureBinding depthBinding(String name, Supplier<DHCompat> compat, boolean opaque) {
+ 		return new SamplerHolder.TextureBinding(name, () -> {
+ 			var current = compat.get();
+-			return current == null || current.compat == null || current.compat.incompatiblePack() ? Minecraft.getInstance().gameRenderer.mainRenderTarget()
++			return current == null || current.compat == null || current.compat.incompatiblePack() ? Minecraft.getInstance().getMainRenderTarget()
+ 				.getDepthTextureView() : current.compat.getDepthTexture(opaque);
+ 		}, () -> GlSampler.NEAREST);
+ 	}

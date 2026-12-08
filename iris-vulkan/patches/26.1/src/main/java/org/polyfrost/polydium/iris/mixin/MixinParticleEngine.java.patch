@@ -1,21 +1,45 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinParticleEngine.java b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinParticleEngine.java
 --- a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinParticleEngine.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinParticleEngine.java
-@@ -2,16 +2,13 @@ package org.polyfrost.polydium.iris.mixin;
+@@ -2,34 +2,32 @@ package org.polyfrost.polydium.iris.mixin;
  
  import org.polyfrost.polydium.iris.Iris;
  import org.polyfrost.polydium.iris.pipeline.WorldRenderingPhase;
--import net.minecraft.client.Camera;
--import net.minecraft.client.particle.ParticleEngine;
--import net.minecraft.client.renderer.MultiBufferSource;
--import net.minecraft.client.renderer.SubmitNodeCollection;
- import net.minecraft.client.renderer.feature.ParticleFeatureRenderer;
+-import net.minecraft.client.renderer.feature.FeatureFrameContext;
+-import net.minecraft.client.renderer.feature.QuadParticleFeatureRenderer;
++import net.minecraft.client.renderer.feature.ParticleFeatureRenderer;
  import org.spongepowered.asm.mixin.Mixin;
  import org.spongepowered.asm.mixin.Unique;
  import org.spongepowered.asm.mixin.injection.At;
  import org.spongepowered.asm.mixin.injection.Inject;
  import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+-
+-import java.util.List;
 +import net.minecraft.client.renderer.SubmitNodeCollection;
  
  /**
   * Ensures that all particles are rendered with the textured_lit shader program.
+  */
+-@Mixin(QuadParticleFeatureRenderer.class)
++@Mixin(ParticleFeatureRenderer.class)
+ public class MixinParticleEngine {
+ 	@Unique
+ 	private WorldRenderingPhase lastPhase = WorldRenderingPhase.NONE;
+ 
+-	@Inject(method = "executeGroup", at = @At("HEAD"))
+-	private void iris$beginDrawingParticles(FeatureFrameContext context, int groupIndex, List<QuadParticleFeatureRenderer.Submit> submits, boolean strictlyOrdered, CallbackInfo ci) {
++	@Inject(method = "render", at = @At("HEAD"))
++	private void iris$beginDrawingParticles(SubmitNodeCollection nodeCollection, boolean translucent, CallbackInfo ci) {
+ 		Iris.getPipelineManager().getPipeline().ifPresent(pipeline -> {
+ 			lastPhase = pipeline.getPhase();
+ 			pipeline.setPhase(WorldRenderingPhase.PARTICLES);
+ 		});
+ 	}
+ 
+-	@Inject(method = "executeGroup", at = @At("RETURN"))
+-	private void iris$finishDrawingParticles(FeatureFrameContext context, int groupIndex, List<QuadParticleFeatureRenderer.Submit> submits, boolean strictlyOrdered, CallbackInfo ci) {
++	@Inject(method = "render", at = @At("RETURN"))
++	private void iris$finishDrawingParticles(SubmitNodeCollection nodeCollection, boolean translucent, CallbackInfo ci) {
+ 		Iris.getPipelineManager().getPipeline().ifPresent(pipeline -> pipeline.setPhase(lastPhase));
+ 	}
+ }

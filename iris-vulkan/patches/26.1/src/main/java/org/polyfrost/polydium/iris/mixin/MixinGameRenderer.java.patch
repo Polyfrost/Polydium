@@ -1,61 +1,71 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinGameRenderer.java b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinGameRenderer.java
 --- a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinGameRenderer.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinGameRenderer.java
-@@ -1,45 +1,31 @@
- package org.polyfrost.polydium.iris.mixin;
- 
--import com.google.common.collect.Lists;
- import com.mojang.blaze3d.platform.GLX;
- import com.mojang.blaze3d.systems.RenderSystem;
- import com.mojang.blaze3d.vertex.PoseStack;
- import org.polyfrost.polydium.iris.Iris;
--import net.irisshaders.iris.api.v0.IrisApi;
- import org.polyfrost.polydium.iris.gui.screen.ShaderPackScreen;
--import org.polyfrost.polydium.iris.pathways.HandRenderer;
--import org.polyfrost.polydium.iris.pipeline.ShaderRenderingPipeline;
--import org.polyfrost.polydium.iris.pipeline.WorldRenderingPhase;
+@@ -8,7 +8,6 @@ import org.polyfrost.polydium.iris.gui.screen.ShaderPackScreen;
  import org.polyfrost.polydium.iris.pipeline.WorldRenderingPipeline;
--import org.polyfrost.polydium.iris.pipeline.programs.ShaderKey;
--import org.polyfrost.polydium.iris.shadows.ShadowRenderer;
  import org.polyfrost.polydium.iris.uniforms.CapturedRenderingState;
  import org.polyfrost.polydium.iris.uniforms.SystemTimeUniforms;
 -import org.polyfrost.polydium.iris.vertices.ImmediateState;
--import net.minecraft.client.resources.model.ModelManager;
--import net.minecraft.util.Util;
  import net.minecraft.client.DeltaTracker;
  import net.minecraft.client.Minecraft;
  import net.minecraft.client.player.LocalPlayer;
- import net.minecraft.client.renderer.GameRenderer;
- import net.minecraft.client.renderer.ItemInHandRenderer;
--import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
--import net.minecraft.client.renderer.RenderBuffers;
- import net.minecraft.client.renderer.SubmitNodeCollector;
--import net.minecraft.server.packs.resources.ResourceManager;
-+import net.minecraft.client.resources.model.ModelManager;
-+import net.minecraft.util.Util;
- import org.spongepowered.asm.mixin.Final;
- import org.spongepowered.asm.mixin.Mixin;
- import org.spongepowered.asm.mixin.Shadow;
--import org.spongepowered.asm.mixin.Unique;
- import org.spongepowered.asm.mixin.injection.At;
- import org.spongepowered.asm.mixin.injection.Inject;
- import org.spongepowered.asm.mixin.injection.ModifyArgs;
+@@ -26,6 +25,7 @@ import org.spongepowered.asm.mixin.injection.ModifyArgs;
  import org.spongepowered.asm.mixin.injection.Redirect;
  import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
--import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
--
--import java.util.ArrayList;
 +import net.minecraft.client.renderer.RenderBuffers;
  
  @Mixin(GameRenderer.class)
  public class MixinGameRenderer {
-@@ -59,7 +45,7 @@ public class MixinGameRenderer {
- 	private void iris$logSystem(Minecraft minecraft, ItemInHandRenderer itemInHandRenderer, RenderBuffers renderBuffers, ModelManager modelManager, CallbackInfo ci) {
+@@ -42,45 +42,33 @@ public class MixinGameRenderer {
+ 	}
+ 
+ 	@Inject(method = "<init>", at = @At("TAIL"))
+-	private void iris$logSystem(Minecraft minecraft, ItemInHandRenderer itemInHandRenderer, ModelManager modelManager, CallbackInfo ci) {
++	private void iris$logSystem(Minecraft minecraft, ItemInHandRenderer itemInHandRenderer, RenderBuffers renderBuffers, ModelManager modelManager, CallbackInfo ci) {
  		Iris.logger.info("Hardware information:");
  		Iris.logger.info("CPU: " + GLX._getCpuInfo());
--		Iris.logger.info("GPU: " + RenderSystem.getDevice().getRenderer() + " (Supports OpenGL " + RenderSystem.getDevice().getVersion() + ")");
+-		Iris.logger.info("GPU: " + RenderSystem.getDevice().getDeviceInfo().name() + " (" + RenderSystem.getDevice().getDeviceInfo()
+-			.backendName() + " " + RenderSystem.getDevice().getDeviceInfo().driverInfo() + ")");
 +		Iris.logger.info("GPU: " + RenderSystem.getDevice().getRenderer() + " (" + RenderSystem.getDevice().getBackendName() + " " + RenderSystem.getDevice().getVersion() + ")");
  		Iris.logger.info("OS: " + System.getProperty("os.name") + " (" + System.getProperty("os.version") + ")");
  	}
  
+ 	@ModifyArgs(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GlobalSettingsUniform;update(IIDJLnet/minecraft/client/DeltaTracker;ILnet/minecraft/world/phys/Vec3;Z)V"))
+ 	private void iris$modifyBlur(Args args) {
+-		if (this.minecraft.gui.screen() instanceof ShaderPackScreen sps) {
++		if (this.minecraft.screen instanceof ShaderPackScreen sps) {
+ 			// TODO 1.21.6
+ 			float f = Math.min(this.minecraft.options.getMenuBackgroundBlurriness(), sps.blurTransition.getAsFloat());
+ 			args.set(5, (int) f); // TODO what?
+ 		}
+ 	}
+ 
+-	@Redirect(method = "renderItemInHand", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;submitHandsWithItems(FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/player/LocalPlayer;I)V"))
+-	private void iris$disableVanillaHandRendering(ItemInHandRenderer itemInHandRenderer, float tickDelta, PoseStack poseStack,
+-		SubmitNodeCollector submitNodeCollector, LocalPlayer localPlayer, int light) {
++	@Redirect(method = "renderItemInHand", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;renderHandsWithItems(FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/player/LocalPlayer;I)V"))
++	private void iris$disableVanillaHandRendering(ItemInHandRenderer itemInHandRenderer, float tickDelta, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, LocalPlayer localPlayer, int light) {
+ 		if (Iris.isPackInUseQuick()) {
+ 			return;
+ 		}
+ 
+-		itemInHandRenderer.submitHandsWithItems(tickDelta, poseStack, submitNodeCollector, localPlayer, light);
++		itemInHandRenderer.renderHandsWithItems(tickDelta, poseStack, submitNodeCollector, localPlayer, light);
+ 	}
+ 
+ 	@Inject(method = "renderLevel", at = @At("TAIL"))
+ 	private void iris$runColorSpace(DeltaTracker deltaTracker, CallbackInfo ci) {
+ 		Iris.getPipelineManager().getPipeline().ifPresent(WorldRenderingPipeline::finalizeGameRendering);
+ 	}
+-
+-	@Inject(method = "extract", at = @At(value = "HEAD"))
+-	private void iris$undoReverseZ(DeltaTracker deltaTracker, boolean advanceGameTime, CallbackInfo ci) {
+-		ImmediateState.isRenderingLevel = true;
+-	}
+-
+-	@Inject(method = "extract", at = @At(value = "RETURN"))
+-	private void iris$restoreReverseZ(DeltaTracker deltaTracker, boolean advanceGameTime, CallbackInfo ci) {
+-		ImmediateState.isRenderingLevel = false;
+-	}
+ }

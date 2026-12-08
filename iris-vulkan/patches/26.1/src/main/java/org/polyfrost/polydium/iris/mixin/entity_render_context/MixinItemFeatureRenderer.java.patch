@@ -1,16 +1,12 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_context/MixinItemFeatureRenderer.java b/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_context/MixinItemFeatureRenderer.java
 --- a/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_context/MixinItemFeatureRenderer.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_context/MixinItemFeatureRenderer.java
-@@ -1,17 +1,15 @@
- package org.polyfrost.polydium.iris.mixin.entity_render_context;
+@@ -2,21 +2,24 @@ package org.polyfrost.polydium.iris.mixin.entity_render_context;
  
--import com.llamalad7.mixinextras.sugar.Local;
  import org.polyfrost.polydium.iris.mixinterface.ModelStorage;
  import org.polyfrost.polydium.iris.uniforms.CapturedRenderingState;
- import net.minecraft.client.renderer.MultiBufferSource;
- import net.minecraft.client.renderer.OutlineBufferSource;
--import net.minecraft.client.renderer.SubmitNodeCollection;
--import net.minecraft.client.renderer.SubmitNodeStorage;
++import net.minecraft.client.renderer.MultiBufferSource;
++import net.minecraft.client.renderer.OutlineBufferSource;
  import net.minecraft.client.renderer.feature.ItemFeatureRenderer;
  import org.spongepowered.asm.mixin.Mixin;
  import org.spongepowered.asm.mixin.injection.At;
@@ -20,3 +16,18 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_conte
  
  @Mixin(ItemFeatureRenderer.class)
  public class MixinItemFeatureRenderer {
+-	@Inject(method = "prepareSubmit", at = @At(value = "HEAD"))
+-	private void iris$set(ItemFeatureRenderer.Submit submit, boolean foil, CallbackInfo ci) {
+-		((ModelStorage) (Object) submit).iris$set();
++	@Inject(method = "renderItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/SubmitNodeStorage$ItemSubmit;pose()Lcom/mojang/blaze3d/vertex/PoseStack$Pose;"))
++	private void iris$set(MultiBufferSource.BufferSource bufferSource, OutlineBufferSource outlineBufferSource, SubmitNodeStorage.ItemSubmit itemSubmit, CallbackInfo ci) {
++		((ModelStorage) (Object) itemSubmit).iris$set();
+ 	}
+ 
+-	@Inject(method = "prepareSubmit", at = @At("RETURN"))
+-	private void iris$clear(ItemFeatureRenderer.Submit submit, boolean foil, CallbackInfo ci) {
++	@Inject(method = "renderItem", at = @At("RETURN"))
++	private void iris$clear(MultiBufferSource.BufferSource bufferSource, OutlineBufferSource outlineBufferSource, SubmitNodeStorage.ItemSubmit submit, CallbackInfo ci) {
+ 		CapturedRenderingState.INSTANCE.setCurrentRenderedItem(0);
+ 		CapturedRenderingState.INSTANCE.setCurrentEntity(0);
+ 		CapturedRenderingState.INSTANCE.setCurrentBlockEntity(0);

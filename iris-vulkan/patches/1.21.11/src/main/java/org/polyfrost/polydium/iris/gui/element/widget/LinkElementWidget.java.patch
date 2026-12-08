@@ -1,23 +1,34 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/element/widget/LinkElementWidget.java b/src/main/java/org/polyfrost/polydium/iris/gui/element/widget/LinkElementWidget.java
 --- a/src/main/java/org/polyfrost/polydium/iris/gui/element/widget/LinkElementWidget.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/gui/element/widget/LinkElementWidget.java
-@@ -44,7 +43,8 @@ public class LinkElementWidget extends CommentedElementWidget<OptionMenuLinkElem
+@@ -6,7 +6,7 @@ import org.polyfrost.polydium.iris.gui.screen.ShaderPackScreen;
+ import org.polyfrost.polydium.iris.shaderpack.option.menu.OptionMenuLinkElement;
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.gui.Font;
+-import net.minecraft.client.gui.GuiGraphicsExtractor;
++import net.minecraft.client.gui.GuiGraphics;
+ import net.minecraft.client.gui.navigation.ScreenAxis;
+ import net.minecraft.client.gui.navigation.ScreenDirection;
+ import net.minecraft.client.input.KeyEvent;
+@@ -41,7 +41,7 @@ public class LinkElementWidget extends CommentedElementWidget<OptionMenuLinkElem
+ 	}
+ 
  	@Override
- 	public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float tickDelta, boolean hovered) {
+-	public void render(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float tickDelta, boolean hovered) {
++	public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float tickDelta, boolean hovered) {
  		GuiUtil.bindIrisWidgetsTexture();
--		GuiUtil.drawButton(guiGraphics, bounds.position().x(), bounds.position().y(), bounds.width(), bounds.height(), hovered || isFocused(), false);
-+		GuiUtil.drawButton(guiGraphics, bounds.position().x(), bounds.position().y(), bounds.width(), bounds.height(),
-+			hovered || isFocused(), false);
+ 		GuiUtil.drawButton(guiGraphics, bounds.position().x(), bounds.position().y(), bounds.width(), bounds.height(),
+ 			hovered || isFocused(), false);
+@@ -60,10 +60,8 @@ public class LinkElementWidget extends CommentedElementWidget<OptionMenuLinkElem
  
- 		Font font = Minecraft.getInstance().font;
+ 		int labelWidth = font.width(this.trimmedLabel);
  
-@@ -65,7 +65,8 @@ public class LinkElementWidget extends CommentedElementWidget<OptionMenuLinkElem
+-		guiGraphics.text(font, this.trimmedLabel,
+-			bounds.getCenterInAxis(ScreenAxis.HORIZONTAL) - (int) (labelWidth * 0.5) - (int) (0.5 * Math.max(
+-				labelWidth - (bounds.width() - 18), 0)), bounds.position().y() + 7, 0xFFFFFFFF);
+-		guiGraphics.text(font, ARROW, bounds.getBoundInDirection(ScreenDirection.RIGHT) - 9, bounds.position().y() + 7, 0xFFFFFFF);
++		guiGraphics.drawString(font, this.trimmedLabel, bounds.getCenterInAxis(ScreenAxis.HORIZONTAL) - (int) (labelWidth * 0.5) - (int) (0.5 * Math.max(labelWidth - (bounds.width() - 18), 0)), bounds.position().y() + 7, 0xFFFFFFFF);
++		guiGraphics.drawString(font, ARROW, bounds.getBoundInDirection(ScreenDirection.RIGHT) - 9, bounds.position().y() + 7, 0xFFFFFFF);
  
  		if (hovered && this.isLabelTrimmed) {
  			// To prevent other elements from being drawn on top of the tooltip
--			ShaderPackScreen.TOP_LAYER_RENDER_QUEUE.add(() -> GuiUtil.drawTextPanel(font, guiGraphics, this.label, mouseX + 2, mouseY - 16));
-+			ShaderPackScreen.TOP_LAYER_RENDER_QUEUE.add(
-+				() -> GuiUtil.drawTextPanel(font, guiGraphics, this.label, mouseX + 2, mouseY - 16));
- 		}
- 	}
- 

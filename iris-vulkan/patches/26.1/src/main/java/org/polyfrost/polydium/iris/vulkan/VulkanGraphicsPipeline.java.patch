@@ -1,0 +1,94 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanGraphicsPipeline.java b/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanGraphicsPipeline.java
+--- a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanGraphicsPipeline.java
++++ b/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanGraphicsPipeline.java
+@@ -1,10 +1,10 @@
+ package org.polyfrost.polydium.iris.vulkan;
+ 
+ import com.google.common.hash.HashCode;
+-import com.mojang.blaze3d.GpuFormat;
++import org.polyfrost.polydium.vulkan.compat.GpuFormat;
+ import com.mojang.blaze3d.pipeline.RenderPipeline;
+ import com.mojang.blaze3d.vertex.VertexFormat;
+-import com.mojang.blaze3d.vulkan.VulkanConst;
++import org.polyfrost.polydium.vulkan.VulkanConst;
+ import it.unimi.dsi.fastutil.longs.LongArrayList;
+ import it.unimi.dsi.fastutil.objects.Object2LongAVLTreeMap;
+ import it.unimi.dsi.fastutil.objects.Object2LongMap;
+@@ -38,14 +38,12 @@ import org.lwjgl.vulkan.VkPipelineRenderingCreateInfo;
+ import org.lwjgl.vulkan.VkPipelineShaderStageCreateInfo;
+ import org.lwjgl.vulkan.VkPipelineTessellationDomainOriginStateCreateInfo;
+ import org.lwjgl.vulkan.VkPipelineTessellationStateCreateInfo;
+-import org.lwjgl.vulkan.VkPipelineVertexInputDivisorStateCreateInfoEXT;
+ import org.lwjgl.vulkan.VkPipelineVertexInputStateCreateInfo;
+ import org.lwjgl.vulkan.VkPipelineViewportStateCreateInfo;
+ import org.lwjgl.vulkan.VkPushConstantRange;
+ import org.lwjgl.vulkan.VkShaderModuleCreateInfo;
+ import org.lwjgl.vulkan.VkVertexInputAttributeDescription;
+ import org.lwjgl.vulkan.VkVertexInputBindingDescription;
+-import org.lwjgl.vulkan.VkVertexInputBindingDivisorDescriptionEXT;
+ 
+ import java.nio.ByteBuffer;
+ import java.util.ArrayList;
+@@ -140,7 +138,7 @@ public class VulkanGraphicsPipeline implements AutoCloseable {
+ 
+ 			if (world != null && world.depthFormat() != VK10.VK_FORMAT_UNDEFINED) {
+ 				attachmentDepthFormat = world.depthFormat();
+-				var depth = PipelineState.depthState(state, true, world.shadow());
++				var depth = PipelineState.depthState(state, true);
+ 
+ 				if (depth != null) {
+ 					raster.depthBiasEnable(depth.depthBiasConstant() != 0 || depth.depthBiasScaleFactor() != 0)
+@@ -150,9 +148,7 @@ public class VulkanGraphicsPipeline implements AutoCloseable {
+ 
+ 			int bindingCapacity = (world == null ? 1 : world.vertexFormats().size()) + 1;
+ 			var bindings = VkVertexInputBindingDescription.calloc(bindingCapacity, stack);
+-			var divisors = VkVertexInputBindingDivisorDescriptionEXT.calloc(bindingCapacity, stack);
+ 			int bindingCount = 0;
+-			int divisorCount = 0;
+ 
+ 			if (state != null) {
+ 				for (int binding = 0; binding < world.vertexFormats().size(); binding++) {
+@@ -162,12 +158,7 @@ public class VulkanGraphicsPipeline implements AutoCloseable {
+ 						continue;
+ 					}
+ 
+-					bindings.get(bindingCount++).binding(binding).stride(format.getVertexSize())
+-						.inputRate(format.getStepRate() == 0 ? VK10.VK_VERTEX_INPUT_RATE_VERTEX : VK10.VK_VERTEX_INPUT_RATE_INSTANCE);
+-
+-					if (format.getStepRate() != 0) {
+-						divisors.get(divisorCount++).binding(binding).divisor(Math.max(1, format.getStepRate()));
+-					}
++					bindings.get(bindingCount++).binding(binding).stride(format.getVertexSize()).inputRate(VK10.VK_VERTEX_INPUT_RATE_VERTEX);
+ 				}
+ 			} else if (!attributes.isEmpty()) {
+ 				bindings.get(bindingCount++).binding(0).stride(vertexStride).inputRate(VK10.VK_VERTEX_INPUT_RATE_VERTEX);
+@@ -183,11 +174,6 @@ public class VulkanGraphicsPipeline implements AutoCloseable {
+ 				vertexInput.pVertexBindingDescriptions(bindings.limit(bindingCount));
+ 			}
+ 
+-			if (divisorCount != 0) {
+-				vertexInput.pNext(VkPipelineVertexInputDivisorStateCreateInfoEXT.calloc(stack).sType$Default()
+-					.pVertexBindingDivisors(divisors.limit(divisorCount)));
+-			}
+-
+ 			if (!attributes.isEmpty()) {
+ 				var descriptions = VkVertexInputAttributeDescription.calloc(attributes.size(), stack);
+ 
+@@ -245,7 +231,7 @@ public class VulkanGraphicsPipeline implements AutoCloseable {
+ 				.pVertexInputState(vertexInput).pInputAssemblyState(VkPipelineInputAssemblyStateCreateInfo.calloc(stack).sType$Default()
+ 					.topology(
+ 						tessellation ? VK10.VK_PRIMITIVE_TOPOLOGY_PATCH_LIST : state == null ? VK10.VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST : VulkanConst.toVk(
+-							state.getPrimitiveTopology())))
++							state.getVertexFormatMode())))
+ 				.pViewportState(VkPipelineViewportStateCreateInfo.calloc(stack).sType$Default().viewportCount(1).scissorCount(1))
+ 				.pRasterizationState(raster).pMultisampleState(
+ 					VkPipelineMultisampleStateCreateInfo.calloc(stack).sType$Default().rasterizationSamples(VK10.VK_SAMPLE_COUNT_1_BIT))
+@@ -311,7 +297,7 @@ public class VulkanGraphicsPipeline implements AutoCloseable {
+ 			.depthTestEnable(depthFormat != VK10.VK_FORMAT_UNDEFINED).depthWriteEnable(depthFormat != VK10.VK_FORMAT_UNDEFINED)
+ 			.depthCompareOp(depthFormat == VK10.VK_FORMAT_UNDEFINED ? VK10.VK_COMPARE_OP_GREATER_OR_EQUAL : VK10.VK_COMPARE_OP_ALWAYS);
+ 		if (world != null && world.depthFormat() != VK10.VK_FORMAT_UNDEFINED) {
+-			var depth = PipelineState.depthState(world.pipeline(), true, world.shadow());
++			var depth = PipelineState.depthState(world.pipeline(), true);
+ 			if (depth != null) {
+ 				state.depthTestEnable(true).depthWriteEnable(depth.writeDepth()).depthCompareOp(VulkanConst.toVk(depth.depthTest()));
+ 			}

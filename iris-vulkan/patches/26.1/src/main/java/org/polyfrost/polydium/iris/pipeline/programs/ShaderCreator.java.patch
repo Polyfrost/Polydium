@@ -1,0 +1,64 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/programs/ShaderCreator.java b/src/main/java/org/polyfrost/polydium/iris/pipeline/programs/ShaderCreator.java
+--- a/src/main/java/org/polyfrost/polydium/iris/pipeline/programs/ShaderCreator.java
++++ b/src/main/java/org/polyfrost/polydium/iris/pipeline/programs/ShaderCreator.java
+@@ -14,7 +14,6 @@ import org.polyfrost.polydium.iris.pipeline.transform.Patch;
+ import org.polyfrost.polydium.iris.pipeline.transform.PatchShaderType;
+ import org.polyfrost.polydium.iris.pipeline.transform.TransformPatcher;
+ import org.polyfrost.polydium.iris.shaderpack.loading.ProgramId;
+-import org.polyfrost.polydium.iris.shaderpack.materialmap.WorldRenderingSettings;
+ import org.polyfrost.polydium.iris.shaderpack.programs.ProgramSource;
+ import org.polyfrost.polydium.iris.shaderpack.texture.TextureStage;
+ import org.polyfrost.polydium.iris.shadows.ShadowRenderTargets;
+@@ -24,6 +23,7 @@ import org.polyfrost.polydium.iris.uniforms.custom.CustomUniforms;
+ import java.io.IOException;
+ import java.util.Map;
+ import java.util.function.Supplier;
++import org.polyfrost.polydium.iris.vertices.IrisVertexFormats;
+ 
+ public class ShaderCreator {
+ 	public static ShaderSupplier create(WorldRenderingPipeline pipeline, String name, ShaderKey shaderKey, ProgramSource source,
+@@ -37,7 +37,7 @@ public class ShaderCreator {
+ 
+ 		if (vertexFormat == null) {
+ 
+-			vertexFormat = WorldRenderingSettings.INSTANCE.getVertexFormat().getVertexFormat();
++			vertexFormat = IrisVertexFormats.sodiumTerrain();
+ 		}
+ 		Map<PatchShaderType, String> transformed;
+ 
+@@ -72,7 +72,7 @@ public class ShaderCreator {
+ 
+ 		if (vertexFormat == null) {
+ 
+-			vertexFormat = WorldRenderingSettings.INSTANCE.getVertexFormat().getVertexFormat();
++			vertexFormat = IrisVertexFormats.sodiumTerrain();
+ 		}
+ 
+ 		boolean isLeash = vertexFormat == DefaultVertexFormat.POSITION_COLOR_LIGHTMAP;
+@@ -97,7 +97,7 @@ public class ShaderCreator {
+ 
+ 		if (vertexFormat == null) {
+ 
+-			vertexFormat = WorldRenderingSettings.INSTANCE.getVertexFormat().getVertexFormat();
++			vertexFormat = IrisVertexFormats.sodiumTerrain();
+ 		}
+ 
+ 		boolean isLeash = vertexFormat == DefaultVertexFormat.POSITION_COLOR_LIGHTMAP;
+@@ -113,7 +113,7 @@ public class ShaderCreator {
+ 
+ 	private static ShaderSupplier createSodiumFallback(String name, ShaderKey shaderKey, AlphaTest alpha,
+ 		BlendModeOverride blendModeOverride, IrisRenderingPipeline parent, boolean shadow) {
+-		VertexFormat vertexFormat = WorldRenderingSettings.INSTANCE.getVertexFormat().getVertexFormat();
++		VertexFormat vertexFormat = IrisVertexFormats.sodiumTerrain();
+ 		ShaderAttributeInputs inputs = new ShaderAttributeInputs(vertexFormat, false, false, false, false, false);
+ 		Map<PatchShaderType, String> transformed = TransformPatcher.patchSodium(name, ShaderSynthesizer.sodiumVsh(), null, null, null,
+ 			ShaderSynthesizer.sodiumFsh(shadow), alpha, parent.getTextureMap(),
+@@ -133,7 +133,7 @@ public class ShaderCreator {
+ 		BlendModeOverride blendModeOverride = source.getDirectives().getBlendModeOverride().orElse(programId.getBlendModeOverride());
+ 		if (vertexFormat == null) {
+ 
+-			vertexFormat = WorldRenderingSettings.INSTANCE.getVertexFormat().getVertexFormat();
++			vertexFormat = IrisVertexFormats.sodiumTerrain();
+ 		}
+ 		Map<PatchShaderType, String> transformed;
+ 		if (patchType == Patch.SODIUM) {
