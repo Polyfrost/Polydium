@@ -541,6 +541,8 @@
     "client.perf.MixinDeferredSky",
     //? if >= 1.21.5
     "client.perf.MixinSkyFarPlane",
+    //? if >= 26.3
+    "client.perf.SkyRendererAccessor",
     //? if >= 1.21.5
     "client.perf.MixinShaderSourcePatch",
     //? if >= 1.21.10
