@@ -1,0 +1,23 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinEndFlash.java b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinEndFlash.java
+index 61e7045..30caa5b 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinEndFlash.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinEndFlash.java
+@@ -13,17 +13,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+ 
+ @Mixin(EndFlashState.class)
+ public class MixinEndFlash {
++	private static final float ABOVE_HORIZON_EPS = 5.0F; // degrees above horizon
+ 	@Shadow
+ 	private float xAngle;
+-
+ 	@Shadow
+ 	private float yAngle;
+-
+ 	@Shadow
+ 	private long flashSeed;
+ 
+-	private static final float ABOVE_HORIZON_EPS = 5.0F; // degrees above horizon
+-
+ 	@Inject(method = "calculateFlashParameters", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;randomBetween(Lnet/minecraft/util/RandomSource;FF)F", ordinal = 0), cancellable = true)
+ 	private void iris$calculateNewAngles(long l, CallbackInfo ci, @Local(ordinal = 1) long m, @Local RandomSource randomSource) {
+ 		if (Iris.getCurrentPack().isPresent()) {

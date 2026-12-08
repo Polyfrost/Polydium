@@ -1,0 +1,24 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/pbr/format/TextureFormat.java b/src/main/java/org/polyfrost/polydium/iris/pbr/format/TextureFormat.java
+index 77f82d3..66456bc 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/pbr/format/TextureFormat.java
++++ b/src/main/java/org/polyfrost/polydium/iris/pbr/format/TextureFormat.java
+@@ -12,8 +12,7 @@ import java.util.Locale;
+ public interface TextureFormat {
+ 	String name();
+ 
+-	@Nullable
+-	String version();
++	@Nullable String version();
+ 
+ 	default List<String> getDefines() {
+ 		List<String> defines = new ArrayList<>();
+@@ -48,8 +47,7 @@ public interface TextureFormat {
+ 		}
+ 	}
+ 
+-	@Nullable
+-	CustomMipmapGenerator getMipmapGenerator(PBRType pbrType);
++	@Nullable CustomMipmapGenerator getMipmapGenerator(PBRType pbrType);
+ 
+ 	interface Factory {
+ 		TextureFormat createFormat(String name, @Nullable String version);

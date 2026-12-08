@@ -1,0 +1,30 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/vertices/MixinBufferBuilder.java b/src/main/java/org/polyfrost/polydium/iris/mixin/vertices/MixinBufferBuilder.java
+index f024872..5b25cd1 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/vertices/MixinBufferBuilder.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/vertices/MixinBufferBuilder.java
+@@ -17,7 +17,6 @@ import org.polyfrost.polydium.iris.vertices.MojangBufferAccessor;
+ import org.polyfrost.polydium.iris.vertices.NormI8;
+ import org.polyfrost.polydium.iris.vertices.NormalHelper;
+ import org.joml.Vector3f;
+-import org.lwjgl.system.MemoryUtil;
+ import org.spongepowered.asm.mixin.Dynamic;
+ import org.spongepowered.asm.mixin.Final;
+ import org.spongepowered.asm.mixin.Mixin;
+@@ -31,6 +30,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+ 
+ import java.util.Arrays;
++import org.lwjgl.system.MemoryUtil;
+ 
+ /**
+  * Dynamically and transparently extends the vanilla vertex formats with additional data
+@@ -231,7 +231,8 @@ public abstract class MixinBufferBuilder implements VertexConsumer, BlockSensiti
+ 				long newPointer = ((MojangBufferAccessor) buffer).getPointer() + vertexOffsets[vertex];
+ 				int vertexNormal = MemoryUtil.memGetInt(newPointer + normalOffset); // retrieve per-vertex normal
+ 
+-				int tangent = NormalHelper.computeTangentSmooth(NormI8.unpackX(vertexNormal), NormI8.unpackY(vertexNormal), NormI8.unpackZ(vertexNormal), polygon);
++				int tangent = NormalHelper.computeTangentSmooth(NormI8.unpackX(vertexNormal), NormI8.unpackY(vertexNormal),
++					NormI8.unpackZ(vertexNormal), polygon);
+ 
+ 				MemoryUtil.memPutFloat(newPointer + midTexOffset, midU);
+ 				MemoryUtil.memPutFloat(newPointer + midTexOffset + 4, midV);

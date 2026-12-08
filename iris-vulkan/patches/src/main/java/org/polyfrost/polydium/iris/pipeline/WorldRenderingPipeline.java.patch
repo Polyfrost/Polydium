@@ -1,0 +1,12 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/WorldRenderingPipeline.java b/src/main/java/org/polyfrost/polydium/iris/pipeline/WorldRenderingPipeline.java
+index f07529f..a7504fc 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/pipeline/WorldRenderingPipeline.java
++++ b/src/main/java/org/polyfrost/polydium/iris/pipeline/WorldRenderingPipeline.java
+@@ -1,6 +1,6 @@
+ package org.polyfrost.polydium.iris.pipeline;
+ 
+-import com.mojang.renderpearl.api.textures.GpuTextureView;
++import com.mojang.blaze3d.textures.GpuTextureView;
+ import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
+ import org.polyfrost.polydium.iris.compat.dh.DHCompat;
+ import org.polyfrost.polydium.iris.features.FeatureFlags;

@@ -1,0 +1,74 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinTheEndPortalRenderer.java b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinTheEndPortalRenderer.java
+index 3f2f962..531da34 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinTheEndPortalRenderer.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinTheEndPortalRenderer.java
+@@ -1,13 +1,9 @@
+ package org.polyfrost.polydium.iris.mixin;
+ 
+-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+-import com.llamalad7.mixinextras.sugar.Local;
+ import com.mojang.blaze3d.vertex.PoseStack;
+ import com.mojang.blaze3d.vertex.VertexConsumer;
+ import org.polyfrost.polydium.iris.Iris;
+ import org.polyfrost.polydium.iris.uniforms.SystemTimeUniforms;
+-import net.minecraft.client.renderer.SubmitNodeCollector;
+ import net.minecraft.client.renderer.blockentity.AbstractEndPortalRenderer;
+ import net.minecraft.client.renderer.blockentity.TheEndPortalRenderer;
+ import net.minecraft.client.renderer.blockentity.state.EndPortalRenderState;
+@@ -16,6 +12,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
+ import net.minecraft.client.renderer.texture.OverlayTexture;
+ import net.minecraft.core.Direction;
+ import net.minecraft.util.LightCoordsUtil;
++import net.minecraft.world.level.block.entity.TheEndPortalBlockEntity;
+ import org.joml.Matrix3f;
+ import org.joml.Vector3fc;
+ import org.spongepowered.asm.mixin.Final;
+@@ -23,6 +20,9 @@ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.Shadow;
+ import org.spongepowered.asm.mixin.Unique;
+ import org.spongepowered.asm.mixin.injection.At;
++import org.spongepowered.asm.mixin.injection.Inject;
++import org.spongepowered.asm.mixin.injection.ModifyArg;
++import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+ 
+ import java.util.Collection;
+ import java.util.List;
+@@ -40,22 +40,27 @@ public class MixinTheEndPortalRenderer {
+ 	@Final
+ 	private static Map<Direction, List<Vector3fc>> FACES;
+ 
+-	@WrapOperation(method = "submitCube*", at = @At(value = "INVOKE", target = "submitCustomGeometry"))
+-	private static void iris$submitCube(SubmitNodeCollector submitNodeCollector, PoseStack poseStack, RenderType renderType, SubmitNodeCollector.CustomGeometryRenderer customGeometryRenderer, Operation<Void> original, @Local(argsOnly = true) Collection<Direction> facesToShow) {
+-		if (Iris.getCurrentPack().isEmpty() || renderType.isOutline()) {
+-			original.call(submitNodeCollector, poseStack, renderType, customGeometryRenderer);
+-			return;
++	@ModifyArg(method = "submitCube", index = 1, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitCustomGeometry(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/rendertype/RenderType;Lnet/minecraft/client/renderer/SubmitNodeCollector$CustomGeometryRenderer;)V"))
++	private static RenderType iris$renderType(RenderType par2) {
++		if (Iris.getCurrentPack().isPresent()) {
++			return (RenderTypes.entitySolid(TheEndPortalRenderer.END_PORTAL_LOCATION));
+ 		}
+-
+-		original.call(submitNodeCollector, poseStack, RenderTypes.entitySolid(TheEndPortalRenderer.END_PORTAL_LOCATION),
+-			(SubmitNodeCollector.CustomGeometryRenderer) (pose, buffer) -> iris$renderCube(facesToShow, pose, buffer));
++		return par2;
+ 	}
+ 
+-	@Unique
+-	private static void iris$renderCube(Collection<Direction> facesToShow, PoseStack.Pose pose, VertexConsumer buffer) {
++	@Inject(method = {
++		"lambda$submitCube$0"
++	}, at = @At("HEAD"), cancellable = true, require = 1)
++	private static <T extends TheEndPortalBlockEntity> void iris$onRender(Collection<Direction> facesToShow, PoseStack.Pose pose, VertexConsumer buffer, CallbackInfo ci) {
++		if (Iris.getCurrentPack().isEmpty()) {
++			return;
++		}
++
+ 		int overlay = OverlayTexture.NO_OVERLAY;
+ 		int light = LightCoordsUtil.FULL_BRIGHT;
+ 
++		ci.cancel();
++
+ 		Matrix3f normal = pose.normal();
+ 
+ 		// animation with a period of 100 seconds.

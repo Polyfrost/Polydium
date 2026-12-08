@@ -1,0 +1,74 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinLevelRenderer.java b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinLevelRenderer.java
+index 245964e..250956b 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinLevelRenderer.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinLevelRenderer.java
+@@ -23,6 +23,7 @@ import org.polyfrost.polydium.iris.gl.IrisRenderSystem;
+ import org.polyfrost.polydium.iris.layer.IsOutlineRenderStateShard;
+ import org.polyfrost.polydium.iris.layer.OuterWrappedRenderType;
+ import org.polyfrost.polydium.iris.pathways.HandRenderer;
++import org.polyfrost.polydium.iris.pipeline.IrisRenderingPipeline;
+ import org.polyfrost.polydium.iris.pipeline.WorldRenderingPhase;
+ import org.polyfrost.polydium.iris.pipeline.WorldRenderingPipeline;
+ import org.polyfrost.polydium.iris.shadows.frustum.fallback.NonCullingFrustum;
+@@ -134,7 +135,7 @@ public class MixinLevelRenderer {
+ 
+ 		this.disableFrustumCulling = pipeline.shouldDisableFrustumCulling();
+ 
+-    	pipeline.beginLevelRendering();
++		pipeline.beginLevelRendering();
+ 		pipeline.setPhase(WorldRenderingPhase.NONE);
+ 		IrisRenderSystem.backupAndDisableCullingState(pipeline.shouldDisableOcclusionCulling());
+ 
+@@ -149,6 +150,10 @@ public class MixinLevelRenderer {
+ 	// all pixels.
+ 	@Inject(method = "renderLevel", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/framegraph/FramePass;executes(Ljava/lang/Runnable;)V", ordinal = 0, shift = At.Shift.AFTER))
+ 	private void iris$beginLevelRender(GraphicsResourceAllocator graphicsResourceAllocator, DeltaTracker deltaTracker, boolean bl, Camera camera, Matrix4f matrix4f, Matrix4f matrix4f2, Matrix4f matrix4f3, GpuBufferSlice gpuBufferSlice, Vector4f vector4f, boolean bl2, CallbackInfo ci, @Local FrameGraphBuilder frameGraphBuilder, @Local(ordinal = 0) FramePass clearPass) {
++		if (!(pipeline instanceof IrisRenderingPipeline)) {
++			return;
++		}
++
+ 		FramePass framePass = frameGraphBuilder.addPass("iris_setup");
+ 		this.targets.main = framePass.readsAndWrites(this.targets.main);
+ 		framePass.requires(clearPass);
+@@ -164,7 +169,7 @@ public class MixinLevelRenderer {
+ 	// render their waypoint beams.
+ 	@Inject(method = "renderLevel", at = @At(value = "INVOKE", target = "Lorg/joml/Matrix4fStack;popMatrix()Lorg/joml/Matrix4fStack;"))
+ 	private void iris$endLevelRender(GraphicsResourceAllocator graphicsResourceAllocator, DeltaTracker deltaTracker, boolean bl, Camera camera, Matrix4f modelMatrix, Matrix4f matrix4f2, Matrix4f matrix4f3, GpuBufferSlice gpuBufferSlice, Vector4f vector4f, boolean bl2, CallbackInfo ci) {
+-		HandRenderer.INSTANCE.renderTranslucent(modelMatrix, deltaTracker.getGameTimeDeltaPartialTick(true), camera, this.minecraft.gameRenderer, pipeline);
++		HandRenderer.getInstance().renderTranslucent(modelMatrix, deltaTracker.getGameTimeDeltaPartialTick(true), camera, this.minecraft.gameRenderer, pipeline);
+ 		Profiler.get().popPush("iris_final");
+ 
+ 		if (Iris.shouldActivateWireframe() && this.minecraft.isLocalServer()) {
+@@ -214,6 +219,18 @@ public class MixinLevelRenderer {
+ 		Iris.getPipelineManager().getPipeline().ifPresent(p -> p.setPhase(WorldRenderingPhase.NONE));
+ 	}
+ 
++	@Inject(method = { "method_62214", NeoLambdas.NEO_RENDER_MAIN_PASS }, require = 1, at = @At("HEAD"))
++	private void iris$renderDhSolid(CallbackInfo ci) {
++		DHCompat.renderLodPass(false);
++	}
++
++	@Inject(method = { "method_62214", NeoLambdas.NEO_RENDER_MAIN_PASS }, require = 1, at = @At("RETURN"))
++	private void iris$renderDhTranslucentWithoutShaders(CallbackInfo ci) {
++		if (!(this.pipeline instanceof IrisRenderingPipeline)) {
++			DHCompat.renderLodPass(true);
++		}
++	}
++
+ 	@Inject(method = { "method_62205", NeoLambdas.NEO_RENDER_CLOUDS }, require = 1, at = @At(value = "HEAD"))
+ 	private void iris$beginClouds(CallbackInfo ci) {
+ 		pipeline.setPhase(WorldRenderingPhase.CLOUDS);
+@@ -267,8 +284,12 @@ public class MixinLevelRenderer {
+ 	// TODO this needs to be more consistent.
+ 	@Inject(method = { "method_62214", NeoLambdas.NEO_RENDER_MAIN_PASS }, require = 1, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;endBatch()V", ordinal = 1))
+ 	private void iris$beginTranslucents(CallbackInfo ci,  @Local(ordinal = 0, argsOnly = true) Matrix4f modelMatrix) {
++		if (!(pipeline instanceof IrisRenderingPipeline)) {
++			return;
++		}
++
+ 		pipeline.beginHand();
+-		HandRenderer.INSTANCE.renderSolid(modelMatrix, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true), Minecraft.getInstance().gameRenderer.getMainCamera(), Minecraft.getInstance().gameRenderer, pipeline);
++		HandRenderer.getInstance().renderSolid(modelMatrix, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true), Minecraft.getInstance().gameRenderer.getMainCamera(), Minecraft.getInstance().gameRenderer, pipeline);
+ 		Profiler.get().popPush("iris_pre_translucent");
+ 		pipeline.beginTranslucents();
+ 	}

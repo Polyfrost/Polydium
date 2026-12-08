@@ -1,0 +1,20 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/pbr/format/LabPBRTextureFormat.java b/src/main/java/org/polyfrost/polydium/iris/pbr/format/LabPBRTextureFormat.java
+index 1a8bf91..91448f3 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/pbr/format/LabPBRTextureFormat.java
++++ b/src/main/java/org/polyfrost/polydium/iris/pbr/format/LabPBRTextureFormat.java
+@@ -10,12 +10,9 @@ import org.jetbrains.annotations.Nullable;
+ import java.util.Objects;
+ 
+ public record LabPBRTextureFormat(String name, @Nullable String version) implements TextureFormat {
+-	public static final ChannelMipmapGenerator SPECULAR_MIPMAP_GENERATOR = new ChannelMipmapGenerator(
+-		LinearBlendFunction.INSTANCE,
+-		new DiscreteBlendFunction(v -> v < 230 ? 0 : v - 229),
+-		new DiscreteBlendFunction(v -> v < 65 ? 0 : 1),
+-		new DiscreteBlendFunction(v -> v < 255 ? 0 : 1)
+-	);
++	public static final ChannelMipmapGenerator SPECULAR_MIPMAP_GENERATOR = new ChannelMipmapGenerator(LinearBlendFunction.INSTANCE,
++		new DiscreteBlendFunction(v -> v < 230 ? 0 : v - 229), new DiscreteBlendFunction(v -> v < 65 ? 0 : 1),
++		new DiscreteBlendFunction(v -> v < 255 ? 0 : 1));
+ 
+ 
+ 	@Override

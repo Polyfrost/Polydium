@@ -1,0 +1,26 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/fallback/ShaderSynthesizer.java b/src/main/java/org/polyfrost/polydium/iris/pipeline/fallback/ShaderSynthesizer.java
+index a458972..52e92e6 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/pipeline/fallback/ShaderSynthesizer.java
++++ b/src/main/java/org/polyfrost/polydium/iris/pipeline/fallback/ShaderSynthesizer.java
+@@ -86,18 +86,18 @@ public class ShaderSynthesizer {
+ 		shader.append("""
+ 			layout(std140) uniform DynamicTransforms {
+ 			    mat4 ModelViewMat;
+-			    mat4 TextureMat;
+ 			    vec4 ColorModulator;
+ 			    vec3 ModelOffset;
++			    mat4 TextureMat;
+ 			};
+ 			""");
+ 		shader.append("""
+ 			layout(std140) uniform Globals {
+ 			    ivec3 CameraBlockPos;
+-			    float GlintAlpha;
+ 			    vec3 CameraOffset;
+-			    float GameTime;
+ 			    vec2 ScreenSize;
++			    float GlintAlpha;
++			    float GameTime;
+ 			    int MenuBlurRadius;
+ 			    int UseRgss;
+ 			};

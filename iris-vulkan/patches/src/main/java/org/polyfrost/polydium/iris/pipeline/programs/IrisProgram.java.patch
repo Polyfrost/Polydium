@@ -1,0 +1,12 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/programs/IrisProgram.java b/src/main/java/org/polyfrost/polydium/iris/pipeline/programs/IrisProgram.java
+index 76bd141..82b0e86 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/pipeline/programs/IrisProgram.java
++++ b/src/main/java/org/polyfrost/polydium/iris/pipeline/programs/IrisProgram.java
+@@ -1,6 +1,6 @@
+ package org.polyfrost.polydium.iris.pipeline.programs;
+ 
+-import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
++import com.mojang.blaze3d.pipeline.BindGroupLayout;
+ 
+ import java.util.List;
+ 

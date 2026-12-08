@@ -1,0 +1,14 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/layer/EntityRenderStateShard.java b/src/main/java/org/polyfrost/polydium/iris/layer/EntityRenderStateShard.java
+index bd60ba0..96120cf 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/layer/EntityRenderStateShard.java
++++ b/src/main/java/org/polyfrost/polydium/iris/layer/EntityRenderStateShard.java
+@@ -3,9 +3,6 @@ package org.polyfrost.polydium.iris.layer;
+ public final class EntityRenderStateShard implements RenderingWrapper {
+ 	public static final EntityRenderStateShard INSTANCE = new EntityRenderStateShard();
+ 
+-	private EntityRenderStateShard() {
+-	}
+-
+ 	@Override
+ 	public void setup() {
+ 		GbufferPrograms.beginEntities();

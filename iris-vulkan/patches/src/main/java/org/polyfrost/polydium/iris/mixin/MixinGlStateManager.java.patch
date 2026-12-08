@@ -1,0 +1,12 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinGlStateManager.java b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinGlStateManager.java
+index 8563ba7..fc4a534 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinGlStateManager.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinGlStateManager.java
+@@ -1,6 +1,6 @@
+ package org.polyfrost.polydium.iris.mixin;
+ 
+-import com.mojang.renderpearl.backend.opengl.GlStateManager;
++import com.mojang.blaze3d.opengl.GlStateManager;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.injection.Constant;
+ import org.spongepowered.asm.mixin.injection.ModifyConstant;

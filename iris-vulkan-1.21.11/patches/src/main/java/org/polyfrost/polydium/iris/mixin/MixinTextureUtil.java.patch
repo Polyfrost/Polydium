@@ -1,0 +1,17 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinTextureUtil.java b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinTextureUtil.java
+index 47da3b7..7aff7a2 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinTextureUtil.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinTextureUtil.java
+@@ -1,12 +1,7 @@
+ package org.polyfrost.polydium.iris.mixin;
+ 
+ import com.mojang.blaze3d.platform.TextureUtil;
+-import org.polyfrost.polydium.iris.gl.IrisRenderSystem;
+-import org.lwjgl.opengl.GL46C;
+ import org.spongepowered.asm.mixin.Mixin;
+-import org.spongepowered.asm.mixin.injection.At;
+-import org.spongepowered.asm.mixin.injection.Inject;
+-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+ 
+ @Mixin(TextureUtil.class)
+ public class MixinTextureUtil {

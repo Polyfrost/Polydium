@@ -1,0 +1,12 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinGlStateManager_FramebufferBinding.java b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinGlStateManager_FramebufferBinding.java
+index 3b2f291..4ef5bb0 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinGlStateManager_FramebufferBinding.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinGlStateManager_FramebufferBinding.java
+@@ -1,6 +1,6 @@
+ package org.polyfrost.polydium.iris.mixin;
+ 
+-import com.mojang.renderpearl.backend.opengl.GlStateManager;
++import com.mojang.blaze3d.opengl.GlStateManager;
+ import org.polyfrost.polydium.iris.gl.IrisRenderSystem;
+ import org.joml.Vector4i;
+ import org.lwjgl.opengl.GL46C;

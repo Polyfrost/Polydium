@@ -1,0 +1,25 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinRenderType.java b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinRenderType.java
+index 6258c22..b8e6432 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinRenderType.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinRenderType.java
+@@ -1,18 +1,14 @@
+ package org.polyfrost.polydium.iris.mixin;
+ 
+-import com.mojang.blaze3d.pipeline.RenderPipeline;
+ import com.mojang.blaze3d.pipeline.RenderTarget;
+-import org.polyfrost.polydium.iris.NeoLambdas;
++import com.mojang.blaze3d.pipeline.RenderPipeline;
+ import org.polyfrost.polydium.iris.mixinterface.RenderTypeInterface;
+-import org.polyfrost.polydium.iris.pipeline.programs.ShaderAccess;
++import net.minecraft.client.Minecraft;
+ import net.minecraft.client.renderer.rendertype.RenderSetup;
+ import net.minecraft.client.renderer.rendertype.RenderType;
+ import org.spongepowered.asm.mixin.Final;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.Shadow;
+-import org.spongepowered.asm.mixin.Unique;
+-import org.spongepowered.asm.mixin.injection.At;
+-import org.spongepowered.asm.mixin.injection.Redirect;
+ 
+ @Mixin(RenderType.class)
+ public class MixinRenderType implements RenderTypeInterface {

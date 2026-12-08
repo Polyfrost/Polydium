@@ -1,0 +1,263 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/targets/RenderTarget.java b/src/main/java/org/polyfrost/polydium/iris/targets/RenderTarget.java
+index 114a336..05bc7d9 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/targets/RenderTarget.java
++++ b/src/main/java/org/polyfrost/polydium/iris/targets/RenderTarget.java
+@@ -1,31 +1,31 @@
+ package org.polyfrost.polydium.iris.targets;
+ 
+-import com.mojang.blaze3d.opengl.GlStateManager;
+-import org.polyfrost.polydium.iris.gl.GLDebug;
+-import org.polyfrost.polydium.iris.gl.IrisRenderSystem;
++import com.mojang.blaze3d.systems.RenderSystem;
++import com.mojang.blaze3d.textures.GpuTexture;
++import com.mojang.blaze3d.textures.GpuTextureView;
++import org.polyfrost.polydium.iris.Iris;
++import org.polyfrost.polydium.iris.backend.IrisGpuFormats;
+ import org.polyfrost.polydium.iris.gl.sampler.GlSampler;
+ import org.polyfrost.polydium.iris.gl.texture.InternalTextureFormat;
+ import org.polyfrost.polydium.iris.gl.texture.PixelFormat;
+ import org.polyfrost.polydium.iris.gl.texture.PixelType;
+ import org.joml.Vector2i;
+-import org.lwjgl.opengl.GL11C;
+-import org.lwjgl.opengl.GL13C;
+-import org.lwjgl.opengl.GL43C;
+-
+-import java.nio.ByteBuffer;
+ 
+ public class RenderTarget {
+-	private static final ByteBuffer NULL_BUFFER = null;
++
++	public static final int USAGE_STORAGE = 1 << 20;
+ 	private final InternalTextureFormat internalFormat;
+ 	private final PixelFormat format;
+ 	private final PixelType type;
+-	private final int mainTexture;
+-	private final int altTexture;
++	private final String name;
++	private final boolean allowsLinear;
++	private boolean storage;
++	private GpuTexture mainGpuTexture, altGpuTexture;
++	private GpuTextureView mainView, altView;
++	private GpuTextureView mainMipView, altMipView;
+ 	private int width;
+ 	private int height;
+ 	private boolean isValid;
+-	private String name;
+-	private boolean allowsLinear;
+ 	private boolean mipmapsOnAlt;
+ 	private boolean mipmapsOnMain;
+ 
+@@ -40,39 +40,123 @@ public class RenderTarget {
+ 		this.width = builder.width;
+ 		this.height = builder.height;
+ 
+-
+-		this.mainTexture = GlStateManager._genTexture();
+-		this.altTexture = GlStateManager._genTexture();
+-
+-		boolean isPixelFormatInteger = builder.internalFormat.getPixelFormat().isInteger();
+-		this.allowsLinear = !isPixelFormatInteger;
+-		setupTexture(mainTexture, builder.width, builder.height, !isPixelFormatInteger, false);
+-		setupTexture(altTexture, builder.width, builder.height, !isPixelFormatInteger, true);
+-
+-		// Clean up after ourselves
+-		// This is strictly defensive to ensure that other buggy code doesn't tamper with our textures
+-		GlStateManager._bindTexture(0);
++		this.allowsLinear = !this.internalFormat.getPixelFormat().isInteger();
++		this.resizeGpuTextures(this.width, this.height);
+ 	}
+ 
+ 	public static Builder builder() {
+ 		return new Builder();
+ 	}
+ 
+-	private void setupTexture(int texture, int width, int height, boolean allowsLinear, boolean alt) {
+-		resizeTexture(texture, width, height, alt);
++	public void enableStorage() {
++		this.requireValid();
++
++		if (this.storage) {
++			return;
++		}
++
++		this.storage = true;
++		if ((this.mainGpuTexture.usage() & USAGE_STORAGE) != 0) {
++			return;
++		}
+ 
+-		IrisRenderSystem.texParameteri(texture, GL11C.GL_TEXTURE_2D, GL11C.GL_TEXTURE_MIN_FILTER, allowsLinear ? GL11C.GL_LINEAR : GL11C.GL_NEAREST);
+-		IrisRenderSystem.texParameteri(texture, GL11C.GL_TEXTURE_2D, GL11C.GL_TEXTURE_MAG_FILTER, allowsLinear ? GL11C.GL_LINEAR : GL11C.GL_NEAREST);
+-		IrisRenderSystem.texParameteri(texture, GL11C.GL_TEXTURE_2D, GL11C.GL_TEXTURE_WRAP_S, GL13C.GL_CLAMP_TO_EDGE);
+-		IrisRenderSystem.texParameteri(texture, GL11C.GL_TEXTURE_2D, GL11C.GL_TEXTURE_WRAP_T, GL13C.GL_CLAMP_TO_EDGE);
++		try {
++			this.resizeGpuTextures(this.width, this.height);
++		} catch (RuntimeException | Error failure) {
++			this.storage = false;
++
++			throw failure;
++		}
+ 	}
+ 
+-	private void resizeTexture(int texture, int width, int height, boolean alt) {
+-		IrisRenderSystem.texImage2D(texture, GL11C.GL_TEXTURE_2D, 0, internalFormat.getGlFormat(), width, height, 0, format.getGlFormat(), type.getGlFormat(), NULL_BUFFER);
++	private void resizeGpuTextures(int width, int height) {
++		var backend = Iris.getRenderBackend();
++		var targetFormat = backend.getRenderTargetFormat(this.internalFormat.toGpuFormat());
++		int levels = 32 - Integer.numberOfLeadingZeros(Math.max(width, height));
++		int usage = (this.storage ? USAGE_STORAGE : 0) | GpuTexture.USAGE_RENDER_ATTACHMENT | GpuTexture.USAGE_TEXTURE_BINDING | GpuTexture.USAGE_COPY_SRC | GpuTexture.USAGE_COPY_DST;
+ 
+-		if (name != null) {
+-			GLDebug.nameObject(GL43C.GL_TEXTURE, texture, name + " " + (alt ? "alt" : "main"));
++		if (levels > 1) {
++			usage |= backend.getMipmapUsage(targetFormat);
+ 		}
++
++		GpuTexture newMain = null, newAlt = null;
++		GpuTextureView newMainView = null, newAltView = null, newMainMips = null, newAltMips = null;
++
++		try {
++			newMain = IrisGpuFormats.createTexture(this.name + " main", usage, targetFormat, width, height, 1, levels);
++			newAlt = IrisGpuFormats.createTexture(this.name + " alt", usage, targetFormat, width, height, 1, levels);
++
++			newMainView = RenderSystem.getDevice().createTextureView(newMain, 0, 1);
++			newAltView = RenderSystem.getDevice().createTextureView(newAlt, 0, 1);
++			newMainMips = RenderSystem.getDevice().createTextureView(newMain);
++			newAltMips = RenderSystem.getDevice().createTextureView(newAlt);
++		} catch (RuntimeException | Error exception) {
++			if (newAltMips != null) {
++				newAltMips.close();
++			}
++
++			if (newMainMips != null) {
++				newMainMips.close();
++			}
++
++			if (newAltView != null) {
++				newAltView.close();
++			}
++
++			if (newMainView != null) {
++				newMainView.close();
++			}
++
++			if (newAlt != null) {
++				newAlt.close();
++			}
++
++			if (newMain != null) {
++				newMain.close();
++			}
++
++			throw new IllegalStateException(
++				"could not allocate Iris target " + this.name + " (" + this.internalFormat + " as " + targetFormat + ", " + width + "x" + height + ", " + levels + " mips)",
++				exception);
++		}
++
++		this.closeGpuTextures();
++		this.mainGpuTexture = newMain;
++		this.altGpuTexture = newAlt;
++		this.mainView = newMainView;
++		this.altView = newAltView;
++		this.mainMipView = newMainMips;
++		this.altMipView = newAltMips;
++		this.mipmapsOnMain = this.mipmapsOnAlt = false;
++	}
++
++	private void closeGpuTextures() {
++		if (this.mainView == null) {
++			return;
++		}
++
++		this.mainMipView.close();
++		this.altMipView.close();
++		this.mainView.close();
++		this.altView.close();
++		this.mainGpuTexture.close();
++		this.altGpuTexture.close();
++		this.mainMipView = this.altMipView = this.mainView = this.altView = null;
++		this.mainGpuTexture = this.altGpuTexture = null;
++	}
++
++	public GpuTextureView getTextureView(boolean alt, boolean mipmapped) {
++		this.requireValid();
++
++		return alt ? (mipmapped ? this.altMipView : this.altView) : (mipmapped ? this.mainMipView : this.mainView);
++	}
++
++	public boolean allowsLinearFiltering() {
++		return this.allowsLinear;
++	}
++
++	public boolean hasMipmaps(boolean alt) {
++		return alt ? this.mipmapsOnAlt : this.mipmapsOnMain;
+ 	}
+ 
+ 	void resize(Vector2i textureScaleOverride) {
+@@ -83,12 +167,13 @@ public class RenderTarget {
+ 	void resize(int width, int height) {
+ 		requireValid();
+ 
++		if (width <= 0 || height <= 0) {
++			throw new IllegalArgumentException("invalid render target dimensions");
++		}
++
++		this.resizeGpuTextures(width, height);
+ 		this.width = width;
+ 		this.height = height;
+-
+-		resizeTexture(mainTexture, width, height, false);
+-
+-		resizeTexture(altTexture, width, height, true);
+ 	}
+ 
+ 	public InternalTextureFormat getInternalFormat() {
+@@ -98,13 +183,13 @@ public class RenderTarget {
+ 	public int getMainTexture() {
+ 		requireValid();
+ 
+-		return mainTexture;
++		throw new IllegalStateException("Vulkan render targets do not have OpenGL texture names");
+ 	}
+ 
+ 	public int getAltTexture() {
+ 		requireValid();
+ 
+-		return altTexture;
++		throw new IllegalStateException("Vulkan render targets do not have OpenGL texture names");
+ 	}
+ 
+ 	public int getWidth() {
+@@ -119,8 +204,7 @@ public class RenderTarget {
+ 		requireValid();
+ 		isValid = false;
+ 
+-		GlStateManager._deleteTexture(mainTexture);
+-		GlStateManager._deleteTexture(altTexture);
++		this.closeGpuTextures();
+ 	}
+ 
+ 	private void requireValid() {
+@@ -143,6 +227,12 @@ public class RenderTarget {
+ 		return allowsLinear ? GlSampler.LINEAR : GlSampler.NEAREST;
+ 	}
+ 
++	public void generateMipmaps(boolean alt) {
++		this.requireValid();
++		Iris.getRenderBackend().generateMipmaps(alt ? this.altGpuTexture : this.mainGpuTexture, this.allowsLinear);
++		this.turnOnMips(alt);
++	}
++
+ 	public void turnOnMips(boolean alt) {
+ 		if (alt) {
+ 			this.mipmapsOnAlt = true;
+@@ -167,10 +257,6 @@ public class RenderTarget {
+ 		private PixelType type = PixelType.UNSIGNED_BYTE;
+ 		private String name = null;
+ 
+-		private Builder() {
+-			// No-op
+-		}
+-
+ 		public Builder setName(String name) {
+ 			this.name = name;
+ 

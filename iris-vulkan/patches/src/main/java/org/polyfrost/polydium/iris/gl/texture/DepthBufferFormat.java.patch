@@ -1,0 +1,12 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/gl/texture/DepthBufferFormat.java b/src/main/java/org/polyfrost/polydium/iris/gl/texture/DepthBufferFormat.java
+index ceaddaf..d47602d 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/gl/texture/DepthBufferFormat.java
++++ b/src/main/java/org/polyfrost/polydium/iris/gl/texture/DepthBufferFormat.java
+@@ -1,6 +1,6 @@
+ package org.polyfrost.polydium.iris.gl.texture;
+ 
+-import com.mojang.renderpearl.api.GpuFormat;
++import com.mojang.blaze3d.GpuFormat;
+ import org.jetbrains.annotations.Nullable;
+ import org.lwjgl.opengl.GL30C;
+ import org.lwjgl.opengl.GL43C;

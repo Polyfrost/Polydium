@@ -1,0 +1,14 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/pbr/texture/SpriteContentsExtension.java b/src/main/java/org/polyfrost/polydium/iris/pbr/texture/SpriteContentsExtension.java
+index b59ed74..c23513a 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/pbr/texture/SpriteContentsExtension.java
++++ b/src/main/java/org/polyfrost/polydium/iris/pbr/texture/SpriteContentsExtension.java
+@@ -3,8 +3,7 @@ package org.polyfrost.polydium.iris.pbr.texture;
+ import org.jetbrains.annotations.Nullable;
+ 
+ public interface SpriteContentsExtension {
+-	@Nullable
+-	PBRSpriteHolder getPBRHolder();
++	@Nullable PBRSpriteHolder getPBRHolder();
+ 
+ 	PBRSpriteHolder getOrCreatePBRHolder();
+ }

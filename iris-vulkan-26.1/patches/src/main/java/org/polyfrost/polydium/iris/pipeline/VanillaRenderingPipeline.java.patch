@@ -1,0 +1,53 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/VanillaRenderingPipeline.java b/src/main/java/org/polyfrost/polydium/iris/pipeline/VanillaRenderingPipeline.java
+index ececae4..e799cf7 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/pipeline/VanillaRenderingPipeline.java
++++ b/src/main/java/org/polyfrost/polydium/iris/pipeline/VanillaRenderingPipeline.java
+@@ -1,6 +1,5 @@
+ package org.polyfrost.polydium.iris.pipeline;
+ 
+-import com.mojang.blaze3d.opengl.GlStateManager;
+ import com.mojang.blaze3d.textures.GpuTextureView;
+ import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
+ import it.unimi.dsi.fastutil.objects.Object2ObjectMaps;
+@@ -10,18 +9,15 @@ import org.polyfrost.polydium.iris.features.FeatureFlags;
+ import org.polyfrost.polydium.iris.gl.texture.TextureType;
+ import org.polyfrost.polydium.iris.helpers.Tri;
+ import org.polyfrost.polydium.iris.mixin.LevelRendererAccessor;
+-import org.polyfrost.polydium.iris.pipeline.programs.SodiumPrograms;
+ import org.polyfrost.polydium.iris.shaderpack.materialmap.WorldRenderingSettings;
+ import org.polyfrost.polydium.iris.shaderpack.properties.CloudSetting;
+ import org.polyfrost.polydium.iris.shaderpack.properties.ParticleRenderingSettings;
+ import org.polyfrost.polydium.iris.shaderpack.texture.TextureStage;
+ import org.polyfrost.polydium.iris.uniforms.FrameUpdateNotifier;
+ import net.minecraft.client.Camera;
+-import net.minecraft.client.Minecraft;
+ import net.minecraft.client.gui.components.debug.DebugScreenDisplayer;
+ import net.minecraft.client.renderer.state.level.CameraRenderState;
+ 
+-import java.util.List;
+ import java.util.OptionalInt;
+ 
+ public class VanillaRenderingPipeline implements WorldRenderingPipeline {
+@@ -38,8 +34,7 @@ public class VanillaRenderingPipeline implements WorldRenderingPipeline {
+ 
+ 	@Override
+ 	public void beginLevelRendering() {
+-		// Use the default Minecraft framebuffer and ensure that no programs are in use
+-		GlStateManager._glUseProgram(0);
++
+ 	}
+ 
+ 	@Override
+@@ -117,12 +112,6 @@ public class VanillaRenderingPipeline implements WorldRenderingPipeline {
+ 		// stub: nothing to do here
+ 	}
+ 
+-	@Override
+-	public SodiumPrograms getSodiumPrograms() {
+-		// no shaders to override
+-		return null;
+-	}
+-
+ 	@Override
+ 	public FrameUpdateNotifier getFrameUpdateNotifier() {
+ 		// return a dummy notifier

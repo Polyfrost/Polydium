@@ -1,0 +1,24 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/uniforms/WorldTimeUniforms.java b/src/main/java/org/polyfrost/polydium/iris/uniforms/WorldTimeUniforms.java
+index 887b3fd..253bee5 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/uniforms/WorldTimeUniforms.java
++++ b/src/main/java/org/polyfrost/polydium/iris/uniforms/WorldTimeUniforms.java
+@@ -12,9 +12,6 @@ import java.util.Objects;
+ import static org.polyfrost.polydium.iris.gl.uniform.UniformUpdateFrequency.PER_TICK;
+ 
+ public final class WorldTimeUniforms {
+-	private WorldTimeUniforms() {
+-	}
+-
+ 	/**
+ 	 * Makes world time uniforms available to the given program
+ 	 *
+@@ -36,8 +33,7 @@ public final class WorldTimeUniforms {
+ 			return (int) (timeOfDay % 24000L);
+ 		}
+ 
+-		long dayTime = getWorld().dimensionType().hasFixedTime() ? 0 :
+-			(timeOfDay % 24000L);
++		long dayTime = getWorld().dimensionType().hasFixedTime() ? 0 : (timeOfDay % 24000L);
+ 
+ 		return (int) dayTime;
+ 	}

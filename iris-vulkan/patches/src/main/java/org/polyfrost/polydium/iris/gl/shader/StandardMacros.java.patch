@@ -1,0 +1,21 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/gl/shader/StandardMacros.java b/src/main/java/org/polyfrost/polydium/iris/gl/shader/StandardMacros.java
+index 2bc2d2a..0b734d0 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/gl/shader/StandardMacros.java
++++ b/src/main/java/org/polyfrost/polydium/iris/gl/shader/StandardMacros.java
+@@ -2,7 +2,7 @@ package org.polyfrost.polydium.iris.gl.shader;
+ 
+ import com.google.common.collect.ImmutableList;
+ import com.mojang.blaze3d.systems.RenderSystem;
+-import com.mojang.renderpearl.backend.opengl.GlStateManager;
++import com.mojang.blaze3d.opengl.GlStateManager;
+ import org.polyfrost.polydium.iris.Iris;
+ import org.polyfrost.polydium.iris.compat.dh.DHCompat;
+ import org.polyfrost.polydium.iris.gl.IrisLimits;
+@@ -71,7 +71,6 @@ public class StandardMacros {
+ 		define(standardDefines, "IRIS_REQUIRES_SEPARATE_ENTITY_DRAWS");
+ 		define(standardDefines, "MAX_COLOR_BUFFERS", String.valueOf(IrisLimits.MAX_COLOR_BUFFERS));
+ 		define(standardDefines, "IRIS_HAS_TRANSLUCENCY_SORTING");
+-		define(standardDefines, "IRIS_INLINE_GLINT");
+ 		define(standardDefines, "IRIS_TAG_SUPPORT", "2");
+ 
+ 

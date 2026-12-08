@@ -1,0 +1,17 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/compat/dh/IrisDhVertexBuffer.java b/src/main/java/org/polyfrost/polydium/iris/compat/dh/IrisDhVertexBuffer.java
+index e690120..e9ffba9 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/compat/dh/IrisDhVertexBuffer.java
++++ b/src/main/java/org/polyfrost/polydium/iris/compat/dh/IrisDhVertexBuffer.java
+@@ -1,9 +1,9 @@
+ package org.polyfrost.polydium.iris.compat.dh;
+ 
+ import com.mojang.blaze3d.systems.RenderSystem;
+-import com.mojang.renderpearl.api.buffers.GpuBuffer;
+-import com.mojang.renderpearl.api.pipeline.IndexType;
+-import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
++import com.mojang.blaze3d.buffers.GpuBuffer;
++import com.mojang.blaze3d.IndexType;
++import com.mojang.blaze3d.PrimitiveTopology;
+ import com.seibel.distanthorizons.api.interfaces.render.renderDef.objects.IDhApiVertexBufferWrapper;
+ import net.minecraft.client.Minecraft;
+ 

@@ -1,0 +1,16 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/apiimpl/IrisApiV0Impl.java b/src/main/java/org/polyfrost/polydium/iris/apiimpl/IrisApiV0Impl.java
+index c1d9d26..7cc2bf6 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/apiimpl/IrisApiV0Impl.java
++++ b/src/main/java/org/polyfrost/polydium/iris/apiimpl/IrisApiV0Impl.java
+@@ -31,6 +31,11 @@ public class IrisApiV0Impl implements IrisApi {
+ 		return 4;
+ 	}
+ 
++	@Override
++	public boolean supportsMultiBackend() {
++		return true;
++	}
++
+ 	@Override
+ 	public boolean isShaderPackInUse() {
+ 		WorldRenderingPipeline pipeline = Iris.getPipelineManager().getPipelineNullable();

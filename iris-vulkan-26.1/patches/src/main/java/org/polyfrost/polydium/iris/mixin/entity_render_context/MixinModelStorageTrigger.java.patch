@@ -1,0 +1,52 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_context/MixinModelStorageTrigger.java b/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_context/MixinModelStorageTrigger.java
+index de2e78e..40259b8 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_context/MixinModelStorageTrigger.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_context/MixinModelStorageTrigger.java
+@@ -9,20 +9,19 @@ import org.polyfrost.polydium.iris.layer.OuterWrappedRenderType;
+ import org.polyfrost.polydium.iris.mixinterface.ModelStorage;
+ import org.polyfrost.polydium.iris.vertices.ImmediateState;
+ import net.minecraft.client.model.Model;
+-import net.minecraft.client.model.geom.ModelPart;
+-import net.minecraft.client.renderer.rendertype.RenderType;
+ import net.minecraft.client.renderer.SubmitNodeCollection;
+ import net.minecraft.client.renderer.SubmitNodeCollector;
+-import net.minecraft.client.renderer.SubmitNodeStorage;
+-import net.minecraft.client.renderer.feature.CustomFeatureRenderer;
+ import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
++import net.minecraft.client.renderer.rendertype.RenderType;
++import net.minecraft.client.renderer.SubmitNodeStorage;
+ import net.minecraft.client.renderer.feature.ModelPartFeatureRenderer;
+ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+-import org.jetbrains.annotations.Nullable;
++import org.jspecify.annotations.Nullable;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.injection.At;
+ 
+ import java.util.List;
++import net.minecraft.client.model.geom.ModelPart;
+ 
+ @Mixin(SubmitNodeCollection.class)
+ public class MixinModelStorageTrigger {
+@@ -34,16 +33,19 @@ public class MixinModelStorageTrigger {
+ 	}
+ 
+ 	@WrapMethod(method = "submitModel")
+-	private <S> void iris$changeRenderType(Model<? super S> model, S object, PoseStack poseStack, RenderType renderType, int i, int j, int k, @Nullable TextureAtlasSprite textureAtlasSprite, int l, ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay, Operation<Void> original) {
++	private <S> void iris$changeRenderType(Model<? super S> model, S state, PoseStack poseStack, RenderType renderType,
++		int lightCoords, int overlayCoords, int tintedColor, @Nullable TextureAtlasSprite sprite, int outlineColor,
++		ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay, Operation<Void> original) {
+ 		if (ImmediateState.isRenderingBEs) {
+ 			renderType = OuterWrappedRenderType.wrapExactlyOnce("polydium_iris:block_entity", renderType, BlockEntityRenderStateShard.INSTANCE);
+ 		}
+ 
+-		original.call(model, object, poseStack, renderType, i, j, k, textureAtlasSprite, l, crumblingOverlay);
++		original.call(model, state, poseStack, renderType, lightCoords, overlayCoords, tintedColor, sprite, outlineColor, crumblingOverlay);
+ 	}
+ 
+ 	@WrapMethod(method = "submitCustomGeometry")
+-	private <S> void iris$changeRenderType2(PoseStack poseStack, RenderType renderType, SubmitNodeCollector.CustomGeometryRenderer customGeometryRenderer, Operation<Void> original) {
++	private <S> void iris$changeRenderType2(PoseStack poseStack, RenderType renderType,
++		SubmitNodeCollector.CustomGeometryRenderer customGeometryRenderer, Operation<Void> original) {
+ 		if (ImmediateState.isRenderingBEs) {
+ 			renderType = OuterWrappedRenderType.wrapExactlyOnce("polydium_iris:block_entity", renderType, BlockEntityRenderStateShard.INSTANCE);
+ 		}

@@ -1,0 +1,22 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_context/MixinFlameFeatureRenderer.java b/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_context/MixinFlameFeatureRenderer.java
+index 86cce68..7b575ab 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_context/MixinFlameFeatureRenderer.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_context/MixinFlameFeatureRenderer.java
+@@ -4,15 +4,14 @@ import org.polyfrost.polydium.iris.shaderpack.materialmap.NamespacedId;
+ import org.polyfrost.polydium.iris.shaderpack.materialmap.WorldRenderingSettings;
+ import org.polyfrost.polydium.iris.uniforms.CapturedRenderingState;
+ import net.minecraft.client.renderer.MultiBufferSource;
+-import net.minecraft.client.renderer.SubmitNodeCollection;
+-import net.minecraft.client.renderer.SubmitNodeStorage;
+ import net.minecraft.client.renderer.feature.FlameFeatureRenderer;
+-import net.minecraft.client.resources.model.sprite.AtlasManager;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.Unique;
+ import org.spongepowered.asm.mixin.injection.At;
+ import org.spongepowered.asm.mixin.injection.Inject;
+ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
++import net.minecraft.client.resources.model.sprite.AtlasManager;
++import net.minecraft.client.renderer.SubmitNodeCollection;
+ 
+ @Mixin(FlameFeatureRenderer.class)
+ public class MixinFlameFeatureRenderer {

@@ -1,0 +1,14 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinSystemReport.java b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinSystemReport.java
+index a8df472..1d07fd2 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinSystemReport.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinSystemReport.java
+@@ -20,7 +20,8 @@ public abstract class MixinSystemReport {
+ 
+ 	@Inject(at = @At("RETURN"), method = "<init>")
+ 	private void fillSystemDetails(CallbackInfo ci) {
+-		if (Iris.getCurrentPackName() == null) return; // this also gets called at startup for some reason
++		if (Iris.getCurrentPackName() == null)
++			return; // this also gets called at startup for some reason
+ 
+ 		this.setDetail("Loaded Shaderpack", () -> {
+ 			StringBuilder sb = new StringBuilder(Iris.getCurrentPackName() + (Iris.isFallback() ? " (fallback)" : ""));

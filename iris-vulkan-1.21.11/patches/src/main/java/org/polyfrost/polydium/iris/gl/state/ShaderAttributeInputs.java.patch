@@ -1,0 +1,51 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/gl/state/ShaderAttributeInputs.java b/src/main/java/org/polyfrost/polydium/iris/gl/state/ShaderAttributeInputs.java
+index 86df1fd..89022e8 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/gl/state/ShaderAttributeInputs.java
++++ b/src/main/java/org/polyfrost/polydium/iris/gl/state/ShaderAttributeInputs.java
+@@ -1,7 +1,7 @@
+ package org.polyfrost.polydium.iris.gl.state;
+ 
+-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+ import com.mojang.blaze3d.vertex.VertexFormat;
++import org.polyfrost.polydium.iris.vertices.IrisVertexFormats;
+ 
+ public class ShaderAttributeInputs {
+ 	private boolean ie;
+@@ -22,8 +22,13 @@ public class ShaderAttributeInputs {
+ 
+ 		this.newLines = isLines;
+ 
++		if (format == null) {
++			// Sodium. Get current.
++			format = IrisVertexFormats.sodiumTerrain();
++		}
++
+ 		format.getElementAttributeNames().forEach(name -> {
+-			if ("Color".equals(name)) {
++			if ("Color".equals(name) || "a_Color".equals(name)) {
+ 				color = true;
+ 			}
+ 
+@@ -31,7 +36,7 @@ public class ShaderAttributeInputs {
+ 				newLines = true;
+ 			}
+ 
+-			if ("UV0".equals(name)) {
++			if ("UV0".equals(name) || "a_TexCoord".equals(name)) {
+ 				tex = true;
+ 			}
+ 
+@@ -39,11 +44,11 @@ public class ShaderAttributeInputs {
+ 				overlay = true;
+ 			}
+ 
+-			if ("UV2".equals(name) && !isFullbright) {
++			if (("UV2".equals(name) || "a_LightAndData".equals(name)) && !isFullbright) {
+ 				light = true;
+ 			}
+ 
+-			if ("Normal".equals(name)) {
++			if ("Normal".equals(name) || "iris_Normal".equals(name)) {
+ 				normal = true;
+ 			}
+ 		});

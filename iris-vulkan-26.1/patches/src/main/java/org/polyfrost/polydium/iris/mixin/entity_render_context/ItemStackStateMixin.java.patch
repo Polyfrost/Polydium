@@ -1,0 +1,12 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_context/ItemStackStateMixin.java b/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_context/ItemStackStateMixin.java
+index f2d7e8f..262d6e4 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_context/ItemStackStateMixin.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_context/ItemStackStateMixin.java
+@@ -27,6 +27,7 @@ public class ItemStackStateMixin implements ItemContextState {
+ 	public Item getDisplayItem() {
+ 		return iris_displayStack;
+ 	}
++
+ 	public Identifier getDisplayItemModel() {
+ 		return iris_displayModelId;
+ 	}

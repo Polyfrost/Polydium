@@ -1,0 +1,12 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/vertices/sodium/terrain/XHFPModelVertexType.java b/src/main/java/org/polyfrost/polydium/iris/vertices/sodium/terrain/XHFPModelVertexType.java
+index 5c418d3..404abb2 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/vertices/sodium/terrain/XHFPModelVertexType.java
++++ b/src/main/java/org/polyfrost/polydium/iris/vertices/sodium/terrain/XHFPModelVertexType.java
+@@ -1,6 +1,6 @@
+ package org.polyfrost.polydium.iris.vertices.sodium.terrain;
+ 
+-import com.mojang.renderpearl.api.vertex.VertexFormat;
++import com.mojang.blaze3d.vertex.VertexFormat;
+ import net.caffeinemc.mods.sodium.client.render.chunk.vertex.format.ChunkVertexEncoder;
+ import net.caffeinemc.mods.sodium.client.render.chunk.vertex.format.ChunkVertexType;
+ 

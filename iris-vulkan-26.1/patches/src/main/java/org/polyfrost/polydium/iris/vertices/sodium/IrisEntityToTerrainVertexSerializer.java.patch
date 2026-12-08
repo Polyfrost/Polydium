@@ -1,0 +1,12 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/vertices/sodium/IrisEntityToTerrainVertexSerializer.java b/src/main/java/org/polyfrost/polydium/iris/vertices/sodium/IrisEntityToTerrainVertexSerializer.java
+index b4b071a..190b9d9 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/vertices/sodium/IrisEntityToTerrainVertexSerializer.java
++++ b/src/main/java/org/polyfrost/polydium/iris/vertices/sodium/IrisEntityToTerrainVertexSerializer.java
+@@ -3,7 +3,6 @@ package org.polyfrost.polydium.iris.vertices.sodium;
+ import net.caffeinemc.mods.sodium.api.vertex.serializer.VertexSerializer;
+ import org.polyfrost.polydium.iris.vertices.IrisVertexFormats;
+ import org.polyfrost.polydium.iris.vertices.MemoryAccess;
+-import org.lwjgl.system.MemoryUtil;
+ 
+ public class IrisEntityToTerrainVertexSerializer implements VertexSerializer {
+ 	@Override

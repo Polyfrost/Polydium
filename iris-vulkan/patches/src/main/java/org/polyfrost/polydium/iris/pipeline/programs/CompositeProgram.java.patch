@@ -1,0 +1,19 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/programs/CompositeProgram.java b/src/main/java/org/polyfrost/polydium/iris/pipeline/programs/CompositeProgram.java
+index 42abf9e..19b79fb 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/pipeline/programs/CompositeProgram.java
++++ b/src/main/java/org/polyfrost/polydium/iris/pipeline/programs/CompositeProgram.java
+@@ -1,10 +1,10 @@
+ package org.polyfrost.polydium.iris.pipeline.programs;
+ 
+ import com.mojang.blaze3d.systems.RenderSystem;
+-import com.mojang.renderpearl.api.GpuFormat;
+-import com.mojang.renderpearl.api.buffers.GpuBuffer;
+-import com.mojang.renderpearl.api.pipeline.IndexType;
+-import com.mojang.renderpearl.api.textures.GpuTextureView;
++import com.mojang.blaze3d.GpuFormat;
++import com.mojang.blaze3d.buffers.GpuBuffer;
++import com.mojang.blaze3d.IndexType;
++import com.mojang.blaze3d.textures.GpuTextureView;
+ import io.github.douira.glsl_transformer.ast.node.declaration.TypeAndInitDeclaration;
+ import io.github.douira.glsl_transformer.ast.node.type.qualifier.StorageQualifier.StorageType;
+ import io.github.douira.glsl_transformer.ast.node.type.specifier.BuiltinNumericTypeSpecifier;

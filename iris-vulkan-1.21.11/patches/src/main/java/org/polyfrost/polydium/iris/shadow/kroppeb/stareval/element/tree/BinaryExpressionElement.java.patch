@@ -1,0 +1,14 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/shadow/kroppeb/stareval/element/tree/BinaryExpressionElement.java b/src/main/java/org/polyfrost/polydium/iris/shadow/kroppeb/stareval/element/tree/BinaryExpressionElement.java
+index 83b56bf..d5d1a28 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/shadow/kroppeb/stareval/element/tree/BinaryExpressionElement.java
++++ b/src/main/java/org/polyfrost/polydium/iris/shadow/kroppeb/stareval/element/tree/BinaryExpressionElement.java
+@@ -3,8 +3,7 @@ package org.polyfrost.polydium.iris.shadow.kroppeb.stareval.element.tree;
+ import org.polyfrost.polydium.iris.shadow.kroppeb.stareval.element.ExpressionElement;
+ import org.polyfrost.polydium.iris.shadow.kroppeb.stareval.parser.BinaryOp;
+ 
+-public record BinaryExpressionElement(BinaryOp op, ExpressionElement left,
+-									  ExpressionElement right) implements ExpressionElement {
++public record BinaryExpressionElement(BinaryOp op, ExpressionElement left, ExpressionElement right) implements ExpressionElement {
+ 
+ 
+ 	@Override

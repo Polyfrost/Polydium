@@ -1,0 +1,15 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/shaderpack/parsing/ParsedString.java b/src/main/java/org/polyfrost/polydium/iris/shaderpack/parsing/ParsedString.java
+index 19d4e1b..2d408e3 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/shaderpack/parsing/ParsedString.java
++++ b/src/main/java/org/polyfrost/polydium/iris/shaderpack/parsing/ParsedString.java
+@@ -75,9 +75,7 @@ public class ParsedString {
+ 		int position = 0;
+ 
+ 		for (char character : text.toCharArray()) {
+-			if (!Character.isDigit(character)
+-				&& !Character.isAlphabetic(character)
+-				&& character != '_') {
++			if (!Character.isDigit(character) && !Character.isAlphabetic(character) && character != '_') {
+ 				break;
+ 			}
+ 

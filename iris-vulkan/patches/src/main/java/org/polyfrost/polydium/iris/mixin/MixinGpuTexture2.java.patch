@@ -1,0 +1,17 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinGpuTexture2.java b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinGpuTexture2.java
+index 088214c..944183a 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinGpuTexture2.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinGpuTexture2.java
+@@ -1,10 +1,10 @@
+ package org.polyfrost.polydium.iris.mixin;
+ 
+-import com.mojang.renderpearl.backend.common.BaseGpuTexture;
++import com.mojang.blaze3d.textures.GpuTexture;
+ import org.polyfrost.polydium.iris.mixinterface.GpuTextureInterface;
+ import org.spongepowered.asm.mixin.Mixin;
+ 
+-@Mixin(BaseGpuTexture.class)
++@Mixin(GpuTexture.class)
+ public abstract class MixinGpuTexture2 implements GpuTextureInterface {
+ 	@Override
+ 	public int iris$getGlId() {

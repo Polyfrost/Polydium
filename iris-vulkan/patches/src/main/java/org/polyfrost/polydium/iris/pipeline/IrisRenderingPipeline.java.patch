@@ -1,0 +1,43 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/IrisRenderingPipeline.java b/src/main/java/org/polyfrost/polydium/iris/pipeline/IrisRenderingPipeline.java
+index 49fe383..37c3d96 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/pipeline/IrisRenderingPipeline.java
++++ b/src/main/java/org/polyfrost/polydium/iris/pipeline/IrisRenderingPipeline.java
+@@ -4,10 +4,10 @@ import com.google.common.collect.ImmutableList;
+ import com.google.common.collect.ImmutableSet;
+ import com.mojang.blaze3d.pipeline.RenderTarget;
+ import com.mojang.blaze3d.systems.RenderSystem;
+-import com.mojang.renderpearl.api.textures.GpuSampler;
+-import com.mojang.renderpearl.api.textures.GpuTexture;
+-import com.mojang.renderpearl.api.textures.GpuTextureView;
+-import com.mojang.renderpearl.api.vertex.VertexFormat;
++import com.mojang.blaze3d.textures.GpuSampler;
++import com.mojang.blaze3d.textures.GpuTexture;
++import com.mojang.blaze3d.textures.GpuTextureView;
++import com.mojang.blaze3d.vertex.VertexFormat;
+ import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
+ import it.unimi.dsi.fastutil.objects.Object2ObjectMaps;
+ import org.polyfrost.polydium.iris.Iris;
+@@ -30,7 +30,6 @@ import org.polyfrost.polydium.iris.gui.option.IrisVideoSettings;
+ import org.polyfrost.polydium.iris.helpers.FakeChainedJsonException;
+ import org.polyfrost.polydium.iris.helpers.OptionalBoolean;
+ import org.polyfrost.polydium.iris.helpers.Tri;
+-import org.polyfrost.polydium.iris.layer.GbufferPrograms;
+ import org.polyfrost.polydium.iris.mixin.LevelRendererAccessor;
+ import org.polyfrost.polydium.iris.pathways.CenterDepthSampler;
+ import org.polyfrost.polydium.iris.pathways.HorizonRenderer;
+@@ -860,7 +859,6 @@ public class IrisRenderingPipeline implements WorldRenderingPipeline, ShaderRend
+ 			}
+ 		}
+ 		this.phase = phase;
+-		GbufferPrograms.runPhaseChangeNotifier();
+ 	}
+ 
+ 	public void removePhaseIfNeeded() {
+@@ -874,7 +872,6 @@ public class IrisRenderingPipeline implements WorldRenderingPipeline, ShaderRend
+ 	@Override
+ 	public void setOverridePhase(WorldRenderingPhase phase) {
+ 		this.overridePhase = phase;
+-		GbufferPrograms.runPhaseChangeNotifier();
+ 	}
+ 
+ 	@Override

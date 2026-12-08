@@ -1,0 +1,18 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/LevelRendererAccessor.java b/src/main/java/org/polyfrost/polydium/iris/mixin/LevelRendererAccessor.java
+index 3bf47c4..8b8aa51 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/LevelRendererAccessor.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/LevelRendererAccessor.java
+@@ -3,12 +3,12 @@ package org.polyfrost.polydium.iris.mixin;
+ import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
+ import net.minecraft.client.Camera;
+ import net.minecraft.client.multiplayer.ClientLevel;
+-import net.minecraft.client.renderer.state.LevelRenderState;
+ import net.minecraft.client.renderer.LevelRenderer;
+ import net.minecraft.client.renderer.RenderBuffers;
+ import net.minecraft.client.renderer.culling.Frustum;
+ import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+ import net.minecraft.server.level.BlockDestructionProgress;
++import net.minecraft.client.renderer.state.LevelRenderState;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.gen.Accessor;
+ import org.spongepowered.asm.mixin.gen.Invoker;

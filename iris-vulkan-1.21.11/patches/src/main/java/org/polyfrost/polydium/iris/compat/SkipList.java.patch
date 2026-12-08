@@ -1,0 +1,22 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/compat/SkipList.java b/src/main/java/org/polyfrost/polydium/iris/compat/SkipList.java
+index cb6846b..c75f846 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/compat/SkipList.java
++++ b/src/main/java/org/polyfrost/polydium/iris/compat/SkipList.java
+@@ -1,16 +1,13 @@
+ package org.polyfrost.polydium.iris.compat;
+ 
+ import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+-import org.spongepowered.asm.mixin.Unique;
+ 
+ import java.lang.invoke.MethodHandle;
+ import java.lang.invoke.MethodHandles;
+ import java.util.Map;
+ 
+ public class SkipList {
+-	public static Map<Class<?>, MethodHandle> shouldSkipList = new Object2ObjectOpenHashMap<>();
+-
+ 	public static final MethodHandle NONE = MethodHandles.constant(Integer.class, 2);
+-
+ 	public static final MethodHandle ALWAYS = MethodHandles.constant(Integer.class, 1);
++	public static Map<Class<?>, MethodHandle> shouldSkipList = new Object2ObjectOpenHashMap<>();
+ }

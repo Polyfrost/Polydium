@@ -1,0 +1,51 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/MixinUniformData.java b/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/MixinUniformData.java
+index 4e66206..ac39f37 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/MixinUniformData.java
++++ b/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/MixinUniformData.java
+@@ -5,7 +5,6 @@ import net.caffeinemc.mods.sodium.client.render.chunk.UniformBufferManager;
+ import org.polyfrost.polydium.iris.mixinterface.ShadowRenderListAccess;
+ import net.minecraft.client.multiplayer.ClientLevel;
+ import net.minecraft.client.renderer.DynamicUniformStorage;
+-import net.minecraft.client.renderer.MappableRingBuffer;
+ import org.spongepowered.asm.mixin.Final;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.Mutable;
+@@ -38,7 +37,13 @@ public class MixinUniformData implements ShadowRenderListAccess {
+ 
+ 	@Inject(method = "<init>", at = @At("RETURN"))
+ 	private void iris$init(ClientLevel level, int renderDistance, CallbackInfo ci) {
+-		this.shadowUbo = new DynamicUniformStorage("Sodium terrain uniforms (Shadow)", 256, 8);
++		this.shadowUbo = new DynamicUniformStorage<>("Sodium terrain uniforms (Shadow)", 256, 8);
++	}
++
++	@Inject(method = "delete", at = @At("HEAD"))
++	private void iris$closeShadowUniforms(CallbackInfo ci) {
++		this.iris$endShadowRenderListScope();
++		this.shadowUbo.close();
+ 	}
+ 
+ 	@Inject(method = "endFrame", at = @At("HEAD"))
+@@ -49,7 +54,10 @@ public class MixinUniformData implements ShadowRenderListAccess {
+ 
+ 	@Override
+ 	public void iris$beginShadowRenderListScope() {
+-		if (isSwappedToShadow) return;
++		if (this.isSwappedToShadow) {
++			return;
++		}
++
+ 		isSwappedToShadow = true;
+ 
+ 		var x = this.uniformStorage;
+@@ -67,7 +75,10 @@ public class MixinUniformData implements ShadowRenderListAccess {
+ 
+ 	@Override
+ 	public void iris$endShadowRenderListScope() {
+-		if (!isSwappedToShadow) return;
++		if (!this.isSwappedToShadow) {
++			return;
++		}
++
+ 		isSwappedToShadow = false;
+ 
+ 		var x = this.uniformStorage;

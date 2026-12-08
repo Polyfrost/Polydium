@@ -1,0 +1,17 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/compat/dh/IrisBlockTextureAtlas.java b/src/main/java/org/polyfrost/polydium/iris/compat/dh/IrisBlockTextureAtlas.java
+index 2282de0..1fb4406 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/compat/dh/IrisBlockTextureAtlas.java
++++ b/src/main/java/org/polyfrost/polydium/iris/compat/dh/IrisBlockTextureAtlas.java
+@@ -21,9 +21,9 @@
+ package org.polyfrost.polydium.iris.compat.dh;
+ 
+ import com.mojang.blaze3d.systems.RenderSystem;
+-import com.mojang.renderpearl.api.GpuFormat;
+-import com.mojang.renderpearl.api.textures.GpuTexture;
+-import com.mojang.renderpearl.api.textures.GpuTextureView;
++import com.mojang.blaze3d.GpuFormat;
++import com.mojang.blaze3d.textures.GpuTexture;
++import com.mojang.blaze3d.textures.GpuTextureView;
+ import com.seibel.distanthorizons.api.interfaces.render.renderDef.IDhApiBlockTextureAtlas;
+ import com.seibel.distanthorizons.coreapi.util.BitShiftUtil;
+ import com.seibel.distanthorizons.coreapi.util.TextureUtil;

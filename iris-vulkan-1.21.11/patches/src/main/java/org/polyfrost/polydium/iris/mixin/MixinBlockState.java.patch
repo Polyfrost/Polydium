@@ -1,0 +1,14 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinBlockState.java b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinBlockState.java
+index a6b699d..51921ae 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinBlockState.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinBlockState.java
+@@ -2,9 +2,6 @@ package org.polyfrost.polydium.iris.mixin;
+ 
+ import org.polyfrost.polydium.iris.compat.general.IrisModelPart;
+ import net.minecraft.client.renderer.block.model.BlockModelPart;
+-import net.minecraft.client.renderer.block.model.SimpleModelWrapper;
+-import net.minecraft.world.level.block.Blocks;
+-import net.minecraft.world.level.block.state.BlockState;
+ import org.spongepowered.asm.mixin.Mixin;
+ 
+ @Mixin(BlockModelPart.class)

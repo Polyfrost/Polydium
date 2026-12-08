@@ -1,0 +1,24 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/layer/OuterWrappedRenderType.java b/src/main/java/org/polyfrost/polydium/iris/layer/OuterWrappedRenderType.java
+index f89345e..2a62600 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/layer/OuterWrappedRenderType.java
++++ b/src/main/java/org/polyfrost/polydium/iris/layer/OuterWrappedRenderType.java
+@@ -1,10 +1,9 @@
+ package org.polyfrost.polydium.iris.layer;
+ 
+-import com.mojang.blaze3d.pipeline.RenderPipeline;
+ import com.mojang.blaze3d.pipeline.RenderTarget;
+ import com.mojang.blaze3d.vertex.MeshData;
++import com.mojang.blaze3d.pipeline.RenderPipeline;
+ import com.mojang.blaze3d.vertex.VertexFormat;
+-import org.polyfrost.polydium.iris.mixin.rendertype.RenderTypeAccessor;
+ import net.minecraft.client.renderer.RenderPipelines;
+ import net.minecraft.client.renderer.rendertype.RenderSetup;
+ import net.minecraft.client.renderer.rendertype.RenderType;
+@@ -115,7 +114,6 @@ public class OuterWrappedRenderType extends RenderType {
+ 	}
+ 
+ 
+-
+ 	@Override
+ 	public int hashCode() {
+ 		// Add one so that we don't have the exact same hash as the wrapped object.

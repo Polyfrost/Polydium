@@ -1,0 +1,191 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/WorldRenderPass.java b/src/main/java/org/polyfrost/polydium/iris/pipeline/WorldRenderPass.java
+index fbc3aa4..1639e13 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/pipeline/WorldRenderPass.java
++++ b/src/main/java/org/polyfrost/polydium/iris/pipeline/WorldRenderPass.java
+@@ -1,38 +1,41 @@
+ package org.polyfrost.polydium.iris.pipeline;
+ 
+-import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
+-import com.mojang.renderpearl.api.commands.RenderPass.RenderArea;
+-import com.mojang.renderpearl.api.pipeline.UniformType;
+-import com.mojang.renderpearl.api.textures.GpuTextureView;
+-import com.mojang.renderpearl.backend.api.BackendRenderPipeline;
+-import com.mojang.renderpearl.frontend.FrontendRenderPipeline;
+-import com.mojang.renderpearl.util.TextureViewAndSampler;
++import com.mojang.blaze3d.buffers.GpuBuffer;
++import com.mojang.blaze3d.buffers.GpuBufferSlice;
++import com.mojang.blaze3d.pipeline.RenderPipeline;
++import com.mojang.blaze3d.shaders.UniformType;
++import com.mojang.blaze3d.systems.RenderPass.RenderArea;
++import com.mojang.blaze3d.textures.GpuSampler;
++import com.mojang.blaze3d.textures.GpuTextureView;
++import org.polyfrost.polydium.iris.Iris;
+ import org.polyfrost.polydium.iris.backend.ForwardingRenderPass;
+ import org.polyfrost.polydium.iris.backend.IrisRenderPass;
+ import org.polyfrost.polydium.iris.backend.MinecraftRenderPass;
++import org.polyfrost.polydium.iris.backend.TextureViewAndSampler;
+ import org.polyfrost.polydium.iris.backend.WorldPassCommands;
+-import org.polyfrost.polydium.iris.mixinterface.FrontendRenderPipelineAccess;
+ import org.polyfrost.polydium.iris.targets.ColorAttachmentPlan;
+ import org.polyfrost.polydium.iris.targets.WorldRenderTargets;
+ import org.polyfrost.polydium.iris.uniforms.SystemTimeUniforms;
+ import org.polyfrost.polydium.iris.vertices.IrisVertexFormats;
+ import net.minecraft.client.Minecraft;
+-import org.jetbrains.annotations.Nullable;
+ import org.lwjgl.system.MemoryUtil;
+ 
+ import java.nio.ByteBuffer;
+ import java.util.HashMap;
++import java.util.HashSet;
+ import java.util.Map;
++import java.util.Set;
+ 
+ public class WorldRenderPass extends ForwardingRenderPass {
++	private static final Set<String> UNMAPPED_PIPELINES = new HashSet<>();
+ 	private final IrisRenderingPipeline iris;
+ 	private final WorldPassCommands commands;
+ 	private final IrisRenderPass renderPass;
+ 	private final WorldRenderTargets.Phase phase;
+ 	private final GpuTextureView depth;
+ 	private final RenderArea area;
++	private final Map<String, Object> uniforms = new HashMap<>();
+ 	private final Map<String, Object> resources = new HashMap<>();
+-	private Map<String, Object> uniforms = Map.of();
+ 	private ColorAttachmentPlan attachmentPlan;
+ 	private IrisRenderPipeline pipeline;
+ 	private ByteBuffer pushConstants;
+@@ -50,47 +53,22 @@ public class WorldRenderPass extends ForwardingRenderPass {
+ 		this.attachmentPlan = iris.getWorldTargets().getAttachmentPlan(phase);
+ 	}
+ 
+-	public IrisRenderPass getCommands() {
+-		return this.renderPass;
+-	}
+-
+-	public WorldRenderTargets.Phase getPhase() {
+-		return this.phase;
+-	}
+-
+-	public @Nullable FrontendRenderPipeline overridePipeline(FrontendRenderPipeline pipeline) {
+-		var backend = pipeline.backendRenderPipeline();
+-		var source = backend instanceof IrisRenderPipeline override ? override.source()
+-			: ((FrontendRenderPipelineAccess) (Object) pipeline).iris$getSource();
+-		if (source == null) {
+-			return null;
+-		}
++	@Override
++	public void setPipeline(RenderPipeline source) {
++		this.constantsPushed = false;
+ 
+-		// Compiled overrides may have been selected in a different pass or rendering context.
+ 		var key = IrisPipelines.getPipeline(this.iris, source, this.phase);
+ 		var shader = key == null ? null : this.iris.getShaderMap().getShader(key);
+ 		if (shader == null) {
+-			return null;
+-		}
+-
+-		if (backend instanceof IrisRenderPipeline override) {
+-			return shader == override.shader() ? pipeline : shader.override(source, pipeline, override.vertexFormats());
+-		}
+-		return shader.override(source, pipeline, IrisVertexFormats.getExtendedFormats(source));
+-	}
+-
+-	public void setUniforms(Map<String, Object> uniforms) {
+-		this.uniforms = uniforms;
+-	}
+-
+-	@Override
+-	public void setPipeline(BackendRenderPipeline pipeline) {
+-		if (!(pipeline instanceof IrisRenderPipeline override)) {
+-			throw new IllegalStateException("somehow got here without a valid override. that's bad! " + pipeline);
++			this.pipeline = null;
++			if (UNMAPPED_PIPELINES.add(this.phase + "/" + source.getLocation())) {
++				Iris.logger.warn("Skipping {} draw: no Iris shader mapping for pipeline {}", this.phase, source.getLocation());
++			}
++			return;
+ 		}
+ 
++		var override = shader.override(source, IrisVertexFormats.getExtendedFormats(source));
+ 		this.pipeline = override;
+-		this.constantsPushed = false;
+ 		var next = this.iris.getWorldTargets().getAttachmentPlan(this.phase, override.shader().getName());
+ 
+ 		if (next != this.attachmentPlan) {
+@@ -107,12 +85,30 @@ public class WorldRenderPass extends ForwardingRenderPass {
+ 		}
+ 	}
+ 
++	@Override
++	public void bindTexture(String name, GpuTextureView textureView, GpuSampler sampler) {
++		if (textureView == null && sampler == null) {
++			this.uniforms.remove(name);
++		} else {
++			this.uniforms.put(name, new TextureViewAndSampler(textureView, sampler));
++		}
++	}
++
++	@Override
++	public void setUniform(String name, GpuBuffer value) {
++		this.uniforms.put(name, value.slice());
++	}
++
++	@Override
++	public void setUniform(String name, GpuBufferSlice value) {
++		this.uniforms.put(name, value);
++	}
++
+ 	// neoforge only
+ 	public void setViewport(int x, int y, int width, int height) {
+ 		this.commands.setViewport(x, y, width, height);
+ 	}
+ 
+-	@Override
+ 	public void pushConstants(ByteBuffer value) {
+ 		if (this.pushConstants == null || this.pushConstants.capacity() < value.remaining()) {
+ 			var replacement = MemoryUtil.memAlloc(value.remaining());
+@@ -134,23 +130,30 @@ public class WorldRenderPass extends ForwardingRenderPass {
+ 	}
+ 
+ 	@Override
+-	protected void beforeDraw() {
+-		if (this.pipeline == null || this.pipeline.isClosed()) {
++	protected boolean beforeDraw() {
++		if (this.pipeline == null) {
++			return false;
++		}
++
++		if (this.pipeline.isClosed()) {
+ 			throw new IllegalStateException("somehow got here without a valid override. that's bad!");
+ 		}
+ 
+ 		this.resources.clear();
+ 
+ 		for (var entry : this.uniforms.entrySet()) {
+-			var uniform = this.pipeline.uniforms().get(entry.getKey());
+ 			var value = entry.getValue();
+ 
+-			if (value instanceof TextureViewAndSampler && (uniform == null || uniform.type() != UniformType.COMBINED_IMAGE_SAMPLER)) {
+-				continue;
+-			}
++			if (value instanceof TextureViewAndSampler) {
++				if (!this.pipeline.samplers().contains(entry.getKey())) {
++					continue;
++				}
++			} else {
++				var uniform = this.pipeline.uniforms().get(entry.getKey());
+ 
+-			if (uniform != null && uniform.type() == UniformType.TEXEL_BUFFER && value instanceof GpuBufferSlice slice) {
+-				value = this.commands.getTexelBufferView(slice, uniform.gpuFormat());
++				if (uniform != null && uniform.type() == UniformType.TEXEL_BUFFER && value instanceof GpuBufferSlice slice) {
++					value = this.commands.getTexelBufferView(slice, uniform.gpuFormat());
++				}
+ 			}
+ 
+ 			this.resources.put(entry.getKey(), value);
+@@ -161,5 +164,6 @@ public class WorldRenderPass extends ForwardingRenderPass {
+ 			.apply(this.renderPass, this.pipeline, this.phase, this.depth == null ? null : this.depth.texture().getFormat(), this.resources,
+ 				this.constantsPushed ? this.pushConstants : null, level == null ? 0 : level.getGameTime(),
+ 				SystemTimeUniforms.COUNTER.getAsInt());
++		return true;
+ 	}
+ }

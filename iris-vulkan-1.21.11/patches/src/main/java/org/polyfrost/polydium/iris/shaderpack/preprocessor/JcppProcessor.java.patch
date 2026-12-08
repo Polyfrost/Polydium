@@ -1,0 +1,48 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/shaderpack/preprocessor/JcppProcessor.java b/src/main/java/org/polyfrost/polydium/iris/shaderpack/preprocessor/JcppProcessor.java
+index f7b9ff4..b17e1d0 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/shaderpack/preprocessor/JcppProcessor.java
++++ b/src/main/java/org/polyfrost/polydium/iris/shaderpack/preprocessor/JcppProcessor.java
+@@ -1,6 +1,7 @@
+ package org.polyfrost.polydium.iris.shaderpack.preprocessor;
+ 
+ import org.polyfrost.polydium.iris.helpers.StringPair;
++import org.polyfrost.polydium.iris.shaderpack.option.RealtimeSettings;
+ import org.anarres.cpp.Feature;
+ import org.anarres.cpp.LexerException;
+ import org.anarres.cpp.Preprocessor;
+@@ -10,8 +11,11 @@ import org.anarres.cpp.Token;
+ public class JcppProcessor {
+ 	// Derived from GlShader from Canvas, licenced under LGPL
+ 	public static String glslPreprocessSource(String source, Iterable<StringPair> environmentDefines) {
+-		if (source.contains(GlslCollectingListener.VERSION_MARKER)
+-			|| source.contains(GlslCollectingListener.EXTENSION_MARKER)) {
++		return glslPreprocessSource(source, environmentDefines, RealtimeSettings.NONE);
++	}
++
++	public static String glslPreprocessSource(String source, Iterable<StringPair> environmentDefines, RealtimeSettings realtime) {
++		if (source.contains(GlslCollectingListener.VERSION_MARKER) || source.contains(GlslCollectingListener.EXTENSION_MARKER)) {
+ 			throw new RuntimeException("Some shader author is trying to exploit internal Iris implementation details, stop!");
+ 		}
+ 
+@@ -55,8 +59,10 @@ public class JcppProcessor {
+ 		try {
+ 			for (; ; ) {
+ 				final Token tok = pp.token();
+-				if (tok == null) break;
+-				if (tok.getType() == Token.EOF) break;
++				if (tok == null)
++					break;
++				if (tok.getType() == Token.EOF)
++					break;
+ 				builder.append(tok.getText());
+ 			}
+ 		} catch (final Exception e) {
+@@ -65,7 +71,7 @@ public class JcppProcessor {
+ 
+ 		builder.append("\n");
+ 
+-		source = listener.collectLines() + builder;
++		source = listener.collectLines() + realtime.declarationsFor(builder) + builder;
+ 
+ 		return source;
+ 	}

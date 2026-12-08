@@ -1,0 +1,27 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanRenderPassCache.java b/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanRenderPassCache.java
+index 5cd3379..3beda5d 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanRenderPassCache.java
++++ b/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanRenderPassCache.java
+@@ -1,9 +1,9 @@
+ package org.polyfrost.polydium.iris.vulkan;
+ 
+-import com.mojang.renderpearl.api.commands.RenderPass.RenderArea;
+-import com.mojang.renderpearl.api.commands.RenderPassDescriptor;
+-import com.mojang.renderpearl.backend.vulkan.VulkanConst;
+-import com.mojang.renderpearl.backend.vulkan.VulkanGpuTextureView;
++import com.mojang.blaze3d.systems.RenderPass.RenderArea;
++import com.mojang.blaze3d.systems.RenderPassDescriptor;
++import com.mojang.blaze3d.vulkan.VulkanConst;
++import com.mojang.blaze3d.vulkan.VulkanGpuTextureView;
+ import it.unimi.dsi.fastutil.longs.LongArrayList;
+ import it.unimi.dsi.fastutil.longs.LongImmutableList;
+ import it.unimi.dsi.fastutil.longs.LongList;
+@@ -134,7 +134,7 @@ public class VulkanRenderPassCache {
+ 
+ 		clearValues.limit(views.size());
+ 		this.begin(command, stack, this.get(formats, depthFormat, loads, depthLoad, VK10.VK_IMAGE_LAYOUT_GENERAL),
+-			this.get(formats, depthFormat), views.toLongArray(), width, height, descriptor.renderArea(),
++			this.get(formats, depthFormat), views.toLongArray(), width, height, descriptor.renderArea,
+ 			clearValues);
+ 	}
+ 

@@ -1,0 +1,20 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/programs/IrisProgram.java b/src/main/java/org/polyfrost/polydium/iris/pipeline/programs/IrisProgram.java
+index 65ab744..b6eb387 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/pipeline/programs/IrisProgram.java
++++ b/src/main/java/org/polyfrost/polydium/iris/pipeline/programs/IrisProgram.java
+@@ -1,12 +1,11 @@
+ package org.polyfrost.polydium.iris.pipeline.programs;
+ 
+-import com.mojang.blaze3d.opengl.GlRenderPass;
+-import com.mojang.blaze3d.textures.GpuTextureView;
++import org.polyfrost.polydium.vulkan.compat.BindGroupLayout;
+ 
+-import java.util.HashMap;
++import java.util.List;
+ 
+ public interface IrisProgram {
+-	void iris$setupState(HashMap<String, GlRenderPass.TextureViewAndSampler> samplers, GpuTextureView albedoTex);
++	void iris$setupState(List<BindGroupLayout.UniformDescription> samplers);
+ 
+ 	void iris$clearState();
+ 

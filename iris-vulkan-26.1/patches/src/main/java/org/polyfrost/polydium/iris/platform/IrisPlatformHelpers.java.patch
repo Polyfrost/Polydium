@@ -1,0 +1,21 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/platform/IrisPlatformHelpers.java b/src/main/java/org/polyfrost/polydium/iris/platform/IrisPlatformHelpers.java
+index 962cfaa..f924b11 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/platform/IrisPlatformHelpers.java
++++ b/src/main/java/org/polyfrost/polydium/iris/platform/IrisPlatformHelpers.java
+@@ -1,7 +1,5 @@
+ package org.polyfrost.polydium.iris.platform;
+ 
+-import com.mojang.blaze3d.textures.TextureFormat;
+-import org.polyfrost.polydium.iris.gl.texture.DepthBufferFormat;
+ import net.minecraft.client.KeyMapping;
+ import net.minecraft.client.renderer.block.BlockAndTintGetter;
+ import net.minecraft.core.BlockPos;
+@@ -34,7 +32,6 @@ public interface IrisPlatformHelpers {
+ 
+ 	boolean useELS();
+ 
+-    BlockState getBlockAppearance(BlockAndTintGetter level, BlockState state, Direction cullFace, BlockPos pos);
++	BlockState getBlockAppearance(BlockAndTintGetter level, BlockState state, Direction cullFace, BlockPos pos);
+ 
+-    TextureFormat mojangDepthFormat(DepthBufferFormat depthFormat);
+ }

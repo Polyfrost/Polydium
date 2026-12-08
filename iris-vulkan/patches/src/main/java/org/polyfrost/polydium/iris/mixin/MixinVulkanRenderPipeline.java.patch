@@ -1,0 +1,15 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanRenderPipeline.java b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanRenderPipeline.java
+index 5389302..b1d13bd 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanRenderPipeline.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanRenderPipeline.java
+@@ -1,8 +1,8 @@
+ package org.polyfrost.polydium.iris.mixin;
+ 
+ import com.llamalad7.mixinextras.sugar.Local;
+-import com.mojang.renderpearl.backend.vulkan.VulkanDevice;
+-import com.mojang.renderpearl.backend.vulkan.VulkanRenderPipeline;
++import com.mojang.blaze3d.vulkan.VulkanDevice;
++import com.mojang.blaze3d.vulkan.VulkanRenderPipeline;
+ import org.polyfrost.polydium.iris.mixinterface.VulkanPipelineCacheAccess;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.injection.At;

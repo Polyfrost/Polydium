@@ -1,0 +1,21 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/pbr/texture/PBRAtlasTexture.java b/src/main/java/org/polyfrost/polydium/iris/pbr/texture/PBRAtlasTexture.java
+index 5f8a0f6..59055c9 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/pbr/texture/PBRAtlasTexture.java
++++ b/src/main/java/org/polyfrost/polydium/iris/pbr/texture/PBRAtlasTexture.java
+@@ -15,7 +15,6 @@ import org.polyfrost.polydium.iris.mixin.texture.SpriteContentsAnimatedTextureAc
+ import org.polyfrost.polydium.iris.mixin.texture.SpriteContentsFrameInfoAccessor;
+ import org.polyfrost.polydium.iris.mixin.texture.SpriteContentsTickerAccessor;
+ import org.polyfrost.polydium.iris.pbr.loader.AtlasPBRLoader.PBRTextureAtlasSprite;
+-import org.polyfrost.polydium.iris.pbr.util.TextureManipulationUtil;
+ import org.polyfrost.polydium.iris.platform.IrisPlatformHelpers;
+ import org.polyfrost.polydium.iris.vertices.ImmediateState;
+ import net.minecraft.SharedConstants;
+@@ -152,7 +151,7 @@ public class PBRAtlasTexture extends AbstractTexture implements PBRDumpable {
+ 		this.maxMipLevel = k;
+ 		this.mipLevelCount = k + 1;
+ 		this.mipViews = new GpuTextureView[this.mipLevelCount];
+-		TextureManipulationUtil.fillWithColor(texture.iris$getGlId(), maxMipLevel, type.getDefaultValue());
++		gpuDevice.createCommandEncoder().clearColorTexture(this.texture, Integer.rotateRight(this.type.getDefaultValue(), 8));
+ 
+ 		for (int l = 0; l <= this.maxMipLevel; l++) {
+ 			this.mipViews[l] = gpuDevice.createTextureView(this.texture, l, 1);

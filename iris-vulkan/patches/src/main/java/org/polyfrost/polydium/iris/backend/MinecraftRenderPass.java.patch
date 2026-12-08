@@ -1,0 +1,24 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/backend/MinecraftRenderPass.java b/src/main/java/org/polyfrost/polydium/iris/backend/MinecraftRenderPass.java
+index c387987..c46b45a 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/backend/MinecraftRenderPass.java
++++ b/src/main/java/org/polyfrost/polydium/iris/backend/MinecraftRenderPass.java
+@@ -1,5 +1,7 @@
+ package org.polyfrost.polydium.iris.backend;
+ 
++import java.nio.ByteBuffer;
++
+ public class MinecraftRenderPass extends ForwardingRenderPass implements IrisRenderPass {
+ 	private final WorldPassCommands commands;
+ 
+@@ -18,6 +20,11 @@ public class MinecraftRenderPass extends ForwardingRenderPass implements IrisRen
+ 		this.commands.setViewport(x, y, width, height);
+ 	}
+ 
++	@Override
++	public void pushConstants(ByteBuffer data) {
++		this.commands.pushConstants(data);
++	}
++
+ 	@Override
+ 	public void close() {
+ 	}

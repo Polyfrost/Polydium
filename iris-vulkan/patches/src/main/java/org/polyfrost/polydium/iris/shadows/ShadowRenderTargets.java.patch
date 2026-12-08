@@ -1,0 +1,17 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowRenderTargets.java b/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowRenderTargets.java
+index 1b83569..8eab173 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowRenderTargets.java
++++ b/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowRenderTargets.java
+@@ -2,9 +2,9 @@ package org.polyfrost.polydium.iris.shadows;
+ 
+ import com.google.common.collect.ImmutableSet;
+ import com.mojang.blaze3d.systems.RenderSystem;
+-import com.mojang.renderpearl.api.GpuFormat;
+-import com.mojang.renderpearl.api.textures.GpuTexture;
+-import com.mojang.renderpearl.api.textures.GpuTextureView;
++import com.mojang.blaze3d.GpuFormat;
++import com.mojang.blaze3d.textures.GpuTexture;
++import com.mojang.blaze3d.textures.GpuTextureView;
+ import it.unimi.dsi.fastutil.ints.IntArrayList;
+ import it.unimi.dsi.fastutil.ints.IntList;
+ import org.polyfrost.polydium.iris.Iris;

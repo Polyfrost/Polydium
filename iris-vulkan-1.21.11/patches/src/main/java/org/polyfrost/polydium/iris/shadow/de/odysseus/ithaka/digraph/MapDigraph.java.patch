@@ -1,0 +1,14 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/shadow/de/odysseus/ithaka/digraph/MapDigraph.java b/src/main/java/org/polyfrost/polydium/iris/shadow/de/odysseus/ithaka/digraph/MapDigraph.java
+index 5266882..2033489 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/shadow/de/odysseus/ithaka/digraph/MapDigraph.java
++++ b/src/main/java/org/polyfrost/polydium/iris/shadow/de/odysseus/ithaka/digraph/MapDigraph.java
+@@ -102,8 +102,7 @@ public class MapDigraph<V> implements Digraph<V> {
+ 	 * @param edgeMapFactory   factory to create edge-target --> edge-value maps
+ 	 * @return map org.polyfrost.polydium.iris.shadow.de.odysseus.ithaka.digraph factory
+ 	 */
+-	public static <V> DigraphFactory<MapDigraph<V>> getMapDigraphFactory(
+-		final VertexMapFactory<V> vertexMapFactory,
++	public static <V> DigraphFactory<MapDigraph<V>> getMapDigraphFactory(final VertexMapFactory<V> vertexMapFactory,
+ 		final EdgeMapFactory<V> edgeMapFactory) {
+ 		return () -> new MapDigraph<>(vertexMapFactory, edgeMapFactory);
+ 	}

@@ -1,0 +1,14 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinMinecraft_Keybinds.java b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinMinecraft_Keybinds.java
+index 29da35a..2ab179d 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinMinecraft_Keybinds.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinMinecraft_Keybinds.java
+@@ -3,9 +3,7 @@ package org.polyfrost.polydium.iris.mixin;
+ import org.polyfrost.polydium.iris.Iris;
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.util.profiling.Profiler;
+-import net.minecraft.util.profiling.ProfilerFiller;
+ import org.spongepowered.asm.mixin.Mixin;
+-import org.spongepowered.asm.mixin.Shadow;
+ import org.spongepowered.asm.mixin.injection.At;
+ import org.spongepowered.asm.mixin.injection.Inject;
+ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;

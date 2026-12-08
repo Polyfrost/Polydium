@@ -1,0 +1,22 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/parameter/TextureStageParameters.java b/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/parameter/TextureStageParameters.java
+index bf74e14..c015c08 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/parameter/TextureStageParameters.java
++++ b/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/parameter/TextureStageParameters.java
+@@ -6,13 +6,15 @@ import org.polyfrost.polydium.iris.helpers.Tri;
+ import org.polyfrost.polydium.iris.pipeline.transform.Patch;
+ import org.polyfrost.polydium.iris.shaderpack.texture.TextureStage;
+ 
++import java.util.Set;
++
+ public class TextureStageParameters extends Parameters {
+ 	private final TextureStage stage;
+ 	// WARNING: adding new fields requires updating hashCode and equals methods!
+ 
+ 	public TextureStageParameters(Patch patch, TextureStage stage,
+-								  Object2ObjectMap<Tri<String, TextureType, TextureStage>, String> textureMap) {
+-		super(patch, textureMap);
++		Object2ObjectMap<Tri<String, TextureType, TextureStage>, String> textureMap, Set<String> textureOverrides) {
++		super(patch, textureMap, textureOverrides);
+ 		this.stage = stage;
+ 	}
+ 

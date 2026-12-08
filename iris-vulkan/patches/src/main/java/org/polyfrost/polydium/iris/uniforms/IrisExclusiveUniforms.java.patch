@@ -1,0 +1,12 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/uniforms/IrisExclusiveUniforms.java b/src/main/java/org/polyfrost/polydium/iris/uniforms/IrisExclusiveUniforms.java
+index 3003b52..0228fb8 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/uniforms/IrisExclusiveUniforms.java
++++ b/src/main/java/org/polyfrost/polydium/iris/uniforms/IrisExclusiveUniforms.java
+@@ -61,7 +61,6 @@ public class IrisExclusiveUniforms {
+ 		uniforms.uniform3d(PER_FRAME, "vehicleLookVector", IrisExclusiveUniforms::getVehicleLookVector);
+ 		uniforms.uniform3d(PER_FRAME, "relativeVehiclePosition", IrisExclusiveUniforms::getRelativeVehiclePosition);
+ 		uniforms.uniform1f(PER_FRAME, "thunderStrength", IrisExclusiveUniforms::getThunderStrength);
+-		uniforms.uniform1f(PER_FRAME, "glintAlpha", () -> Minecraft.getInstance().options.glintStrength().get());
+ 		uniforms.uniform1f(UniformUpdateFrequency.PER_TICK, "currentPlayerHealth", IrisExclusiveUniforms::getCurrentHealth);
+ 		uniforms.uniform1b(UniformUpdateFrequency.PER_TICK, "heavyFog", IrisExclusiveUniforms::isHeavyFog);
+ 		uniforms.uniform1f(UniformUpdateFrequency.PER_TICK, "maxPlayerHealth", IrisExclusiveUniforms::getMaxHealth);

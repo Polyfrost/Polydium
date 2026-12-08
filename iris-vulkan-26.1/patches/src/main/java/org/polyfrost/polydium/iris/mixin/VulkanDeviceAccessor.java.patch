@@ -1,0 +1,15 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/VulkanDeviceAccessor.java b/src/main/java/org/polyfrost/polydium/iris/mixin/VulkanDeviceAccessor.java
+new file mode 100644
+index 0000000..23659c9
+--- /dev/null
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/VulkanDeviceAccessor.java
+@@ -0,0 +1,9 @@
++package org.polyfrost.polydium.iris.mixin;
++
++import org.polyfrost.polydium.vulkan.VulkanDevice;
++import org.polyfrost.polydium.iris.vulkan.compat.VulkanEnabledFeatures;
++import org.spongepowered.asm.mixin.Mixin;
++
++@Mixin(VulkanDevice.class)
++public interface VulkanDeviceAccessor extends VulkanEnabledFeatures {
++}

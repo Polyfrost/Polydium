@@ -1,0 +1,18 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanStorageBuffer.java b/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanStorageBuffer.java
+index 0dd6200..4210481 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanStorageBuffer.java
++++ b/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanStorageBuffer.java
+@@ -1,9 +1,9 @@
+ package org.polyfrost.polydium.iris.vulkan;
+ 
+-import com.mojang.renderpearl.api.buffers.GpuBuffer;
+-import com.mojang.renderpearl.api.buffers.GpuBufferSlice.MappedView;
+-import com.mojang.renderpearl.backend.vulkan.VulkanDevice;
+-import com.mojang.renderpearl.backend.vulkan.VulkanGpuBuffer;
++import com.mojang.blaze3d.buffers.GpuBuffer;
++import com.mojang.blaze3d.buffers.GpuBufferSlice.MappedView;
++import com.mojang.blaze3d.vulkan.VulkanDevice;
++import com.mojang.blaze3d.vulkan.VulkanGpuBuffer;
+ import org.polyfrost.polydium.iris.Iris;
+ import org.lwjgl.system.MemoryStack;
+ import org.lwjgl.system.MemoryUtil;

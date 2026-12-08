@@ -1,0 +1,17 @@
+diff --git a/src/main/resources/polydium-iris.bettermipmaps.json b/src/main/resources/polydium-iris.bettermipmaps.json
+index 3af293c..65424a4 100644
+--- a/src/main/resources/polydium-iris.bettermipmaps.json
++++ b/src/main/resources/polydium-iris.bettermipmaps.json
+@@ -3,10 +3,10 @@
+   "minVersion": "0.8",
+   "package": "org.polyfrost.polydium.iris.mixin.bettermipmaps",
+   "refmap": "polydium-iris.refmap.json",
+-  "plugin": "org.polyfrost.polydium.irisvk.GatePlugin",
+   "compatibilityLevel": "JAVA_8",
+   "client": [],
+   "injectors": {
+     "defaultRequire": 1
+-  }
++  },
++  "plugin": "org.polyfrost.polydium.irisvk.GatePlugin"
+ }

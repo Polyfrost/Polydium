@@ -1,0 +1,20 @@
+diff --git a/src/main/resources/polydium-iris.vertexformat.json b/src/main/resources/polydium-iris.vertexformat.json
+index 2194b7c..fa77027 100644
+--- a/src/main/resources/polydium-iris.vertexformat.json
++++ b/src/main/resources/polydium-iris.vertexformat.json
+@@ -3,7 +3,6 @@
+   "minVersion": "0.8",
+   "package": "org.polyfrost.polydium.iris.mixin.vertices",
+   "compatibilityLevel": "JAVA_8",
+-  "plugin": "org.polyfrost.polydium.irisvk.GatePlugin",
+   "refmap": "polydium-iris.refmap.json",
+   "client": [
+     "MixinBufferBuilder",
+@@ -16,5 +15,6 @@
+   ],
+   "injectors": {
+     "defaultRequire": 1
+-  }
++  },
++  "plugin": "org.polyfrost.polydium.irisvk.GatePlugin"
+ }

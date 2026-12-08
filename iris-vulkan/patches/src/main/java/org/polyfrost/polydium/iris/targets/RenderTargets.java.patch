@@ -1,0 +1,17 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/targets/RenderTargets.java b/src/main/java/org/polyfrost/polydium/iris/targets/RenderTargets.java
+index f542b01..8b4b802 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/targets/RenderTargets.java
++++ b/src/main/java/org/polyfrost/polydium/iris/targets/RenderTargets.java
+@@ -2,9 +2,9 @@ package org.polyfrost.polydium.iris.targets;
+ 
+ import com.google.common.collect.ImmutableSet;
+ import com.mojang.blaze3d.systems.RenderSystem;
+-import com.mojang.renderpearl.api.GpuFormat;
+-import com.mojang.renderpearl.api.textures.GpuTexture;
+-import com.mojang.renderpearl.api.textures.GpuTextureView;
++import com.mojang.blaze3d.GpuFormat;
++import com.mojang.blaze3d.textures.GpuTexture;
++import com.mojang.blaze3d.textures.GpuTextureView;
+ import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+ import org.polyfrost.polydium.iris.gl.texture.DepthBufferFormat;
+ import org.polyfrost.polydium.iris.shaderpack.properties.PackDirectives;

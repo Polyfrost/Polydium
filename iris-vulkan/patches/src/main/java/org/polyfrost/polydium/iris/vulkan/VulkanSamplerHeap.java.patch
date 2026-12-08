@@ -1,0 +1,16 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanSamplerHeap.java b/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanSamplerHeap.java
+index f3b262c..a79cbd7 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanSamplerHeap.java
++++ b/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanSamplerHeap.java
+@@ -1,8 +1,8 @@
+ package org.polyfrost.polydium.iris.vulkan;
+ 
+-import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
+-import com.mojang.renderpearl.backend.vulkan.VulkanDevice;
+-import com.mojang.renderpearl.backend.vulkan.VulkanGpuBuffer;
++import com.mojang.blaze3d.buffers.GpuBufferSlice;
++import com.mojang.blaze3d.vulkan.VulkanDevice;
++import com.mojang.blaze3d.vulkan.VulkanGpuBuffer;
+ import it.unimi.dsi.fastutil.longs.Long2IntMap;
+ import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
+ import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;

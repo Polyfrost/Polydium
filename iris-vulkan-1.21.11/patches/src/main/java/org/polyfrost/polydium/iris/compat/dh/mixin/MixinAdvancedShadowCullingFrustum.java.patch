@@ -1,0 +1,13 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/compat/dh/mixin/MixinAdvancedShadowCullingFrustum.java b/src/main/java/org/polyfrost/polydium/iris/compat/dh/mixin/MixinAdvancedShadowCullingFrustum.java
+index e4b2252..5c1fee6 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/compat/dh/mixin/MixinAdvancedShadowCullingFrustum.java
++++ b/src/main/java/org/polyfrost/polydium/iris/compat/dh/mixin/MixinAdvancedShadowCullingFrustum.java
+@@ -33,6 +33,7 @@ public class MixinAdvancedShadowCullingFrustum extends Frustum implements IDhApi
+ 
+ 	@Override
+ 	public boolean intersects(int lodBlockPosMinX, int lodBlockPosMinZ, int lodBlockWidth, int lodDetailLevel) {
+-		return this.isVisible(lodBlockPosMinX, this.worldMinYDH, lodBlockPosMinZ, lodBlockPosMinX + lodBlockWidth, this.worldMaxYDH, lodBlockPosMinZ + lodBlockWidth) != 0;
++		return this.isVisible(lodBlockPosMinX, this.worldMinYDH, lodBlockPosMinZ, lodBlockPosMinX + lodBlockWidth, this.worldMaxYDH,
++			lodBlockPosMinZ + lodBlockWidth) != 0;
+ 	}
+ }

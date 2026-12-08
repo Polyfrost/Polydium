@@ -1,0 +1,13 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/DimensionTypeAccessor.java b/src/main/java/org/polyfrost/polydium/iris/mixin/DimensionTypeAccessor.java
+index daa0d3e..d6a180f 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/DimensionTypeAccessor.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/DimensionTypeAccessor.java
+@@ -4,8 +4,6 @@ import net.minecraft.world.level.dimension.DimensionType;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.gen.Accessor;
+ 
+-import java.util.OptionalLong;
+-
+ @Mixin(DimensionType.class)
+ public interface DimensionTypeAccessor {
+ 

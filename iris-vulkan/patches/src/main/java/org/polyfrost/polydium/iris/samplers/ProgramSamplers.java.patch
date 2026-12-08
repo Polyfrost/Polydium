@@ -1,0 +1,12 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/samplers/ProgramSamplers.java b/src/main/java/org/polyfrost/polydium/iris/samplers/ProgramSamplers.java
+index bcea3fc..4ba00d2 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/samplers/ProgramSamplers.java
++++ b/src/main/java/org/polyfrost/polydium/iris/samplers/ProgramSamplers.java
+@@ -1,6 +1,6 @@
+ package org.polyfrost.polydium.iris.samplers;
+ 
+-import com.mojang.renderpearl.api.textures.GpuTextureView;
++import com.mojang.blaze3d.textures.GpuTextureView;
+ import org.polyfrost.polydium.iris.backend.IrisImage;
+ import org.polyfrost.polydium.iris.gl.image.ImageHolder;
+ import org.polyfrost.polydium.iris.gl.sampler.SamplerHolder;

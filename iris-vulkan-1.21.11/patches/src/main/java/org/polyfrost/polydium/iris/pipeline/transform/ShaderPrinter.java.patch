@@ -1,0 +1,14 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/ShaderPrinter.java b/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/ShaderPrinter.java
+index 73ddead..0be6825 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/ShaderPrinter.java
++++ b/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/ShaderPrinter.java
+@@ -118,7 +118,8 @@ public class ShaderPrinter {
+ 				if (!outputLocationCleared) {
+ 					try {
+ 						if (Files.exists(debugOutDir)) {
+-							try (Stream<Path> stream = Files.list(debugOutDir).filter(s -> !FilenameUtils.getExtension(s.toString()).contains("properties"))) {
++							try (Stream<Path> stream = Files.list(debugOutDir)
++								.filter(s -> !FilenameUtils.getExtension(s.toString()).contains("properties"))) {
+ 								stream.forEach(path -> {
+ 									try {
+ 										Files.delete(path);

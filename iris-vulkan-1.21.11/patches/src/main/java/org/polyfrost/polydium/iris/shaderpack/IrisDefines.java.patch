@@ -1,0 +1,14 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/shaderpack/IrisDefines.java b/src/main/java/org/polyfrost/polydium/iris/shaderpack/IrisDefines.java
+index 4fb39db..bf35cce 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/shaderpack/IrisDefines.java
++++ b/src/main/java/org/polyfrost/polydium/iris/shaderpack/IrisDefines.java
+@@ -25,7 +25,8 @@ public class IrisDefines {
+ 	public static ImmutableList<StringPair> createIrisReplacements() {
+ 		ArrayList<StringPair> s = new ArrayList<>(StandardMacros.createStandardEnvironmentDefines());
+ 
+-		BiomeUniforms.getBiomeMap().forEach((biome, id) -> define(s, "BIOME_" + biome.identifier().getPath().toUpperCase(Locale.ROOT), String.valueOf(id)));
++		BiomeUniforms.getBiomeMap()
++			.forEach((biome, id) -> define(s, "BIOME_" + biome.identifier().getPath().toUpperCase(Locale.ROOT), String.valueOf(id)));
+ 
+ 		BiomeCategories[] categories = BiomeCategories.values();
+ 		for (int i = 0; i < categories.length; i++) {

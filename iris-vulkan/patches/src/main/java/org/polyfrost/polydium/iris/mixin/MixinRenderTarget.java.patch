@@ -1,0 +1,56 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinRenderTarget.java b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinRenderTarget.java
+index 205116a..21f6df9 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinRenderTarget.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinRenderTarget.java
+@@ -1,38 +1,22 @@
+ package org.polyfrost.polydium.iris.mixin;
+ 
+ import com.mojang.blaze3d.pipeline.RenderTarget;
+-import com.mojang.renderpearl.api.textures.GpuTexture;
+-import com.mojang.renderpearl.backend.opengl.FrameBufferAttachment;
+-import com.mojang.renderpearl.backend.opengl.GlStateManager;
+ import org.polyfrost.polydium.iris.Iris;
+-import org.polyfrost.polydium.iris.gl.IrisRenderSystem;
+ import org.polyfrost.polydium.iris.mixinterface.RenderTargetInterface;
+-import org.polyfrost.polydium.iris.pipeline.GraphicsBackend;
+ import org.polyfrost.polydium.iris.targets.Blaze3dRenderTargetExt;
+ import net.minecraft.client.Minecraft;
+-import org.jetbrains.annotations.Nullable;
+-import org.lwjgl.opengl.GL30C;
+ import org.spongepowered.asm.mixin.Mixin;
+-import org.spongepowered.asm.mixin.Shadow;
+ import org.spongepowered.asm.mixin.Unique;
+ import org.spongepowered.asm.mixin.injection.At;
+ import org.spongepowered.asm.mixin.injection.Inject;
+ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+ 
+-import java.util.List;
+-
+ /**
+  * Allows Iris to detect when the depth texture was re-created, so we can re-attach it
+  * to the shader framebuffers. See DeferredWorldRenderingPipeline and RenderTargets.
+  */
+ @Mixin(RenderTarget.class)
+ public class MixinRenderTarget implements Blaze3dRenderTargetExt, RenderTargetInterface {
+-	@Shadow
+-	@Nullable
+-	protected GpuTexture colorTexture;
+-	@Shadow
+-	@Nullable
+-	protected GpuTexture depthTexture;
+ 	@Unique
+ 	private int iris$depthBufferVersion;
+ 	@Unique
+@@ -56,12 +40,6 @@ public class MixinRenderTarget implements Blaze3dRenderTargetExt, RenderTargetIn
+ 
+ 	@Override
+ 	public void iris$bindFramebuffer() {
+-		if (GraphicsBackend.isOpenGL()) {
+-			var device = IrisRenderSystem.getGlDevice();
+-			var fbo = device.frameBufferCache().getFbo(device.directStateAccess(), List.of((FrameBufferAttachment) this.colorTexture),
+-				(FrameBufferAttachment) this.depthTexture);
+-			GlStateManager._glBindFramebuffer(GL30C.GL_FRAMEBUFFER, fbo);
+-		}
+ 		var pipeline = Iris.getPipelineManager().getPipelineNullable();
+ 
+ 		if (pipeline != null) {

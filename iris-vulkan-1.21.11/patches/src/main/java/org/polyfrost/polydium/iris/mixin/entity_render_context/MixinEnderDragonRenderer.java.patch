@@ -1,0 +1,17 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_context/MixinEnderDragonRenderer.java b/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_context/MixinEnderDragonRenderer.java
+index 3830c12..5586365 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_context/MixinEnderDragonRenderer.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_context/MixinEnderDragonRenderer.java
+@@ -21,8 +21,10 @@ public class MixinEnderDragonRenderer {
+ 	private static int previousE;
+ 
+ 	@Inject(method = "submitCrystalBeams", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;pushPose()V"))
+-	private static void changeId(float f, float g, float h, float i, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int j, CallbackInfo ci) {
+-		if (WorldRenderingSettings.INSTANCE.getEntityIds() == null) return;
++	private static void changeId(float f, float g, float h, float i, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int j,
++		CallbackInfo ci) {
++		if (WorldRenderingSettings.INSTANCE.getEntityIds() == null)
++			return;
+ 
+ 		previousE = CapturedRenderingState.INSTANCE.getCurrentRenderedEntity();
+ 		CapturedRenderingState.INSTANCE.setCurrentEntity(WorldRenderingSettings.INSTANCE.getEntityIds().applyAsInt(END_BEAM));

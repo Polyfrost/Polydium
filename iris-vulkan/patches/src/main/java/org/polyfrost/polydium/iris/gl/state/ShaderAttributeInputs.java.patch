@@ -1,0 +1,61 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/gl/state/ShaderAttributeInputs.java b/src/main/java/org/polyfrost/polydium/iris/gl/state/ShaderAttributeInputs.java
+index b76f893..60abdc0 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/gl/state/ShaderAttributeInputs.java
++++ b/src/main/java/org/polyfrost/polydium/iris/gl/state/ShaderAttributeInputs.java
+@@ -1,8 +1,8 @@
+ package org.polyfrost.polydium.iris.gl.state;
+ 
+-import com.mojang.renderpearl.api.GpuFormat;
+-import com.mojang.renderpearl.api.vertex.VertexFormat;
+-import com.mojang.renderpearl.api.vertex.VertexFormatElement;
++import com.mojang.blaze3d.GpuFormat;
++import com.mojang.blaze3d.vertex.VertexFormat;
++import com.mojang.blaze3d.vertex.VertexFormatElement;
+ import org.polyfrost.polydium.iris.shaderpack.materialmap.WorldRenderingSettings;
+ 
+ import java.util.List;
+@@ -16,7 +16,6 @@ public class ShaderAttributeInputs {
+ 	private boolean normal;
+ 	private boolean newLines;
+ 	private boolean glint;
+-	private boolean specialGlint;
+ 	private boolean text;
+ 	private int entityComponents;
+ 	// WARNING: adding new fields requires updating hashCode and equals methods!
+@@ -33,8 +32,6 @@ public class ShaderAttributeInputs {
+ 			format = WorldRenderingSettings.INSTANCE.getVertexFormat().getVertexFormat();
+ 		}
+ 
+-		this.specialGlint = glint && format.contains("UV3");
+-
+ 		format.getElements().forEach(n -> {
+ 			var name = n.name();
+ 
+@@ -113,10 +110,6 @@ public class ShaderAttributeInputs {
+ 		return glint;
+ 	}
+ 
+-	public boolean isSpecialGlint() {
+-		return specialGlint;
+-	}
+-
+ 	public int getEntityComponents() {
+ 		return entityComponents;
+ 	}
+@@ -132,7 +125,6 @@ public class ShaderAttributeInputs {
+ 		result = prime * result + (normal ? 1231 : 1237);
+ 		result = prime * result + (newLines ? 1231 : 1237);
+ 		result = prime * result + (glint ? 1231 : 1237);
+-		result = prime * result + (specialGlint ? 1231 : 1237);
+ 		result = prime * result + (text ? 1231 : 1237);
+ 		result = prime * result + entityComponents;
+ 		return result;
+@@ -161,8 +153,6 @@ public class ShaderAttributeInputs {
+ 			return false;
+ 		if (glint != other.glint)
+ 			return false;
+-		if (specialGlint != other.specialGlint)
+-			return false;
+ 		if (text != other.text)
+ 			return false;
+ 		return entityComponents == other.entityComponents;

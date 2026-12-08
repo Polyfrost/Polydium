@@ -1,0 +1,12 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinGpuFormat.java b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinGpuFormat.java
+index d24f6ea..941282c 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinGpuFormat.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinGpuFormat.java
+@@ -1,6 +1,6 @@
+ package org.polyfrost.polydium.iris.mixin;
+ 
+-import com.mojang.renderpearl.api.GpuFormat;
++import com.mojang.blaze3d.GpuFormat;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.Shadow;
+ 

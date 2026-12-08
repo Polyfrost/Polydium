@@ -1,0 +1,13 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/pbr/mipmap/CustomMipmapGenerator.java b/src/main/java/org/polyfrost/polydium/iris/pbr/mipmap/CustomMipmapGenerator.java
+index 792ab3b..fdfea0b 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/pbr/mipmap/CustomMipmapGenerator.java
++++ b/src/main/java/org/polyfrost/polydium/iris/pbr/mipmap/CustomMipmapGenerator.java
+@@ -7,7 +7,6 @@ public interface CustomMipmapGenerator {
+ 	NativeImage[] generateMipLevels(NativeImage[] image, int mipLevel);
+ 
+ 	interface Provider {
+-		@Nullable
+-		CustomMipmapGenerator getMipmapGenerator();
++		@Nullable CustomMipmapGenerator getMipmapGenerator();
+ 	}
+ }

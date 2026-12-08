@@ -1,0 +1,84 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/programs/ExtendedShader.java b/src/main/java/org/polyfrost/polydium/iris/pipeline/programs/ExtendedShader.java
+index e92a6dd..d267aac 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/pipeline/programs/ExtendedShader.java
++++ b/src/main/java/org/polyfrost/polydium/iris/pipeline/programs/ExtendedShader.java
+@@ -2,20 +2,19 @@ package org.polyfrost.polydium.iris.pipeline.programs;
+ 
+ import com.google.common.collect.ImmutableSet;
+ import com.mojang.blaze3d.systems.RenderSystem;
+-import com.mojang.renderpearl.api.GpuFormat;
+-import com.mojang.renderpearl.api.buffers.GpuBuffer;
+-import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
+-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+-import com.mojang.renderpearl.api.vertex.VertexFormat;
+-import com.mojang.renderpearl.backend.opengl.GlConst;
+-import com.mojang.renderpearl.frontend.FrontendRenderPipeline;
+-import com.mojang.renderpearl.util.TextureViewAndSampler;
++import com.mojang.blaze3d.GpuFormat;
++import com.mojang.blaze3d.buffers.GpuBuffer;
++import com.mojang.blaze3d.buffers.GpuBufferSlice;
++import com.mojang.blaze3d.pipeline.RenderPipeline;
++import com.mojang.blaze3d.vertex.VertexFormat;
++import com.mojang.blaze3d.opengl.GlConst;
+ import org.polyfrost.polydium.iris.Iris;
+ import org.polyfrost.polydium.iris.backend.FramebufferDescription;
+ import org.polyfrost.polydium.iris.backend.GraphicsPipeline;
+ import org.polyfrost.polydium.iris.backend.GraphicsShader;
+ import org.polyfrost.polydium.iris.backend.IrisRenderPass;
+ import org.polyfrost.polydium.iris.backend.PipelineState;
++import org.polyfrost.polydium.iris.backend.TextureViewAndSampler;
+ import org.polyfrost.polydium.iris.gl.blending.AlphaTest;
+ import org.polyfrost.polydium.iris.gl.blending.BlendMode;
+ import org.polyfrost.polydium.iris.gl.blending.BlendModeOverride;
+@@ -59,7 +58,7 @@ public class ExtendedShader implements AutoCloseable {
+ 	private final AlphaTest alpha;
+ 	private final VertexFormat vertexFormat;
+ 	private final Map<List<VertexFormat>, Map<PatchShaderType, String>> inputSources = new HashMap<>();
+-	private final Map<OverrideKey, FrontendRenderPipeline> overrides = new HashMap<>();
++	private final Map<OverrideKey, IrisRenderPipeline> overrides = new HashMap<>();
+ 	private final Map<WorldRenderTargets.Phase, Variant> variants = new EnumMap<>(WorldRenderTargets.Phase.class);
+ 	private Map<String, Object> drawResources = Map.of();
+ 	private Map<String, List<GpuBufferSlice>> uniformBuffers = Map.of();
+@@ -171,20 +170,13 @@ public class ExtendedShader implements AutoCloseable {
+ 		return this.closed;
+ 	}
+ 
+-	public FrontendRenderPipeline override(RenderPipeline source, FrontendRenderPipeline original) {
+-		return this.override(source, original, source.getVertexFormatBindings());
+-	}
+-
+-	public FrontendRenderPipeline override(RenderPipeline source, FrontendRenderPipeline original, List<VertexFormat> vertexFormats) {
++	public IrisRenderPipeline override(RenderPipeline source, List<VertexFormat> vertexFormats) {
+ 		if (this.closed) {
+ 			throw new IllegalStateException("world shader is closed: " + this.name);
+ 		}
+ 
+ 		var formats = Collections.unmodifiableList(new ArrayList<>(vertexFormats));
+-		return this.overrides.computeIfAbsent(new OverrideKey(source, original, formats),
+-			key -> new FrontendRenderPipeline(original.name(), new IrisRenderPipeline(this, source, formats), formats,
+-				original.uniformIndices(), original.uniforms(), original.colorTargetStates(), original.wantsDepthTexture(),
+-				original.pushConstantSize()));
++		return this.overrides.computeIfAbsent(new OverrideKey(source, formats), key -> new IrisRenderPipeline(this, source, formats));
+ 	}
+ 
+ 	public void apply(IrisRenderPass context, IrisRenderPipeline override, WorldRenderTargets.Phase phase, GpuFormat depthFormat,
+@@ -330,8 +322,8 @@ public class ExtendedShader implements AutoCloseable {
+ 
+ 		if (this.blendOverride != null) {
+ 			blend = this.blendOverride.blendMode();
+-		} else if (!vanilla.getColorTargetStates().isEmpty()) {
+-			var state = vanilla.getColorTargetStates().getFirst();
++		} else if (vanilla.getColorTargetStates().length > 0) {
++			var state = vanilla.getColorTargetStates()[0];
+ 
+ 			if (state != null && state.blendFunction().isPresent()) {
+ 				var function = state.blendFunction().get();
+@@ -366,7 +358,7 @@ public class ExtendedShader implements AutoCloseable {
+ 		}
+ 	}
+ 
+-	public record OverrideKey(RenderPipeline source, FrontendRenderPipeline pipeline, List<VertexFormat> vertexFormats) {
++	public record OverrideKey(RenderPipeline source, List<VertexFormat> vertexFormats) {
+ 	}
+ 
+ 	public record PipelineKey(RenderPipeline pipeline, List<VertexFormat> vertexFormats, GpuFormat depthFormat) {

@@ -1,0 +1,29 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/shaderpack/discovery/ShaderpackDirectoryManager.java b/src/main/java/org/polyfrost/polydium/iris/shaderpack/discovery/ShaderpackDirectoryManager.java
+index 9ef7ff5..a46355a 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/shaderpack/discovery/ShaderpackDirectoryManager.java
++++ b/src/main/java/org/polyfrost/polydium/iris/shaderpack/discovery/ShaderpackDirectoryManager.java
+@@ -90,9 +90,11 @@ public class ShaderpackDirectoryManager {
+ 		Comparator<Path> comparator = (a, b) -> {
+ 			if (debug) {
+ 				if (Files.isDirectory(a)) {
+-					if (!Files.isDirectory(b)) return -1;
++					if (!Files.isDirectory(b))
++						return -1;
+ 				} else if (Files.isDirectory(b)) {
+-					if (!Files.isDirectory(a)) return 1;
++					if (!Files.isDirectory(a))
++						return 1;
+ 				}
+ 			}
+ 
+@@ -100,9 +102,7 @@ public class ShaderpackDirectoryManager {
+ 		};
+ 
+ 		try (Stream<Path> list = Files.list(root)) {
+-			return list.filter(Iris::isValidToShowPack)
+-				.sorted(comparator)
+-				.map(path -> path.getFileName().toString())
++			return list.filter(Iris::isValidToShowPack).sorted(comparator).map(path -> path.getFileName().toString())
+ 				.collect(Collectors.toList());
+ 		}
+ 	}

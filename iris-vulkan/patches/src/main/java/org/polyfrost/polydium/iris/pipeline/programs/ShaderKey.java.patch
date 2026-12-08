@@ -1,0 +1,119 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/programs/ShaderKey.java b/src/main/java/org/polyfrost/polydium/iris/pipeline/programs/ShaderKey.java
+index f4de972..0458bb6 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/pipeline/programs/ShaderKey.java
++++ b/src/main/java/org/polyfrost/polydium/iris/pipeline/programs/ShaderKey.java
+@@ -1,8 +1,8 @@
+ package org.polyfrost.polydium.iris.pipeline.programs;
+ 
+ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+-import com.mojang.renderpearl.api.vertex.VertexFormat;
++import com.mojang.blaze3d.pipeline.RenderPipeline;
++import com.mojang.blaze3d.vertex.VertexFormat;
+ import org.polyfrost.polydium.iris.Iris;
+ import org.polyfrost.polydium.iris.gl.blending.AlphaTest;
+ import org.polyfrost.polydium.iris.gl.blending.AlphaTestFunction;
+@@ -13,6 +13,7 @@ import org.polyfrost.polydium.iris.shaderpack.loading.ProgramId;
+ import org.polyfrost.polydium.iris.targets.WorldRenderTargets;
+ import org.polyfrost.polydium.iris.vertices.IrisVertexFormats;
+ 
++import java.util.Arrays;
+ import java.util.List;
+ import java.util.Locale;
+ 
+@@ -51,42 +52,22 @@ public enum ShaderKey {
+ 	ENTITIES_ALPHA(ProgramId.Entities, AlphaTests.VERTEX_ALPHA, IrisVertexFormats.ENTITY, FogMode.PER_VERTEX, LightingModel.LIGHTMAP,
+ 		Patch.VANILLA),
+ 	ENTITIES_SOLID(ProgramId.Entities, AlphaTests.OFF, IrisVertexFormats.ENTITY, FogMode.PER_VERTEX, LightingModel.LIGHTMAP, Patch.VANILLA),
+-	ENTITIES_SOLID_GLINT(ProgramId.Entities, AlphaTests.OFF, IrisVertexFormats.ENTITY, FogMode.PER_VERTEX, LightingModel.LIGHTMAP,
+-		Patch.VANILLA),
+ 	ENTITIES_SOLID_DIFFUSE(ProgramId.Entities, AlphaTests.OFF, IrisVertexFormats.ENTITY, FogMode.PER_VERTEX, LightingModel.DIFFUSE_LM,
+ 		Patch.VANILLA),
+ 	ENTITIES_SOLID_BRIGHT(ProgramId.Entities, AlphaTests.OFF, IrisVertexFormats.ENTITY, FogMode.PER_VERTEX, LightingModel.FULLBRIGHT,
+ 		Patch.VANILLA),
+ 	ENTITIES_CUTOUT(ProgramId.Entities, AlphaTests.ONE_TENTH_ALPHA, IrisVertexFormats.ENTITY, FogMode.PER_VERTEX, LightingModel.LIGHTMAP,
+ 		Patch.VANILLA),
+-	ENTITIES_CUTOUT_GLINT(ProgramId.Entities, AlphaTests.ONE_TENTH_ALPHA, IrisVertexFormats.ENTITY, FogMode.PER_VERTEX,
+-		LightingModel.LIGHTMAP, Patch.VANILLA),
+-	ENTITIES_CUTOUT_GLINT_SPECIAL(ProgramId.Entities, AlphaTests.ONE_TENTH_ALPHA, IrisVertexFormats.ENTITY_GLINT_SPECIAL,
+-		FogMode.PER_VERTEX, LightingModel.LIGHTMAP, Patch.VANILLA),
+-	ENTITIES_CUTOUT_GLINT_ARMOR(ProgramId.Entities, AlphaTests.ONE_TENTH_ALPHA, IrisVertexFormats.ENTITY, FogMode.PER_VERTEX,
+-		LightingModel.LIGHTMAP, Patch.VANILLA),
+ 	ENTITIES_CUTOUT_DIFFUSE(ProgramId.Entities, AlphaTests.ONE_TENTH_ALPHA, IrisVertexFormats.ENTITY, FogMode.PER_VERTEX,
+ 		LightingModel.DIFFUSE_LM, Patch.VANILLA),
+ 	ENTITIES_TRANSLUCENT(ProgramId.EntitiesTrans, AlphaTests.ONE_TENTH_ALPHA, IrisVertexFormats.ENTITY, FogMode.PER_VERTEX,
+ 		LightingModel.DIFFUSE_LM, Patch.VANILLA),
+-	ENTITIES_TRANSLUCENT_GLINT(ProgramId.EntitiesTrans, AlphaTests.ONE_TENTH_ALPHA, IrisVertexFormats.ENTITY, FogMode.PER_VERTEX,
+-		LightingModel.DIFFUSE_LM, Patch.VANILLA),
+-	ENTITIES_TRANSLUCENT_GLINT_SPECIAL(ProgramId.EntitiesTrans, AlphaTests.ONE_TENTH_ALPHA, IrisVertexFormats.ENTITY_GLINT_SPECIAL,
+-		FogMode.PER_VERTEX, LightingModel.DIFFUSE_LM, Patch.VANILLA),
+ 	ENTITIES_EYES(ProgramId.SpiderEyes, AlphaTests.NON_ZERO_ALPHA, IrisVertexFormats.ENTITY, FogMode.PER_VERTEX, LightingModel.FULLBRIGHT,
+ 		Patch.VANILLA),
+ 	ENTITIES_EYES_TRANS(ProgramId.SpiderEyes, AlphaTests.ONE_TENTH_ALPHA, IrisVertexFormats.ENTITY, FogMode.PER_VERTEX,
+ 		LightingModel.FULLBRIGHT, Patch.VANILLA),
+ 	HAND_CUTOUT(ProgramId.Hand, AlphaTests.ONE_TENTH_ALPHA, IrisVertexFormats.ENTITY, FogMode.PER_VERTEX, LightingModel.LIGHTMAP,
+ 		Patch.VANILLA),
+-	HAND_CUTOUT_GLINT(ProgramId.Hand, AlphaTests.ONE_TENTH_ALPHA, IrisVertexFormats.ENTITY, FogMode.PER_VERTEX, LightingModel.LIGHTMAP,
+-		Patch.VANILLA),
+-	HAND_CUTOUT_GLINT_DIFFUSE(ProgramId.Hand, AlphaTests.ONE_TENTH_ALPHA, IrisVertexFormats.ENTITY, FogMode.PER_VERTEX,
+-		LightingModel.DIFFUSE_LM, Patch.VANILLA),
+-	HAND_CUTOUT_GLINT_SPECIAL(ProgramId.Hand, AlphaTests.ONE_TENTH_ALPHA, IrisVertexFormats.ENTITY_GLINT_SPECIAL, FogMode.PER_VERTEX,
+-		LightingModel.DIFFUSE_LM, Patch.VANILLA),
+-	HAND_CUTOUT_GLINT_ARMOR(ProgramId.Hand, AlphaTests.ONE_TENTH_ALPHA, IrisVertexFormats.ENTITY, FogMode.PER_VERTEX,
+-		LightingModel.DIFFUSE_LM, Patch.VANILLA),
+ 	HAND_CUTOUT_BRIGHT(ProgramId.Hand, AlphaTests.ONE_TENTH_ALPHA, IrisVertexFormats.ENTITY, FogMode.PER_VERTEX, LightingModel.FULLBRIGHT,
+ 		Patch.VANILLA),
+ 	HAND_CUTOUT_DIFFUSE(ProgramId.Hand, AlphaTests.ONE_TENTH_ALPHA, IrisVertexFormats.ENTITY, FogMode.PER_VERTEX, LightingModel.DIFFUSE_LM,
+@@ -99,14 +80,6 @@ public enum ShaderKey {
+ 		Patch.VANILLA),
+ 	HAND_TRANSLUCENT(ProgramId.HandWater, AlphaTests.ONE_TENTH_ALPHA, IrisVertexFormats.ENTITY, FogMode.PER_VERTEX, LightingModel.LIGHTMAP,
+ 		Patch.VANILLA),
+-	HAND_TRANSLUCENT_GLINT(ProgramId.HandWater, AlphaTests.ONE_TENTH_ALPHA, IrisVertexFormats.ENTITY, FogMode.PER_VERTEX,
+-		LightingModel.LIGHTMAP, Patch.VANILLA),
+-	HAND_TRANSLUCENT_GLINT_DIFFUSE(ProgramId.HandWater, AlphaTests.ONE_TENTH_ALPHA, IrisVertexFormats.ENTITY, FogMode.PER_VERTEX,
+-		LightingModel.DIFFUSE_LM, Patch.VANILLA),
+-	HAND_TRANSLUCENT_GLINT_SPECIAL(ProgramId.HandWater, AlphaTests.ONE_TENTH_ALPHA, IrisVertexFormats.ENTITY_GLINT_SPECIAL,
+-		FogMode.PER_VERTEX, LightingModel.DIFFUSE_LM, Patch.VANILLA),
+-	HAND_TRANSLUCENT_GLINT_ARMOR(ProgramId.HandWater, AlphaTests.ONE_TENTH_ALPHA, IrisVertexFormats.ENTITY, FogMode.PER_VERTEX,
+-		LightingModel.DIFFUSE_LM, Patch.VANILLA),
+ 	HAND_WATER_BRIGHT(ProgramId.HandWater, AlphaTests.ONE_TENTH_ALPHA, IrisVertexFormats.ENTITY, FogMode.PER_VERTEX,
+ 		LightingModel.FULLBRIGHT, Patch.VANILLA),
+ 	HAND_WATER_DIFFUSE(ProgramId.HandWater, AlphaTests.ONE_TENTH_ALPHA, IrisVertexFormats.ENTITY, FogMode.PER_VERTEX,
+@@ -220,7 +193,7 @@ public enum ShaderKey {
+ 		}
+ 
+ 		if (programId == ProgramId.Terrain) {
+-			boolean blended = pipeline.getColorTargetStates().stream()
++			boolean blended = Arrays.stream(pipeline.getColorTargetStates())
+ 				.anyMatch(target -> target != null && target.blendFunction().isPresent());
+ 			programId = blended ? ProgramId.Water : hasAlphaTest ? ProgramId.TerrainCutout : ProgramId.TerrainSolid;
+ 		}
+@@ -297,11 +270,9 @@ public enum ShaderKey {
+ 
+ 		return switch (this) {
+ 			case SKY_BASIC, SKY_BASIC_COLOR, SKY_TEXTURED, SKY_TEXTURED_COLOR, TERRAIN_SOLID, TERRAIN_CUTOUT, SODIUM_TERRAIN_SOLID,
+-			     SODIUM_TERRAIN_CUTOUT, HAND_CUTOUT, HAND_CUTOUT_GLINT, HAND_CUTOUT_GLINT_DIFFUSE, HAND_CUTOUT_GLINT_SPECIAL,
+-			     HAND_CUTOUT_GLINT_ARMOR, HAND_CUTOUT_BRIGHT, HAND_CUTOUT_DIFFUSE, HAND_TEXT, HAND_TEXT_INTENSITY ->
++			     SODIUM_TERRAIN_CUTOUT, HAND_CUTOUT, HAND_CUTOUT_BRIGHT, HAND_CUTOUT_DIFFUSE, HAND_TEXT, HAND_TEXT_INTENSITY ->
+ 				List.of(WorldRenderTargets.Phase.OPAQUE);
+-			case TERRAIN_TRANSLUCENT, SODIUM_TERRAIN_TRANSLUCENT, CLOUDS, CLOUDS_SODIUM, WEATHER, HAND_TRANSLUCENT, HAND_TRANSLUCENT_GLINT,
+-				 HAND_TRANSLUCENT_GLINT_DIFFUSE, HAND_TRANSLUCENT_GLINT_SPECIAL, HAND_TRANSLUCENT_GLINT_ARMOR, HAND_WATER_BRIGHT,
++			case TERRAIN_TRANSLUCENT, SODIUM_TERRAIN_TRANSLUCENT, CLOUDS, CLOUDS_SODIUM, WEATHER, HAND_TRANSLUCENT, HAND_WATER_BRIGHT,
+ 				 HAND_WATER_DIFFUSE, HAND_TEXT_TRANSLUCENT -> List.of(WorldRenderTargets.Phase.TRANSLUCENT);
+ 			default -> List.of(WorldRenderTargets.Phase.OPAQUE, WorldRenderTargets.Phase.TRANSLUCENT);
+ 		};
+@@ -316,13 +287,7 @@ public enum ShaderKey {
+ 	}
+ 
+ 	public boolean isGlint() {
+-		return switch (this) {
+-			case GLINT, ENTITIES_CUTOUT_GLINT, ENTITIES_CUTOUT_GLINT_ARMOR, ENTITIES_TRANSLUCENT_GLINT, ENTITIES_SOLID_GLINT,
+-				 ENTITIES_CUTOUT_GLINT_SPECIAL, ENTITIES_TRANSLUCENT_GLINT_SPECIAL, HAND_CUTOUT_GLINT, HAND_TRANSLUCENT_GLINT,
+-				 HAND_CUTOUT_GLINT_DIFFUSE, HAND_TRANSLUCENT_GLINT_DIFFUSE, HAND_CUTOUT_GLINT_SPECIAL, HAND_TRANSLUCENT_GLINT_SPECIAL,
+-				 HAND_CUTOUT_GLINT_ARMOR, HAND_TRANSLUCENT_GLINT_ARMOR -> true;
+-			default -> false;
+-		};
++		return this == GLINT;
+ 	}
+ 
+ 	public boolean isText() {

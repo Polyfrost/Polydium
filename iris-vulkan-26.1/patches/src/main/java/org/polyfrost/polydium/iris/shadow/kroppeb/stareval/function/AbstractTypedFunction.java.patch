@@ -1,0 +1,17 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/shadow/kroppeb/stareval/function/AbstractTypedFunction.java b/src/main/java/org/polyfrost/polydium/iris/shadow/kroppeb/stareval/function/AbstractTypedFunction.java
+index 1c5f140..340e905 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/shadow/kroppeb/stareval/function/AbstractTypedFunction.java
++++ b/src/main/java/org/polyfrost/polydium/iris/shadow/kroppeb/stareval/function/AbstractTypedFunction.java
+@@ -46,10 +46,8 @@ public abstract class AbstractTypedFunction implements TypedFunction {
+ 	@Override
+ 	public boolean equals(Object obj) {
+ 		if (obj instanceof AbstractTypedFunction func) {
+-			return Objects.equals(returnType, func.returnType) &&
+-				Arrays.equals(parameters, func.parameters) &&
+-				priority == func.priority &&
+-				isPure == func.isPure;
++			return Objects.equals(returnType, func.returnType) && Arrays.equals(parameters,
++				func.parameters) && priority == func.priority && isPure == func.isPure;
+ 		}
+ 
+ 		return false;

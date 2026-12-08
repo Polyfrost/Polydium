@@ -1,0 +1,24 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/MixinRenderSectionManager.java b/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/MixinRenderSectionManager.java
+index 256efcf..997537d 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/MixinRenderSectionManager.java
++++ b/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/MixinRenderSectionManager.java
+@@ -19,17 +19,12 @@ public class MixinRenderSectionManager {
+ 		return WorldRenderingSettings.INSTANCE.getVertexFormat();
+ 	}
+ 
+-	@ModifyArg(method = "<init>",
+-		at = @At(value = "INVOKE",
+-			target = "Lnet/caffeinemc/mods/sodium/client/render/chunk/compile/executor/ChunkBuilder;<init>(Lnet/minecraft/client/multiplayer/ClientLevel;Lnet/caffeinemc/mods/sodium/client/render/chunk/vertex/format/ChunkVertexType;)V"))
++	@ModifyArg(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/caffeinemc/mods/sodium/client/render/chunk/compile/executor/ChunkBuilder;<init>(Lnet/minecraft/client/multiplayer/ClientLevel;Lnet/caffeinemc/mods/sodium/client/render/chunk/vertex/format/ChunkVertexType;)V"))
+ 	private ChunkVertexType iris$useExtendedVertexFormat$2(ChunkVertexType vertexType) {
+ 		return WorldRenderingSettings.INSTANCE.getVertexFormat();
+ 	}
+ 
+-	@Redirect(method = "getSearchDistance", remap = false,
+-		at = @At(value = "FIELD",
+-			target = "Lnet/caffeinemc/mods/sodium/client/gui/SodiumOptions$PerformanceSettings;useFogOcclusion:Z",
+-			remap = false))
++	@Redirect(method = "getSearchDistance", remap = false, at = @At(value = "FIELD", target = "Lnet/caffeinemc/mods/sodium/client/gui/SodiumOptions$PerformanceSettings;useFogOcclusion:Z", remap = false))
+ 	private boolean iris$disableFogOcclusion(SodiumOptions.PerformanceSettings instance) {
+ 		if (Iris.getCurrentPack().isPresent()) {
+ 			return false;

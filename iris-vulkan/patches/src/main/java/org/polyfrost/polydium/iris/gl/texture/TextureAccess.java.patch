@@ -1,0 +1,12 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/gl/texture/TextureAccess.java b/src/main/java/org/polyfrost/polydium/iris/gl/texture/TextureAccess.java
+index 692ad22..9c4c742 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/gl/texture/TextureAccess.java
++++ b/src/main/java/org/polyfrost/polydium/iris/gl/texture/TextureAccess.java
+@@ -1,6 +1,6 @@
+ package org.polyfrost.polydium.iris.gl.texture;
+ 
+-import com.mojang.renderpearl.api.textures.GpuTextureView;
++import com.mojang.blaze3d.textures.GpuTextureView;
+ import org.polyfrost.polydium.iris.gl.sampler.GlSampler;
+ import org.polyfrost.polydium.iris.gl.sampler.SamplerHolder;
+ 

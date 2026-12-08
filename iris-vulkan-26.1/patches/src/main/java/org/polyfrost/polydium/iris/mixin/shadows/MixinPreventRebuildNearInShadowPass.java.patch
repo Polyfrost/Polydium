@@ -1,0 +1,12 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/shadows/MixinPreventRebuildNearInShadowPass.java b/src/main/java/org/polyfrost/polydium/iris/mixin/shadows/MixinPreventRebuildNearInShadowPass.java
+index 032f0b1..af2b24d 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/shadows/MixinPreventRebuildNearInShadowPass.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/shadows/MixinPreventRebuildNearInShadowPass.java
+@@ -1,7 +1,6 @@
+ package org.polyfrost.polydium.iris.mixin.shadows;
+ 
+ import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+-import org.polyfrost.polydium.iris.shadows.ShadowRenderer;
+ import net.minecraft.client.Camera;
+ import net.minecraft.client.renderer.LevelRenderer;
+ import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;

@@ -1,0 +1,16 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/uniforms/custom/cached/IntCachedUniform.java b/src/main/java/org/polyfrost/polydium/iris/uniforms/custom/cached/IntCachedUniform.java
+index c29b675..2656f21 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/uniforms/custom/cached/IntCachedUniform.java
++++ b/src/main/java/org/polyfrost/polydium/iris/uniforms/custom/cached/IntCachedUniform.java
+@@ -1,11 +1,9 @@
+ package org.polyfrost.polydium.iris.uniforms.custom.cached;
+ 
+ import com.mojang.blaze3d.opengl.GlStateManager;
+-import com.mojang.blaze3d.systems.RenderSystem;
+ import org.polyfrost.polydium.iris.shadow.kroppeb.stareval.function.FunctionReturn;
+ import org.polyfrost.polydium.iris.shadow.kroppeb.stareval.function.Type;
+ import org.polyfrost.polydium.iris.gl.uniform.UniformUpdateFrequency;
+-import org.lwjgl.opengl.GL21;
+ 
+ import java.util.function.IntSupplier;
+ 

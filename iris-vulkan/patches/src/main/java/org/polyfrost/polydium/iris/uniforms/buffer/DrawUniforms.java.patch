@@ -1,0 +1,12 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/uniforms/buffer/DrawUniforms.java b/src/main/java/org/polyfrost/polydium/iris/uniforms/buffer/DrawUniforms.java
+index 151cd8e..b7dcaeb 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/uniforms/buffer/DrawUniforms.java
++++ b/src/main/java/org/polyfrost/polydium/iris/uniforms/buffer/DrawUniforms.java
+@@ -1,6 +1,6 @@
+ package org.polyfrost.polydium.iris.uniforms.buffer;
+ 
+-import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
++import com.mojang.blaze3d.buffers.GpuBufferSlice;
+ import org.polyfrost.polydium.iris.gl.uniform.UniformType;
+ import org.polyfrost.polydium.iris.gl.uniform.UniformUpdateFrequency;
+ import org.polyfrost.polydium.iris.pipeline.GraphicsBackend;

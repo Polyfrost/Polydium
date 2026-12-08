@@ -1,0 +1,31 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/MixinSodiumGameOptions.java b/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/MixinSodiumGameOptions.java
+index 0b276ed..7063e82 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/MixinSodiumGameOptions.java
++++ b/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/MixinSodiumGameOptions.java
+@@ -3,7 +3,6 @@ package org.polyfrost.polydium.iris.compat.sodium.mixin;
+ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+ import com.mojang.blaze3d.pipeline.RenderPipeline;
+-import net.caffeinemc.mods.sodium.client.gui.SodiumOptions;
+ import net.caffeinemc.mods.sodium.client.gui.VideoSettingsScreen;
+ import org.polyfrost.polydium.iris.Iris;
+ import org.polyfrost.polydium.iris.compat.sodium.config.IrisConfig;
+@@ -11,15 +10,12 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
+ import net.minecraft.resources.Identifier;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.injection.At;
+-import org.spongepowered.asm.mixin.injection.Inject;
+-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+-
+-import java.io.IOException;
+ 
+ @Mixin(VideoSettingsScreen.class)
+ public class MixinSodiumGameOptions {
+-	@WrapOperation(method = "renderIconWithSpacing", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIFFIIIIIII)V"))
+-	private static void iris$makeColor(GuiGraphicsExtractor instance, RenderPipeline renderPipeline, Identifier identifier, int i, int j, float f, float g, int k, int l, int m, int n, int o, int p, int q, Operation<Void> original) {
++	@WrapOperation(method = "renderIconWithSpacing", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIFFIIIIIII)V"), require = 0)
++	private static void iris$makeColor(GuiGraphicsExtractor instance, RenderPipeline renderPipeline, Identifier identifier, int i, int j,
++		float f, float g, int k, int l, int m, int n, int o, int p, int q, Operation<Void> original) {
+ 		boolean changed = false;
+ 		Identifier newIdentifier = identifier;
+ 

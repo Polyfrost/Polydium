@@ -1,0 +1,24 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanCommandBridge.java b/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanCommandBridge.java
+index 91d3a54..1af888a 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanCommandBridge.java
++++ b/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanCommandBridge.java
+@@ -1,15 +1,15 @@
+ package org.polyfrost.polydium.iris.vulkan;
+ 
+ import com.mojang.blaze3d.systems.RenderSystem;
+-import com.mojang.renderpearl.backend.vulkan.VulkanCommandEncoder;
+-import com.mojang.renderpearl.backend.vulkan.VulkanDevice;
+-import org.polyfrost.polydium.iris.mixin.FrontendDeviceAccessor;
++import com.mojang.blaze3d.vulkan.VulkanCommandEncoder;
++import com.mojang.blaze3d.vulkan.VulkanDevice;
++import org.polyfrost.polydium.iris.mixin.GpuDeviceAccessor;
+ import org.polyfrost.polydium.iris.mixinterface.VulkanPipelineCacheAccess;
+ import org.lwjgl.vulkan.VkCommandBuffer;
+ 
+ public class VulkanCommandBridge {
+ 	public static VulkanDevice getDevice() {
+-		return (VulkanDevice) ((FrontendDeviceAccessor) RenderSystem.getDevice()).iris$getBackend();
++		return (VulkanDevice) ((GpuDeviceAccessor) RenderSystem.getDevice()).getBackend();
+ 	}
+ 
+ 	public static VulkanCommandEncoder encoder() {

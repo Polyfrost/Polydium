@@ -1,0 +1,21 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/element/IrisElementRow.java b/src/main/java/org/polyfrost/polydium/iris/gui/element/IrisElementRow.java
+index 9ff1427..2b0e97e 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/gui/element/IrisElementRow.java
++++ b/src/main/java/org/polyfrost/polydium/iris/gui/element/IrisElementRow.java
+@@ -16,6 +16,7 @@ import net.minecraft.client.input.MouseButtonEvent;
+ import net.minecraft.network.chat.Component;
+ import org.jetbrains.annotations.NotNull;
+ import org.jetbrains.annotations.Nullable;
++import org.lwjgl.glfw.GLFW;
+ 
+ import java.util.ArrayList;
+ import java.util.List;
+@@ -209,7 +210,7 @@ public class IrisElementRow {
+ 				return false;
+ 			}
+ 
+-			if (event.button() == 1) {
++			if (event.button() == GLFW.GLFW_MOUSE_BUTTON_1) {
+ 				return this.onClick.apply((T) this);
+ 			}
+ 

@@ -1,0 +1,140 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowRenderer.java b/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowRenderer.java
+index 549c50e..72bbcb6 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowRenderer.java
++++ b/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowRenderer.java
+@@ -2,10 +2,9 @@ package org.polyfrost.polydium.iris.shadows;
+ 
+ import com.mojang.blaze3d.systems.RenderSystem;
+ import com.mojang.blaze3d.vertex.PoseStack;
+-import com.mojang.renderpearl.api.commands.RenderPass;
+-import com.mojang.renderpearl.api.textures.AddressMode;
+-import com.mojang.renderpearl.api.textures.FilterMode;
+-import com.mojang.renderpearl.api.textures.GpuSampler;
++import com.mojang.blaze3d.textures.AddressMode;
++import com.mojang.blaze3d.textures.FilterMode;
++import com.mojang.blaze3d.textures.GpuSampler;
+ import net.caffeinemc.mods.sodium.client.render.SodiumWorldRenderer;
+ import net.caffeinemc.mods.sodium.client.render.chunk.ChunkRenderMatrices;
+ import net.caffeinemc.mods.sodium.client.render.viewport.ViewportProvider;
+@@ -55,7 +54,6 @@ import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
+ import net.minecraft.client.renderer.state.level.CameraRenderState;
+ import net.minecraft.client.renderer.state.level.LevelRenderState;
+ import net.minecraft.core.BlockPos;
+-import net.minecraft.data.AtlasIds;
+ import net.minecraft.util.Mth;
+ import net.minecraft.util.profiling.Profiler;
+ import net.minecraft.util.profiling.ProfilerFiller;
+@@ -74,8 +72,6 @@ import java.util.ArrayList;
+ import java.util.Iterator;
+ import java.util.List;
+ import java.util.Objects;
+-import java.util.Optional;
+-import java.util.OptionalDouble;
+ 
+ public class ShadowRenderer {
+ 	public static int RESOLUTION;
+@@ -340,7 +336,7 @@ public class ShadowRenderer {
+ 
+ 		GpuSampler theSampler = RenderSystem.getSamplerCache()
+ 			.getSampler(AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE, FilterMode.NEAREST, FilterMode.NEAREST, true);
+-		playerCamera.extractRenderState(levelRenderState.cameraRenderState, Minecraft.getInstance().getDeltaTracker());
++		playerCamera.extractRenderState(levelRenderState.cameraRenderState, CapturedRenderingState.INSTANCE.getTickDelta());
+ 		Minecraft client = Minecraft.getInstance();
+ 
+ 		ProfilerFiller profiler = Profiler.get();
+@@ -451,27 +447,18 @@ public class ShadowRenderer {
+ 			//
+ 			// TODO: Better way of preventing light from leaking into places where it shouldn't
+ 
+-			ChunkSectionsToRender sections = new SodiumChunkSection(((LevelRendererExtension) levelRenderer).sodium$getWorldRenderer(),
++			ChunkSectionsToRender sections = new ChunkSectionsToRender(null, null, 0, null);
++			((SodiumChunkSection) (Object) sections).sodium$setRendering(((LevelRendererExtension) levelRenderer).sodium$getWorldRenderer(),
+ 				((LevelRendererExtension) levelRenderer).sodium$getMatrices(), cameraX, cameraY, cameraZ);
+-			SodiumWorldRenderer.instance().prepareChunkRendering(((LevelRendererExtension) levelRenderer).sodium$getMatrices(),
+-				this.levelRenderState.cameraRenderState.pos.x, this.levelRenderState.cameraRenderState.pos.y,
+-				this.levelRenderState.cameraRenderState.pos.z);
+ 
+-			var atlas = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS).getTextureView();
+ 			if (this.shouldRenderDH) {
+ 				DHCompat.renderLodPass(false);
+ 			}
+ 			// Render all opaque terrain unless pack requests not to
+ 			if (shouldRenderTerrain) {
+ 				pipeline.setPhase(WorldRenderingPhase.TERRAIN_SOLID);
+-				try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder()
+-					.createRenderPass(() -> "Terrain", Minecraft.getInstance().gameRenderer.mainRenderTarget().getColorTextureView(),
+-						Optional.empty(), Minecraft.getInstance().gameRenderer.mainRenderTarget().getDepthTextureView(),
+-						OptionalDouble.empty())) {
+-					sections.renderGroup(ChunkSectionLayerGroup.OPAQUE, renderPass, theSampler, atlas, false);
+-				}
++				sections.renderGroup(ChunkSectionLayerGroup.OPAQUE, theSampler);
+ 				pipeline.setPhase(WorldRenderingPhase.NONE);
+-
+ 			}
+ 			if (!ShadowRenderCallbacks.isEmpty()) {
+ 				profiler.popPush("iris_shadow_callbacks");
+@@ -547,14 +534,8 @@ public class ShadowRenderer {
+ 
+ 			profiler.popPush("draw entities");
+ 
+-			var frame = featureRenderDispatcher.prepareFrame(submitNodeStorage);
+-			try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder()
+-				.createRenderPass(() -> "Terrain", Minecraft.getInstance().gameRenderer.mainRenderTarget().getColorTextureView(),
+-					Optional.empty(), Minecraft.getInstance().gameRenderer.mainRenderTarget().getDepthTextureView(),
+-					OptionalDouble.empty())) {
+-				FeatureRenderDispatcher.renderAllFeatures(renderPass, frame);
+-			}
+-			frame.close();
++			featureRenderDispatcher.renderAllFeatures(submitNodeStorage);
++
+ 			buffers.endFrame();
+ 
+ 			copyPreTranslucentDepth(levelRenderer);
+@@ -572,12 +553,7 @@ public class ShadowRenderer {
+ 				if (this.shouldRenderDH) {
+ 					DHCompat.renderLodPass(true);
+ 				}
+-				try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder()
+-					.createRenderPass(() -> "Terrain", Minecraft.getInstance().gameRenderer.mainRenderTarget().getColorTextureView(),
+-						Optional.empty(), Minecraft.getInstance().gameRenderer.mainRenderTarget().getDepthTextureView(),
+-						OptionalDouble.empty())) {
+-					sections.renderGroup(ChunkSectionLayerGroup.TRANSLUCENT, renderPass, theSampler, atlas, false);
+-				}
++				sections.renderGroup(ChunkSectionLayerGroup.TRANSLUCENT, theSampler);
+ 				pipeline.setPhase(WorldRenderingPhase.NONE);
+ 			}
+ 		} finally {
+@@ -605,6 +581,10 @@ public class ShadowRenderer {
+ 			((CullingDataCache) levelRenderer).restoreState();
+ 		}
+ 
++		if (sodiumWorldRenderer instanceof ShadowRenderListAccess shadowRenderListAccess) {
++			shadowRenderListAccess.iris$endShadowRenderListScope();
++		}
++
+ 		pipeline.removePhaseIfNeeded();
+ 
+ 		GLDebug.pushGroup(901, "shadowcomp");
+@@ -695,11 +675,11 @@ public class ShadowRenderer {
+ 
+ 			float partialTicks = deltaTracker.getGameTimeDeltaPartialTick(!tickRateManager.isEntityFrozen(entity));
+ 			if (Minecraft.getInstance().getEntityRenderDispatcher()
+-				.shouldRender(entity, frustum, d, e, f, partialTicks) || entity.hasIndirectPassenger(
++				.shouldRender(entity, frustum, d, e, f) || entity.hasIndirectPassenger(
+ 				Minecraft.getInstance().player)) {
+ 				BlockPos blockPos = entity.blockPosition();
+ 				if ((Minecraft.getInstance().level.isOutsideBuildHeight(
+-					blockPos.getY()) || Minecraft.getInstance().levelRenderer.isSectionCompiledAndVisible(blockPos, 0))) {
++					blockPos.getY()) || Minecraft.getInstance().levelRenderer.isSectionCompiledAndVisible(blockPos))) {
+ 					if (entity.tickCount == 0) {
+ 						entity.xOld = entity.getX();
+ 						entity.yOld = entity.getY();
+@@ -722,7 +702,7 @@ public class ShadowRenderer {
+ 
+ 		int shadowEntities = 0;
+ 
+-		if (!dispatcher.shouldRender(player, frustum, cameraX, cameraY, cameraZ, tickDelta) || player.isSpectator()) {
++		if (!dispatcher.shouldRender(player, frustum, cameraX, cameraY, cameraZ) || player.isSpectator()) {
+ 			Profiler.get().pop();
+ 			return 0;
+ 		}

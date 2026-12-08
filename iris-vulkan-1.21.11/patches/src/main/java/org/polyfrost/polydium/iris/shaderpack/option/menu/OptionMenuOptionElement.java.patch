@@ -1,0 +1,14 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/shaderpack/option/menu/OptionMenuOptionElement.java b/src/main/java/org/polyfrost/polydium/iris/shaderpack/option/menu/OptionMenuOptionElement.java
+index 8dacbf6..0e727ef 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/shaderpack/option/menu/OptionMenuOptionElement.java
++++ b/src/main/java/org/polyfrost/polydium/iris/shaderpack/option/menu/OptionMenuOptionElement.java
+@@ -12,7 +12,8 @@ public abstract class OptionMenuOptionElement extends OptionMenuElement {
+ 
+ 	private final OptionValues packAppliedValues;
+ 
+-	public OptionMenuOptionElement(String elementString, OptionMenuContainer container, ShaderProperties shaderProperties, OptionValues packAppliedValues) {
++	public OptionMenuOptionElement(String elementString, OptionMenuContainer container, ShaderProperties shaderProperties,
++		OptionValues packAppliedValues) {
+ 		this.slider = shaderProperties.getSliderOptions().contains(elementString);
+ 		this.container = container;
+ 		this.optionId = elementString;

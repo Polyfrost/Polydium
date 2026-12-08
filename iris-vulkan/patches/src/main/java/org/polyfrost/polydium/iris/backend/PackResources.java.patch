@@ -1,0 +1,12 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/backend/PackResources.java b/src/main/java/org/polyfrost/polydium/iris/backend/PackResources.java
+index a539b6d..520784e 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/backend/PackResources.java
++++ b/src/main/java/org/polyfrost/polydium/iris/backend/PackResources.java
+@@ -1,6 +1,6 @@
+ package org.polyfrost.polydium.iris.backend;
+ 
+-import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
++import com.mojang.blaze3d.buffers.GpuBufferSlice;
+ import org.polyfrost.polydium.iris.samplers.ProgramSamplers;
+ 
+ public interface PackResources extends AutoCloseable {

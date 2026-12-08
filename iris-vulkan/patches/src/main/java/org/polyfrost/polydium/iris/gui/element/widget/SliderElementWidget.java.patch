@@ -1,0 +1,30 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/element/widget/SliderElementWidget.java b/src/main/java/org/polyfrost/polydium/iris/gui/element/widget/SliderElementWidget.java
+index 4b562bf..869f266 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/gui/element/widget/SliderElementWidget.java
++++ b/src/main/java/org/polyfrost/polydium/iris/gui/element/widget/SliderElementWidget.java
+@@ -10,6 +10,7 @@ import net.minecraft.client.gui.navigation.ScreenDirection;
+ import net.minecraft.client.input.KeyEvent;
+ import net.minecraft.client.input.MouseButtonEvent;
+ import net.minecraft.util.Mth;
++import org.lwjgl.glfw.GLFW;
+ 
+ public class SliderElementWidget extends StringElementWidget {
+ 	private static final int PREVIEW_SLIDER_WIDTH = 4;
+@@ -114,7 +115,7 @@ public class SliderElementWidget extends StringElementWidget {
+ 
+ 	@Override
+ 	public boolean mouseClicked(MouseButtonEvent event, boolean bl2) {
+-		if (event.button() == 1) {
++		if (event.button() == GLFW.GLFW_MOUSE_BUTTON_1) {
+ 			if (Minecraft.getInstance().hasShiftDown()) {
+ 				if (this.applyOriginalValue()) {
+ 					this.navigation.refresh();
+@@ -180,7 +181,7 @@ public class SliderElementWidget extends StringElementWidget {
+ 
+ 	@Override
+ 	public boolean mouseReleased(MouseButtonEvent event) {
+-		if (event.button() == 1 && isDragging()) {
++		if (event.button() == GLFW.GLFW_MOUSE_BUTTON_1 && isDragging()) {
+ 			this.onReleased();
+ 
+ 			return true;

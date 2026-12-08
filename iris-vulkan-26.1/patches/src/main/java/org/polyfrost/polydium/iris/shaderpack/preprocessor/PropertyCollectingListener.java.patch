@@ -1,0 +1,14 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/shaderpack/preprocessor/PropertyCollectingListener.java b/src/main/java/org/polyfrost/polydium/iris/shaderpack/preprocessor/PropertyCollectingListener.java
+index c2fd48d..6489c9d 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/shaderpack/preprocessor/PropertyCollectingListener.java
++++ b/src/main/java/org/polyfrost/polydium/iris/shaderpack/preprocessor/PropertyCollectingListener.java
+@@ -25,8 +25,7 @@ public class PropertyCollectingListener extends DefaultPreprocessorListener {
+ 
+ 	@Override
+ 	public void handleError(Source source, int line, int column, String msg) throws LexerException {
+-		if (msg.contains("Unknown preprocessor directive")
+-			|| msg.contains("Preprocessor directive not a word")) {
++		if (msg.contains("Unknown preprocessor directive") || msg.contains("Preprocessor directive not a word")) {
+ 			// Suppress log spam since hashed lines also function as comments in preprocessed files.
+ 			return;
+ 		}

@@ -1,0 +1,16 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/shaderpack/loading/ProgramId.java b/src/main/java/org/polyfrost/polydium/iris/shaderpack/loading/ProgramId.java
+index 267f135..0ad6164 100644
+--- a/src/main/java/org/polyfrost/polydium/iris/shaderpack/loading/ProgramId.java
++++ b/src/main/java/org/polyfrost/polydium/iris/shaderpack/loading/ProgramId.java
+@@ -44,8 +44,9 @@ public enum ProgramId {
+ 	ParticlesTrans(ProgramGroup.Gbuffers, "particles_translucent", Particles),
+ 	EntitiesGlowing(ProgramGroup.Gbuffers, "entities_glowing", Entities),
+ 	ArmorGlint(ProgramGroup.Gbuffers, "armor_glint", Textured),
+-	SpiderEyes(ProgramGroup.Gbuffers, "spidereyes", Textured,
+-		new BlendModeOverride(new BlendMode(BlendModeFunction.SRC_ALPHA.getGlId(), BlendModeFunction.ONE.getGlId(), BlendModeFunction.ZERO.getGlId(), BlendModeFunction.ONE.getGlId()))),
++	SpiderEyes(ProgramGroup.Gbuffers, "spidereyes", Textured, new BlendModeOverride(
++		new BlendMode(BlendModeFunction.SRC_ALPHA.getGlId(), BlendModeFunction.ONE.getGlId(), BlendModeFunction.ZERO.getGlId(),
++			BlendModeFunction.ONE.getGlId()))),
+ 
+ 	Hand(ProgramGroup.Gbuffers, "hand", TexturedLit),
+ 	Weather(ProgramGroup.Gbuffers, "weather", TexturedLit),
