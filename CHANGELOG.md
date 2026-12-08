@@ -1,3 +1,6 @@
+## Unreleased changes
+- Improved recovery when the game didn't finish starting on Vulkan
+
 ## 1.4.39
 - Fixed a crash on Vulkan when a resource pack shader fails to compile
 
