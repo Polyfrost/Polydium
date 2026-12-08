@@ -14,7 +14,7 @@ public abstract class MixinFenceBatchRingBuffer {
     @SuppressWarnings("checkstyle:NoRedirect") // TODO: needed?
     @Redirect(method = "rotate", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/CommandEncoder;createFence()Lcom/mojang/blaze3d/buffers/GpuFence;"))
     private GpuFence polydium$deferFence(CommandEncoder encoder) {
-        return FenceBatcher.defer();
+        return FenceBatcher.defer(this);
     }
 }
 *///?}
