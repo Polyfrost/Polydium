@@ -1,4 +1,5 @@
 ## Unreleased changes
+- Stopped Vulkan from picking software (CPU) devices, like Minecraft 26.4, unless `-Drenderpearl.vulkan.allowcpudevice` is set
 - Sped up resource reloads with Vulkan on Minecraft 1.21.11 and 26.1 by building depthless pipeline variants only when first needed
 - Sped up resource reloads on Minecraft 26.3 by compiling only the shaders the current video settings use
 - Improved Vulkan performance by leaving the depth buffer out of GUI, post effect, panorama, and glowing outline passes that don't use it
