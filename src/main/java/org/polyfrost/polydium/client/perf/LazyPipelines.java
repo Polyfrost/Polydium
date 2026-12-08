@@ -3,6 +3,10 @@ package org.polyfrost.polydium.client.perf;
 //? if >= 1.21.5 {
 //? if >= 26.3 {
 import com.mojang.blaze3d.pipeline.PipelineCache;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.renderpearl.api.device.DeviceInfo;
+import net.minecraft.client.Minecraft;
+import org.polyfrost.polydium.client.PolydiumToggles;
 //?} else {
 /*import com.mojang.blaze3d.systems.RenderSystem;
 *///?}
@@ -51,6 +55,28 @@ public final class LazyPipelines {
         }
         remembered = lazy;
     }
+
+    //? if >= 26.3 {
+    public static List<RenderPipeline> needed(List<RenderPipeline> pipelines) {
+        if (!PolydiumToggles.skipUnusedGpuWork) {
+            return pipelines;
+        }
+        boolean oit = Minecraft.getInstance().options.improvedTransparency().get();
+        DeviceInfo info = RenderSystem.getDevice().getDeviceInfo();
+        boolean multidraw = info.limits().maxDrawIndirectDrawCount() > 0 && info.features().nonZeroFirstInstance() && !info.hintsAndWorkarounds().multiDrawIndirectHasKnownIssues();
+        if (oit && multidraw) {
+            return pipelines;
+        }
+        List<RenderPipeline> needed = new ArrayList<>(pipelines.size());
+        for (RenderPipeline pipeline : pipelines) {
+            String path = pipeline.getLocation().getPath();
+            if ((oit || !path.startsWith("pipeline/oit_")) && (multidraw || !path.endsWith("_multidraw"))) {
+                needed.add(pipeline);
+            }
+        }
+        return needed;
+    }
+    //?}
 
     public static void forget() {
         remembered = List.of();
