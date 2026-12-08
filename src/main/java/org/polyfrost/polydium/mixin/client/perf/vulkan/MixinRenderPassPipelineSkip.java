@@ -30,11 +30,10 @@ public abstract class MixinRenderPassPipelineSkip {
         byte kind = this.polydium$backendKind;
         if (kind == 0) {
             boolean tracked = this.backend instanceof VulkanRenderPass
-                || "com.mojang.renderpearl.backend.opengl.GlRenderPass".equals(this.backend.getClass().getName());
+                || "com.mojang.renderpearl.backend.opengl.GlRenderPass".equals(this.backend.getClass().getName()) && !IrisShaders.packInUse();
             kind = this.polydium$backendKind = (byte) (tracked ? 1 : 2);
         }
-        // Iris swaps the program per phase inside its own setPipeline wrapper, so a repeated pipeline must still go through it
-        return kind == 1 && !IrisShaders.packInUse();
+        return kind == 1;
     }
 
     @WrapMethod(method = "setPipeline")

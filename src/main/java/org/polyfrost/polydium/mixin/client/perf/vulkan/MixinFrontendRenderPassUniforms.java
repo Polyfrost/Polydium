@@ -35,7 +35,6 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.backend.vulkan.VulkanRenderPass;
 import org.objectweb.asm.Opcodes;
-import org.polyfrost.polydium.client.perf.IrisShaders;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -102,11 +101,10 @@ public abstract class MixinFrontendRenderPassUniforms implements TextureList.Bin
         byte kind = this.polydium$backendKind;
         if (kind == 0) {
             boolean tracked = this.backend instanceof VulkanRenderPass
-                || "com.mojang.renderpearl.backend.opengl.GlRenderPass".equals(this.backend.getClass().getName());
+                || "com.mojang.renderpearl.backend.opengl.GlRenderPass".equals(this.backend.getClass().getName()) && !IrisShaders.packInUse();
             kind = this.polydium$backendKind = (byte) (tracked ? 1 : 2);
         }
-        // Iris swaps the program per phase inside its own setPipeline wrapper, so a repeated pipeline must still go through it
-        return kind == 1 && !IrisShaders.packInUse();
+        return kind == 1;
     }
 
     @Override
@@ -237,13 +235,13 @@ public abstract class MixinFrontendRenderPassUniforms {
     )
     private Object polydium$compareWithPrevious(HashMap<Object, Object> map, Object name, Object value, Operation<Object> original) {
         Object previous = original.call(map, name, value);
-        this.polydium$sameValue = value.equals(previous) && !IrisShaders.packInUse();
+        this.polydium$sameValue = value.equals(previous);
         return previous;
     }
 
     @Inject(method = "setPipeline", at = @At("HEAD"))
     private void polydium$compareWithBound(RenderPipeline pipeline, CallbackInfo ci) {
-        this.polydium$samePipeline = pipeline == this.polydium$pipeline && !IrisShaders.packInUse();
+        this.polydium$samePipeline = pipeline == this.polydium$pipeline;
         this.polydium$pipeline = pipeline;
     }
 
