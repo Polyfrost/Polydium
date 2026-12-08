@@ -627,6 +627,8 @@
     "client.perf.vulkan.MixinVulkanPipelineCache",
     //? if >= 26.2
     "client.perf.vulkan.MixinVulkanPipelineCacheUse",
+    //? if >= 26.2 && < 26.4
+    "client.perf.vulkan.MixinVulkanCpuDevice",
     //? if >= 26.3
     "client.perf.vulkan.MixinPipelineBuilderCompileGuard",
     //? if >= 26.2
