@@ -57,7 +57,8 @@ public abstract class MixinQuadParticleParallelExtract {
     private ParticleGroupRenderState polydium$extractParallel(Frustum frustum, Camera camera, float partialTick, Operation<ParticleGroupRenderState> original) {
         Queue<Object> particles = ((ParticleGroupAccessor) this).polydium$particles();
         int tasks = ParticleParallelExtract.tasks(particles.size());
-        if (this.polydium$isShadow || tasks < 2 || !PolydiumToggles.particleParallelExtract || !RenderSystem.isOnRenderThread()) {
+        if (this.polydium$isShadow || tasks < 2 || !PolydiumToggles.particleParallelExtract || !RenderSystem.isOnRenderThread()
+                || !ParticleParallelExtract.vanillaOnly(particles)) {
             return original.call(frustum, camera, partialTick);
         }
 
