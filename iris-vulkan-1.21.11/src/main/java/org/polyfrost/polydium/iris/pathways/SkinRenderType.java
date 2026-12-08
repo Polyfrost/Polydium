@@ -27,9 +27,6 @@ public class SkinRenderType {
 		return transparency.hasTransparent() ? RenderTypes.entityCutout(skin) : RenderTypes.entitySolid(skin);
 	}
 
-	/**
-	 * 1.21.11 has no {@code com.mojang.blaze3d.platform.Transparency}; this mirrors it and {@code NativeImage.computeTransparency()}.
-	 */
 	public record Transparency(boolean hasTransparent, boolean hasTranslucent) {
 		public static Transparency of(NativeImage image) {
 			if (image.format() != NativeImage.Format.RGBA) {

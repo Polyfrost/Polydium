@@ -18,9 +18,6 @@ public final class IrisVulkanGate {
   private IrisVulkanGate() {
   }
 
-  /**
-   * Stock Iris is off on Vulkan and no nested polydium-iris-vulkan renderer replaces it, so its screens and key need stand-ins.
-   */
   public static boolean placeholder() {
     return applied && !Mods.loaded("polydium-iris-vulkan");
   }

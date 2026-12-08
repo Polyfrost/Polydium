@@ -49,7 +49,6 @@ public class IrisDhProgram implements AutoCloseable {
 	private static final VertexFormat GENERIC_FORMAT = VertexFormat.builder().add("vPosition", VertexFormatElement.POSITION)
 		.add("iris_color", VertexFormatElement.COLOR).add("aMaterial", VulkanConst.vertexElement(VertexFormatElement.Type.BYTE, 1))
 		.add("padding", VulkanConst.vertexElement(VertexFormatElement.Type.UBYTE, 3)).build();
-	// Elements are matched by identity, so the three byte-vector attributes each need their own element.
 	private static final VertexFormat TERRAIN_FORMAT = VertexFormat.builder()
 		.add("vPosition", VulkanConst.vertexElement(VertexFormatElement.Type.USHORT, 4)).add("iris_color", VertexFormatElement.COLOR)
 		.add("irisExtra", VulkanConst.vertexElement(VertexFormatElement.Type.UBYTE, 4))

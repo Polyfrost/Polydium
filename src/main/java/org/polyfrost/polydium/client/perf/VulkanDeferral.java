@@ -493,8 +493,6 @@ public final class VulkanDeferral {
         *///?}
     }
 
-    // Attachment-optimal layouts and held clears stay off NVIDIA, which keeps every image in GENERAL, and off with Iris,
-    // whose own Vulkan passes and texture ops expect every image in GENERAL.
     private static boolean persistLayouts() {
         if (nvidia == 0) {
             String vendor = RawGl.vendor();

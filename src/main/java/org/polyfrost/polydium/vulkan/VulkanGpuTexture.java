@@ -36,10 +36,6 @@ public class VulkanGpuTexture extends GpuTexture implements Destroyable {
     this(device, usage, label, textureFormat, VulkanConst.toGpuFormat(textureFormat), width, height, depthOrLayers, mipLevels);
   }
 
-  /**
-   * For formats {@link TextureFormat} cannot name. {@link #getFormat()} then only reports the aspect; {@link #gpuFormat()}
-   * is the image's real format.
-   */
   public VulkanGpuTexture(
     final VulkanDevice device,
     final @GpuTexture.Usage int usage,

@@ -36,7 +36,6 @@ public record PipelineState(FramebufferDescription framebuffer, List<BlendMode> 
 		}
 	}
 
-	// 26.1.2 has no reverse-Z, so vanilla depth tests already match Iris's shadow projection.
 	public static DepthStencilState depthState(RenderPipeline pipeline, boolean hasDepth) {
 		return pipeline == null || !hasDepth ? null : pipeline.getDepthStencilState();
 	}

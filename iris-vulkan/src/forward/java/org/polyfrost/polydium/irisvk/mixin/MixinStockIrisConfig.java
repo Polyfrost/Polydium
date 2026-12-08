@@ -7,9 +7,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
- * Drops stock Iris's "shaders need OpenGL" Sodium page; ours registers the real one.
- */
 @Mixin(value = IrisConfig.class, remap = false)
 public class MixinStockIrisConfig {
     @Inject(method = "registerConfigLate", at = @At("HEAD"), cancellable = true)

@@ -158,7 +158,6 @@ public class VulkanGraphicsPipeline implements AutoCloseable {
 						continue;
 					}
 
-					// 26.1.2 vertex formats have no step rate: every binding is per vertex.
 					bindings.get(bindingCount++).binding(binding).stride(format.getVertexSize()).inputRate(VK10.VK_VERTEX_INPUT_RATE_VERTEX);
 				}
 			} else if (!attributes.isEmpty()) {

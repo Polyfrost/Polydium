@@ -57,7 +57,6 @@ public enum GpuFormat {
   D24_UNORM_S8_UINT(GpuFormat.ComponentType.OPAQUE_32, 1),
   D16_UNORM(GpuFormat.ComponentType.OPAQUE_16, 1),
   S8_UINT(GpuFormat.ComponentType.OPAQUE_8, 1),
-  // Packed formats for the nested Iris renderer, which looks them up by name
   IRIS_RGB565_UNORM(GpuFormat.ComponentType.OPAQUE_16, 1),
   IRIS_RGB5A1_UNORM(GpuFormat.ComponentType.OPAQUE_16, 1),
   IRIS_RGBA4_UNORM(GpuFormat.ComponentType.OPAQUE_16, 1),

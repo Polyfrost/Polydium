@@ -40,7 +40,6 @@ public class VulkanSamplerHeap implements AutoCloseable {
 	private GpuBufferSlice frameUniforms;
 	private VulkanStorageBuffer mipmapCounter;
 	private int mipmapCounterIndex;
-	// Polydium keeps up to MAX_SUBMITS_IN_FLIGHT submissions in flight, which can exceed Iris's default.
 	private static final int FRAMES = Math.max(VulkanHeapLayout.FRAMES_IN_FLIGHT, VulkanCommandEncoder.MAX_SUBMITS_IN_FLIGHT);
 	private final Frame[] frames = new Frame[FRAMES];
 	private long setLayout;

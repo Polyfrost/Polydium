@@ -13,16 +13,10 @@ public class IrisGpuFormats {
 	public static final GpuFormat RGBA4_UNORM = GpuFormat.valueOf("IRIS_RGBA4_UNORM");
 	public static final GpuFormat RGB9E5_FLOAT = GpuFormat.valueOf("IRIS_RGB9E5_FLOAT");
 
-	/**
-	 * 26.1.2's {@link GpuTexture#getFormat()} is a {@code TextureFormat}; the Vulkan image format lives on Polydium's texture.
-	 */
 	public static GpuFormat of(GpuTexture texture) {
 		return texture instanceof VulkanGpuTexture vulkan ? vulkan.gpuFormat() : VulkanConst.toGpuFormat(texture.getFormat());
 	}
 
-	/**
-	 * 26.1.2's {@code GpuDevice} only takes a {@code TextureFormat}, which cannot name most render target formats.
-	 */
 	public static GpuTexture createTexture(String label, @GpuTexture.Usage int usage, GpuFormat format, int width, int height,
 		int depthOrLayers, int mipLevels) {
 		return VulkanDevice.active.createTexture(() -> label, usage, format, width, height, depthOrLayers, mipLevels);

@@ -13,7 +13,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-// No frontend RenderPass class before 26.1, so hook every pass a caller can hold. WorldRenderPass stores binds without forwarding.
 @Mixin(value = {VulkanRenderPass.class, ForwardingRenderPass.class, WorldRenderPass.class}, remap = false)
 public class MixinGlRenderPass {
 	@Inject(method = "bindTexture", at = @At("HEAD"))

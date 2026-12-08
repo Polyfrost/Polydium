@@ -14,7 +14,6 @@ import org.polyfrost.polydium.vulkan.VulkanConst;
 
 public class FormatAnalyzer {
 	private static final Byte2ObjectMap<ChunkVertexType> classMap = new Byte2ObjectOpenHashMap<>();
-	// Vertex elements are matched by identity, so every attribute of one format needs its own registered element.
 	private static final VertexFormatElement POSITION = VulkanConst.vertexElement(VertexFormatElement.Type.UINT, 2);
 	private static final VertexFormatElement TEXTURE = VulkanConst.vertexElement(VertexFormatElement.Type.USHORT, 2);
 	private static final VertexFormatElement LIGHT_AND_DATA = VulkanConst.vertexElement(VertexFormatElement.Type.UBYTE, 4);

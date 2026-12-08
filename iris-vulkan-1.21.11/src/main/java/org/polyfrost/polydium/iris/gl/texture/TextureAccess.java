@@ -11,7 +11,6 @@ public interface TextureAccess {
 	TextureType getType();
 
 	default GpuTextureView getTextureView() {
-		// 1.21.11 is obfuscated: AbstractTexture.getTextureView is renamed at runtime, so it no longer implements this method
 		if (this instanceof AbstractTexture texture) {
 			return texture.getTextureView();
 		}

@@ -7,9 +7,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/**
- * Opens our shader pack screen from stock Iris's Mod Menu entry; the stock screen needs the OpenGL renderer.
- */
 @Mixin(value = ModMenuIntegration.class, remap = false)
 public class MixinStockModMenu {
     @Inject(method = "getModConfigScreenFactory", at = @At("HEAD"), cancellable = true)

@@ -26,10 +26,6 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * Backend of a world {@link com.mojang.blaze3d.systems.RenderPass} while a shader pack is active. Vanilla pipelines and
- * name-bound resources arrive here and are drawn with the matching Iris world shader instead.
- */
 public class WorldRenderPass extends ForwardingRenderPass {
 	private static final Set<String> UNMAPPED_PIPELINES = new HashSet<>();
 	private final IrisRenderingPipeline iris;
@@ -61,7 +57,6 @@ public class WorldRenderPass extends ForwardingRenderPass {
 	public void setPipeline(RenderPipeline source) {
 		this.constantsPushed = false;
 
-		// Overrides may have been selected in a different pass or rendering context.
 		var key = IrisPipelines.getPipeline(this.iris, source, this.phase);
 		var shader = key == null ? null : this.iris.getShaderMap().getShader(key);
 		if (shader == null) {
@@ -114,10 +109,6 @@ public class WorldRenderPass extends ForwardingRenderPass {
 		this.commands.setViewport(x, y, width, height);
 	}
 
-	/**
-	 * Push constants for the current pipeline. 26.2's render pass API has none, so callers that write raw push
-	 * constants (Sodium's region data) must route them here instead.
-	 */
 	public void pushConstants(ByteBuffer value) {
 		if (this.pushConstants == null || this.pushConstants.capacity() < value.remaining()) {
 			var replacement = MemoryUtil.memAlloc(value.remaining());

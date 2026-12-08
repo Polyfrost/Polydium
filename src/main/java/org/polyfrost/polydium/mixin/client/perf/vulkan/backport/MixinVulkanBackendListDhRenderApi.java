@@ -17,8 +17,6 @@ public class MixinVulkanBackendListDhRenderApi {
     @Unique
     private static Object polydium$vulkan;
 
-    // DH builds before 26.2 hardcode OPEN_GL for both Minecraft and their Blaze3D renderer; on Polydium's Vulkan both run on Vulkan,
-    // and Iris's DH renderer is only accepted when Minecraft reports VULKAN
     @Inject(method = {"getMcRenderingApi", "getRenderApi"}, at = @At("HEAD"), cancellable = true, require = 0)
     @SuppressWarnings({"unchecked", "rawtypes"})
     private void polydium$vulkanApi(CallbackInfoReturnable<Object> cir) throws ClassNotFoundException {

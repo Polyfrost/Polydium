@@ -86,7 +86,6 @@ public class VulkanWorldCommands extends ForwardingRenderPass implements WorldPa
 		}
 	}
 
-	// Pipelines and resources come from bindPipeline; the vanilla pass must not compile or bind its own.
 	@Override
 	public void setPipeline(RenderPipeline pipeline) {
 	}

@@ -22,9 +22,6 @@ public abstract class ForwardingRenderPass implements RenderPassBackend {
 		this.delegate = delegate;
 	}
 
-	/**
-	 * @return false to drop the draw
-	 */
 	protected boolean beforeDraw() {
 		return true;
 	}
@@ -98,7 +95,6 @@ public abstract class ForwardingRenderPass implements RenderPassBackend {
 		}
 	}
 
-	// Same loop as VulkanRenderPass, routed through this pass so per-draw uniforms reach beforeDraw.
 	@Override
 	public <T> void drawMultipleIndexed(Collection<RenderPass.Draw<T>> draws, GpuBuffer defaultIndexBuffer, IndexType defaultIndexType,
 		Collection<String> dynamicUniforms, T uniformArgument) {

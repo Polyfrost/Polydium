@@ -151,7 +151,6 @@ public class PBRAtlasTexture extends AbstractTexture implements PBRDumpable {
 		this.maxMipLevel = k;
 		this.mipLevelCount = k + 1;
 		this.mipViews = new GpuTextureView[this.mipLevelCount];
-		// PBR default values are RGBA; the clear takes ARGB.
 		gpuDevice.createCommandEncoder().clearColorTexture(this.texture, Integer.rotateRight(this.type.getDefaultValue(), 8));
 
 		for (int l = 0; l <= this.maxMipLevel; l++) {

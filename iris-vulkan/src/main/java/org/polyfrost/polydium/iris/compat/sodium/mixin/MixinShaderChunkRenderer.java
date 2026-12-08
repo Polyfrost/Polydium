@@ -15,7 +15,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(ShaderChunkRenderer.class)
 public abstract class MixinShaderChunkRenderer {
-	// No target arguments: compileProgram takes (TerrainRenderPass) before Sodium 0.9.3 and (TerrainRenderPass, ShaderCompilationParameters) after.
 	@Inject(method = "compileProgram", at = @At("RETURN"))
 	private void iris$preparePipelines(CallbackInfoReturnable<RenderPipeline> cir) {
 		if (GraphicsBackend.isVulkan() && Iris.isPackInUseQuick()) {

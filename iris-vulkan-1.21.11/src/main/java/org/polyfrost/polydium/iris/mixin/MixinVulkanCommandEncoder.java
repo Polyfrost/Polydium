@@ -70,7 +70,6 @@ public abstract class MixinVulkanCommandEncoder implements VulkanWorldPassAccess
 		}
 	}
 
-	// Polydium begins a VkRenderPass instead of dynamic rendering when the device lacks VK_KHR_dynamic_rendering.
 	@WrapOperation(method = "createRenderPass(Lorg/polyfrost/polydium/vulkan/compat/RenderPassDescriptor;)Lorg/polyfrost/polydium/vulkan/compat/RenderPassBackend;", at = @At(value = "INVOKE", target = "Lorg/polyfrost/polydium/vulkan/VulkanCommandEncoder;beginLegacyRenderPass(Lorg/lwjgl/system/MemoryStack;Lorg/polyfrost/polydium/vulkan/compat/RenderPassDescriptor;[Lorg/polyfrost/polydium/vulkan/VulkanGpuTextureView;Lorg/polyfrost/polydium/vulkan/compat/RenderPassDescriptor$Attachment;Lorg/lwjgl/vulkan/VkRect2D;II)V"))
 	private void iris$beginLegacyRenderPass(VulkanCommandEncoder encoder, MemoryStack stack, RenderPassDescriptor descriptor,
 		VulkanGpuTextureView[] colors, RenderPassDescriptor.Attachment<OptionalDouble> depth, VkRect2D area, int width, int height,

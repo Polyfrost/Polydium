@@ -13,7 +13,6 @@ import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import java.util.function.Supplier;
 
-// 1.21.11 has no CommandEncoder frontend: vanilla, mods and Polydium's Sodium terrain all reach this overload directly.
 @Mixin(VulkanCommandEncoder.class)
 public abstract class MixinWorldCommandEncoder {
 	@Inject(method = "createRenderPass(Ljava/util/function/Supplier;Lcom/mojang/blaze3d/textures/GpuTextureView;Ljava/util/OptionalInt;Lcom/mojang/blaze3d/textures/GpuTextureView;Ljava/util/OptionalDouble;)Lorg/polyfrost/polydium/vulkan/compat/RenderPassBackend;", at = @At("HEAD"), cancellable = true)

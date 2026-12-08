@@ -1,6 +1,5 @@
 import net.fabricmc.loom.api.LoomGradleExtensionAPI
 
-// Iris's Vulkan renderer for MC 26.2, relocated by sync.sh and nested into Polydium's 26.2 jar.
 plugins {
     java
     id("dev.kikugie.loom-back-compat")
@@ -30,14 +29,12 @@ java {
     }
 }
 
-// headers: compile-only stubs (Mod Menu) and the Iris API, which stock Iris provides at runtime
 val headers = sourceSets.create("headers")
 sourceSets.main {
     java.srcDir("src/forward/java")
     resources.srcDir("src/forward/resources")
 }
 headers.compileClasspath += sourceSets.main.get().compileClasspath
-// before the stock Iris jar, whose older API lacks methods our implementation overrides
 sourceSets.main { compileClasspath = headers.output + compileClasspath }
 
 extensions.getByType<LoomGradleExtensionAPI>().accessWidenerPath = file("src/main/resources/polydium-iris.accesswidener")
@@ -52,9 +49,7 @@ dependencies {
     )) compileOnly(fabricApi.module(module, fabricApiVersion))
 
     compileOnly("net.caffeinemc:sodium-fabric:0.9.4-beta.1+mc26.2") { isTransitive = false }
-    // only for the forwarding mixins in src/forward
     compileOnly("maven.modrinth:iris:1.11.4+26.2-fabric") { isTransitive = false }
-    // stock Iris nests these exact versions
     compileOnly("org.antlr:antlr4-runtime:4.13.1")
     compileOnly("io.github.douira:glsl-transformer:3.0.0-pre3")
     compileOnly("org.anarres:jcpp:1.4.14")

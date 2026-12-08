@@ -74,8 +74,6 @@ public class MixinGameRenderer {
 		Iris.getPipelineManager().getPipeline().ifPresent(WorldRenderingPipeline::finalizeGameRendering);
 	}
 
-	// Set isRenderingLevel to trigger undo reverse z in other mixin.
-	// This is the place where vanilla generate projection matrix from data, then captured by sodium and iris.
 	@Inject(method = "extract", at = @At(value = "HEAD"))
 	private void iris$undoReverseZ(DeltaTracker deltaTracker, boolean advanceGameTime, CallbackInfo ci) {
 		ImmediateState.isRenderingLevel = true;

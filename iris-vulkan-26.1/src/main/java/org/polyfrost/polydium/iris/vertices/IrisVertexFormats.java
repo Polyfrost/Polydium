@@ -93,18 +93,11 @@ public class IrisVertexFormats {
 		return format;
 	}
 
-	/**
-	 * Sodium's current chunk vertex layout as a vanilla format. Sodium 0.9.2 only describes it as a GL format; the
-	 * compact layout is the one Polydium's Sodium pipelines declare.
-	 */
 	public static VertexFormat sodiumTerrain() {
 		return WorldRenderingSettings.INSTANCE.getVertexFormat() instanceof XHFPModelVertexType extended
 			? extended.getVulkanFormat() : SodiumVulkan.VERTEX_FORMAT;
 	}
 
-	/**
-	 * The Vulkan attribute format of a 26.1.2 element, matching the formats 26.2's elements carry.
-	 */
 	public static GpuFormat gpuFormat(VertexFormatElement element) {
 		String type = switch (element.type()) {
 			case FLOAT -> "FLOAT";

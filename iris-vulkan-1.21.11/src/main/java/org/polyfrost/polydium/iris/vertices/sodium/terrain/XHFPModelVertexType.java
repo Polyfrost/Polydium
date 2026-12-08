@@ -41,9 +41,6 @@ public class XHFPModelVertexType implements ChunkVertexType {
 		return format;
 	}
 
-	/**
-	 * The same layout as {@link #getVertexFormat()}, for building Vulkan terrain pipelines.
-	 */
 	public VertexFormat getVulkanFormat() {
 		return vulkanFormat;
 	}

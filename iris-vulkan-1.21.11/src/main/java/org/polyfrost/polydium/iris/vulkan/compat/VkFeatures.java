@@ -21,11 +21,6 @@ public final class VkFeatures {
 		return STRUCTS.computeIfAbsent(structClass, VkFeatures::createStruct);
 	}
 
-	/**
-	 * Builds 26.2's {@link VulkanFeature} the way 26.3's {@code VulkanFeature(struct, name)} does. Fields of
-	 * {@link VkPhysicalDeviceFeatures2} live in its nested {@link VkPhysicalDeviceFeatures}; 26.2's VulkanFeature adds the
-	 * nesting offset itself.
-	 */
 	public static VulkanFeature feature(Class<? extends Struct<?>> structClass, String fieldName) {
 		Class<?> fieldOwner = structClass == VkPhysicalDeviceFeatures2.class ? VkPhysicalDeviceFeatures.class : structClass;
 		return new VulkanFeature(struct(structClass), fieldName, staticInt(fieldOwner, fieldName.toUpperCase(Locale.ROOT)));

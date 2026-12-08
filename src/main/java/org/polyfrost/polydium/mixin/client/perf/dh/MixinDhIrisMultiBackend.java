@@ -11,7 +11,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Pseudo
 @Mixin(targets = "com.seibel.distanthorizons.fabric.wrappers.modAccessor.IrisAccessor", remap = false)
 public class MixinDhIrisMultiBackend {
-    // DH builds before 26.3 hardcode false here and force OpenGL whenever Iris is present
     @Inject(method = "supportsMultiBackend()Z", at = @At("HEAD"), cancellable = true, require = 0)
     private void polydium$nestedIrisVulkan(CallbackInfoReturnable<Boolean> cir) {
         if (IrisVulkanGate.applied && !IrisVulkanGate.placeholder())

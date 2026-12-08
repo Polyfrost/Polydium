@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Regenerates src/main, src/headers and libs from an Iris tree, relocated so it can load next to stock Iris.
-# src/forward is hand-written and left alone. The optional second argument is the subproject to write (default: this one).
 set -euo pipefail
 
 iris=$(cd "${1:?usage: sync.sh <iris-tree> [subproject-dir]}" && pwd)
@@ -18,8 +16,6 @@ PKG = "org.polyfrost.polydium.iris"
 SHADOW = PKG + ".shadow"
 GATE = "org.polyfrost.polydium.irisvk"
 
-# The API package stays net.irisshaders.iris.api: stock Iris ships it, so mods that use it get our impl through
-# the forwarding mixins, and their IrisItemLightProvider items still match our instanceof checks.
 PACKAGE = re.compile(r"(?<![\w.$/])(?:net([./])irisshaders\1iris(?!\1api\1)|kroppeb(?=([./]))|de([./])odysseus(?=\3))")
 
 
@@ -64,7 +60,6 @@ def relocate_path(rel):
 
 TEXT = (".java", ".json", ".accesswidener")
 SKIP = {"META-INF/MANIFEST.MF", "fabric.mod.json", "mixins.iris.devenvironment.json"}
-# Trees whose renderer dropped the particle mixins still ship this config; only the 1.21.11 one lists it.
 with open(os.path.join(iris, "common/src/main/resources/fabric.mod.json"), encoding="utf-8") as f:
     if "mixins.iris.fantastic.json" not in json.load(f)["mixins"]:
         SKIP.add("mixins.iris.fantastic.json")
@@ -128,10 +123,8 @@ meta["entrypoints"] = {
 }
 meta["mixins"] = [relocate_path(m) for m in meta["mixins"]] + ["polydium-iris.forward.json"]
 meta["accessWidener"] = relocate_path(meta["accessWidener"])
-# Iris and Sodium stay optional: the nested jar must not stop the game from starting without them.
 meta["depends"] = {"fabricloader": meta["depends"]["fabricloader"]}
 meta.pop("breaks", None)
-# sodium:options would turn Sodium features off even when Iris is absent; stock Iris sets them itself.
 meta["custom"].pop("mc-publish", None)
 meta["custom"].pop("sodium:options", None)
 missing = [m for m in meta["mixins"][:-1] if m not in mixin_configs]

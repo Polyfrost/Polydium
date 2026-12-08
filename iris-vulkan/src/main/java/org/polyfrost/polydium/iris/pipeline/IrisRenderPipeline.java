@@ -13,10 +13,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * A vanilla pipeline as drawn by an Iris world shader: the source pipeline, the vertex formats its buffers use, and the
- * uniforms and samplers it declares.
- */
 public record IrisRenderPipeline(ExtendedShader shader, RenderPipeline source, List<VertexFormat> vertexFormats,
 	Map<String, UniformDescription> uniforms, Set<String> samplers) {
 	public IrisRenderPipeline(ExtendedShader shader, RenderPipeline source, List<VertexFormat> vertexFormats) {

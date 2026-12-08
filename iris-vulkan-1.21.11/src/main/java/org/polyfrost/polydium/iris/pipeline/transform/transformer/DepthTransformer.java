@@ -44,15 +44,10 @@ public class DepthTransformer {
 		"texelFetch2DRect", "texelFetchBuffer", "texelFetch1DArray", "texelFetch2DArray", "texelFetch1DOffset", "texelFetch2DOffset",
 		"texelFetch3DOffset", "texelFetch2DRectOffset", "texelFetch1DArrayOffset", "texelFetch2DArrayOffset");
 
-	/**
-	 * 26.1 depth is forward-Z, so depth reads, gl_FragCoord.z and gl_FragDepth already match what shader packs expect;
-	 * only the clip range may differ.
-	 */
 	public static void transformPosition(ASTParser t, Map<PatchShaderType, TranslationUnit> trees, boolean zZeroToOne, boolean shadow) {
 		if (!zZeroToOne) {
 			return;
 		}
-		// Packs write [-1, 1] clip depth; a [0, 1] device needs it remapped to keep the same window depth.
 		String positionRemap = "gl_Position.z = 0.5 * (gl_Position.z + gl_Position.w)";
 		TranslationUnit geometry = trees.get(PatchShaderType.GEOMETRY);
 		// gl_in[].gl_Position and gl_PerVertex declarations are not output references.
@@ -82,10 +77,6 @@ public class DepthTransformer {
 		}
 	}
 
-	/**
-	 * Vanilla builds its projection for the device clip range; packs expect a [-1, 1] one. The name stays
-	 * {@code iris_undoRevZ} because the Sodium and world shader transformers reference it.
-	 */
 	static void injectForwardZProjection(ASTParser t, TranslationUnit tree, boolean zZeroToOne) {
 		tree.parseAndInjectNode(t, ASTInjectionPoint.BEFORE_DECLARATIONS, zZeroToOne ? """
 				mat4 iris_undoRevZ(mat4 p) {

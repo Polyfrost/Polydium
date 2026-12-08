@@ -19,7 +19,6 @@ import static org.polyfrost.polydium.iris.vulkan.VulkanChecks.check;
 import static org.lwjgl.vulkan.KHRSynchronization2.*;
 
 public class VulkanStorageBuffer extends VulkanGpuBuffer {
-	// 26.2's GpuBuffer.USAGE_INDIRECT_PARAMETERS; 26.1.2 lacks the constant but Polydium's VulkanConst maps the bit.
 	private static final int USAGE_INDIRECT_PARAMETERS = 512;
 	private final VulkanDevice device;
 	private final long allocation;

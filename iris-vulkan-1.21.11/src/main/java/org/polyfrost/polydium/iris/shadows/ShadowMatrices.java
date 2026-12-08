@@ -20,9 +20,6 @@ public class ShadowMatrices {
 		return new Matrix4f().setOrthoSymmetric(halfPlaneLength * 2, halfPlaneLength * 2, nearPlane, farPlane);
 	}
 
-	/**
-	 * Remaps a projection built for the device's clip range to the [-1, 1] depth range shader packs expect.
-	 */
 	public static Matrix4f toMinusOneToOne(Matrix4f matrix) {
 		Matrix4f m = new Matrix4f(matrix);
 		if (VulkanActive.zZeroToOne()) {

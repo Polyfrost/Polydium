@@ -191,7 +191,6 @@ public class SodiumTransformer {
 								}
 				""",
 			"float _material_mip_bias(uint material) {\n" + "    return ((material >> MATERIAL_USE_MIP_OFFSET) & 1u) != 0u ? 0.0f : -4.0f;\n" + "}",
-			// Sodium 0.8 keeps per-section fade times in a per-region UBO; Polydium binds it as ChunkData.
 			"layout(std140) uniform ChunkData { ivec4 u_chunkFades[64]; };",
 			"void _vert_init() {" + "_vert_position = ((_deinterleave_u20x3(a_Position) * VERTEX_SCALE) + VERTEX_OFFSET);" + "_vert_tex_diffuse_coord = _get_texcoord();" + "_vert_tex_diffuse_coord_bias = _get_texcoord_bias();" + "_vert_tex_light_coord = vec2(a_LightAndData.xy);" + "_vert_color = a_Color;" + (needsNormal ? "irs_Normal = decodeOct24(iris_Normal);" : "") + (needsNormal ? "irs_Tangent = decode_diamond_tangent_with_sign(irs_Normal, (int(iris_Normal >> 24u)), (a_LightAndData.z & 1u) != 0u);" : "") + "_draw_id = a_LightAndData[3];" + chunkFadeSetup + "}",
 

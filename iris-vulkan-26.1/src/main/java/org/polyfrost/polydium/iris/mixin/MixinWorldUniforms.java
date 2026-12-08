@@ -24,8 +24,6 @@ public abstract class MixinWorldUniforms {
 	@Unique
 	private boolean iris$skipDraw;
 
-	// A pipeline the pack overrides, drawn outside the world pass, would read Iris-extended vertex data with the
-	// vanilla vertex layout. Fixes an ETF crash bug.
 	@Inject(method = "setPipeline", at = @At("HEAD"), cancellable = true)
 	private void iris$checkPipeline(RenderPipeline pipeline, CallbackInfo ci) {
 		this.iris$skipDraw = false;

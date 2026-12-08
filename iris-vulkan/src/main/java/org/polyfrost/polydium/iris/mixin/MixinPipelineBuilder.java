@@ -10,7 +10,6 @@ import org.polyfrost.polydium.iris.pipeline.IrisPipelines;
 import org.polyfrost.polydium.iris.vertices.ImmediateState;
 import org.spongepowered.asm.mixin.Mixin;
 
-// Vanilla pipelines compile lazily mid-frame, so they must see their declared vertex formats, not Iris's extended ones.
 @Mixin(VulkanDevice.class)
 public class MixinPipelineBuilder {
 	@WrapMethod(method = "compilePipeline")

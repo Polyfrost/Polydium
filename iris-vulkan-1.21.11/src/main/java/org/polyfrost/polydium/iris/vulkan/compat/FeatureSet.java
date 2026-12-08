@@ -14,10 +14,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 
-/**
- * 26.2 stand-in for 26.3's {@code com.mojang.renderpearl.backend.vulkan.init.FeatureSet}, built on 26.2's
- * {@link VulkanFeature}. Device conditions are left out because Iris never sets one.
- */
 public record FeatureSet(String name, Set<String> extensions, Set<VulkanFeature> features) {
 	public FeatureSet(String name, Set<String> extensions, Set<VulkanFeature> features) {
 		this.name = name;

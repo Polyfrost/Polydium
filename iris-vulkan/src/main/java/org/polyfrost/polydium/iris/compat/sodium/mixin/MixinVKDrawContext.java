@@ -15,11 +15,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
- * Sodium writes region push constants with raw vkCmdPushConstants against the pipeline layout of a vanilla
- * VulkanRenderPass. Iris world passes have a {@link WorldRenderPass} backend that binds its own pipeline per draw, so
- * the bytes go to that pass instead.
- */
 @Mixin(VKDrawContext.class)
 public abstract class MixinVKDrawContext extends DrawContext {
 	@Inject(method = "setContext", at = @At("HEAD"), cancellable = true, remap = false)

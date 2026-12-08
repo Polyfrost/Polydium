@@ -91,7 +91,6 @@ public class MixinGlCommandEncoder {
     @Unique
     private TextureAtlas polydium$albedoAtlas;
 
-    // Iris 1.12 tracks textures by GpuTexture instead of GL id
     @Unique
     private static final MethodHandle POLYDIUM$BOUND_TEXTURE = polydium$boundTexture();
 

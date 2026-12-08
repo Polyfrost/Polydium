@@ -436,7 +436,6 @@ public class VulkanGpuSurface implements GpuSurfaceBackend {
         GpuProfiler.beginOp(blitCommandBuffer, GpuProfiler.OP_PRESENT);
       }
       long swapchainImage = direct != null ? direct.image() : this.swapchainImages.getLong(this.currentImageIndex);
-      // Split into helpers: one method holding every inlined LWJGL struct setter overflows the C1 compiler thread stack
       recordAcquireBarrier(blitCommandBuffer, swapchainImage);
       this.recordBlit(blitCommandBuffer, textureView, swapchainImage);
       recordPresentBarrier(blitCommandBuffer, swapchainImage, direct != null);

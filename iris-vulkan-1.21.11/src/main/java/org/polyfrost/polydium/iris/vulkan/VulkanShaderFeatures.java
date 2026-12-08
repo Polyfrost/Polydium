@@ -28,7 +28,6 @@ public class VulkanShaderFeatures {
 			feature(VK10, "fragmentStoresAndAtomics"),
 			feature(VK10, "vertexPipelineStoresAndAtomics"),
 			feature(VK10, "shaderStorageImageWriteWithoutFormat")));
-	// Enabled when the device has the extension (MoltenVK), like 26.3's requiredIfExtensionsAvailable sets.
 	public static final FeatureSet PORTABILITY_SUBSET = new FeatureSet("Vulkan Portability Subset (Iris)",
 		Set.of(KHRPortabilitySubset.VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME),
 		Set.of(feature(PORTABILITY, "triangleFans"),
@@ -59,8 +58,6 @@ public class VulkanShaderFeatures {
 		feature(VK12, "shaderFloat16"),
 		feature(VK12, "shaderSubgroupExtendedTypes"),
 		feature(VK12, "shaderInt8"));
-	// LWJGL 3.3.3 has no KHR derivatives or EXT subgroup-partitioned bindings. The KHR extension shares the NV feature
-	// struct's sType and layout; subgroup partitioning is left off.
 	private static final Set<String> DERIVATIVE_EXTENSIONS = Set.of(
 		"VK_KHR_compute_shader_derivatives",
 		NVComputeShaderDerivatives.VK_NV_COMPUTE_SHADER_DERIVATIVES_EXTENSION_NAME);

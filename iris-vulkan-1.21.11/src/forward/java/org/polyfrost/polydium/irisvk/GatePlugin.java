@@ -9,16 +9,9 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 import java.util.List;
 import java.util.Set;
 
-/**
- * Turns every polydium-iris mixin off unless Iris is installed and the game starts on Polydium's Vulkan backend.
- */
 public class GatePlugin implements IMixinConfigPlugin {
     private static final SodiumMixinPlugin SODIUM = new SodiumMixinPlugin();
 
-    /**
-     * Polydium's mixin plugin sets this in its onLoad, when it switches stock Iris off for the Vulkan backend.
-     * Every onLoad runs before the first shouldApplyMixin.
-     */
     public static boolean active() {
         return IrisVulkanGate.applied;
     }
@@ -34,7 +27,6 @@ public class GatePlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        // sync.sh replaces Iris's own config plugins with this one, so their checks run here
         return active() && SODIUM.shouldApplyMixin(targetClassName, mixinClassName);
     }
 

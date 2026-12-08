@@ -12,24 +12,16 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
-/**
- * Turns every polydium-iris mixin off unless Iris is installed and the game starts on Vulkan.
- */
 public class GatePlugin implements IMixinConfigPlugin {
     private static final SodiumMixinPlugin SODIUM = new SodiumMixinPlugin();
     private static Boolean active;
 
-    /**
-     * Read lazily: Polydium may still rewrite options.txt in its own mixin plugin's onLoad,
-     * and every onLoad runs before the first shouldApplyMixin.
-     */
     public static boolean active() {
         if (active == null)
             active = FabricLoader.getInstance().isModLoaded("iris") && vulkanSelected();
         return active;
     }
 
-    // Same parse as stock Iris's IrisMixinPlugin: key before the first ':', value contains "vulkan"
     private static boolean vulkanSelected() {
         try {
             for (String line : Files.readAllLines(FabricLoader.getInstance().getGameDir().resolve("options.txt"))) {
@@ -53,7 +45,6 @@ public class GatePlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        // sync.sh replaces Iris's own config plugins with this one, so their checks run here
         return active() && SODIUM.shouldApplyMixin(targetClassName, mixinClassName);
     }
 

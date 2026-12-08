@@ -104,7 +104,6 @@ public class CommonTransformer {
 	}
 
 	public static void transformDepthPosition(ASTParser t, Map<PatchShaderType, TranslationUnit> trees, Parameters parameters) {
-		// 1.21.11 matrices stay [-1, 1] but the Vulkan clip range is [0, 1], and Polydium only remaps the shaders it compiles itself.
 		DepthTransformer.transformPosition(t, trees, true, isShadowPass(parameters, parameters.name));
 	}
 

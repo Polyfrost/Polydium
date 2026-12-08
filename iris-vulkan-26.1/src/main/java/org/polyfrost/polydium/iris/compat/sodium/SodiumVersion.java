@@ -5,10 +5,6 @@ import net.fabricmc.loader.api.SemanticVersion;
 import net.fabricmc.loader.api.VersionParsingException;
 
 public final class SodiumVersion {
-	/**
-	 * Sodium 0.9.3+ adds {@code u_CameraOffset} to {@code u_Globals} and leaves the camera fraction out of the region
-	 * offset push constant; older versions bake it into the region offset. It also changed several mixin targets.
-	 */
 	public static final boolean AT_LEAST_0_9_3 = detect();
 
 	private SodiumVersion() {

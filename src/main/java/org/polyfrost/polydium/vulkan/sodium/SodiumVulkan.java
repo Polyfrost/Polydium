@@ -248,7 +248,6 @@ public final class SodiumVulkan {
         RenderPassBackend pass = ShineVulkan.LOADED ? ShineVulkan.createRenderPass(device, target)
                 : device.createCommandEncoder().createRenderPass(() -> "Terrain",
                 target.getColorTextureView(), OptionalInt.empty(), target.getDepthTextureView(), OptionalDouble.empty());
-        // Iris on Vulkan wraps this pass to draw with its own pipelines; only plain indexed draws reach those.
         VulkanRenderPass vk = pass instanceof VulkanRenderPass v ? v : null;
         if (vk == null) {
             indirect = false;

@@ -31,7 +31,6 @@ public class VulkanShaderFeatures {
 			feature(VK10, "fragmentStoresAndAtomics"),
 			feature(VK10, "vertexPipelineStoresAndAtomics"),
 			feature(VK10, "shaderStorageImageWriteWithoutFormat")));
-	// Enabled when the device has the extension (MoltenVK), like 26.3's requiredIfExtensionsAvailable sets.
 	public static final FeatureSet PORTABILITY_SUBSET = new FeatureSet("Vulkan Portability Subset (Iris)",
 		Set.of(KHRPortabilitySubset.VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME),
 		Set.of(feature(PORTABILITY, "triangleFans"),

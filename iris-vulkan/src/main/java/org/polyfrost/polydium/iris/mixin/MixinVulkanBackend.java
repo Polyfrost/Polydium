@@ -38,7 +38,6 @@ public class MixinVulkanBackend {
 		return enabled || Iris.getIrisConfig().areDebugOptionsEnabled();
 	}
 
-	// 26.2 has no feature-set registry, so Iris's required sets join the device suitability check here.
 	@ModifyReturnValue(method = "isDeviceSuitable", at = @At("RETURN"))
 	private static boolean iris$requireRenderingFeatures(boolean suitable, @Local(argsOnly = true) VkPhysicalDevice device) {
 		if (!suitable) {
@@ -60,7 +59,6 @@ public class MixinVulkanBackend {
 
 		features.addAll(VulkanShaderFeatures.REQUIRED.features());
 
-		// MoltenVK lacks triangleFans, so each portability feature is enabled on its own instead of as one set.
 		if (deviceExtensions.containsAll(VulkanShaderFeatures.PORTABILITY_SUBSET.extensions())) {
 			extensions.addAll(VulkanShaderFeatures.PORTABILITY_SUBSET.extensions());
 			features.addAll(VulkanShaderFeatures.PORTABILITY_SUBSET.supportedFeatures(device));

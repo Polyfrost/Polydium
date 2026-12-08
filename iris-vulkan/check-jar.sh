@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Fails if the iris-vulkan jar nested in a Polydium jar ships a path that stock Iris also owns.
 set -euo pipefail
 jar=${1:?usage: check-jar.sh <polydium-26.2.jar>}
 tmp=$(mktemp -d)

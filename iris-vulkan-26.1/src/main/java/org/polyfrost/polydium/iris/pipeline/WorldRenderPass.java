@@ -33,10 +33,6 @@ import java.util.OptionalDouble;
 import java.util.Set;
 import java.util.function.Supplier;
 
-/**
- * Backend of a world {@link com.mojang.blaze3d.systems.RenderPass} while a shader pack is active. Vanilla pipelines and
- * name-bound resources arrive here and are drawn with the matching Iris world shader instead.
- */
 public class WorldRenderPass extends ForwardingRenderPass {
 	private static final Set<String> UNMAPPED_PIPELINES = new HashSet<>();
 	private final IrisRenderingPipeline iris;
@@ -64,11 +60,6 @@ public class WorldRenderPass extends ForwardingRenderPass {
 		this.attachmentPlan = iris.getWorldTargets().getAttachmentPlan(phase);
 	}
 
-	/**
-	 * Opens a world pass on Iris's targets for a pass that draws into the main color target.
-	 *
-	 * @return null when no shader pack overrides this pass
-	 */
 	public static @Nullable WorldRenderPass open(Supplier<String> label, GpuTextureView colorTexture, @Nullable GpuTextureView depthTexture) {
 		var pipeline = Iris.getPipelineManager().getPipelineNullable();
 
@@ -103,7 +94,6 @@ public class WorldRenderPass extends ForwardingRenderPass {
 	public void setPipeline(RenderPipeline source) {
 		this.constantsPushed = false;
 
-		// Overrides may have been selected in a different pass or rendering context.
 		var key = IrisPipelines.getPipeline(this.iris, source, this.phase);
 		var shader = key == null ? null : this.iris.getShaderMap().getShader(key);
 		if (shader == null) {
@@ -156,10 +146,6 @@ public class WorldRenderPass extends ForwardingRenderPass {
 		this.commands.setViewport(x, y, width, height);
 	}
 
-	/**
-	 * Push constants for the current pipeline. 26.2's render pass API has none, so callers that write raw push
-	 * constants (Sodium's region data) must route them here instead.
-	 */
 	public void pushConstants(ByteBuffer value) {
 		if (this.pushConstants == null || this.pushConstants.capacity() < value.remaining()) {
 			var replacement = MemoryUtil.memAlloc(value.remaining());
@@ -171,7 +157,6 @@ public class WorldRenderPass extends ForwardingRenderPass {
 		this.constantsPushed = true;
 	}
 
-	// Sodium's terrain pass closes this backend directly, without a RenderPass around it.
 	@Override
 	public void close() {
 		try {

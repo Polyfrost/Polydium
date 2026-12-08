@@ -1024,7 +1024,6 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         }
     }
 
-    // We compile against the unprefixed names, which still have to link on older Sodium. Several mixins can share a target, so this runs more than once per class.
     public static void prefixSodiumWriterCalls(ClassNode targetClass) {
         for (MethodNode method : targetClass.methods)
             for (AbstractInsnNode insn : method.instructions)

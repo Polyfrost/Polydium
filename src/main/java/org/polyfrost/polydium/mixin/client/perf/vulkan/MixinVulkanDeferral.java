@@ -162,7 +162,6 @@ public abstract class MixinVulkanDeferral implements VulkanDeferral.Host {
         this.polydium$deferral.deferPairedDepthClear(depthTexture, clearDepth);
     }
 
-    // Iris passes rely on the clear barrier to order earlier pass writes before later reads.
     @WrapWithCondition(method = {"clearColorTexture", "clearDepthTexture", "clearColorAndDepthTextures(Lcom/mojang/renderpearl/api/textures/GpuTexture;Lorg/joml/Vector4fc;Lcom/mojang/renderpearl/api/textures/GpuTexture;D)V"}, at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/vulkan/VulkanCommandEncoder;memoryBarrier(Lorg/lwjgl/system/MemoryStack;)V"))
     private boolean polydium$deferClearBarrier(VulkanCommandEncoder encoder, MemoryStack stack) {
         return IrisShaders.packInUse();

@@ -87,7 +87,6 @@ public class VulkanWorldCommands extends ForwardingRenderPass implements WorldPa
 		}
 	}
 
-	// Pipelines and resources come from bindPipeline; the vanilla pass must not compile or bind its own.
 	@Override
 	public void setPipeline(RenderPipeline pipeline) {
 	}
@@ -116,7 +115,6 @@ public class VulkanWorldCommands extends ForwardingRenderPass implements WorldPa
 		}
 
 		if (slice.offset() == 0) {
-			// Polydium's pass adds the immediate draw ring offset for whole buffers.
 			this.delegate.setVertexBuffer(index, slice.buffer());
 			return;
 		}

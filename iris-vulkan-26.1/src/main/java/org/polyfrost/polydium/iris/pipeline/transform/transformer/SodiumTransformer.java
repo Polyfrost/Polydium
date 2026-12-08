@@ -98,10 +98,6 @@ public class SodiumTransformer {
 		CommonTransformer.applyIntelHd4000Workaround(root);
 	}
 
-	/**
-	 * Before Sodium 0.9.3 the region offset push constant already includes the camera fraction and there is no
-	 * {@code u_CameraOffset}.
-	 */
 	static String cameraRelative(String position) {
 		return SodiumVersion.AT_LEAST_0_9_3 ? "(" + position + ") - u_CameraOffset" : "(" + position + ")";
 	}

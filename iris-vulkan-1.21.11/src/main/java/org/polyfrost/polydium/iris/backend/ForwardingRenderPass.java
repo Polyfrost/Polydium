@@ -16,11 +16,6 @@ import java.nio.IntBuffer;
 import java.util.Collection;
 import java.util.function.Supplier;
 
-/**
- * Implements Polydium's {@link RenderPassBackend} (vanilla's {@link RenderPass} on 1.21.11) and keeps 26.2's wider draw API (slices, instancing, indirect and multi draws)
- * as plain methods. Those forward to a {@link ForwardingRenderPass} delegate; a subclass wrapping a backend pass directly
- * must override them.
- */
 public abstract class ForwardingRenderPass implements RenderPassBackend {
 	protected final RenderPassBackend delegate;
 
@@ -28,9 +23,6 @@ public abstract class ForwardingRenderPass implements RenderPassBackend {
 		this.delegate = delegate;
 	}
 
-	/**
-	 * @return false to drop the draw
-	 */
 	protected boolean beforeDraw() {
 		return true;
 	}
@@ -133,7 +125,6 @@ public abstract class ForwardingRenderPass implements RenderPassBackend {
 		}
 	}
 
-	// Same loop as VulkanRenderPass, routed through this pass so per-draw uniforms reach beforeDraw.
 	@Override
 	public <T> void drawMultipleIndexed(Collection<RenderPass.Draw<T>> draws, GpuBuffer defaultIndexBuffer,
 		VertexFormat.IndexType defaultIndexType, Collection<String> dynamicUniforms, T uniformArgument) {

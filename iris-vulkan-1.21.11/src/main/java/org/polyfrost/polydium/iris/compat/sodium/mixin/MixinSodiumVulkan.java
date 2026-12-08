@@ -17,12 +17,6 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/**
- * Sodium 0.8 for 1.21.11 has no Vulkan renderer; Polydium draws its terrain in {@link SodiumVulkan}. Its pipelines are
- * registered so world passes can map them to Iris terrain shaders. Its terrain pass comes from the backend encoder's
- * createRenderPass, which MixinWorldCommandEncoder already turns into a {@link WorldRenderPass}; its region push
- * constants are routed into that pass, which binds its own pipeline per draw.
- */
 @Mixin(value = SodiumVulkan.class, remap = false)
 public abstract class MixinSodiumVulkan {
 	@Redirect(method = "render", at = @At(value = "FIELD", target = "Lnet/caffeinemc/mods/sodium/client/gui/SodiumOptions$PerformanceSettings;useBlockFaceCulling:Z"))

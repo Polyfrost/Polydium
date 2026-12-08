@@ -32,7 +32,6 @@ public final class IrisShaders {
             return IrisApi.getInstance().isRenderingShadowPass() || VULKAN != null && VULKAN.isRenderingShadowPass();
         }
 
-        // The nested Vulkan Iris port registers its own API instance; IrisApi.getInstance() stays on stock Iris.
         private static IrisApi vulkanPort() {
             if (!FabricLoader.getInstance().isModLoaded("polydium-iris-vulkan"))
                 return null;

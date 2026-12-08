@@ -25,12 +25,6 @@ import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import java.util.function.Supplier;
 
-/**
- * Sodium 0.9.2 for 26.1 has no Vulkan renderer; Polydium draws its terrain in {@link SodiumVulkan}. Its pipelines are
- * registered so world passes can map them to Iris terrain shaders. Its terrain pass is opened on the backend encoder,
- * past vanilla's CommandEncoder, so it is wrapped here, and its region push constants are routed into
- * {@link WorldRenderPass}, which binds its own pipeline per draw.
- */
 @Mixin(value = SodiumVulkan.class, remap = false)
 public abstract class MixinSodiumVulkan {
 	@Redirect(method = "render", at = @At(value = "FIELD", target = "Lnet/caffeinemc/mods/sodium/client/gui/SodiumOptions$PerformanceSettings;useBlockFaceCulling:Z"))
