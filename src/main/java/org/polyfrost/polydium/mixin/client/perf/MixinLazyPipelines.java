@@ -42,7 +42,15 @@ public abstract class MixinLazyPipelines {
         at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/RenderPipelines;optionalPipelines()Ljava/util/List;")
     )
     private static List<RenderPipeline> polydium$compileLazyPipelines(Operation<List<RenderPipeline>> original) {
-        return LazyPipelines.withRemembered(original.call());
+        return LazyPipelines.withRemembered(LazyPipelines.needed(original.call()));
+    }
+
+    @WrapOperation(
+        method = "lambda$reload$1",
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/RenderPipelines;requiredPipelines()Ljava/util/List;")
+    )
+    private static List<RenderPipeline> polydium$skipUnusedPipelines(Operation<List<RenderPipeline>> original) {
+        return LazyPipelines.needed(original.call());
     }
     //?} else {
     /*@WrapOperation(

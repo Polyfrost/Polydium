@@ -342,10 +342,17 @@ public class VulkanBackend implements GpuBackend {
         throw new BackendCreationException("No Vulkan capable devices");
       }
 
+      boolean allowCpuDevices = System.getProperty("renderpearl.vulkan.allowcpudevice") != null;
+
       for (int i = 0; i < numDevices; i++) {
         if (pPhysicalDevices.get(i) != 0L) {
           VkPhysicalDevice currentDevice = new VkPhysicalDevice(pPhysicalDevices.get(i), instance.vkInstance());
           LOGGER.info("Found Vulkan device: {}", getDeviceName(currentDevice));
+          if (!allowCpuDevices && isDeviceCpu(currentDevice)) {
+            LOGGER.info("Skipping CPU device: {}", getDeviceName(currentDevice));
+            continue;
+          }
+
           if (firstDevice == null) {
             firstDevice = currentDevice;
           }
@@ -499,6 +506,14 @@ public class VulkanBackend implements GpuBackend {
     }
 
     return var17;
+  }
+
+  private static boolean isDeviceCpu(final VkPhysicalDevice vkPhysicalDevice) {
+    try (MemoryStack stack = MemoryStack.stackPush()) {
+      VkPhysicalDeviceProperties properties = VkPhysicalDeviceProperties.calloc(stack);
+      VK12.vkGetPhysicalDeviceProperties(vkPhysicalDevice, properties);
+      return properties.deviceType() == VK12.VK_PHYSICAL_DEVICE_TYPE_CPU;
+    }
   }
 
   private static boolean isDeviceDiscrete(final VkPhysicalDevice vkPhysicalDevice) {

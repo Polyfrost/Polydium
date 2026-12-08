@@ -447,6 +447,16 @@
     "client.perf.MixinFpsLimitSodiumFormatterInterface",
     "client.perf.MixinSparkBackgroundProfiler",
     "client.perf.MixinAnimateTickFluid",
+    //? if < 26.4
+    "client.perf.MixinEasterEggNameUpsideDown",
+    //? if >= 1.21.10 && < 26.4
+    "client.perf.MixinEasterEggNameMagic",
+    //? if < 1.21.10
+    //"client.perf.MixinEasterEggNameRabbit",
+    //? if < 1.21.10
+    //"client.perf.MixinEasterEggNameSheep",
+    //? if < 1.21.11
+    //"client.perf.MixinAmbientParticleBiome",
     "client.perf.MixinBlockEntityRenderDistance",
     "client.perf.MixinBrushableBlockSkip",
     "client.perf.MixinDecalRotationCache",
@@ -617,6 +627,8 @@
     "client.perf.vulkan.MixinVulkanPipelineCache",
     //? if >= 26.2
     "client.perf.vulkan.MixinVulkanPipelineCacheUse",
+    //? if >= 26.2 && < 26.4
+    "client.perf.vulkan.MixinVulkanCpuDevice",
     //? if >= 26.3
     "client.perf.vulkan.MixinPipelineBuilderCompileGuard",
     //? if >= 26.2
@@ -625,6 +637,16 @@
     "client.perf.MixinShaderConfigsIncludesDigest",
     //? if >= 1.21.4
     "client.perf.MixinLazyPipelines",
+    //? if >= 1.21.11 && < 26.4
+    "client.perf.MixinNoDepthGui",
+    //? if >= 1.21.11 && < 26.4
+    "client.perf.MixinNoDepthGuiDraw",
+    //? if >= 1.21.11 && < 26.4
+    "client.perf.MixinNoDepthPostPass",
+    //? if >= 26.1 && < 26.4
+    "client.perf.MixinNoDepthCubeMap",
+    //? if >= 26.2 && < 26.4
+    "client.perf.MixinNoDepthOutlineBlit",
     //? if >= 1.21.5
     "client.perf.PipelineCacheAccessor",
     //? if >= 26.1
