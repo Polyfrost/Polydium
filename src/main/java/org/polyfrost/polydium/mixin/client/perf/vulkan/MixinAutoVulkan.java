@@ -15,12 +15,12 @@ import net.minecraft.client.OptionInstance;
 import net.minecraft.client.Options;
 import net.minecraft.client.PreferredGraphicsApi;
 import net.minecraft.client.main.GameConfig;
+import org.polyfrost.polydium.client.VulkanPrompt;
 import org.polyfrost.polydium.early.EarlyVulkan;
 import org.slf4j.LoggerFactory;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
@@ -38,12 +38,9 @@ public abstract class MixinAutoVulkan {
     @Shadow
     private boolean gameLoadFinished;
 
-    @Unique
-    private static boolean polydium$openGlOnce;
-
     @ModifyArg(method = "<init>", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;initRenderer"))
     private GpuDevice polydium$undoFailedVulkan(GpuDevice device, @Local(argsOnly = true) GameConfig config) {
-        if (config.game.forcedGraphicsApi != null || polydium$openGlOnce || !EarlyVulkan.switchPending())
+        if (config.game.forcedGraphicsApi != null || EarlyVulkan.openGlOnce || !EarlyVulkan.switchPending())
             return device;
         if (this.options.preferredGraphicsBackend().get() == PreferredGraphicsApi.VULKAN
                 && !"Vulkan".equalsIgnoreCase(device.getDeviceInfo().backendName())) {
@@ -85,7 +82,7 @@ public abstract class MixinAutoVulkan {
         }
         if (EarlyVulkan.consumeVulkanWorked()) {
             LoggerFactory.getLogger("polydium/vulkan").warn("Last Vulkan startup did not finish: starting on OpenGL once, keeping Vulkan selected");
-            polydium$openGlOnce = true;
+            EarlyVulkan.openGlOnce = true;
             return;
         }
         EarlyVulkan.markFailed("last game startup did not finish");
@@ -94,7 +91,7 @@ public abstract class MixinAutoVulkan {
 
     @WrapOperation(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/PreferredGraphicsApi;getBackendsToTry()[Lcom/mojang/renderpearl/api/device/GpuBackend;"))
     private GpuBackend[] polydium$markVulkanStart(PreferredGraphicsApi api, Operation<GpuBackend[]> original) {
-        if (polydium$openGlOnce)
+        if (EarlyVulkan.openGlOnce)
             api = PreferredGraphicsApi.OPENGL;
         EarlyVulkan.markVulkanStart(api == PreferredGraphicsApi.VULKAN);
         return original.call(api);
@@ -103,8 +100,10 @@ public abstract class MixinAutoVulkan {
     @Inject(method = "onGameLoadFinished", at = @At("TAIL"))
     private void polydium$finishVulkanStart(CallbackInfo ci) {
         EarlyVulkan.markVulkanStart(false);
-        if ("Vulkan".equalsIgnoreCase(RenderSystem.getDevice().getDeviceInfo().backendName()))
+        boolean vulkan = "Vulkan".equalsIgnoreCase(RenderSystem.getDevice().getDeviceInfo().backendName());
+        if (vulkan)
             EarlyVulkan.markVulkanWorked();
+        VulkanPrompt.loadFinished(vulkan, this.options.preferredGraphicsBackend().get().toString());
     }
 
     @Inject(method = "onGameLoadFinished", at = @At("HEAD"))
@@ -145,8 +144,10 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.CrashReport;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
+import org.polyfrost.polydium.client.VulkanPrompt;
 import org.polyfrost.polydium.early.EarlyVulkan;
 import org.polyfrost.polydium.mixin.PolydiumMixinPlugin;
+import org.polyfrost.polydium.vulkan.GraphicsApi;
 import org.polyfrost.polydium.vulkan.VulkanActive;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -212,6 +213,7 @@ public abstract class MixinAutoVulkan {
         EarlyVulkan.markVulkanStart(false);
         if (VulkanActive.active)
             EarlyVulkan.markVulkanWorked();
+        VulkanPrompt.loadFinished(VulkanActive.active, GraphicsApi.OPTION.get().getSerializedName());
     }
 
     @Inject(method = "stop", at = @At("HEAD"))

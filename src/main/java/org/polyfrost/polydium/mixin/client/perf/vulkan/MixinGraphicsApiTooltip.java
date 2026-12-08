@@ -5,8 +5,11 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.client.Options;
 import net.minecraft.network.chat.Component;
 import org.polyfrost.polydium.client.VulkanAvailability;
+import org.polyfrost.polydium.client.VulkanPrompt;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Options.class)
 public abstract class MixinGraphicsApiTooltip {
@@ -14,6 +17,11 @@ public abstract class MixinGraphicsApiTooltip {
     @ModifyExpressionValue(method = "lambda$new$8", at = @At(value = "FIELD", target = "Lnet/minecraft/client/Options;GRAPHICS_API_TOOLTIP_VULKAN:Lnet/minecraft/network/chat/Component;"))
     private Component polydium$explainUnavailable(Component tooltip) {
         return VulkanAvailability.vulkanTooltip();
+    }
+
+    @Inject(method = "save", at = @At("TAIL"))
+    private void polydium$recordGraphicsApi(CallbackInfo ci) {
+        VulkanPrompt.saved(((Options) (Object) this).preferredGraphicsBackend().get().toString());
     }
 }
 //?}
