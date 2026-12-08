@@ -1,3 +1,6 @@
+## Unreleased changes
+- Improved performance of the Dinnerbone, Grumm, jeb_, and Toast mob name checks, and of ambient particle biome lookups on Minecraft 1.21.1
+
 ## 1.4.39
 - Fixed a crash on Vulkan when a resource pack shader fails to compile
 
