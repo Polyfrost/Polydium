@@ -68,7 +68,7 @@ public abstract class MixinMinecraftPresentThread {
 
     @WrapOperation(method = "renderFrame", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/device/GpuSurface;isAcquired()Z", ordinal = 0))
     private boolean polydium$startWithEarlyImage(GpuSurface surface, Operation<Boolean> original) {
-        if (this.polydium$imageAcquiredEarly)
+        if (this.polydium$imageAcquiredEarly || PresentThread.isAcquiringAhead())
             return false;
 
         return original.call(surface);
@@ -84,6 +84,9 @@ public abstract class MixinMinecraftPresentThread {
         }
 
         boolean worker = FramePath.beginFrame(PresentThread.canDeferAcquire(this.windowSurface) && VulkanHooks.allowPresentThread());
+
+        if (needsReconfiguring || !worker)
+            this.polydium$collectAcquiredAhead();
 
         this.polydium$frameAcquiredEarly = this.polydium$imageAcquiredEarly || this.polydium$earlyAcquireFailure != null;
         this.polydium$acquireDeferred = !needsReconfiguring && worker && !this.polydium$frameAcquiredEarly;
@@ -144,7 +147,9 @@ public abstract class MixinMinecraftPresentThread {
     private boolean polydium$acquireBeforeBlit(GpuSurface surface, Operation<Boolean> original) {
         if (this.polydium$acquireDeferred) {
             this.polydium$acquireDeferred = false;
-            this.polydium$configureAndAcquire();
+
+            if (!this.polydium$useAcquiredAhead())
+                this.polydium$configureAndAcquire();
         }
 
         return original.call(surface);
@@ -159,7 +164,7 @@ public abstract class MixinMinecraftPresentThread {
         }
 
         if (this.windowSurface.isAcquired())
-            PresentThread.arm(this.windowSurface);
+            PresentThread.arm(this.windowSurface, PolydiumToggles.earlyAcquire && !this.surfaceIsInvalid && !this.windowSurfaceNeedsReconfiguring && !this.polydium$minimized());
 
         try {
             original.call(encoder);
@@ -186,18 +191,13 @@ public abstract class MixinMinecraftPresentThread {
         if (this.polydium$frameAcquiredEarly)
             throw new IllegalStateException("The screen image acquired early was not used by its frame");
 
-        if (!PolydiumToggles.earlyAcquire || !this.polydium$presentThread || !FramePath.nextFrameAcquiresEarly(PresentThread.canDeferAcquire(this.windowSurface)))
+        if (!PolydiumToggles.earlyAcquire || !this.polydium$presentThread || PresentThread.isAcquiringAhead() || !FramePath.nextFrameAcquiresEarly(PresentThread.canDeferAcquire(this.windowSurface)))
             return;
 
         if (this.windowSurface.isAcquired() || this.surfaceIsInvalid || this.windowSurfaceNeedsReconfiguring || this.windowSurface.isSuboptimal())
             return;
-        //? if >= 26.3 {
-        if (this.window.isIconified())
+        if (this.polydium$minimized())
             return;
-        //?} else {
-        /*if (this.window.isMinimized())
-            return;
-        *///?}
 
         try {
             this.windowSurface.acquireNextTexture();
@@ -214,7 +214,63 @@ public abstract class MixinMinecraftPresentThread {
     }
 
     @Unique
+    private boolean polydium$minimized() {
+        //? if >= 26.3 {
+        return this.window.isIconified();
+        //?} else {
+        /*return this.window.isMinimized();
+        *///?}
+    }
+
+    @Unique
+    private void polydium$collectAcquiredAhead() {
+        if (!PresentThread.isAcquiringAhead())
+            return;
+
+        try {
+            this.polydium$imageAcquiredEarly = PresentThread.takeAcquiredAhead();
+        } catch (SurfaceException exception) {
+            this.polydium$earlyAcquireFailure = exception;
+        }
+    }
+
+    @Unique
+    private boolean polydium$useAcquiredAhead() {
+        this.polydium$collectAcquiredAhead();
+
+        SurfaceException failure = this.polydium$earlyAcquireFailure;
+
+        if (failure != null) {
+            this.polydium$earlyAcquireFailure = null;
+            //? if >= 26.3 {
+            LOGGER.warn("Couldn't acquire next surface texture with config {}", this.windowSurface.currentConfiguration(), failure);
+            //?} else {
+            /*LOGGER.warn("Couldn't acquire next surface texture with config {}: {}", this.windowSurface.currentConfiguration(), failure);
+            *///?}
+            this.surfaceIsInvalid = true;
+            this.windowSurfaceNeedsReconfiguring = true;
+
+            return true;
+        }
+
+        if (!this.polydium$imageAcquiredEarly)
+            return false;
+
+        if (this.windowSurfaceNeedsReconfiguring || this.windowSurface.isSuboptimal()) {
+            this.polydium$dropEarlyAcquire(this.windowSurface);
+
+            return false;
+        }
+
+        this.polydium$imageAcquiredEarly = false;
+
+        return true;
+    }
+
+    @Unique
     private void polydium$dropEarlyAcquire(GpuSurface surface) {
+        this.polydium$collectAcquiredAhead();
+
         if (this.polydium$imageAcquiredEarly)
             ((PresentThread.Discard) surface).polydium$discardAcquired();
 

@@ -8,6 +8,7 @@ import org.polyfrost.polydium.client.perf.FramePath;
 import org.polyfrost.polydium.client.perf.PresentThread;
 import org.polyfrost.polydium.client.perf.VulkanHooks;
 import org.polyfrost.polydium.vulkan.VulkanCommandEncoder;
+import org.polyfrost.polydium.vulkan.SlipstreamMac;
 import org.polyfrost.polydium.vulkan.VulkanDevice;
 import org.polyfrost.polydium.vulkan.compat.GpuSurface;
 import org.polyfrost.polydium.vulkan.compat.SurfaceException;
@@ -38,6 +39,23 @@ public abstract class MixinMinecraftPresentThreadBackport {
         original.call(surface, config);
     }
 
+    @Inject(method = "presentTexture", at = @At("HEAD"))
+    private void polydium$takeAcquiredAhead(CallbackInfo ci) {
+        this.polydium$collectAcquiredAhead();
+    }
+
+    @Unique
+    private void polydium$collectAcquiredAhead() {
+        if (!PresentThread.isAcquiringAhead())
+            return;
+
+        try {
+            this.polydium$imageAcquiredEarly = PresentThread.takeAcquiredAhead();
+        } catch (SurfaceException exception) {
+            this.polydium$earlyAcquireFailure = exception;
+        }
+    }
+
     @WrapOperation(method = "close", at = @At(value = "INVOKE", target = "Lorg/polyfrost/polydium/vulkan/compat/GpuSurface;close()V"))
     private void polydium$dropEarlyBeforeClose(GpuSurface surface, Operation<Void> original) {
         this.polydium$dropEarlyAcquire(surface);
@@ -46,7 +64,7 @@ public abstract class MixinMinecraftPresentThreadBackport {
 
     @Inject(method = "presentFrame", at = @At("TAIL"))
     private void polydium$acquireNextEarly(CallbackInfo ci) {
-        if (!PolydiumToggles.earlyAcquire || this.polydium$imageAcquiredEarly || this.polydium$earlyAcquireFailure != null)
+        if (!PolydiumToggles.earlyAcquire || this.polydium$imageAcquiredEarly || this.polydium$earlyAcquireFailure != null || PresentThread.isAcquiringAhead())
             return;
 
         if (!FramePath.nextFrameAcquiresEarly(PresentThread.canDeferAcquire(this.surface)))
@@ -65,6 +83,8 @@ public abstract class MixinMinecraftPresentThreadBackport {
 
     @Unique
     private void polydium$dropEarlyAcquire(GpuSurface surface) {
+        this.polydium$collectAcquiredAhead();
+
         if (this.polydium$imageAcquiredEarly)
             ((PresentThread.Discard) surface).polydium$discardAcquired();
 
@@ -97,9 +117,10 @@ public abstract class MixinMinecraftPresentThreadBackport {
 
     @WrapOperation(method = "presentFrame", at = @At(value = "INVOKE", target = "Lorg/polyfrost/polydium/vulkan/VulkanCommandEncoder;submit()V"))
     private void polydium$presentOnPresentThread(VulkanCommandEncoder encoder, Operation<Void> original) {
+        this.polydium$collectAcquiredAhead();
         FramePath.beginFrame(PresentThread.canDeferAcquire(this.surface) && VulkanHooks.allowPresentThread());
         if (this.surface.isAcquired() && !this.polydium$imageAcquiredEarly)
-            PresentThread.arm(this.surface);
+            PresentThread.arm(this.surface, PolydiumToggles.earlyAcquire && !this.surfaceNeedsReconfiguring && !SlipstreamMac.available() && !Minecraft.getInstance().getWindow().isIconified());
         try {
             original.call(encoder);
         } finally {
