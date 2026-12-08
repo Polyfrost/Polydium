@@ -1,0 +1,30 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/texture/pbr/MixinTextureAtlas.java b/src/main/java/org/polyfrost/polydium/iris/mixin/texture/pbr/MixinTextureAtlas.java
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/texture/pbr/MixinTextureAtlas.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/texture/pbr/MixinTextureAtlas.java
+@@ -1,12 +1,9 @@
+ package org.polyfrost.polydium.iris.mixin.texture.pbr;
+ 
+-import com.mojang.blaze3d.opengl.GlTexture;
+-import com.mojang.blaze3d.textures.FilterMode;
+ import org.polyfrost.polydium.iris.pbr.TextureTracker;
+ import org.polyfrost.polydium.iris.pbr.texture.PBRAtlasHolder;
+ import org.polyfrost.polydium.iris.pbr.texture.TextureAtlasExtension;
+ import net.minecraft.client.renderer.texture.AbstractTexture;
+-import net.minecraft.client.renderer.texture.SpriteLoader;
+ import net.minecraft.client.renderer.texture.TextureAtlas;
+ import net.minecraft.resources.Identifier;
+ import org.spongepowered.asm.mixin.Final;
+@@ -42,11 +39,12 @@ public abstract class MixinTextureAtlas extends AbstractTexture implements Textu
+ 		if (pbrHolder == null) {
+ 			pbrHolder = new PBRAtlasHolder();
+ 		}
++
+ 		return pbrHolder;
+ 	}
+ 
+ 	@Inject(method = "upload", at = @At("RETURN"))
+ 	private void iris$onUpload(CallbackInfo ci) {
+-		TextureTracker.INSTANCE.trackTexture(texture.iris$getGlId(), (AbstractTexture) (Object) this);
++		TextureTracker.INSTANCE.trackTexture(this.texture, (AbstractTexture) this);
+ 	}
+ }

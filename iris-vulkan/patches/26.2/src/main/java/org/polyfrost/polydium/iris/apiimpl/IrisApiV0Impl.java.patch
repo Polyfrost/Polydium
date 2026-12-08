@@ -1,0 +1,11 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/apiimpl/IrisApiV0Impl.java b/src/main/java/org/polyfrost/polydium/iris/apiimpl/IrisApiV0Impl.java
+--- a/src/main/java/org/polyfrost/polydium/iris/apiimpl/IrisApiV0Impl.java
++++ b/src/main/java/org/polyfrost/polydium/iris/apiimpl/IrisApiV0Impl.java
+@@ -1,6 +1,6 @@
+ package org.polyfrost.polydium.iris.apiimpl;
+ 
+-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
++import com.mojang.blaze3d.pipeline.RenderPipeline;
+ import org.polyfrost.polydium.iris.Iris;
+ import net.irisshaders.iris.api.v0.IrisApi;
+ import net.irisshaders.iris.api.v0.IrisApiConfig;

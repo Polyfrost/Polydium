@@ -1,0 +1,22 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinParticleEngine.java b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinParticleEngine.java
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinParticleEngine.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinParticleEngine.java
+@@ -2,17 +2,13 @@ package org.polyfrost.polydium.iris.mixin;
+ 
+ import org.polyfrost.polydium.iris.Iris;
+ import org.polyfrost.polydium.iris.pipeline.WorldRenderingPhase;
+-import net.minecraft.client.Camera;
+-import net.minecraft.client.particle.ParticleEngine;
+-import net.minecraft.client.renderer.LightTexture;
+-import net.minecraft.client.renderer.MultiBufferSource;
+-import net.minecraft.client.renderer.SubmitNodeCollection;
+ import net.minecraft.client.renderer.feature.ParticleFeatureRenderer;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.Unique;
+ import org.spongepowered.asm.mixin.injection.At;
+ import org.spongepowered.asm.mixin.injection.Inject;
+ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
++import net.minecraft.client.renderer.SubmitNodeCollection;
+ 
+ /**
+  * Ensures that all particles are rendered with the textured_lit shader program.

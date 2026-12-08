@@ -1,0 +1,11 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/pbr/texture/PBRTextureManager.java b/src/main/java/org/polyfrost/polydium/iris/pbr/texture/PBRTextureManager.java
+--- a/src/main/java/org/polyfrost/polydium/iris/pbr/texture/PBRTextureManager.java
++++ b/src/main/java/org/polyfrost/polydium/iris/pbr/texture/PBRTextureManager.java
+@@ -1,6 +1,6 @@
+ package org.polyfrost.polydium.iris.pbr.texture;
+ 
+-import com.mojang.renderpearl.api.textures.GpuTexture;
++import com.mojang.blaze3d.textures.GpuTexture;
+ import org.polyfrost.polydium.iris.Iris;
+ import org.polyfrost.polydium.iris.gl.state.StateUpdateNotifiers;
+ import org.polyfrost.polydium.iris.pbr.TextureTracker;

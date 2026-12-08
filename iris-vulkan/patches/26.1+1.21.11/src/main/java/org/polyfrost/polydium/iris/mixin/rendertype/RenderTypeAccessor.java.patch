@@ -1,0 +1,11 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/rendertype/RenderTypeAccessor.java b/src/main/java/org/polyfrost/polydium/iris/mixin/rendertype/RenderTypeAccessor.java
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/rendertype/RenderTypeAccessor.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/rendertype/RenderTypeAccessor.java
+@@ -2,7 +2,6 @@ package org.polyfrost.polydium.iris.mixin.rendertype;
+ 
+ import net.minecraft.client.renderer.rendertype.RenderType;
+ import org.spongepowered.asm.mixin.Mixin;
+-import org.spongepowered.asm.mixin.gen.Accessor;
+ 
+ @Mixin(RenderType.class)
+ public interface RenderTypeAccessor {

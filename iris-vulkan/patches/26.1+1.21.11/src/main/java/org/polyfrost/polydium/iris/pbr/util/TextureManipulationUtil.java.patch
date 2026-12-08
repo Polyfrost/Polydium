@@ -1,0 +1,27 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/pbr/util/TextureManipulationUtil.java b/src/main/java/org/polyfrost/polydium/iris/pbr/util/TextureManipulationUtil.java
+--- a/src/main/java/org/polyfrost/polydium/iris/pbr/util/TextureManipulationUtil.java
++++ b/src/main/java/org/polyfrost/polydium/iris/pbr/util/TextureManipulationUtil.java
+@@ -2,7 +2,6 @@ package org.polyfrost.polydium.iris.pbr.util;
+ 
+ import com.mojang.blaze3d.opengl.GlStateManager;
+ import org.polyfrost.polydium.iris.gl.IrisRenderSystem;
+-import net.minecraft.client.Minecraft;
+ import org.lwjgl.opengl.GL11;
+ import org.lwjgl.opengl.GL30;
+ 
+@@ -22,12 +21,9 @@ public class TextureManipulationUtil {
+ 		IrisRenderSystem.getIntegerv(GL11.GL_VIEWPORT, previousViewport);
+ 
+ 		GlStateManager._glBindFramebuffer(GL30.GL_FRAMEBUFFER, colorFillFBO);
+-		IrisRenderSystem.clearColor(
+-			(rgba >> 24 & 0xFF) / 255.0f,
+-			(rgba >> 16 & 0xFF) / 255.0f,
+-			(rgba >> 8 & 0xFF) / 255.0f,
+-			(rgba & 0xFF) / 255.0f
+-		);
++		GlStateManager._disableScissorTest();
++		IrisRenderSystem.clearColor((rgba >> 24 & 0xFF) / 255.0f, (rgba >> 16 & 0xFF) / 255.0f, (rgba >> 8 & 0xFF) / 255.0f,
++			(rgba & 0xFF) / 255.0f);
+ 		GlStateManager._bindTexture(textureId);
+ 		for (int level = 0; level <= maxLevel; ++level) {
+ 			int width = GlStateManager._getTexLevelParameter(GL11.GL_TEXTURE_2D, level, GL11.GL_TEXTURE_WIDTH);

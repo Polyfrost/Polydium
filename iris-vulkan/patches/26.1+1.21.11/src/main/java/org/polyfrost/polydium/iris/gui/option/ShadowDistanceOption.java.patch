@@ -1,0 +1,11 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/option/ShadowDistanceOption.java b/src/main/java/org/polyfrost/polydium/iris/gui/option/ShadowDistanceOption.java
+--- a/src/main/java/org/polyfrost/polydium/iris/gui/option/ShadowDistanceOption.java
++++ b/src/main/java/org/polyfrost/polydium/iris/gui/option/ShadowDistanceOption.java
+@@ -3,7 +3,6 @@ package org.polyfrost.polydium.iris.gui.option;
+ import net.minecraft.client.OptionInstance;
+ import net.minecraft.client.Options;
+ import net.minecraft.client.gui.components.AbstractWidget;
+-
+ import java.util.function.Consumer;
+ 
+ public class ShadowDistanceOption<T> extends OptionInstance<T> {

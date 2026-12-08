@@ -1,0 +1,18 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/backend/ComputePipeline.java b/src/main/java/org/polyfrost/polydium/iris/backend/ComputePipeline.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/org/polyfrost/polydium/iris/backend/ComputePipeline.java
+@@ -0,0 +1,13 @@
++package org.polyfrost.polydium.iris.backend;
++
++import org.polyfrost.polydium.iris.shaderpack.FilledIndirectPointer;
++import org.joml.Vector3i;
++
++public interface ComputePipeline extends AutoCloseable {
++	Vector3i localSize();
++
++	void dispatch(Vector3i groups, FilledIndirectPointer indirect);
++
++	@Override
++	void close();
++}

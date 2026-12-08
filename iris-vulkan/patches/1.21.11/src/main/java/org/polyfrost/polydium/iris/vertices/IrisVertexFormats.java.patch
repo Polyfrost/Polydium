@@ -1,0 +1,74 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/vertices/IrisVertexFormats.java b/src/main/java/org/polyfrost/polydium/iris/vertices/IrisVertexFormats.java
+--- a/src/main/java/org/polyfrost/polydium/iris/vertices/IrisVertexFormats.java
++++ b/src/main/java/org/polyfrost/polydium/iris/vertices/IrisVertexFormats.java
+@@ -1,8 +1,19 @@
+ package org.polyfrost.polydium.iris.vertices;
+ 
++import com.mojang.blaze3d.pipeline.RenderPipeline;
++import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+ import com.mojang.blaze3d.vertex.VertexFormat;
+ import com.mojang.blaze3d.vertex.VertexFormatElement;
+ import org.polyfrost.polydium.iris.Iris;
++import org.polyfrost.polydium.iris.shaderpack.materialmap.WorldRenderingSettings;
++import org.polyfrost.polydium.iris.vertices.sodium.terrain.XHFPModelVertexType;
++import org.polyfrost.polydium.vulkan.compat.GpuFormat;
++import org.polyfrost.polydium.vulkan.sodium.SodiumVulkan;
++
++import java.util.ArrayList;
++import java.util.Collections;
++import java.util.List;
++import java.util.Objects;
+ 
+ public class IrisVertexFormats {
+ 	public static final VertexFormatElement ENTITY_ELEMENT;
+@@ -80,6 +91,50 @@ public class IrisVertexFormats {
+ 			.build();
+ 	}
+ 
++	public static VertexFormat extend(RenderPipeline pipeline, VertexFormat format) {
++		if (Objects.equals(format, DefaultVertexFormat.BLOCK)) {
++			return TERRAIN;
++		} else if (Objects.equals(format, DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP)) {
++			return GLYPH;
++		} else if (Objects.equals(format, DefaultVertexFormat.NEW_ENTITY)) {
++			return ENTITY;
++		} else if (format == SodiumVulkan.VERTEX_FORMAT && pipeline.getLocation().getNamespace().equals("sodium")) {
++			return sodiumTerrain();
++		}
++		return format;
++	}
++
++	public static VertexFormat sodiumTerrain() {
++		return WorldRenderingSettings.INSTANCE.getVertexFormat() instanceof XHFPModelVertexType extended
++			? extended.getVulkanFormat() : SodiumVulkan.VERTEX_FORMAT;
++	}
++
++	public static GpuFormat gpuFormat(VertexFormatElement element) {
++		boolean normalized = element.usage() == VertexFormatElement.Usage.NORMAL || element.usage() == VertexFormatElement.Usage.COLOR;
++		String type = switch (element.type()) {
++			case FLOAT -> "FLOAT";
++			case UBYTE, USHORT -> normalized ? "UNORM" : "UINT";
++			case BYTE, SHORT -> normalized ? "SNORM" : "SINT";
++			case UINT -> "UINT";
++			case INT -> "SINT";
++		};
++		return GpuFormat.valueOf("RGBA".substring(0, element.count()) + element.type().size() * 8 + "_" + type);
++	}
++
++	public static List<VertexFormat> getExtendedFormats(RenderPipeline pipeline) {
++		return getExtendedFormats(pipeline, List.of(pipeline.getVertexFormat()));
++	}
++
++	public static List<VertexFormat> getExtendedFormats(RenderPipeline pipeline, List<VertexFormat> formats) {
++		var extended = extend(pipeline, formats.getFirst());
++		if (extended == formats.getFirst()) {
++			return formats;
++		}
++		var result = new ArrayList<>(formats);
++		result.set(0, extended);
++		return Collections.unmodifiableList(result);
++	}
++
+ 	private static void debug(VertexFormat format) {
+ 		Iris.logger.info("Vertex format: " + format + " with byte size " + format.getVertexSize());
+ 		int byteIndex = 0;

@@ -1,0 +1,11 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/uniforms/custom/cached/Int3VectorCachedUniform.java b/src/main/java/org/polyfrost/polydium/iris/uniforms/custom/cached/Int3VectorCachedUniform.java
+--- a/src/main/java/org/polyfrost/polydium/iris/uniforms/custom/cached/Int3VectorCachedUniform.java
++++ b/src/main/java/org/polyfrost/polydium/iris/uniforms/custom/cached/Int3VectorCachedUniform.java
+@@ -4,7 +4,6 @@ import org.polyfrost.polydium.iris.gl.IrisRenderSystem;
+ import org.polyfrost.polydium.iris.gl.uniform.UniformUpdateFrequency;
+ import org.polyfrost.polydium.iris.parsing.VectorType;
+ import org.joml.Vector3i;
+-import org.lwjgl.opengl.GL21;
+ 
+ import java.util.function.Supplier;
+ 

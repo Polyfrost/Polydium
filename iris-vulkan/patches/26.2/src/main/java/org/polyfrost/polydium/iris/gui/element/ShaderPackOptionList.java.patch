@@ -1,0 +1,11 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/element/ShaderPackOptionList.java b/src/main/java/org/polyfrost/polydium/iris/gui/element/ShaderPackOptionList.java
+--- a/src/main/java/org/polyfrost/polydium/iris/gui/element/ShaderPackOptionList.java
++++ b/src/main/java/org/polyfrost/polydium/iris/gui/element/ShaderPackOptionList.java
+@@ -32,6 +32,7 @@ import net.minecraft.util.ARGB;
+ import net.minecraft.util.Mth;
+ import org.jetbrains.annotations.NotNull;
+ import org.jetbrains.annotations.Nullable;
++import org.lwjgl.glfw.GLFW;
+ 
+ import java.io.IOException;
+ import java.io.InputStream;

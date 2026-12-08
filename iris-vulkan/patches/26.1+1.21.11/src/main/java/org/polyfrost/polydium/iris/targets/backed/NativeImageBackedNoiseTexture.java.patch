@@ -1,0 +1,11 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/targets/backed/NativeImageBackedNoiseTexture.java b/src/main/java/org/polyfrost/polydium/iris/targets/backed/NativeImageBackedNoiseTexture.java
+--- a/src/main/java/org/polyfrost/polydium/iris/targets/backed/NativeImageBackedNoiseTexture.java
++++ b/src/main/java/org/polyfrost/polydium/iris/targets/backed/NativeImageBackedNoiseTexture.java
+@@ -2,7 +2,6 @@ package org.polyfrost.polydium.iris.targets.backed;
+ 
+ import com.mojang.blaze3d.platform.NativeImage;
+ import com.mojang.blaze3d.systems.RenderSystem;
+-import com.mojang.blaze3d.textures.FilterMode;
+ import org.polyfrost.polydium.iris.gl.sampler.GlSampler;
+ import org.polyfrost.polydium.iris.gl.texture.TextureAccess;
+ import org.polyfrost.polydium.iris.gl.texture.TextureType;

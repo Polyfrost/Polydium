@@ -1,0 +1,30 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_context/MixinModelFeatureRenderer.java b/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_context/MixinModelFeatureRenderer.java
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_context/MixinModelFeatureRenderer.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_context/MixinModelFeatureRenderer.java
+@@ -1,21 +1,20 @@
+ package org.polyfrost.polydium.iris.mixin.entity_render_context;
+ 
+-import com.llamalad7.mixinextras.sugar.Local;
+ import org.polyfrost.polydium.iris.mixinterface.ModelStorage;
+ import org.polyfrost.polydium.iris.uniforms.CapturedRenderingState;
+ import net.minecraft.client.renderer.MultiBufferSource;
+ import net.minecraft.client.renderer.OutlineBufferSource;
+-import net.minecraft.client.renderer.rendertype.RenderType;
+-import net.minecraft.client.renderer.SubmitNodeCollection;
+-import net.minecraft.client.renderer.SubmitNodeStorage;
+ import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.injection.At;
+-import org.spongepowered.asm.mixin.injection.Inject;
+ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+-
++import org.spongepowered.asm.mixin.injection.Inject;
+ import java.util.List;
++import com.llamalad7.mixinextras.sugar.Local;
+ import java.util.Map;
++import net.minecraft.client.renderer.rendertype.RenderType;
++import net.minecraft.client.renderer.SubmitNodeStorage;
++import net.minecraft.client.renderer.SubmitNodeCollection;
+ 
+ @Mixin(ModelFeatureRenderer.class)
+ public class MixinModelFeatureRenderer {

@@ -1,0 +1,14 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/targets/RenderTarget.java b/src/main/java/org/polyfrost/polydium/iris/targets/RenderTarget.java
+--- a/src/main/java/org/polyfrost/polydium/iris/targets/RenderTarget.java
++++ b/src/main/java/org/polyfrost/polydium/iris/targets/RenderTarget.java
+@@ -1,8 +1,8 @@
+ package org.polyfrost.polydium.iris.targets;
+ 
+ import com.mojang.blaze3d.systems.RenderSystem;
+-import com.mojang.renderpearl.api.textures.GpuTexture;
+-import com.mojang.renderpearl.api.textures.GpuTextureView;
++import com.mojang.blaze3d.textures.GpuTexture;
++import com.mojang.blaze3d.textures.GpuTextureView;
+ import org.polyfrost.polydium.iris.Iris;
+ import org.polyfrost.polydium.iris.gl.sampler.GlSampler;
+ import org.polyfrost.polydium.iris.gl.texture.InternalTextureFormat;

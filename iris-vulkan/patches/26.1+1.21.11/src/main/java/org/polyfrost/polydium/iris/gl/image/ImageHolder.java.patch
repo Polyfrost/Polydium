@@ -1,0 +1,21 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/gl/image/ImageHolder.java b/src/main/java/org/polyfrost/polydium/iris/gl/image/ImageHolder.java
+--- a/src/main/java/org/polyfrost/polydium/iris/gl/image/ImageHolder.java
++++ b/src/main/java/org/polyfrost/polydium/iris/gl/image/ImageHolder.java
+@@ -1,11 +1,15 @@
+ package org.polyfrost.polydium.iris.gl.image;
+ 
++import com.mojang.blaze3d.textures.GpuTextureView;
++import org.polyfrost.polydium.iris.backend.IrisImage;
+ import org.polyfrost.polydium.iris.gl.texture.InternalTextureFormat;
+ 
+-import java.util.function.IntSupplier;
++import java.util.function.Supplier;
+ 
+ public interface ImageHolder {
+ 	boolean hasImage(String name);
+ 
+-	void addTextureImage(IntSupplier textureID, InternalTextureFormat internalFormat, String name);
++	void addTextureImage(Supplier<GpuTextureView> texture, InternalTextureFormat format, String name);
++
++	void addImage(Supplier<IrisImage> image, InternalTextureFormat format, String name);
+ }

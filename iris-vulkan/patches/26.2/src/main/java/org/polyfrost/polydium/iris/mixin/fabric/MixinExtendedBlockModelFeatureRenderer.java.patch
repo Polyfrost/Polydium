@@ -1,0 +1,26 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/fabric/MixinExtendedBlockModelFeatureRenderer.java b/src/main/java/org/polyfrost/polydium/iris/mixin/fabric/MixinExtendedBlockModelFeatureRenderer.java
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/fabric/MixinExtendedBlockModelFeatureRenderer.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/fabric/MixinExtendedBlockModelFeatureRenderer.java
+@@ -5,6 +5,7 @@ import net.caffeinemc.mods.sodium.client.render.frapi.render.ExtendedBlockModelF
+ import net.fabricmc.fabric.api.client.renderer.v1.render.submit.ExtendedBlockModelSubmit;
+ import org.polyfrost.polydium.iris.mixinterface.ModelStorage;
+ import org.polyfrost.polydium.iris.uniforms.CapturedRenderingState;
++import net.minecraft.client.renderer.feature.BlockModelFeatureRenderer;
+ import net.minecraft.client.renderer.feature.FeatureFrameContext;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.injection.At;
+@@ -16,12 +17,12 @@ import java.util.List;
+ @Mixin(ExtendedBlockModelFeatureRenderer.class)
+ public class MixinExtendedBlockModelFeatureRenderer {
+ 	@Inject(method = "buildGroup", at = @At(value = "INVOKE", target = "Lnet/caffeinemc/mods/sodium/client/render/frapi/render/ExtendedBlockModelFeatureRenderer$BufferCache;prepare(Ljava/util/function/Function;Lcom/mojang/blaze3d/vertex/PoseStack$Pose;)V"))
+-	private void iris$set(FeatureFrameContext context, List<ExtendedBlockModelSubmit> submits, CallbackInfo ci, @Local ExtendedBlockModelSubmit submit) {
++	private <S> void iris$set(FeatureFrameContext context, List<ExtendedBlockModelSubmit> submits, CallbackInfo ci, @Local ExtendedBlockModelSubmit submit) {
+ 		((ModelStorage) (Object) submit).iris$set();
+ 	}
+ 
+ 	@Inject(method = "buildGroup", at = @At("RETURN"))
+-	private void iris$unset(FeatureFrameContext context, List<ExtendedBlockModelSubmit> submits, CallbackInfo ci) {
++	private void iris$unset(FeatureFrameContext context, List<BlockModelFeatureRenderer.Submit> submits, CallbackInfo ci) {
+ 		CapturedRenderingState.INSTANCE.setCurrentRenderedItem(0);
+ 		CapturedRenderingState.INSTANCE.setCurrentEntity(0);
+ 		CapturedRenderingState.INSTANCE.setCurrentBlockEntity(0);

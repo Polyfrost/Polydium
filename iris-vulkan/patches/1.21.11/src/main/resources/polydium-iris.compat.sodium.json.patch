@@ -1,0 +1,39 @@
+diff --git a/src/main/resources/polydium-iris.compat.sodium.json b/src/main/resources/polydium-iris.compat.sodium.json
+--- a/src/main/resources/polydium-iris.compat.sodium.json
++++ b/src/main/resources/polydium-iris.compat.sodium.json
+@@ -2,29 +2,27 @@
+   "required": true,
+   "minVersion": "0.8",
+   "package": "org.polyfrost.polydium.iris.compat.sodium.mixin",
+-  "refmap": "polydium-iris.refmap.json",
+   "plugin": "org.polyfrost.polydium.irisvk.GatePlugin",
++  "refmap": "polydium-iris.refmap.json",
+   "compatibilityLevel": "JAVA_8",
+   "client": [
+     "BlockRendererAccessor",
+-    "MixinAbstractBlockRenderContext",
+     "EnumOptionBuilderImplAccessor",
+     "IntegerOptionBuilderImplAccessor",
+-    "MixinSodiumOptions",
++    "MixinAbstractBlockRenderContext",
+     "MixinBlockRenderer",
+-    "MixinChunkVertexConsumer",
+     "MixinChunkMeshBuildTask",
+     "MixinChunkVertex",
+-    "MixinDefaultChunkRenderer",
++    "MixinChunkVertexConsumer",
+     "MixinDefaultFluidRenderer",
+-    "MixinGlRenderDevice",
++    "MixinRenderRegion",
+     "MixinRenderRegionArenas",
+     "MixinRenderRegionManager",
+-    "MixinRenderRegion",
+     "MixinRenderSectionManager",
+     "MixinRenderSectionManagerShadow",
+-    "MixinShaderChunkRenderer",
+     "MixinSodiumGameOptions",
++    "MixinSodiumOptions",
++    "MixinSodiumVulkan",
+     "MixinSodiumWorldRenderer"
+   ],
+   "injectors": {

@@ -1,0 +1,13 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/vertices/IrisExtendedBufferBuilder.java b/src/main/java/org/polyfrost/polydium/iris/vertices/IrisExtendedBufferBuilder.java
+--- a/src/main/java/org/polyfrost/polydium/iris/vertices/IrisExtendedBufferBuilder.java
++++ b/src/main/java/org/polyfrost/polydium/iris/vertices/IrisExtendedBufferBuilder.java
+@@ -1,7 +1,7 @@
+ package org.polyfrost.polydium.iris.vertices;
+ 
+-import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+-import com.mojang.renderpearl.api.vertex.VertexFormat;
++import com.mojang.blaze3d.PrimitiveTopology;
++import com.mojang.blaze3d.vertex.VertexFormat;
+ 
+ public interface IrisExtendedBufferBuilder {
+ 	VertexFormat iris$format();

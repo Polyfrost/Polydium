@@ -1,0 +1,16 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinRenderPass_Stub.java b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinRenderPass_Stub.java
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinRenderPass_Stub.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinRenderPass_Stub.java
+@@ -1,12 +1,9 @@
+ package org.polyfrost.polydium.iris.mixin;
+ 
+-import com.mojang.blaze3d.opengl.GlRenderPass;
+-import com.mojang.blaze3d.systems.RenderPass;
+ import com.mojang.blaze3d.systems.RenderPassBackend;
+ import org.polyfrost.polydium.iris.mixinterface.CustomPass;
+ import org.polyfrost.polydium.iris.mixinterface.RenderPassInterface;
+ import org.spongepowered.asm.mixin.Mixin;
+-import org.spongepowered.asm.mixin.Unique;
+ 
+ @Mixin(RenderPassBackend.class)
+ public interface MixinRenderPass_Stub extends RenderPassInterface {

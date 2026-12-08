@@ -1,0 +1,16 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanDepthMipmaps.java b/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanDepthMipmaps.java
+--- a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanDepthMipmaps.java
++++ b/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanDepthMipmaps.java
+@@ -1,9 +1,9 @@
+ package org.polyfrost.polydium.iris.vulkan;
+ 
+ import com.mojang.blaze3d.systems.RenderSystem;
+-import com.mojang.renderpearl.api.textures.GpuTexture;
+-import com.mojang.renderpearl.api.textures.GpuTextureView;
+-import com.mojang.renderpearl.backend.vulkan.VulkanGpuTextureView;
++import com.mojang.blaze3d.textures.GpuTexture;
++import com.mojang.blaze3d.textures.GpuTextureView;
++import com.mojang.blaze3d.vulkan.VulkanGpuTextureView;
+ import org.polyfrost.polydium.iris.Iris;
+ import org.polyfrost.polydium.iris.gl.sampler.GlSampler;
+ import org.polyfrost.polydium.iris.pipeline.transform.PatchShaderType;

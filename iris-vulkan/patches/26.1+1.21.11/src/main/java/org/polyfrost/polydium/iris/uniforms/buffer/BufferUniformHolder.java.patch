@@ -1,0 +1,15 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/uniforms/buffer/BufferUniformHolder.java b/src/main/java/org/polyfrost/polydium/iris/uniforms/buffer/BufferUniformHolder.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/org/polyfrost/polydium/iris/uniforms/buffer/BufferUniformHolder.java
+@@ -0,0 +1,10 @@
++package org.polyfrost.polydium.iris.uniforms.buffer;
++
++import org.polyfrost.polydium.iris.pipeline.transform.ShaderResourceLayout;
++
++/** CPU values for the shared frame uniform buffer. */
++public class BufferUniformHolder extends UniformValues {
++	public BufferUniformHolder(ShaderResourceLayout layout) {
++		super(layout);
++	}
++}

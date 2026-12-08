@@ -1,0 +1,13 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/shaderpack/option/menu/OptionMenuMainElementScreen.java b/src/main/java/org/polyfrost/polydium/iris/shaderpack/option/menu/OptionMenuMainElementScreen.java
+--- a/src/main/java/org/polyfrost/polydium/iris/shaderpack/option/menu/OptionMenuMainElementScreen.java
++++ b/src/main/java/org/polyfrost/polydium/iris/shaderpack/option/menu/OptionMenuMainElementScreen.java
+@@ -7,7 +7,8 @@ import java.util.List;
+ import java.util.Optional;
+ 
+ public class OptionMenuMainElementScreen extends OptionMenuElementScreen {
+-	public OptionMenuMainElementScreen(OptionMenuContainer container, ShaderProperties shaderProperties, ShaderPackOptions shaderPackOptions, List<String> elementStrings, Optional<Integer> columnCount) {
++	public OptionMenuMainElementScreen(OptionMenuContainer container, ShaderProperties shaderProperties,
++		ShaderPackOptions shaderPackOptions, List<String> elementStrings, Optional<Integer> columnCount) {
+ 		super(container, shaderProperties, shaderPackOptions, elementStrings, columnCount);
+ 	}
+ }

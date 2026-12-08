@@ -1,0 +1,14 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/layer/GbufferPrograms.java b/src/main/java/org/polyfrost/polydium/iris/layer/GbufferPrograms.java
+--- a/src/main/java/org/polyfrost/polydium/iris/layer/GbufferPrograms.java
++++ b/src/main/java/org/polyfrost/polydium/iris/layer/GbufferPrograms.java
+@@ -19,8 +19,8 @@ public class GbufferPrograms {
+ 
+ 	private static void checkReentrancy() {
+ 		if (entities || blockEntities || outline) {
+-			throw new IllegalStateException("GbufferPrograms in weird state, tried to call begin function when entities = "
+-				+ entities + ", blockEntities = " + blockEntities + ", outline = " + outline);
++			throw new IllegalStateException(
++				"GbufferPrograms in weird state, tried to call begin function when entities = " + entities + ", blockEntities = " + blockEntities + ", outline = " + outline);
+ 		}
+ 	}
+ 

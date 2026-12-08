@@ -1,0 +1,10 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/vertices/BlockSensitiveBufferBuilder.java b/src/main/java/org/polyfrost/polydium/iris/vertices/BlockSensitiveBufferBuilder.java
+--- a/src/main/java/org/polyfrost/polydium/iris/vertices/BlockSensitiveBufferBuilder.java
++++ b/src/main/java/org/polyfrost/polydium/iris/vertices/BlockSensitiveBufferBuilder.java
+@@ -9,5 +9,5 @@ public interface BlockSensitiveBufferBuilder {
+ 
+ 	void endBlock();
+ 
+-    void ignoreMidBlock(boolean b);
++	void ignoreMidBlock(boolean b);
+ }

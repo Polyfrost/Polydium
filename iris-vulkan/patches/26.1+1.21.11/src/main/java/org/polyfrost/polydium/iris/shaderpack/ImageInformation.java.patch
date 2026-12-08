@@ -1,0 +1,13 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/shaderpack/ImageInformation.java b/src/main/java/org/polyfrost/polydium/iris/shaderpack/ImageInformation.java
+--- a/src/main/java/org/polyfrost/polydium/iris/shaderpack/ImageInformation.java
++++ b/src/main/java/org/polyfrost/polydium/iris/shaderpack/ImageInformation.java
+@@ -5,8 +5,5 @@ import org.polyfrost.polydium.iris.gl.texture.PixelFormat;
+ import org.polyfrost.polydium.iris.gl.texture.PixelType;
+ import org.polyfrost.polydium.iris.gl.texture.TextureType;
+ 
+-public record ImageInformation(String name, String samplerName, TextureType target, PixelFormat format,
+-							   InternalTextureFormat internalTextureFormat,
+-							   PixelType type, int width, int height, int depth, boolean clear, boolean isRelative,
+-							   float relativeWidth, float relativeHeight) {
++public record ImageInformation(String name, String samplerName, TextureType target, PixelFormat format, InternalTextureFormat internalTextureFormat, PixelType type, int width, int height, int depth, boolean clear, boolean isRelative, float relativeWidth, float relativeHeight) {
+ }

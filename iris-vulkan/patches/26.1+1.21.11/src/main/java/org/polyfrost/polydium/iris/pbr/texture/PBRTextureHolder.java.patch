@@ -1,0 +1,15 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/pbr/texture/PBRTextureHolder.java b/src/main/java/org/polyfrost/polydium/iris/pbr/texture/PBRTextureHolder.java
+--- a/src/main/java/org/polyfrost/polydium/iris/pbr/texture/PBRTextureHolder.java
++++ b/src/main/java/org/polyfrost/polydium/iris/pbr/texture/PBRTextureHolder.java
+@@ -4,9 +4,7 @@ import net.minecraft.client.renderer.texture.AbstractTexture;
+ import org.jetbrains.annotations.NotNull;
+ 
+ public interface PBRTextureHolder {
+-	@NotNull
+-	AbstractTexture normalTexture();
++	@NotNull AbstractTexture normalTexture();
+ 
+-	@NotNull
+-	AbstractTexture specularTexture();
++	@NotNull AbstractTexture specularTexture();
+ }

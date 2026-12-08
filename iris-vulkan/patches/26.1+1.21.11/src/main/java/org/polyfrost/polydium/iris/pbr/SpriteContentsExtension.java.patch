@@ -1,0 +1,11 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/pbr/SpriteContentsExtension.java b/src/main/java/org/polyfrost/polydium/iris/pbr/SpriteContentsExtension.java
+--- a/src/main/java/org/polyfrost/polydium/iris/pbr/SpriteContentsExtension.java
++++ b/src/main/java/org/polyfrost/polydium/iris/pbr/SpriteContentsExtension.java
+@@ -1,7 +1,4 @@
+ package org.polyfrost.polydium.iris.pbr;
+ 
+-import net.minecraft.client.renderer.texture.SpriteContents;
+-import org.jetbrains.annotations.Nullable;
+-
+ public interface SpriteContentsExtension {
+ }

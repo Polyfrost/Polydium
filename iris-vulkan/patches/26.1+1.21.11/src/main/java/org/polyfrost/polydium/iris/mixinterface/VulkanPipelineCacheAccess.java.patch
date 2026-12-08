@@ -1,0 +1,10 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixinterface/VulkanPipelineCacheAccess.java b/src/main/java/org/polyfrost/polydium/iris/mixinterface/VulkanPipelineCacheAccess.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/org/polyfrost/polydium/iris/mixinterface/VulkanPipelineCacheAccess.java
+@@ -0,0 +1,5 @@
++package org.polyfrost.polydium.iris.mixinterface;
++
++public interface VulkanPipelineCacheAccess {
++	long iris$getPipelineCache();
++}

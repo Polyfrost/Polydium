@@ -1,0 +1,11 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanDebug.java b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanDebug.java
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanDebug.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanDebug.java
+@@ -1,6 +1,6 @@
+ package org.polyfrost.polydium.iris.mixin;
+ 
+-import com.mojang.renderpearl.backend.vulkan.VulkanDebug;
++import com.mojang.blaze3d.vulkan.VulkanDebug;
+ import org.polyfrost.polydium.iris.Iris;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.injection.At;

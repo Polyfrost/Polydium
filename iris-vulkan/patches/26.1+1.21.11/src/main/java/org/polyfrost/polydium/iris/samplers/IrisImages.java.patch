@@ -1,0 +1,90 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/samplers/IrisImages.java b/src/main/java/org/polyfrost/polydium/iris/samplers/IrisImages.java
+--- a/src/main/java/org/polyfrost/polydium/iris/samplers/IrisImages.java
++++ b/src/main/java/org/polyfrost/polydium/iris/samplers/IrisImages.java
+@@ -1,44 +1,42 @@
+ package org.polyfrost.polydium.iris.samplers;
+ 
+ import com.google.common.collect.ImmutableSet;
+-import org.polyfrost.polydium.iris.gl.image.GlImage;
++import com.mojang.blaze3d.textures.GpuTextureView;
+ import org.polyfrost.polydium.iris.gl.image.ImageHolder;
+ import org.polyfrost.polydium.iris.gl.texture.InternalTextureFormat;
+ import org.polyfrost.polydium.iris.shadows.ShadowRenderTargets;
++import org.polyfrost.polydium.iris.targets.CustomImage;
+ import org.polyfrost.polydium.iris.targets.RenderTarget;
+ import org.polyfrost.polydium.iris.targets.RenderTargets;
+ 
+ import java.util.Set;
+-import java.util.function.IntSupplier;
+ import java.util.function.Supplier;
+ 
+ public class IrisImages {
+-	public static void addRenderTargetImages(ImageHolder images, Supplier<ImmutableSet<Integer>> flipped,
+-											 RenderTargets renderTargets) {
++	public static void addRenderTargetImages(ImageHolder images, Supplier<ImmutableSet<Integer>> flipped, RenderTargets renderTargets) {
+ 		for (int i = 0; i < renderTargets.getRenderTargetCount(); i++) {
+ 			final int index = i;
+ 
+ 			final String name = "colorimg" + i;
+ 
+-			if (!images.hasImage(name)) continue;
++			if (!images.hasImage(name)) {
++				continue;
++			}
+ 
+ 			renderTargets.createIfUnsure(index);
++			renderTargets.getOrCreate(index).enableStorage();
+ 
+ 			// Note: image bindings *are* impacted by buffer flips.
+-			IntSupplier textureID = () -> {
++			Supplier<GpuTextureView> texture = () -> {
+ 				ImmutableSet<Integer> flippedBuffers = flipped.get();
+ 				RenderTarget target = renderTargets.getOrCreate(index);
+ 
+-				if (flippedBuffers.contains(index)) {
+-					return target.getAltTexture();
+-				} else {
+-					return target.getMainTexture();
+-				}
++				return target.getTextureView(flippedBuffers.contains(index), false);
+ 			};
+ 
+ 			final InternalTextureFormat internalFormat = renderTargets.getOrCreate(i).getInternalFormat();
+ 
+-			images.addTextureImage(textureID, internalFormat, name);
++			images.addTextureImage(texture, internalFormat, name);
+ 		}
+ 	}
+ 
+@@ -66,19 +64,25 @@ public class IrisImages {
+ 		for (int i = 0; i < shadowRenderTargets.getNumColorTextures(); i++) {
+ 			final int index = i;
+ 
+-			IntSupplier textureID;
++			if (!images.hasImage("shadowcolorimg" + i)) {
++				continue;
++			}
++
++			shadowRenderTargets.getOrCreate(i).enableStorage();
++
++			Supplier<GpuTextureView> texture;
+ 			if (flipped == null) {
+-				textureID = () -> shadowRenderTargets.getColorTextureId(index);
++				texture = () -> shadowRenderTargets.getOrCreate(index).getTextureView(shadowRenderTargets.isFlipped(index), false);
+ 			} else {
+-				textureID = () -> flipped.contains(index) ? shadowRenderTargets.getOrCreate(index).getAltTexture() : shadowRenderTargets.getOrCreate(index).getMainTexture();
++				texture = () -> shadowRenderTargets.getOrCreate(index).getTextureView(flipped.contains(index), false);
+ 			}
+ 			InternalTextureFormat format = shadowRenderTargets.getColorTextureFormat(index);
+ 
+-			images.addTextureImage(textureID, format, "shadowcolorimg" + i);
++			images.addTextureImage(texture, format, "shadowcolorimg" + i);
+ 		}
+ 	}
+ 
+-	public static void addCustomImages(ImageHolder images, Set<GlImage> customImages) {
+-		customImages.forEach(image -> images.addTextureImage(image::getId, image.getInternalFormat(), image.getName()));
++	public static void addCustomImages(ImageHolder images, Set<CustomImage> customImages) {
++		customImages.forEach(image -> images.addImage(image::image, image.getInternalFormat(), image.getName()));
+ 	}
+ }

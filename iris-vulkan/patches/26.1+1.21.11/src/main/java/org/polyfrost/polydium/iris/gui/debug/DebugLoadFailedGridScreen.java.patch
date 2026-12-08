@@ -1,0 +1,14 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/debug/DebugLoadFailedGridScreen.java b/src/main/java/org/polyfrost/polydium/iris/gui/debug/DebugLoadFailedGridScreen.java
+--- a/src/main/java/org/polyfrost/polydium/iris/gui/debug/DebugLoadFailedGridScreen.java
++++ b/src/main/java/org/polyfrost/polydium/iris/gui/debug/DebugLoadFailedGridScreen.java
+@@ -42,7 +42,9 @@ public class DebugLoadFailedGridScreen extends Screen {
+ 			}
+ 		}).width(100).build(), numWidgets, 0, 1, 2, layoutSettings3);
+ 
+-		widget.addChild(Button.builder(Component.literal("Copy error"), arg2 -> this.minecraft.keyboardHandler.setClipboard(ExceptionUtils.getStackTrace(exception))).width(100).build(), numWidgets, 0, 1, 2, layoutSettings4);
++		widget.addChild(Button.builder(Component.literal("Copy error"),
++				arg2 -> this.minecraft.keyboardHandler.setClipboard(ExceptionUtils.getStackTrace(exception))).width(100).build(), numWidgets, 0,
++			1, 2, layoutSettings4);
+ 		widget.arrangeElements();
+ 
+ 		FrameLayout.centerInRectangle(widget, 0, 0, this.width, this.height);

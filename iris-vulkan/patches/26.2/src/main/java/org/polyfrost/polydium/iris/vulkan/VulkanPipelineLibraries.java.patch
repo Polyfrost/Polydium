@@ -1,0 +1,28 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanPipelineLibraries.java b/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanPipelineLibraries.java
+--- a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanPipelineLibraries.java
++++ b/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanPipelineLibraries.java
+@@ -1,10 +1,9 @@
+ package org.polyfrost.polydium.iris.vulkan;
+ 
+-import com.mojang.renderpearl.backend.vulkan.VulkanDevice;
+-import com.mojang.renderpearl.backend.vulkan.init.FeatureSet;
+-import com.mojang.renderpearl.backend.vulkan.init.VulkanFeature;
+-import com.mojang.renderpearl.backend.vulkan.init.VulkanPNextStruct;
++import com.mojang.blaze3d.vulkan.VulkanDevice;
+ import org.polyfrost.polydium.iris.mixin.VulkanDeviceAccessor;
++import org.polyfrost.polydium.iris.vulkan.compat.FeatureSet;
++import org.polyfrost.polydium.iris.vulkan.compat.VkFeatures;
+ import org.lwjgl.vulkan.EXTGraphicsPipelineLibrary;
+ import org.lwjgl.vulkan.KHRPipelineLibrary;
+ import org.lwjgl.vulkan.VkPhysicalDeviceGraphicsPipelineLibraryFeaturesEXT;
+@@ -15,8 +14,8 @@ public class VulkanPipelineLibraries {
+ 	// GPL support; much faster pipeline loading :)
+ 	public static final FeatureSet FEATURES = new FeatureSet("Iris graphics pipeline libraries",
+ 		Set.of(EXTGraphicsPipelineLibrary.VK_EXT_GRAPHICS_PIPELINE_LIBRARY_EXTENSION_NAME,
+-			KHRPipelineLibrary.VK_KHR_PIPELINE_LIBRARY_EXTENSION_NAME), Set.of(
+-		new VulkanFeature(new VulkanPNextStruct(VkPhysicalDeviceGraphicsPipelineLibraryFeaturesEXT.class), "graphicsPipelineLibrary")));
++			KHRPipelineLibrary.VK_KHR_PIPELINE_LIBRARY_EXTENSION_NAME),
++		Set.of(VkFeatures.feature(VkPhysicalDeviceGraphicsPipelineLibraryFeaturesEXT.class, "graphicsPipelineLibrary")));
+ 
+ 	public static boolean isSupported(VulkanDevice device) {
+ 		return ((VulkanDeviceAccessor) device).iris$getEnabledFeatures().contains(FEATURES);

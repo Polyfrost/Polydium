@@ -1,0 +1,19 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/backend/PackResources.java b/src/main/java/org/polyfrost/polydium/iris/backend/PackResources.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/org/polyfrost/polydium/iris/backend/PackResources.java
+@@ -0,0 +1,14 @@
++package org.polyfrost.polydium.iris.backend;
++
++import com.mojang.blaze3d.buffers.GpuBufferSlice;
++import org.polyfrost.polydium.iris.samplers.ProgramSamplers;
++
++public interface PackResources extends AutoCloseable {
++	public void beginFrame(GpuBufferSlice frameUniforms);
++
++	public default void register(ProgramSamplers resources) {
++	}
++
++	@Override
++	public void close();
++}

@@ -1,0 +1,11 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/samplers/PackSamplers.java b/src/main/java/org/polyfrost/polydium/iris/samplers/PackSamplers.java
+--- a/src/main/java/org/polyfrost/polydium/iris/samplers/PackSamplers.java
++++ b/src/main/java/org/polyfrost/polydium/iris/samplers/PackSamplers.java
+@@ -1,6 +1,6 @@
+ package org.polyfrost.polydium.iris.samplers;
+ 
+-import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
++import com.mojang.blaze3d.buffers.GpuBufferSlice;
+ import org.polyfrost.polydium.iris.Iris;
+ import org.polyfrost.polydium.iris.backend.PackResources;
+ import org.polyfrost.polydium.iris.gl.buffer.ShaderStorageBuffer;

@@ -1,0 +1,42 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/layer/OuterWrappedRenderType.java b/src/main/java/org/polyfrost/polydium/iris/layer/OuterWrappedRenderType.java
+--- a/src/main/java/org/polyfrost/polydium/iris/layer/OuterWrappedRenderType.java
++++ b/src/main/java/org/polyfrost/polydium/iris/layer/OuterWrappedRenderType.java
+@@ -1,10 +1,11 @@
+ package org.polyfrost.polydium.iris.layer;
+ 
+ import com.mojang.blaze3d.pipeline.RenderTarget;
+-import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+-import com.mojang.renderpearl.api.vertex.VertexFormat;
++import com.mojang.blaze3d.PrimitiveTopology;
++import com.mojang.blaze3d.pipeline.RenderPipeline;
++import com.mojang.blaze3d.vertex.VertexFormat;
+ import net.minecraft.client.renderer.RenderPipelines;
++import net.minecraft.client.renderer.rendertype.OutputTarget;
+ import net.minecraft.client.renderer.rendertype.PreparedRenderType;
+ import net.minecraft.client.renderer.rendertype.RenderSetup;
+ import net.minecraft.client.renderer.rendertype.RenderType;
+@@ -42,11 +43,6 @@ public class OuterWrappedRenderType extends RenderType {
+ 		return wrapped.hasBlending();
+ 	}
+ 
+-	@Override
+-	public boolean forceSolidModelPhase() {
+-		return wrapped.forceSolidModelPhase();
+-	}
+-
+ 	@Override
+ 	public Optional<RenderType> outline() {
+ 		return this.wrapped.outline();
+@@ -104,6 +100,11 @@ public class OuterWrappedRenderType extends RenderType {
+ 		return wrapped.primitiveTopology();
+ 	}
+ 
++	@Override
++	public OutputTarget outputTarget() {
++		return wrapped.outputTarget();
++	}
++
+ 	@Override
+ 	public boolean equals(@Nullable Object object) {
+ 		if (object == null) {

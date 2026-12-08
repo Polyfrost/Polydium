@@ -1,0 +1,20 @@
+diff --git a/src/main/resources/fabric.mod.json b/src/main/resources/fabric.mod.json
+--- a/src/main/resources/fabric.mod.json
++++ b/src/main/resources/fabric.mod.json
+@@ -45,13 +45,13 @@
+       "com/mojang/blaze3d/pipeline/RenderTarget": [
+         "org/polyfrost/polydium/iris/mixinterface/RenderTargetInterface"
+       ],
+-      "com/mojang/renderpearl/api/textures/GpuTexture": [
++      "com/mojang/blaze3d/textures/GpuTexture": [
+         "org/polyfrost/polydium/iris/mixinterface/GpuTextureInterface"
+       ],
+-      "com/mojang/renderpearl/backend/api/RenderPassBackend": [
++      "com/mojang/blaze3d/systems/RenderPassBackend": [
+         "org/polyfrost/polydium/iris/mixinterface/RenderPassInterface"
+       ],
+-      "com/mojang/renderpearl/api/commands/RenderPass": [
++      "com/mojang/blaze3d/systems/RenderPass": [
+         "org/polyfrost/polydium/iris/mixinterface/RenderPassInterface"
+       ],
+       "net/minecraft/client/renderer/rendertype/RenderType": [

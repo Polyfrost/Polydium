@@ -1,0 +1,29 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/BannerRendererMixin.java b/src/main/java/org/polyfrost/polydium/iris/mixin/BannerRendererMixin.java
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/BannerRendererMixin.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/BannerRendererMixin.java
+@@ -1,13 +1,6 @@
+ package org.polyfrost.polydium.iris.mixin;
+ 
+-import org.jspecify.annotations.Nullable;
+-import org.spongepowered.asm.mixin.Mixin;
+-import org.spongepowered.asm.mixin.injection.At;
+-import org.spongepowered.asm.mixin.injection.Inject;
+-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+-
+ import com.mojang.blaze3d.vertex.PoseStack;
+-
+ import org.polyfrost.polydium.iris.apiimpl.IrisApiV0Impl;
+ import net.minecraft.client.model.Model;
+ import net.minecraft.client.renderer.Sheets;
+@@ -17,6 +10,11 @@ import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+ import net.minecraft.client.resources.model.sprite.SpriteGetter;
+ import net.minecraft.world.item.DyeColor;
+ import net.minecraft.world.level.block.entity.BannerPatternLayers;
++import org.jspecify.annotations.Nullable;
++import org.spongepowered.asm.mixin.Mixin;
++import org.spongepowered.asm.mixin.injection.At;
++import org.spongepowered.asm.mixin.injection.Inject;
++import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+ 
+ @Mixin(BannerRenderer.class)
+ public abstract class BannerRendererMixin {
