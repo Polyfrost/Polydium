@@ -37,7 +37,8 @@ public abstract class MixinQuadParticleParallelExtract {
     @Shadow
     @Final
     private ParticleRenderType particleType;
-    //? if >= 26.1 {
+    // Package-private before 26.2.
+    //? if >= 26.2 {
     @Shadow
     @Final
     private QuadParticleRenderState particleTypeRenderState;

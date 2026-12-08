@@ -43,7 +43,11 @@ public final class ParticleParallelExtract {
         }
     }
 
-    /** Appends every particle of {@code from} to {@code into}, layer by layer. */
+    /**
+     * Appends every particle of {@code from} to {@code into}, layer by layer. Only each layer's first particle goes through
+     * {@code add}; the rest are copied in bulk, so a mod hooking {@code QuadParticleRenderState.add} sees one call per
+     * layer and slice (none in OneClient's pack does).
+     */
     public static void append(QuadParticleRenderState from, QuadParticleRenderState into) {
         Map<Object, Object> intoLayers = ((QuadParticleRenderStateAccessor) into).polydium$layers();
         int added = 0;

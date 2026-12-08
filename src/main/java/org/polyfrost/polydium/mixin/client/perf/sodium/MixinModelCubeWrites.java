@@ -101,7 +101,8 @@ public abstract class MixinModelCubeWrites {
     /**
      * ModelPart.render for a child part, without going through render() and every mod hook on it. The hooks on render()
      * only matter for the part a model is rendered from (ETF's emissive pass, EMF's model announcer): those still run on
-     * the root. Parts holding a skinlayers mesh still go through render(), which draws it.
+     * the root. Parts that draw something of their own in render() still go through it: subclasses (custom model parts)
+     * and parts holding a skinlayers mesh.
      */
     @Unique
     private static void polydium$renderChild(ModelPart part, PoseStack poseStack, VertexConsumer buffer, int lightCoords, int overlayCoords, int color) {
@@ -110,7 +111,7 @@ public abstract class MixinModelCubeWrites {
         }
         MixinModelCubeWrites self = (MixinModelCubeWrites) (Object) part;
         Map<String, ModelPart> children = self.children;
-        if (children.getClass() != Object2ObjectArrayMap.class || SodiumModelParts.hasInjectedMesh(part)) {
+        if (part.getClass() != ModelPart.class || children.getClass() != Object2ObjectArrayMap.class || SodiumModelParts.hasInjectedMesh(part)) {
             part.render(poseStack, buffer, lightCoords, overlayCoords, color);
             return;
         }
