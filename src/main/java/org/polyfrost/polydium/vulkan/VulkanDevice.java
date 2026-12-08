@@ -1,11 +1,13 @@
 package org.polyfrost.polydium.vulkan;
 
+import org.polyfrost.polydium.client.perf.PresentThread;
 import org.polyfrost.polydium.client.perf.RawGl;
 import org.polyfrost.polydium.client.perf.VulkanSync;
 import org.polyfrost.polydium.client.perf.gpuprofile.GpuProfileFlag;
 import org.polyfrost.polydium.client.perf.gpuprofile.GpuProfiler;
 import org.polyfrost.polydium.vulkan.compat.SurfaceException;
 import org.polyfrost.polydium.vulkan.compat.GpuSurface;
+import org.polyfrost.polydium.vulkan.compat.GpuDeviceLossException;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.pipeline.CompiledRenderPipeline;
 import com.mojang.blaze3d.pipeline.DepthStencilState;
@@ -77,6 +79,7 @@ public class VulkanDevice implements GpuDeviceBackend {
   private final GlslCompiler glslCompiler = new GlslCompiler();
   private final DeviceInfo deviceInfo;
   private final VulkanQueue graphicsQueue;
+  private volatile boolean lost;
   private final VulkanQueue computeQueue;
   private final VulkanQueue transferQueue;
   private final boolean isIntegratedIntelMoltenVK;
@@ -169,13 +172,39 @@ public class VulkanDevice implements GpuDeviceBackend {
     RawGl.install(getVendor(), getRenderer(), getVersion(), getMaxTextureSize());
   }
 
+  public void markLost() {
+    this.lost = true;
+  }
+
+  public boolean isLost() {
+    return this.lost;
+  }
+
   @Override
   public void close() {
+    try {
+      PresentThread.drain();
+    } catch (RuntimeException exception) {
+      if (!this.lost) {
+        throw exception;
+      }
+      LOGGER.warn("Present thread failed after Vulkan device loss", exception);
+    }
+    this.commandEncoder.finishFinalSubmit();
     this.graphicsQueue.waitIdle();
     if (GpuProfileFlag.ENABLED)
       GpuProfiler.shutdown();
     if (this.surface != null) {
-      this.surface.close();
+      if (this.lost) {
+        this.surface.closeAfterDeviceLoss();
+      } else {
+        try {
+          this.surface.close();
+        } catch (GpuDeviceLossException exception) {
+          LOGGER.warn("Vulkan device lost while closing surface", exception);
+          this.surface.closeAfterDeviceLoss();
+        }
+      }
     }
 
     this.checkpointExtension.close();
