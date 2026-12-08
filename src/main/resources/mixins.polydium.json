@@ -580,6 +580,8 @@
     //? if >= 26.2
     "client.perf.vulkan.MixinVulkanClosedTextureSkip",
     //? if >= 26.2 && < 26.3
+    //"client.perf.vulkan.MixinVulkanInvalidPipelineSkip",
+    //? if >= 26.2 && < 26.3
     //"client.perf.vulkan.VulkanTextureBindingAccessor",
     //? if >= 26.2 && < 26.3
     //"client.perf.vulkan.MixinVulkanBindGroupLayoutSlots",
