@@ -12,10 +12,12 @@ import net.caffeinemc.mods.sodium.api.vertex.buffer.VertexBufferWriter;
 import net.caffeinemc.mods.sodium.client.render.immediate.model.EntityRenderer;
 import net.caffeinemc.mods.sodium.client.render.immediate.model.ModelCuboid;
 import net.minecraft.client.model.geom.ModelPart;
+import org.polyfrost.polydium.client.PolydiumToggles;
 import org.polyfrost.polydium.client.perf.SodiumModelParts;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
 import java.util.Collection;
@@ -28,6 +30,12 @@ public abstract class MixinModelCubeWrites {
     @Shadow
     @Final
     private Map<String, ModelPart> children;
+    @Shadow
+    @Final
+    private List<ModelPart.Cube> cubes;
+
+    @Shadow
+    protected abstract void compile(PoseStack.Pose pose, VertexConsumer builder, int lightCoords, int overlayCoords, int color);
 
     @ModifyExpressionValue(
             method = "compile",
@@ -79,9 +87,53 @@ public abstract class MixinModelCubeWrites {
         Object2ObjectArrayMap<?, ?> map = (Object2ObjectArrayMap<?, ?>) this.children;
         Object[] parts = SodiumModelParts.values(map);
         int size = SodiumModelParts.size(map);
+        boolean fast = PolydiumToggles.modelFastChildren;
         for (int i = 0; i < size; i++) {
-            ((ModelPart) parts[i]).render(poseStack, buffer, lightCoords, overlayCoords, color);
+            if (fast) {
+                polydium$renderChild((ModelPart) parts[i], poseStack, buffer, lightCoords, overlayCoords, color);
+            } else {
+                ((ModelPart) parts[i]).render(poseStack, buffer, lightCoords, overlayCoords, color);
+            }
         }
         return Collections.emptyList();
+    }
+
+    /**
+     * ModelPart.render for a child part, without going through render() and every mod hook on it. The hooks on render()
+     * only matter for the part a model is rendered from (ETF's emissive pass, EMF's model announcer): those still run on
+     * the root. Parts holding a skinlayers mesh still go through render(), which draws it.
+     */
+    @Unique
+    private static void polydium$renderChild(ModelPart part, PoseStack poseStack, VertexConsumer buffer, int lightCoords, int overlayCoords, int color) {
+        if (!part.visible) {
+            return;
+        }
+        MixinModelCubeWrites self = (MixinModelCubeWrites) (Object) part;
+        Map<String, ModelPart> children = self.children;
+        if (children.getClass() != Object2ObjectArrayMap.class || SodiumModelParts.hasInjectedMesh(part)) {
+            part.render(poseStack, buffer, lightCoords, overlayCoords, color);
+            return;
+        }
+        if (self.cubes.isEmpty() && children.isEmpty()) {
+            return;
+        }
+        boolean identity = part.x == 0.0F && part.y == 0.0F && part.z == 0.0F
+                && part.xRot == 0.0F && part.yRot == 0.0F && part.zRot == 0.0F
+                && part.xScale == 1.0F && part.yScale == 1.0F && part.zScale == 1.0F;
+        if (!identity) {
+            poseStack.pushPose();
+            part.translateAndRotate(poseStack);
+        }
+        if (!part.skipDraw) {
+            self.compile(poseStack.last(), buffer, lightCoords, overlayCoords, color);
+        }
+        Object2ObjectArrayMap<?, ?> map = (Object2ObjectArrayMap<?, ?>) children;
+        Object[] parts = SodiumModelParts.values(map);
+        for (int i = 0, size = SodiumModelParts.size(map); i < size; i++) {
+            polydium$renderChild((ModelPart) parts[i], poseStack, buffer, lightCoords, overlayCoords, color);
+        }
+        if (!identity) {
+            poseStack.popPose();
+        }
     }
 }

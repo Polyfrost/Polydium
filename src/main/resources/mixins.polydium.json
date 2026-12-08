@@ -211,6 +211,12 @@
     "client.perf.ParticleBufferBuilderAccessor",
     //? if >= 1.21.10
     "client.perf.QuadParticleStorageAccessor",
+    //? if >= 1.21.10
+    "client.perf.QuadParticleRenderStateAccessor",
+    //? if >= 1.21.10
+    "client.perf.ParticleGroupAccessor",
+    //? if >= 1.21.10
+    "client.perf.MixinQuadParticleParallelExtract",
     //? if >= 26.2
     "client.perf.MixinStagedVertexBufferPool",
     //? if >= 26.2
