@@ -1,4 +1,5 @@
 ## Unreleased changes
+- Improved Vulkan performance by leaving the depth buffer out of GUI, post effect, panorama, and glowing outline passes that don't use it
 - Improved performance of the Dinnerbone, Grumm, jeb_, and Toast mob name checks, and of ambient particle biome lookups on Minecraft 1.21.1
 
 ## 1.4.39
