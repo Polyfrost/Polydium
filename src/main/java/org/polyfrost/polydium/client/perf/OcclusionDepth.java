@@ -139,12 +139,15 @@ public final class OcclusionDepth {
     }
 
     private static boolean isCaptureDue() {
+        //? if sodium {
         if (freeSlot() == null || System.nanoTime() - lastCaptureNanos < (captureRequested ? OcclusionCuller.MIN_INTERVAL : OcclusionCuller.captureInterval()))
             return false;
 
         boolean moved = frameX != capturedX || frameY != capturedY || frameZ != capturedZ || !Arrays.equals(FRAME_MATRIX, CAPTURED_MATRIX);
 
         return captureRequested || moved || framesSinceCapture >= STILL_INTERVAL;
+        //?} else
+        //return false;
     }
 
     public static void capture(RenderTarget mainTarget) {
