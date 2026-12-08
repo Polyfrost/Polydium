@@ -1,4 +1,5 @@
 ## Unreleased changes
+- Sped up resource reloads on Minecraft 26.3 by compiling only the shaders the current video settings use
 - Improved Vulkan performance by leaving the depth buffer out of GUI, post effect, panorama, and glowing outline passes that don't use it
 - Improved performance of the Dinnerbone, Grumm, jeb_, and Toast mob name checks, and of ambient particle biome lookups on Minecraft 1.21.1
 
