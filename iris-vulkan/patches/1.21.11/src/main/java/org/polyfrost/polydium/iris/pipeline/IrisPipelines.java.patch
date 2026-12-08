@@ -153,64 +153,6 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/IrisPipelines.ja
  			return (ShaderKey.TEXT_BE);
  		} else {
  			return (ShaderKey.TEXT);
-@@ -154,14 +167,14 @@ public class IrisPipelines {
- 	private static ShaderKey getTextIntensity(Object p) {
- 		IrisRenderingPipeline pipeline = (IrisRenderingPipeline) p;
- 
--		if (isBlockEntities(pipeline)) {
-+		if (ShaderOverrides.isBlockEntities(pipeline)) {
- 			return (ShaderKey.TEXT_INTENSITY_BE);
- 		} else {
- 			return (ShaderKey.TEXT_INTENSITY);
- 		}
- 	}
- 
--	private static void assignToMain(RenderPipeline pipeline, Function<IrisRenderingPipeline, ShaderKey> o) {
-+	private static void assignToMain(RenderPipeline pipeline, Function<IrisRenderingPipeline, ShaderKey> o, ShaderKey... alternatives) {
- 		if (coreShaderMap.containsKey(pipeline)) {
- 			Function<IrisRenderingPipeline, ShaderKey> current = coreShaderMap.get(pipeline);
- 			ShaderKey currentKey = current.apply(null);
-@@ -172,6 +185,8 @@ public class IrisPipelines {
- 		}
- 
- 		coreShaderMap.put(pipeline, o);
-+		coreShaderVariants.put(pipeline, List.of(alternatives));
-+		version.incrementAndGet();
- 	}
- 
- 	private static void assignToShadow(RenderPipeline pipeline, Function<IrisRenderingPipeline, ShaderKey> o) {
-@@ -180,14 +195,15 @@ public class IrisPipelines {
- 		}
- 
- 		coreShaderMapShadow.put(pipeline, o);
-+		version.incrementAndGet();
- 	}
- 
- 	private static ShaderKey getCutout(Object p) {
- 		IrisRenderingPipeline pipeline = (IrisRenderingPipeline) p;
- 
--		if (HandRenderer.INSTANCE.isActive()) {
--			return (HandRenderer.INSTANCE.isRenderingSolid() ? ShaderKey.HAND_CUTOUT_DIFFUSE : ShaderKey.HAND_WATER_DIFFUSE);
--		} else if (isBlockEntities(pipeline)) {
-+		if (HandRenderer.getInstance().isActive()) {
-+			return (HandRenderer.getInstance().isRenderingSolid() ? ShaderKey.HAND_CUTOUT_DIFFUSE : ShaderKey.HAND_WATER_DIFFUSE);
-+		} else if (ShaderOverrides.isBlockEntities(pipeline)) {
- 			return (ShaderKey.BLOCK_ENTITY_DIFFUSE);
- 		} else {
- 			return (ShaderKey.ENTITIES_CUTOUT_DIFFUSE);
-@@ -197,9 +213,9 @@ public class IrisPipelines {
- 	private static ShaderKey getSolid(Object p) {
- 		IrisRenderingPipeline pipeline = (IrisRenderingPipeline) p;
- 
--		if (HandRenderer.INSTANCE.isActive()) {
--			return (HandRenderer.INSTANCE.isRenderingSolid() ? ShaderKey.HAND_CUTOUT : ShaderKey.HAND_TRANSLUCENT);
--		} else if (isBlockEntities(pipeline)) {
-+		if (HandRenderer.getInstance().isActive()) {
-+			return (HandRenderer.getInstance().isRenderingSolid() ? ShaderKey.HAND_CUTOUT : ShaderKey.HAND_TRANSLUCENT);
-+		} else if (ShaderOverrides.isBlockEntities(pipeline)) {
- 			return (ShaderKey.BLOCK_ENTITY);
- 		} else {
- 			return (ShaderKey.ENTITIES_SOLID);
 @@ -209,10 +225,10 @@ public class IrisPipelines {
  	private static ShaderKey getTranslucent(Object p) {
  		IrisRenderingPipeline pipeline = (IrisRenderingPipeline) p;

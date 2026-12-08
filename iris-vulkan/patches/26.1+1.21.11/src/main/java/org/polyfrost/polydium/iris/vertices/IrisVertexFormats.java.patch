@@ -1,0 +1,23 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/vertices/IrisVertexFormats.java b/src/main/java/org/polyfrost/polydium/iris/vertices/IrisVertexFormats.java
+--- a/src/main/java/org/polyfrost/polydium/iris/vertices/IrisVertexFormats.java
++++ b/src/main/java/org/polyfrost/polydium/iris/vertices/IrisVertexFormats.java
+@@ -1,8 +1,19 @@
+ package org.polyfrost.polydium.iris.vertices;
+ 
++import com.mojang.blaze3d.pipeline.RenderPipeline;
++import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+ import com.mojang.blaze3d.vertex.VertexFormat;
+ import com.mojang.blaze3d.vertex.VertexFormatElement;
+ import org.polyfrost.polydium.iris.Iris;
++import org.polyfrost.polydium.iris.shaderpack.materialmap.WorldRenderingSettings;
++import org.polyfrost.polydium.iris.vertices.sodium.terrain.XHFPModelVertexType;
++import org.polyfrost.polydium.vulkan.compat.GpuFormat;
++import org.polyfrost.polydium.vulkan.sodium.SodiumVulkan;
++
++import java.util.ArrayList;
++import java.util.Collections;
++import java.util.List;
++import java.util.Objects;
+ 
+ public class IrisVertexFormats {
+ 	public static final VertexFormatElement ENTITY_ELEMENT;

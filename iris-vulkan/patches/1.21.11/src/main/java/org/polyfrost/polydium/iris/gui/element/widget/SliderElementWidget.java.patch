@@ -19,20 +19,6 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/element/widget/Slider
  			if (usedKeyboard) {
  				usedKeyboard = false;
  				mouseDown = false;
-@@ -40,9 +38,11 @@ public class SliderElementWidget extends StringElementWidget {
- 
- 		if (usedKeyboard) {
- 			if (Minecraft.getInstance().hasShiftDown()) {
--				renderTooltip(guiGraphics, SET_TO_DEFAULT, bounds.getBoundInDirection(ScreenDirection.RIGHT), bounds.position().y(), hovered);
-+				renderTooltip(guiGraphics, SET_TO_DEFAULT, bounds.getBoundInDirection(ScreenDirection.RIGHT), bounds.position().y(),
-+					hovered);
- 			} else if (!this.screen.isDisplayingComment()) {
--				renderTooltip(guiGraphics, this.unmodifiedLabel, bounds.getBoundInDirection(ScreenDirection.RIGHT), bounds.position().y(), hovered);
-+				renderTooltip(guiGraphics, this.unmodifiedLabel, bounds.getBoundInDirection(ScreenDirection.RIGHT), bounds.position().y(),
-+					hovered);
- 			}
- 		} else {
- 			if (Minecraft.getInstance().hasShiftDown()) {
 @@ -59,30 +59,31 @@ public class SliderElementWidget extends StringElementWidget {
  			}
  		}
@@ -73,48 +59,3 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/element/widget/Slider
  
  		// Draw value label
  		Font font = Minecraft.getInstance().font;
-@@ -98,6 +99,7 @@ public class SliderElementWidget extends StringElementWidget {
- 			this.valueIndex = newValueIndex;
- 
- 			this.updateLabels();
-+			this.applyRealtime(false);
- 		}
- 	}
- 
-@@ -123,6 +125,14 @@ public class SliderElementWidget extends StringElementWidget {
- 			}
- 
- 			mouseDown = true;
-+			if (isRealtime() && Minecraft.getInstance().level != null) {
-+				this.screen.setdraggedButton(this);
-+			}
-+			this.screen.runOnNextMouseRelease(() -> {
-+				if (isDragging()) {
-+					this.onReleased();
-+				}
-+			});
- 			GuiUtil.playButtonClickSound();
- 
- 			return true;
-@@ -155,10 +165,12 @@ public class SliderElementWidget extends StringElementWidget {
- 			if (event.isLeft()) {
- 				valueIndex = Math.max(0, valueIndex - 1);
- 				this.updateLabels();
-+				this.applyRealtime(false);
- 				return true;
- 			} else if (event.isRight()) {
- 				valueIndex = Math.min(valueCount - 1, valueIndex + 1);
- 				this.updateLabels();
-+				this.applyRealtime(false);
- 				return true;
- 			}
- 		}
-@@ -168,7 +180,7 @@ public class SliderElementWidget extends StringElementWidget {
- 
- 	@Override
- 	public boolean mouseReleased(MouseButtonEvent event) {
--		if (event.button() == GLFW.GLFW_MOUSE_BUTTON_1) {
-+		if (event.button() == GLFW.GLFW_MOUSE_BUTTON_1 && isDragging()) {
- 			this.onReleased();
- 
- 			return true;

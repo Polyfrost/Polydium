@@ -99,10 +99,14 @@ def load(d, versions):
                 for v in versions:
                     deleted[v].update(l for l in data.decode().splitlines() if l)
             elif name.endswith(".patch"):
-                if b"GIT binary patch" not in data:
+                if b"GIT binary patch" in data:
+                    header, hunks = data, []
+                else:
                     data = re.sub(rb"(?m)^index [0-9a-f]+\.\.[0-9a-f]+.*\n", b"", data)
+                    header, *hunks = re.split(rb"(?m)^(?=@@ )", data)
                 for v in versions:
-                    patches[v][rel] = data
+                    entry = patches[v].setdefault(rel, [header, []])
+                    entry[1].extend(hunks)
 
 
 if os.path.isdir(root):
@@ -114,17 +118,46 @@ load(fresh, [ver])
 shutil.rmtree(root, ignore_errors=True)
 
 
+def version_key(v):
+    return ORDER.index(v) if v in ORDER else len(ORDER), v
+
+
 def group_dir(versions):
-    return os.path.join(root, "+".join(sorted(versions, key=lambda v: (ORDER.index(v) if v in ORDER else len(ORDER), v))))
+    return os.path.join(root, "+".join(sorted(versions, key=version_key)))
+
+
+def body(hunk):
+    return re.sub(rb"^@@ [^@]*@@", b"@@", hunk)
+
+
+def old_start(hunk):
+    return int(re.match(rb"@@ -(\d+)", hunk).group(1))
 
 
 shared = collections.defaultdict(list)
 for v, files in patches.items():
-    for rel, data in files.items():
-        shared[(rel, data)].append(v)
-for (rel, data), versions in shared.items():
-    out = os.path.join(group_dir(versions), rel)
+    for rel, (header, hunks) in files.items():
+        if not hunks:
+            shared[(rel, header, None, 0)].append(v)
+        seen = collections.Counter()
+        for hunk in hunks:
+            seen[body(hunk)] += 1
+            shared[(rel, None, body(hunk), seen[body(hunk)])].append(v)
+
+out_files = collections.defaultdict(list)
+for (rel, binary, hunk_body, n), versions in shared.items():
+    rep = min(versions, key=version_key)
+    if binary is not None:
+        out_files[(group_dir(versions), rel, rep)].append((0, binary))
+        continue
+    matches = [h for h in patches[rep][rel][1] if body(h) == hunk_body]
+    hunk = matches[n - 1]
+    out_files[(group_dir(versions), rel, rep)].append((old_start(hunk), hunk))
+for (d, rel, rep), hunks in out_files.items():
+    header, own = patches[rep][rel]
+    out = os.path.join(d, rel)
     os.makedirs(os.path.dirname(out), exist_ok=True)
+    data = header + b"".join(h for _, h in sorted(hunks, key=lambda x: x[0])) if own else hunks[0][1]
     open(out, "wb").write(data)
 
 lists = collections.defaultdict(list)

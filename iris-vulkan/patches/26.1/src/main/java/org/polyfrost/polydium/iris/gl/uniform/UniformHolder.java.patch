@@ -9,22 +9,6 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/gl/uniform/UniformHolder.
  import org.joml.Matrix4fc;
  import org.joml.Vector2f;
  import org.joml.Vector2i;
-@@ -17,9 +18,13 @@ import java.util.function.Supplier;
- public interface UniformHolder {
- 	UniformHolder uniform1f(UniformUpdateFrequency updateFrequency, String name, FloatSupplier value);
- 
--	UniformHolder uniform1f(UniformUpdateFrequency updateFrequency, String name, IntSupplier value);
-+	default UniformHolder uniform1f(UniformUpdateFrequency updateFrequency, String name, IntSupplier value) {
-+		return this.uniform1f(updateFrequency, name, (FloatSupplier) value::getAsInt);
-+	}
- 
--	UniformHolder uniform1f(UniformUpdateFrequency updateFrequency, String name, DoubleSupplier value);
-+	default UniformHolder uniform1f(UniformUpdateFrequency updateFrequency, String name, DoubleSupplier value) {
-+		return this.uniform1f(updateFrequency, name, (FloatSupplier) () -> (float) value.getAsDouble());
-+	}
- 
- 	UniformHolder uniform1i(UniformUpdateFrequency updateFrequency, String name, IntSupplier value);
- 
 @@ -33,19 +38,37 @@ public interface UniformHolder {
  
  	UniformHolder uniform3i(UniformUpdateFrequency updateFrequency, String name, Supplier<Vector3i> value);

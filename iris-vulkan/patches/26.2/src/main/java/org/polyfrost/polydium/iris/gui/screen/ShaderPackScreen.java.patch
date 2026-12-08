@@ -75,15 +75,6 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/screen/ShaderPackScre
  			this.guiHidden = !guiHidden;
  			this.init();
  		}
-@@ -611,7 +613,7 @@ public class ShaderPackScreen extends Screen implements HudHideable {
- 		boolean previousShadersEnabled = Iris.getIrisConfig().areShadersEnabled();
- 
- 		if (enabled != previousShadersEnabled) {
--			IrisApi.getInstance().getConfig().setShadersEnabledAndApply(enabled);
-+			IrisApiV0Impl.INSTANCE.getConfig().setShadersEnabledAndApply(enabled);
- 		}
- 
- 		if (!(base instanceof ShaderPackSelectionList.ShaderPackEntry entry)) {
 @@ -635,7 +637,7 @@ public class ShaderPackScreen extends Screen implements HudHideable {
  		if (!name.equals(previousPackName) || !Iris.getShaderPackOptionQueue()
  			.isEmpty() || Iris.shouldResetShaderPackOptionsOnNextReload()) {

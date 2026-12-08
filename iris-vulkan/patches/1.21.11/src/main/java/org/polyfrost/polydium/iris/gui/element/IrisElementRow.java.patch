@@ -1,52 +1,6 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/element/IrisElementRow.java b/src/main/java/org/polyfrost/polydium/iris/gui/element/IrisElementRow.java
 --- a/src/main/java/org/polyfrost/polydium/iris/gui/element/IrisElementRow.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/gui/element/IrisElementRow.java
-@@ -1,6 +1,8 @@
- package org.polyfrost.polydium.iris.gui.element;
- 
- import com.google.common.collect.ImmutableList;
-+import it.unimi.dsi.fastutil.objects.Object2IntMap;
-+import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
- import org.polyfrost.polydium.iris.gui.GuiUtil;
- import net.minecraft.client.Minecraft;
- import net.minecraft.client.gui.ComponentPath;
-@@ -17,9 +19,7 @@ import org.jetbrains.annotations.Nullable;
- import org.lwjgl.glfw.GLFW;
- 
- import java.util.ArrayList;
--import java.util.HashMap;
- import java.util.List;
--import java.util.Map;
- import java.util.Optional;
- import java.util.function.Function;
- 
-@@ -27,7 +27,7 @@ import java.util.function.Function;
-  * Intended to make very simple rows of buttons easier to make
-  */
- public class IrisElementRow {
--	private final Map<Element, Integer> elements = new HashMap<>();
-+	private final Object2IntMap<Element> elements = new Object2IntOpenHashMap<>();
- 	private final List<Element> orderedElements = new ArrayList<>();
- 	private final int spacing;
- 	private int x;
-@@ -76,7 +76,7 @@ public class IrisElementRow {
- 			return;
- 		}
- 
--		this.width -= this.elements.get(element) + 2;
-+		this.width -= this.elements.getInt(element) + 2;
- 
- 		add(element, width);
- 	}
-@@ -92,7 +92,7 @@ public class IrisElementRow {
- 		int currentX = x;
- 
- 		for (Element element : this.orderedElements) {
--			int currentWidth = this.elements.get(element);
-+			int currentWidth = this.elements.getInt(element);
- 
- 			element.render(guiGraphics, currentX, y, currentWidth, height, mouseX, mouseY, tickDelta,
- 				rowHovered && sectionHovered(currentX, currentWidth, mouseX, mouseY));
 @@ -109,15 +109,14 @@ public class IrisElementRow {
  	}
  

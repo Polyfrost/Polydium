@@ -1,0 +1,220 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/transformer/CommonTransformer.java b/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/transformer/CommonTransformer.java
+--- a/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/transformer/CommonTransformer.java
++++ b/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/transformer/CommonTransformer.java
+@@ -11,8 +13,10 @@ import io.github.douira.glsl_transformer.ast.node.expression.binary.ArrayAccessE
+ import io.github.douira.glsl_transformer.ast.node.expression.unary.FunctionCallExpression;
+ import io.github.douira.glsl_transformer.ast.node.external_declaration.DeclarationExternalDeclaration;
+ import io.github.douira.glsl_transformer.ast.node.external_declaration.ExternalDeclaration;
++import io.github.douira.glsl_transformer.ast.node.type.qualifier.InvariantQualifier;
+ import io.github.douira.glsl_transformer.ast.node.type.qualifier.StorageQualifier;
+ import io.github.douira.glsl_transformer.ast.node.type.qualifier.StorageQualifier.StorageType;
++import io.github.douira.glsl_transformer.ast.node.type.qualifier.TypeQualifier;
+ import io.github.douira.glsl_transformer.ast.node.type.specifier.BuiltinFixedTypeSpecifier;
+ import io.github.douira.glsl_transformer.ast.node.type.specifier.BuiltinFixedTypeSpecifier.BuiltinType.TypeKind;
+ import io.github.douira.glsl_transformer.ast.node.type.specifier.BuiltinNumericTypeSpecifier;
+@@ -81,8 +86,7 @@ public class CommonTransformer {
+ 	}
+ 
+ 	static {
+-		inputDeclarationTemplate.markLocalReplacement(
+-			inputDeclarationTemplate.getSourceRoot().nodeIndex.getOne(StorageQualifier.class));
++		inputDeclarationTemplate.markLocalReplacement(inputDeclarationTemplate.getSourceRoot().nodeIndex.getOne(StorageQualifier.class));
+ 		inputDeclarationTemplate.markLocalReplacement(
+ 			inputDeclarationTemplate.getSourceRoot().nodeIndex.getOne(BuiltinNumericTypeSpecifier.class));
+ 		inputDeclarationTemplate.markIdentifierReplacement("__name");
+@@ -255,11 +295,40 @@ public class CommonTransformer {
+ 			// Renewed to compile. It works because they don't actually use gl_FrontColor
+ 			// even though they write to it.
+ 
+-			tree.parseAndInjectNode(t, ASTInjectionPoint.BEFORE_DECLARATIONS,
+-				"vec4 iris_FrontColor;");
++			tree.parseAndInjectNode(t, ASTInjectionPoint.BEFORE_DECLARATIONS, "vec4 iris_FrontColor;");
+ 			root.rename("gl_FrontColor", "iris_FrontColor");
+ 		}
+ 
++		if (GraphicsBackend.isVulkan() && !(parameters instanceof TextureStageParameters)
++			&& parameters.type != PatchShaderType.FRAGMENT && parameters.type != PatchShaderType.COMPUTE) {
++			// tl;dr of this: in geometry/tessellation, if a `gl_PerVertex` block is declared with `gl_Position`, we need to add `invariant` to that; otherwise, it can be global.
++			var position = root.nodeIndex.getStream(InterfaceBlockDeclaration.class)
++				.filter(block -> block.getBlockName().getName().equals("gl_PerVertex") && Glsl.hasStorage(block.getTypeQualifier(), StorageType.OUT))
++				.flatMap(block -> block.getStructBody().getMembers().stream())
++				.filter(member -> member.getDeclarators().stream().anyMatch(declarator -> declarator.getName().getName().equals("gl_Position")))
++				.findFirst();
++			if (position.isPresent()) {
++				var type = position.get().getType();
++				var qualifier = type.getTypeQualifier();
++				if (qualifier == null) {
++					type.setTypeQualifier(new TypeQualifier(Stream.of(new InvariantQualifier())));
++				} else if (qualifier.getParts().stream().noneMatch(InvariantQualifier.class::isInstance)) {
++					qualifier.getParts().add(0, new InvariantQualifier());
++				}
++			} else if (parameters.type == PatchShaderType.TESS_CONTROL) {
++				// invariant gl_Position; is apparantly not valid in TCS
++				tree.parseAndInjectNode(t, ASTInjectionPoint.BEFORE_ALL, """
++					out gl_PerVertex {
++						invariant vec4 gl_Position;
++						float gl_PointSize;
++					 	float gl_ClipDistance[];
++					 	float gl_CullDistance[];
++					} gl_out[];""");
++			} else {
++				tree.parseAndInjectNode(t, ASTInjectionPoint.BEFORE_ALL, "invariant gl_Position;");
++			}
++		}
++
+ 		if (parameters.type.glShaderType == ShaderType.FRAGMENT) {
+ 			// TODO: Find a way to properly support gl_FragColor, see TransformPatcherOld
+ 			// which implements this
+@@ -280,7 +349,7 @@ public class CommonTransformer {
+ 			// change gl_FragData[i] to iris_FragDatai
+ 			replaceExpressions.clear();
+ 			replaceIndexes.clear();
+-			Set<Long> replaceIndexesSet = new HashSet<>();
++			LongSet replaceIndexesSet = new LongOpenHashSet();
+ 			for (Identifier id : root.identifierIndex.get("gl_FragData")) {
+ 				ArrayAccessExpression accessExpression = id.getAncestor(ArrayAccessExpression.class);
+ 				if (accessExpression == null || !glFragDataI.matchesExtract(accessExpression)) {
+@@ -292,13 +361,12 @@ public class CommonTransformer {
+ 				replaceIndexesSet.add(index);
+ 			}
+ 			for (int i = 0; i < replaceExpressions.size(); i++) {
+-				replaceExpressions.get(i).replaceByAndDelete(
+-					new ReferenceExpression(new Identifier("iris_FragData" + replaceIndexes.get(i))));
++				replaceExpressions.get(i)
++					.replaceByAndDelete(new ReferenceExpression(new Identifier("iris_FragData" + replaceIndexes.get(i))));
+ 			}
+ 			for (long index : replaceIndexesSet) {
+ 				tree.injectNode(ASTInjectionPoint.BEFORE_DECLARATIONS,
+-					fragDataDeclaration.getInstanceFor(root,
+-						new LiteralExpression(Type.INT32, index),
++					fragDataDeclaration.getInstanceFor(root, new LiteralExpression(Type.INT32, index),
+ 						new Identifier("iris_FragData" + index)));
+ 			}
+ 			replaceExpressions.clear();
+@@ -307,8 +375,7 @@ public class CommonTransformer {
+ 			// insert alpha test for iris_FragData0 in the fragment shader
+ 			if ((parameters.getAlphaTest() != AlphaTest.ALWAYS && !core) && replaceIndexesSet.contains(0L)) {
+ 				tree.parseAndInjectNode(t, ASTInjectionPoint.BEFORE_DECLARATIONS, "uniform float iris_currentAlphaTest;");
+-				tree.appendMainFunctionBody(t,
+-					parameters.getAlphaTest().toExpression("iris_FragData0.a", "iris_currentAlphaTest", "	"));
++				tree.appendMainFunctionBody(t, parameters.getAlphaTest().toExpression("iris_FragData0.a", "iris_currentAlphaTest", "	"));
+ 			}
+ 		}
+ 
+@@ -345,30 +412,21 @@ public class CommonTransformer {
+ 		if (samplerDeclarationMember != null) {
+ 			samplerDeclarationMember.getName().setName("gtexture");
+ 		}
+-		root.process(targets.filter(id -> !(id.getParent() instanceof FunctionCallExpression)),
+-			id -> id.setName("gtexture"));
++		root.process(targets.filter(id -> !(id.getParent() instanceof FunctionCallExpression)), id -> id.setName("gtexture"));
+ 
+ 		// This must be defined and valid in all shader passes, including composite
+ 		// passes. A shader that relies on this behavior is SEUS v11 - it reads
+ 		// gl_Fog.color and breaks if it is not properly defined.
+ 		root.rename("gl_Fog", "irisInt_Fog");
+ 		if (!(parameters instanceof VanillaParameters)) {
+-			tree.parseAndInjectNodes(t, ASTInjectionPoint.BEFORE_DECLARATIONS,
+-				"uniform float iris_FogDensity;",
+-				"uniform float iris_FogStart;",
+-				"uniform float iris_FogEnd;",
+-				"uniform vec4 iris_FogColor;",
+-				"struct iris_FogParameters {" +
+-					"vec4 color;" +
+-					"float density;" +
+-					"float start;" +
+-					"float end;" +
+-					"float scale;" +
+-					"};",
++			tree.parseAndInjectNodes(t, ASTInjectionPoint.BEFORE_DECLARATIONS, "uniform float iris_FogDensity;",
++				"uniform float iris_FogStart;", "uniform float iris_FogEnd;", "uniform vec4 iris_FogColor;",
++				"struct iris_FogParameters {" + "vec4 color;" + "float density;" + "float start;" + "float end;" + "float scale;" + "};",
+ 				"iris_FogParameters irisInt_Fog = iris_FogParameters(iris_FogColor, iris_FogDensity, iris_FogStart, iris_FogEnd, 1.0 / (iris_FogEnd - iris_FogStart));");
+ 		}
++	}
+ 
+-		// TODO: Add similar functions for all legacy texture sampling functions
++	public static void transformTextureFunctions(ASTParser t, Root root) {
+ 		renameFunctionCall(root, "texture2D", "texture");
+ 		renameFunctionCall(root, "texture3D", "texture");
+ 		renameFunctionCall(root, "texture2DLod", "textureLod");
+@@ -397,16 +455,15 @@ public class CommonTransformer {
+ 			if (samplerDeclaration != null) {
+ 				continue;
+ 			}
+-			DeclarationExternalDeclaration externalDeclaration = (DeclarationExternalDeclaration) id.getAncestor(
+-				3, 0, DeclarationExternalDeclaration.class::isInstance);
++			DeclarationExternalDeclaration externalDeclaration = (DeclarationExternalDeclaration) id.getAncestor(3, 0,
++				DeclarationExternalDeclaration.class::isInstance);
+ 			if (externalDeclaration == null) {
+ 				continue;
+ 			}
+ 			if (sampler.matchesExtract(externalDeclaration)) {
+ 				// check that any of the members match the name
+ 				boolean foundNameMatch = false;
+-				for (DeclarationMember member : sampler
+-					.getNodeMatch("name*", DeclarationMember.class)
++				for (DeclarationMember member : sampler.getNodeMatch("name*", DeclarationMember.class)
+ 					.getAncestor(TypeAndInitDeclaration.class).getMembers()) {
+ 					if (member.getName().getName().equals(name)) {
+ 						foundNameMatch = true;
+@@ -458,44 +515,32 @@ public class CommonTransformer {
+ 		root.rename("ftransform", "iris_ftransform");
+ 	}
+ 
+-	public static void replaceGlMultiTexCoordBounded(
+-		ASTParser t,
+-		Root root,
+-		int minimum,
+-		int maximum) {
+-		root.replaceReferenceExpressions(t,
+-			root.getPrefixIdentifierIndex().prefixQueryFlat("gl_MultiTexCoord")
+-				.filter(id -> {
+-					int index = Integer.parseInt(id.getName().substring("gl_MultiTexCoord".length()));
+-					return index >= minimum && index <= maximum;
+-				}),
+-			"vec4(0.0, 0.0, 0.0, 1.0)");
++	public static void replaceGlMultiTexCoordBounded(ASTParser t, Root root, int minimum, int maximum) {
++		root.replaceReferenceExpressions(t, root.getPrefixIdentifierIndex().prefixQueryFlat("gl_MultiTexCoord").filter(id -> {
++			int index = Integer.parseInt(id.getName().substring("gl_MultiTexCoord".length()));
++			return index >= minimum && index <= maximum;
++		}), "vec4(0.0, 0.0, 0.0, 1.0)");
+ 	}
+ 
+-	public static void addIfNotExists(Root root, ASTParser t, TranslationUnit tree, String name, Type type,
+-									  StorageType storageType) {
++	public static void addIfNotExists(Root root, ASTParser t, TranslationUnit tree, String name, Type type, StorageType storageType) {
+ 		if (root.externalDeclarationIndex.getStream(name)
+ 			.noneMatch((entry) -> entry.declaration() instanceof DeclarationExternalDeclaration)) {
+-			tree.injectNode(ASTInjectionPoint.BEFORE_DECLARATIONS, inputDeclarationTemplate.getInstanceFor(root,
+-				new StorageQualifier(storageType),
+-				new BuiltinNumericTypeSpecifier(type),
+-				new Identifier(name)));
++			tree.injectNode(ASTInjectionPoint.BEFORE_DECLARATIONS,
++				inputDeclarationTemplate.getInstanceFor(root, new StorageQualifier(storageType), new BuiltinNumericTypeSpecifier(type),
++					new Identifier(name)));
+ 		}
+ 	}
+ 
+-	public static void addIfNotExists(Root root, ASTParser t, TranslationUnit tree, String name, Type type,
+-									  StorageType storageType, int location) {
++	public static void addIfNotExists(Root root, ASTParser t, TranslationUnit tree, String name, Type type, StorageType storageType,
++		int location) {
+ 		if (root.externalDeclarationIndex.getStream(name)
+ 			.noneMatch((entry) -> entry.declaration() instanceof DeclarationExternalDeclaration)) {
+-			tree.injectNode(ASTInjectionPoint.BEFORE_DECLARATIONS, inputDeclarationTemplateLayout.getInstanceFor(root,
+-				new LiteralExpression(Type.INT32, location),
+-				new StorageQualifier(storageType),
+-				new BuiltinNumericTypeSpecifier(type),
+-				new Identifier(name)));
++			tree.injectNode(ASTInjectionPoint.BEFORE_DECLARATIONS,
++				inputDeclarationTemplateLayout.getInstanceFor(root, new LiteralExpression(Type.INT32, location),
++					new StorageQualifier(storageType), new BuiltinNumericTypeSpecifier(type), new Identifier(name)));
+ 		}
+ 	}
+ 
+-	private record RenameTargetResult(DeclarationExternalDeclaration samplerDeclaration,
+-									  DeclarationMember samplerDeclarationMember, Stream<Identifier> targets) {
++	private record RenameTargetResult(DeclarationExternalDeclaration samplerDeclaration, DeclarationMember samplerDeclarationMember, Stream<Identifier> targets) {
+ 	}
+ }

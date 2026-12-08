@@ -1,0 +1,12 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/platform/IrisPlatformHelpers.java b/src/main/java/org/polyfrost/polydium/iris/platform/IrisPlatformHelpers.java
+--- a/src/main/java/org/polyfrost/polydium/iris/platform/IrisPlatformHelpers.java
++++ b/src/main/java/org/polyfrost/polydium/iris/platform/IrisPlatformHelpers.java
+@@ -34,7 +32,6 @@ public interface IrisPlatformHelpers {
+ 
+ 	boolean useELS();
+ 
+-    BlockState getBlockAppearance(BlockAndTintGetter level, BlockState state, Direction cullFace, BlockPos pos);
++	BlockState getBlockAppearance(BlockAndTintGetter level, BlockState state, Direction cullFace, BlockPos pos);
+ 
+-    TextureFormat mojangDepthFormat(DepthBufferFormat depthFormat);
+ }

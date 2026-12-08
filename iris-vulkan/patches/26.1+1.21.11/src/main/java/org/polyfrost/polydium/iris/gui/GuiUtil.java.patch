@@ -1,0 +1,56 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/GuiUtil.java b/src/main/java/org/polyfrost/polydium/iris/gui/GuiUtil.java
+--- a/src/main/java/org/polyfrost/polydium/iris/gui/GuiUtil.java
++++ b/src/main/java/org/polyfrost/polydium/iris/gui/GuiUtil.java
+@@ -29,9 +24,6 @@ public final class GuiUtil {
+ 	public static final Identifier IRIS_WIDGETS_TEX = Identifier.fromNamespaceAndPath("polydium_iris", "textures/gui/widgets.png");
+ 	private static final Component ELLIPSIS = Component.literal("...");
+ 
+-	private GuiUtil() {
+-	}
+-
+ 	private static Minecraft client() {
+ 		return Minecraft.getInstance();
+ 	}
+@@ -65,17 +58,17 @@ public final class GuiUtil {
+ 		// V offset for which button texture to use
+ 		int vOffset = disabled ? 46 : hovered ? 86 : 66;
+ 
+-		// Sets RenderSystem to use solid white as the tint color for blend mode, and enables blend mode
+-		GlStateManager._enableBlend();
+-
+ 		// Top left section
+ 		guiGraphics.blit(RenderPipelines.GUI_TEXTURED, IRIS_WIDGETS_TEX, x, y, 0, vOffset, halfWidth, halfHeight, 256, 256);
+ 		// Top right section
+-		guiGraphics.blit(RenderPipelines.GUI_TEXTURED, IRIS_WIDGETS_TEX, x + halfWidth, y, 200 - (width - halfWidth), vOffset, width - halfWidth, halfHeight, 256, 256);
++		guiGraphics.blit(RenderPipelines.GUI_TEXTURED, IRIS_WIDGETS_TEX, x + halfWidth, y, 200 - (width - halfWidth), vOffset,
++			width - halfWidth, halfHeight, 256, 256);
+ 		// Bottom left section
+-		guiGraphics.blit(RenderPipelines.GUI_TEXTURED, IRIS_WIDGETS_TEX, x, y + halfHeight, 0, vOffset + (20 - (height - halfHeight)), halfWidth, height - halfHeight, 256, 256);
++		guiGraphics.blit(RenderPipelines.GUI_TEXTURED, IRIS_WIDGETS_TEX, x, y + halfHeight, 0, vOffset + (20 - (height - halfHeight)),
++			halfWidth, height - halfHeight, 256, 256);
+ 		// Bottom right section
+-		guiGraphics.blit(RenderPipelines.GUI_TEXTURED, IRIS_WIDGETS_TEX, x + halfWidth, y + halfHeight, 200 - (width - halfWidth), vOffset + (20 - (height - halfHeight)), width - halfWidth, height - halfHeight, 256, 256);
++		guiGraphics.blit(RenderPipelines.GUI_TEXTURED, IRIS_WIDGETS_TEX, x + halfWidth, y + halfHeight, 200 - (width - halfWidth),
++			vOffset + (20 - (height - halfHeight)), width - halfWidth, height - halfHeight, 256, 256);
+ 	}
+ 
+ 	/**
+@@ -128,7 +121,8 @@ public final class GuiUtil {
+ 	 */
+ 	public static MutableComponent shortenText(Font font, MutableComponent text, int width) {
+ 		if (font.width(text) > width) {
+-			return Component.literal(font.plainSubstrByWidth(text.getString(), width - font.width(ELLIPSIS))).append(ELLIPSIS).setStyle(text.getStyle());
++			return Component.literal(font.plainSubstrByWidth(text.getString(), width - font.width(ELLIPSIS))).append(ELLIPSIS)
++				.setStyle(text.getStyle());
+ 		}
+ 		return text;
+ 	}
+@@ -144,7 +138,7 @@ public final class GuiUtil {
+ 	 * @return the translated text if found, otherwise the default provided
+ 	 */
+ 	public static MutableComponent translateOrDefault(MutableComponent defaultText, String translationDesc, Object... format) {
+-		if (I18n.exists(translationDesc)) {
++		if (Language.getInstance().has(translationDesc)) {
+ 			return Component.translatable(translationDesc, format);
+ 		}
+ 		return defaultText;

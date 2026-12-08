@@ -17,16 +17,6 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/uniforms/custom/CustomUni
  import org.joml.Matrix4f;
  import org.joml.Matrix4fc;
  import org.joml.Vector2f;
-@@ -37,8 +39,7 @@ import java.util.function.Supplier;
- public class CustomUniformFixedInputUniformsHolder {
- 	final private ImmutableMap<String, CachedUniform> inputVariables;
- 
--	public CustomUniformFixedInputUniformsHolder(
--		ImmutableMap<String, CachedUniform> inputVariables) {
-+	public CustomUniformFixedInputUniformsHolder(ImmutableMap<String, CachedUniform> inputVariables) {
- 		this.inputVariables = inputVariables;
- 	}
- 
 @@ -165,14 +166,17 @@ public class CustomUniformFixedInputUniformsHolder {
  		}
  

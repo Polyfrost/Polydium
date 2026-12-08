@@ -9,12 +9,3 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/platform/IrisPlatformHelp
  import net.minecraft.client.KeyMapping;
  import net.minecraft.core.BlockPos;
  import net.minecraft.core.Direction;
-@@ -34,7 +32,6 @@ public interface IrisPlatformHelpers {
- 
- 	boolean useELS();
- 
--    BlockState getBlockAppearance(BlockAndTintGetter level, BlockState state, Direction cullFace, BlockPos pos);
-+	BlockState getBlockAppearance(BlockAndTintGetter level, BlockState state, Direction cullFace, BlockPos pos);
- 
--    TextureFormat mojangDepthFormat(DepthBufferFormat depthFormat);
- }
