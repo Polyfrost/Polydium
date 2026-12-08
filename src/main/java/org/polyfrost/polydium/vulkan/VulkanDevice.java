@@ -56,7 +56,6 @@ import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.util.vma.Vma;
-import org.lwjgl.vulkan.VK10;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.vulkan.VK12;
@@ -191,9 +190,7 @@ public class VulkanDevice implements GpuDeviceBackend {
       LOGGER.warn("Present thread failed after Vulkan device loss", exception);
     }
     this.commandEncoder.finishFinalSubmit();
-    if (VK12.vkQueueWaitIdle(this.graphicsQueue.vkQueue()) == VK10.VK_ERROR_DEVICE_LOST) {
-      this.lost = true;
-    }
+    this.graphicsQueue.waitIdle();
     if (GpuProfileFlag.ENABLED)
       GpuProfiler.shutdown();
     if (this.surface != null) {

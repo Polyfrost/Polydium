@@ -420,6 +420,7 @@ public final class MoulberryVulkan {
 
       @Override
       public void onDeviceLost() {
+        buffer.close();
         future.completeExceptionally(new GpuDeviceLossException("Vulkan device lost before Axiom depth readback completed"));
       }
     }, 0, x, y, width, height);

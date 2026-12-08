@@ -175,7 +175,8 @@ public class VulkanGpuSurface implements GpuSurfaceBackend {
     throw new IllegalStateException("Could not find compatible swapchain format");
   }
 
-  public static void throwIfFailure(final int result, final String message) throws SurfaceException {
+  private void throwIfFailure(final int result, final String message) throws SurfaceException {
+    VulkanUtils.markLostIfDeviceLost(this.device, result);
     if (result < 0) {
       throw new SurfaceException(VulkanUtils.resultToString(result) + ": " + message);
     }

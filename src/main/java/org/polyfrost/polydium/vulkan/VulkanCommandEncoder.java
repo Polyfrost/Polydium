@@ -958,7 +958,6 @@ public class VulkanCommandEncoder implements CommandEncoderBackend, Destroyable 
         callback.run();
         return;
       }
-      destination.close();
       if (callback instanceof LossAwareCallback lossAware) {
         lossAware.onDeviceLost();
       }
