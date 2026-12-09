@@ -19,10 +19,10 @@ public abstract class MixinAnimateTickFluid {
     )
     private FluidState polydium$fluidFromState(ClientLevel level, BlockPos pos, Operation<FluidState> original, @Local(ordinal = 0) BlockState state) {
         //? if < 26.4 {
-        if (level.isDebug()) {
+        /*if (level.isDebug()) {
             return original.call(level, pos);
         }
-        //?}
+        *///?}
         return state.getFluidState();
     }
 }

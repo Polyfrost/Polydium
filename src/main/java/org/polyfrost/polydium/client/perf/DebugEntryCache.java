@@ -8,16 +8,16 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import net.minecraft.client.gui.components.debug.DebugEntryFps;
 //? if >= 26.4 {
-/*import java.util.function.Consumer;
+import java.util.function.Consumer;
 import net.minecraft.client.gui.components.debug.DebugCustomRenderer;
 import net.minecraft.client.gui.components.debug.DebugFact;
 import net.minecraft.client.gui.components.debug.DebugGroup;
 import net.minecraft.network.chat.Component;
-*///?}
+//?}
 import net.minecraft.client.gui.components.debug.DebugScreenDisplayer;
 import net.minecraft.client.gui.components.debug.DebugScreenEntry;
 //? if < 26.4
-import net.minecraft.resources.Identifier;
+//import net.minecraft.resources.Identifier;
 
 // Ported from Argentum with permission from rdh
 public final class DebugEntryCache {
@@ -84,7 +84,7 @@ public final class DebugEntryCache {
         }
 
         //? if >= 26.4 {
-        /*@Override
+        @Override
         public void addToGroup(DebugGroup group, Collection<String> lines) {
             List<String> copy = List.copyOf(lines);
             this.lines.add(group);
@@ -138,8 +138,8 @@ public final class DebugEntryCache {
                 fact.text(this.result);
             }
         }
-        *///?} else {
-        @Override
+        //?} else {
+        /*@Override
         public void addLine(String line) {
             this.lines.add(REGULAR);
             this.lines.add(line);
@@ -176,7 +176,7 @@ public final class DebugEntryCache {
                 }
             }
         }
-        //?}
+        *///?}
     }
 }
 //?}

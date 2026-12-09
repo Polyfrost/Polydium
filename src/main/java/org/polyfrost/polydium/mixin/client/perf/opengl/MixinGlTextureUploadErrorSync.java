@@ -1,7 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.opengl;
 
 //? if >= 26.4 {
-/*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -21,4 +21,4 @@ public abstract class MixinGlTextureUploadErrorSync {
         return 0;
     }
 }
-*///?}
+//?}

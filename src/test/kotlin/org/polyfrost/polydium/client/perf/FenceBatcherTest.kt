@@ -1,7 +1,7 @@
 package org.polyfrost.polydium.client.perf
 
 //? if >= 1.21.8 && < 26.2 {
-/*import com.mojang.blaze3d.buffers.GpuFence
+/*import com.mojang.renderpearl.api.commands.GpuFence
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test

@@ -1,7 +1,7 @@
 package org.polyfrost.polydium.client.perf;
 
 //? if >= 26.2 {
-import com.mojang.blaze3d.systems.ScissorState;
+import com.mojang.renderpearl.util.ScissorState;
 import it.unimi.dsi.fastutil.Hash;
 import net.minecraft.client.renderer.rendertype.PreparedRenderType;
 
@@ -25,31 +25,31 @@ public final class RenderTypeEquality {
 
     public static boolean same(PreparedRenderType a, PreparedRenderType b) {
         //? if >= 26.4 {
-        /*return Objects.equals(a.pipelineProvider(), b.pipelineProvider())
+        return Objects.equals(a.pipelineProvider(), b.pipelineProvider())
             && Objects.equals(a.dynamicTransforms(), b.dynamicTransforms())
             && Objects.equals(a.name(), b.name())
             && Objects.equals(a.textures(), b.textures());
-        *///?} else {
-        return a.pipeline() == b.pipeline()
+        //?} else {
+        /*return a.pipeline() == b.pipeline()
             && sameScissor(a.scissorState(), b.scissorState())
             && Objects.equals(a.dynamicTransforms(), b.dynamicTransforms())
             //? if >= 26.3 {
             && Objects.equals(a.oitPipelineSet(), b.oitPipelineSet())
             && Objects.equals(a.name(), b.name())
             //?} else {
-            /*&& Objects.equals(a.outputTarget(), b.outputTarget())
-            *///?}
+            /^&& Objects.equals(a.outputTarget(), b.outputTarget())
+            ^///?}
             && Objects.equals(a.textures(), b.textures());
-        //?}
+        *///?}
     }
 
     public static int hash(PreparedRenderType type) {
         //? if >= 26.4 {
-        /*int hash = Objects.hashCode(type.pipelineProvider());
-        *///?} else {
-        int hash = System.identityHashCode(type.pipeline());
+        int hash = Objects.hashCode(type.pipelineProvider());
+        //?} else {
+        /*int hash = System.identityHashCode(type.pipeline());
         hash = 31 * hash + scissorHash(type.scissorState());
-        //?}
+        *///?}
         hash = 31 * hash + Objects.hashCode(type.dynamicTransforms());
         return 31 * hash + Objects.hashCode(type.textures());
     }

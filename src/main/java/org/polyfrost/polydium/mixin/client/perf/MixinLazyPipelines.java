@@ -10,7 +10,7 @@ import com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline;
 *///?}
 //? if >= 1.21.11 && < 26.3
 /*import com.mojang.renderpearl.api.pipeline.ShaderSource;*/
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import net.minecraft.client.renderer.ShaderManager;
 import org.polyfrost.polydium.client.perf.LazyPipelines;
 import org.spongepowered.asm.mixin.Mixin;
@@ -22,7 +22,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /*import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 *///?}
 //? if >= 26.4 {
-/*import com.mojang.blaze3d.pipeline.PipelineBuilder;
+import com.mojang.blaze3d.pipeline.PipelineBuilder;
 import com.mojang.blaze3d.pipeline.PipelineCache;
 import com.mojang.blaze3d.pipeline.ShaderSource;
 import com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline;
@@ -31,7 +31,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
-*///?}
+//?}
 
 import java.util.List;
 
@@ -48,7 +48,7 @@ public abstract class MixinLazyPipelines {
     }
 
     //? if >= 26.4 {
-    /*@WrapOperation(
+    @WrapOperation(
         method = "lambda$reload$1",
         at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ShaderManager;compilePipelines(Lcom/mojang/blaze3d/pipeline/PipelineBuilder;Lcom/mojang/blaze3d/pipeline/ShaderSource;Ljava/util/List;Ljava/util/concurrent/Executor;Ljava/util/concurrent/Executor;)Ljava/util/concurrent/CompletableFuture;")
     )
@@ -71,18 +71,18 @@ public abstract class MixinLazyPipelines {
     private void polydium$insertLazyPipelines(CallbackInfo ci) {
         LazyPipelines.insertCompiled();
     }
-    *///?} else if >= 26.3 {
-    @WrapOperation(
+    //?} else if >= 26.3 {
+    /*@WrapOperation(
         method = "lambda$reload$1",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/RenderPipelines;optionalPipelines()Ljava/util/List;")
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/pipeline/RenderPipelines;optionalPipelines()Ljava/util/List;")
     )
     private static List<RenderPipeline> polydium$compileLazyPipelines(Operation<List<RenderPipeline>> original) {
         return LazyPipelines.withRemembered(original.call());
     }
-    //?} else {
+    *///?} else {
     /*@WrapOperation(
         method = "apply(Lnet/minecraft/client/renderer/ShaderManager$Configs;Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;)V",
-        at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/device/GpuDevice;precompilePipeline(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lcom/mojang/renderpearl/api/pipeline/ShaderSource;)Lcom/mojang/renderpearl/api/pipeline/CompiledRenderPipeline;")
+        at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/device/GpuDevice;precompilePipeline(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lcom/mojang/renderpearl/api/pipeline/ShaderSource;)Lcom/mojang/renderpearl/api/pipeline/CompiledRenderPipeline;")
     )
     private CompiledRenderPipeline polydium$compileLazyPipelines(GpuDevice device, RenderPipeline pipeline, ShaderSource source, Operation<CompiledRenderPipeline> original) {
         for (RenderPipeline lazy : LazyPipelines.withRemembered(List.of())) {

@@ -1,7 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
 //? if >= 26.3 && < 26.4 {
-import com.mojang.renderpearl.backend.opengl.GlBackend;
+/*import com.mojang.renderpearl.backend.opengl.GlBackend;
 import org.lwjgl.opengl.GL;
 import org.lwjgl.sdl.SDLHints;
 import org.lwjgl.sdl.SDLVideo;
@@ -36,4 +36,4 @@ public abstract class MixinGlSdlContextApi {
         }
     }
 }
-//?}
+*///?}

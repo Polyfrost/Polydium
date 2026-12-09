@@ -22,8 +22,8 @@ import org.lwjgl.system.MemoryUtil;
 import org.polyfrost.polydium.client.PolydiumToggles;
 import org.polyfrost.polydium.compat.Mods;
 //? if >= 26.2 {
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
-import net.minecraft.client.renderer.RenderPipelines;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.StagedVertexBuffer;
 import net.minecraft.client.renderer.SubmitNodeCollection;
 import net.minecraft.client.renderer.SubmitNodeStorage;
@@ -237,12 +237,12 @@ public final class OutlineScissor {
         ByteBuffer buffer = mesh.vertexBuffer();
         int count = drawState.vertexCount();
         //? if >= 26.4 {
-        /*int stride = DefaultVertexFormat.POSITION_TEX_COLOR.getVertexSize();
+        int stride = DefaultVertexFormat.POSITION_TEX_COLOR.getVertexSize();
         if (buffer.remaining() != count * stride) {
-        *///?} else {
-        int stride = drawState.format().getVertexSize();
+        //?} else {
+        /*int stride = drawState.format().getVertexSize();
         if (drawState.format() != DefaultVertexFormat.POSITION_TEX_COLOR || buffer.remaining() != count * stride) {
-        //?}
+        *///?}
             boxes[offset] = Float.NaN;
             return;
         }
@@ -378,10 +378,10 @@ public final class OutlineScissor {
         if (draw.isEmpty())
             return true;
         //? if >= 26.4 {
-        /*RenderPipeline pipeline = type.pipelineProvider().apply(null);
-        *///?} else {
-        RenderPipeline pipeline = type.pipeline();
-        //?}
+        RenderPipeline pipeline = type.pipelineProvider().apply(null);
+        //?} else {
+        /*RenderPipeline pipeline = type.pipeline();
+        *///?}
         if (pipeline != RenderPipelines.OUTLINE_CULL && pipeline != RenderPipelines.OUTLINE_NO_CULL)
             return false;
 

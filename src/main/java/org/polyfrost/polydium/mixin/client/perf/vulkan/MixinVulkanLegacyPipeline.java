@@ -1,13 +1,13 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan;
 
 //? if >= 26.2 && < 26.4 {
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+/*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.renderpearl.backend.vulkan.VulkanDevice;
 import com.mojang.renderpearl.backend.vulkan.VulkanRenderPipeline;
 //? if < 26.3
-/*import com.mojang.blaze3d.vulkan.VulkanBindGroupLayout;*/
+/^import com.mojang.blaze3d.vulkan.VulkanBindGroupLayout;^/
 import org.lwjgl.vulkan.VkAllocationCallbacks;
 //? if >= 26.3
 import org.lwjgl.vulkan.VkDescriptorSetLayoutCreateInfo;
@@ -39,14 +39,14 @@ public abstract class MixinVulkanLegacyPipeline implements VulkanLegacyRendering
         return original.call(createInfo, ((VulkanLegacyRendering.Device) device).polydium$pushDescriptors() ? flags : 0);
     }
     //?} else {
-    /*@Shadow
+    /^@Shadow
     public abstract VulkanBindGroupLayout layout();
 
     @Override
     public long polydium$descriptorSetLayout() {
         return this.layout().handle();
     }
-    *///?}
+    ^///?}
 
     // Without dynamic rendering, compile against a render pass built from the VkPipelineRenderingCreateInfo vanilla chains
     @WrapOperation(
@@ -72,4 +72,4 @@ public abstract class MixinVulkanLegacyPipeline implements VulkanLegacyRendering
         }
     }
 }
-//?}
+*///?}

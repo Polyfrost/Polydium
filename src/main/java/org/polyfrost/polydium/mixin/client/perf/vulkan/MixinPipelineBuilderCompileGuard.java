@@ -3,16 +3,16 @@ package org.polyfrost.polydium.mixin.client.perf.vulkan;
 //? if >= 26.3 {
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 //? if >= 26.4 {
-/*import com.mojang.blaze3d.pipeline.PipelineBuilder;
+import com.mojang.blaze3d.pipeline.PipelineBuilder;
 import com.mojang.blaze3d.pipeline.ShaderSource;
 import com.mojang.renderpearl.api.device.GpuDevice;
 import com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline;
 import com.mojang.renderpearl.api.pipeline.RenderPassLayout;
 import org.polyfrost.polydium.mixin.client.perf.FrontendGpuDeviceAccessor;
-*///?} else {
-import com.mojang.renderpearl.api.pipeline.ShaderSource;
+//?} else {
+/*import com.mojang.renderpearl.api.pipeline.ShaderSource;
 import com.mojang.renderpearl.backend.api.BackendRenderPipeline;
 import com.mojang.renderpearl.backend.api.GpuDeviceBackend;
 import com.mojang.renderpearl.frontend.shaders.PipelineBuilder;
@@ -21,7 +21,7 @@ import it.unimi.dsi.fastutil.objects.ReferenceArrayList;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-//?}
+*///?}
 import org.polyfrost.polydium.client.perf.VulkanPipelineCache;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -30,7 +30,7 @@ import org.spongepowered.asm.mixin.Shadow;
 @Mixin(PipelineBuilder.class)
 public abstract class MixinPipelineBuilderCompileGuard {
     //? if >= 26.4 {
-    /*@Shadow
+    @Shadow
     @Final
     private GpuDevice device;
 
@@ -42,8 +42,8 @@ public abstract class MixinPipelineBuilderCompileGuard {
         }
         return original.call(pipeline, subpass, source);
     }
-    *///?} else {
-    @Shadow
+    //?} else {
+    /*@Shadow
     @Final
     private GpuDeviceBackend backendDevice;
 
@@ -61,6 +61,6 @@ public abstract class MixinPipelineBuilderCompileGuard {
             holder.polydium$pipelineCache().closeDevice();
         }
     }
-    //?}
+    *///?}
 }
 //?}

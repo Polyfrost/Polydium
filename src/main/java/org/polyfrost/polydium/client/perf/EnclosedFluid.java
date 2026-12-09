@@ -22,9 +22,9 @@ public final class EnclosedFluid {
         Fluid fluid = fluidState.getType();
 
         //? if >= 26.4 {
-        /*if (fluid != Fluids.WATER && fluid != Fluids.LAVA)
-        *///?} else
-        if (!fluid.isSame(Fluids.WATER) && !fluid.isSame(Fluids.LAVA))
+        if (fluid != Fluids.WATER && fluid != Fluids.LAVA)
+        //?} else
+        //if (!fluid.isSame(Fluids.WATER) && !fluid.isSame(Fluids.LAVA))
             return false;
 
         //? if >= 26.1 {
@@ -35,9 +35,9 @@ public final class EnclosedFluid {
 
         for (Direction direction : NEIGHBORS) {
             //? if >= 26.4 {
-            /*if (!level.getBlockState(neighbor.setWithOffset(pos, direction)).getFluidState().is(fluid))
-            *///?} else
-            if (!level.getBlockState(neighbor.setWithOffset(pos, direction)).getFluidState().getType().isSame(fluid))
+            if (!level.getBlockState(neighbor.setWithOffset(pos, direction)).getFluidState().is(fluid))
+            //?} else
+            //if (!level.getBlockState(neighbor.setWithOffset(pos, direction)).getFluidState().getType().isSame(fluid))
                 return false;
         }
 

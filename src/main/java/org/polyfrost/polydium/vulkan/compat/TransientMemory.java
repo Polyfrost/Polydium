@@ -2,8 +2,8 @@ package org.polyfrost.polydium.vulkan.compat;
 
 import com.mojang.blaze3d.systems.*;
 
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import java.nio.ByteBuffer;
 import java.util.List;
 

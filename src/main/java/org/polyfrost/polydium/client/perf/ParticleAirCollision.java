@@ -39,9 +39,9 @@ public final class ParticleAirCollision {
 
     public static Vec3 collide(Level level, CollisionContext context, AABB box, Vec3 movement, Memo memo) {
         //? if < 26.4 {
-        if (level.isDebug())
+        /*if (level.isDebug())
             return null;
-        //?}
+        *///?}
         double dx = movement.x, dy = movement.y, dz = movement.z;
         int minX = Mth.floor(box.minX + Math.min(dx, 0.0) - EPSILON) - 1;
         int maxX = Mth.floor(box.maxX + Math.max(dx, 0.0) + EPSILON) + 1;
