@@ -3,7 +3,6 @@ package org.polyfrost.polydium.mixin.client.perf;
 //? if >= 1.21.8 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.commands.CommandEncoder;
 //? if >= 26.1 {
@@ -35,7 +34,7 @@ public class MixinProjectionUploadSkip {
         *///?}
         at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/commands/CommandEncoder;writeToBuffer(Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;Ljava/nio/ByteBuffer;)V")
     )
-    private void polydium$skipUnchanged(CommandEncoder encoder, GpuBufferSlice destination, ByteBuffer data, Operation<Void> original, @Local(argsOnly = true) Matrix4f projectionMatrix) {
+    private void polydium$skipUnchanged(CommandEncoder encoder, GpuBufferSlice destination, ByteBuffer data, Operation<Void> original, Matrix4f projectionMatrix) {
         Matrix4f uploaded = this.polydium$uploaded;
         if (uploaded == null) {
             this.polydium$uploaded = new Matrix4f(projectionMatrix);

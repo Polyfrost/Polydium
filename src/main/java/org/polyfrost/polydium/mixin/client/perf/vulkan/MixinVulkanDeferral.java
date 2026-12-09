@@ -202,7 +202,7 @@ public abstract class MixinVulkanDeferral implements VulkanDeferral.Host {
 
     //? if < 26.4 {
     /*@WrapOperation(method = "createRenderPass", at = @At(value = "INVOKE", target = "Lorg/lwjgl/vulkan/KHRDynamicRendering;vkCmdBeginRenderingKHR(Lorg/lwjgl/vulkan/VkCommandBuffer;Lorg/lwjgl/vulkan/VkRenderingInfo;)V"))
-    private void polydium$attachmentLayouts(VkCommandBuffer commandBuffer, VkRenderingInfo renderingInfo, Operation<Void> original, @Local(argsOnly = true) RenderPassDescriptor descriptor) {
+    private void polydium$attachmentLayouts(VkCommandBuffer commandBuffer, VkRenderingInfo renderingInfo, Operation<Void> original, RenderPassDescriptor descriptor) {
         if (this.polydium$dynamicRendering()) {
             this.polydium$deferral.beginRendering(commandBuffer, renderingInfo, descriptor);
         }

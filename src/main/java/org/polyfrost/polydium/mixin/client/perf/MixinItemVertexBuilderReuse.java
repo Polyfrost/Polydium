@@ -3,11 +3,11 @@ package org.polyfrost.polydium.mixin.client.perf;
 //? if >= 26.1 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.feature.ItemFeatureRenderer;
 //? if < 26.2 {
 /*import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.OutlineBufferSource;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 *///?}
@@ -33,7 +33,7 @@ public abstract class MixinItemVertexBuilderReuse {
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/feature/ItemFeatureRenderer;getVertexBuilder(Lnet/minecraft/client/renderer/rendertype/RenderType;)Lcom/mojang/blaze3d/vertex/VertexConsumer;")
     )
     private VertexConsumer polydium$inline$reuseVertexBuilder(ItemFeatureRenderer renderer, RenderType renderType, Operation<VertexConsumer> original,
-                                                       @Local(argsOnly = true) ItemFeatureRenderer.Submit submit) {
+                                                       ItemFeatureRenderer.Submit submit) {
         if (submit == this.polydium$lastSubmit && renderType == this.polydium$lastRenderType && renderType.canConsolidateConsecutiveGeometry()) {
             return this.polydium$lastVertexBuilder;
         }
@@ -49,7 +49,7 @@ public abstract class MixinItemVertexBuilderReuse {
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;getBuffer(Lnet/minecraft/client/renderer/rendertype/RenderType;)Lcom/mojang/blaze3d/vertex/VertexConsumer;")
     )
     private VertexConsumer polydium$inline$reuseVertexBuilder(MultiBufferSource.BufferSource bufferSource, RenderType renderType, Operation<VertexConsumer> original,
-                                                       @Local(argsOnly = true) SubmitNodeStorage.ItemSubmit submit) {
+                                                       MultiBufferSource.BufferSource itemBufferSource, OutlineBufferSource outlineBufferSource, SubmitNodeStorage.ItemSubmit submit) {
         if (submit.foilType() != ItemStackRenderState.FoilType.NONE) {
             return original.call(bufferSource, renderType);
         }
