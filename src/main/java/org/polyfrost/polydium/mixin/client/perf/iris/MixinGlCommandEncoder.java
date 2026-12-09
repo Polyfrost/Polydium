@@ -1,7 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.iris;
 
-//? if >= 1.21.5 {
-import com.bawnorton.mixinsquared.TargetHandler;
+//? if >= 1.21.5 && < 26.4 {
+/*import com.bawnorton.mixinsquared.TargetHandler;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.irisshaders.iris.mixinterface.CustomPass;
@@ -22,11 +22,11 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
 import org.spongepowered.asm.mixin.Shadow;
 //?}
 //? if < 26.3 {
-/*import java.util.Collection;
+/^import java.util.Collection;
 import net.irisshaders.iris.Iris;
 import net.irisshaders.iris.vertices.ImmediateState;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-*///?}
+^///?}
 
 @Mixin(targets = "com.mojang.renderpearl.backend.opengl.GlCommandEncoder", priority = 1500)
 public class MixinGlCommandEncoder {
@@ -38,11 +38,11 @@ public class MixinGlCommandEncoder {
     @Unique
     private static final String POLYDIUM$GET_CUSTOM_PASS = "Lcom/mojang/renderpearl/backend/opengl/GlRenderPass;iris$getCustomPass()Lnet/irisshaders/iris/mixinterface/CustomPass;";
     //?} else {
-    /*@Unique
+    /^@Unique
     private static final String POLYDIUM$LAST_PASS = "lastPass";
     @Unique
     private static final String POLYDIUM$GET_CUSTOM_PASS = "iris$getCustomPass()Lnet/irisshaders/iris/mixinterface/CustomPass;";
-    *///?}
+    ^///?}
 
     @Unique
     private CustomPass polydium$customPass;
@@ -52,8 +52,8 @@ public class MixinGlCommandEncoder {
     //? if >= 26.3 {
     private void polydium$readCustomPass(@Coerce Object pass, CallbackInfo irisCi, CallbackInfo ci) {
     //?} else {
-    /*private void polydium$readCustomPass(@Coerce Object pass, Collection<String> uniforms, CallbackInfoReturnable<Boolean> irisCir, CallbackInfo ci) {
-    *///?}
+    /^private void polydium$readCustomPass(@Coerce Object pass, Collection<String> uniforms, CallbackInfoReturnable<Boolean> irisCir, CallbackInfo ci) {
+    ^///?}
         polydium$customPass = ((RenderPassInterface) pass).iris$getCustomPass();
     }
 
@@ -97,7 +97,7 @@ public class MixinGlCommandEncoder {
     //?}
 
     //? if = 26.2 {
-    /*
+    /^
     @Unique
     private boolean polydium$drawBuffersSet;
 
@@ -119,6 +119,6 @@ public class MixinGlCommandEncoder {
     private void polydium$resetDrawBuffers(CallbackInfoReturnable<?> cir) {
         polydium$drawBuffersSet = false;
     }
-    *///?}
+    ^///?}
 }
-//?}
+*///?}
