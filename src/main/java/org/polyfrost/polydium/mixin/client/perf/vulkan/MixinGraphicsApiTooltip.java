@@ -1,7 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan;
 
 //? if >= 26.4 {
-/*import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.Options;
 import net.minecraft.client.PreferredGraphicsApi;
@@ -21,8 +21,8 @@ public abstract class MixinGraphicsApiTooltip {
         return CommonComponents.joinLines(tooltip, CommonComponents.EMPTY, unavailable);
     }
 }
-*///?} else if >= 26.2 {
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+//?} else if >= 26.2 {
+/*import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.client.Options;
 import net.minecraft.network.chat.Component;
 import org.polyfrost.polydium.client.VulkanAvailability;
@@ -45,4 +45,4 @@ public abstract class MixinGraphicsApiTooltip {
         VulkanPrompt.saved(((Options) (Object) this).preferredGraphicsBackend().get().toString());
     }
 }
-//?}
+*///?}

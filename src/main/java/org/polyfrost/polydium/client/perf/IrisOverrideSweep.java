@@ -1,7 +1,7 @@
 package org.polyfrost.polydium.client.perf;
 
 //? if >= 26.3 && iris {
-import com.mojang.blaze3d.systems.RenderSystem;
+/*import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline;
 import com.mojang.renderpearl.backend.opengl.GlProgram;
 import com.mojang.renderpearl.backend.opengl.GlRenderPipeline;
@@ -156,4 +156,4 @@ public final class IrisOverrideSweep {
         }
     }
 }
-//?}
+*///?}

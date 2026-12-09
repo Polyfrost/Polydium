@@ -1,7 +1,7 @@
 package org.polyfrost.polydium.client.perf;
 
 //? if >= 26.2 && < 26.4 {
-import com.mojang.renderpearl.api.commands.RenderPassDescriptor;
+/*import com.mojang.renderpearl.api.commands.RenderPassDescriptor;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import com.mojang.renderpearl.backend.vulkan.VulkanCommandEncoder;
 import com.mojang.renderpearl.backend.vulkan.VulkanConst;
@@ -289,4 +289,4 @@ public final class VulkanLegacyRendering {
         }
     }
 }
-//?}
+*///?}

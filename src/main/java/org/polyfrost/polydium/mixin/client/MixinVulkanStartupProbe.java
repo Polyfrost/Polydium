@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 //? if >= 26.4 {
-/*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.renderpearl.api.device.BackendCreationException;
 import com.mojang.renderpearl.api.device.GpuBackend;
@@ -16,12 +16,12 @@ import com.mojang.renderpearl.api.device.GpuDebugOptions;
 import com.mojang.renderpearl.api.device.GpuDevice;
 import com.mojang.renderpearl.backend.vulkan.VulkanBackend;
 import org.polyfrost.polydium.client.VulkanAvailability;
-*///?} else if >= 26.2 {
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+//?} else if >= 26.2 {
+/*import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.mojang.renderpearl.api.device.BackendCreationException;
 import org.jspecify.annotations.Nullable;
 import org.polyfrost.polydium.client.VulkanAvailability;
-//?}
+*///?}
 
 @Mixin(Minecraft.class)
 public abstract class MixinVulkanStartupProbe {
@@ -32,7 +32,7 @@ public abstract class MixinVulkanStartupProbe {
     }
 
     //? if >= 26.4 {
-    /*// Vanilla no longer probes Vulkan before the window; the real library load and device creation tell why Vulkan is unavailable
+    // Vanilla no longer probes Vulkan before the window; the real library load and device creation tell why Vulkan is unavailable
     @WrapOperation(method = "<init>", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/device/GpuBackend;loadLibrary()V"))
     private void polydium$recordVulkanLoad(GpuBackend backend, Operation<Void> original) {
         try {
@@ -58,12 +58,12 @@ public abstract class MixinVulkanStartupProbe {
             throw e;
         }
     }
-    *///?} else if >= 26.2 {
-    @ModifyExpressionValue(method = "<init>", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/vulkan/VulkanBackend;checkBackendAvailable()Lcom/mojang/renderpearl/api/device/BackendCreationException;"))
+    //?} else if >= 26.2 {
+    /*@ModifyExpressionValue(method = "<init>", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/vulkan/VulkanBackend;checkBackendAvailable()Lcom/mojang/renderpearl/api/device/BackendCreationException;"))
     private @Nullable BackendCreationException polydium$recordVanillaProbe(@Nullable BackendCreationException unavailable) {
         VulkanAvailability.record(unavailable == null ? null : unavailable.getMessage());
         return unavailable;
     }
-    //?}
+    *///?}
 }
 //?}

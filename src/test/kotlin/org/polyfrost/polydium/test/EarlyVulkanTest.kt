@@ -448,7 +448,7 @@ class EarlyVulkanTest {
         "\t... 10 more",
         "",
         "A detailed walkthrough of the error, its code path and all known details is as follows:",
-        "\tat knot//com.mojang.blaze3d.vulkan.VulkanDevice.submit(VulkanDevice.java:1)",
+        "\tat knot//com.mojang.renderpearl.backend.vulkan.VulkanDevice.submit(VulkanDevice.java:1)",
     )
 
     private val vulkanCrash = listOf(

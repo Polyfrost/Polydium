@@ -13,7 +13,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.CrashReport;
 import net.minecraft.client.Minecraft;
 //? if < 26.4
-import net.minecraft.client.OptionInstance;
+//import net.minecraft.client.OptionInstance;
 import net.minecraft.client.Options;
 import net.minecraft.client.PreferredGraphicsApi;
 import net.minecraft.client.main.GameConfig;
@@ -27,7 +27,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 //? if < 26.4
-import org.spongepowered.asm.mixin.injection.Slice;
+//import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import java.util.Arrays;
@@ -78,7 +78,7 @@ public abstract class MixinAutoVulkan {
     }
 
     //? if >= 26.4 {
-    /*@WrapOperation(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/PreferredGraphicsApi;getBackendsToTry()[Lcom/mojang/renderpearl/api/device/GpuBackend;"))
+    @WrapOperation(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/PreferredGraphicsApi;getBackendsToTry()[Lcom/mojang/renderpearl/api/device/GpuBackend;"))
     private GpuBackend[] polydium$chooseBackends(PreferredGraphicsApi api, Operation<GpuBackend[]> original, @Local(argsOnly = true) GameConfig config) {
         boolean vulkanUnfinished = false;
         if (config.game.forcedGraphicsApi == null) {
@@ -104,8 +104,8 @@ public abstract class MixinAutoVulkan {
         GpuBackend[] backends = original.call(api);
         return vulkanUnfinished ? Arrays.stream(backends).filter(backend -> !(backend instanceof VulkanBackend)).toArray(GpuBackend[]::new) : backends;
     }
-    *///?} else {
-    @WrapOperation(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/OptionInstance;set(Ljava/lang/Object;)V", ordinal = 0), slice = @Slice(
+    //?} else {
+    /*@WrapOperation(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/OptionInstance;set(Ljava/lang/Object;)V", ordinal = 0), slice = @Slice(
         from = @At(value = "CONSTANT", args = "stringValue=Detected unexpected shutdown during last game startup: resetting preferred graphics API to Default")))
     private void polydium$markVanillaReset(OptionInstance<Object> option, Object value, Operation<Void> original) {
         if (!EarlyVulkan.vulkanStartUnfinished()) {
@@ -130,7 +130,7 @@ public abstract class MixinAutoVulkan {
             return Arrays.stream(backends).filter(backend -> !(backend instanceof VulkanBackend)).toArray(GpuBackend[]::new);
         return backends;
     }
-    //?}
+    *///?}
 
     //? if >= 26.3 {
     @WrapOperation(method = "<init>", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/device/GpuBackend;loadLibrary()V"))
@@ -155,7 +155,7 @@ public abstract class MixinAutoVulkan {
     }
 
     //? if < 26.4 {
-    @Inject(method = "onGameLoadFinished", at = @At("HEAD"))
+    /*@Inject(method = "onGameLoadFinished", at = @At("HEAD"))
     private void polydium$restoreDefaultAfterForcedOpenGl(CallbackInfo ci) {
         if (EarlyVulkan.vanillaOpenGl && this.options.preferredGraphicsBackend().get() == PreferredGraphicsApi.OPENGL)
             this.options.preferredGraphicsBackend().set(PreferredGraphicsApi.DEFAULT);
@@ -166,7 +166,7 @@ public abstract class MixinAutoVulkan {
     private void polydium$markVanillaOpenGl(CallbackInfo ci) {
         EarlyVulkan.vanillaOpenGl = true;
     }
-    //?}
+    *///?}
 
     @Inject(method = "saveReport(Ljava/io/File;Lnet/minecraft/CrashReport;I)I", at = @At("HEAD"))
     private static void polydium$keepVulkanOnJavaCrash(CallbackInfoReturnable<Integer> cir, @Local(argsOnly = true) CrashReport crash) {

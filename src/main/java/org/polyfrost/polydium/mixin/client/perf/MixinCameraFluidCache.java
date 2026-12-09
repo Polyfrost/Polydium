@@ -2,7 +2,7 @@ package org.polyfrost.polydium.mixin.client.perf;
 
 // 26.4 computes the camera fog type once per frame itself
 //? if < 26.4 {
-import net.minecraft.client.Camera;
+/*import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 //? if >= 26.1 {
 import net.minecraft.client.renderer.Projection;
@@ -11,7 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 //? if < 1.21.11
-/*import net.minecraft.world.level.BlockGetter;*/
+/^import net.minecraft.world.level.BlockGetter;^/
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -34,7 +34,7 @@ public abstract class MixinCameraFluidCache {
     @Shadow
     private boolean initialized;
     @Shadow
-    private /*? if >= 1.21.11 {*/Level/*?} else {*//*BlockGetter*//*?}*/ level;
+    private /^? if >= 1.21.11 {^/Level/^?} else {^//^BlockGetter^//^?}^/ level;
     @Shadow
     private Vec3 position;
     @Shadow
@@ -60,9 +60,9 @@ public abstract class MixinCameraFluidCache {
     @Shadow
     public abstract Camera.NearPlane getNearPlane(float fov);
     //?} else {
-    /*@Shadow
+    /^@Shadow
     public abstract Camera.NearPlane getNearPlane();
-    *///?}
+    ^///?}
 
     @Unique
     private final BlockPos.MutableBlockPos polydium$checkPos = new BlockPos.MutableBlockPos();
@@ -73,7 +73,7 @@ public abstract class MixinCameraFluidCache {
     @Unique
     private boolean polydium$fluidInitialized;
     @Unique
-    private /*? if >= 1.21.11 {*/Level/*?} else {*//*BlockGetter*//*?}*/ polydium$fluidLevel;
+    private /^? if >= 1.21.11 {^/Level/^?} else {^//^BlockGetter^//^?}^/ polydium$fluidLevel;
     @Unique
     private Vec3 polydium$fluidPosition;
     @Unique
@@ -107,12 +107,12 @@ public abstract class MixinCameraFluidCache {
         float zNear = this.projection.zNear();
         int fov = this.minecraft.options.fov().get();
         //?} else {
-        /*Minecraft minecraft = Minecraft.getInstance();
+        /^Minecraft minecraft = Minecraft.getInstance();
         float width = minecraft.getWindow().getWidth();
         float height = minecraft.getWindow().getHeight();
         float zNear = 0.05F;
         int fov = minecraft.options.fov().get();
-        *///?}
+        ^///?}
         if (this.polydium$fluidFrame == frame
             && this.polydium$fluidTick == tick
             && this.polydium$fluidInitialized == this.initialized
@@ -225,8 +225,8 @@ public abstract class MixinCameraFluidCache {
         //? if >= 26.1 {
         return this.getNearPlane(this.minecraft.options.fov().get().intValue());
         //?} else {
-        /*return this.getNearPlane();
-        *///?}
+        /^return this.getNearPlane();
+        ^///?}
     }
 
     @Unique
@@ -234,8 +234,8 @@ public abstract class MixinCameraFluidCache {
         //? if >= 26.3 {
         return fluid.getHeightForCamera(this.level, pos);
         //?} else {
-        /*return fluid.getHeight(this.level, pos);
-        *///?}
+        /^return fluid.getHeight(this.level, pos);
+        ^///?}
     }
 }
-//?}
+*///?}

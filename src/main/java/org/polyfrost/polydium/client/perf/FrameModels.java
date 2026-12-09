@@ -10,7 +10,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.function.Function;
 //? if < 26.4
-import net.fabricmc.fabric.api.client.renderer.v1.mesh.Mesh;
+//import net.fabricmc.fabric.api.client.renderer.v1.mesh.Mesh;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockModelRenderState;
@@ -118,12 +118,12 @@ public final class FrameModels {
     }
 
     //? if >= 26.4 {
-    /*public record Submission(RenderType renderType, List<BlockStateModelPart> parts, int[] tints, BlockModelRenderState state) {
+    public record Submission(RenderType renderType, List<BlockStateModelPart> parts, int[] tints, BlockModelRenderState state) {
         private static final int SUBMIT_ARGUMENTS = 7;
-    *///?} else {
-    public record Submission(Function<ChunkSectionLayer, RenderType> renderTypes, boolean translucent, List<BlockStateModelPart> parts, Mesh mesh, int[] tints, BlockModelRenderState state) {
+    //?} else {
+    /*public record Submission(Function<ChunkSectionLayer, RenderType> renderTypes, boolean translucent, List<BlockStateModelPart> parts, Mesh mesh, int[] tints, BlockModelRenderState state) {
         private static final int SUBMIT_ARGUMENTS = 9;
-    //?}
+    *///?}
         private static final int FIRST_LIGHT = LightCoordsUtil.pack(3, 11);
         private static final int SECOND_LIGHT = LightCoordsUtil.pack(14, 2);
         private static final int FIRST_OVERLAY = 0x000A0003;
@@ -133,16 +133,16 @@ public final class FrameModels {
 
         public boolean submit(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, int overlayCoords, int outlineColor) {
             //? if >= 26.4 {
-            /*if (this.renderType != RenderTypes.entitySolidZOffsetForward(TextureAtlas.LOCATION_BLOCKS)) {
+            if (this.renderType != RenderTypes.entitySolidZOffsetForward(TextureAtlas.LOCATION_BLOCKS)) {
                 return false;
             }
             collector.submitBlockModel(poseStack, this.renderType, this.parts, this.tints, lightFor(this.state, lightCoords), overlayCoords, outlineColor);
-            *///?} else {
-            if (this.renderTypes.apply(ChunkSectionLayer.SOLID) != RenderTypes.entitySolidZOffsetForward(TextureAtlas.LOCATION_BLOCKS)) {
+            //?} else {
+            /*if (this.renderTypes.apply(ChunkSectionLayer.SOLID) != RenderTypes.entitySolidZOffsetForward(TextureAtlas.LOCATION_BLOCKS)) {
                 return false;
             }
             collector.submitBlockModel(poseStack, this.renderTypes, this.translucent, this.parts, this.mesh, this.tints, lightFor(this.state, lightCoords), overlayCoords, outlineColor);
-            //?}
+            *///?}
             return true;
         }
 
@@ -159,9 +159,9 @@ public final class FrameModels {
             }
 
             //? if >= 26.4 {
-            /*return new Submission(first.renderType, first.parts, first.tints, state);
-            *///?} else
-            return new Submission(first.renderTypes, first.translucent, first.parts, first.mesh, first.tints, state);
+            return new Submission(first.renderType, first.parts, first.tints, state);
+            //?} else
+            //return new Submission(first.renderTypes, first.translucent, first.parts, first.mesh, first.tints, state);
         }
 
         private static Call record(BlockModelRenderState state, int lightCoords, int overlayCoords, int outlineColor) {
@@ -175,12 +175,12 @@ public final class FrameModels {
     }
 
     //? if >= 26.4 {
-    /*private record Call(RenderType renderType, List<BlockStateModelPart> parts, int[] tints, int lightCoords, int overlayCoords, int outlineColor) {
+    private record Call(RenderType renderType, List<BlockStateModelPart> parts, int[] tints, int lightCoords, int overlayCoords, int outlineColor) {
         private boolean sameAs(Call other) {
             return this.renderType == other.renderType && this.parts.equals(other.parts) && Arrays.equals(this.tints, other.tints);
         }
-    *///?} else {
-    private record Call(Function<ChunkSectionLayer, RenderType> renderTypes, boolean translucent, List<BlockStateModelPart> parts, Mesh mesh, int[] tints, int lightCoords, int overlayCoords, int outlineColor) {
+    //?} else {
+    /*private record Call(Function<ChunkSectionLayer, RenderType> renderTypes, boolean translucent, List<BlockStateModelPart> parts, Mesh mesh, int[] tints, int lightCoords, int overlayCoords, int outlineColor) {
         private boolean sameAs(Call other) {
             if (this.translucent != other.translucent || !this.parts.equals(other.parts) || !Arrays.equals(this.tints, other.tints)) {
                 return false;
@@ -194,7 +194,7 @@ public final class FrameModels {
 
             return true;
         }
-    //?}
+    *///?}
 
         private boolean passes(BlockModelRenderState state, int lightCoords, int overlayCoords, int outlineColor) {
             return this.lightCoords == lightFor(state, lightCoords) && this.overlayCoords == overlayCoords && this.outlineColor == outlineColor;
@@ -222,18 +222,18 @@ public final class FrameModels {
             }
 
             //? if >= 26.4 {
-            /*if (args[1] == null) {
+            if (args[1] == null) {
                 return null;
             }
 
             this.call = new Call((RenderType) args[1], (List<BlockStateModelPart>) args[2], (int[]) args[3], (Integer) args[4], (Integer) args[5], (Integer) args[6]);
-            *///?} else {
-            if (args[1] == null || args[4] == null) {
+            //?} else {
+            /*if (args[1] == null || args[4] == null) {
                 return null;
             }
 
             this.call = new Call((Function<ChunkSectionLayer, RenderType>) args[1], (Boolean) args[2], (List<BlockStateModelPart>) args[3], (Mesh) args[4], (int[]) args[5], (Integer) args[6], (Integer) args[7], (Integer) args[8]);
-            //?}
+            *///?}
 
             return null;
         }

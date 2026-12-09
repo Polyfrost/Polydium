@@ -45,7 +45,7 @@ public abstract class MixinSharingContextResolver {
     @WrapOperation(method = {"lambda$visiblePlayers$0", "lambda$visiblePlayers$1"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/network/chat/Component;getString()Ljava/lang/String;", remap = true), require = 0)
     private static String polydium$usernameOrNull(Component component, Operation<String> original) {
         StringBuilder builder = new StringBuilder(16);
-        Optional<?> stopped = component./*? if >= 26.4 {*//*visitUnbounded*//*?} else {*/visit/*?}*/(contents -> {
+        Optional<?> stopped = component./*? if >= 26.4 {*/visitUnbounded/*?} else {*//*visit*//*?}*/(contents -> {
             if (builder.length() + contents.length() > 16)
                 return FormattedText.STOP_ITERATION;
             for (int i = 0; i < contents.length(); i++) {

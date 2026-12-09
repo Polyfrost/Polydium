@@ -40,7 +40,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 //? if >= 26.4
-/*import org.joml.Vector4f;*/
+import org.joml.Vector4f;
 
 import java.util.Optional;
 import java.util.OptionalDouble;
@@ -48,7 +48,7 @@ import java.util.OptionalDouble;
 @Mixin(LevelRenderer.class)
 public abstract class MixinDeferredSky {
     //? if >= 26.4 {
-    /*@Shadow @Final
+    @Shadow @Final
     private GameRenderer gameRenderer;
 
     @WrapOperation(
@@ -73,8 +73,8 @@ public abstract class MixinDeferredSky {
         }
         original.call(frame, pass);
     }
-    *///?} else if >= 26.3 {
-    @Shadow @Final
+    //?} else if >= 26.3 {
+    /*@Shadow @Final
     private GameRenderer gameRenderer;
 
     @Unique
@@ -134,7 +134,7 @@ public abstract class MixinDeferredSky {
             mainPass.set(reopened);
         }
     }
-    //?} else if >= 26.2 {
+    *///?} else if >= 26.2 {
     /*@Shadow @Final
     private LevelTargetBundle targets;
 

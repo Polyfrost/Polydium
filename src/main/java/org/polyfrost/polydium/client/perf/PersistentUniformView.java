@@ -1,9 +1,9 @@
 package org.polyfrost.polydium.client.perf;
 
 //? if >= 1.21.8 && < 26.2 {
-/*import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.opengl.GlBuffer;
+/*import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
+import com.mojang.renderpearl.backend.opengl.GlBuffer;
 import org.polyfrost.polydium.mixin.client.perf.DirectStateAccessInvoker;
 import org.polyfrost.polydium.mixin.client.perf.GlBufferAccessor;
 import org.polyfrost.polydium.mixin.PolydiumMixinPlugin;

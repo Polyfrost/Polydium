@@ -1,7 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan;
 
 //? if >= 26.4 {
-/*import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.logging.LogUtils;
 import com.mojang.renderpearl.backend.vulkan.VulkanDevice;
@@ -28,8 +28,8 @@ public abstract class MixinVulkanLegacyDevice {
         return available && enabledFeatures.extensions().contains("VK_KHR_synchronization2");
     }
 }
-*///?} else if >= 26.2 {
-import com.llamalad7.mixinextras.sugar.Local;
+//?} else if >= 26.2 {
+/*import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.logging.LogUtils;
 import com.mojang.renderpearl.backend.vulkan.VulkanDevice;
 //? if >= 26.3
@@ -75,8 +75,8 @@ public abstract class MixinVulkanLegacyDevice implements VulkanLegacyRendering.D
     private void polydium$detectExtensions(CallbackInfo ci, @Local(argsOnly = true) FeatureSet enabledFeatures) {
         Set<String> extensions = enabledFeatures.extensions();
     //?} else {
-    /*private void polydium$detectExtensions(CallbackInfo ci, @Local(argsOnly = true) Set<String> extensions) {
-    *///?}
+    /^private void polydium$detectExtensions(CallbackInfo ci, @Local(argsOnly = true) Set<String> extensions) {
+    ^///?}
         this.polydium$dynamicRendering = extensions.contains("VK_KHR_dynamic_rendering");
         this.polydium$pushDescriptors = extensions.contains("VK_KHR_push_descriptor");
         VulkanSync.sync2 = extensions.contains("VK_KHR_synchronization2");
@@ -94,4 +94,4 @@ public abstract class MixinVulkanLegacyDevice implements VulkanLegacyRendering.D
         this.polydium$renderPassCache.destroy();
     }
 }
-//?}
+*///?}

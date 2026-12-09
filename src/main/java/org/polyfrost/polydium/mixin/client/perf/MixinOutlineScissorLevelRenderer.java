@@ -62,7 +62,7 @@ public abstract class MixinOutlineScissorLevelRenderer {
     *///?}
 
     //? if >= 26.4 {
-    /*@WrapOperation(method = "blitEntityOutline", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/pipeline/RenderTarget;blitAndBlendToTexture(Lcom/mojang/renderpearl/api/textures/GpuTextureView;)V"))
+    @WrapOperation(method = "blitEntityOutline", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/pipeline/RenderTarget;blitAndBlendToTexture(Lcom/mojang/renderpearl/api/textures/GpuTextureView;)V"))
     private void polydium$blendInsideOutline(RenderTarget target, GpuTextureView output, Operation<Void> original) {
         OutlineScissor.beginBlit();
         try {
@@ -71,8 +71,8 @@ public abstract class MixinOutlineScissorLevelRenderer {
             OutlineScissor.endBlit();
         }
     }
-    *///?} else if >= 26.3 {
-    @WrapOperation(method = "blitEntityOutline", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/pipeline/RenderTarget;blitAndBlendToTexture(Lcom/mojang/renderpearl/api/textures/GpuTextureView;Lcom/mojang/renderpearl/api/textures/GpuTextureView;)V"))
+    //?} else if >= 26.3 {
+    /*@WrapOperation(method = "blitEntityOutline", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/pipeline/RenderTarget;blitAndBlendToTexture(Lcom/mojang/renderpearl/api/textures/GpuTextureView;Lcom/mojang/renderpearl/api/textures/GpuTextureView;)V"))
     private void polydium$blendInsideOutline(RenderTarget target, GpuTextureView color, GpuTextureView depth, Operation<Void> original) {
         OutlineScissor.beginBlit();
         try {
@@ -81,7 +81,7 @@ public abstract class MixinOutlineScissorLevelRenderer {
             OutlineScissor.endBlit();
         }
     }
-    //?} else if >= 26.2 {
+    *///?} else if >= 26.2 {
     /*@WrapOperation(method = "doEntityOutline", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/pipeline/RenderTarget;blitAndBlendToTexture(Lcom/mojang/renderpearl/api/textures/GpuTextureView;Lcom/mojang/renderpearl/api/textures/GpuTextureView;)V"))
     private void polydium$blendInsideOutline(RenderTarget target, GpuTextureView color, GpuTextureView depth, Operation<Void> original) {
         OutlineScissor.beginBlit();
