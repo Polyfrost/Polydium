@@ -2,7 +2,6 @@ package org.polyfrost.polydium.mixin.client.perf.sodium;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.llamalad7.mixinextras.sugar.Local;
 import net.caffeinemc.mods.sodium.client.world.LevelSlice;
 import net.caffeinemc.mods.sodium.client.world.cloned.ChunkRenderContext;
 import net.caffeinemc.mods.sodium.client.world.cloned.ClonedChunkSection;
@@ -30,7 +29,7 @@ public abstract class MixinSharedStateUnpack {
     private SectionStates.Shared[] polydium$held;
 
     @WrapOperation(method = "copySectionData", at = @At(value = "INVOKE", target = "Lnet/caffeinemc/mods/sodium/client/world/LevelSlice;unpackBlockData"), require = 0)
-    private void polydium$shareUnpacked(LevelSlice slice, BlockState[] blockArray, ChunkRenderContext context, ClonedChunkSection section, Operation<Void> original, @Local(argsOnly = true) int sectionIndex) {
+    private void polydium$shareUnpacked(LevelSlice slice, BlockState[] blockArray, ChunkRenderContext context, ClonedChunkSection section, Operation<Void> original, ChunkRenderContext sliceContext, int sectionIndex) {
         if (this.polydium$ownArrays == null) {
             this.polydium$ownArrays = this.blockArrays.clone();
             this.polydium$held = new SectionStates.Shared[this.blockArrays.length];
