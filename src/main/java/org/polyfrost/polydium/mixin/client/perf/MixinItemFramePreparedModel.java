@@ -3,13 +3,13 @@ package org.polyfrost.polydium.mixin.client.perf;
 //? if >= 26.1 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockModelRenderState;
 import net.minecraft.client.renderer.block.BlockModelResolver;
 import net.minecraft.client.renderer.entity.ItemFrameRenderer;
 import net.minecraft.client.renderer.entity.state.ItemFrameRenderState;
+import net.minecraft.world.entity.decoration.ItemFrame;
 import org.polyfrost.polydium.client.perf.FrameModels;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -21,7 +21,7 @@ public abstract class MixinItemFramePreparedModel {
         method = "extractRenderState(Lnet/minecraft/world/entity/decoration/ItemFrame;Lnet/minecraft/client/renderer/entity/state/ItemFrameRenderState;F)V",
         at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/block/BlockModelResolver;updateForItemFrame(Lnet/minecraft/client/renderer/block/BlockModelRenderState;ZZ)V")
     )
-    private void polydium$sharePreparedFrameModel(BlockModelResolver resolver, BlockModelRenderState renderState, boolean glowing, boolean map, Operation<Void> original, @Local(argsOnly = true) ItemFrameRenderState state) {
+    private void polydium$sharePreparedFrameModel(BlockModelResolver resolver, BlockModelRenderState renderState, boolean glowing, boolean map, Operation<Void> original, ItemFrame frame, ItemFrameRenderState state) {
         BlockModelRenderState prepared = FrameModels.prepared(resolver, glowing, map);
         if (prepared != null) {
             ((ItemFrameRenderStateAccessor) state).polydium$setFrameModel(prepared);
@@ -34,7 +34,7 @@ public abstract class MixinItemFramePreparedModel {
         method = "extractRenderState(Lnet/minecraft/world/entity/decoration/ItemFrame;Lnet/minecraft/client/renderer/entity/state/ItemFrameRenderState;F)V",
         at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/block/BlockModelRenderState;clear()V")
     )
-    private void polydium$clearOwnFrameModel(BlockModelRenderState renderState, Operation<Void> original, @Local(argsOnly = true) ItemFrameRenderState state) {
+    private void polydium$clearOwnFrameModel(BlockModelRenderState renderState, Operation<Void> original, ItemFrame frame, ItemFrameRenderState state) {
         original.call(polydium$own(state, renderState));
     }
 

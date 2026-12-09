@@ -2,9 +2,9 @@ package org.polyfrost.polydium.mixin.client.perf.sodium;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.caffeinemc.mods.sodium.api.vertex.buffer.VertexBufferWriter;
 import net.caffeinemc.mods.sodium.api.vertex.format.common.EntityVertex;
@@ -20,8 +20,7 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class MixinDirectVertexCuboid {
     @WrapOperation(method = "renderCuboid", at = @At(value = "INVOKE", target = "Lorg/lwjgl/system/MemoryStack;nmalloc(II)J"))
     private static long polydium$inline$writeIntoTarget(MemoryStack stack, int alignment, int size, Operation<Long> original,
-                                                 @Local(argsOnly = true) VertexBufferWriter writer,
-                                                 @Local(argsOnly = true) ModelCuboid cuboid,
+                                                 PoseStack.Pose pose, VertexBufferWriter writer, ModelCuboid cuboid,
                                                  @Share("polydium$direct") LocalBooleanRef direct) {
         int faces = 0;
         for (int face = 0; face < ModelCuboid.NUM_CUBE_FACES; face++) {
