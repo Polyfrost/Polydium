@@ -499,6 +499,7 @@
     "client.perf.MixinSparkBackgroundProfiler",
     "client.perf.MixinAnimateTickFluid",
     "client.perf.MixinBlockEntityRenderDistance",
+    "client.perf.MixinBlockEntityRenderDistanceCenter",
     "client.perf.MixinBrushableBlockSkip",
     "client.perf.MixinDecalRotationCache",
     "client.perf.MixinEnchantmentEmptyIteration",

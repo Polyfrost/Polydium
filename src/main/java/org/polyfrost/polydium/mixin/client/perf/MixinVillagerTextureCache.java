@@ -1,14 +1,13 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.client.renderer.entity.layers.VillagerProfessionLayer;
 //? if >= 1.21.11 {
 import net.minecraft.resources.Identifier;
 //?} else
 /*import net.minecraft.resources.ResourceLocation;*/
-import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Overwrite;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 
 import java.util.HashMap;
@@ -16,10 +15,6 @@ import java.util.Map;
 
 @Mixin(VillagerProfessionLayer.class)
 public abstract class MixinVillagerTextureCache {
-    @Shadow
-    @Final
-    private String path;
-
     //? if >= 1.21.11 {
     @Unique
     private final Map<String, Map<Identifier, Identifier>> polydium$textures = new HashMap<>();
@@ -28,16 +23,14 @@ public abstract class MixinVillagerTextureCache {
     private final Map<String, Map<ResourceLocation, ResourceLocation>> polydium$textures = new HashMap<>();
     *///?}
 
-    /**
-     * @author Wyvest
-     * @reason Optimize
-     */
-    @SuppressWarnings("checkstyle:NoOverwrite") // TODO: needed?
-    @Overwrite
+    // Vanilla rebuilds the texture path for every villager layer each frame
     //? if >= 1.21.11 {
-    private Identifier getIdentifier(String type, Identifier key) {
-    //?} else
-    /*private ResourceLocation getResourceLocation(String type, ResourceLocation key) {*/
+    @WrapMethod(method = "getIdentifier(Ljava/lang/String;Lnet/minecraft/resources/Identifier;)Lnet/minecraft/resources/Identifier;")
+    private Identifier polydium$inline$cachedTexture(String type, Identifier key, Operation<Identifier> original) {
+    //?} else {
+    /*@WrapMethod(method = "getResourceLocation(Ljava/lang/String;Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/resources/ResourceLocation;")
+    private ResourceLocation polydium$inline$cachedTexture(String type, ResourceLocation key, Operation<ResourceLocation> original) {
+    *///?}
         var textures = this.polydium$textures.get(type);
         if (textures == null) {
             textures = new HashMap<>();
@@ -45,7 +38,7 @@ public abstract class MixinVillagerTextureCache {
         }
         var texture = textures.get(key);
         if (texture == null) {
-            texture = key.withPath(keyPath -> "textures/entity/" + this.path + "/" + type + "/" + keyPath + ".png");
+            texture = original.call(type, key);
             textures.put(key, texture);
         }
         return texture;
