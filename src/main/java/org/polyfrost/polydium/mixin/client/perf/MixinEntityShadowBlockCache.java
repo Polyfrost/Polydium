@@ -42,7 +42,7 @@ public class MixinEntityShadowBlockCache {
         }
         float powerAtDepth = pow - (float) (state.y - pos.getY()) * 0.5F;
         //? if >= 26.1 {
-        float alpha = Mth.clamp(powerAtDepth * 0.5F * Lightmap.getBrightness(level.dimensionType(), entry.brightness()), 0.0F, 1.0F);
+        float alpha = Math.clamp(powerAtDepth * 0.5F * Lightmap.getBrightness(level.dimensionType(), entry.brightness()), 0.0F, 1.0F);
         //?} else {
         /*float alpha = Mth.clamp(powerAtDepth * 0.5F * LightTexture.getBrightness(level.dimensionType(), entry.brightness()), 0.0F, 1.0F);
         *///?}

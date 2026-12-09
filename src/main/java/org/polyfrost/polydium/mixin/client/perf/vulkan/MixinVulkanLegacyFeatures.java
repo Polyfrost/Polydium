@@ -1,6 +1,51 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan;
 
-//? if >= 26.3 {
+//? if >= 26.4 {
+/*import com.mojang.renderpearl.backend.vulkan.VulkanFeatureSets;
+import com.mojang.renderpearl.backend.vulkan.init.FeatureSet;
+import com.mojang.renderpearl.backend.vulkan.init.VulkanFeature;
+import com.mojang.renderpearl.backend.vulkan.init.VulkanPNextStruct;
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Mutable;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+import java.util.HashSet;
+import java.util.Set;
+
+@Mixin(VulkanFeatureSets.class)
+public abstract class MixinVulkanLegacyFeatures {
+    @Shadow
+    @Final
+    @Mutable
+    public static FeatureSet REQUIRED_FEATURESET;
+
+    @Shadow
+    @Final
+    public static VulkanPNextStruct SYNC2_FEATURES_STRUCT;
+
+    @Inject(method = "<clinit>", at = @At("TAIL"))
+    private static void polydium$relaxRequired(CallbackInfo ci) {
+        FeatureSet required = REQUIRED_FEATURESET;
+        Set<String> extensions = new HashSet<>(required.extensions());
+        extensions.remove("VK_KHR_synchronization2");
+        Set<VulkanFeature> features = new HashSet<>(required.features());
+        features.removeIf(feature -> feature.name().equals("synchronization2"));
+        REQUIRED_FEATURESET = new FeatureSet(required.name(), extensions, features, required.condition());
+    }
+
+    @Inject(method = "optionalFeatureSets", at = @At("RETURN"))
+    private static void polydium$enableWhenPresent(CallbackInfoReturnable<Set<FeatureSet>> cir) {
+        cir.getReturnValue().add(new FeatureSet(
+            "KHR Synchronization2", Set.of("VK_KHR_synchronization2"), Set.of(new VulkanFeature(SYNC2_FEATURES_STRUCT, "synchronization2"))
+        ));
+    }
+}
+*///?} else if >= 26.3 {
 import com.mojang.renderpearl.backend.vulkan.VulkanFeatureSets;
 import com.mojang.renderpearl.backend.vulkan.init.FeatureSet;
 import com.mojang.renderpearl.backend.vulkan.init.VulkanFeature;

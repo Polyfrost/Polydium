@@ -21,6 +21,9 @@ public final class EnclosedFluid {
     public static boolean enclosed(BlockGetter level, BlockPos pos, FluidState fluidState, BlockPos.MutableBlockPos neighbor) {
         Fluid fluid = fluidState.getType();
 
+        //? if >= 26.4 {
+        /*if (fluid != Fluids.WATER && fluid != Fluids.LAVA)
+        *///?} else
         if (!fluid.isSame(Fluids.WATER) && !fluid.isSame(Fluids.LAVA))
             return false;
 
@@ -31,6 +34,9 @@ public final class EnclosedFluid {
             return false;
 
         for (Direction direction : NEIGHBORS) {
+            //? if >= 26.4 {
+            /*if (!level.getBlockState(neighbor.setWithOffset(pos, direction)).getFluidState().is(fluid))
+            *///?} else
             if (!level.getBlockState(neighbor.setWithOffset(pos, direction)).getFluidState().getType().isSame(fluid))
                 return false;
         }

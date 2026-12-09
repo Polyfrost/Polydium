@@ -1,10 +1,17 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
 //? if >= 26.3 {
+//? if >= 26.4 {
+/*import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import net.minecraft.client.renderer.pipeline.variant.ParticleRenderPipelineVariant;
+import org.spongepowered.asm.mixin.injection.At;
+import java.util.function.Function;
+*///?} else {
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import net.minecraft.client.particle.SingleQuadParticle;
+//?}
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.feature.QuadParticleFeatureRenderer;
 import net.minecraft.client.renderer.oit.OitStage;
@@ -12,6 +19,16 @@ import org.spongepowered.asm.mixin.Mixin;
 
 @Mixin(QuadParticleFeatureRenderer.class)
 public class MixinParticleOitFallback {
+    //? if >= 26.4 {
+    /*@WrapOperation(method = "drawLayers", at = @At(value = "INVOKE", target = "Ljava/util/function/Function;apply(Ljava/lang/Object;)Ljava/lang/Object;"))
+    private static Object polydium$fallbackOitPipeline(Function<?, ?> provider, Object stage, Operation<Object> original) {
+        Object pipeline = original.call(provider, stage);
+        if (stage instanceof OitStage oitStage && (pipeline == null || pipeline == original.call(provider, null))) {
+            return RenderPipelines.particle(new RenderPipelines.ParticleParameters(ParticleRenderPipelineVariant.TRANSLUCENT, oitStage));
+        }
+        return pipeline;
+    }
+    *///?} else {
     @WrapMethod(method = "getOitPipeline")
     private static RenderPipeline polydium$fallbackOitPipeline(OitStage stage, SingleQuadParticle.Layer layer, Operation<RenderPipeline> original) {
         if (layer.oitPipelineSet() == null) {
@@ -19,5 +36,6 @@ public class MixinParticleOitFallback {
         }
         return original.call(stage, layer);
     }
+    //?}
 }
 //?}

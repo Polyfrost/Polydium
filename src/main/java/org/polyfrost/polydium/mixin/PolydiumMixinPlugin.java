@@ -1022,8 +1022,8 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         }
     }
 
-    // We compile against the unprefixed names. Sodium releases prefix different subsets of them with sodium$ (26.3 all, 26.2 and 1.21.1 only the
-    // instance methods), so each call takes whichever name the installed Sodium has. Several mixins can share a target, so this runs more than once per class.
+    // We compile against the unprefixed names, except on 26.4, whose only Sodium jar is prefixed. Sodium releases prefix different subsets of them
+    // with sodium$ (26.3 and 26.4 all, 26.2 and 1.21.1 only the instance methods), so each call takes whichever name the installed Sodium has. Several mixins can share a target, so this runs more than once per class.
     public static void prefixSodiumWriterCalls(ClassNode targetClass, Set<String> writerMethods) {
         for (MethodNode method : targetClass.methods)
             for (AbstractInsnNode insn : method.instructions)

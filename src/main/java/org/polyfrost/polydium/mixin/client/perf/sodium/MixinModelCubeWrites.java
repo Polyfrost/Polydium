@@ -52,6 +52,7 @@ public abstract class MixinModelCubeWrites {
         if (!SodiumModelParts.CUBOIDS) {
             return cubes;
         }
+        //~ if >= 26.4 'tryOf(' -> 'sodium$tryOf('
         VertexBufferWriter writer = VertexBufferWriter.tryOf(builder/*? if < 1.21.4 {*//*, EntityVertex.FORMAT*//*?}*/);
         if (writer == null) {
             return cubes;

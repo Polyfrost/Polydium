@@ -20,6 +20,8 @@ import com.mojang.renderpearl.api.pipeline.UniformType;
 import org.lwjgl.opengl.GL;
 import org.lwjgl.system.MemoryStack;
 //?}
+//? if >= 26.4
+/*import com.mojang.renderpearl.api.pipeline.RenderPassLayout;*/
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
@@ -47,6 +49,8 @@ public final class OcclusionDepth {
     private static final int PUSH_CONSTANTS = 16;
     private static final int WRITE_RED = 1;
     private static final BindGroupLayout SAMPLER = BindGroupLayout.builder().withUniform("DepthSampler", UniformType.COMBINED_IMAGE_SAMPLER).build();
+    //? if >= 26.4
+    /*private static final RenderPassLayout LAYOUT = RenderPassLayout.simple("Polydium depth downsample", GpuFormat.R32_FLOAT);*/
     private static final RenderPipeline PIPELINE = pipelineBuilder().withLocation(Identifier.fromNamespaceAndPath("polydium", "pipeline/occlusion_depth")).build();
     private static final RenderPipeline FETCH_PIPELINE = pipelineBuilder().withLocation(Identifier.fromNamespaceAndPath("polydium", "pipeline/occlusion_depth_fetch")).withShaderDefine("TEXEL_FETCH").build();
     //?} else if >= 26.2 {
@@ -139,12 +143,15 @@ public final class OcclusionDepth {
     }
 
     private static boolean isCaptureDue() {
+        //? if sodium {
         if (freeSlot() == null || System.nanoTime() - lastCaptureNanos < (captureRequested ? OcclusionCuller.MIN_INTERVAL : OcclusionCuller.captureInterval()))
             return false;
 
         boolean moved = frameX != capturedX || frameY != capturedY || frameZ != capturedZ || !Arrays.equals(FRAME_MATRIX, CAPTURED_MATRIX);
 
         return captureRequested || moved || framesSinceCapture >= STILL_INTERVAL;
+        //?} else
+        //return false;
     }
 
     public static void capture(RenderTarget mainTarget) {
@@ -160,12 +167,21 @@ public final class OcclusionDepth {
         GpuTexture depth = mainTarget.getDepthTexture();
 
         //? if >= 26.3 {
+        //? if >= 26.4 {
+        /*try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Polydium depth downsample", LAYOUT, targetView, Optional.empty());
+             MemoryStack stack = MemoryStack.stackPush()) {
+            ByteBuffer sizes = stack.malloc(PUSH_CONSTANTS);
+
+            sizes.putInt(depth.getWidth(0)).putInt(depth.getHeight(0)).putInt(WIDTH).putInt(HEIGHT).flip();
+            pass.setPipeline(RenderSystem.getCompiledPipeline(canGather() ? PIPELINE : FETCH_PIPELINE, pass.activeSubpass()));
+        *///?} else {
         try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Polydium depth downsample", targetView, Optional.empty());
              MemoryStack stack = MemoryStack.stackPush()) {
             ByteBuffer sizes = stack.malloc(PUSH_CONSTANTS);
 
             sizes.putInt(depth.getWidth(0)).putInt(depth.getHeight(0)).putInt(WIDTH).putInt(HEIGHT).flip();
             pass.setPipeline(RenderSystem.getCompiledPipeline(canGather() ? PIPELINE : FETCH_PIPELINE));
+        //?}
             pass.setUniform("DepthSampler", mainTarget.getDepthTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
             pass.pushConstants(sizes);
             pass.draw(3, 1, 0, 0);
@@ -203,6 +219,10 @@ public final class OcclusionDepth {
         captureDue = false;
         captureRequested = false;
 
+        //? if >= 26.4 {
+        /*RenderSystem.getDevice().createCommandEncoder().copyTextureToBuffer(target, slot.buffer, 0L, 0);
+        RenderSystem.queueFencedTask(() -> complete(slot, captureGeneration));
+        *///?} else
         RenderSystem.getDevice().createCommandEncoder().copyTextureToBuffer(target, slot.buffer, 0L, () -> complete(slot, captureGeneration), 0);
         GpuWaitMeter.addCullCost(System.nanoTime() - start);
     }
@@ -270,6 +290,9 @@ public final class OcclusionDepth {
             .withCull(false)
             .withVertexShader(Identifier.fromNamespaceAndPath("polydium", "core/occlusion_depth"))
             .withFragmentShader(Identifier.fromNamespaceAndPath("polydium", "core/occlusion_depth"))
+            //? if >= 26.4 {
+            /*.withColorTargetState(new ColorTargetState(Optional.empty(), WRITE_RED))
+            *///?} else
             .withColorTargetState(new ColorTargetState(Optional.empty(), GpuFormat.R32_FLOAT, WRITE_RED))
             .withPrimitiveTopology(PrimitiveTopology.TRIANGLES);
     }

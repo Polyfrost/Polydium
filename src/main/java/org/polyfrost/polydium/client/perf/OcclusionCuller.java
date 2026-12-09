@@ -1,6 +1,6 @@
 package org.polyfrost.polydium.client.perf;
 
-//? if >= 1.21.8 {
+//? if >= 1.21.8 && sodium {
 
 //? if >= 26.3
 import net.minecraft.client.Minecraft;
