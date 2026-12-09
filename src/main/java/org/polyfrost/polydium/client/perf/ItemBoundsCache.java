@@ -4,10 +4,10 @@ package org.polyfrost.polydium.client.perf;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Supplier;
-//? if >= 26.1 {
+//? if >= 26.1 && < 26.4 {
 import net.fabricmc.fabric.api.client.renderer.v1.mesh.MutableMesh;
 import net.fabricmc.fabric.impl.client.renderer.LayerRenderStateExtension;
-//?} else {
+//?} else if < 26.1 {
 /*import net.fabricmc.fabric.api.renderer.v1.mesh.MutableMesh;
 import net.fabricmc.fabric.api.renderer.v1.render.FabricLayerRenderState;
 import net.fabricmc.loader.api.FabricLoader;
@@ -35,6 +35,9 @@ public final class ItemBoundsCache {
     }
 
     public static boolean isPlainLayer(ItemStackRenderState.LayerRenderState layer) {
+        //? if >= 26.4 {
+        /*return true;
+        *///?} else {
         if (fabricBroken) {
             return false;
         }
@@ -62,6 +65,7 @@ public final class ItemBoundsCache {
             fabricBroken = true;
             return false;
         }
+        //?}
     }
 
     public static AABB find(Supplier<Vector3fc[]> extents, ItemTransform itemTransform, boolean leftHand, Matrix4f localTransform) {

@@ -1,6 +1,6 @@
 package org.polyfrost.polydium.mixin.client.perf.opengl;
 
-//? if >= 26.3 {
+//? if >= 26.3 && < 26.4 {
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.mojang.renderpearl.backend.opengl.GlStateManager;

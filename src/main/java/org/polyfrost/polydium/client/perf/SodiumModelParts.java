@@ -1,5 +1,6 @@
 package org.polyfrost.polydium.client.perf;
 
+//? if sodium {
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
 import net.caffeinemc.mods.sodium.client.render.immediate.model.ModelCuboid;
 import net.minecraft.client.model.geom.ModelPart;
@@ -53,3 +54,4 @@ public final class SodiumModelParts {
         }
     }
 }
+//?}

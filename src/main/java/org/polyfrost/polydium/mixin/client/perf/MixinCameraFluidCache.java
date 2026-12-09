@@ -1,6 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
-//? if >= 1.21.1 {
+// 26.4 computes the camera fog type once per frame itself
+//? if < 26.4 {
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 //? if >= 26.1 {

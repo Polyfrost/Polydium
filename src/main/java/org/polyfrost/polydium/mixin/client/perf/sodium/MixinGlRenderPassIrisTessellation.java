@@ -1,6 +1,6 @@
 package org.polyfrost.polydium.mixin.client.perf.sodium;
 
-//? if >= 26.2 {
+//? if >= 26.2 && iris {
 import com.mojang.renderpearl.backend.opengl.GlRenderPipeline;
 import net.irisshaders.iris.pipeline.programs.ExtendedShader;
 import org.polyfrost.polydium.client.perf.SodiumGlIndirect;

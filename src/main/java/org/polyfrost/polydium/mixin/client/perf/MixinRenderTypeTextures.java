@@ -14,13 +14,18 @@ import com.mojang.renderpearl.api.textures.GpuSampler;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 //? if >= 26.2
 import org.polyfrost.polydium.client.perf.TextureList;
+//? if < 26.4
 import org.polyfrost.polydium.client.perf.TextureManagerVersion;
 import java.util.List;
 import java.util.Map;
 //? if >= 26.2
 import net.minecraft.client.renderer.rendertype.PreparedRenderType;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
+//? if >= 26.4 {
+/*import net.minecraft.client.renderer.texture.TextureHandle;
+*///?} else {
 import net.minecraft.client.renderer.texture.AbstractTexture;
+//?}
 import net.minecraft.client.renderer.texture.TextureManager;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -51,6 +56,7 @@ public abstract class MixinRenderTypeTextures {
     @Unique
     private RenderSetupBindingAccessor[] polydium$bindings;
 
+    //? if < 26.4 {
     @Unique
     private AbstractTexture[] polydium$textures;
 
@@ -59,6 +65,7 @@ public abstract class MixinRenderTypeTextures {
 
     @Unique
     private int polydium$texturesVersion;
+    //?}
 
     //? if >= 26.2 {
     @WrapMethod(method = "prepareTextures")
@@ -99,6 +106,7 @@ public abstract class MixinRenderTypeTextures {
         this.polydium$names = names;
     }
 
+    //? if < 26.4 {
     @Unique
     private AbstractTexture[] polydium$resolve(TextureManager textureManager) {
         TextureManagerVersion version = (TextureManagerVersion) textureManager;
@@ -118,6 +126,7 @@ public abstract class MixinRenderTypeTextures {
 
         return textures;
     }
+    //?}
 
     //? if >= 26.2 {
     @Unique
@@ -133,6 +142,16 @@ public abstract class MixinRenderTypeTextures {
         if (this.useLightmap && !polydium$same(prepared.get(index++), "Sampler2", lightmapTexture, samplerCache.getClampToEdge(FilterMode.LINEAR)))
             return false;
 
+        //? if >= 26.4 {
+        /*// Handles are replaced on every resource reload, so they are looked up each time instead of cached.
+        for (int binding = 0; binding < this.polydium$names.length; binding++) {
+            TextureHandle texture = textureManager.getTexture(this.polydium$bindings[binding].polydium$location());
+            GpuSampler samplerOverride = this.polydium$bindings[binding].polydium$sampler().get();
+
+            if (!polydium$same(prepared.get(index++), this.polydium$names[binding], texture.textureView(), samplerOverride != null ? samplerOverride : texture.sampler()))
+                return false;
+        }
+        *///?} else {
         AbstractTexture[] textures = this.polydium$resolve(textureManager);
 
         for (int binding = 0; binding < this.polydium$names.length; binding++) {
@@ -142,6 +161,7 @@ public abstract class MixinRenderTypeTextures {
             if (!polydium$same(prepared.get(index++), this.polydium$names[binding], texture.getTextureView(), samplerOverride != null ? samplerOverride : texture.getSampler()))
                 return false;
         }
+        //?}
 
         return true;
     }

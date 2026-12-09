@@ -7,8 +7,16 @@ import java.util.Collection;
 import java.util.IdentityHashMap;
 import java.util.List;
 import net.minecraft.client.gui.components.debug.DebugEntryFps;
+//? if >= 26.4 {
+/*import java.util.function.Consumer;
+import net.minecraft.client.gui.components.debug.DebugCustomRenderer;
+import net.minecraft.client.gui.components.debug.DebugFact;
+import net.minecraft.client.gui.components.debug.DebugGroup;
+import net.minecraft.network.chat.Component;
+*///?}
 import net.minecraft.client.gui.components.debug.DebugScreenDisplayer;
 import net.minecraft.client.gui.components.debug.DebugScreenEntry;
+//? if < 26.4
 import net.minecraft.resources.Identifier;
 
 // Ported from Argentum with permission from rdh
@@ -30,7 +38,7 @@ public final class DebugEntryCache {
 
     public static boolean replay(DebugScreenEntry entry, DebugScreenDisplayer displayer, Object level, Object clientChunk, Object serverChunk, long now, long interval) {
         Recording recording = RECORDINGS.get(entry);
-        if (recording == null || now - recording.at >= interval
+        if (recording == null || recording.live || now - recording.at >= interval
                 || !recording.level.refersTo(level) || !recording.clientChunk.refersTo(clientChunk) || !recording.serverChunk.refersTo(serverChunk)) {
             return false;
         }
@@ -58,6 +66,7 @@ public final class DebugEntryCache {
         private final WeakReference<Object> serverChunk;
         private final long at;
         private DebugScreenDisplayer target;
+        private boolean live;
 
         Recording(DebugScreenDisplayer target, Object level, Object clientChunk, Object serverChunk, long at) {
             this.target = target;
@@ -74,6 +83,62 @@ public final class DebugEntryCache {
             this.target.addPriorityLine(line);
         }
 
+        //? if >= 26.4 {
+        /*@Override
+        public void addToGroup(DebugGroup group, Collection<String> lines) {
+            List<String> copy = List.copyOf(lines);
+            this.lines.add(group);
+            this.lines.add(copy);
+            this.target.addToGroup(group, copy);
+        }
+
+        @Override
+        public void addToGroup(DebugGroup group, String line) {
+            this.lines.add(group);
+            this.lines.add(line);
+            this.target.addToGroup(group, line);
+        }
+
+        @Override
+        public void addFactToGroup(DebugGroup group, String name, Consumer<DebugFact> builder) {
+            DebugFact built = new DebugFact();
+            builder.accept(built);
+            Fact fact = new Fact(name, built.result());
+            this.lines.add(group);
+            this.lines.add(fact);
+            this.target.addFactToGroup(group, name, fact::fill);
+        }
+
+        @Override
+        public void addToGroup(DebugGroup group, DebugCustomRenderer renderer) {
+            this.live = true;
+            this.target.addToGroup(group, renderer);
+        }
+
+        // the only other values recorded are the List<String> copies from addToGroup
+        @SuppressWarnings("unchecked")
+        void replay(DebugScreenDisplayer displayer) {
+            for (int i = 0, size = this.lines.size(); i < size; i += 2) {
+                Object kind = this.lines.get(i);
+                Object value = this.lines.get(i + 1);
+                if (kind == PRIORITY) {
+                    displayer.addPriorityLine((String) value);
+                } else if (value instanceof String line) {
+                    displayer.addToGroup((DebugGroup) kind, line);
+                } else if (value instanceof Fact fact) {
+                    displayer.addFactToGroup((DebugGroup) kind, fact.name, fact::fill);
+                } else {
+                    displayer.addToGroup((DebugGroup) kind, (Collection<String>) value);
+                }
+            }
+        }
+
+        private record Fact(String name, Component result) {
+            void fill(DebugFact fact) {
+                fact.text(this.result);
+            }
+        }
+        *///?} else {
         @Override
         public void addLine(String line) {
             this.lines.add(REGULAR);
@@ -111,6 +176,7 @@ public final class DebugEntryCache {
                 }
             }
         }
+        //?}
     }
 }
 //?}

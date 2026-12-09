@@ -77,6 +77,8 @@ class EarlyVulkanTest {
     private fun useRealGpuCheck() {
         assumeFalse(System.getProperty("os.name", "").startsWith("Mac") && System.getProperty("os.arch") == "aarch64")
         System.clearProperty("polydium.vulkanEligible")
+        // OSHI finds its platform provider through the context class loader, which is Knot in the game
+        Thread.currentThread().contextClassLoader = EarlyVulkanPreLaunch::class.java.classLoader
     }
 
     @Test
