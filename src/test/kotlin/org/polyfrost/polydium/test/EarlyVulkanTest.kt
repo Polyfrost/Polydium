@@ -77,6 +77,8 @@ class EarlyVulkanTest {
     private fun useRealGpuCheck() {
         assumeFalse(System.getProperty("os.name", "").startsWith("Mac") && System.getProperty("os.arch") == "aarch64")
         System.clearProperty("polydium.vulkanEligible")
+        // OSHI finds its platform provider through the context class loader, which is Knot in the game
+        Thread.currentThread().contextClassLoader = EarlyVulkanPreLaunch::class.java.classLoader
     }
 
     @Test
@@ -446,7 +448,7 @@ class EarlyVulkanTest {
         "\t... 10 more",
         "",
         "A detailed walkthrough of the error, its code path and all known details is as follows:",
-        "\tat knot//com.mojang.blaze3d.vulkan.VulkanDevice.submit(VulkanDevice.java:1)",
+        "\tat knot//com.mojang.renderpearl.backend.vulkan.VulkanDevice.submit(VulkanDevice.java:1)",
     )
 
     private val vulkanCrash = listOf(

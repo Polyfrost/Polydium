@@ -5,7 +5,7 @@ package org.polyfrost.polydium.mixin.client.perf.vulkan;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vulkan.VulkanBindGroupLayout;
-import com.mojang.blaze3d.vulkan.VulkanDevice;
+import com.mojang.renderpearl.backend.vulkan.VulkanDevice;
 import org.lwjgl.vulkan.VkDescriptorSetLayoutCreateInfo;
 import org.polyfrost.polydium.client.perf.VulkanLegacyRendering;
 import org.spongepowered.asm.mixin.Mixin;

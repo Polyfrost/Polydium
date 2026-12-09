@@ -48,6 +48,8 @@ public final class EarlyVulkan implements LanguageAdapter {
     private static final Pattern STACK_FRAME = Pattern.compile("^\\s+at (?:\\S*//)?([\\w.$]+)\\.([\\w$<>]+)\\(");
 
     private static Boolean vulkanAtStartup;
+    public static boolean backendChanged;
+    public static boolean openGlOnce;
 
     //? if >= 26.2 {
     private static List<String> createdOptions;
@@ -113,6 +115,7 @@ public final class EarlyVulkan implements LanguageAdapter {
     }
 
     public static void markFailed(String reason) {
+        backendChanged = true;
         LoggerFactory.getLogger("polydium/vulkan").warn("Resetting graphics API to Default: {}", reason);
         try {
             Files.createDirectories(marker().getParent());
@@ -315,6 +318,7 @@ public final class EarlyVulkan implements LanguageAdapter {
             if (vulkan && startFailed && vulkanStartUnfinished()) {
                 if (consumeVulkanWorked()) {
                     LoggerFactory.getLogger("polydium/vulkan").warn("Last Vulkan startup did not finish: starting on OpenGL once, keeping Vulkan selected");
+                    openGlOnce = true;
                     markVulkanStart(false);
                 } else {
                     markFailed("last game startup did not finish");
@@ -501,6 +505,7 @@ public final class EarlyVulkan implements LanguageAdapter {
         Files.writeString(marker(), vulkan ? "" : "no");
         if (!vulkan)
             return;
+        backendChanged = Files.exists(options);
         //? if >= 26.2 {
         if (irisRetry)
             Files.writeString(irisRetryFile(), "");
@@ -645,6 +650,7 @@ public final class EarlyVulkan implements LanguageAdapter {
         if (index >= 0 && !lines.get(index).contains("default"))
             return;
         LoggerFactory.getLogger("polydium/vulkan").warn("Last startup crashed loading the OpenGL driver: switching to Vulkan");
+        backendChanged = true;
         writeBackend(options, lines, index, "vulkan");
     }
     //?}

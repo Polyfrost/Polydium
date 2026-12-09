@@ -7,18 +7,18 @@ import org.polyfrost.polydium.client.perf.gpuprofile.GpuProfiler;
 import org.polyfrost.polydium.client.perf.VulkanDescriptorWrites;
 import org.polyfrost.polydium.client.perf.VulkanDynamicState;
 import org.polyfrost.polydium.vulkan.compat.RenderArea;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.shaders.UniformType;
 import org.polyfrost.polydium.vulkan.compat.GpuQueryPool;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderPassBackend;
+import com.mojang.renderpearl.api.commands.RenderPass;
+import com.mojang.renderpearl.backend.api.RenderPassBackend;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import com.mojang.blaze3d.textures.GpuSampler;
-import com.mojang.blaze3d.textures.GpuTexture;
-import com.mojang.blaze3d.textures.GpuTextureView;
+import com.mojang.renderpearl.api.textures.GpuSampler;
+import com.mojang.renderpearl.api.textures.GpuTexture;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import org.polyfrost.polydium.vulkan.checkpoints.CheckpointExtension;
 import java.nio.IntBuffer;
 import java.nio.LongBuffer;
@@ -209,9 +209,8 @@ public class VulkanRenderPass implements RenderPassBackend {
     this.requestedPipeline = null;
     VulkanRenderPipeline previous = this.pipeline;
     this.pipeline = this.device.getOrCompilePipeline(pipeline);
-    if (!this.pipeline.isValid()) {
-      throw new IllegalStateException("Pipeline is not valid (may contain invalid shaders?)");
-    } else {
+    // Matches vanilla GL: a pipeline whose shaders failed to compile (already logged by the device) skips its draws instead of crashing.
+    if (this.pipeline.isValid()) {
       if (this.pipeline != previous) {
         this.anyDescriptorDirty = true;
       }
@@ -369,8 +368,8 @@ public class VulkanRenderPass implements RenderPassBackend {
       VK12.vkCmdDrawIndexed(this.commandBuffer(), indexCount, instanceCount, firstIndex, vertexOffset, firstInstance);
       if (profiled)
         GpuProfiler.end(this.commandBuffer);
-    } else {
-      throw new IllegalStateException("Pipeline is missing or not valid");
+    } else if (this.pipeline == null) {
+      throw new IllegalStateException("Pipeline is missing");
     }
   }
 
@@ -386,8 +385,8 @@ public class VulkanRenderPass implements RenderPassBackend {
       );
       if (profiled)
         GpuProfiler.end(this.commandBuffer);
-    } else {
-      throw new IllegalStateException("Pipeline is missing or not valid");
+    } else if (this.pipeline == null) {
+      throw new IllegalStateException("Pipeline is missing");
     }
   }
 
@@ -396,6 +395,7 @@ public class VulkanRenderPass implements RenderPassBackend {
   }
 
   public void pushConstants(final long address, final int size) {
+    if (this.pipeline == null || !this.pipeline.isValid()) return;
     VK12.nvkCmdPushConstants(this.commandBuffer(), this.pipeline.pipelineLayout(), VK12.VK_SHADER_STAGE_ALL, 0, size, address);
   }
 
@@ -411,8 +411,8 @@ public class VulkanRenderPass implements RenderPassBackend {
       );
       if (profiled)
         GpuProfiler.end(this.commandBuffer);
-    } else {
-      throw new IllegalStateException("Pipeline is missing or not valid");
+    } else if (this.pipeline == null) {
+      throw new IllegalStateException("Pipeline is missing");
     }
   }
 
@@ -424,6 +424,7 @@ public class VulkanRenderPass implements RenderPassBackend {
     final Collection<String> dynamicUniforms,
     final T uniformArgument
   ) {
+    if (this.pipeline != null && !this.pipeline.isValid()) return;
     boolean profiled = GpuProfileFlag.ENABLED && GpuProfiler.recording;
     if (profiled)
       GpuProfiler.beginDraw(this.commandBuffer, draws.size());
@@ -507,8 +508,8 @@ public class VulkanRenderPass implements RenderPassBackend {
       );
       if (profiled)
         GpuProfiler.end(this.commandBuffer);
-    } else {
-      throw new IllegalStateException("Pipeline is missing or not valid");
+    } else if (this.pipeline == null) {
+      throw new IllegalStateException("Pipeline is missing");
     }
   }
 
@@ -526,8 +527,8 @@ public class VulkanRenderPass implements RenderPassBackend {
       VK12.vkCmdDrawIndirect(this.commandBuffer(), ((VulkanGpuBuffer)commands.buffer()).vkBuffer(), commands.offset(), drawCount, VkDrawIndirectCommand.SIZEOF);
       if (profiled)
         GpuProfiler.end(this.commandBuffer);
-    } else {
-      throw new IllegalStateException("Pipeline is missing or not valid");
+    } else if (this.pipeline == null) {
+      throw new IllegalStateException("Pipeline is missing");
     }
   }
 

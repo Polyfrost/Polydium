@@ -73,6 +73,11 @@ public class PolydiumToggles {
     //? if >= 1.21.10
     @Switch(title = "Overlapped Particle Ticking", description = "Runs Particle Core's particle tick on its own high-priority threads and lets it keep running while the frame's other rendering work starts, collecting particles for drawing only when they are submitted.")
     public static boolean particleTickOverlap = true;
+    //? if >= 1.21.10
+    @Switch(title = "Parallel Particle Extraction", description = "Collects large particle groups for drawing on several threads.")
+    public static boolean particleParallelExtract = true;
+    @Switch(title = "Direct Model Part Rendering", description = "Renders an entity model's child parts directly instead of through each part's full render call.")
+    public static boolean modelFastChildren = true;
     @Switch(title = "Synced Data Copies", description = "Reads entity flags, custom names and display view ranges from plain copies instead of the synced entity data table.")
     public static boolean syncedDataCopies = true;
     @Switch(title = "Parallel Block State Caches", description = "Builds the shape and light caches of all block states on all cores at startup.")
@@ -86,6 +91,12 @@ public class PolydiumToggles {
     public static boolean nearestPlaneQuadOrder = true;
     @Switch(title = "Indirect Terrain Draws", description = "With Sodium on OpenGL, has the GPU read terrain draw commands from a buffer instead of passing each one through the driver.")
     public static boolean glIndirectTerrain = true;
+    //? if >= 26.3
+    @Switch(title = "NVIDIA Persistent Buffers", description = "On OpenGL with an NVIDIA GPU, keeps the persistently mapped buffers vanilla turns off there, so per-draw data is written straight into GPU memory. Off by default: vanilla turned it off there for lag spikes (MC-307596). Applies after restarting the game.")
+    public static boolean glNvidiaBufferStorage = false;
+    //? if >= 26.3
+    @Switch(title = "Fewer Framebuffer Switches", description = "On OpenGL, stops clears and screenshots switching back to the screen's framebuffer when they finish; the next pass switches to its own anyway.")
+    public static boolean glLazyFramebufferUnbind = true;
     //? if >= 26.2
     @Switch(title = "Background Vertex Copy", description = "On Vulkan, copies the world's entity, text, item and particle vertices into GPU memory on a separate thread while terrain is prepared.")
     public static boolean backgroundVertexCopy = true;
