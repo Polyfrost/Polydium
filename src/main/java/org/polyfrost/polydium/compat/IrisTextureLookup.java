@@ -1,6 +1,6 @@
 package org.polyfrost.polydium.compat;
 
-//? if >= 26.3 && iris {
+//? if = 26.3 && iris {
 /*import com.mojang.renderpearl.api.textures.GpuTexture;
 import net.irisshaders.iris.pbr.TextureTracker;
 import net.minecraft.client.renderer.texture.AbstractTexture;
