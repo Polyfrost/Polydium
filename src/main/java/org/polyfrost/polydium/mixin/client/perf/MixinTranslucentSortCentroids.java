@@ -10,8 +10,8 @@ import org.joml.Vector3f;
 import org.polyfrost.polydium.client.perf.SortCentroidScope;
 *///?}
 import com.mojang.blaze3d.vertex.MeshData;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
-import com.mojang.renderpearl.api.vertex.VertexFormatElement;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
 import org.lwjgl.system.MemoryUtil;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;

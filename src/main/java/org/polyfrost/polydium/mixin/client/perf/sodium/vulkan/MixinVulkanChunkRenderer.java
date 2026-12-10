@@ -3,17 +3,19 @@ package org.polyfrost.polydium.mixin.client.perf.sodium.vulkan;
 //? if >= 26.1 {
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.textures.GpuSampler;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
+import com.mojang.renderpearl.api.textures.GpuSampler;
 import net.caffeinemc.mods.sodium.client.gl.buffer.GlTexelBuffer;
 import net.caffeinemc.mods.sodium.client.gl.device.CommandList;
 import net.caffeinemc.mods.sodium.client.render.chunk.ChunkRenderMatrices;
 import net.caffeinemc.mods.sodium.client.render.chunk.DefaultChunkRenderer;
 import net.caffeinemc.mods.sodium.client.render.chunk.SharedQuadIndexBuffer;
 import net.caffeinemc.mods.sodium.client.render.chunk.lists.ChunkRenderListIterable;
+import net.caffeinemc.mods.sodium.client.render.chunk.terrain.DefaultTerrainRenderPasses;
 import net.caffeinemc.mods.sodium.client.render.chunk.terrain.TerrainRenderPass;
 import net.caffeinemc.mods.sodium.client.render.viewport.CameraTransform;
 import net.caffeinemc.mods.sodium.client.util.FogParameters;
+import org.polyfrost.polydium.client.perf.OcclusionCuller;
 import org.polyfrost.polydium.vulkan.VulkanActive;
 import org.polyfrost.polydium.vulkan.sodium.SodiumVulkan;
 import org.spongepowered.asm.mixin.Final;
@@ -36,6 +38,9 @@ public abstract class MixinVulkanChunkRenderer {
                     uniformBuffer, sectionTimeInfoTexture);
             return;
         }
+
+        if (renderPass == DefaultTerrainRenderPasses.SOLID)
+            OcclusionCuller.cull(renderLists, matrices, camera.x, camera.y, camera.z);
 
         SodiumVulkan.render(commandList, renderLists, renderPass, camera, indexedRenderingEnabled, this.sharedIndexBuffer,
                 terrainSampler, uniformBuffer);

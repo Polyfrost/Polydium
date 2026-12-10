@@ -1,7 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.sodium;
 
-//? if >= 26.2 {
-import com.mojang.renderpearl.backend.opengl.GlRenderPipeline;
+//? if >= 26.2 && iris {
+/*import com.mojang.renderpearl.backend.opengl.GlRenderPipeline;
 import net.irisshaders.iris.pipeline.programs.ExtendedShader;
 import org.polyfrost.polydium.client.perf.SodiumGlIndirect;
 import org.polyfrost.polydium.compat.Mods;
@@ -25,4 +25,4 @@ public abstract class MixinGlRenderPassIrisTessellation {
         SodiumGlIndirect.irisTessellation = polydium$IRIS && pipeline.program() instanceof ExtendedShader shader && shader.usesTessellation();
     }
 }
-//?}
+*///?}

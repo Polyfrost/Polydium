@@ -41,15 +41,9 @@ public abstract class MixinTransformDirectWrite {
     @Final
     private Matrix4fc textureMatrix;
 
-    //? if < 1.21.11 {
-    /*@Shadow
-    @Final
-    private float lineWidth;
-    *///?}
-
     @Inject(method = "write", at = @At("HEAD"), cancellable = true)
     private void polydium$writeDirect(ByteBuffer buffer, CallbackInfo ci) {
-        if (TransformWrites.write(buffer, this.modelView, this.colorModulator, this.modelOffset, this.textureMatrix/*? if < 1.21.11 {*//*, this.lineWidth*//*?}*/)) {
+        if (TransformWrites.write(buffer, this.modelView, this.colorModulator, this.modelOffset, this.textureMatrix)) {
             ci.cancel();
         }
     }

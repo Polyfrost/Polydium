@@ -18,10 +18,12 @@ import com.mojang.renderpearl.backend.vulkan.checkpoints.CheckpointExtension;
 import org.joml.Vector4fc;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.vulkan.VkCommandBuffer;
-import org.lwjgl.vulkan.VkRect2D;
+//? if < 26.4 {
+/*import org.lwjgl.vulkan.VkRect2D;
 import org.lwjgl.vulkan.VkRenderingInfo;
-import org.polyfrost.polydium.client.perf.VulkanDeferral;
 import org.polyfrost.polydium.client.perf.VulkanLegacyRendering;
+*///?}
+import org.polyfrost.polydium.client.perf.VulkanDeferral;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -126,7 +128,8 @@ public abstract class MixinVulkanDeferral implements VulkanDeferral.Host {
         this.polydium$deferral.sampled(view);
     }
 
-    @Override
+    //? if < 26.4 {
+    /*@Override
     public boolean polydium$dynamicRendering() {
         return ((VulkanLegacyRendering.Device) this.device).polydium$dynamicRendering();
     }
@@ -135,6 +138,7 @@ public abstract class MixinVulkanDeferral implements VulkanDeferral.Host {
     public void polydium$beginLegacyRenderPass(MemoryStack stack, RenderPassDescriptor descriptor, VkRect2D renderArea) {
         VulkanLegacyRendering.beginRenderPass(this.device, (VulkanCommandEncoder) (Object) this, this.currentCommandBuffer, descriptor, renderArea);
     }
+    *///?}
 
     @Inject(method = "commandBuffer", at = @At("HEAD"))
     private void polydium$flushBeforeCommand(CallbackInfoReturnable<VkCommandBuffer> cir) {
@@ -196,13 +200,15 @@ public abstract class MixinVulkanDeferral implements VulkanDeferral.Host {
         return pass != null ? pass : original.call(descriptor);
     }
 
-    @WrapOperation(method = "createRenderPass", at = @At(value = "INVOKE", target = "Lorg/lwjgl/vulkan/KHRDynamicRendering;vkCmdBeginRenderingKHR(Lorg/lwjgl/vulkan/VkCommandBuffer;Lorg/lwjgl/vulkan/VkRenderingInfo;)V"))
+    //? if < 26.4 {
+    /*@WrapOperation(method = "createRenderPass", at = @At(value = "INVOKE", target = "Lorg/lwjgl/vulkan/KHRDynamicRendering;vkCmdBeginRenderingKHR(Lorg/lwjgl/vulkan/VkCommandBuffer;Lorg/lwjgl/vulkan/VkRenderingInfo;)V"))
     private void polydium$attachmentLayouts(VkCommandBuffer commandBuffer, VkRenderingInfo renderingInfo, Operation<Void> original, @Local(argsOnly = true) RenderPassDescriptor descriptor) {
         if (this.polydium$dynamicRendering()) {
             this.polydium$deferral.beginRendering(commandBuffer, renderingInfo, descriptor);
         }
         original.call(commandBuffer, renderingInfo);
     }
+    *///?}
 
     @Inject(method = "createRenderPass", at = @At("RETURN"))
     private void polydium$rememberDescriptor(RenderPassDescriptor descriptor, CallbackInfoReturnable<RenderPassBackend> cir) {

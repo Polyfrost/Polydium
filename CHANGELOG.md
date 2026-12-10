@@ -1,19 +1,17 @@
-## Unreleased changes
-- Fixed GUI item icons overlapping with PolyCompose's enlarged icons
-- Enchanted flat items in GUIs are now cached, with the glint drawn on top (1.21.8+)
+## 1.4.40
+- Added support for Minecraft 26.4, including Sodium 0.9.4 but not Iris yet
+- Improved recovery when the game didn't finish starting on Vulkan
 
-## 1.4.27
-- Stopped Hotwire from opening over the main menu on first launches
+## 1.4.39
+- Fixed a crash on Vulkan when a resource pack shader fails to compile
 
-## 1.4.26
-- Fixed a likely GPU hang from indirect draws on Intel Mesa
-- Fixed terrain flickering on OpenGL without buffer storage, such as Intel UHD on Windows
-- Fixed a Flashback crash when its ImGui library can't load
-- Fixed Xaero's World Map caches under Vulkan for 1.44 and above
-- Fixed a crash on Vulkan device loss
-- Fixed pack core shaders on Vulkan that use built-in uniforms or line continuations
-- Cheaper Sodium section copy cache cleanup on versions below 26.1
-- Smoother frame pacing with the frame limiter, and under Ixeris
-- Better frame pacing under Slipstream on macOS
-- Faster texture loading through quicker mip coverage and solidify
-- Raw OpenGL toasts now show readable mod names
+## 1.4.38
+- Added support for Sodium 0.9.4 on Minecraft 26.1.2 and 26.2, and Sodium 0.8.14 on Minecraft 1.21.1
+- Improved particle rendering performance by collecting large particle groups on several threads
+- Improved entity rendering performance
+- Improved OpenGL performance on Minecraft 26.3 by skipping redundant framebuffer switches
+- Added an option to keep persistent buffers on NVIDIA with OpenGL on Minecraft 26.3 (off by default)
+
+## 1.4.37
+- Fixed a crash on OpenGL with mods that use Render Chest for glow such as SBO, Skyblocker, and SkyHanni
+- Fixed glow from mods that use Render Chest such as SBO, Skyblocker, and SkyHanni not working

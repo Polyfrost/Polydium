@@ -41,7 +41,7 @@ public class MixinTransformEquality {
                 || Objects.equals(a.modelOffset(), b.modelOffset())
                 && Objects.equals(a.colorModulator(), b.colorModulator())
                 && Objects.equals(a.modelView(), b.modelView())
-                && Objects.equals(a.textureMatrix(), b.textureMatrix())/*? if < 1.21.11 {*//* && Float.compare(a.lineWidth(), b.lineWidth()) == 0*//*?}*/;
+                && Objects.equals(a.textureMatrix(), b.textureMatrix());
         }
         return original.call(last, data);
     }

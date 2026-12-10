@@ -16,6 +16,7 @@ import org.objectweb.asm.Opcodes;
 import org.polyfrost.polydium.client.PolydiumToggles;
 import org.polyfrost.polydium.client.perf.FramePath;
 import org.polyfrost.polydium.client.perf.PresentThread;
+import org.polyfrost.polydium.client.perf.VulkanHooks;
 import org.slf4j.Logger;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -82,7 +83,7 @@ public abstract class MixinMinecraftPresentThread {
             FramePath.reset();
         }
 
-        boolean worker = FramePath.beginFrame(PresentThread.canDeferAcquire(this.windowSurface));
+        boolean worker = FramePath.beginFrame(PresentThread.canDeferAcquire(this.windowSurface) && VulkanHooks.allowPresentThread());
 
         this.polydium$frameAcquiredEarly = this.polydium$imageAcquiredEarly || this.polydium$earlyAcquireFailure != null;
         this.polydium$acquireDeferred = !needsReconfiguring && worker && !this.polydium$frameAcquiredEarly;
@@ -157,7 +158,11 @@ public abstract class MixinMinecraftPresentThread {
             return;
         }
 
-        if (this.windowSurface.isAcquired())
+        //? if >= 26.4 {
+        // The DXGI surface has no present hand-off, so only the Vulkan swapchain may arm it
+        if (PresentThread.vulkanSurface && this.windowSurface.isAcquired())
+        //?} else
+        //if (this.windowSurface.isAcquired())
             PresentThread.arm(this.windowSurface);
 
         try {

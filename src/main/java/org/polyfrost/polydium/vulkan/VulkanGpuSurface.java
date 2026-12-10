@@ -5,9 +5,11 @@ import org.polyfrost.polydium.vulkan.compat.GpuSurface;
 import org.polyfrost.polydium.vulkan.compat.GpuSurfaceBackend;
 import org.polyfrost.polydium.vulkan.compat.SurfaceException;
 import org.polyfrost.polydium.client.perf.VulkanDeferral;
-import com.mojang.blaze3d.textures.GpuTextureView;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import net.minecraft.client.Minecraft;
+import org.polyfrost.polydium.client.perf.VulkanHooks;
 import org.polyfrost.polydium.client.perf.VulkanSync;
+import org.polyfrost.polydium.compat.CwbBorderlessPresent;
 import org.polyfrost.polydium.client.perf.gpuprofile.GpuProfileFlag;
 import org.polyfrost.polydium.client.perf.gpuprofile.GpuProfiler;
 import org.polyfrost.polydium.vulkan.checkpoints.CheckpointExtension;
@@ -194,6 +196,7 @@ public class VulkanGpuSurface implements GpuSurfaceBackend {
     this.closeDirectPresenter();
     if (this.swapchain != 0L) {
       this.device.graphicsQueue().waitIdle();
+      VulkanHooks.beforeDestroySwapchain(this.device.vkDevice(), this.swapchain);
       KHRSwapchain.vkDestroySwapchainKHR(this.device.vkDevice(), this.swapchain, null);
 
       for (int i = 0; i < this.presentSemaphores.length; i++) {
@@ -253,9 +256,12 @@ public class VulkanGpuSurface implements GpuSurfaceBackend {
         swapchainCreateInfo.compositeAlpha(1);
         swapchainCreateInfo.presentMode(currentPresentMode);
         swapchainCreateInfo.clipped(true);
+        CwbBorderlessPresent.chainSwapchain(swapchainCreateInfo);
         LongBuffer swapchainPtr = stack.callocLong(1);
+        VulkanHooks.beforeCreateSwapchain(this.device.vkDevice(), swapchainCreateInfo, stack);
         throwIfFailure(KHRSwapchain.vkCreateSwapchainKHR(this.device.vkDevice(), swapchainCreateInfo, null, swapchainPtr), "Failed to create Swapchain");
         this.swapchain = swapchainPtr.get(0);
+        VulkanHooks.afterCreateSwapchain(this.device.vkDevice(), this.swapchain, stack);
         IntBuffer imageCountPtr = stack.callocInt(1);
         throwIfFailure(KHRSwapchain.vkGetSwapchainImagesKHR(this.device.vkDevice(), this.swapchain, imageCountPtr, null), "Failed to get swapchain image count");
         int swapchainImageCount = imageCountPtr.get(0);
@@ -604,10 +610,12 @@ public class VulkanGpuSurface implements GpuSurfaceBackend {
         presentInfo.pSwapchains(stack.longs(this.swapchain));
         presentInfo.pImageIndices(stack.ints(this.currentImageIndex));
         this.currentImageIndex = -1;
+        VulkanHooks.beforePresent(this.presentQueue, presentInfo, stack);
         long presentStart = GpuProfileFlag.ENABLED ? GpuProfiler.presentStart() : 0L;
         int result = KHRSwapchain.vkQueuePresentKHR(this.presentQueue, presentInfo);
         if (GpuProfileFlag.ENABLED)
           GpuProfiler.presentWait(presentStart, true);
+        VulkanHooks.afterPresent(this.presentQueue, presentInfo, result, stack);
         if (result == -1000001004) {
           this.swapchainSuboptimal = true;
           this.swapchainOutOfDate = true;

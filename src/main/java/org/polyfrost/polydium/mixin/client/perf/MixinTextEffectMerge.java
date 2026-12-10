@@ -1,6 +1,5 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
-//? if >= 1.21.10 || < 1.21.4
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -77,27 +76,7 @@ public abstract class MixinTextEffectMerge {
         }
         original.call(effect);
     }
-    //?} else if >= 1.21.4 {
-    /*@Shadow private List<BakedGlyph.Effect> effects;
-
-    @ModifyVariable(method = "addEffect", at = @At("HEAD"), argsOnly = true)
-    private BakedGlyph.Effect polydium$extendPreviousEffect(BakedGlyph.Effect effect) {
-        List<BakedGlyph.Effect> effects = this.effects;
-        if (effects == null || !PolydiumToggles.textEffectMerge) {
-            return effect;
-        }
-        int size = effects.size();
-        for (int index = size - 1; index >= 0 && index >= size - 2; index--) {
-            BakedGlyph.Effect previous = effects.get(index);
-            if (previous.x1() == effect.x0() && previous.y0() == effect.y0() && previous.y1() == effect.y1() && previous.depth() == effect.depth()
-                    && previous.color() == effect.color() && previous.shadowColor() == effect.shadowColor() && previous.shadowOffset() == effect.shadowOffset()) {
-                effects.remove(index);
-                return new BakedGlyph.Effect(previous.x0(), effect.y0(), effect.x1(), effect.y1(), effect.depth(), effect.color(), effect.shadowColor(), effect.shadowOffset());
-            }
-        }
-        return effect;
-    }
-    *///?} else {
+    //?} else {
     /*@Shadow private List<BakedGlyph.Effect> effects;
 
     @WrapMethod(method = "addEffect")
