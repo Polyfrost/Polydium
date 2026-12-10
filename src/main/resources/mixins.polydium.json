@@ -834,6 +834,8 @@
     "client.perf.vulkan.MixinVulkanLegacyFeatures",
     //? if >= 26.2
     "client.perf.vulkan.MixinVulkanCheckpointsOff",
+    //? if >= 26.2
+    "client.perf.vulkan.MixinVulkanDeviceLossStop",
     //? if >= 26.2 && < 26.4
     //"client.perf.vulkan.MixinVulkanLegacyPipeline",
     //? if >= 26.2
