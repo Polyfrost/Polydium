@@ -701,6 +701,8 @@
     "client.perf.MixinAudioDeviceReuse",
     "client.perf.MixinAudioDeviceReuseLibrary",
     "client.perf.MixinSoundChannelSpin",
+    //? if < 26.1
+    //"client.perf.MixinSoundDevicePoll",
     //? if >= 1.21.11
     "client.perf.MixinAtlasScratchView",
     "client.perf.MixinModelWarningsBackground",
