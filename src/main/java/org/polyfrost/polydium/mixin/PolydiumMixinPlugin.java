@@ -1181,6 +1181,38 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
                     "(Lcom/mojang/renderpearl/api/buffers/GpuBuffer;JJIIIILcom/mojang/renderpearl/api/textures/GpuTexture;IIIIII)V"));
                 body.add(new InsnNode(Opcodes.RETURN));
             }
+            case "copyTextureToTexture(LUGpuTexture;IIIILUGpuTexture;IIIIII)V" -> {
+                body.add(universalCraftMc(r, "UGpuTextureImpl", 1, "Lcom/mojang/renderpearl/api/textures/GpuTexture;"));
+                for (int slot = 2; slot <= 4; slot++) body.add(new VarInsnNode(Opcodes.ILOAD, slot));
+                body.add(universalCraftMc(r, "UGpuTextureImpl", 6, "Lcom/mojang/renderpearl/api/textures/GpuTexture;"));
+                for (int slot : new int[]{7, 8, 11, 12}) body.add(new VarInsnNode(Opcodes.ILOAD, slot));
+                body.add(new MethodInsnNode(Opcodes.INVOKESTATIC, UC_VULKAN, "copyTextureToTexture",
+                    "(Lcom/mojang/renderpearl/api/textures/GpuTexture;IIILcom/mojang/renderpearl/api/textures/GpuTexture;IIII)V"));
+                body.add(new InsnNode(Opcodes.RETURN));
+            }
+            case "copyTextureToBuffer(LUGpuTexture;IILUGpuBufferSlice;IIIIIIII)V" -> {
+                body.add(universalCraftMc(r, "UGpuTextureImpl", 1, "Lcom/mojang/renderpearl/api/textures/GpuTexture;"));
+                body.add(new VarInsnNode(Opcodes.ILOAD, 2));
+                body.add(new VarInsnNode(Opcodes.ILOAD, 3));
+                body.add(new VarInsnNode(Opcodes.ALOAD, 4));
+                body.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, r + "UGpuBufferSlice", "getBuffer", "()L" + r + "UGpuBuffer;"));
+                body.add(new TypeInsnNode(Opcodes.CHECKCAST, r + "UGpuBufferImpl"));
+                body.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, r + "UGpuBufferImpl", "getMc", "()Lcom/mojang/renderpearl/api/buffers/GpuBuffer;"));
+                body.add(new VarInsnNode(Opcodes.ALOAD, 4));
+                body.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, r + "UGpuBufferSlice", "getOffset", "()J"));
+                body.add(new VarInsnNode(Opcodes.ALOAD, 1));
+                body.add(new TypeInsnNode(Opcodes.CHECKCAST, r + "UGpuTextureImpl"));
+                body.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, r + "UGpuTextureImpl", "getFormat", "()L" + r + "UGpuFormatImpl;"));
+                body.add(new InsnNode(Opcodes.DUP));
+                body.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, r + "UGpuFormatImpl", "getComponentCount", "()I"));
+                body.add(new InsnNode(Opcodes.SWAP));
+                body.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, r + "UGpuFormatImpl", "getComponentByteSize", "()I"));
+                body.add(new InsnNode(Opcodes.IMUL));
+                for (int slot : new int[]{5, 6, 7, 9, 10, 11}) body.add(new VarInsnNode(Opcodes.ILOAD, slot));
+                body.add(new MethodInsnNode(Opcodes.INVOKESTATIC, UC_VULKAN, "copyTextureToBuffer",
+                    "(Lcom/mojang/renderpearl/api/textures/GpuTexture;IILcom/mojang/renderpearl/api/buffers/GpuBuffer;JIIIIIII)V"));
+                body.add(new InsnNode(Opcodes.RETURN));
+            }
             case "glFenceSync(II)Ljava/lang/Long;" -> {
                 body.add(new MethodInsnNode(Opcodes.INVOKESTATIC, UC_VULKAN, "fenceCreate", "()Ljava/lang/Long;"));
                 body.add(new InsnNode(Opcodes.ARETURN));
