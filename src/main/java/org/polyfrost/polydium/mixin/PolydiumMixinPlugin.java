@@ -122,6 +122,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             Map.entry("FpsLimit", new String[]{"sodiumfpscapfix", "not-enough-fps"}),
             Map.entry("WaitMeter", new String[]{"vulkanmod"}),
             Map.entry("GlIndirectLegacy", new String[]{"voxy"}),
+            Map.entry("TransformSharedDefaults", new String[]{"zakoopt"}),
             // Vitrail wraps VulkanRenderPass.pushDescriptors to swap in its comparison samplers and storage bindings, which writing the descriptors directly would skip
             Map.entry("VulkanDescriptorWrite", new String[]{"vitrail"})
     );
