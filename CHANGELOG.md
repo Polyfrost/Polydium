@@ -1,3 +1,6 @@
+## 1.4.42
+- Sodium Extra's FPS counter no longer does work until its overlay is turned on
+
 ## 1.4.41
 - Fixed Minecraft 26.4 resetting Vulkan to Default in a shared options.txt, which made older versions fall back to OpenGL. Instances that were already reset get Vulkan back once
 - Fixed a crash on startup with CWB on Minecraft 26.4
