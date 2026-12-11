@@ -786,6 +786,10 @@
     //"client.perf.opengl.MixinGlColorReadBuffer",
     //? if >= 26.3
     "client.perf.opengl.MixinGlNvidiaBufferStorage",
+    //? if >= 26.2
+    "client.perf.opengl.MixinGlFallbackSubDataUpload",
+    //? if >= 26.2
+    "client.perf.opengl.GlTransientMemoryAccessor",
     //? if >= 26.3
     "client.perf.opengl.MixinGlLazyFramebufferUnbind",
     //? if >= 26.2 && < 26.3
