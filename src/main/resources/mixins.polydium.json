@@ -449,6 +449,7 @@
     "client.perf.sodium.vulkan.MixinVulkanGlTexelBuffer",
     //? if sodium
     "client.perf.sodium.vulkan.MixinVulkanGpuBufferHandle",
+    "client.perf.vulkan.backport.MixinVulkanMelinoe",
     "client.perf.vulkan.backport.MixinVulkanOwoBraid",
     "client.perf.vulkan.backport.MixinVulkanShine",
     *///?}
