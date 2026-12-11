@@ -37,10 +37,10 @@ import org.polyfrost.polydium.early.OperationInliner;
 /*import org.polyfrost.polydium.vulkan.IrisVulkanGate;*/
 import org.slf4j.LoggerFactory;
 
-//? if >= 26.2 {
-import java.nio.file.Files;
+//? if >= 26.2 && < 26.4 {
+/*import java.nio.file.Files;
 import java.util.Locale;
-//?}
+*///?}
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -580,10 +580,10 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         //? if >= 1.21.11 {
         new EarlyVulkanPreLaunch().beforeMixinSelection();
         //?}
-        //? if >= 26.2 {
-        if (Mods.loaded("iris"))
+        //? if >= 26.2 && < 26.4 {
+        /*if (Mods.loaded("iris"))
             syncIrisBackend();
-        //?}
+        *///?}
         if (!isDisabled("OperationInliner") && (Mods.loaded("particle_core") || Mods.loaded("mountopacity") || Mods.loaded("overflowparticles") || Mods.loaded("lambdynlights") || Mods.loaded("obe") || Mods.loaded("entityculling") || Mods.loaded("entity_model_features")))
             MixinInternals.registerExtension(new OperationInliner("particle_core", "mountopacity", "overflowparticles", "obe", "inline"));
         if (!isDisabled("LocalRefHoister") && Mods.loaded("sodium"))
@@ -594,8 +594,8 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         *///?}
     }
 
-    //? if >= 26.2 {
-    private static void syncIrisBackend() {
+    //? if >= 26.2 && < 26.4 {
+    /*private static void syncIrisBackend() {
         try {
             boolean vulkan = Files.readAllLines(FabricLoader.getInstance().getGameDir().resolve("options.txt")).stream()
                 .anyMatch(line -> line.startsWith("preferredGraphicsBackend:") && line.toLowerCase(Locale.ROOT).contains("vulkan"));
@@ -606,7 +606,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             LoggerFactory.getLogger("polydium/perf").warn("Couldn't sync Iris graphics backend", t);
         }
     }
-    //?}
+    *///?}
 
     @Override
     public String getRefMapperConfig() {

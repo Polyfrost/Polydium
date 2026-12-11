@@ -227,24 +227,24 @@
     "client.perf.PreparedFrameAccessor",
     //? if >= 26.2
     "client.perf.StagedVertexBufferAccessor",
-    //? if iris && >= 26.1
+    //? if iris && >= 26.1 && < 26.4
     //"client.perf.iris.MixinClientLevelData",
     //? if iris
-    //"client.perf.iris.MixinFogRenderer",
-    //? if iris && >= 1.21.5 {
+    "client.perf.iris.MixinFogRenderer",
+    //? if iris && >= 1.21.5 && < 26.4 {
     /*"client.perf.iris.MixinGlCommandEncoder",
     "client.perf.iris.MixinIrisForeignProgramBind",
     *///?}
     //? if iris
-    //"client.perf.iris.MixinHandRenderer",
-    //? if iris && >= 26.3
+    "client.perf.iris.MixinHandRenderer",
+    //? if iris && = 26.3
     //"client.perf.iris.MixinIrisOverrideBaseClose",
-    //? if iris && >= 26.3
+    //? if iris && = 26.3
     //"client.perf.iris.MixinIrisRenderingPipeline",
     //? if iris
-    //"client.perf.iris.MixinIrisReloadWithoutPack",
+    "client.perf.iris.MixinIrisReloadWithoutPack",
     //? if iris
-    //"client.perf.iris.MixinIrisTimeUniforms",
+    "client.perf.iris.MixinIrisTimeUniforms",
     //? if >= 1.21.10 && < 26.2 {
     /*"client.perf.iris.BufferSourceAccessor",
     //? if iris
@@ -253,12 +253,12 @@
     "client.perf.iris.OutlineBufferSourceAccessor",
     *///?}
     //? if iris
-    //"client.perf.iris.MixinLevelRenderer",
+    "client.perf.iris.MixinLevelRenderer",
     //? if iris && >= 1.21.4
-    //"client.perf.iris.MixinSkyRenderer",
+    "client.perf.iris.MixinSkyRenderer",
     //? if sodium && iris
-    //"client.perf.iris.MixinSpriteContents",
-    //? if iris
+    "client.perf.iris.MixinSpriteContents",
+    //? if iris && < 26.4
     //"client.perf.iris.MixinVanillaRenderingPipeline",
     "client.perf.overflow.MixinAbstractRenderer",
     "client.perf.overflow.MixinLegacySkyRenderer",
@@ -329,7 +329,7 @@
     "client.perf.sodium.MixinGlIndirectTerrainQueue",
     //? if sodium && >= 26.2
     "client.perf.sodium.MixinSodiumIntelGlStaging",
-    //? if sodium && iris && >= 26.2
+    //? if sodium && iris && >= 26.2 && < 26.4
     //"client.perf.sodium.MixinGlRenderPassIrisTessellation",
     //? if sodium
     "client.perf.sodium.MixinMatrixHelperSharedTrig",
@@ -1085,9 +1085,9 @@
     "client.perf.MixinPerfClockFrame",
     "client.perf.gpuprofile.MixinGpuProfileGlSwap",
     //? if iris
-    //"client.perf.gpuprofile.MixinGpuProfileIrisComposite",
+    "client.perf.gpuprofile.MixinGpuProfileIrisComposite",
     //? if iris
-    //"client.perf.gpuprofile.MixinGpuProfileIrisCompute",
+    "client.perf.gpuprofile.MixinGpuProfileIrisCompute",
     "client.perf.gpuprofile.MixinGpuProfileFrame",
     //? if >= 26.2 {
     "client.perf.gpuprofile.MixinGpuProfileFrontendPass",
