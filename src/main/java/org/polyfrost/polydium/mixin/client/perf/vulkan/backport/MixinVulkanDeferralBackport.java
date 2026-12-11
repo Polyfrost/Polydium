@@ -225,6 +225,11 @@ public abstract class MixinVulkanDeferralBackport implements VulkanDeferral.Host
         this.polydium$deferral.rememberDescriptor(descriptor);
     }
 
+    @Inject(method = "destroy", at = @At(value = "INVOKE", target = "Lorg/polyfrost/polydium/vulkan/DestructionQueue;close()V", ordinal = 0))
+    private void polydium$destroyDeferral(CallbackInfo ci) {
+        this.polydium$deferral.destroy();
+    }
+
     @Inject(method = "submit", at = @At("RETURN"))
     private void polydium$reportPassStats(CallbackInfo ci) {
         this.polydium$deferral.submitted();

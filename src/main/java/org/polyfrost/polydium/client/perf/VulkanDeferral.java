@@ -526,6 +526,7 @@ public final class VulkanDeferral {
         RenderPassDescriptor loaded = replaced(descriptor, colors, depth, area);
         *///?}
         this.endRendering(commandBuffer);
+        this.flushClears();
         int current = this.layouts.getInt(sampled);
         if (current != VK10.VK_IMAGE_LAYOUT_GENERAL) {
             transition(commandBuffer, sampled, current, VK10.VK_IMAGE_LAYOUT_GENERAL);
@@ -534,7 +535,6 @@ public final class VulkanDeferral {
         if (pinGeneral && persistLayouts()) {
             this.layouts.put(sampled, VK10.VK_IMAGE_LAYOUT_GENERAL);
         }
-        this.flushClears();
         try (MemoryStack stack = MemoryStack.stackPush()) {
             VulkanCommandEncoder.memoryBarrier(commandBuffer, stack);
             VkRect2D renderArea = VkRect2D.calloc(stack);
@@ -676,6 +676,7 @@ public final class VulkanDeferral {
     *///?}
 
     public void toGeneral(GpuTexture texture, boolean discard) {
+        this.touched(texture);
         int current = this.layouts.getInt(texture);
         if (current == VK10.VK_IMAGE_LAYOUT_GENERAL) {
             return;
@@ -844,6 +845,11 @@ public final class VulkanDeferral {
             this.clearViews.put(texture, view);
         }
         return view;
+    }
+
+    public void destroy() {
+        this.clearViews.values().forEach(GpuTextureView::close);
+        this.clearViews.clear();
     }
 
     private void releaseClearViews() {
