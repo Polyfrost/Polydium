@@ -166,9 +166,11 @@ public class VulkanGpuSurface implements GpuSurfaceBackend {
   }
 
   public VkSurfaceFormatKHR pickSwapchainSurfaceFormat(final Buffer formats) {
-    for (VkSurfaceFormatKHR format : formats) {
-      if (format.colorSpace() == 0 && (format.format() == 37 || format.format() == 44)) {
-        return format;
+    for (int wanted : new int[]{37, 44}) {
+      for (VkSurfaceFormatKHR format : formats) {
+        if (format.colorSpace() == 0 && format.format() == wanted) {
+          return format;
+        }
       }
     }
 
