@@ -5,6 +5,7 @@ import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import org.polyfrost.polydium.vulkan.compat.TransientMemory;
 import org.polyfrost.polydium.vulkan.compat.TransientBlockAllocator;
+import org.polyfrost.polydium.client.perf.VmaPolicy;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntComparator;
 import it.unimi.dsi.fastutil.objects.ReferenceArrayList;
@@ -262,7 +263,7 @@ public class VulkanTransientMemory implements TransientMemory, Destroyable {
       LongBuffer bufferPtr = stack.callocLong(1);
       PointerBuffer allocPtr = stack.callocPointer(1);
       VmaAllocationInfo allocationInfo = VmaAllocationInfo.calloc(stack);
-      int result = Vma.vmaCreateBuffer(this.device.vma(), bufferCreateInfo, allocCreateInfo, bufferPtr, allocPtr, allocationInfo);
+      int result = VmaPolicy.withinBudget(this.device.vma(), size, allocCreateInfo, () -> Vma.vmaCreateBuffer(this.device.vma(), bufferCreateInfo, allocCreateInfo, bufferPtr, allocPtr, allocationInfo));
       VulkanUtils.crashIfFailure(this.device, result, "Failed to allocate VkBuffer");
       PointerBuffer hostPtrPtr = stack.callocPointer(1);
       if (staging || this.useDeviceMemoryForMappedGpuStaging) {

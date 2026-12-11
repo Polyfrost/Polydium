@@ -242,6 +242,10 @@ public class VulkanBackend implements GpuBackend {
           enabledFeatures.add(WIREFRAME_FEATURE);
         }
 
+        if (physicalDevice.hasDeviceExtension(VmaPolicy.MEMORY_BUDGET_EXTENSION)) {
+          deviceExtensions.add(VmaPolicy.MEMORY_BUDGET_EXTENSION);
+        }
+
         CwbBorderlessPresent.enableDeviceExtension(deviceExtensions, physicalDevice.hasDeviceExtension(CwbBorderlessPresent.DEVICE_EXTENSION));
         device = createDevice(deviceExtensions, physicalDevice, enabledFeatures);
         vma = createVma(device);
@@ -294,6 +298,7 @@ public class VulkanBackend implements GpuBackend {
         .device(vkDevice)
         .physicalDevice(vkDevice.getPhysicalDevice())
         .preferredLargeHeapBlockSize(VmaPolicy.BLOCK_BYTES)
+        .flags(vkDevice.getCapabilities().VK_EXT_memory_budget ? Vma.VMA_ALLOCATOR_CREATE_EXT_MEMORY_BUDGET_BIT : 0)
         .pVulkanFunctions(vmaVulkanFunctions);
       PointerBuffer pointer = stack.callocPointer(1);
       VulkanUtils.throwIfFailure(Vma.vmaCreateAllocator(createInfo, pointer), "Failed to create VMA allocator");
