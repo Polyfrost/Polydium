@@ -252,7 +252,7 @@ public class VulkanGpuSurface implements GpuSurfaceBackend {
         swapchainCreateInfo.imageColorSpace(0);
         swapchainCreateInfo.imageExtent(VkExtent2D.calloc(stack).set(config.width(), config.height()));
         swapchainCreateInfo.imageArrayLayers(1);
-        swapchainCreateInfo.imageUsage(2 | surfaceCapabilities.supportedUsageFlags() & (4 | 16));
+        swapchainCreateInfo.imageUsage(2);
         swapchainCreateInfo.imageSharingMode(0);
         swapchainCreateInfo.preTransform(surfaceCapabilities.currentTransform());
         swapchainCreateInfo.compositeAlpha(1);
