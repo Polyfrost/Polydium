@@ -24,6 +24,10 @@ import java.io.File;
 public abstract class MixinKeepVulkanOptions {
     private static final String KEY = "preferredGraphicsBackend";
 
+    //? if >= 26.4 {
+    private static final int FORCE_DEFAULT_FIX_VERSION = 5117;
+    //?}
+
     @Shadow
     public abstract OptionInstance<PreferredGraphicsApi> preferredGraphicsBackend();
 
@@ -32,9 +36,20 @@ public abstract class MixinKeepVulkanOptions {
         String api = EarlyVulkan.graphicsApi();
         String backend = tag.getString(KEY).orElse("vulkan".equals(api) || "opengl".equals(api) ? '"' + api + '"' : null);
         CompoundTag fixed = original.call(type, fixer, tag, version);
-        if (version < EarlyVulkan.BACKEND_FIX_VERSION && backend != null && !(backend.contains("vulkan") && EarlyVulkan.failed()))
+        if (backend != null && polydium$resetByFix(version, backend) && !(backend.contains("vulkan") && EarlyVulkan.failed()))
             fixed.putString(KEY, backend);
         return fixed;
+    }
+
+    @Unique
+    private static boolean polydium$resetByFix(int version, String backend) {
+        if (version < EarlyVulkan.BACKEND_FIX_VERSION)
+            return true;
+        //? if >= 26.4 {
+        return version < FORCE_DEFAULT_FIX_VERSION && backend.contains("vulkan");
+        //?} else {
+        /*return false;
+        *///?}
     }
 
     @Unique
