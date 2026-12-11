@@ -722,6 +722,8 @@
     "client.perf.vulkan.MixinAutoVulkan",
     //? if >= 26.3 && < 26.4
     //"client.perf.MixinGlSdlContextApi",
+    //? if >= 1.21.5
+    "client.compat.MixinGlCommandEncoderIntelPresent",
     //? if >= 26.2
     "client.perf.vulkan.MixinKeepVulkanOptions",
     //? if >= 1.21.11
