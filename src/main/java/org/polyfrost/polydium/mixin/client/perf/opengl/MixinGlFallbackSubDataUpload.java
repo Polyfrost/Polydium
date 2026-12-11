@@ -24,7 +24,11 @@ public abstract class MixinGlFallbackSubDataUpload {
     @Unique
     private static final long polydium$MAX_SUB_DATA_BYTES = 64 * 1024;
 
-    @Inject(method = "uploadGpu", at = @At("HEAD"), cancellable = true)
+    //? if >= 26.4 {
+    @Inject(method = "uploadGpu", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/opengl/GlDevice;ensureCurrent()V", shift = At.Shift.AFTER), cancellable = true)
+    //?} else {
+    /*@Inject(method = "uploadGpu", at = @At("HEAD"), cancellable = true)
+    *///?}
     private void polydium$uploadWithSubData(List<ByteBuffer> data, long alignment, int usage, long minimumAllocation, long elementSize, CallbackInfoReturnable<GpuBufferSlice> cir) {
         long totalSize = 0L;
         for (int i = 0; i < data.size(); i++) {
