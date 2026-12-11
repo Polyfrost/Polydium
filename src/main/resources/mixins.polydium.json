@@ -1004,6 +1004,7 @@
     //? if >= 1.21.8
     "client.compat.mountopacity.MixinMountOpacityAlpha",
     "client.compat.flashback.MixinReplayUI",
+    "client.compat.armorhud.MixinArmorHudConfigCache",
     "client.compat.cwb.MixinCwbWindowedName",
     //? if >= 26.2
     "client.compat.cwb.MixinCwbVulkanBorderlessInstance",
