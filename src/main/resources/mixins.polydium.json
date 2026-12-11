@@ -802,6 +802,8 @@
     //"client.perf.MixinSkipFirstMainClear",
     //? if >= 26.2
     "client.perf.vulkan.MixinVulkanDeferral",
+    //? if >= 26.3
+    "client.perf.vulkan.MixinIrisVulkanWorldPasses",
     //? if >= 26.2
     "client.perf.vulkan.MixinVulkanSampledAttachment",
     //? if >= 26.2

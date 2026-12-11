@@ -70,6 +70,7 @@ import java.util.function.Supplier;
 public final class VulkanDeferral {
     private final Host host;
     private static int nvidia;
+    private static VulkanDeferral active;
     private final PendingRanges pendingRanges = new PendingRanges();
     private int deferDepth;
     private GpuTexture clearColorTexture;
@@ -88,6 +89,7 @@ public final class VulkanDeferral {
     private RenderPassDescriptor openDescriptor;
     private boolean openPassContinued;
     private boolean openPassSampledAttachment;
+    private boolean foreignPass;
     private final Reference2IntOpenHashMap<GpuTexture> layouts = new Reference2IntOpenHashMap<>();
 
     public interface Host {
@@ -126,6 +128,40 @@ public final class VulkanDeferral {
     public VulkanDeferral(Host host) {
         this.host = host;
         this.layouts.defaultReturnValue(VK10.VK_IMAGE_LAYOUT_GENERAL);
+        active = this;
+    }
+
+    public static void beforeForeignPass(RenderPassDescriptor descriptor) {
+        VulkanDeferral deferral = active;
+        if (deferral == null) {
+            return;
+        }
+        deferral.host.polydium$commandBuffer();
+        deferral.endSuspendedPass();
+        deferral.flushClears();
+        deferral.flushBarrier();
+        //? if >= 26.4 {
+        for (RenderPassDescriptor.Attachment attachment : descriptor.attachments()) {
+            deferral.toGeneral(attachment.textureView().texture(), false);
+        }
+        //?} else {
+        /*for (RenderPassDescriptor.Attachment<Optional<Vector4fc>> color : descriptor.colorAttachments()) {
+            if (color != null) {
+                deferral.toGeneral(color.textureView().texture(), false);
+            }
+        }
+        if (descriptor.depthAttachment() != null) {
+            deferral.toGeneral(descriptor.depthAttachment().textureView().texture(), false);
+        }
+        *///?}
+        deferral.foreignPass = true;
+    }
+
+    public static void adoptedByForeignPass() {
+        VulkanDeferral deferral = active;
+        if (deferral != null) {
+            deferral.openDescriptor = null;
+        }
     }
 
     public void flushBeforeCommand() {
@@ -264,7 +300,7 @@ public final class VulkanDeferral {
     *///?}
 
     public VulkanRenderPass continueSuspendedPass(RenderPassDescriptor descriptor) {
-        if (!this.canContinue(descriptor)) {
+        if (this.foreignPass || !this.canContinue(descriptor)) {
             if (RenderPassStats.ENABLED && this.suspendedPass != null) {
                 RenderPassStats.refused(this.suspendedPass.getLabel(), descriptor.label(), this.barrierPending ? "upload barrier pending" : "attachments, area or clear differ");
             }
@@ -319,6 +355,11 @@ public final class VulkanDeferral {
     }
 
     public void rememberDescriptor(RenderPassDescriptor descriptor) {
+        if (this.foreignPass) {
+            this.foreignPass = false;
+            this.openDescriptor = null;
+            return;
+        }
         //? if >= 26.4 {
         this.openDescriptor = descriptor.layout().subpasses().size() == 1 ? descriptor : null;
         //?} else {
@@ -633,7 +674,7 @@ public final class VulkanDeferral {
 
     //? if < 26.4 {
     /*public void beginRendering(VkCommandBuffer commandBuffer, VkRenderingInfo renderingInfo, RenderPassDescriptor descriptor) {
-        if (!persistLayouts()) {
+        if (!persistLayouts() || this.foreignPass) {
             return;
         }
         List<RenderPassDescriptor.Attachment<Optional<Vector4fc>>> colors = descriptor.colorAttachments();
