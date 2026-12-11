@@ -1,3 +1,10 @@
+## 1.4.41
+- Fixed Minecraft 26.4 resetting Vulkan to Default in a shared options.txt, which made older versions fall back to OpenGL. Instances that were already reset get Vulkan back once
+- Fixed a crash on startup with CWB on Minecraft 26.4
+- Fixed a crash on startup with zakoopt
+- Fixed Essential crashing on Vulkan on Minecraft 1.21.11 and 26.1
+- Fixed a crash on Minecraft 26.2 with Vulkan when a resource pack shader fails to compile
+
 ## 1.4.40
 - Added support for Minecraft 26.4, including Sodium 0.9.4 but not Iris yet
 - Improved recovery when the game didn't finish starting on Vulkan
