@@ -18,17 +18,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-/**
- * Vanilla polls OpenAL for device loss every client tick on the render thread, and on some drivers that call
- * blocks for milliseconds. The poll runs on the IO pool instead, as vanilla's own default-device check already
- * does against the same device; OpenAL Soft validates device handles under its list lock.
- */
 @Mixin(SoundEngine.class)
 public abstract class MixinSoundDevicePoll {
     @Unique
     private final AtomicBoolean polydium$pollInFlight = new AtomicBoolean();
-
-    // Bumped on every reload, so a result for a device that was closed or replaced since is ignored.
     @Unique
     private volatile int polydium$deviceGeneration;
 
