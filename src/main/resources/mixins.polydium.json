@@ -148,6 +148,7 @@
     "client.perf.MixinParticleTickCycle",
     //? if < 26.2
     //"client.perf.MixinParticleReservoirCap",
+    "client.perf.MixinMenuBlurDownsample",
     //? if >= 26.2
     "client.perf.MixinOutlineScissorDraw",
     //? if >= 26.2
