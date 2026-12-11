@@ -11,7 +11,6 @@ import org.spongepowered.asm.mixin.Mixin;
 //? if < 26.2 {
 /*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
@@ -36,7 +35,7 @@ public class MixinPrecipitationCacheWeather {
     }
 
     @WrapOperation(method = "getPrecipitationAt", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/biome/Biome;getPrecipitationAt(Lnet/minecraft/core/BlockPos;I)Lnet/minecraft/world/level/biome/Biome$Precipitation;"))
-    private Biome.Precipitation polydium$cachedPrecipitation(Biome biome, BlockPos pos, int seaLevel, Operation<Biome.Precipitation> original, @Local(argsOnly = true) Level level) {
+    private Biome.Precipitation polydium$cachedPrecipitation(Biome biome, BlockPos pos, int seaLevel, Operation<Biome.Precipitation> original, Level level) {
         if (!RenderSystem.isOnRenderThread() || !(level instanceof ClientLevel)) {
             return original.call(biome, pos, seaLevel);
         }

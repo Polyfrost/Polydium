@@ -3,10 +3,10 @@ package org.polyfrost.polydium.mixin.client.perf;
 //? if >= 1.21.5 && < 26.4 {
 /*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-//? if < 26.3
-/^import com.llamalad7.mixinextras.sugar.Local;^/
 import com.mojang.renderpearl.api.commands.CommandEncoder;
 import com.mojang.renderpearl.api.textures.GpuTexture;
+//? if < 26.3
+/^import net.minecraft.client.DeltaTracker;^/
 //? if < 26.3
 /^import net.minecraft.client.Minecraft;^/
 //? if >= 26.1
@@ -45,10 +45,10 @@ public abstract class MixinSkipFirstMainClear {
     private void polydium$skipClearBeforeLevel(CommandEncoder encoder, GpuTexture colorTexture, Vector4fc clearColor, GpuTexture depthTexture, double clearDepth, Operation<Void> original) {
         if (this.gameRenderState.shouldRenderLevel && !MainClearCompat.worldClearReplaced()) {
     //?} else if >= 26.2 {
-    /^private void polydium$skipClearBeforeLevel(CommandEncoder encoder, GpuTexture colorTexture, Vector4fc clearColor, GpuTexture depthTexture, double clearDepth, Operation<Void> original, @Local(argsOnly = true) boolean advanceGameTime) {
+    /^private void polydium$skipClearBeforeLevel(CommandEncoder encoder, GpuTexture colorTexture, Vector4fc clearColor, GpuTexture depthTexture, double clearDepth, Operation<Void> original, DeltaTracker deltaTracker, boolean advanceGameTime) {
         if (this.minecraft.isGameLoadFinished() && advanceGameTime && this.minecraft.level != null && !MainClearCompat.worldClearReplaced()) {
     ^///?} else {
-    /^private void polydium$skipClearBeforeLevel(CommandEncoder encoder, GpuTexture colorTexture, int clearColor, GpuTexture depthTexture, double clearDepth, Operation<Void> original, @Local(argsOnly = true) boolean advanceGameTime) {
+    /^private void polydium$skipClearBeforeLevel(CommandEncoder encoder, GpuTexture colorTexture, int clearColor, GpuTexture depthTexture, double clearDepth, Operation<Void> original, DeltaTracker deltaTracker, boolean advanceGameTime) {
         if (this.minecraft.isGameLoadFinished() && advanceGameTime && this.minecraft.level != null && !MainClearCompat.worldClearReplaced()) {
     ^///?}
             return;
@@ -61,7 +61,7 @@ public abstract class MixinSkipFirstMainClear {
 /^@Mixin(Minecraft.class)
 public abstract class MixinSkipFirstMainClear {
     @WrapOperation(method = "runTick", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/commands/CommandEncoder;clearColorAndDepthTextures(Lcom/mojang/renderpearl/api/textures/GpuTexture;ILcom/mojang/renderpearl/api/textures/GpuTexture;D)V"))
-    private void polydium$skipClearBeforeLevel(CommandEncoder encoder, GpuTexture colorTexture, int clearColor, GpuTexture depthTexture, double clearDepth, Operation<Void> original, @Local(argsOnly = true) boolean advanceGameTime) {
+    private void polydium$skipClearBeforeLevel(CommandEncoder encoder, GpuTexture colorTexture, int clearColor, GpuTexture depthTexture, double clearDepth, Operation<Void> original, boolean advanceGameTime) {
         Minecraft minecraft = (Minecraft) (Object) this;
         if (!minecraft.noRender && minecraft.isGameLoadFinished() && advanceGameTime && minecraft.level != null && !MainClearCompat.worldClearReplaced()) {
             return;

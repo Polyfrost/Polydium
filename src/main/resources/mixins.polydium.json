@@ -41,7 +41,6 @@
     //"client.perf.MixinBatchPipelineSortModels",
     "client.perf.MixinFullCubeShape",
     "client.perf.MixinPaneCapCull",
-    "client.perf.CameraNearPlaneAccessor",
     "client.perf.MixinSectionAirCount",
     "client.perf.MixinSpriteMipUpscale",
     //? if >= 1.21.11
@@ -500,6 +499,7 @@
     "client.perf.MixinSparkBackgroundProfiler",
     "client.perf.MixinAnimateTickFluid",
     "client.perf.MixinBlockEntityRenderDistance",
+    "client.perf.MixinBlockEntityRenderDistanceCenter",
     "client.perf.MixinBrushableBlockSkip",
     "client.perf.MixinDecalRotationCache",
     "client.perf.MixinEnchantmentEmptyIteration",

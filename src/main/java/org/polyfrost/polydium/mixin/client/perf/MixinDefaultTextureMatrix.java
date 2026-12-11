@@ -30,7 +30,7 @@ public class MixinDefaultTextureMatrix {
         at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/rendertype/TextureTransform;getMatrix()Lorg/joml/Matrix4f;")
         *///?}
     )
-    private Matrix4f polydium$sharedIdentity(TextureTransform transform, Operation<Matrix4f> original) {
+    private Matrix4f polydium$inline$sharedIdentity(TextureTransform transform, Operation<Matrix4f> original) {
         if (transform == TextureTransform.DEFAULT_TEXTURING) {
             return POLYDIUM_IDENTITY;
         }
