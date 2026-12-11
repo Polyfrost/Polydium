@@ -1089,6 +1089,8 @@
     //? if iris
     //"client.perf.gpuprofile.MixinGpuProfileIrisComposite",
     //? if iris
+    //"client.perf.gpuprofile.MixinGpuProfileIrisCompositeProgram",
+    //? if iris
     //"client.perf.gpuprofile.MixinGpuProfileIrisCompute",
     "client.perf.gpuprofile.MixinGpuProfileFrame",
     //? if >= 26.2 {
