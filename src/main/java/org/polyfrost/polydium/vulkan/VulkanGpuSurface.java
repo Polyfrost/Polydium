@@ -166,9 +166,11 @@ public class VulkanGpuSurface implements GpuSurfaceBackend {
   }
 
   public VkSurfaceFormatKHR pickSwapchainSurfaceFormat(final Buffer formats) {
-    for (VkSurfaceFormatKHR format : formats) {
-      if (format.colorSpace() == 0 && (format.format() == 37 || format.format() == 44)) {
-        return format;
+    for (int wanted : new int[]{37, 44}) {
+      for (VkSurfaceFormatKHR format : formats) {
+        if (format.colorSpace() == 0 && format.format() == wanted) {
+          return format;
+        }
       }
     }
 
@@ -250,7 +252,7 @@ public class VulkanGpuSurface implements GpuSurfaceBackend {
         swapchainCreateInfo.imageColorSpace(0);
         swapchainCreateInfo.imageExtent(VkExtent2D.calloc(stack).set(config.width(), config.height()));
         swapchainCreateInfo.imageArrayLayers(1);
-        swapchainCreateInfo.imageUsage(2);
+        swapchainCreateInfo.imageUsage(2 | surfaceCapabilities.supportedUsageFlags() & (4 | 16));
         swapchainCreateInfo.imageSharingMode(0);
         swapchainCreateInfo.preTransform(surfaceCapabilities.currentTransform());
         swapchainCreateInfo.compositeAlpha(1);

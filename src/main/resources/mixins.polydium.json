@@ -795,6 +795,8 @@
     //? if >= 26.2
     "client.perf.vulkan.MixinVulkanGpuSurfacePresentThread",
     //? if >= 26.2
+    "client.perf.vulkan.MixinVulkanSwapchainFormat",
+    //? if >= 26.2
     "client.perf.vulkan.MixinVulkanQueuePresentDrain",
     //? if >= 26.2
     "client.perf.vulkan.MixinVulkanSubmissionPresentDrain",
