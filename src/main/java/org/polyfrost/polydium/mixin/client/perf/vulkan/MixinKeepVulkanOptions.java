@@ -24,10 +24,6 @@ import java.io.File;
 public abstract class MixinKeepVulkanOptions {
     private static final String KEY = "preferredGraphicsBackend";
 
-    //? if >= 26.4 {
-    private static final int FORCE_DEFAULT_FIX_VERSION = 5117;
-    //?}
-
     @Shadow
     public abstract OptionInstance<PreferredGraphicsApi> preferredGraphicsBackend();
 
@@ -46,7 +42,7 @@ public abstract class MixinKeepVulkanOptions {
         if (version < EarlyVulkan.BACKEND_FIX_VERSION)
             return true;
         //? if >= 26.4 {
-        return version < FORCE_DEFAULT_FIX_VERSION && backend.contains("vulkan");
+        return version < EarlyVulkan.FORCE_DEFAULT_FIX_VERSION && backend.contains("vulkan");
         //?} else {
         /*return false;
         *///?}
