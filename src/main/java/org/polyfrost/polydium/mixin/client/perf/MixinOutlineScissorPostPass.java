@@ -10,11 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 //? if >= 1.21.5 {
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.renderpearl.api.commands.RenderPass;
-//?} else if >= 1.21.4 {
-/*import com.llamalad7.mixinextras.sugar.Local;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.MeshData;
-*///?} else {
+//?} else {
 /*import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.MeshData;
 import org.spongepowered.asm.mixin.Final;
@@ -42,37 +38,6 @@ public abstract class MixinOutlineScissorPostPass {
             OutlineScissor.enableScissor(renderPass, outputTarget.width, outputTarget.height);
         }
         original.call(renderPass, firstVertex, vertexCount);
-    }
-    *///?} else if >= 1.21.8 {
-    /*@WrapOperation(method = "method_67884", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/commands/RenderPass;drawIndexed(IIII)V"))
-    private void polydium$drawInsideOutline(RenderPass renderPass, int baseVertex, int firstIndex, int indexCount, int instanceCount, Operation<Void> original, @Local RenderTarget outputTarget) {
-        if (OutlineScissor.isOutlinePass((PostPass) (Object) this)) {
-            if (OutlineScissor.isEmpty(outputTarget.width, outputTarget.height))
-                return;
-            OutlineScissor.enableScissor(renderPass, outputTarget.width, outputTarget.height);
-        }
-        original.call(renderPass, baseVertex, firstIndex, indexCount, instanceCount);
-    }
-    *///?} else if >= 1.21.5 {
-    /*@WrapOperation(method = "method_67884", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/commands/RenderPass;drawIndexed(II)V"))
-    private void polydium$drawInsideOutline(RenderPass renderPass, int firstIndex, int indexCount, Operation<Void> original, @Local RenderTarget outputTarget) {
-        if (OutlineScissor.isOutlinePass((PostPass) (Object) this)) {
-            if (OutlineScissor.isEmpty(outputTarget.width, outputTarget.height))
-                return;
-            OutlineScissor.enableScissor(renderPass, outputTarget.width, outputTarget.height);
-        }
-        original.call(renderPass, firstIndex, indexCount);
-    }
-    *///?} else if >= 1.21.4 {
-    /*@WrapOperation(method = "method_62257", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/BufferUploader;drawWithShader(Lcom/mojang/blaze3d/vertex/MeshData;)V"))
-    private void polydium$drawInsideOutline(MeshData mesh, Operation<Void> original, @Local RenderTarget outputTarget) {
-        boolean scissor = OutlineScissor.isOutlinePass((PostPass) (Object) this) && OutlineScissor.enableGlScissor(outputTarget.width, outputTarget.height);
-        try {
-            original.call(mesh);
-        } finally {
-            if (scissor)
-                RenderSystem.disableScissor();
-        }
     }
     *///?} else {
     /*@Shadow

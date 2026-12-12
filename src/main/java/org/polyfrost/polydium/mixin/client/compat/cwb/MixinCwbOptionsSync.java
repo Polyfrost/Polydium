@@ -14,12 +14,10 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.io.File;
-//? if < 26.1 {
-/*import java.io.IOException;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.StandardOpenOption;
-*///?}
 
 @Mixin(Options.class)
 public abstract class MixinCwbOptionsSync {
@@ -48,13 +46,14 @@ public abstract class MixinCwbOptionsSync {
             polydium$restore(options.exclusiveFullscreen(), liveExclusive);
             //?}
         }
-        //? if < 26.1 {
-        /*if (exclusive == null || !optionsFile.isFile()) return;
+        if (exclusive == null || !optionsFile.isFile()) return;
+        String lines = CwbFullscreenSync.SYNCED_KEY + "true" + System.lineSeparator();
+        //? if < 26.1
+        /*lines = CwbFullscreenSync.EXCLUSIVE_KEY + exclusive + System.lineSeparator() + lines;*/
         try {
-            Files.writeString(optionsFile.toPath(), CwbFullscreenSync.EXCLUSIVE_KEY + exclusive + System.lineSeparator(), StandardCharsets.UTF_8, StandardOpenOption.APPEND);
+            Files.writeString(optionsFile.toPath(), lines, StandardCharsets.UTF_8, StandardOpenOption.APPEND);
         } catch (IOException ignored) {
         }
-        *///?}
     }
 
     @Unique

@@ -1,7 +1,7 @@
 package org.polyfrost.polydium.vulkan;
 
 import org.polyfrost.polydium.vulkan.compat.GpuDeviceLossException;
-import com.mojang.blaze3d.systems.BackendCreationException;
+import com.mojang.renderpearl.api.device.BackendCreationException;
 import org.polyfrost.polydium.vulkan.checkpoints.CheckpointExtension;
 import java.util.List;
 import org.polyfrost.polydium.client.perf.PresentThread;

@@ -42,7 +42,6 @@ public abstract class MixinParticleTickOverlap implements ParticleTickOverlap.Fi
         throw new AssertionError();
     }
 
-    //? if >= 1.21.11
     @Shadow protected abstract void updateCount(ParticleLimit limit, int change);
 
     @Unique private static MethodHandle polydium$finalize;
@@ -98,13 +97,11 @@ public abstract class MixinParticleTickOverlap implements ParticleTickOverlap.Fi
             //? if >= 26.2 {
             if (!group.add(particle))
                 particle.getParticleLimit().ifPresent(limit -> updateCount(limit, -1));
-            //?} else if >= 1.21.11 {
+            //?} else {
             /*if (!polydium$RESERVOIR_CAP || ParticleReservoir.accepts(group.getAll()))
                 group.add(particle);
             else
                 particle.getParticleLimit().ifPresent(limit -> updateCount(limit, -1));
-            *///?} else {
-            /*group.add(particle);
             *///?}
         }
 

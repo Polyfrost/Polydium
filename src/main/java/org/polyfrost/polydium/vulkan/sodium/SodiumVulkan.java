@@ -1,18 +1,18 @@
 package org.polyfrost.polydium.vulkan.sodium;
 
-import com.mojang.blaze3d.textures.GpuTextureView;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import org.polyfrost.polydium.vulkan.ShineVulkan;
 import org.polyfrost.polydium.vulkan.VulkanActive;
 import org.polyfrost.polydium.vulkan.VulkanConst;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.shaders.UniformType;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuSampler;
+import com.mojang.renderpearl.api.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.GpuSampler;
 import com.mojang.blaze3d.textures.TextureFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormatElement;
@@ -46,12 +46,14 @@ import org.lwjgl.system.MemoryUtil;
 import org.lwjgl.system.Pointer;
 import org.lwjgl.vulkan.VkDrawIndexedIndirectCommand;
 import org.lwjgl.vulkan.VkMultiDrawIndexedInfoEXT;
+import org.polyfrost.polydium.client.perf.SodiumGlIndirect;
 import org.polyfrost.polydium.mixin.PolydiumMixinPlugin;
 import org.polyfrost.polydium.mixin.client.perf.sodium.vulkan.MixinVulkanChunkRendererInvoker;
 import org.polyfrost.polydium.vulkan.MoulberryVulkan;
 import org.polyfrost.polydium.vulkan.VulkanDevice;
 import org.polyfrost.polydium.vulkan.VulkanRenderPass;
 import org.polyfrost.polydium.vulkan.VulkanRenderPipeline;
+import org.polyfrost.polydium.vulkan.compat.DeviceInfo;
 
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
@@ -212,8 +214,10 @@ public final class SodiumVulkan {
                             GpuSampler terrainSampler, GpuBufferSlice uniformData) {
         RenderTarget target = renderPass.getTarget();
         VulkanDevice device = VulkanDevice.active;
-        boolean multiDraw = device.getDeviceInfo().features().multiDrawDirectInterleaved();
-        boolean indirect = !multiDraw && device.getDeviceInfo().features().multiDrawIndirect();
+        DeviceInfo info = device.getDeviceInfo();
+        boolean indirect = SodiumGlIndirect.allowsMultiDrawIndirect(info.features().multiDrawIndirect(), info.features().nonZeroFirstInstance(),
+                info.vendorName());
+        boolean multiDraw = !indirect && info.features().multiDrawDirectInterleaved();
 
         if (indirect) {
             int commands = 0;

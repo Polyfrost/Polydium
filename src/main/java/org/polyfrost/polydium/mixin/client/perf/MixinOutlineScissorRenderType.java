@@ -23,17 +23,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 *///?}
 //? if >= 1.21.11 && < 26.2 {
-/*import com.mojang.renderpearl.api.pipeline.RenderPipeline;
-import net.minecraft.client.renderer.RenderPipelines;
+/*import com.mojang.blaze3d.pipeline.RenderPipeline;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderType;
-*///?} else if >= 1.21.5 && < 1.21.11 {
-/*import com.mojang.renderpearl.api.pipeline.RenderPipeline;
-import net.minecraft.client.renderer.RenderPipelines;
-import org.spongepowered.asm.mixin.Final;
-*///?} else if >= 1.21.4 && < 1.21.5 {
-/*import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.CoreShaders;
-import net.minecraft.client.renderer.RenderType;
 *///?} else if < 1.21.4 {
 /*import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.RenderType;
@@ -77,33 +69,11 @@ public abstract class MixinOutlineScissorRenderType {
     @Shadow
     public abstract RenderPipeline pipeline();
 
-    @Inject(method = "draw", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/vertex/VertexFormat;uploadImmediateVertexBuffer(Ljava/nio/ByteBuffer;)Lcom/mojang/renderpearl/api/buffers/GpuBuffer;"))
+    @Inject(method = "draw", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/VertexFormat;uploadImmediateVertexBuffer(Ljava/nio/ByteBuffer;)Lcom/mojang/renderpearl/api/buffers/GpuBuffer;"))
     private void polydium$measureOutline(MeshData mesh, CallbackInfo ci) {
         if (PolydiumToggles.outlineScissor && this.isOutline()) {
             RenderPipeline pipeline = this.pipeline();
             OutlineScissor.measureDraw(pipeline == RenderPipelines.OUTLINE_CULL || pipeline == RenderPipelines.OUTLINE_NO_CULL, mesh, OutlineScissor.levelProjection(), RenderSystem.getModelViewMatrix());
-        }
-    }
-}
-*///?} else if >= 1.21.5 {
-/*@Mixin(targets = "net.minecraft.client.renderer.RenderType$CompositeRenderType")
-public abstract class MixinOutlineScissorRenderType {
-    @Shadow
-    @Final
-    private RenderPipeline renderPipeline;
-
-    @Shadow
-    public abstract boolean isOutline();
-
-    @Inject(method = "draw", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/vertex/VertexFormat;uploadImmediateVertexBuffer(Ljava/nio/ByteBuffer;)Lcom/mojang/renderpearl/api/buffers/GpuBuffer;"))
-    private void polydium$measureOutline(MeshData mesh, CallbackInfo ci) {
-        if (PolydiumToggles.outlineScissor && this.isOutline()) {
-            RenderPipeline pipeline = this.renderPipeline;
-            //? if >= 1.21.8 {
-            OutlineScissor.measureDraw(pipeline == RenderPipelines.OUTLINE_CULL || pipeline == RenderPipelines.OUTLINE_NO_CULL, mesh, OutlineScissor.levelProjection(), RenderSystem.getModelViewMatrix());
-            //?} else {
-            /^OutlineScissor.measureDraw(pipeline == RenderPipelines.OUTLINE_CULL || pipeline == RenderPipelines.OUTLINE_NO_CULL, mesh, RenderSystem.getProjectionMatrix(), RenderSystem.getModelViewMatrix());
-            ^///?}
         }
     }
 }
@@ -116,11 +86,7 @@ public abstract class MixinOutlineScissorRenderType {
     @Inject(method = "draw", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/BufferUploader;drawWithShader(Lcom/mojang/blaze3d/vertex/MeshData;)V"))
     private void polydium$measureOutline(MeshData mesh, CallbackInfo ci) {
         if (PolydiumToggles.outlineScissor && this.isOutline()) {
-            //? if >= 1.21.4 {
-            boolean vanillaShader = RenderSystem.getShader() == Minecraft.getInstance().getShaderManager().getProgram(CoreShaders.RENDERTYPE_OUTLINE);
-            //?} else {
-            /^boolean vanillaShader = RenderSystem.getShader() == GameRenderer.getRendertypeOutlineShader();
-            ^///?}
+            boolean vanillaShader = RenderSystem.getShader() == GameRenderer.getRendertypeOutlineShader();
             OutlineScissor.measureDraw(vanillaShader, mesh, RenderSystem.getProjectionMatrix(), RenderSystem.getModelViewMatrix());
         }
     }

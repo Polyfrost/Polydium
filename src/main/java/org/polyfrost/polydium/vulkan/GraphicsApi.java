@@ -6,6 +6,7 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.StringRepresentable;
 import org.polyfrost.polydium.client.VulkanAvailability;
+import org.polyfrost.polydium.client.VulkanPrompt;
 import org.polyfrost.polydium.early.EarlyVulkan;
 
 import java.util.ArrayList;
@@ -36,7 +37,10 @@ public enum GraphicsApi implements StringRepresentable {
             (caption, value) -> Component.translatable("options.graphicsApi." + value.name),
             new OptionInstance.Enum<>(List.of(values()), StringRepresentable.fromEnum(GraphicsApi::values)),
             STARTUP,
-            value -> EarlyVulkan.setGraphicsApi(value.name)
+            value -> {
+                EarlyVulkan.setGraphicsApi(value.name);
+                VulkanPrompt.saved(value.name);
+            }
     );
 
     private final String name;

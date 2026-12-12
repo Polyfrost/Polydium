@@ -6,6 +6,7 @@ import net.minecraft.client.Minecraft;
 import org.polyfrost.polydium.client.PolydiumToggles;
 import org.polyfrost.polydium.client.perf.FramePath;
 import org.polyfrost.polydium.client.perf.PresentThread;
+import org.polyfrost.polydium.client.perf.VulkanHooks;
 import org.polyfrost.polydium.vulkan.VulkanCommandEncoder;
 import org.polyfrost.polydium.vulkan.VulkanDevice;
 import org.polyfrost.polydium.vulkan.compat.GpuSurface;
@@ -35,6 +36,12 @@ public abstract class MixinMinecraftPresentThreadBackport {
     private void polydium$dropEarlyBeforeConfigure(GpuSurface surface, GpuSurface.Configuration config, Operation<Void> original) {
         this.polydium$dropEarlyAcquire(surface);
         original.call(surface, config);
+    }
+
+    @WrapOperation(method = "presentFrame", at = @At(value = "INVOKE", target = "Lorg/polyfrost/polydium/vulkan/compat/GpuSurface;releaseSwapchain()V"))
+    private void polydium$dropEarlyBeforeRelease(GpuSurface surface, Operation<Void> original) {
+        this.polydium$dropEarlyAcquire(surface);
+        original.call(surface);
     }
 
     @WrapOperation(method = "close", at = @At(value = "INVOKE", target = "Lorg/polyfrost/polydium/vulkan/compat/GpuSurface;close()V"))
@@ -96,7 +103,7 @@ public abstract class MixinMinecraftPresentThreadBackport {
 
     @WrapOperation(method = "presentFrame", at = @At(value = "INVOKE", target = "Lorg/polyfrost/polydium/vulkan/VulkanCommandEncoder;submit()V"))
     private void polydium$presentOnPresentThread(VulkanCommandEncoder encoder, Operation<Void> original) {
-        FramePath.beginFrame(PresentThread.canDeferAcquire(this.surface));
+        FramePath.beginFrame(PresentThread.canDeferAcquire(this.surface) && VulkanHooks.allowPresentThread());
         if (this.surface.isAcquired() && !this.polydium$imageAcquiredEarly)
             PresentThread.arm(this.surface);
         try {

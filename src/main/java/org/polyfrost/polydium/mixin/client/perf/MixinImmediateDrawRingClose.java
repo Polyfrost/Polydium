@@ -1,6 +1,6 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
-//? if >= 1.21.11 && < 26.2 {
+//? if >= 1.21.8 && < 26.2 {
 /*import net.minecraft.client.renderer.GameRenderer;
 import org.polyfrost.polydium.client.perf.ImmediateDrawRing;
 import org.spongepowered.asm.mixin.Mixin;

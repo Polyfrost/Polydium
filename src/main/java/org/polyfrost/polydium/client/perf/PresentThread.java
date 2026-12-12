@@ -75,6 +75,10 @@ public final class PresentThread {
         void polydium$discardAcquired();
     }
 
+    public interface SwapchainRelease {
+        void polydium$releaseSwapchain();
+    }
+
     public static boolean canDeferAcquire(GpuSurface surface) {
         Optional<GpuSurface.Configuration> config = surface.currentConfiguration();
 
@@ -107,6 +111,8 @@ public final class PresentThread {
         handedOff = true;
 
         drain();
+
+        VulkanHooks.frameHandedOff();
 
         handedFrame = GpuProfileFlag.ENABLED ? GpuProfiler.presentHandedOff() : -1L;
 
@@ -154,11 +160,15 @@ public final class PresentThread {
             presentInfo.pSwapchains(stack.longs(swapchain));
             presentInfo.pImageIndices(stack.ints(imageIndex));
 
+            VulkanHooks.beforePresent(queue, presentInfo, stack);
+
             long start = GpuProfileFlag.ENABLED ? GpuProfiler.presentStart() : 0L;
             int result = KHRSwapchain.vkQueuePresentKHR(queue, presentInfo);
 
             if (GpuProfileFlag.ENABLED)
                 GpuProfiler.presentWait(start, true, handedFrame);
+
+            VulkanHooks.afterPresent(queue, presentInfo, result, stack);
 
             return result;
         }
@@ -285,6 +295,7 @@ public final class PresentThread {
         handedSubmission = null;
         handedPresent = null;
 
+        VulkanHooks.presentingHandedOffFrame();
         submission.close();
         present.run();
     }

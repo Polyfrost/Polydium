@@ -1,7 +1,7 @@
 package org.polyfrost.polydium.vulkan.checkpoints;
 
 import org.polyfrost.polydium.vulkan.compat.VkMappedView;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import org.polyfrost.polydium.vulkan.VulkanDevice;
 import org.polyfrost.polydium.vulkan.VulkanGpuBuffer;
 import org.polyfrost.polydium.vulkan.VulkanQueue;

@@ -36,14 +36,8 @@ public abstract class MixinPreparedTextCache implements PreparedTextCache.Access
         this.polydium$preparedTextCapture = (position, style, codePoint) -> PreparedTextCache.cacheable(style) && cache.add(position, style, codePoint);
     }
 
-    //? if >= 1.21.11 {
     @WrapMethod(method = "prepareText(Lnet/minecraft/util/FormattedCharSequence;FFIZZI)Lnet/minecraft/client/gui/Font$PreparedText;")
     private Font.PreparedText polydium$cachedSequence(FormattedCharSequence text, float x, float y, int color, boolean shadow, boolean includeEmpty, int background, Operation<Font.PreparedText> original) {
-    //?} else {
-    /*@WrapMethod(method = "prepareText(Lnet/minecraft/util/FormattedCharSequence;FFIZI)Lnet/minecraft/client/gui/Font$PreparedText;")
-    private Font.PreparedText polydium$cachedSequence(FormattedCharSequence text, float x, float y, int color, boolean shadow, int background, Operation<Font.PreparedText> original) {
-        boolean includeEmpty = false;
-    *///?}
         PreparedTextCache<Font.PreparedText> cache = this.polydium$preparedTextCache;
         PreparedTextCache.Key key = null;
         if (cache != null && RenderSystem.isOnRenderThread() && !CosmeticaCompat.iconPending()) {
@@ -62,7 +56,7 @@ public abstract class MixinPreparedTextCache implements PreparedTextCache.Access
                 text = polydium$replay(key);
             }
         }
-        Font.PreparedText prepared = original.call(text, x, y, color, shadow, /*? if >= 1.21.11 {*/includeEmpty, /*?}*/background);
+        Font.PreparedText prepared = original.call(text, x, y, color, shadow, includeEmpty, background);
         if (key != null) {
             cache.put(key, cache.remember(prepared));
         }
