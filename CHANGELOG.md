@@ -1,3 +1,6 @@
+## Unreleased changes
+- Fixed the game sitting at 1 FPS after raising render distance, and stutter when loading chunks, on Intel GPUs with Mesa (Linux) OpenGL
+
 ## 1.4.42
 - Sodium Extra's FPS counter no longer does work until its overlay is turned on
 
