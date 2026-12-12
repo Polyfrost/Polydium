@@ -822,6 +822,8 @@
     "client.MixinGlslLineContinuations",
     //? if >= 26.3
     "client.MixinGlslIncludeLineContinuations",
+    //? if >= 26.3
+    "client.MixinSdlEventCopy",
     //? if >= 26.2 && < 26.3
     //"client.MixinVulkanBuiltInUniforms",
     //? if >= 26.2 && < 26.3
