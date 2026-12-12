@@ -2,11 +2,22 @@ plugins {
     id("dev.kikugie.stonecutter")
 }
 
-stonecutter active "26.3-fabric"
+stonecutter active "26.4-fabric"
 
 stonecutter handlers {
     inherit("json5", "json")
 }
+
+val renderpearl264Moves = mapOf(
+    "renderpearl.backend.api.SpvModule" to "renderpearl.api.pipeline.SpvModule",
+    "blaze3d.systems.ScissorState" to "renderpearl.util.ScissorState",
+)
+
+val renderpearlRevertedIn264 = setOf(
+    "renderpearl.api.pipeline.RenderPipeline",
+    "renderpearl.api.vertex.VertexFormat",
+    "renderpearl.api.vertex.VertexFormatElement",
+)
 
 val renderpearlRenames = mapOf(
     "renderpearl.api.GpuFormat" to "blaze3d.GpuFormat",
@@ -67,6 +78,7 @@ val renderpearlRenames = mapOf(
     "renderpearl.backend.vulkan.VulkanGpuSurface" to "blaze3d.vulkan.VulkanGpuSurface",
     "renderpearl.backend.vulkan.VulkanGpuTexture" to "blaze3d.vulkan.VulkanGpuTexture",
     "renderpearl.backend.vulkan.VulkanGpuTextureView" to "blaze3d.vulkan.VulkanGpuTextureView",
+    "renderpearl.backend.vulkan.VulkanInstance" to "blaze3d.vulkan.VulkanInstance",
     "renderpearl.backend.vulkan.VulkanQueue" to "blaze3d.vulkan.VulkanQueue",
     "renderpearl.backend.vulkan.VulkanQueryPool" to "blaze3d.vulkan.VulkanQueryPool",
     "renderpearl.backend.vulkan.VulkanRenderPass" to "blaze3d.vulkan.VulkanRenderPass",
@@ -83,6 +95,9 @@ stonecutter parameters {
         string(eval(current.version, ">= 1.21.11"), "identifier") {
             replace("ResourceLocation", "Identifier")
         }
+        string(eval(current.version, ">= 26.1")) {
+            replace("accessWidener v2 named", "accessWidener v2 official")
+        }
         string(eval(current.version, "< 26.1")) {
             for (name in listOf(
                 "GLFWErrorCapture", "pipeline.ColorTargetState", "pipeline.DepthStencilState", "platform.CompareOp",
@@ -90,8 +105,22 @@ stonecutter parameters {
                 "systems.GpuBackend", "systems.GpuDeviceBackend", "systems.RenderPassBackend",
             )) replace("com.mojang.blaze3d.$name", "org.polyfrost.polydium.vulkan.compat.${name.substringAfterLast('.')}")
         }
+        string(eval(current.version, ">= 26.4")) {
+            replace("net.minecraft.client.renderer.RenderPipelines", "net.minecraft.client.renderer.pipeline.RenderPipelines")
+            replace("net/minecraft/client/renderer/RenderPipelines", "net/minecraft/client/renderer/pipeline/RenderPipelines")
+            for ((old, new) in renderpearl264Moves) {
+                replace("com.mojang.$old", "com.mojang.$new")
+                replace("com/mojang/${old.replace('.', '/')}", "com/mojang/${new.replace('.', '/')}")
+            }
+        }
+        string(eval(current.version, "< 26.3") || eval(current.version, ">= 26.4")) {
+            for ((new, old) in renderpearlRenames.filterKeys { it in renderpearlRevertedIn264 }) {
+                replace("com.mojang.$new", "com.mojang.$old")
+                replace("com/mojang/${new.replace('.', '/')}", "com/mojang/${old.replace('.', '/')}")
+            }
+        }
         string(eval(current.version, "< 26.3")) {
-            for ((new, old) in renderpearlRenames) {
+            for ((new, old) in renderpearlRenames.filterKeys { it !in renderpearlRevertedIn264 }) {
                 replace("com.mojang.$new", "com.mojang.$old")
                 replace("com/mojang/${new.replace('.', '/')}", "com/mojang/${old.replace('.', '/')}")
             }

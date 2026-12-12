@@ -39,11 +39,39 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+//? if >= 26.4
+import org.joml.Vector4f;
 
 @Mixin(LevelRenderer.class)
 public abstract class MixinDeferredSky {
-    //? if >= 26.3 {
+    //? if >= 26.4 {
     @Shadow @Final
+    private GameRenderer gameRenderer;
+
+    @WrapOperation(
+            method = "lambda$addMainPass$0",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/SkyRenderer;render(Lnet/minecraft/client/renderer/state/level/SkyRenderState;Lcom/mojang/renderpearl/api/commands/RenderPass;Lorg/joml/Vector4f;)V")
+    )
+    private void polydium$deferSky(SkyRenderer renderer, SkyRenderState state, RenderPass pass, Vector4f fogColor, Operation<Void> original) {
+        if (PolydiumToggles.deferredSky && SkyFarPlane.canDefer(state, this.gameRenderer.useImprovedTransparency())) {
+            SkyFarPlane.defer(renderer, state, fogColor, original);
+        } else {
+            original.call(renderer, state, pass, fogColor);
+        }
+    }
+
+    @WrapOperation(
+            method = "executeSolid",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/feature/FeatureRenderDispatcher$PreparedFrame;executeSolid(Lcom/mojang/renderpearl/api/commands/RenderPass;)V")
+    )
+    private void polydium$drawSkyAfterTerrain(FeatureRenderDispatcher.PreparedFrame frame, RenderPass pass, Operation<Void> original) {
+        if (SkyFarPlane.hasDeferred()) {
+            SkyFarPlane.drawDeferred(pass);
+        }
+        original.call(frame, pass);
+    }
+    //?} else if >= 26.3 {
+    /*@Shadow @Final
     private GameRenderer gameRenderer;
 
     @Unique
@@ -62,7 +90,7 @@ public abstract class MixinDeferredSky {
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/SkyRenderer;render(Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;Lnet/minecraft/client/renderer/state/level/SkyRenderState;)V")
     )
     private void polydium$deferSky(SkyRenderer renderer, GpuBufferSlice fog, SkyRenderState state, Operation<Void> original) {
-        if (PolydiumToggles.deferredSky && SkyFarPlane.canDefer(state, this.gameRenderer.useImprovedTransparency())) {
+        if (PolydiumToggles.deferredSky && SkyFarPlane.canDefer(state, this.gameRenderer.useImprovedTransparency()) && SkyFarPlane.drawsIntoMain(renderer)) {
             SkyFarPlane.defer(renderer, fog, state, original);
         } else {
             original.call(renderer, fog, state);
@@ -86,7 +114,7 @@ public abstract class MixinDeferredSky {
         RenderTarget mainTarget = this.gameRenderer.mainRenderTarget();
         pass.close();
         SkyFarPlane.drawDeferred(null);
-        RenderPass afterSky = MainPassSwap.reopen(mainTarget);
+        RenderPass afterSky = MainPassSwap.reopen(pass, mainTarget, null);
         original.call(frame, afterSky);
     }
 
@@ -101,7 +129,7 @@ public abstract class MixinDeferredSky {
             mainPass.set(reopened);
         }
     }
-    //?} else if >= 26.2 {
+    *///?} else if >= 26.2 {
     /*@Shadow @Final
     private LevelTargetBundle targets;
 

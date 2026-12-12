@@ -1,20 +1,25 @@
 package org.polyfrost.polydium.vulkan;
 
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.GpuFence;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.commands.GpuFence;
 import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.blaze3d.systems.GpuDevice;
-import com.mojang.blaze3d.systems.RenderPass;
+import com.mojang.renderpearl.api.commands.CommandEncoder;
+import com.mojang.renderpearl.api.device.GpuDevice;
+import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuSampler;
-import com.mojang.blaze3d.textures.GpuTexture;
-import com.mojang.blaze3d.textures.GpuTextureView;
+import com.mojang.renderpearl.api.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.GpuSampler;
+import com.mojang.renderpearl.api.textures.GpuTexture;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import java.nio.ByteBuffer;
+import java.util.Map;
 import java.util.OptionalInt;
-import net.minecraft.client.renderer.RenderPipelines;
+import java.util.WeakHashMap;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 
 public final class XaeroVulkan {
+  private static final Map<GpuBuffer, GpuFence> PENDING_DOWNLOADS = new WeakHashMap<>();
+
   private XaeroVulkan() {
   }
 
@@ -39,6 +44,20 @@ public final class XaeroVulkan {
 
   public static void writeToTexture(GpuTexture texture, ByteBuffer colours, int width, int height) {
     RenderSystem.getDevice().createCommandEncoder().writeToTexture(texture, colours, NativeImage.Format.RGBA, 0, 0, 0, 0, width, height);
+  }
+
+  public static void downloadToPackBuffer(GpuTexture texture, GpuBuffer packBuffer, long offset) {
+    CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
+    encoder.copyTextureToBuffer(texture, packBuffer, offset, () -> {}, 0);
+    GpuFence previous = PENDING_DOWNLOADS.put(packBuffer, encoder.createFence());
+    if (previous != null) previous.close();
+  }
+
+  public static void awaitDownload(GpuBuffer packBuffer) {
+    GpuFence fence = PENDING_DOWNLOADS.remove(packBuffer);
+    if (fence == null) return;
+    fence.awaitCompletion(Long.MAX_VALUE);
+    fence.close();
   }
 
   public static void submit() {
@@ -74,16 +93,16 @@ public final class XaeroVulkan {
     return (buffer.get(pos + 2) & 0xFF) << 24 | (buffer.get(pos + 1) & 0xFF) << 16 | (buffer.get(pos) & 0xFF) << 8 | buffer.get(pos + 3) & 0xFF;
   }
 
-  public static int cacheVersion() {
-    return VulkanActive.active ? 196633 : 131096;
+  public static int cacheVersion(int version) {
+    return VulkanActive.active ? cacheMajor() << 16 | cacheMinor(version & 0xFFFF) : version;
   }
 
   public static int cacheMajor() {
     return VulkanActive.active ? 3 : 2;
   }
 
-  public static int cacheMinor() {
-    return VulkanActive.active ? 25 : 24;
+  public static int cacheMinor(int minor) {
+    return VulkanActive.active ? Math.max(minor, 25) : minor;
   }
 
   public static boolean ignoreCache(int majorSaveVersion) {

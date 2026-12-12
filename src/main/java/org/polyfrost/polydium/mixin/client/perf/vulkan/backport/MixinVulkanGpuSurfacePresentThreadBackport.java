@@ -72,6 +72,11 @@ public abstract class MixinVulkanGpuSurfacePresentThreadBackport implements Pres
         PresentThread.drain();
     }
 
+    @Inject(method = "releaseSwapchain", at = @At("HEAD"))
+    private void polydium$drainBeforeRelease(CallbackInfo ci) {
+        PresentThread.drain();
+    }
+
     @Inject(method = "acquireNextTexture", at = @At("HEAD"))
     private void polydium$drainPresentThread(CallbackInfo ci) {
         PresentThread.drain();

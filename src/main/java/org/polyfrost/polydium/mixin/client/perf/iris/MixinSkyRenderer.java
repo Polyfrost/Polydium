@@ -54,12 +54,6 @@ public class MixinSkyRenderer {
     private boolean polydium$skipZeroTilt(PoseStack poseStack, Quaternionfc rotation) {
         return rotation != null;
     }
-    *///?} else if < 1.21.5 {
-    /*@TargetHandler(mixin = POLYDIUM$IRIS_SKY_MIXIN, name = "iris$renderSky$tiltSun")
-    @WrapWithCondition(method = "@MixinSquared:Handler", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;mulPose(Lorg/joml/Quaternionf;)V"), require = 0, expect = 0)
-    private boolean polydium$skipZeroTilt(PoseStack poseStack, Quaternionf rotation) {
-        return rotation != null;
-    }
     *///?}
 
     //? if >= 26.1 {

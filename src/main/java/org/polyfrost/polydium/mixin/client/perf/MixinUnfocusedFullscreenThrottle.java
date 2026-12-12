@@ -50,21 +50,31 @@ public abstract class MixinUnfocusedFullscreenThrottle {
         return original.call(window) || !Minecraft.getInstance().isWindowActive() && window.isFullscreen();
     }
 }
-*///?} else if >= 1.21.4 && < 1.21.5 {
-/*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.mojang.blaze3d.platform.FramerateLimitTracker;
+*///?} else if < 1.21.4 {
+/*import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.mojang.blaze3d.platform.Window;
 import net.minecraft.client.Minecraft;
+import org.lwjgl.glfw.GLFW;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 
-@Mixin(FramerateLimitTracker.class)
+@Mixin(Minecraft.class)
 public abstract class MixinUnfocusedFullscreenThrottle {
+    @Shadow
+    @Final
+    private Window window;
 
-    @WrapOperation(method = "getFramerateLimit", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/platform/Window;isIconified()Z"))
-    private boolean polydium$unfocusedExclusiveFullscreen(Window window, Operation<Boolean> original) {
-        return original.call(window) || !Minecraft.getInstance().isWindowActive() && window.isFullscreen();
+    @Shadow
+    public abstract boolean isWindowActive();
+
+    @ModifyReturnValue(method = "getFramerateLimit", at = @At("RETURN"))
+    private int polydium$unfocusedExclusiveFullscreen(int limit) {
+        if (!this.isWindowActive() && (this.window.isFullscreen() || GLFW.glfwGetWindowAttrib(this.window.getWindow(), GLFW.GLFW_ICONIFIED) != 0)) {
+            return 10;
+        }
+        return limit;
     }
 }
 *///?}

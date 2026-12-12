@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -23,8 +24,6 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-import org.polyfrost.polydium.mixin.client.perf.EntityCollideShapesInvoker;
-
 import java.lang.invoke.VarHandle;
 import java.util.ArrayList;
 import java.util.List;
@@ -39,8 +38,10 @@ public final class ParticleAirCollision {
     }
 
     public static Vec3 collide(Level level, CollisionContext context, AABB box, Vec3 movement, Memo memo) {
-        if (level.isDebug())
+        //? if < 26.4 {
+        /*if (level.isDebug())
             return null;
+        *///?}
         double dx = movement.x, dy = movement.y, dz = movement.z;
         int minX = Mth.floor(box.minX + Math.min(dx, 0.0) - EPSILON) - 1;
         int maxX = Mth.floor(box.maxX + Math.max(dx, 0.0) + EPSILON) + 1;
@@ -139,7 +140,7 @@ public final class ParticleAirCollision {
             }
         }
         if (shapes != null)
-            return EntityCollideShapesInvoker.polydium$collideWithShapes(movement, box, shapes);
+            return Entity.collideWithShapes(movement, box, shapes);
         if (memoizable && only != null && pos == null && onlyVersion >= 0)
             memo.remember(only, onlyStates, onlyVersion, minX, minY, minZ, maxX, maxY, maxZ);
         return movement;

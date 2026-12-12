@@ -16,6 +16,8 @@ public abstract class MixinMainPassSuspend {
                     "clearColorTexture",
                     "clearColorAndDepthTextures",
                     "clearDepthTexture",
+                    //? if >= 26.4
+                    "clearStencilTexture",
                     "writeToBuffer",
                     "copyToBuffer",
                     "writeToTexture",

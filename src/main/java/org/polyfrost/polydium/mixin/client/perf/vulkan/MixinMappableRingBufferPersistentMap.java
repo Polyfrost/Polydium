@@ -5,7 +5,7 @@ import com.mojang.renderpearl.api.buffers.GpuBuffer;
 //? if >= 26.2 {
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice.MappedView;
 //?} else {
-/*import com.mojang.blaze3d.buffers.GpuBuffer.MappedView;
+/*import com.mojang.renderpearl.api.buffers.GpuBuffer.MappedView;
 import com.mojang.blaze3d.systems.RenderSystem;
 *///?}
 import com.mojang.renderpearl.backend.opengl.GlBuffer;

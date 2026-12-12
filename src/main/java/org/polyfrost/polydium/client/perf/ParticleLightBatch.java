@@ -1,6 +1,5 @@
 package org.polyfrost.polydium.client.perf;
 
-//? if >= 1.21.10 {
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
@@ -9,6 +8,7 @@ import org.polyfrost.polydium.mixin.client.perf.lambdynlights.ParticleLightSourc
 
 import java.util.ArrayList;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.ForkJoinPool;
 import java.util.concurrent.ForkJoinWorkerThread;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -32,7 +32,7 @@ public final class ParticleLightBatch {
     }
 
     public static boolean defer(Particle particle) {
-        if (Thread.currentThread() instanceof ForkJoinWorkerThread worker && worker.getPoolIndex() < SLOTS && ParticleTickOverlap.isTickPool(worker.getPool())) {
+        if (Thread.currentThread() instanceof ForkJoinWorkerThread worker && worker.getPoolIndex() < SLOTS && isTickPool(worker.getPool())) {
             slots[worker.getPoolIndex()].add(particle);
             pending = true;
             return true;
@@ -47,6 +47,22 @@ public final class ParticleLightBatch {
         if (!overflowScheduled.getAndSet(true))
             mc.execute(ParticleLightBatch::drainOverflow);
         return true;
+    }
+
+    private static boolean isTickPool(ForkJoinPool pool) {
+        //? if >= 1.21.10 {
+        return ParticleTickOverlap.isTickPool(pool);
+        //?} else {
+        /*return pool == ForkJoinPool.commonPool();
+        *///?}
+    }
+
+    public static boolean ticksSettled() {
+        //? if >= 1.21.10 {
+        return !ParticleTickOverlap.pending();
+        //?} else {
+        /*return true;
+        *///?}
     }
 
     public static void drain() {
@@ -84,4 +100,3 @@ public final class ParticleLightBatch {
             ParticleLightSourceInvoker.polydium$doTickParticle(particle);
     }
 }
-//?}

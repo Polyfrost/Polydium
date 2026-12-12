@@ -1,9 +1,11 @@
 package org.polyfrost.polydium.mixin.client.perf.sodium.vulkan;
 
-import com.mojang.blaze3d.buffers.GpuFence;
+import com.mojang.renderpearl.api.commands.GpuFence;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.caffeinemc.mods.sodium.client.SodiumClientMod;
 import net.minecraft.client.Minecraft;
+//? if < 26.1
+/*import org.polyfrost.polydium.client.perf.GpuWaitMeter;*/
 import org.polyfrost.polydium.vulkan.VulkanActive;
 import org.polyfrost.polydium.vulkan.VulkanDevice;
 import org.spongepowered.asm.mixin.Mixin;
@@ -25,6 +27,8 @@ public class MixinVulkanRenderAhead {
         if (!VulkanActive.active)
             return;
 
+        //? if < 26.1
+        /*GpuWaitMeter.beginWait();*/
         int limit = Math.max(1, SodiumClientMod.options().advanced.cpuRenderAheadLimit);
 
         while (this.polydium$fences.size() > limit) {
@@ -32,6 +36,10 @@ public class MixinVulkanRenderAhead {
                 fence.awaitCompletion(Long.MAX_VALUE);
             }
         }
+        //? if < 26.1 {
+        /*if (!((Minecraft) (Object) this).options.enableVsync().get())
+            GpuWaitMeter.endWait();
+        *///?}
     }
 
     @Unique

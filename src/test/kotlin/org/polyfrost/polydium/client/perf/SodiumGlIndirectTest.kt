@@ -20,5 +20,22 @@ class SodiumGlIndirectTest {
         assertFalse(SodiumGlIndirect.copiesToDevice(DeviceType.INTEGRATED, "Intel(R) HD Graphics 4000"))
         assertFalse(SodiumGlIndirect.copiesToDevice(DeviceType.CPU, "llvmpipe"))
     }
+
+    @Test
+    fun `blocks MDI on every Intel GPU`() {
+        assertTrue(SodiumGlIndirect.isIntel("INTEL"))
+        assertTrue(SodiumGlIndirect.isIntel("Intel"))
+        assertTrue(SodiumGlIndirect.isIntel("Intel Corporation"))
+        assertFalse(SodiumGlIndirect.isIntel("AMD"))
+        assertFalse(SodiumGlIndirect.isIntel("NVIDIA Corporation"))
+    }
+
+    @Test
+    fun `allows MDI only with base instance support on non-Intel GPUs`() {
+        assertTrue(SodiumGlIndirect.allowsMultiDrawIndirect(true, true, "NVIDIA Corporation"))
+        assertFalse(SodiumGlIndirect.allowsMultiDrawIndirect(true, true, "Intel Corporation"))
+        assertFalse(SodiumGlIndirect.allowsMultiDrawIndirect(false, true, "ATI Technologies Inc."))
+        assertFalse(SodiumGlIndirect.allowsMultiDrawIndirect(true, false, "ATI Technologies Inc."))
+    }
 }
 //?}

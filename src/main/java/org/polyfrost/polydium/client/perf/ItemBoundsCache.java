@@ -4,10 +4,10 @@ package org.polyfrost.polydium.client.perf;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Supplier;
-//? if >= 26.1 {
-import net.fabricmc.fabric.api.client.renderer.v1.mesh.MutableMesh;
+//? if >= 26.1 && < 26.4 {
+/*import net.fabricmc.fabric.api.client.renderer.v1.mesh.MutableMesh;
 import net.fabricmc.fabric.impl.client.renderer.LayerRenderStateExtension;
-//?} else {
+*///?} else if < 26.1 {
 /*import net.fabricmc.fabric.api.renderer.v1.mesh.MutableMesh;
 import net.fabricmc.fabric.api.renderer.v1.render.FabricLayerRenderState;
 import net.fabricmc.loader.api.FabricLoader;
@@ -35,7 +35,10 @@ public final class ItemBoundsCache {
     }
 
     public static boolean isPlainLayer(ItemStackRenderState.LayerRenderState layer) {
-        if (fabricBroken) {
+        //? if >= 26.4 {
+        return true;
+        //?} else {
+        /*if (fabricBroken) {
             return false;
         }
         try {
@@ -46,7 +49,7 @@ public final class ItemBoundsCache {
             MutableMesh mesh = extension.fabric_getMutableMesh();
             return mesh == null || mesh.size() == 0;
             //?} else {
-            /*MutableMesh mesh;
+            /^MutableMesh mesh;
             if ((Object) layer instanceof net.fabricmc.fabric.impl.client.indigo.renderer.accessor.AccessLayerRenderState indigo) {
                 mesh = indigo.fabric_getMutableMesh();
             //? if >= 1.21.8 {
@@ -57,11 +60,12 @@ public final class ItemBoundsCache {
                 return !((Object) layer instanceof FabricLayerRenderState);
             }
             return mesh == null || mesh.size() == 0;
-            *///?}
+            ^///?}
         } catch (LinkageError e) {
             fabricBroken = true;
             return false;
         }
+        *///?}
     }
 
     public static AABB find(Supplier<Vector3fc[]> extents, ItemTransform itemTransform, boolean leftHand, Matrix4f localTransform) {

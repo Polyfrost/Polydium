@@ -2,7 +2,10 @@ package org.polyfrost.polydium.early;
 
 import net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint;
 //? if >= 1.21.11 {
-import oshi.SystemInfo;
+//? if >= 26.4 {
+import oshi.spi.SystemInfoFactory;
+//?} else
+//import oshi.SystemInfo;
 import oshi.hardware.GraphicsCard;
 import org.lwjgl.system.APIUtil;
 import org.lwjgl.system.JNI;
@@ -35,7 +38,7 @@ public final class EarlyVulkanPreLaunch implements PreLaunchEntrypoint {
             return;
         try {
             boolean discrete = false;
-            for (GraphicsCard card : new SystemInfo().getHardware().getGraphicsCards())
+            for (GraphicsCard card : /*? if >= 26.4 {*/SystemInfoFactory.create()/*?} else {*//*new SystemInfo()*//*?}*/.getHardware().getGraphicsCards())
                 discrete |= EarlyVulkan.isDiscreteName(card.getVendor() + " " + card.getName());
             EarlyVulkan.recordDiscreteGpu(discrete);
             // Older versions must not change the backend after their Vulkan mixins were selected.
@@ -54,13 +57,11 @@ public final class EarlyVulkanPreLaunch implements PreLaunchEntrypoint {
             if (windowsPrefersPowerSaving())
                 return;
             long setEnv = kernel32.getFunctionAddress("SetEnvironmentVariableW");
-            for (String name : new String[]{"DISABLE_LAYER_NV_OPTIMUS_1", "DISABLE_LAYER_AMD_SWITCHABLE_GRAPHICS_1"}) {
-                ByteBuffer key = memUTF16(name);
-                ByteBuffer value = memUTF16("1");
-                JNI.callPPI(memAddress(key), memAddress(value), setEnv);
-                memFree(key);
-                memFree(value);
-            }
+            ByteBuffer key = memUTF16("DISABLE_LAYER_AMD_SWITCHABLE_GRAPHICS_1");
+            ByteBuffer value = memUTF16("1");
+            JNI.callPPI(memAddress(key), memAddress(value), setEnv);
+            memFree(key);
+            memFree(value);
         } catch (Throwable ignored) {
         }
     }

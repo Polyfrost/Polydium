@@ -21,7 +21,10 @@ import org.spongepowered.asm.mixin.Shadow;
 //?} else {
 /*@Mixin(GpuSurface.class)
 *///?}
-public abstract class MixinGpuSurfaceDiscard implements PresentThread.Discard {
+//? if >= 26.2 {
+public abstract class MixinGpuSurfaceDiscard implements PresentThread.Discard, PresentThread.SwapchainRelease {
+//?} else
+/*public abstract class MixinGpuSurfaceDiscard implements PresentThread.Discard {*/
     @Shadow
     @Final
     private GpuSurfaceBackend backend;
@@ -40,5 +43,16 @@ public abstract class MixinGpuSurfaceDiscard implements PresentThread.Discard {
         ((PresentThread.Discard) this.backend).polydium$discardAcquired();
         this.hasImageAcquired = false;
     }
+    //? if >= 26.2 {
+
+    @Override
+    public void polydium$releaseSwapchain() {
+        if (this.hasImageAcquired)
+            throw new IllegalStateException("Cannot release a surface while it is acquired");
+
+        if (this.backend instanceof PresentThread.SwapchainRelease release)
+            release.polydium$releaseSwapchain();
+    }
+    //?}
 }
 //?}

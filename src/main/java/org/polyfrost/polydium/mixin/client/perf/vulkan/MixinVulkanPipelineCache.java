@@ -1,6 +1,13 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan;
 
 //? if >= 26.2 {
+//? if >= 26.3 {
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.mojang.renderpearl.backend.api.BackendRenderPipeline;
+//?}
+//? if >= 26.4
+import com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline;
 import com.mojang.renderpearl.backend.vulkan.VulkanDevice;
 import org.lwjgl.vulkan.VkDevice;
 import org.polyfrost.polydium.client.perf.VulkanPipelineCache;
@@ -30,6 +37,21 @@ public abstract class MixinVulkanPipelineCache implements VulkanPipelineCache.Ho
     private void polydium$createPipelineCache(CallbackInfo ci) {
         this.polydium$pipelineCache.create(this.vkDevice);
     }
+
+    //? if >= 26.3 {
+    @WrapMethod(method = "compilePipeline")
+    private BackendRenderPipeline.Pending polydium$compileWhileOpen(/*? if >= 26.4 {*/CompiledRenderPipeline/*?} else {*//*BackendRenderPipeline*//*?}*/.CreateInfo createInfo, Operation<BackendRenderPipeline.Pending> original) {
+        return this.polydium$pipelineCache.compile(() -> original.call(createInfo));
+    }
+    //?}
+
+    //? if >= 26.4 {
+    // RenderSystem closes the device before the pipeline builder now, so in-flight compiles are drained here
+    @Inject(method = "close", at = @At("HEAD"))
+    private void polydium$stopCompiles(CallbackInfo ci) {
+        this.polydium$pipelineCache.closeDevice();
+    }
+    //?}
 
     @Inject(method = "close", at = @At(value = "INVOKE", target = "Lorg/lwjgl/vulkan/VK12;vkDestroyDevice(Lorg/lwjgl/vulkan/VkDevice;Lorg/lwjgl/vulkan/VkAllocationCallbacks;)V"))
     private void polydium$destroyPipelineCache(CallbackInfo ci) {

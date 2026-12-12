@@ -19,20 +19,31 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalDouble;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.PointerBuffer;
+//? if >= 26.4 {
+import com.mojang.renderpearl.api.pipeline.RenderPassLayout;
+import net.minecraft.client.renderer.RenderPassLayouts;
+//?}
 
 final class ReopenedMainPass implements RenderPass, TextureList.Binder {
 
     private final RenderTarget target;
+    private final @Nullable Consumer<RenderPass> setup;
     private final List<Supplier<String>> groups = new ArrayList<>();
     private @Nullable RenderPass real;
     private int @Nullable [] scissor;
+    //? if >= 26.4 {
+    private int @Nullable [] viewport;
+    private int subpass;
+    //?}
     private boolean closed;
 
-    ReopenedMainPass(RenderTarget target) {
+    ReopenedMainPass(RenderTarget target, @Nullable Consumer<RenderPass> setup) {
         this.target = target;
+        this.setup = setup;
     }
 
     void suspend() {
@@ -58,12 +69,26 @@ final class ReopenedMainPass implements RenderPass, TextureList.Binder {
         if (this.closed)
             throw new IllegalStateException("Can't use a closed render pass");
 
-        open = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Main", this.target.getColorTextureView(), Optional.empty(), this.target.getDepthTextureView(), OptionalDouble.empty());
+        //? if >= 26.4 {
+        open = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Main", RenderPassLayouts.COLOR_DEPTH, this.target.getColorTextureView(), Optional.empty(), this.target.getDepthTextureView(), OptionalDouble.empty());
+
+        for (int i = 0; i < this.subpass; i++)
+            open.nextSubpass();
+        //?} else
+        //open = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Main", this.target.getColorTextureView(), Optional.empty(), this.target.getDepthTextureView(), OptionalDouble.empty());
 
         RenderSystem.bindDefaultUniforms(open);
 
+        if (this.setup != null)
+            this.setup.accept(open);
+
         for (Supplier<String> group : this.groups)
             open.pushDebugGroup(group);
+
+        //? if >= 26.4 {
+        if (this.viewport != null)
+            open.setViewport(this.viewport[0], this.viewport[1], this.viewport[2], this.viewport[3]);
+        //?}
 
         if (this.scissor != null)
             open.enableScissor(this.scissor[0], this.scissor[1], this.scissor[2], this.scissor[3]);
@@ -77,6 +102,35 @@ final class ReopenedMainPass implements RenderPass, TextureList.Binder {
     public boolean polydium$bindTexture(String name, TextureViewAndSampler binding) {
         return this.real() instanceof TextureList.Binder binder && binder.polydium$bindTexture(name, binding);
     }
+
+    //? if >= 26.4 {
+    @Override
+    public RenderPassLayout layout() {
+        return RenderPassLayouts.COLOR_DEPTH;
+    }
+
+    @Override
+    public RenderPassLayout.Subpass activeSubpass() {
+        return RenderPassLayouts.COLOR_DEPTH.subpass(this.subpass);
+    }
+
+    @Override
+    public void nextSubpass() {
+        this.real().nextSubpass();
+        this.subpass++;
+    }
+
+    @Override
+    public void setUniform(String name, GpuTextureView textureView) {
+        this.real().setUniform(name, textureView);
+    }
+
+    @Override
+    public void setViewport(int x, int y, int width, int height) {
+        this.viewport = new int[]{x, y, width, height};
+        this.real().setViewport(x, y, width, height);
+    }
+    //?}
 
     @Override
     public void pushDebugGroup(Supplier<String> label) {
@@ -169,10 +223,17 @@ final class ReopenedMainPass implements RenderPass, TextureList.Binder {
         this.real().drawIndexedIndirect(commands, drawCount);
     }
 
+    //? if >= 26.4 {
     @Override
+    public <T> void drawMultipleIndexed(Collection<Draw<T>> draws, Collection<String> dynamicUniforms, T uniformArgument) {
+        this.real().drawMultipleIndexed(draws, dynamicUniforms, uniformArgument);
+    }
+    //?} else {
+    /*@Override
     public <T> void drawMultipleIndexed(Collection<Draw<T>> draws, @Nullable GpuBuffer defaultIndexBuffer, @Nullable IndexType defaultIndexType, Collection<String> dynamicUniforms, T uniformArgument) {
         this.real().drawMultipleIndexed(draws, defaultIndexBuffer, defaultIndexType, dynamicUniforms, uniformArgument);
     }
+    *///?}
 
     @Override
     public void draw(int vertexCount, int instanceCount, int firstVertex, int firstInstance) {

@@ -29,7 +29,6 @@ public abstract class MixinRegionPassArrays {
         return this.polydium$lookup(this.polydium$storages, map, pass, original);
     }
 
-    //? if >= 1.21.8 || < 1.21.4 {
     @WrapOperation(
             method = "getCachedBatch",
             at = @At(value = "INVOKE", target = "Ljava/util/Map;get(Ljava/lang/Object;)Ljava/lang/Object;")
@@ -37,7 +36,6 @@ public abstract class MixinRegionPassArrays {
     private Object polydium$batchByPass(Map<?, ?> map, Object pass, Operation<Object> original) {
         return this.polydium$lookup(this.polydium$batches, map, pass, original);
     }
-    //?}
 
     @Inject(method = "delete", at = @At("TAIL"))
     private void polydium$forgetPasses(CallbackInfo ci) {

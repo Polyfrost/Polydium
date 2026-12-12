@@ -3,23 +3,35 @@ package org.polyfrost.polydium.client.perf;
 //? if >= 26.3 {
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.renderpearl.api.commands.RenderPass;
+import java.util.function.Consumer;
+import org.jspecify.annotations.Nullable;
 
 public final class MainPassSwap {
 
-    private static ReopenedMainPass reopened;
+    private static RenderPass reopened;
     private static ReopenedMainPass open;
+    private static RenderPass replaced;
+    private static RenderPass taken;
 
     private MainPassSwap() {
     }
 
-    public static RenderPass reopen(RenderTarget target) {
+    public static RenderPass reopen(RenderPass closed, RenderTarget target, @Nullable Consumer<RenderPass> setup) {
+        ReopenedMainPass pass = new ReopenedMainPass(target, setup);
+
+        reopened(closed, pass);
+        open = pass;
+
+        return pass;
+    }
+
+    static void reopened(RenderPass closed, RenderPass pass) {
         if (reopened != null)
             reopened.close();
+        else
+            replaced = closed;
 
-        reopened = new ReopenedMainPass(target);
-        open = reopened;
-
-        return reopened;
+        reopened = pass;
     }
 
     public static RenderPass peek() {
@@ -31,7 +43,19 @@ public final class MainPassSwap {
 
         reopened = null;
 
+        if (pass != null)
+            taken = pass;
+
         return pass;
+    }
+
+    public static RenderPass reclaim(RenderPass pass) {
+        RenderPass current = pass == replaced && taken != null ? taken : pass;
+
+        replaced = null;
+        taken = null;
+
+        return current;
     }
 
     public static boolean owns(RenderPass pass) {

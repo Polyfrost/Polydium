@@ -1,12 +1,12 @@
 mod.name = "Polydium"
 mod.id = "polydium"
-mod.version = "1.4.25"
+mod.version = "1.4.42"
 mod.group = "org.polyfrost"
 
 deps.fabric_loader = "0.19.5"
 deps.fabric_language_kotlin = "1.13.13+kotlin.2.4.10"
 deps.kotlin = "2.4.10"
-deps.oneconfig = "1.7.1"
+deps.oneconfig = "1.11.2"
 deps.mixin_extras = "0.5.4"
 deps.mixin_squared = "0.3.7-beta.3"
 deps.devauth = "1.2.2"
@@ -28,49 +28,6 @@ deps.sodium = "mc1.21.1-0.8.13-fabric"
 mod.sodium_min = "0.6.9"
 deps.iris = "1.8.14-beta.1+1.21.1-fabric"
 
-["1.21.4"]
-deps.xaerominimap = "XsKw9RY8"
-deps.xaeroworldmap = "IoGJS3fE"
-mod.mc_compat = "1.21.4"
-mod.mc_releases = ["1.21.4"]
-deps.fabric_api = "0.119.4+1.21.4"
-deps.sodium = "mc1.21.4-0.6.13-fabric"
-mod.sodium_min = "0.6.9"
-deps.iris = "1.8.8+1.21.4-fabric"
-deps.skyboxify = "dNqmsXMW"
-
-["1.21.5"]
-deps.xaerominimap = "UiyvcqIl"
-deps.xaeroworldmap = "kJhXAZVZ"
-mod.mc_compat = "1.21.5"
-mod.mc_releases = ["1.21.5"]
-deps.fabric_api = "0.128.2+1.21.5"
-deps.sodium = "mc1.21.5-0.6.13-fabric"
-mod.sodium_min = "0.6.11"
-deps.iris = "1.8.11+1.21.5-fabric"
-
-["1.21.8"]
-deps.xaerominimap = "bSWbd7fk"
-deps.xaeroworldmap = "WTWCNOyA"
-mod.mc_compat = "1.21.8"
-mod.mc_releases = ["1.21.8"]
-deps.fabric_api = "0.136.1+1.21.8"
-deps.sodium = "mc1.21.8-0.7.3-fabric"
-mod.sodium_min = "0.6.13"
-deps.iris = "1.9.6+1.21.8-fabric"
-deps.skyboxify = "amGtgssn"
-
-["1.21.10"]
-deps.xaerominimap = "F8LrvYl9"
-deps.xaeroworldmap = "rWIkQfu0"
-mod.mc_compat = "1.21.10"
-mod.mc_releases = ["1.21.10"]
-deps.fabric_api = "0.138.4+1.21.10"
-deps.sodium = "mc1.21.10-0.7.3-fabric"
-mod.sodium_min = "0.7.0"
-deps.iris = "1.9.7+1.21.10-fabric"
-deps.skyboxify = "uCGJogDJ"
-
 ["1.21.11"]
 deps.xaerominimap = "VNYP3B0c"
 deps.xaeroworldmap = "ksfmc45B"
@@ -79,10 +36,11 @@ mod.mc_releases = ["1.21.11"]
 deps.fabric_api = "0.141.6+1.21.11"
 deps.lwjgl = "3.3.3"
 deps.moltenvk = "3.4.1"
-deps.sodium = "mc1.21.11-0.8.15-beta.1-fabric"
+deps.sodium = "mc1.21.11-0.8.15-fabric"
 mod.sodium_min = "0.8.12-beta.1"
 deps.iris = "1.10.8+1.21.11-fabric"
 deps.skyboxify = "kANba6Nw"
+mod.asyncparticles_min = "21.11.2.6"
 
 ["26.1"]
 deps.xaerominimap = "kWf58HtH"
@@ -91,10 +49,11 @@ mod.mc_compat = "~26.1"
 mod.mc_releases = ["26.1", "26.1.1", "26.1.2"]
 deps.fabric_api = "0.155.2+26.1.2"
 deps.lwjgl = "3.4.1"
-deps.sodium = "mc26.1.2-0.9.2-fabric"
+deps.sodium = "mc26.1.2-0.9.4-fabric"
 mod.sodium_min = "0.8.7"
 deps.iris = "1.11.4+26.1-fabric"
 deps.skyboxify = "3bBTLzlD"
+mod.asyncparticles_min = "26.1.2.8"
 
 ["26.2"]
 deps.xaerominimap = "VlMbRW2O"
@@ -106,6 +65,7 @@ deps.sodium = "mc26.2-0.9.2-fabric"
 mod.sodium_min = "0.9.0"
 deps.iris = "1.11.4+26.2-fabric"
 deps.skyboxify = "XPGqw2i5"
+mod.asyncparticles_min = "26.2.0c-alpha.4"
 
 ["26.3"]
 deps.xaerominimap = "MfxfgXaO"
@@ -118,3 +78,12 @@ deps.sodium = "mc26.3-0.9.3-beta.1-fabric"
 mod.sodium_min = "0.9.2"
 deps.iris = "1.11.7+26.3-fabric"
 deps.skyboxify = "LSewIGOo"
+
+["26.4"]
+mod.mc_compat = ">=26.4-alpha <26.5-alpha"
+mod.mc_releases = ["26.4"]
+deps.fabric_api = "0.169.2+26.4"
+deps.fabric_loader = "0.20.1"
+deps.sodium = "mc26.4-0.9.4-fabric"
+mod.sodium_min = "0.9.4"
+# Iris has no 26.4 build yet; set deps.iris to turn its compat back on
