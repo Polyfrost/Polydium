@@ -41,5 +41,10 @@
     "breaks": "${breaks}",
     "conflicts": {
         "vulkanmod": "*"
+    },
+    "custom": {
+        "dynamic_fps": {
+            "optimized_overlay": false
+        }
     }
 }
