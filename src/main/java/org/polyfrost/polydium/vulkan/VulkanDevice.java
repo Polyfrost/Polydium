@@ -17,7 +17,6 @@ import org.polyfrost.polydium.vulkan.compat.DeviceFeatures;
 import org.polyfrost.polydium.vulkan.compat.DeviceInfo;
 import org.polyfrost.polydium.vulkan.compat.DeviceLimits;
 import com.mojang.renderpearl.backend.api.GpuDeviceBackend;
-import com.mojang.blaze3d.systems.RenderSystem;
 import org.polyfrost.polydium.vulkan.compat.GpuQueryPool;
 import org.polyfrost.polydium.vulkan.compat.GpuSurfaceBackend;
 import org.polyfrost.polydium.vulkan.compat.HintsAndWorkarounds;
@@ -435,7 +434,6 @@ public class VulkanDevice implements GpuDeviceBackend {
   private boolean surfaceNeedsReconfiguring = true;
   private boolean surfaceIsInvalid = true;
   private boolean wasIconified;
-  private volatile boolean releaseAfterPresent;
 
   public void initSurface(final long window) {
     this.window = window;
@@ -449,30 +447,6 @@ public class VulkanDevice implements GpuDeviceBackend {
   }
 
   public void markSurfaceResized() {
-    this.surfaceNeedsReconfiguring = true;
-  }
-
-  public void onWindowIconified(final boolean iconified) {
-    if (!iconified) {
-      this.releaseAfterPresent = false;
-      return;
-    }
-
-    if (this.surface == null || Platform.get() != Platform.WINDOWS || GLFW.glfwGetWindowMonitor(this.window) == 0L) {
-      return;
-    }
-
-    if (!RenderSystem.isOnRenderThread() || this.surface.isAcquired()) {
-      this.releaseAfterPresent = true;
-      return;
-    }
-
-    this.releaseSwapchainWhileIconified();
-  }
-
-  private void releaseSwapchainWhileIconified() {
-    this.releaseAfterPresent = false;
-    this.surface.releaseSwapchain();
     this.surfaceNeedsReconfiguring = true;
   }
 
@@ -534,8 +508,10 @@ public class VulkanDevice implements GpuDeviceBackend {
     if (this.surface.isAcquired()) {
       this.surface.present();
     }
-    if (this.releaseAfterPresent && Minecraft.getInstance().getWindow().isIconified()) {
-      this.releaseSwapchainWhileIconified();
+    if (Minecraft.getInstance().getWindow().isIconified() && Platform.get() == Platform.WINDOWS && GLFW.glfwGetWindowMonitor(this.window) != 0L) {
+      this.surface.releaseSwapchain();
+      this.surfaceIsInvalid = true;
+      this.surfaceNeedsReconfiguring = true;
     }
   }
 

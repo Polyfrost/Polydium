@@ -67,15 +67,17 @@ public abstract class MixinVulkanGpuSurfacePresentThread implements PresentThrea
     }
 
     @Override
-    public boolean polydium$releaseSwapchain() {
+    public void polydium$releaseSwapchain() {
         if (this.currentImageIndex != -1)
             throw new IllegalStateException("Cannot release a swapchain while an image is acquired");
+
+        if (this.swapchain == 0L)
+            return;
 
         PresentThread.drain();
         this.destroySwapchain();
         this.swapchainSuboptimal = true;
         this.swapchainOutOfDate = true;
-        return true;
     }
 
     @Inject(method = "close", at = @At("HEAD"))

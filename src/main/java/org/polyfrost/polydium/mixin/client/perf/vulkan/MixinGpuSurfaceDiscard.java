@@ -46,11 +46,12 @@ public abstract class MixinGpuSurfaceDiscard implements PresentThread.Discard, P
     //? if >= 26.2 {
 
     @Override
-    public boolean polydium$releaseSwapchain() {
+    public void polydium$releaseSwapchain() {
         if (this.hasImageAcquired)
             throw new IllegalStateException("Cannot release a surface while it is acquired");
 
-        return this.backend instanceof PresentThread.SwapchainRelease release && release.polydium$releaseSwapchain();
+        if (this.backend instanceof PresentThread.SwapchainRelease release)
+            release.polydium$releaseSwapchain();
     }
     //?}
 }
