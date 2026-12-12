@@ -25,27 +25,19 @@ public abstract class MixinDeviceLossPackRecovery {
     @Shadow
     public abstract void emergencySaveAndCrash(CrashReport report);
 
-    @Inject(method = "rollbackResourcePacks", at = @At("HEAD"), cancellable = true)
-    private void polydium$crashOnDeviceLossRollback(CallbackInfo ci, @Local(argsOnly = true) Throwable t) {
-        polydium$crashIfDeviceLost(t, ci);
-    }
-
-    @Inject(method = "clearResourcePacksOnError", at = @At("HEAD"), cancellable = true)
-    private void polydium$crashOnDeviceLossClear(CallbackInfo ci, @Local(argsOnly = true) Throwable t) {
-        polydium$crashIfDeviceLost(t, ci);
-    }
-
-    @Inject(method = "triggerResourcePackRecovery", at = @At("HEAD"), cancellable = true)
-    private void polydium$crashOnDeviceLossTrigger(Exception exception, CallbackInfo ci) {
-        polydium$crashIfDeviceLost(exception, ci);
-    }
-
     @Inject(
-        method = /*? if >= 26.1 {*/"lambda$reloadResourcePacks$1"/*?} else {*//*"method_49293"*//*?}*/,
-        at = @At("HEAD"),
+        method = "clearResourcePacksOnError",
+        at = @At(
+            value = "INVOKE",
+            //? if >= 26.2 {
+            target = "Lnet/minecraft/client/Minecraft;reloadResourcePacks(ZLnet/minecraft/client/GameLoadCookie;)Ljava/util/concurrent/CompletableFuture;"
+            //?} else {
+            /*target = "Lnet/minecraft/client/Minecraft;reloadResourcePacks(ZLnet/minecraft/client/Minecraft$GameLoadCookie;)Ljava/util/concurrent/CompletableFuture;"
+            *///?}
+        ),
         cancellable = true
     )
-    private void polydium$crashOnDeviceLossDuringRecovery(CallbackInfo ci, @Local(argsOnly = true) Throwable t) {
+    private void polydium$crashOnDeviceLossBeforeReload(CallbackInfo ci, @Local(argsOnly = true) Throwable t) {
         polydium$crashIfDeviceLost(t, ci);
     }
 
@@ -57,7 +49,7 @@ public abstract class MixinDeviceLossPackRecovery {
 
         LoggerFactory.getLogger("polydium/vulkan").error(
             LogUtils.FATAL_MARKER,
-            "The GPU stopped responding and the driver reset it. Not clearing resource packs, the Vulkan device cannot be used again",
+            "The GPU stopped responding and the driver reset it. Not reloading resource packs, the Vulkan device cannot be used again",
             t
         );
         ci.cancel();

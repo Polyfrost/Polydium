@@ -4,6 +4,8 @@ import org.polyfrost.polydium.vulkan.compat.GpuDeviceLossException;
 import com.mojang.renderpearl.api.device.BackendCreationException;
 import org.polyfrost.polydium.vulkan.checkpoints.CheckpointExtension;
 import java.util.List;
+import org.polyfrost.polydium.client.perf.PresentThread;
+import net.minecraft.client.Minecraft;
 import java.util.Set;
 import org.joml.Vector4fc;
 import org.lwjgl.vulkan.VkClearColorValue;
@@ -87,6 +89,8 @@ public class VulkanUtils {
     if (result < 0) {
       String error = resultToString(result) + ": " + message;
       if (result == -4) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft != null && !PresentThread.isWorker()) minecraft.stop();
         GpuDeviceLossException loss;
         try {
           List<CheckpointExtension.QueueCheckpoints> checkpoints = device.checkpointExtension().retrieveCheckpoints(true);
