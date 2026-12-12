@@ -6,6 +6,7 @@ import com.mojang.renderpearl.api.pipeline.ShaderType;
 import net.minecraft.client.renderer.ShaderDefines;
 import org.lwjgl.system.MemoryUtil;
 import org.lwjgl.util.shaderc.Shaderc;
+import org.polyfrost.polydium.client.VulkanGlslCompat;
 import org.polyfrost.polydium.client.perf.SpirvCache;
 import org.polyfrost.polydium.vulkan.VulkanBindGroupLayout;
 import org.polyfrost.polydium.vulkan.VulkanConst;
@@ -74,7 +75,7 @@ public class GlslCompiler implements AutoCloseable {
     }
 
     public IntermediaryShaderModule createIntermediary(final String filename, String source, final ShaderType type) throws ShaderCompileException {
-        source = GlslPreprocessor.injectDefines(GlslRelaxer.relax(source), this.globalDefines);
+        source = GlslPreprocessor.injectDefines(GlslRelaxer.relax(VulkanGlslCompat.patch(source)), this.globalDefines);
         boolean vertex = type == ShaderType.VERTEX;
         Path cacheFile = SpirvCache.file(filename, source, type);
         ByteBuffer cached = cacheFile == null ? null : SpirvCache.read(cacheFile);
