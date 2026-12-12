@@ -209,6 +209,13 @@ public class VulkanGpuSurface implements GpuSurfaceBackend {
   }
 
   @Override
+  public void releaseSwapchain() {
+    this.destroySwapchain();
+    this.swapchainSuboptimal = true;
+    this.swapchainOutOfDate = true;
+  }
+
+  @Override
   public void configure(final GpuSurface.Configuration config) throws SurfaceException {
     this.destroySwapchain();
 

@@ -54,6 +54,7 @@ import net.minecraft.client.renderer.ShaderDefines;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
+import org.lwjgl.system.Platform;
 import org.lwjgl.util.vma.Vma;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import org.lwjgl.system.MemoryStack;
@@ -506,6 +507,11 @@ public class VulkanDevice implements GpuDeviceBackend {
     this.commandEncoder.submit();
     if (this.surface.isAcquired()) {
       this.surface.present();
+    }
+    if (Minecraft.getInstance().getWindow().isIconified() && Platform.get() == Platform.WINDOWS && GLFW.glfwGetWindowMonitor(this.window) != 0L) {
+      this.surface.releaseSwapchain();
+      this.surfaceIsInvalid = true;
+      this.surfaceNeedsReconfiguring = true;
     }
   }
 
