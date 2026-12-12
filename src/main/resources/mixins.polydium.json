@@ -52,6 +52,8 @@
     "client.perf.MixinSpriteContentsUpscale",
     //? if >= 1.21.11
     "client.perf.MixinItemModelUpscale",
+    //? if >= 1.21.11
+    "client.perf.MixinModelVectorInterner",
     //? if >= 1.21.8
     "client.perf.ItemBoundsLayerAccessor",
     //? if >= 1.21.10
