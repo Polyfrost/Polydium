@@ -158,7 +158,11 @@ public abstract class MixinMinecraftPresentThread {
             return;
         }
 
-        if (this.windowSurface.isAcquired())
+        //? if >= 26.4 {
+        // The DXGI surface has no present hand-off, so only the Vulkan swapchain may arm it
+        if (PresentThread.vulkanSurface && this.windowSurface.isAcquired())
+        //?} else
+        //if (this.windowSurface.isAcquired())
             PresentThread.arm(this.windowSurface);
 
         try {

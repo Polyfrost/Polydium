@@ -2,8 +2,8 @@ package org.polyfrost.polydium.client
 
 import net.fabricmc.api.ClientModInitializer
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
-//? if >= 26.3
-import org.polyfrost.polydium.client.perf.IrisOverrideSweep
+//? if >= 26.3 && iris
+//import org.polyfrost.polydium.client.perf.IrisOverrideSweep
 import org.polyfrost.polydium.client.perf.PerfClock
 import org.polyfrost.polydium.client.perf.gpuprofile.GpuProfileCommand
 import org.polyfrost.polydium.client.perf.gpuprofile.GpuProfileFlag
@@ -15,8 +15,8 @@ class PolydiumClient : ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register {
             PerfClock.tick += 1
             VulkanPrompt.tick(it)
-            //? if >= 26.3
-            IrisOverrideSweep.tick()
+            //? if >= 26.3 && iris
+            //IrisOverrideSweep.tick()
         }
 
         PolydiumConfig.preload()

@@ -1,6 +1,6 @@
 package org.polyfrost.polydium.mixin.client.compat.cwb;
 
-//? if >= 1.21.11 {
+//? if >= 1.21.11 && sodium {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
