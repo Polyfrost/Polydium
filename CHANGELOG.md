@@ -1,6 +1,19 @@
-## Unreleased changes
+## 1.4.43
 - Fixed the game sitting at 1 FPS after raising render distance, and stutter when loading chunks, on Intel GPUs with Mesa (Linux) OpenGL
 - Added support for Iris on Minecraft 26.4
+- Fixed stale overlapping GUI item icons, a crash on Intel and missing shaderpack shadows on RADV with Iris on Vulkan
+- Fixed a Vulkan crash while typing commands
+- Fixed a crash after Save and Quit on Minecraft 26.3
+- Fixed a crash with Vitrail on Minecraft 26.3
+- Fixed a Vulkan crash with RenderScale on Minecraft 26.3
+- Fixed a Vulkan crash with Salt's SSAA and upscaling
+- Fixed Alt+Tab showing the last frame instead of the desktop in exclusive fullscreen on Vulkan
+- Fixed Cubes Without Borders switching players from Borderless to Exclusive fullscreen
+- Fixed clicks being dropped during resource reloads on the title screen
+- Ported Noxesium's vanilla bug fixes (piston AO flicker, rider teleport desync, MC-301281, mouse button resync, MC-577, creative tab page clamp)
+- Faster model loading on item-heavy resource packs
+- Occlusion culling reacts sooner when a block is close to the camera
+- Capture-Friendly Borderless now states its FPS cost
 
 ## 1.4.42
 - Sodium Extra's FPS counter no longer does work until its overlay is turned on
