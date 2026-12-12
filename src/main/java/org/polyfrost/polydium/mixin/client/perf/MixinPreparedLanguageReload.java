@@ -26,16 +26,7 @@ public interface MixinPreparedLanguageReload {
         }
         return original.call(currentReload, taskExecutor, preparationBarrier, reloadExecutor);
     }
-    //?} else if >= 1.21.4 {
-    /*@WrapMethod(method = "reload")
-    private CompletableFuture<Void> polydium$prepareLanguage(PreparableReloadListener.PreparationBarrier preparationBarrier, ResourceManager manager, Executor taskExecutor, Executor reloadExecutor,
-                                                             Operation<CompletableFuture<Void>> original) {
-        if (this instanceof PreparedLanguage.Access language) {
-            return language.polydium$reload(preparationBarrier, manager, taskExecutor, reloadExecutor);
-        }
-        return original.call(preparationBarrier, manager, taskExecutor, reloadExecutor);
-    }
-    *///?} else {
+    //?} else {
     /*@WrapMethod(method = "reload")
     private CompletableFuture<Void> polydium$prepareLanguage(PreparableReloadListener.PreparationBarrier preparationBarrier, ResourceManager manager, ProfilerFiller prepareProfiler,
                                                              ProfilerFiller reloadProfiler, Executor taskExecutor, Executor reloadExecutor, Operation<CompletableFuture<Void>> original) {

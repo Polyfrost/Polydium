@@ -1,7 +1,7 @@
 package org.polyfrost.polydium.vulkan.compat;
 
 //? if < 26.1 {
-/*import com.mojang.blaze3d.pipeline.BlendFunction;
+/*import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import java.util.Optional;
 
 public record ColorTargetState(Optional<BlendFunction> blendFunction, int writeMask) {

@@ -2,7 +2,6 @@ package org.polyfrost.polydium.mixin.client.compat.cwb;
 
 //? if >= 26.3 {
 import com.llamalad7.mixinextras.sugar.Local;
-import com.mojang.renderpearl.api.device.GpuDebugOptions;
 import com.mojang.renderpearl.api.device.GpuDevice;
 import com.mojang.renderpearl.backend.vulkan.VulkanBackend;
 import com.mojang.renderpearl.backend.vulkan.init.FeatureSet;
@@ -23,16 +22,24 @@ public abstract class MixinCwbVulkanBorderlessDevice {
         new FeatureSet("Full Screen Exclusive Control", Set.of(CwbBorderlessPresent.DEVICE_EXTENSION), Set.of());
 
     @Inject(
-        method = "createDevice(Lcom/mojang/renderpearl/api/device/GpuDebugOptions;)Lcom/mojang/renderpearl/api/device/GpuDevice;",
+        //? if >= 26.4 {
+        method = "createDevice(Ljava/lang/String;ILcom/mojang/renderpearl/api/device/GpuDebugOptions;)Lcom/mojang/renderpearl/api/device/GpuDevice;",
+        //?} else {
+        /*method = "createDevice(Lcom/mojang/renderpearl/api/device/GpuDebugOptions;)Lcom/mojang/renderpearl/api/device/GpuDevice;",
+        *///?}
         at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/vulkan/VulkanBackend;findPhysicalDevice(Lcom/mojang/renderpearl/backend/vulkan/VulkanInstance;Ljava/util/Set;Ljava/util/Set;)Lcom/mojang/renderpearl/backend/vulkan/VulkanPhysicalDevice;")
     )
-    private void polydium$addFullScreenExclusive(GpuDebugOptions options, CallbackInfoReturnable<GpuDevice> cir, @Local(ordinal = 2) Set<FeatureSet> optional) {
+    private void polydium$addFullScreenExclusive(CallbackInfoReturnable<GpuDevice> cir, @Local(ordinal = 2) Set<FeatureSet> optional) {
         if (CwbBorderlessPresent.instanceExtensionEnabled)
             optional.add(polydium$FULL_SCREEN_EXCLUSIVE);
     }
 
     @ModifyArg(
-        method = "createDevice(Lcom/mojang/renderpearl/api/device/GpuDebugOptions;)Lcom/mojang/renderpearl/api/device/GpuDevice;",
+        //? if >= 26.4 {
+        method = "createDevice(Ljava/lang/String;ILcom/mojang/renderpearl/api/device/GpuDebugOptions;)Lcom/mojang/renderpearl/api/device/GpuDevice;",
+        //?} else {
+        /*method = "createDevice(Lcom/mojang/renderpearl/api/device/GpuDebugOptions;)Lcom/mojang/renderpearl/api/device/GpuDevice;",
+        *///?}
         at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/vulkan/VulkanDevice;<init>(Lcom/mojang/renderpearl/backend/vulkan/VulkanInstance;Lcom/mojang/renderpearl/backend/vulkan/VulkanPhysicalDevice;Lcom/mojang/renderpearl/backend/vulkan/init/FeatureSet;Lorg/lwjgl/vulkan/VkDevice;JLcom/mojang/renderpearl/backend/vulkan/checkpoints/CheckpointExtension;)V"),
         index = 2
     )
@@ -44,8 +51,8 @@ public abstract class MixinCwbVulkanBorderlessDevice {
 //?} else if >= 26.2 {
 /*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.mojang.blaze3d.vulkan.VulkanBackend;
-import com.mojang.blaze3d.vulkan.VulkanPhysicalDevice;
+import com.mojang.renderpearl.backend.vulkan.VulkanBackend;
+import com.mojang.renderpearl.backend.vulkan.VulkanPhysicalDevice;
 import org.lwjgl.vulkan.VkDevice;
 import org.polyfrost.polydium.compat.CwbBorderlessPresent;
 import org.spongepowered.asm.mixin.Mixin;
@@ -57,8 +64,8 @@ import java.util.Set;
 @Mixin(VulkanBackend.class)
 public abstract class MixinCwbVulkanBorderlessDevice {
     @WrapOperation(
-        method = "createDevice(JLcom/mojang/blaze3d/shaders/ShaderSource;Lcom/mojang/blaze3d/shaders/GpuDebugOptions;Ljava/lang/Runnable;)Lcom/mojang/blaze3d/systems/GpuDevice;",
-        at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vulkan/VulkanBackend;createDevice(Ljava/util/Collection;Lcom/mojang/blaze3d/vulkan/VulkanPhysicalDevice;Ljava/util/Set;)Lorg/lwjgl/vulkan/VkDevice;")
+        method = "createDevice(JLcom/mojang/renderpearl/api/pipeline/ShaderSource;Lcom/mojang/blaze3d/shaders/GpuDebugOptions;Ljava/lang/Runnable;)Lcom/mojang/renderpearl/api/device/GpuDevice;",
+        at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/vulkan/VulkanBackend;createDevice(Ljava/util/Collection;Lcom/mojang/renderpearl/backend/vulkan/VulkanPhysicalDevice;Ljava/util/Set;)Lorg/lwjgl/vulkan/VkDevice;")
     )
     private VkDevice polydium$addFullScreenExclusive(Collection<String> extensions, VulkanPhysicalDevice physicalDevice, Set<?> features, Operation<VkDevice> original) {
         CwbBorderlessPresent.enableDeviceExtension(extensions, physicalDevice.hasDeviceExtension(CwbBorderlessPresent.DEVICE_EXTENSION));

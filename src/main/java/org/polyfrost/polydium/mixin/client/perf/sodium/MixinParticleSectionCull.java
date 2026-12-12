@@ -37,8 +37,8 @@ public abstract class MixinParticleSectionCull {
             return kept;
         }
     //?} else {
-    /*@WrapWithCondition(method = /^? if >= 1.21.4 {^/"renderParticleType"/^?} else {^//^"render"^//^?}^/, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/particle/Particle;render(Lcom/mojang/blaze3d/vertex/VertexConsumer;Lnet/minecraft/client/Camera;F)V"))
-    private /^? if >= 1.21.4 {^/static /^?}^/boolean polydium$cullHiddenSection(Particle particle, VertexConsumer buffer, Camera camera, float partialTick) {
+    /*@WrapWithCondition(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/particle/Particle;render(Lcom/mojang/blaze3d/vertex/VertexConsumer;Lnet/minecraft/client/Camera;F)V"))
+    private boolean polydium$cullHiddenSection(Particle particle, VertexConsumer buffer, Camera camera, float partialTick) {
         if (!PolydiumToggles.particleSectionCull || Mods.PARTICLE_CORE || !(particle instanceof SingleQuadParticle)) {
             return true;
         }

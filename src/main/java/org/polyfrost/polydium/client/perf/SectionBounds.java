@@ -1,6 +1,6 @@
 package org.polyfrost.polydium.client.perf;
 
-//? if >= 1.21.8 {
+//? if >= 1.21.8 && sodium {
 
 import it.unimi.dsi.fastutil.HashCommon;
 import net.caffeinemc.mods.sodium.api.texture.SpriteUtil;

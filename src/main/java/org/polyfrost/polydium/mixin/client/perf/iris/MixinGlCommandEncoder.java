@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 //? if >= 26.3 {
 import com.mojang.renderpearl.backend.opengl.GlRenderPipeline;
 import net.irisshaders.iris.Iris;
-import net.irisshaders.iris.pbr.TextureTracker;
+import org.polyfrost.polydium.compat.IrisTextureLookup;
 import net.irisshaders.iris.pipeline.IrisRenderingPipeline;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import org.spongepowered.asm.mixin.Shadow;
@@ -51,10 +51,8 @@ public class MixinGlCommandEncoder {
     @Inject(method = "@MixinSquared:Handler", at = @At("HEAD"), require = 0, expect = 0)
     //? if >= 26.3 {
     private void polydium$readCustomPass(@Coerce Object pass, CallbackInfo irisCi, CallbackInfo ci) {
-    //?} else if >= 1.21.8 {
+    //?} else {
     /*private void polydium$readCustomPass(@Coerce Object pass, Collection<String> uniforms, CallbackInfoReturnable<Boolean> irisCir, CallbackInfo ci) {
-    *///?} else {
-    /*private void polydium$readCustomPass(@Coerce Object pass, CallbackInfoReturnable<Boolean> irisCir, CallbackInfo ci) {
     *///?}
         polydium$customPass = ((RenderPassInterface) pass).iris$getCustomPass();
     }
@@ -83,9 +81,6 @@ public class MixinGlCommandEncoder {
     private GlRenderPipeline lastPipeline;
 
     @Unique
-    private int polydium$albedo;
-
-    @Unique
     private TextureAtlas polydium$albedoAtlas;
 
     @Inject(method = "setupDraw", at = @At("HEAD"))
@@ -93,12 +88,7 @@ public class MixinGlCommandEncoder {
         if (!(Iris.getPipelineManager().getPipelineNullable() instanceof IrisRenderingPipeline pipeline)) {
             return;
         }
-        int albedo = pipeline.getAlbedoTex();
-        if (albedo == polydium$albedo) {
-            return;
-        }
-        polydium$albedo = albedo;
-        TextureAtlas atlas = TextureTracker.INSTANCE.getTexture(albedo) instanceof TextureAtlas bound ? bound : null;
+        TextureAtlas atlas = IrisTextureLookup.albedo(pipeline.getAlbedoTex()) instanceof TextureAtlas bound ? bound : null;
         if (atlas != polydium$albedoAtlas) {
             polydium$albedoAtlas = atlas;
             lastPipeline = null;

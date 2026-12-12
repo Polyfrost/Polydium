@@ -1,7 +1,7 @@
 package org.polyfrost.polydium.client.perf;
 
 //? if >= 1.21.8 && < 26.2 {
-/*import com.mojang.blaze3d.buffers.GpuBuffer;
+/*import com.mojang.renderpearl.api.buffers.GpuBuffer;
 
 import java.nio.ByteBuffer;
 

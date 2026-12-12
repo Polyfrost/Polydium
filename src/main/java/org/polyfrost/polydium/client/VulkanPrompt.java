@@ -9,8 +9,11 @@ import net.minecraft.network.chat.Component;
 //? if >= 1.21.11 {
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ImageWidget;
+import net.minecraft.client.gui.components.MultiLineTextWidget;
 import net.minecraft.client.gui.components.StringWidget;
+import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
@@ -35,6 +38,12 @@ public final class VulkanPrompt {
     private static final Identifier IMAGE = Identifier.fromNamespaceAndPath("polydium", "textures/gui/vulkan_prompt.png");
 
     private static boolean pending;
+    //? if >= 1.21.11 {
+    private static @Nullable String backend;
+    private static @Nullable String loadPreference;
+    private static @Nullable String switchedTo;
+    private static boolean changed;
+    //?}
     //? if >= 1.21.11 && < 26.2
     /*private static boolean vulkanModNoticed;*/
 
@@ -61,6 +70,32 @@ public final class VulkanPrompt {
         }
         *///?}
         //? if >= 1.21.11 {
+        if (switchedTo != null && mc.player != null && mc/*? if >= 26.2 {*/.gui.screen()/*?} else {*//*.screen*//*?}*/ == null) {
+            String key = "polydium.backendSwitch." + switchedTo;
+            Identifier image = Identifier.fromNamespaceAndPath("polydium", "textures/gui/graphics_api_" + (switchedTo.equals("vulkan") ? "opengl" : "vulkan") + ".png");
+            switchedTo = null;
+            recordBackend(backend);
+            mc/*? if >= 26.2 {*/.gui/*?}*/.setScreen(new ConfirmScreen(ok -> mc/*? if >= 26.2 {*/.gui/*?}*/.setScreen(null),
+                    Component.translatable(key + ".title"), Component.translatable(key), CommonComponents.GUI_OK, CommonComponents.GUI_OK) {
+                @Override
+                protected void addAdditionalText() {
+                    this.layout.visitWidgets(widget -> {
+                        if (widget instanceof MultiLineTextWidget text)
+                            text.setMaxWidth(Math.min(this.width - 50, Notice.MAX_WIDTH));
+                    });
+                    if (!FabricLoader.getInstance().isModLoaded("sodium"))
+                        return;
+                    int height = Math.min(80, this.height / 3);
+                    this.layout.addChild(ImageWidget.texture(height * 4, height, image, height * 4, height));
+                }
+
+                @Override
+                protected void addButtons(LinearLayout buttons) {
+                    buttons.addChild(Button.builder(CommonComponents.GUI_OK, button -> this.callback.accept(true)).width(150).build());
+                }
+            });
+            return;
+        }
         if (!pending || mc.player == null || mc/*? if >= 26.2 {*/.gui.screen()/*?} else {*//*.screen*//*?}*/ != null)
             return;
         pending = false;
@@ -100,6 +135,66 @@ public final class VulkanPrompt {
     }
 
     //? if >= 1.21.11 {
+    public static void loadFinished(boolean vulkan, String preference) {
+        if (backend != null)
+            return;
+        backend = vulkan ? "vulkan" : "opengl";
+        loadPreference = preference;
+        if (EarlyVulkan.openGlOnce)
+            return;
+        Path file = backendFile();
+        String expected;
+        try {
+            expected = Files.exists(file) ? Files.readString(file).strip() : null;
+        } catch (IOException e) {
+            return;
+        }
+        String requested = requestedBackend(preference);
+        String previous = expected != null && expected.startsWith("any:") ? expected.substring("any:".length()) : null;
+        boolean unknown = expected == null || expected.equals("any") || previous != null;
+        boolean switched = unknown
+                ? (EarlyVulkan.backendChanged || (requested != null && !requested.equals(backend))) && !backend.equals(previous)
+                : !expected.equals(backend);
+        if (!switched)
+            recordBackend(backend);
+        else {
+            switchedTo = backend;
+            if (unknown)
+                recordBackend(vulkan ? "opengl" : "vulkan");
+        }
+    }
+
+    private static void recordBackend(String value) {
+        Path file = backendFile();
+        try {
+            Files.createDirectories(file.getParent());
+            Files.writeString(file, value);
+        } catch (IOException ignored) {
+        }
+    }
+
+    public static void saved(String preference) {
+        if (backend == null || !changed && preference.equals(loadPreference))
+            return;
+        changed = true;
+        switchedTo = null;
+        String requested = requestedBackend(preference);
+        recordBackend(requested != null ? requested : "any:" + backend);
+    }
+
+    private static @Nullable String requestedBackend(String preference) {
+        String value = preference.toLowerCase(Locale.ROOT);
+        //? if >= 26.2 {
+        if (value.equals("default"))
+            return "opengl";
+        //?}
+        return value.equals("vulkan") || value.equals("opengl") ? value : null;
+    }
+
+    private static Path backendFile() {
+        return FabricLoader.getInstance().getGameDir().resolve("polydium").resolve("expected-backend");
+    }
+
     // Called from Minecraft.<init> before the window exists, the only point where probing Vulkan is safe
     public static void probeAtStartup() {
         //? if < 26.2

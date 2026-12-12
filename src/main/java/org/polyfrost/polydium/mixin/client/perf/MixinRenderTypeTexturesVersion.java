@@ -1,7 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
-//? if >= 1.21.11 {
-import org.polyfrost.polydium.client.perf.TextureManagerVersion;
+//? if >= 1.21.11 && < 26.4 {
+/*import org.polyfrost.polydium.client.perf.TextureManagerVersion;
 import net.minecraft.client.renderer.texture.TextureManager;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -25,4 +25,4 @@ public abstract class MixinRenderTypeTexturesVersion implements TextureManagerVe
         return this.polydium$version;
     }
 }
-//?}
+*///?}

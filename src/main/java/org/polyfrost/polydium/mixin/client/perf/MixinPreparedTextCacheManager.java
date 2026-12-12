@@ -1,6 +1,6 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
-//? if >= 1.21.8 {
+//? if >= 1.21.4 {
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.font.FontManager;

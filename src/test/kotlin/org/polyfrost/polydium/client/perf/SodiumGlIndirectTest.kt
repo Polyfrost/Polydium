@@ -29,5 +29,13 @@ class SodiumGlIndirectTest {
         assertFalse(SodiumGlIndirect.isIntel("AMD"))
         assertFalse(SodiumGlIndirect.isIntel("NVIDIA Corporation"))
     }
+
+    @Test
+    fun `allows MDI only with base instance support on non-Intel GPUs`() {
+        assertTrue(SodiumGlIndirect.allowsMultiDrawIndirect(true, true, "NVIDIA Corporation"))
+        assertFalse(SodiumGlIndirect.allowsMultiDrawIndirect(true, true, "Intel Corporation"))
+        assertFalse(SodiumGlIndirect.allowsMultiDrawIndirect(false, true, "ATI Technologies Inc."))
+        assertFalse(SodiumGlIndirect.allowsMultiDrawIndirect(true, false, "ATI Technologies Inc."))
+    }
 }
 //?}

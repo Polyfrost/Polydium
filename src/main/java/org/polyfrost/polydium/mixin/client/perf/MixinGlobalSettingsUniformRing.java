@@ -32,6 +32,9 @@ public abstract class MixinGlobalSettingsUniformRing {
             this.polydium$ring = new MappableRingBuffer(() -> "Global Settings UBO", GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_MAP_WRITE, GlobalSettingsUniform.UBO_SIZE);
         }
         this.polydium$written = UniformRing.write(this.polydium$ring, data);
+        if (this.polydium$written == null) {
+            original.call(encoder, slice, data);
+        }
     }
 
     @ModifyArg(method = "update", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;setGlobalSettingsUniform(Lcom/mojang/renderpearl/api/buffers/GpuBuffer;)V"))
