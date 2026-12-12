@@ -91,6 +91,8 @@ public final class SkyFarPlane {
     private static final boolean OVERFLOW = FabricLoader.getInstance().isModLoaded("overflowanimations");
     private static final String[] OVERFLOW_UNHOOKED_SKY = {"planarSkyFog"};
     private static final MethodHandle[] OVERFLOW_SKY_OPTIONS = OVERFLOW ? overflowSkyOptions() : null;
+    private static final boolean VERSEFALL = FabricLoader.getInstance().isModLoaded("spotify_mod");
+    private static final MethodHandle VERSEFALL_SKY_ACTIVE = VERSEFALL ? versefallSkyActive() : null;
     private static final boolean SKY_MOD = Stream.of("optiboxes", "vitrail", "immersivevfx").anyMatch(FabricLoader.getInstance()::isModLoaded);
     private static final boolean VOXY_CLAMP = CIRRUS && !SKY_MOD && FabricLoader.getInstance().isModLoaded("voxy");
     private static final String VOXY_BLIT_SHADER = "voxy:post/blit_texture_depth_cutout.frag";
@@ -295,6 +297,29 @@ public final class SkyFarPlane {
             return handles;
         } catch (ReflectiveOperationException e) {
             return null;
+        }
+    }
+
+    private static MethodHandle versefallSkyActive() {
+        try {
+            Class<?> sky = Class.forName("com.spotifyclient.render.fx.SkyFx", false, SkyFarPlane.class.getClassLoader());
+            return MethodHandles.publicLookup().findStatic(sky, "active", MethodType.methodType(boolean.class));
+        } catch (ReflectiveOperationException e) {
+            return null;
+        }
+    }
+
+    private static boolean versefallSkyOverTerrain() {
+        if (!VERSEFALL) {
+            return false;
+        }
+        if (VERSEFALL_SKY_ACTIVE == null) {
+            return true;
+        }
+        try {
+            return (boolean) VERSEFALL_SKY_ACTIVE.invokeExact();
+        } catch (Throwable e) {
+            return true;
         }
     }
 
@@ -510,6 +535,7 @@ public final class SkyFarPlane {
                 && !improvedTransparency
                 && !SKY_MOD
                 && !overflowSkyOverTerrain()
+                && !versefallSkyOverTerrain()
                 && allPatched();
     }
 
