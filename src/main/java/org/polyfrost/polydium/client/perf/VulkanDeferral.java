@@ -148,7 +148,13 @@ public final class VulkanDeferral {
 
     public void flushBeforeEnd() {
         this.endSuspendedPass();
-        this.flushClears();
+        // Later command buffers run after this one on the same queue, so a held clear can still fold into
+        // the next frame's pass. Gnetum clears its back buffer after the last use in a frame.
+        if (persistLayouts()) {
+            this.clears.keySet().removeIf(GpuTexture::isClosed);
+        } else {
+            this.flushClears();
+        }
         this.flushBarrier();
     }
 
