@@ -31,7 +31,6 @@ import org.polyfrost.polydium.vulkan.compat.RenderArea;
 import org.polyfrost.polydium.vulkan.compat.RenderPassDescriptor;
 *///?}
 import it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap;
-import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 import org.joml.Vector4f;
 import org.joml.Vector4fc;
 import org.polyfrost.polydium.client.perf.gpuprofile.GpuProfileFlag;
@@ -90,7 +89,6 @@ public final class VulkanDeferral {
     private boolean openPassContinued;
     private boolean openPassSampledAttachment;
     private final Reference2IntOpenHashMap<GpuTexture> layouts = new Reference2IntOpenHashMap<>();
-    private final Reference2ObjectOpenHashMap<GpuTexture, GpuTextureView> clearViews = new Reference2ObjectOpenHashMap<>();
 
     public interface Host {
         VkCommandBuffer polydium$currentCommandBuffer();
@@ -334,7 +332,6 @@ public final class VulkanDeferral {
     }
 
     public void submitted() {
-        this.releaseClearViews();
         if (RenderPassStats.ENABLED) {
             RenderPassStats.submit();
         }
@@ -526,7 +523,6 @@ public final class VulkanDeferral {
         RenderPassDescriptor loaded = replaced(descriptor, colors, depth, area);
         *///?}
         this.endRendering(commandBuffer);
-        this.flushClears();
         int current = this.layouts.getInt(sampled);
         if (current != VK10.VK_IMAGE_LAYOUT_GENERAL) {
             transition(commandBuffer, sampled, current, VK10.VK_IMAGE_LAYOUT_GENERAL);
@@ -535,6 +531,7 @@ public final class VulkanDeferral {
         if (pinGeneral && persistLayouts()) {
             this.layouts.put(sampled, VK10.VK_IMAGE_LAYOUT_GENERAL);
         }
+        this.flushClears();
         try (MemoryStack stack = MemoryStack.stackPush()) {
             VulkanCommandEncoder.memoryBarrier(commandBuffer, stack);
             VkRect2D renderArea = VkRect2D.calloc(stack);
@@ -676,7 +673,6 @@ public final class VulkanDeferral {
     *///?}
 
     public void toGeneral(GpuTexture texture, boolean discard) {
-        this.touched(texture);
         int current = this.layouts.getInt(texture);
         if (current == VK10.VK_IMAGE_LAYOUT_GENERAL) {
             return;
@@ -777,93 +773,16 @@ public final class VulkanDeferral {
         if (GpuProfileFlag.ENABLED)
             GpuProfiler.beginFlush(commandBuffer, clearLabel(color, depth));
         try (MemoryStack stack = MemoryStack.stackPush()) {
-            if (color != null && !this.clearInPass(color, this.clearColor, 0.0)) {
+            if (color != null) {
                 this.host.polydium$clearColorUnsynced(stack, color, this.clearColor);
             }
-            if (depth != null && !this.clearInPass(depth, null, this.clearDepth)) {
+            if (depth != null) {
                 this.host.polydium$clearDepthUnsynced(stack, depth, this.clearDepth);
             }
             this.host.polydium$memoryBarrier(stack);
         }
         if (GpuProfileFlag.ENABLED)
             GpuProfiler.endFlush(commandBuffer);
-    }
-
-    private boolean clearInPass(GpuTexture texture, Vector4fc color, double depth) {
-        //? if >= 26.4 {
-        return false;
-        //?} else {
-        /*if (!persistLayouts() || !this.host.polydium$dynamicRendering() || texture.isClosed()
-            || (texture.usage() & GpuTexture.USAGE_RENDER_ATTACHMENT) == 0
-            || texture.getDepthOrLayers() != 1 || texture.getMipLevels() != 1 || hasStencil(texture)
-            || this.layouts.containsKey(texture) && this.layouts.getInt(texture) == VK10.VK_IMAGE_LAYOUT_GENERAL) {
-            return false;
-        }
-        boolean colorAspect = texture.getFormat().hasColorAspect();
-        int layout = colorAspect ? VK10.VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL : VK10.VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
-        GpuTextureView view = this.clearView(texture);
-        VkCommandBuffer commandBuffer = this.host.polydium$commandBuffer();
-        transition(commandBuffer, texture, VK10.VK_IMAGE_LAYOUT_UNDEFINED, layout);
-        this.layouts.keySet().removeIf(tracked -> tracked != this.clearColorTexture && tracked != this.clearDepthTexture && released(tracked));
-        this.layouts.put(texture, layout);
-        try (MemoryStack stack = MemoryStack.stackPush()) {
-            VkRenderingAttachmentInfo.Buffer attachments = VkRenderingAttachmentInfo.calloc(1, stack);
-            VkRenderingAttachmentInfo attachment = attachments.get(0).sType$Default()
-                .imageView(((VulkanGpuTextureView) view).vkImageView())
-                .imageLayout(layout)
-                .loadOp(VK10.VK_ATTACHMENT_LOAD_OP_CLEAR)
-                .storeOp(VK10.VK_ATTACHMENT_STORE_OP_STORE);
-            if (colorAspect) {
-                attachment.clearValue().color()
-                    .float32(0, color.x())
-                    .float32(1, color.y())
-                    .float32(2, color.z())
-                    .float32(3, color.w());
-            } else {
-                attachment.clearValue().depthStencil().depth((float) depth);
-            }
-            VkRect2D renderArea = VkRect2D.calloc(stack);
-            renderArea.extent().set(texture.getWidth(0), texture.getHeight(0));
-            VkRenderingInfo renderingInfo = VkRenderingInfo.calloc(stack).sType$Default().renderArea(renderArea).layerCount(1).viewMask(0);
-            if (colorAspect) {
-                renderingInfo.pColorAttachments(attachments);
-            } else {
-                renderingInfo.pDepthAttachment(attachment);
-            }
-            KHRDynamicRendering.vkCmdBeginRenderingKHR(commandBuffer, renderingInfo);
-            this.endRendering(commandBuffer);
-        }
-        return true;
-        *///?}
-    }
-
-    private GpuTextureView clearView(GpuTexture texture) {
-        GpuTextureView view = this.clearViews.get(texture);
-        if (view == null) {
-            this.releaseClearViews();
-            view = this.host.polydium$device().createTextureView(texture, 0, 1);
-            this.clearViews.put(texture, view);
-        }
-        return view;
-    }
-
-    public void destroy() {
-        this.clearViews.values().forEach(GpuTextureView::close);
-        this.clearViews.clear();
-    }
-
-    private void releaseClearViews() {
-        if (this.clearViews.isEmpty()) {
-            return;
-        }
-        var iterator = this.clearViews.reference2ObjectEntrySet().fastIterator();
-        while (iterator.hasNext()) {
-            var entry = iterator.next();
-            if (entry.getKey().isClosed()) {
-                entry.getValue().close();
-                iterator.remove();
-            }
-        }
     }
 
     private void flushBarrier() {
