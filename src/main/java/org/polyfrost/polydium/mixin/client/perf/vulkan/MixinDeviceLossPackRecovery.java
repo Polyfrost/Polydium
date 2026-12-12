@@ -17,6 +17,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.slf4j.LoggerFactory;
+import java.util.ArrayDeque;
+import java.util.Collections;
 
 @Mixin(Minecraft.class)
 public abstract class MixinDeviceLossPackRecovery {
@@ -64,10 +66,21 @@ public abstract class MixinDeviceLossPackRecovery {
 
     @Unique
     private static boolean polydium$isDeviceLoss(Throwable t) {
-        for (int depth = 0; t != null && depth < 32; depth++, t = t.getCause()) {
-            if (t instanceof GpuDeviceLossException) {
+        if (t == null) {
+            return false;
+        }
+
+        ArrayDeque<Throwable> pending = new ArrayDeque<>();
+        pending.add(t);
+        for (int seen = 0; !pending.isEmpty() && seen < 64; seen++) {
+            Throwable next = pending.poll();
+            if (next instanceof GpuDeviceLossException) {
                 return true;
             }
+            if (next.getCause() != null) {
+                pending.add(next.getCause());
+            }
+            Collections.addAll(pending, next.getSuppressed());
         }
         return false;
     }
