@@ -30,7 +30,7 @@ public abstract class MixinSdlEventCopy {
     }
 
     @WrapOperation(method = "handleKeyEvent", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;execute(Ljava/lang/Runnable;)V"))
-    private void polydium$copyKeyWindow(Minecraft minecraft, Runnable task, Operation<Void> original, @Local(argsOnly = true) SDL_Event event, @Local int action, @Local KeyEvent key) {
+    private void polydium$copyKeyWindow(Minecraft minecraft, Runnable task, Operation<Void> original, @Local(argsOnly = true) SDL_Event event, @Local /*? if >= 26.4 {*/Integer/*?} else {*//*int*//*?}*/ action, @Local KeyEvent key) {
         long window = getWindowHandle(event);
         original.call(minecraft, (Runnable) () -> minecraft.keyboardHandler.keyPress(window, action, key));
     }
