@@ -2,10 +2,8 @@ package org.polyfrost.polydium.client.perf;
 
 //? if >= 1.21.11 {
 //? if >= 26.2 {
-import com.mojang.renderpearl.api.device.GpuDeviceLossException;
 import com.mojang.renderpearl.api.device.GpuSurface;
 import com.mojang.renderpearl.backend.vulkan.VulkanQueue;
-import net.minecraft.client.Minecraft;
 //?} else {
 /*import org.polyfrost.polydium.vulkan.VulkanQueue;
 import org.polyfrost.polydium.vulkan.compat.GpuDeviceLossException;
@@ -185,12 +183,14 @@ public final class PresentThread {
 
         failure = null;
 
-        if (thrown instanceof GpuDeviceLossException) {
+        //? if < 26.2 {
+        /*if (thrown instanceof GpuDeviceLossException) {
             Minecraft minecraft = Minecraft.getInstance();
 
             if (minecraft != null)
                 minecraft.stop();
         }
+        *///?}
 
         if (thrown instanceof RuntimeException runtime)
             throw runtime;
