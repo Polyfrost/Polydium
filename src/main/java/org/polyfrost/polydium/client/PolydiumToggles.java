@@ -46,7 +46,7 @@ public class PolydiumToggles {
     @Switch(title = "Sky In Main Pass", description = "On Vulkan, draws the deferred sky inside the main render pass instead of closing and reopening it.")
     public static boolean skyMainPass = true;
     //? if >= 1.21.11
-    @Switch(title = "Capture-Friendly Borderless", description = "On Windows with Vulkan and Cubes Without Borders, stops the driver from turning Borderless into exclusive fullscreen so Discord and other screen capture keep working. Turn on if your stream freezes in Borderless. May add slight latency.")
+    @Switch(title = "Capture-Friendly Borderless", description = "On Windows with Vulkan and Cubes Without Borders, stops the driver from turning Borderless into exclusive fullscreen so Discord and other screen capture keep working. Turn on if your stream freezes in Borderless. Can add latency and can cost a lot of FPS on some GPUs (about 20% on an AMD integrated GPU). On OpenGL, use Compatibility Borderless instead.")
     public static boolean captureFriendlyBorderless = false;
     //? if >= 1.21.8
     @Switch(title = "Occlusion Culling", description = "Skips chunk sections hidden behind nearer terrain when the GPU is the bottleneck.")

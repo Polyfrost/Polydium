@@ -36,7 +36,7 @@ public abstract class MixinCwbSodiumBorderlessOption {
             .setStorageHandler(PolydiumConfig.INSTANCE::save)
             .setName(Component.translatable("polydium.options.captureFriendlyBorderless"))
             .setTooltip(Component.translatable("polydium.options.captureFriendlyBorderless.tooltip"))
-            .setImpact(OptionImpact.LOW)
+            .setImpact(OptionImpact.VARIES)
             .setDefaultValue(false)
             .setEnabled(CwbBorderlessPresent.deviceSupported)
             .setBinding(value -> PolydiumToggles.captureFriendlyBorderless = value, () -> PolydiumToggles.captureFriendlyBorderless)
