@@ -128,6 +128,11 @@ public abstract class MixinVulkanDeferral implements VulkanDeferral.Host {
         this.polydium$deferral.sampled(view);
     }
 
+    @Override
+    public void polydium$submitRenderPass() {
+        ((VulkanCommandEncoder) (Object) this).submitRenderPass();
+    }
+
     //? if < 26.4 {
     /*@Override
     public boolean polydium$dynamicRendering() {
