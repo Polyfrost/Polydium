@@ -20,7 +20,7 @@ public abstract class MixinFenceBatchFlush {
 
     @Inject(method = "flipFrame", at = @At("RETURN"))
     private static void polydium$flushFences(CallbackInfo ci) {
-        FenceBatcher.endFrame();
+        FenceBatcher.flush();
     }
 }
 *///?}
