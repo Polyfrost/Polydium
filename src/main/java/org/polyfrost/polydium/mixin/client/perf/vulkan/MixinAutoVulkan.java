@@ -96,8 +96,6 @@ public abstract class MixinAutoVulkan {
             }
             if (api == PreferredGraphicsApi.DEFAULT && EarlyVulkan.failed())
                 EarlyVulkan.openGlOnce = true;
-            else if (api == PreferredGraphicsApi.DEFAULT && Boolean.FALSE.equals(EarlyVulkan.vulkanEligible()))
-                api = PreferredGraphicsApi.OPENGL;
         }
         if (EarlyVulkan.openGlOnce)
             api = PreferredGraphicsApi.OPENGL;
