@@ -75,6 +75,10 @@ public final class PresentThread {
         void polydium$discardAcquired();
     }
 
+    public interface SwapchainRelease {
+        void polydium$releaseSwapchain();
+    }
+
     public static boolean canDeferAcquire(GpuSurface surface) {
         Optional<GpuSurface.Configuration> config = surface.currentConfiguration();
 

@@ -1,6 +1,6 @@
 package org.polyfrost.polydium.mixin.client.compat.cwb;
 
-//? if >= 1.21.11 {
+//? if >= 1.21.11 && sodium {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -36,7 +36,7 @@ public abstract class MixinCwbSodiumBorderlessOption {
             .setStorageHandler(PolydiumConfig.INSTANCE::save)
             .setName(Component.translatable("polydium.options.captureFriendlyBorderless"))
             .setTooltip(Component.translatable("polydium.options.captureFriendlyBorderless.tooltip"))
-            .setImpact(OptionImpact.LOW)
+            .setImpact(OptionImpact.VARIES)
             .setDefaultValue(false)
             .setEnabled(CwbBorderlessPresent.deviceSupported)
             .setBinding(value -> PolydiumToggles.captureFriendlyBorderless = value, () -> PolydiumToggles.captureFriendlyBorderless)

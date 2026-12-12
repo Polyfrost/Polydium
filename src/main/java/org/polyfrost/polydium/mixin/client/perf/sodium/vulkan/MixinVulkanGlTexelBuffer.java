@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(value = GlTexelBuffer.class, remap = false)
 public class MixinVulkanGlTexelBuffer {
 
-    @WrapOperation(method = "<init>", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/opengl/GlStateManager;_genTexture()I", remap = true))
+    @WrapOperation(method = "<init>", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/opengl/GlStateManager;_genTexture()I", remap = true))
     private int polydium$noGlTexture(Operation<Integer> original) {
         return VulkanActive.active ? 0 : original.call();
     }
@@ -27,7 +27,7 @@ public class MixinVulkanGlTexelBuffer {
         return !VulkanActive.active;
     }
 
-    @WrapWithCondition(method = "destroy", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/opengl/GlStateManager;_deleteTexture(I)V", remap = true))
+    @WrapWithCondition(method = "destroy", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/opengl/GlStateManager;_deleteTexture(I)V", remap = true))
     private boolean polydium$noGlDelete(int texture) {
         return !VulkanActive.active;
     }

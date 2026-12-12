@@ -24,11 +24,11 @@ import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 /*import com.mojang.blaze3d.platform.DepthTestFunction;*/
 //? if >= 26.2
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 //? if >= 26.3
 import com.mojang.renderpearl.api.pipeline.ShaderType;
 //? if < 26.2
-/*import com.mojang.renderpearl.api.vertex.VertexFormat;*/
+/*import com.mojang.blaze3d.vertex.VertexFormat;*/
 import net.fabricmc.loader.api.FabricLoader;
 //? if >= 26.2
 import net.minecraft.client.renderer.BindGroupLayouts;
@@ -40,11 +40,13 @@ import net.minecraft.client.renderer.state.level.SkyRenderState;
 *///?}
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.dimension.DimensionType;
+//? if >= 26.4
+import org.joml.Vector4f;
 import org.polyfrost.polydium.mixin.PolydiumMixinPlugin;
-//? if >= 26.3 {
-import org.polyfrost.polydium.mixin.client.perf.SkyRendererAccessor;
+//? if >= 26.3 && < 26.4 {
+/*import org.polyfrost.polydium.mixin.client.perf.SkyRendererAccessor;
 import org.slf4j.LoggerFactory;
-//?}
+*///?}
 
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
@@ -66,6 +68,10 @@ public final class SkyFarPlane {
     private static final Set<String> SHADERS = Set.of("minecraft:shaders/core/sky.vsh", "minecraft:shaders/core/stars.vsh", "minecraft:shaders/core/position_color.vsh", "minecraft:shaders/core/position_tex.vsh");
     private static final String NUIT_END_SKY_SHADER = "minecraft:shaders/core/position_tex_color.vsh";
     private static final String CIRRUS_MASK_SHADER = "cirrus:shaders/core/cirrus_cloud_mask.vsh";
+    //? if >= 26.4 {
+    private static final String SKY_OCCLUDER_SHADER = "minecraft:shaders/core/sky_occluder.vsh";
+    private static final String SKY_OCCLUDER_POSITION = "gl_Position = vec4(position, NEAR_PLANE_DEPTH, 1.0);";
+    //?}
     private static final Map<String, String> MOD_SHADERS = Map.of(
         "nuit:shaders/core/mono_color_skybox.vsh", POSITION,
         "nuit:shaders/core/textured_skybox.vsh", POSITION,
@@ -229,14 +235,20 @@ public final class SkyFarPlane {
         }
     }
 
-    //? if >= 26.3 {
+    //? if >= 26.4 {
     private static Operation<Void> deferredSky;
+    private static SkyRenderer deferredRenderer;
+    private static SkyRenderState deferredState;
+    private static Vector4f deferredFogColor;
+    private static RenderPass hostPass;
+    //?} else if >= 26.3 {
+    /*private static Operation<Void> deferredSky;
     private static SkyRenderer deferredRenderer;
     private static GpuBufferSlice deferredFog;
     private static SkyRenderState deferredState;
     private static RenderPass hostPass;
     private static boolean loggedForeignTarget;
-    //?} else {
+    *///?} else {
     /*private static Runnable deferredSky;
     *///?}
     private static boolean drawing;
@@ -397,6 +409,11 @@ public final class SkyFarPlane {
         if (OVERFLOW_SKY_SHADER.equals(id)) {
             return OVERFLOW_SKY_POSITION;
         }
+        //? if >= 26.4 {
+        if (SKY_OCCLUDER_SHADER.equals(id)) {
+            return SKY_OCCLUDER_POSITION;
+        }
+        //?}
         return MOD_SHADERS.get(id);
     }
 
@@ -420,6 +437,11 @@ public final class SkyFarPlane {
         if (!DhLodDepth.ready()) {
             return false;
         }
+        //? if >= 26.4 {
+        if (!PATCHED.contains(SKY_OCCLUDER_SHADER)) {
+            return false;
+        }
+        //?}
         return PATCHED.containsAll(SHADERS);
     }
 
@@ -491,8 +513,20 @@ public final class SkyFarPlane {
                 && allPatched();
     }
 
-    //? if >= 26.3 {
-    public static void defer(SkyRenderer renderer, GpuBufferSlice fog, SkyRenderState state, Operation<Void> sky) {
+    //? if >= 26.4 {
+    public static void defer(SkyRenderer renderer, SkyRenderState state, Vector4f fogColor, Operation<Void> sky) {
+        deferredSky = sky;
+        deferredRenderer = renderer;
+        deferredState = state;
+        deferredFogColor = fogColor;
+        DhLodDepth.skyDeferred();
+    }
+
+    public static boolean hasDeferred() {
+        return deferredState != null;
+    }
+    //?} else if >= 26.3 {
+    /*public static void defer(SkyRenderer renderer, GpuBufferSlice fog, SkyRenderState state, Operation<Void> sky) {
         deferredSky = sky;
         deferredRenderer = renderer;
         deferredFog = fog;
@@ -516,7 +550,7 @@ public final class SkyFarPlane {
         }
         return false;
     }
-    //?} else {
+    *///?} else {
     /*public static void defer(Runnable sky) {
         deferredSky = sky;
         DhLodDepth.skyDeferred();
@@ -531,8 +565,17 @@ public final class SkyFarPlane {
     public static void drawDeferred(RenderPass host) {
     //?} else
     //public static void drawDeferred() {
-        //? if >= 26.3 {
+        //? if >= 26.4 {
         Operation<Void> sky = deferredSky;
+        SkyRenderer renderer = deferredRenderer;
+        SkyRenderState state = deferredState;
+        Vector4f fogColor = deferredFogColor;
+        deferredSky = null;
+        deferredRenderer = null;
+        deferredState = null;
+        deferredFogColor = null;
+        //?} else if >= 26.3 {
+        /*Operation<Void> sky = deferredSky;
         SkyRenderer renderer = deferredRenderer;
         GpuBufferSlice fog = deferredFog;
         SkyRenderState state = deferredState;
@@ -540,7 +583,7 @@ public final class SkyFarPlane {
         deferredRenderer = null;
         deferredFog = null;
         deferredState = null;
-        //?} else {
+        *///?} else {
         /*Runnable sky = deferredSky;
         deferredSky = null;
         *///?}
@@ -553,9 +596,11 @@ public final class SkyFarPlane {
         //? if >= 26.3
         hostPass = host;
         try {
-            //? if >= 26.3 {
-            sky.call(renderer, fog, state);
-            //?} else {
+            //? if >= 26.4 {
+            sky.call(renderer, state, host, fogColor);
+            //?} else if >= 26.3 {
+            /*sky.call(renderer, fog, state);
+            *///?} else {
             /*sky.run();
             *///?}
         } finally {
@@ -596,5 +641,18 @@ public final class SkyFarPlane {
     public static RenderPipeline celestial() {
         return drawingSun ? Pipelines.SUN : Pipelines.CELESTIAL;
     }
+
+    //? if >= 26.4 {
+    public static RenderPipeline far(SkyRenderer.SkyElement element, RenderPipeline vanilla) {
+        return switch (element) {
+            case SKY_DISC -> Pipelines.SKY;
+            case SUNRISE_SUNSET -> Pipelines.SUNRISE_SUNSET;
+            case STARS -> Pipelines.STARS;
+            case CELESTIAL -> celestial();
+            case SKY_OCCLUDER -> far(vanilla);
+            case END_SKY -> vanilla;
+        };
+    }
+    //?}
 }
 //?}

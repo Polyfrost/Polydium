@@ -2,7 +2,7 @@ package org.polyfrost.polydium.mixin.client.perf.vulkan.backport;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.mojang.blaze3d.opengl.GlStateManager;
+import com.mojang.renderpearl.backend.opengl.GlStateManager;
 import org.polyfrost.polydium.vulkan.VulkanActive;
 import org.spongepowered.asm.mixin.Mixin;
 

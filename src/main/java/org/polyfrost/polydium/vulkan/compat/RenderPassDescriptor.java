@@ -2,7 +2,7 @@ package org.polyfrost.polydium.vulkan.compat;
 
 import com.mojang.blaze3d.systems.*;
 
-import com.mojang.blaze3d.textures.GpuTextureView;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;

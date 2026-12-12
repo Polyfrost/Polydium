@@ -5,7 +5,7 @@ import org.polyfrost.polydium.vulkan.compat.GpuSurface;
 import org.polyfrost.polydium.vulkan.compat.GpuSurfaceBackend;
 import org.polyfrost.polydium.vulkan.compat.SurfaceException;
 import org.polyfrost.polydium.client.perf.VulkanDeferral;
-import com.mojang.blaze3d.textures.GpuTextureView;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import net.minecraft.client.Minecraft;
 import org.polyfrost.polydium.client.perf.VulkanHooks;
 import org.polyfrost.polydium.client.perf.VulkanSync;
@@ -206,6 +206,13 @@ public class VulkanGpuSurface implements GpuSurfaceBackend {
       this.presentSemaphores = LongArrays.EMPTY_ARRAY;
       this.swapchain = 0L;
     }
+  }
+
+  @Override
+  public void releaseSwapchain() {
+    this.destroySwapchain();
+    this.swapchainSuboptimal = true;
+    this.swapchainOutOfDate = true;
   }
 
   @Override

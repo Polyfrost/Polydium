@@ -67,7 +67,8 @@ public abstract class MixinDirectVertexGlyph {
             this.polydium$writeQuad(pointer, false, italic, x, y, z, pose, color, bold, light);
             return;
         }
-        VertexBufferWriter writer = VertexBufferWriter.tryOf(builder);
+        //~ if >= 26.4 'tryOf(' -> 'sodium$tryOf('
+        VertexBufferWriter writer = VertexBufferWriter.sodium$tryOf(builder);
         if (writer == null) {
             original.call(glyph, italic, x, y, z, pose, builder, color, bold, light);
             return;
@@ -76,7 +77,8 @@ public abstract class MixinDirectVertexGlyph {
         try (MemoryStack stack = MemoryStack.stackPush()) {
             long buffer = stack.nmalloc(4 * GlyphVertex.STRIDE);
             this.polydium$writeQuad(buffer, lit, italic, x, y, z, pose, color, bold, light);
-            writer.push(stack, buffer, 4, lit ? GlyphVertex.FORMAT : DefaultVertexFormat.POSITION_TEX_COLOR);
+            //~ if >= 26.4 'push(' -> 'sodium$push('
+            writer.sodium$push(stack, buffer, 4, lit ? GlyphVertex.FORMAT : DefaultVertexFormat.POSITION_TEX_COLOR);
         }
     }
     //?} else {

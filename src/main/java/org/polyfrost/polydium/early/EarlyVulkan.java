@@ -38,6 +38,8 @@ public final class EarlyVulkan implements LanguageAdapter {
 
     public static final int BACKEND_FIX_VERSION = 4892;
 
+    public static final int FORCE_DEFAULT_FIX_VERSION = 5117;
+
     private static final Pattern DISCRETE_ARC = Pattern.compile("arc (pro )?(a\\d{2,3}|b[5-9]\\d{1,2})");
 
     private static final Pattern DISCRETE_RADEON = Pattern.compile("radeont? rx(?! ?vega)|radeont? rx vega( 56| 64|$)"
@@ -467,6 +469,22 @@ public final class EarlyVulkan implements LanguageAdapter {
                 return;
         }
         //? if >= 26.2 {
+        // Older builds let 26.4 save Default over an explicit Vulkan choice; the graphics-api file still holds it.
+        // Runs here so Iris and mixin selection read the repaired options.txt.
+        Path repaired = marker().resolveSibling("backend-reset-repaired");
+        if (Files.exists(options) && version >= FORCE_DEFAULT_FIX_VERSION && !Files.exists(repaired)) {
+            if (index >= 0 && lines.get(index).contains("default") && "vulkan".equals(graphicsApi()) && !failed()) {
+                writeBackend(options, lines, index, "vulkan");
+                index = lines.size() - 1;
+                backendChanged = true;
+            }
+            // Written after the repair succeeds; one shot, so a Default picked later outside the game is kept
+            try {
+                Files.createDirectories(repaired.getParent());
+                Files.writeString(repaired, "");
+            } catch (IOException ignored) {
+            }
+        }
         String api = graphicsApi();
         boolean apiUsable = !("vulkan".equals(api) && failed());
         boolean backendInFile = index >= 0 && !lines.get(index).contains("default");

@@ -24,13 +24,13 @@ public final class IrisMixinTweaks implements MixinCanceller, MixinAnnotationAdj
 
     @Override
     public AdjustableAnnotationNode adjust(List<String> targetClassNames, String mixinClassName, MethodNode handlerNode, AdjustableAnnotationNode annotationNode) {
-        //? if >= 1.21.8 {
-        if (mixinClassName.equals("net.irisshaders.iris.mixin.vertices.immediate.MixinBufferSource")
+        //? if >= 1.21.8 && iris {
+        /*if (mixinClassName.equals("net.irisshaders.iris.mixin.vertices.immediate.MixinBufferSource")
                 && handlerNode.name.equals("iris$redirectBegin")
-                && annotationNode.is(/*? if >= 26.2 {*/WrapMethod/*?} else {*//*WrapOperation*//*?}*/.class)) {
+                && annotationNode.is(/^? if >= 26.2 {^/WrapMethod/^?} else {^//^WrapOperation^//^?}^/.class)) {
             return null;
         }
-        //?}
+        *///?}
         return annotationNode;
     }
 }

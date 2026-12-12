@@ -1,7 +1,7 @@
 package org.polyfrost.polydium.client.perf;
 
 import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import org.polyfrost.polydium.mixin.client.perf.ParticleBufferBuilderAccessor;
 import org.slf4j.LoggerFactory;
 import org.spongepowered.asm.mixin.transformer.ClassInfo;
