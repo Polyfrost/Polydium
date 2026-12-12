@@ -33,11 +33,11 @@ import org.joml.Quaternionf;
 //? if = 26.1 {
 /*import net.irisshaders.iris.mixin.LevelRendererAccessor;
 *///?}
-//? if >= 26.3 {
-import com.mojang.renderpearl.api.commands.RenderPass;
+//? if = 26.3 {
+/*import com.mojang.renderpearl.api.commands.RenderPass;
 import net.minecraft.client.renderer.chunk.ChunkSectionsToRender;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
-//?}
+*///?}
 
 @Mixin(value = LevelRenderer.class, priority = 1500)
 public class MixinLevelRenderer {
@@ -80,8 +80,9 @@ public class MixinLevelRenderer {
         if (Iris.isPackInUseQuick()) /*? if >= 1.21.4 {*/Profiler.get()/*?} else {*//*Minecraft.getInstance().getProfiler()*//*?}*/.pop();
     }
 
-    //? if >= 26.3 {
-    @TargetHandler(mixin = POLYDIUM$IRIS_MIXIN, name = "iris$beginTranslucents")
+    // Iris skips its translucent setup without a pack on its own since 26.4
+    //? if = 26.3 {
+    /*@TargetHandler(mixin = POLYDIUM$IRIS_MIXIN, name = "iris$beginTranslucents")
     @Inject(method = "@MixinSquared:Handler", at = @At("HEAD"), cancellable = true, require = 0, expect = 0)
     private void polydium$skipTranslucentSetup(LevelRenderer instance, ChunkSectionsToRender sections, FeatureRenderDispatcher.PreparedFrame frame, RenderPass renderPass, Operation<Void> original, CallbackInfo ci) {
         if (!Iris.isPackInUseQuick()) {
@@ -89,7 +90,7 @@ public class MixinLevelRenderer {
             ci.cancel();
         }
     }
-    //?} else {
+    *///?} elif < 26.3 {
     /*@TargetHandler(mixin = POLYDIUM$IRIS_MIXIN, name = "iris$beginTranslucents")
     @Inject(method = "@MixinSquared:Handler", at = @At("HEAD"), cancellable = true, require = 0, expect = 0)
     private void polydium$skipTranslucentSetup(CallbackInfo ci) {
@@ -119,7 +120,8 @@ public class MixinLevelRenderer {
     *///?}
 
     @TargetHandler(mixin = POLYDIUM$IRIS_SKY_MIXIN, name = "preRenderSky")
-    @WrapOperation(method = "@MixinSquared:Handler", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;getFluidInCamera()Lnet/minecraft/world/level/material/FogType;"), require = 0, expect = 0)
+    //~ if >= 26.4 'getFluidInCamera' -> 'getFogType'
+    @WrapOperation(method = "@MixinSquared:Handler", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;getFogType()Lnet/minecraft/world/level/material/FogType;"), require = 0, expect = 0)
     private static FogType polydium$extractedFogType(Camera camera, Operation<FogType> original) {
         return /*? if >= 26.2 {*/Minecraft.getInstance().gameRenderer.gameRenderState().levelRenderState/*?} else {*//*((LevelRendererAccessor) Minecraft.getInstance().levelRenderer).getLevelRenderState()*//*?}*/.cameraRenderState.fogType;
     }

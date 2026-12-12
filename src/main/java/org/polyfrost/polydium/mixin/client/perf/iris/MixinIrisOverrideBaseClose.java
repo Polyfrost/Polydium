@@ -1,7 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.iris;
 
-//? if >= 26.3 {
-import com.mojang.renderpearl.frontend.FrontendRenderPipeline;
+//? if = 26.3 {
+/*import com.mojang.renderpearl.frontend.FrontendRenderPipeline;
 import org.polyfrost.polydium.client.perf.IrisOverrideSweep;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -15,4 +15,4 @@ public abstract class MixinIrisOverrideBaseClose {
         IrisOverrideSweep.baseClosed();
     }
 }
-//?}
+*///?}

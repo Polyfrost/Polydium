@@ -1,7 +1,7 @@
 package org.polyfrost.polydium.client.perf
 
-//? if >= 26.3 {
-import com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline
+//? if = 26.3 {
+/*import com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import java.util.IdentityHashMap
@@ -58,4 +58,4 @@ class IrisOverrideSweepTest {
         assertEquals(1, overrides.size)
     }
 }
-//?}
+*///?}
