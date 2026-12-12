@@ -88,6 +88,7 @@ public final class VulkanDeferral {
     private RenderPassDescriptor openDescriptor;
     private boolean openPassContinued;
     private boolean openPassSampledAttachment;
+    private boolean endingSuspendedPass;
     private final Reference2IntOpenHashMap<GpuTexture> layouts = new Reference2IntOpenHashMap<>();
 
     public interface Host {
@@ -109,6 +110,8 @@ public final class VulkanDeferral {
 
         void polydium$sampled(GpuTextureView view);
 
+        void polydium$submitRenderPass();
+
         //? if < 26.4 {
         /*boolean polydium$dynamicRendering();
 
@@ -129,6 +132,9 @@ public final class VulkanDeferral {
     }
 
     public void flushBeforeCommand() {
+        if (this.endingSuspendedPass) {
+            return;
+        }
         this.endSuspendedPass();
         if (this.deferDepth == 0) {
             if (!persistLayouts()) {
@@ -339,7 +345,7 @@ public final class VulkanDeferral {
 
     public boolean suspendPass() {
         VulkanRenderPass current = this.host.polydium$currentRenderPass();
-        if (current == null || this.openDescriptor == null) {
+        if (current == null || this.openDescriptor == null || this.endingSuspendedPass) {
             return false;
         }
         if (this.openPassSampledAttachment) {
@@ -741,14 +747,16 @@ public final class VulkanDeferral {
         if (RenderPassStats.ENABLED) {
             RenderPassStats.split(pass.getLabel());
         }
-        VkCommandBuffer commandBuffer = this.host.polydium$currentCommandBuffer();
         this.suspendedPass = null;
         this.suspendedDescriptor = null;
-        this.endRendering(commandBuffer);
-        this.host.polydium$device().instance().debug().endDebugGroup(commandBuffer);
-        this.host.polydium$checkpointStorage().recordCheckpoint(commandBuffer, CheckpointExtension.CheckpointType.END_RENDER_PASS, pass.getLabel());
-        try (MemoryStack stack = MemoryStack.stackPush()) {
-            VulkanCommandEncoder.memoryBarrier(commandBuffer, stack);
+        VulkanRenderPass open = this.host.polydium$currentRenderPass();
+        this.host.polydium$setCurrentRenderPass(pass);
+        this.endingSuspendedPass = true;
+        try {
+            this.host.polydium$submitRenderPass();
+        } finally {
+            this.endingSuspendedPass = false;
+            this.host.polydium$setCurrentRenderPass(open);
         }
     }
 

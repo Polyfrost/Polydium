@@ -138,6 +138,11 @@ public abstract class MixinVulkanDeferralBackport implements VulkanDeferral.Host
     }
 
     @Override
+    public void polydium$submitRenderPass() {
+        ((VulkanCommandEncoder) (Object) this).submitRenderPass();
+    }
+
+    @Override
     public boolean polydium$dynamicRendering() {
         return this.device.dynamicRendering();
     }
