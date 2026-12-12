@@ -4,9 +4,6 @@ package org.polyfrost.polydium.client.perf;
 /*import com.mojang.renderpearl.api.commands.GpuFence;
 import com.mojang.blaze3d.systems.RenderSystem;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
-import java.util.Collections;
-import java.util.Set;
-import java.util.WeakHashMap;
 import java.util.function.Supplier;
 import org.lwjgl.opengl.GL11;
 
@@ -15,11 +12,16 @@ public final class FenceBatcher {
     static Runnable glFlush = GL11::glFlush;
 
     private static final ReferenceOpenHashSet<Object> owners = new ReferenceOpenHashSet<>();
-    private static final Set<Object> repeating = Collections.newSetFromMap(new WeakHashMap<>());
+    private static final ReferenceOpenHashSet<Object> rotated = new ReferenceOpenHashSet<>();
+    private static ReferenceOpenHashSet<Object> repeated = new ReferenceOpenHashSet<>();
+    private static ReferenceOpenHashSet<Object> repeating = new ReferenceOpenHashSet<>();
     private static Batch pending;
     private static int epoch;
 
     public static GpuFence defer(Object owner) {
+        if (!rotated.add(owner)) {
+            repeated.add(owner);
+        }
         if (repeating.contains(owner)) {
             return own();
         }
@@ -45,6 +47,15 @@ public final class FenceBatcher {
 
     public static void swapped() {
         epoch++;
+    }
+
+    public static void endFrame() {
+        flush();
+        ReferenceOpenHashSet<Object> last = repeating;
+        repeating = repeated;
+        repeated = last;
+        repeated.clear();
+        rotated.clear();
     }
 
     public static void flush() {
