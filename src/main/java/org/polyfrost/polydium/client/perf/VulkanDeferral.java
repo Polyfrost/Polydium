@@ -151,7 +151,7 @@ public final class VulkanDeferral {
         // Later command buffers run after this one on the same queue, so a held clear can still fold into
         // the next frame's pass. Gnetum clears its back buffer after the last use in a frame.
         if (persistLayouts()) {
-            this.clears.keySet().removeIf(GpuTexture::isClosed);
+            this.clears.keySet().removeIf(VulkanDeferral::released);
         } else {
             this.flushClears();
         }
@@ -781,7 +781,7 @@ public final class VulkanDeferral {
             for (int index = 0; index < textures.size(); index++) {
                 GpuTexture texture = textures.get(index);
                 Clear clear = values.get(index);
-                if (texture.isClosed()) {
+                if (released(texture)) {
                     continue;
                 }
                 if (GpuProfileFlag.ENABLED)
