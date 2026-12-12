@@ -43,6 +43,10 @@ import net.minecraft.world.level.dimension.DimensionType;
 //? if >= 26.4
 import org.joml.Vector4f;
 import org.polyfrost.polydium.mixin.PolydiumMixinPlugin;
+//? if >= 26.3 && < 26.4 {
+/*import org.polyfrost.polydium.mixin.client.perf.SkyRendererAccessor;
+import org.slf4j.LoggerFactory;
+*///?}
 
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
@@ -243,6 +247,7 @@ public final class SkyFarPlane {
     private static GpuBufferSlice deferredFog;
     private static SkyRenderState deferredState;
     private static RenderPass hostPass;
+    private static boolean loggedForeignTarget;
     *///?} else {
     /*private static Runnable deferredSky;
     *///?}
@@ -531,6 +536,19 @@ public final class SkyFarPlane {
 
     public static boolean hasDeferred() {
         return deferredState != null;
+    }
+
+    public static boolean drawsIntoMain(SkyRenderer renderer) {
+        RenderTarget sky = ((SkyRendererAccessor) renderer).polydium$renderTarget();
+        RenderTarget main = Minecraft.getInstance().gameRenderer.mainRenderTarget();
+        if (sky == main || sky.getColorTextureView() == main.getColorTextureView() && sky.getDepthTextureView() == main.getDepthTextureView()) {
+            return true;
+        }
+        if (!loggedForeignTarget) {
+            loggedForeignTarget = true;
+            LoggerFactory.getLogger("polydium/perf").info("Sky draws into {} instead of the main target {}; not deferring it", sky.getClass().getName(), main.getClass().getName());
+        }
+        return false;
     }
     *///?} else {
     /*public static void defer(Runnable sky) {
