@@ -5,7 +5,7 @@ package org.polyfrost.polydium.mixin.client.perf.opengl;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.opengl.VertexArrayCache;
 import com.mojang.renderpearl.backend.opengl.GlProgram;
-import com.mojang.blaze3d.opengl.Uniform;
+import com.mojang.renderpearl.backend.opengl.Uniform;
 import org.polyfrost.polydium.client.perf.GlPassDirty;
 import org.polyfrost.polydium.client.perf.SodiumGlIndirect;
 import org.polyfrost.polydium.compat.Mods;
@@ -179,10 +179,10 @@ public abstract class MixinGlDrawSetupDedup {
 /*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.opengl.VertexArrayCache;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.renderpearl.backend.opengl.GlBuffer;
 import com.mojang.renderpearl.backend.opengl.GlProgram;
-import com.mojang.blaze3d.opengl.Uniform;
+import com.mojang.renderpearl.backend.opengl.Uniform;
 import org.polyfrost.polydium.client.perf.GlPassDirty;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -290,7 +290,7 @@ public abstract class MixinGlDrawSetupDedup {
         polydium$indexHandle = -1;
     }
 
-    @WrapOperation(method = "drawFromBuffers", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/opengl/VertexArrayCache;bindVertexArray(Lcom/mojang/renderpearl/api/vertex/VertexFormat;Lcom/mojang/renderpearl/backend/opengl/GlBuffer;)V"))
+    @WrapOperation(method = "drawFromBuffers", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/opengl/VertexArrayCache;bindVertexArray(Lcom/mojang/blaze3d/vertex/VertexFormat;Lcom/mojang/renderpearl/backend/opengl/GlBuffer;)V"))
     private void polydium$bindVertexArrayIfChanged(VertexArrayCache cache, VertexFormat format, GlBuffer buffer, Operation<Void> original) {
         if (format == polydium$vertexFormat && buffer == polydium$vertexBuffer) {
             return;

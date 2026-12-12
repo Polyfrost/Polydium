@@ -1,6 +1,6 @@
 package org.polyfrost.polydium.vulkan;
 
-import com.mojang.blaze3d.systems.BackendCreationException;
+import com.mojang.renderpearl.api.device.BackendCreationException;
 import com.mojang.logging.LogUtils;
 import java.nio.IntBuffer;
 import java.util.ArrayList;

@@ -1,7 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.opengl;
 
-//? if >= 26.3 {
-import com.mojang.renderpearl.api.buffers.GpuBuffer;
+//? if >= 26.3 && < 26.4 {
+/*import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.mojang.renderpearl.backend.opengl.GlStateManager;
 import org.lwjgl.opengl.GL30C;
@@ -22,4 +22,4 @@ public abstract class MixinGlColorReadBuffer {
         }
     }
 }
-//?}
+*///?}

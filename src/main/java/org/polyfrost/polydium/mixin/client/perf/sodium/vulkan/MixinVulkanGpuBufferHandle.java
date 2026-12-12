@@ -1,7 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.sodium.vulkan;
 
 //? if >= 26.1 {
-import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import net.caffeinemc.mods.sodium.mixin.core.GlBufferAccessor;
 import org.polyfrost.polydium.vulkan.VulkanGpuBuffer;
 import org.polyfrost.polydium.vulkan.sodium.SodiumVulkan;
