@@ -55,7 +55,7 @@ public abstract class MixinAutoVulkan {
         }
         // A dGPU without a Vulkan driver (e.g. GeForce 210) passes the name check, then Vulkan lands on the iGPU
         if (this.options.preferredGraphicsBackend().get() == PreferredGraphicsApi.VULKAN
-                && device.getDeviceInfo().type() == DeviceType.INTEGRATED && !EarlyVulkan.appleArm()) {
+                && device.getDeviceInfo().type() == DeviceType.INTEGRATED && EarlyVulkan.hasDiscreteGpu()) {
             EarlyVulkan.markFailed("automatic Vulkan switch picked integrated GPU " + device.getDeviceInfo().name());
             this.options.preferredGraphicsBackend().set(PreferredGraphicsApi.DEFAULT);
             this.options.save();
@@ -228,7 +228,7 @@ public abstract class MixinAutoVulkan {
             EarlyVulkan.setGraphicsApi("default");
             return;
         }
-        if (EarlyVulkan.vulkanAtStartup() && VulkanActive.integrated && !EarlyVulkan.appleArm()) {
+        if (EarlyVulkan.vulkanAtStartup() && VulkanActive.integrated && EarlyVulkan.hasDiscreteGpu()) {
             EarlyVulkan.markFailed("automatic Vulkan switch picked an integrated GPU");
             EarlyVulkan.setGraphicsApi("default");
             return;
