@@ -123,6 +123,9 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             Map.entry("WaitMeter", new String[]{"vulkanmod"}),
             Map.entry("GlIndirectLegacy", new String[]{"voxy"}),
             Map.entry("TransformSharedDefaults", new String[]{"zakoopt"}),
+            // Iris begins its own render passes from the descriptor it passed in, so a clear folded into the load op never runs and its shadow map keeps stale depth
+            //? if = 26.3
+            //Map.entry("VulkanDeferral", new String[]{"iris"}),
             // Vitrail wraps VulkanRenderPass.pushDescriptors to swap in its comparison samplers and storage bindings, which writing the descriptors directly would skip
             Map.entry("VulkanDescriptorWrite", new String[]{"vitrail"})
     );
