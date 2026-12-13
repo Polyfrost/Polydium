@@ -584,6 +584,11 @@ public class VulkanRenderPass implements RenderPassBackend {
       assert this.pipeline != null;
 
       VulkanBindGroupLayout layout = this.pipeline.layout();
+      if (layout.entries().isEmpty()) {
+        this.anyDescriptorDirty = false;
+        return;
+      }
+
       try (MemoryStack stack = MemoryStack.stackPush()) {
         org.lwjgl.vulkan.VkWriteDescriptorSet.Buffer writes = VkWriteDescriptorSet.calloc(layout.entries().size(), stack);
 
