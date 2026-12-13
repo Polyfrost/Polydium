@@ -245,6 +245,8 @@
     //"client.perf.iris.MixinIrisOverrideBaseClose",
     //? if iris && = 26.3
     //"client.perf.iris.MixinIrisRenderingPipeline",
+    //? if iris && >= 26.3
+    //"client.perf.iris.MixinIrisVulkanWorldPasses",
     //? if iris
     "client.perf.iris.MixinIrisReloadWithoutPack",
     //? if iris

@@ -1,3 +1,6 @@
+## Unreleased changes
+- Fixed shaderpack shadows still missing or smeared with Iris on Vulkan on Minecraft 26.3 and 26.4
+
 ## 1.4.43
 - Fixed the game sitting at 1 FPS after raising render distance, and stutter when loading chunks, on Intel GPUs with Mesa (Linux) OpenGL
 - Added support for Iris on Minecraft 26.4
