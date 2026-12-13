@@ -697,6 +697,8 @@
     "client.perf.MixinLazyPipelines",
     //? if >= 1.21.5
     "client.perf.PipelineCacheAccessor",
+    //? if >= 26.3
+    "client.perf.MixinPipelineCacheFailures",
     //? if >= 26.1
     "client.perf.RenderSystemPipelineCacheAccessor",
     //? if >= 26.4
