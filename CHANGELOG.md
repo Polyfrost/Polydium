@@ -1,5 +1,6 @@
 ## Unreleased changes
 - Fixed Iris shaders rendering the world washed out on Minecraft 1.21.1 unless F3 or a highlighted inventory slot was on screen
+- Dropped support for Iris versions older than 1.12 on Minecraft 26.3
 
 ## 1.4.43
 - Fixed the game sitting at 1 FPS after raising render distance, and stutter when loading chunks, on Intel GPUs with Mesa (Linux) OpenGL
