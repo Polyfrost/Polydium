@@ -1,3 +1,6 @@
+## Unreleased changes
+- Fixed Vulkan removing all selected resource packs when a pack's core shader uses gl_FragDepth or gl_DepthRange
+
 ## 1.4.43
 - Fixed the game sitting at 1 FPS after raising render distance, and stutter when loading chunks, on Intel GPUs with Mesa (Linux) OpenGL
 - Added support for Iris on Minecraft 26.4
