@@ -794,6 +794,8 @@
     "client.perf.opengl.MixinGlLazyFramebufferUnbind",
     //? if >= 26.2 && < 26.3
     //"client.perf.opengl.MixinVertexArrayLookup",
+    //? if >= 26.2 && < 26.3
+    //"client.perf.opengl.MixinGlMinimizedPresent",
     //? if >= 26.2
     "client.perf.vulkan.MixinVulkanCommandEncoderPresentThread",
     //? if >= 26.2
