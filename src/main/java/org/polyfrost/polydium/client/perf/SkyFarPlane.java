@@ -114,7 +114,11 @@ public final class SkyFarPlane {
     private static final String[] CIRRUS_HOOKS = {"polydium$farCirrusPipeline", "polydium$keepCirrusDepth"};
     private static final boolean ATMOSPHERICS = FabricLoader.getInstance().isModLoaded("atmospherics");
     //? if >= 26.4 {
-    private static final String[] ATMOSPHERICS_HOOKS = {"polydium$farAtmosphericsPipeline", "polydium$farAtmosphericsDome", "polydium$farAtmosphericsColoredStars"};
+    private static final String[] ATMOSPHERICS_HOOKS = {
+        "polydium$farAtmosphericsPipeline", "polydium$farAtmosphericsDome", "polydium$farAtmosphericsColoredStars",
+        "polydium$deferAtmosphericsSkyLayers", "polydium$holdAtmosphericsHaze", "polydium$holdAtmosphericsComets", "polydium$farAtmosphericsCometPipeline"
+    };
+    private static final String ATMOSPHERICS_COMETS = "com.beash.atmospherics.render.TexturedComets";
     //?} else if >= 26.3 {
     /*private static final String[] ATMOSPHERICS_HOOKS = {
         "polydium$farAtmosphericsPipeline", "polydium$farAtmosphericsDome", "polydium$farAtmosphericsColoredStars",
@@ -125,7 +129,7 @@ public final class SkyFarPlane {
     *///?} else if >= 26.2 {
     /*private static final String[] ATMOSPHERICS_HOOKS = {"polydium$farAtmosphericsPipeline"};
     *///?} else if >= 26.1 {
-    /*private static final String[] ATMOSPHERICS_HOOKS = {"polydium$farAtmosphericsHaze", "polydium$farAtmosphericsComets"};
+    /*private static final String[] ATMOSPHERICS_HOOKS = {"polydium$farAtmosphericsHaze", "polydium$farAtmosphericsComets", "polydium$farAtmosphericsCelestial"};
     *///?} else
     /*private static final String[] ATMOSPHERICS_HOOKS = {"polydium$farAtmosphericsHaze", "polydium$farAtmosphericsComets", "polydium$farAtmosphericsStars"};*/
     private static Boolean atmosphericsHooked;
@@ -271,6 +275,7 @@ public final class SkyFarPlane {
     private static SkyRenderState deferredState;
     private static Vector4f deferredFogColor;
     private static RenderPass hostPass;
+    private static boolean holdLayers;
     //?} else if >= 26.3 {
     /*private static Operation<Void> deferredSky;
     private static SkyRenderer deferredRenderer;
@@ -490,15 +495,13 @@ public final class SkyFarPlane {
 
     private static boolean atmosphericsPatched() {
         if (atmosphericsHooked == null) {
-            //? if >= 26.3 && < 26.4
-            /*loadClass(ATMOSPHERICS_COMETS);*/
+            //? if >= 26.3
+            loadClass(ATMOSPHERICS_COMETS);
             atmosphericsHooked = PolydiumMixinPlugin.farSkyHooked(ATMOSPHERICS_HOOKS);
         }
-        //? if >= 26.4 {
-        return atmosphericsHooked && modPatched("atmospherics:");
-        //?} else if >= 26.3 {
-        /*return atmosphericsHooked && modPatched("atmospherics:") && PATCHED.contains(POSITION_TEX_COLOR_SHADER);
-        *///?} else
+        //? if >= 26.3 {
+        return atmosphericsHooked && modPatched("atmospherics:") && PATCHED.contains(POSITION_TEX_COLOR_SHADER);
+        //?} else
         /*return atmosphericsHooked;*/
     }
 
@@ -581,6 +584,34 @@ public final class SkyFarPlane {
 
     public static boolean hasDeferred() {
         return deferredState != null;
+    }
+
+    public static void skyLayers(Operation<Void> layers, SkyRenderer renderer, SkyRenderState state, RenderPass pass, Vector4f fogColor, Operation<Void> sky) {
+        boolean deferredBefore = hasDeferred();
+        try {
+            layers.call(renderer, state, pass, fogColor, (Operation<Void>) args -> {
+                sky.call(args);
+                holdLayers = !deferredBefore && hasDeferred();
+                return null;
+            });
+        } finally {
+            if (holdLayers) {
+                holdLayers = false;
+                Operation<Void> vanilla = deferredSky;
+                deferredSky = args -> layers.call(args[0], args[1], args[2], args[3], vanilla);
+            }
+        }
+    }
+
+    public static boolean holdsLayers() {
+        return holdLayers;
+    }
+
+    private static void loadClass(String name) {
+        try {
+            Class.forName(name, false, SkyFarPlane.class.getClassLoader());
+        } catch (ClassNotFoundException ignored) {
+        }
     }
     //?} else if >= 26.3 {
     /*public static void defer(SkyRenderer renderer, GpuBufferSlice fog, SkyRenderState state, Operation<Void> sky) {

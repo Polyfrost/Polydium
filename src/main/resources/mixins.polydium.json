@@ -604,10 +604,12 @@
     "client.perf.atmospherics.MixinAtmosphericsSkyPipeline",
     //? if >= 26.3
     "client.perf.atmospherics.MixinAtmosphericsSkyDome",
-    //? if >= 26.3 && < 26.4
-    //"client.perf.atmospherics.MixinAtmosphericsAfterSky",
-    //? if >= 26.3 && < 26.4
-    //"client.perf.atmospherics.MixinAtmosphericsComets",
+    //? if >= 26.3
+    "client.perf.atmospherics.MixinAtmosphericsAfterSky",
+    //? if >= 26.3
+    "client.perf.atmospherics.MixinAtmosphericsComets",
+    //? if >= 26.1 && < 26.2
+    //"client.perf.atmospherics.MixinAtmosphericsCelestial",
     //? if >= 1.21.11 && < 26.2
     //"client.perf.atmospherics.MixinAtmosphericsSkyLayers",
     //? if >= 1.21.11 && < 26.1

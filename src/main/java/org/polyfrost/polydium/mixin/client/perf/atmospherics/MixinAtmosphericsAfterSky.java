@@ -1,6 +1,44 @@
 package org.polyfrost.polydium.mixin.client.perf.atmospherics;
 
-//? if >= 26.3 && < 26.4 {
+//? if >= 26.4 {
+import com.bawnorton.mixinsquared.TargetHandler;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.mojang.renderpearl.api.commands.RenderPass;
+import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.SkyRenderer;
+import net.minecraft.client.renderer.state.level.SkyRenderState;
+import org.joml.Vector4f;
+import org.polyfrost.polydium.client.perf.SkyFarPlane;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+
+@Mixin(value = LevelRenderer.class, priority = 1500)
+public class MixinAtmosphericsAfterSky {
+    @TargetHandler(mixin = "com.beash.atmospherics.mixin.WorldRendererMixin", name = "atmospherics$renderSkyLayers")
+    @WrapMethod(method = "@MixinSquared:Handler", require = 0, expect = 0)
+    private void polydium$deferAtmosphericsSkyLayers(SkyRenderer renderer, SkyRenderState state, RenderPass pass, Vector4f fogColor, Operation<Void> sky, Operation<Void> original) {
+        SkyFarPlane.skyLayers(original, renderer, state, pass, fogColor, sky);
+    }
+
+    @TargetHandler(mixin = "com.beash.atmospherics.mixin.WorldRendererMixin", name = "atmospherics$renderSkyLayers")
+    @WrapOperation(method = "@MixinSquared:Handler", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;atmospherics$renderHorizonHaze(Lcom/mojang/renderpearl/api/commands/RenderPass;)V"), require = 0, expect = 0)
+    private void polydium$holdAtmosphericsHaze(LevelRenderer renderer, RenderPass pass, Operation<Void> original) {
+        if (!SkyFarPlane.holdsLayers()) {
+            original.call(renderer, pass);
+        }
+    }
+
+    @TargetHandler(mixin = "com.beash.atmospherics.mixin.WorldRendererMixin", name = "atmospherics$renderSkyLayers")
+    @WrapOperation(method = "@MixinSquared:Handler", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;ambientfog$renderCometLayer(Lcom/mojang/renderpearl/api/commands/RenderPass;)V"), require = 0, expect = 0)
+    private void polydium$holdAtmosphericsComets(LevelRenderer renderer, RenderPass pass, Operation<Void> original) {
+        if (!SkyFarPlane.holdsLayers()) {
+            original.call(renderer, pass);
+        }
+    }
+}
+//?} else if >= 26.3 {
 /*import com.bawnorton.mixinsquared.TargetHandler;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;

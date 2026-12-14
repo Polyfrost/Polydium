@@ -1,6 +1,29 @@
 package org.polyfrost.polydium.mixin.client.perf.atmospherics;
 
-//? if >= 26.3 && < 26.4 {
+//? if >= 26.4 {
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline;
+import com.mojang.renderpearl.api.pipeline.RenderPassLayout;
+import org.polyfrost.polydium.client.perf.SkyFarPlane;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Pseudo;
+import org.spongepowered.asm.mixin.injection.At;
+
+@Pseudo
+@Mixin(targets = "com.beash.atmospherics.render.TexturedComets", remap = false)
+public class MixinAtmosphericsComets {
+    @WrapOperation(
+            method = "draw",
+            at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;getCompiledPipeline(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lcom/mojang/renderpearl/api/pipeline/RenderPassLayout$Subpass;)Lcom/mojang/renderpearl/api/pipeline/CompiledRenderPipeline;"),
+            require = 0, expect = 0
+    )
+    private static CompiledRenderPipeline polydium$farAtmosphericsCometPipeline(RenderPipeline pipeline, RenderPassLayout.Subpass subpass, Operation<CompiledRenderPipeline> original) {
+        return original.call(SkyFarPlane.isDrawing() ? SkyFarPlane.far(pipeline) : pipeline, subpass);
+    }
+}
+//?} else if >= 26.3 {
 /*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
