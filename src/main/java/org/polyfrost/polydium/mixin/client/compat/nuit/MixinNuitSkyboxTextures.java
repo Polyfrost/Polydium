@@ -86,7 +86,6 @@ public abstract class MixinNuitSkyboxTextures {
         }
     }
 
-    // A deferred skybox never added its references to preloadedTextures, so Nuit's release would drop a preloaded skybox's reference to a shared texture.
     @Inject(method = "releaseTextures", at = @At("HEAD"), cancellable = true, require = 0)
     private void polydium$releaseDeferred(Skybox skybox, CallbackInfo ci) {
         List<Identifier> textures = this.polydium$deferredSkyboxes.remove(skybox);
