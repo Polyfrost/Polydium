@@ -235,16 +235,12 @@
     //"client.perf.iris.MixinClientLevelData",
     //? if iris
     "client.perf.iris.MixinFogRenderer",
-    //? if iris && >= 1.21.5 && < 26.4 {
+    //? if iris && >= 1.21.5 && < 26.3 {
     /*"client.perf.iris.MixinGlCommandEncoder",
     "client.perf.iris.MixinIrisForeignProgramBind",
     *///?}
     //? if iris
     "client.perf.iris.MixinHandRenderer",
-    //? if iris && = 26.3
-    //"client.perf.iris.MixinIrisOverrideBaseClose",
-    //? if iris && = 26.3
-    //"client.perf.iris.MixinIrisRenderingPipeline",
     //? if iris
     "client.perf.iris.MixinIrisReloadWithoutPack",
     //? if iris
@@ -262,7 +258,7 @@
     "client.perf.iris.MixinSkyRenderer",
     //? if sodium && iris
     "client.perf.iris.MixinSpriteContents",
-    //? if iris && < 26.4
+    //? if iris && < 26.3
     //"client.perf.iris.MixinVanillaRenderingPipeline",
     "client.perf.overflow.MixinAbstractRenderer",
     "client.perf.overflow.MixinLegacySkyRenderer",
@@ -333,7 +329,7 @@
     "client.perf.sodium.MixinGlIndirectTerrainQueue",
     //? if sodium && >= 26.2
     "client.perf.sodium.MixinSodiumIntelGlStaging",
-    //? if sodium && iris && >= 26.2 && < 26.4
+    //? if sodium && iris && = 26.2
     //"client.perf.sodium.MixinGlRenderPassIrisTessellation",
     //? if sodium
     "client.perf.sodium.MixinMatrixHelperSharedTrig",

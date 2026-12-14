@@ -37,7 +37,7 @@ import org.polyfrost.polydium.early.OperationInliner;
 /*import org.polyfrost.polydium.vulkan.IrisVulkanGate;*/
 import org.slf4j.LoggerFactory;
 
-//? if >= 26.2 && < 26.4 {
+//? if = 26.2 {
 /*import java.nio.file.Files;
 import java.util.Locale;
 *///?}
@@ -123,6 +123,9 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             Map.entry("WaitMeter", new String[]{"vulkanmod"}),
             Map.entry("GlIndirectLegacy", new String[]{"voxy"}),
             Map.entry("TransformSharedDefaults", new String[]{"zakoopt"}),
+            // Iris begins its own render passes from the descriptor it passed in, so a clear folded into the load op never runs and its shadow map keeps stale depth
+            //? if = 26.3
+            //Map.entry("VulkanDeferral", new String[]{"iris"}),
             // Vitrail wraps VulkanRenderPass.pushDescriptors to swap in its comparison samplers and storage bindings, which writing the descriptors directly would skip
             Map.entry("VulkanDescriptorWrite", new String[]{"vitrail"})
     );
@@ -538,7 +541,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.endsWith("MixinVulkanOwoBlur") && !Mods.loaded("owo"))
         return false;
 
-        if ((mixinClassName.endsWith("MixinIrisUppercasePaths") || mixinClassName.endsWith("MixinIrisOverrideBaseClose") || mixinClassName.endsWith("MixinIrisForeignProgramBind")) && !Mods.loaded("iris"))
+        if ((mixinClassName.endsWith("MixinIrisUppercasePaths") || mixinClassName.endsWith("MixinIrisForeignProgramBind")) && !Mods.loaded("iris"))
             return false;
 
         if (mixinClassName.endsWith("MixinBlocksParallelCache") && Mods.loaded("modernfix")
@@ -583,7 +586,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         //? if >= 1.21.11 {
         new EarlyVulkanPreLaunch().beforeMixinSelection();
         //?}
-        //? if >= 26.2 && < 26.4 {
+        //? if = 26.2 {
         /*if (Mods.loaded("iris"))
             syncIrisBackend();
         *///?}
@@ -597,7 +600,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         *///?}
     }
 
-    //? if >= 26.2 && < 26.4 {
+    //? if = 26.2 {
     /*private static void syncIrisBackend() {
         try {
             boolean vulkan = Files.readAllLines(FabricLoader.getInstance().getGameDir().resolve("options.txt")).stream()

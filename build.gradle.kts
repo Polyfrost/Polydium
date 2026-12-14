@@ -137,7 +137,6 @@ if (!sodium) {
 }
 if (!iris) {
     sourceSets.main { java.exclude("org/polyfrost/polydium/mixin/client/perf/iris/**") }
-    sourceSets.test { kotlin.exclude("**/IrisOverrideSweepTest.kt") }
 }
 
 if (stonecutter.current.parsed < "1.21.8") sourceSets.main { resources.exclude("assets/polydium/shaders/core/gui_item_glint*") }
@@ -285,6 +284,7 @@ tasks.withType<ProcessResources>().configureEach {
     val oneconfigVersion = project.property("deps.oneconfig") as String
     val sodiumMin = optionalProperty("mod.sodium_min")
     val asyncParticlesMin: String? = providers.gradleProperty("mod.asyncparticles_min").orNull
+    val irisMin = optionalProperty("mod.iris_min")
     inputs.property("modId", modId)
     inputs.property("modName", modName)
     inputs.property("modVersion", modVersion)
@@ -292,9 +292,11 @@ tasks.withType<ProcessResources>().configureEach {
     inputs.property("oneconfigVersion", oneconfigVersion)
     inputs.property("sodiumMin", sodiumMin).optional(true)
     inputs.property("asyncParticlesMin", asyncParticlesMin).optional(true)
+    inputs.property("irisMin", irisMin).optional(true)
     val breaks = buildMap {
         put("gpu_booster", "*")
         if (sodiumMin != null) put("sodium", "<$sodiumMin")
+        if (irisMin != null) put("iris", "<$irisMin")
         if (asyncParticlesMin != null) {
             put("asyncparticles", "<${asyncParticlesMin}")
         }
