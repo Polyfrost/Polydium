@@ -129,6 +129,74 @@ class EarlyVulkanTest {
         /*assertEquals("opengl", EarlyVulkan.graphicsApi())*/
     }
 
+    private fun automaticOpenGl() {
+        Files.createDirectories(polydiumDir)
+        //? if >= 26.2 {
+        Files.write(options, listOf("version:${EarlyVulkan.BACKEND_FIX_VERSION}", "fov:1.0", "preferredGraphicsBackend:\"opengl\""))
+        //?} else {
+        /*EarlyVulkan.setGraphicsApi("opengl")
+        *///?}
+        Files.writeString(marker, "opengl")
+    }
+
+    @Test
+    fun automaticOpenGlSwitchesOnceGpuIsFound() {
+        automaticOpenGl()
+
+        EarlyVulkan()
+
+        assertEquals("", Files.readString(marker))
+        //? if >= 26.2 {
+        assertEquals(listOf("version:${EarlyVulkan.BACKEND_FIX_VERSION}", "fov:1.0", "preferredGraphicsBackend:\"vulkan\""), Files.readAllLines(options))
+        //?} else {
+        /*assertEquals("vulkan", EarlyVulkan.graphicsApi())
+        *///?}
+    }
+
+    @Test
+    fun pickedOpenGlStaysOnceGpuIsFound() {
+        automaticOpenGl()
+        EarlyVulkan.playerPickedGraphicsApi()
+
+        EarlyVulkan()
+
+        assertEquals("checked", Files.readString(marker))
+        //? if >= 26.2 {
+        assertEquals(listOf("version:${EarlyVulkan.BACKEND_FIX_VERSION}", "fov:1.0", "preferredGraphicsBackend:\"opengl\""), Files.readAllLines(options))
+        //?} else {
+        /*assertEquals("opengl", EarlyVulkan.graphicsApi())
+        *///?}
+    }
+
+    //? if >= 26.2 {
+    @Test
+    fun negativeMarkerMigrationOnlyChangesBackend() {
+        System.setProperty("polydium.vulkanEligible", "false")
+        Files.write(options, listOf("version:${EarlyVulkan.BACKEND_FIX_VERSION}", "fov:1.0", "preferredGraphicsBackend:\"default\"", "key_key.jump:key.keyboard.j"))
+        Files.createDirectories(polydiumDir)
+        Files.writeString(marker, "no")
+
+        EarlyVulkan()
+
+        assertEquals("opengl", Files.readString(marker))
+        assertEquals(listOf("version:${EarlyVulkan.BACKEND_FIX_VERSION}", "fov:1.0", "key_key.jump:key.keyboard.j", "preferredGraphicsBackend:\"opengl\""), Files.readAllLines(options))
+    }
+
+    @Test
+    fun negativeMarkerMigrationCarriesPackOptions() {
+        System.setProperty("polydium.vulkanEligible", "false")
+        Files.createDirectories(yosbrOptions.parent)
+        Files.write(yosbrOptions, listOf("version:${EarlyVulkan.BACKEND_FIX_VERSION}", "fov:1.0", "preferredGraphicsBackend:\"default\"", "key_key.jump:key.keyboard.j"))
+        Files.createDirectories(polydiumDir)
+        Files.writeString(marker, "no")
+
+        EarlyVulkan()
+
+        assertEquals("opengl", Files.readString(marker))
+        assertEquals(listOf("version:${EarlyVulkan.BACKEND_FIX_VERSION}", "fov:1.0", "key_key.jump:key.keyboard.j", "preferredGraphicsBackend:\"opengl\""), Files.readAllLines(options))
+    }
+    //?}
+
     @Test
     fun staleGpuResultDecidesNothing() {
         useRealGpuCheck()

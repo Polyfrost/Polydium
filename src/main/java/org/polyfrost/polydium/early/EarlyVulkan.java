@@ -434,7 +434,8 @@ public final class EarlyVulkan implements LanguageAdapter {
         *///?}
         boolean decided = !retry && Files.exists(marker()) && switched();
         //? if < 26.2 {
-        /*if (decided)
+        /*boolean reopen = decided && autoOpenGlNowEligible("opengl".equals(graphicsApi()));
+        if (decided && !reopen)
             return;
         *///?}
 
@@ -488,6 +489,7 @@ public final class EarlyVulkan implements LanguageAdapter {
         String api = graphicsApi();
         boolean apiUsable = !("vulkan".equals(api) && failed());
         boolean backendInFile = index >= 0 && !lines.get(index).contains("default");
+        boolean reopen = decided && Files.exists(options) && autoOpenGlNowEligible(index >= 0 && lines.get(index).contains("opengl"));
         boolean savedOverPack = apiUsable && backendInFile && !Files.exists(options) && Files.exists(graphicsApiFile());
         if (!savedOverPack && !lines.isEmpty() && version < BACKEND_FIX_VERSION)
             return;
@@ -497,17 +499,17 @@ public final class EarlyVulkan implements LanguageAdapter {
                 finishSwitch();
             return;
         }
-        if (backendInFile) {
+        if (backendInFile && !reopen) {
             if (retry)
                 finishSwitch();
             if (!Files.exists(options))
                 writeOptions(options, lines);
             return;
         }
-        if (decided)
+        if (decided && !reopen)
             return;
         //?} else {
-        /*if (!"default".equals(graphicsApi()))
+        /*if (!"default".equals(graphicsApi()) && !reopen)
             return;
         *///?}
 
@@ -589,6 +591,16 @@ public final class EarlyVulkan implements LanguageAdapter {
     }
 
     //?}
+
+    // OpenGL that Polydium picked because no dGPU was found is decided again once one is, unless the player changed it
+    private static boolean autoOpenGlNowEligible(boolean openGlSaved) {
+        return openGlSaved && "opengl".equals(markerState()) && Boolean.TRUE.equals(vulkanEligible());
+    }
+
+    public static void playerPickedGraphicsApi() {
+        if ("opengl".equals(markerState()))
+            finishSwitch();
+    }
 
     public static Boolean vulkanEligible() {
         String forced = System.getProperty("polydium.vulkanEligible");
