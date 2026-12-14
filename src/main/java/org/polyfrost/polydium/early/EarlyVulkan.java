@@ -511,6 +511,10 @@ public final class EarlyVulkan implements LanguageAdapter {
             return;
         *///?}
 
+        //? if < 26.2 {
+        /*if (FabricLoader.getInstance().isModLoaded("iris") && irisShadersOn())
+            return;
+        *///?}
         boolean vulkan = vulkanEligible();
         if (retry)
             finishSwitch();
