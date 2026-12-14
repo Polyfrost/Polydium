@@ -112,7 +112,6 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             Map.entry("PreparedText", new String[]{"caxton"}),
             Map.entry("PreparedLanguage", new String[]{"languagereload"}),
             Map.entry("ParticleRotationReuse", new String[]{"vulkanmod"}),
-            Map.entry("FenceBatch", new String[]{"vulkanmod"}),
             Map.entry("ImmediateDrawRing", new String[]{"vulkanmod"}),
             Map.entry("OutlineScissor", new String[]{"vulkanmod"}),
             Map.entry("SinglePassTextShadow", new String[]{"caxton"}),
@@ -531,11 +530,6 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             return false;
 
         if ((mixinClassName.endsWith(".MixinTransitionRefShare") || mixinClassName.endsWith(".MixinTransitionRefHolder")) && !Mods.loaded("transition"))
-            return false;
-
-        // Vulkan fences are a submit index and cost nothing to create. One taken after present would also wait on
-        // the next frame's submit.
-        if (mixinClassName.contains("FenceBatch") && vulkanBackend())
             return false;
 
         if (mixinClassName.endsWith("MixinVulkanOwoBlur") && !Mods.loaded("owo"))

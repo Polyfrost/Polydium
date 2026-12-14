@@ -1,4 +1,5 @@
 ## Unreleased changes
+- Fixed lower FPS on OpenGL on Minecraft 1.21.11 and 26.1, mostly when looking at the sky
 - Fixed Iris shaders rendering the world washed out on Minecraft 1.21.1 unless F3 or a highlighted inventory slot was on screen
 - Dropped support for Iris versions older than 1.12 on Minecraft 26.3
 - Fixed broken shaderpack lighting and shadows with Iris on Vulkan on Minecraft 26.3 (#185)
