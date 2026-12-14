@@ -245,6 +245,8 @@
     "client.perf.iris.MixinIrisReloadWithoutPack",
     //? if iris
     "client.perf.iris.MixinIrisTimeUniforms",
+    //? if iris && >= 26.3
+    "client.perf.iris.MixinIrisVulkanRawCommands",
     //? if >= 1.21.10 && < 26.2 {
     /*"client.perf.iris.BufferSourceAccessor",
     //? if iris
