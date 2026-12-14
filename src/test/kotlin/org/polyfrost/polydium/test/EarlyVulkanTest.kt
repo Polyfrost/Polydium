@@ -103,16 +103,29 @@ class EarlyVulkanTest {
     }
 
     @Test
-    fun negativeMarkerStandsWithoutGpu() {
+    fun openGlMarkerStandsWithoutGpu() {
         System.setProperty("polydium.vulkanEligible", "false")
         Files.createDirectories(polydiumDir)
-        Files.writeString(marker, "no")
+        Files.writeString(marker, "opengl")
         val written = FileTime.from(Instant.now().minus(Duration.ofDays(1)))
         Files.setLastModifiedTime(marker, written)
 
         EarlyVulkan()
 
         assertEquals(written, Files.getLastModifiedTime(marker))
+    }
+
+    @Test
+    fun negativeMarkerMigratesToExplicitOpenGl() {
+        System.setProperty("polydium.vulkanEligible", "false")
+        Files.createDirectories(polydiumDir)
+        Files.writeString(marker, "no")
+
+        EarlyVulkan()
+
+        assertEquals("opengl", Files.readString(marker))
+        //? if < 26.2
+        /*assertEquals("opengl", EarlyVulkan.graphicsApi())*/
     }
 
     @Test
@@ -191,14 +204,18 @@ class EarlyVulkanTest {
     }
 
     @Test
-    fun freshInstallStaysDefaultOnIneligibleHardware() {
+    fun freshInstallSelectsOpenGlOnIneligibleHardware() {
         System.setProperty("polydium.vulkanEligible", "false")
 
         EarlyVulkan()
 
-        assertEquals("no", Files.readString(marker))
-        assertEquals("default", EarlyVulkan.graphicsApi())
+        assertEquals("opengl", Files.readString(marker))
+        //? if >= 26.2 {
+        assertEquals(listOf("version:${EarlyVulkan.BACKEND_FIX_VERSION}", "preferredGraphicsBackend:\"opengl\""), Files.readAllLines(options))
+        //?} else {
+        /*assertEquals("opengl", EarlyVulkan.graphicsApi())
         assertFalse(Files.exists(options))
+        *///?}
     }
 
     @Test

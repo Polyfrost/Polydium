@@ -57,7 +57,7 @@ public abstract class MixinAutoVulkan {
         if (this.options.preferredGraphicsBackend().get() == PreferredGraphicsApi.VULKAN
                 && device.getDeviceInfo().type() == DeviceType.INTEGRATED && !EarlyVulkan.appleArm()) {
             EarlyVulkan.markFailed("automatic Vulkan switch picked integrated GPU " + device.getDeviceInfo().name());
-            this.options.preferredGraphicsBackend().set(PreferredGraphicsApi.DEFAULT);
+            this.options.preferredGraphicsBackend().set(PreferredGraphicsApi.OPENGL);
             this.options.save();
             return device;
         }
@@ -230,7 +230,7 @@ public abstract class MixinAutoVulkan {
         }
         if (EarlyVulkan.vulkanAtStartup() && VulkanActive.integrated && !EarlyVulkan.appleArm()) {
             EarlyVulkan.markFailed("automatic Vulkan switch picked an integrated GPU");
-            EarlyVulkan.setGraphicsApi("default");
+            EarlyVulkan.setGraphicsApi("opengl");
             return;
         }
         EarlyVulkan.finishSwitch();

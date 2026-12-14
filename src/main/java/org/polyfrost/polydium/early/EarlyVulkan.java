@@ -84,7 +84,8 @@ public final class EarlyVulkan implements LanguageAdapter {
         }
     }
 
-    // "" = auto-switched, first launch not checked yet; "no" = not switched
+    // "" = auto-switched, first launch not checked yet; "opengl" = no Vulkan-capable dGPU, OpenGL selected explicitly
+    // "no" = not switched, left on Default by older builds; decided again once so it gets OpenGL selected explicitly
     // "checked" = checked, so a default backend is the user's own choice
     // "vulkan-failed" = a Vulkan start failed and the backend was reset, not retried until the user picks Vulkan
     // "failed" = the same, written by builds that counted Sodium blocking Vulkan as a failure
@@ -118,7 +119,7 @@ public final class EarlyVulkan implements LanguageAdapter {
 
     public static void markFailed(String reason) {
         backendChanged = true;
-        LoggerFactory.getLogger("polydium/vulkan").warn("Resetting graphics API to Default: {}", reason);
+        LoggerFactory.getLogger("polydium/vulkan").warn("Undoing automatic Vulkan switch: {}", reason);
         try {
             Files.createDirectories(marker().getParent());
             Files.writeString(marker(), "vulkan-failed");
@@ -431,8 +432,7 @@ public final class EarlyVulkan implements LanguageAdapter {
         //?} else {
         /*boolean retry = sodiumRetryPending();
         *///?}
-        boolean decided = !retry && Files.exists(marker()) && (switched() || (!Boolean.TRUE.equals(vulkanEligible())
-                && Files.getLastModifiedTime(marker()).toInstant().isAfter(Instant.now().minus(Duration.ofDays(30)))));
+        boolean decided = !retry && Files.exists(marker()) && switched();
         //? if < 26.2 {
         /*if (decided)
             return;
@@ -520,9 +520,15 @@ public final class EarlyVulkan implements LanguageAdapter {
             finishSwitch();
 
         Files.createDirectories(marker().getParent());
-        Files.writeString(marker(), vulkan ? "" : "no");
-        if (!vulkan)
+        Files.writeString(marker(), vulkan ? "" : "opengl");
+        if (!vulkan) {
+            //? if < 26.2 {
+            /*setGraphicsApi("opengl");
+            *///?} else {
+            writeBackend(options, lines, index, "opengl");
+            //?}
             return;
+        }
         backendChanged = Files.exists(options);
         //? if >= 26.2 {
         if (irisRetry)
