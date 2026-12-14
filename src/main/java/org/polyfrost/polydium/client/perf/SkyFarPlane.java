@@ -33,6 +33,11 @@ import net.fabricmc.loader.api.FabricLoader;
 //? if >= 26.2
 import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.SkyRenderer;
+//? if >= 1.21.11 && < 26.2 {
+/*import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.renderer.rendertype.RenderSetup;
+import net.minecraft.client.renderer.rendertype.RenderType;
+*///?}
 //? if >= 26.1 {
 import net.minecraft.client.renderer.state.level.SkyRenderState;
 //?} else {
@@ -43,6 +48,8 @@ import net.minecraft.world.level.dimension.DimensionType;
 //? if >= 26.4
 import org.joml.Vector4f;
 import org.polyfrost.polydium.mixin.PolydiumMixinPlugin;
+//? if >= 1.21.11 && < 26.2
+/*import org.polyfrost.polydium.mixin.client.perf.RenderTypeInvoker;*/
 //? if >= 26.3 && < 26.4 {
 /*import org.polyfrost.polydium.mixin.client.perf.SkyRendererAccessor;
 import org.slf4j.LoggerFactory;
@@ -101,6 +108,15 @@ public final class SkyFarPlane {
     //?} else
     /*private static final String[] NUIT_HOOKS = {"polydium$farNuitBackendPipeline"};*/
     private static final String[] CIRRUS_HOOKS = {"polydium$farCirrusPipeline", "polydium$keepCirrusDepth"};
+    private static final boolean ATMOSPHERICS = FabricLoader.getInstance().isModLoaded("atmospherics");
+    //? if >= 26.2 {
+    private static final String[] ATMOSPHERICS_HOOKS = {"polydium$farAtmosphericsPipeline"};
+    //?} else if >= 26.1 {
+    /*private static final String[] ATMOSPHERICS_HOOKS = {"polydium$farAtmosphericsHaze", "polydium$farAtmosphericsComets"};
+    *///?} else
+    /*private static final String[] ATMOSPHERICS_HOOKS = {"polydium$farAtmosphericsHaze", "polydium$farAtmosphericsComets", "polydium$farAtmosphericsStars"};*/
+    //? if >= 1.21.11 && < 26.2
+    /*private static RenderType farDebugQuads;*/
 
     static {
         // These classes load on their first draw, so their hooks could not be checked before deferring the sky
@@ -340,6 +356,15 @@ public final class SkyFarPlane {
         return FAR.computeIfAbsent(pipeline, source -> copy(source, "_polydium_far", DEFINE, false));
     }
 
+    //? if >= 1.21.11 && < 26.2 {
+    /*public static RenderType farDebugQuads() {
+        if (farDebugQuads == null) {
+            farDebugQuads = RenderTypeInvoker.polydium$create("polydium_far_debug_quads", RenderSetup.builder(far(RenderPipelines.DEBUG_QUADS)).sortOnUpload().createRenderSetup());
+        }
+        return farDebugQuads;
+    }
+    *///?}
+
     public static RenderPipeline farKeepingDepthWrite(RenderPipeline pipeline) {
         //? if >= 26.1 {
         boolean writesDepth = pipeline.getDepthStencilState() != null && pipeline.getDepthStencilState().writeDepth();
@@ -429,6 +454,9 @@ public final class SkyFarPlane {
             return false;
         }
         if (CIRRUS && (!PolydiumMixinPlugin.farSkyHooked(CIRRUS_HOOKS) || !modPatched("cirrus:"))) {
+            return false;
+        }
+        if (ATMOSPHERICS && !PolydiumMixinPlugin.farSkyHooked(ATMOSPHERICS_HOOKS)) {
             return false;
         }
         if (VOXY_CLAMP && !voxyClampPatched) {
