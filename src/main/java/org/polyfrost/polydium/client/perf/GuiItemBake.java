@@ -7,6 +7,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 //? if >= 26.1
 import net.minecraft.client.gui.render.DynamicAtlasAllocator;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.Options;
 import net.minecraft.util.Util;
 import org.polyfrost.polydium.client.PolydiumToggles;
 import org.polyfrost.polydium.mixin.PolydiumMixinPlugin;
@@ -21,6 +22,8 @@ public final class GuiItemBake {
 
     public static long textureTick;
     private static long glintFrame;
+    private static double glintStrength = Double.NaN;
+    private static long glintEpoch;
 
     private static boolean preparing;
 
@@ -45,7 +48,13 @@ public final class GuiItemBake {
 
     public static void begin() {
         preparing = true;
-        glintFrame = (long) (Util.getMillis() * Minecraft.getInstance().options.glintSpeed().get() * 8.0) / GLINT_STEP;
+        Options options = Minecraft.getInstance().options;
+        double strength = options.glintStrength().get();
+        if (strength != glintStrength) {
+            glintStrength = strength;
+            glintEpoch++;
+        }
+        glintFrame = (long) (Util.getMillis() * options.glintSpeed().get() * 8.0) / GLINT_STEP + glintEpoch;
     }
 
     public static void end() {
