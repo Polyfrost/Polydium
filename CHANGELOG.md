@@ -1,4 +1,6 @@
 ## Unreleased changes
+- Integrated GPUs now switch to Vulkan automatically like dedicated ones, including on Minecraft 26.4 with the Default graphics API (#178)
+- Vulkan is no longer picked automatically while an Iris shader pack is on before Minecraft 26.2
 - Fixed Iris shaders rendering the world washed out on Minecraft 1.21.1 unless F3 or a highlighted inventory slot was on screen
 - Dropped support for Iris versions older than 1.12 on Minecraft 26.3
 - Fixed broken shaderpack lighting and shadows with Iris on Vulkan on Minecraft 26.3 (#185)
