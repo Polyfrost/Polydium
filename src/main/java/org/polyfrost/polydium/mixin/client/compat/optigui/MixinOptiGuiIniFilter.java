@@ -17,7 +17,7 @@ public abstract class MixinOptiGuiIniFilter {
     @Shadow
     public abstract Set<?> getReplaceableTextures();
 
-    @Inject(method = "getRawSelectorData", at = @At("RETURN"), cancellable = true)
+    @Inject(method = "getRawSelectorData", at = @At("RETURN"), cancellable = true, require = 0)
     private void polydium$defaultInteractionTexture(CallbackInfoReturnable<Iterable<Pair<String, String>>> cir) {
         cir.setReturnValue(OptiGuiIniTexture.withDefault(cir.getReturnValue(), this.getReplaceableTextures()));
     }

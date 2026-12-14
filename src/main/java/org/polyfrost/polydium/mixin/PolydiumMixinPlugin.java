@@ -375,6 +375,19 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         //?}
     }
 
+    private static boolean optiGuiIniFilterMatches(String targetClassName) {
+        boolean compatible;
+        try {
+            ClassNode target = xaeroNode(targetClassName);
+            compatible = target.methods.stream().anyMatch(m -> m.name.equals("getReplaceableTextures") && m.desc.equals("()Ljava/util/Set;"))
+                && target.methods.stream().anyMatch(m -> m.name.equals("getRawSelectorData") && m.desc.equals("()Ljava/lang/Iterable;"));
+        } catch (Exception e) {
+            compatible = false;
+        }
+        if (!compatible) LoggerFactory.getLogger("polydium/compat").warn("Installed OptiGUI doesn't match {}, skipping it", targetClassName);
+        return compatible;
+    }
+
     private static ClassNode xaeroNode(String name) throws Exception {
         return MixinService.getService().getBytecodeProvider().getClassNode(name);
     }
@@ -518,7 +531,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.contains(".compat.cwb.") && !Mods.loaded("cwb"))
             return false;
 
-        if (mixinClassName.contains(".compat.optigui.") && !Mods.loaded("optigui"))
+        if (mixinClassName.contains(".compat.optigui.") && (!Mods.loaded("optigui") || !optiGuiIniFilterMatches(targetClassName)))
             return false;
 
         if (mixinClassName.endsWith(".MixinReplayEntityTickets") && !Mods.loaded("flashback"))
