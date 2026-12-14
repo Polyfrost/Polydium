@@ -14,10 +14,14 @@ public final class FenceBatcher {
     private static final ReferenceOpenHashSet<Object> owners = new ReferenceOpenHashSet<>();
     private static Batch pending;
     private static int epoch;
+    private static boolean afterSwap;
 
     public static GpuFence defer(Object owner) {
+        if (!afterSwap) {
+            return factory.get();
+        }
         if (!owners.add(owner)) {
-            flush();
+            fencePending();
             owners.add(owner);
         }
         if (pending == null) {
@@ -29,9 +33,15 @@ public final class FenceBatcher {
 
     public static void swapped() {
         epoch++;
+        afterSwap = true;
     }
 
     public static void flush() {
+        afterSwap = false;
+        fencePending();
+    }
+
+    private static void fencePending() {
         owners.clear();
         Batch batch = pending;
         if (batch == null) {
@@ -65,7 +75,7 @@ public final class FenceBatcher {
                 return true;
             }
             if (b.fence == null) {
-                flush();
+                fencePending();
             }
             if (b.epoch == epoch) {
                 // the fence is still queued, and drivers like Intel's and Apple's never signal it before a flush
