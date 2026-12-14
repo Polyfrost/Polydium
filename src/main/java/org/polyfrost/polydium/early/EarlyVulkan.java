@@ -431,7 +431,7 @@ public final class EarlyVulkan implements LanguageAdapter {
         //?} else {
         /*boolean retry = sodiumRetryPending();
         *///?}
-        boolean decided = !retry && Files.exists(marker()) && (switched() || (!vulkanEligible()
+        boolean decided = !retry && Files.exists(marker()) && (switched() || (!Boolean.TRUE.equals(vulkanEligible())
                 && Files.getLastModifiedTime(marker()).toInstant().isAfter(Instant.now().minus(Duration.ofDays(30)))));
         //? if < 26.2 {
         /*if (decided)
@@ -511,11 +511,11 @@ public final class EarlyVulkan implements LanguageAdapter {
             return;
         *///?}
 
-        //? if < 26.2 {
-        /*if (FabricLoader.getInstance().isModLoaded("iris") && irisShadersOn())
+        // oshi can't load this early, so an unknown GPU waits for EarlyVulkanPreLaunch. Checked before the marker
+        // changes, so nothing here is lost when that run decides.
+        Boolean vulkan = vulkanEligible();
+        if (vulkan == null)
             return;
-        *///?}
-        boolean vulkan = vulkanEligible();
         if (retry)
             finishSwitch();
 
@@ -583,15 +583,15 @@ public final class EarlyVulkan implements LanguageAdapter {
 
     //?}
 
-    public static boolean vulkanEligible() {
+    public static Boolean vulkanEligible() {
         String forced = System.getProperty("polydium.vulkanEligible");
         if (forced != null)
             return Boolean.parseBoolean(forced);
-        return true;
+        return appleArm() ? Boolean.TRUE : discreteGpu();
     }
 
-    public static boolean hasDiscreteGpu() {
-        return Boolean.TRUE.equals(discreteGpu());
+    public static boolean appleArm() {
+        return System.getProperty("os.name", "").startsWith("Mac") && "aarch64".equals(System.getProperty("os.arch"));
     }
 
     private static boolean irisShadersOn() {

@@ -82,6 +82,17 @@ class EarlyVulkanTest {
     }
 
     @Test
+    fun unknownGpuKeepsRetryMarker() {
+        useRealGpuCheck()
+        Files.createDirectories(polydiumDir)
+        Files.writeString(marker, "done")
+
+        EarlyVulkan()
+
+        assertEquals("done", Files.readString(marker))
+    }
+
+    @Test
     fun foundGpuOverridesNegativeMarker() {
         Files.createDirectories(polydiumDir)
         Files.writeString(marker, "no")
@@ -102,6 +113,17 @@ class EarlyVulkanTest {
         EarlyVulkan()
 
         assertEquals(written, Files.getLastModifiedTime(marker))
+    }
+
+    @Test
+    fun staleGpuResultDecidesNothing() {
+        useRealGpuCheck()
+        EarlyVulkan.recordDiscreteGpu(true)
+        Files.setLastModifiedTime(polydiumDir.resolve("discrete-gpu"), FileTime.from(Instant.now().minus(Duration.ofDays(31))))
+
+        EarlyVulkan()
+
+        assertFalse(Files.exists(marker))
     }
 
     @Test
