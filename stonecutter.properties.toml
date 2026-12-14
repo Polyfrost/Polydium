@@ -86,7 +86,6 @@ mod.iris_min = "1.12"
 deps.skyboxify = "LSewIGOo"
 
 ["26.4"]
-deps.nuit = "EIBY5Qn5"
 mod.mc_compat = ">=26.4-alpha <26.5-alpha"
 mod.mc_releases = ["26.4"]
 deps.fabric_api = "0.169.2+26.4"
