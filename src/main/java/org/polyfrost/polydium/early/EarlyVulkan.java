@@ -516,19 +516,20 @@ public final class EarlyVulkan implements LanguageAdapter {
         Boolean vulkan = vulkanEligible();
         if (vulkan == null)
             return;
-        if (retry)
-            finishSwitch();
-
-        Files.createDirectories(marker().getParent());
-        Files.writeString(marker(), vulkan ? "" : "opengl");
+        // Backend first, so a failed write leaves the decision open for the next launch
         if (!vulkan) {
             //? if < 26.2 {
             /*setGraphicsApi("opengl");
             *///?} else {
             writeBackend(options, lines, index, "opengl");
             //?}
-            return;
         }
+        if (retry)
+            finishSwitch();
+        Files.createDirectories(marker().getParent());
+        Files.writeString(marker(), vulkan ? "" : "opengl");
+        if (!vulkan)
+            return;
         backendChanged = Files.exists(options);
         //? if >= 26.2 {
         if (irisRetry)
@@ -671,7 +672,8 @@ public final class EarlyVulkan implements LanguageAdapter {
         for (int i = 0; i < lines.size(); i++)
             if (lines.get(i).startsWith(KEY))
                 index = i;
-        if (index >= 0 && !lines.get(index).contains("default"))
+        boolean autoOpenGl = "opengl".equals(markerState());
+        if (index >= 0 && !lines.get(index).contains("default") && !(autoOpenGl && lines.get(index).contains("opengl")))
             return;
         LoggerFactory.getLogger("polydium/vulkan").warn("Last startup crashed loading the OpenGL driver: switching to Vulkan");
         backendChanged = true;

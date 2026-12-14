@@ -41,6 +41,7 @@ class EarlyVulkanTest {
         EarlyVulkan.removeCreatedOptions()
         polydiumDir.toFile().deleteRecursively()
         Files.deleteIfExists(options)
+        Files.deleteIfExists(gameDir.resolve("options.txt.polydium"))
         System.setProperty("polydium.vulkanEligible", "true")
         gameDir.resolve("config/yosbr").toFile().deleteRecursively()
         Files.deleteIfExists(configManagerOptions)
@@ -759,6 +760,36 @@ class EarlyVulkanTest {
         Files.writeString(nativeCrash, "j  org.lwjgl.vulkan.VK10.vkCreateDevice\n")
         EarlyVulkan()
         assertFalse(EarlyVulkan.glLoadCrashed)
+    }
+    //?}
+
+    //? if >= 26.3 {
+    @Test
+    fun glDriverLoadCrashLeavesAutomaticOpenGl() {
+        Files.write(options, listOf("version:${EarlyVulkan.BACKEND_FIX_VERSION}", "preferredGraphicsBackend:\"opengl\"", "startedCleanly:false"))
+        Files.setLastModifiedTime(options, FileTime.from(Instant.now().minus(Duration.ofMinutes(1))))
+        val nativeCrash = gameDir.resolve("crash-reports/hs_err_pid1.log")
+        Files.createDirectories(nativeCrash.parent)
+        Files.writeString(nativeCrash, "j  org.lwjgl.sdl.SDLVideo.nSDL_GL_LoadLibrary(J)Z+6\n")
+        Files.createDirectories(polydiumDir)
+        Files.writeString(polydiumDir.resolve("last-pid"), "1")
+        Files.writeString(marker, "opengl")
+
+        EarlyVulkan()
+
+        assertTrue(Files.readAllLines(options).contains("preferredGraphicsBackend:\"vulkan\""))
+    }
+    //?}
+
+    //? if >= 26.2 {
+    @Test
+    fun failedOpenGlWriteLeavesDecisionOpen() {
+        System.setProperty("polydium.vulkanEligible", "false")
+        Files.createDirectory(gameDir.resolve("options.txt.polydium"))
+
+        EarlyVulkan()
+
+        assertFalse(Files.exists(marker))
     }
     //?}
 
