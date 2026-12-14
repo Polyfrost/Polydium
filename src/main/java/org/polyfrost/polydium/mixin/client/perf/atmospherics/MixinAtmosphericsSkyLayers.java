@@ -8,28 +8,34 @@ import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import org.polyfrost.polydium.client.perf.SkyFarPlane;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(value = LevelRenderer.class, priority = 1500)
 public class MixinAtmosphericsSkyLayers {
-    @Unique
-    /^? if >= 26.1 {^/
-    private static final String POLYDIUM$ATMOSPHERICS_SKY_MIXIN = "com.beash.ambientfog.mixin.WorldRendererMixin";
-    /^?} else {^/
-    /^private static final String POLYDIUM$ATMOSPHERICS_SKY_MIXIN = "com.beash.atmospherics.mixin.WorldRendererMixin";
-    ^//^?}^/
-
-    @TargetHandler(mixin = POLYDIUM$ATMOSPHERICS_SKY_MIXIN, name = "ambientfog$renderHorizonHazeLayer")
+    @TargetHandler(mixin = "com.beash.atmospherics.mixin.WorldRendererMixin", name = "ambientfog$renderHorizonHazeLayer")
     @WrapOperation(method = "@MixinSquared:Handler", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/rendertype/RenderTypes;debugQuads()Lnet/minecraft/client/renderer/rendertype/RenderType;"), require = 0, expect = 0)
     private static RenderType polydium$farAtmosphericsHaze(Operation<RenderType> original) {
         return SkyFarPlane.isDrawing() ? SkyFarPlane.farDebugQuads() : original.call();
     }
 
-    @TargetHandler(mixin = POLYDIUM$ATMOSPHERICS_SKY_MIXIN, name = "ambientfog$renderCometLayer")
+    @TargetHandler(mixin = "com.beash.atmospherics.mixin.WorldRendererMixin", name = "ambientfog$renderCometLayer")
     @WrapOperation(method = "@MixinSquared:Handler", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/rendertype/RenderTypes;debugQuads()Lnet/minecraft/client/renderer/rendertype/RenderType;"), require = 0, expect = 0)
     private static RenderType polydium$farAtmosphericsComets(Operation<RenderType> original) {
         return SkyFarPlane.isDrawing() ? SkyFarPlane.farDebugQuads() : original.call();
     }
+    /^? if >= 26.1 {^/
+
+    @TargetHandler(mixin = "com.beash.ambientfog.mixin.WorldRendererMixin", name = "ambientfog$renderHorizonHazeLayer")
+    @WrapOperation(method = "@MixinSquared:Handler", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/rendertype/RenderTypes;debugQuads()Lnet/minecraft/client/renderer/rendertype/RenderType;"), require = 0, expect = 0)
+    private static RenderType polydium$farAmbientfogHaze(Operation<RenderType> original) {
+        return SkyFarPlane.isDrawing() ? SkyFarPlane.farDebugQuads() : original.call();
+    }
+
+    @TargetHandler(mixin = "com.beash.ambientfog.mixin.WorldRendererMixin", name = "ambientfog$renderCometLayer")
+    @WrapOperation(method = "@MixinSquared:Handler", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/rendertype/RenderTypes;debugQuads()Lnet/minecraft/client/renderer/rendertype/RenderType;"), require = 0, expect = 0)
+    private static RenderType polydium$farAmbientfogComets(Operation<RenderType> original) {
+        return SkyFarPlane.isDrawing() ? SkyFarPlane.farDebugQuads() : original.call();
+    }
+    /^?}^/
 }
 *///?}

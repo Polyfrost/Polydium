@@ -612,7 +612,7 @@
     //"client.perf.atmospherics.MixinAtmosphericsCelestial",
     //? if >= 1.21.11 && < 26.2
     //"client.perf.atmospherics.MixinAtmosphericsSkyLayers",
-    //? if >= 1.21.11 && < 26.1
+    //? if >= 1.21.11 && < 26.2
     //"client.perf.atmospherics.MixinAtmosphericsStars",
     //? if >= 1.21.11 && < 26.2
     //"client.perf.RenderTypeInvoker",

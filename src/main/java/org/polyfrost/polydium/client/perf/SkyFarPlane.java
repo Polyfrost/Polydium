@@ -58,6 +58,8 @@ import org.slf4j.LoggerFactory;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
+//? if >= 26.1 && < 26.2
+/*import java.lang.reflect.Method;*/
 //? if >= 26.3 && < 26.4
 /*import java.util.ArrayList;*/
 import java.util.IdentityHashMap;
@@ -129,7 +131,9 @@ public final class SkyFarPlane {
     *///?} else if >= 26.2 {
     /*private static final String[] ATMOSPHERICS_HOOKS = {"polydium$farAtmosphericsPipeline"};
     *///?} else if >= 26.1 {
-    /*private static final String[] ATMOSPHERICS_HOOKS = {"polydium$farAtmosphericsHaze", "polydium$farAtmosphericsComets", "polydium$farAtmosphericsCelestial"};
+    /*private static final String[] ATMOSPHERICS_HOOKS = {"polydium$farAtmosphericsHaze", "polydium$farAtmosphericsComets"};
+    private static final String[] AMBIENTFOG_HOOKS = {"polydium$farAmbientfogHaze", "polydium$farAmbientfogComets", "polydium$farAtmosphericsCelestial"};
+    private static final String ATMOSPHERICS_STARS_HOOK = "polydium$farAtmosphericsStars";
     *///?} else
     /*private static final String[] ATMOSPHERICS_HOOKS = {"polydium$farAtmosphericsHaze", "polydium$farAtmosphericsComets", "polydium$farAtmosphericsStars"};*/
     private static Boolean atmosphericsHooked;
@@ -497,6 +501,10 @@ public final class SkyFarPlane {
         if (atmosphericsHooked == null) {
             //? if >= 26.3
             loadClass(ATMOSPHERICS_COMETS);
+            //? if >= 26.1 && < 26.2 {
+            /*atmosphericsHooked = PolydiumMixinPlugin.farSkyHooked(AMBIENTFOG_HOOKS)
+                || PolydiumMixinPlugin.farSkyHooked(ATMOSPHERICS_HOOKS) && (!atmosphericsColoredStars() || PolydiumMixinPlugin.farSkyHooked(ATMOSPHERICS_STARS_HOOK));
+            *///?} else
             atmosphericsHooked = PolydiumMixinPlugin.farSkyHooked(ATMOSPHERICS_HOOKS);
         }
         //? if >= 26.3 {
@@ -505,6 +513,17 @@ public final class SkyFarPlane {
         /*return atmosphericsHooked;*/
     }
 
+    //? if >= 26.1 && < 26.2 {
+    /*private static boolean atmosphericsColoredStars() {
+        for (Method method : SkyRenderer.class.getDeclaredMethods()) {
+            if (method.getName().equals("ambientfog$renderColoredStars")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    *///?}
     public static String patchVoxy(String id, String source) {
         if (!VOXY_CLAMP || !VOXY_BLIT_SHADER.equals(id)) {
             return source;

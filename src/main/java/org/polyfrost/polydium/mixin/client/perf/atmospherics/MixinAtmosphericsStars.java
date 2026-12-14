@@ -1,6 +1,6 @@
 package org.polyfrost.polydium.mixin.client.perf.atmospherics;
 
-//? if >= 1.21.11 && < 26.1 {
+//? if >= 1.21.11 && < 26.2 {
 /*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.renderer.SkyRenderer;
