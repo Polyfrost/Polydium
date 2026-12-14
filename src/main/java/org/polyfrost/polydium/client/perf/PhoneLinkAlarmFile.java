@@ -8,11 +8,6 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-/**
- * Answers PhoneLink's per-tick alarms file check from the last background result, so a slow stat never blocks
- * the render thread. A new check starts each tick once the previous one has finished, so a file that appears is
- * seen a tick or two later.
- */
 public final class PhoneLinkAlarmFile {
     private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor(task -> {
         Thread thread = new Thread(task, "Polydium PhoneLink alarm file check");

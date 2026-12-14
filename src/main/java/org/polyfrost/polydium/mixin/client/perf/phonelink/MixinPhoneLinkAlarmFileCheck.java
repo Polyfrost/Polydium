@@ -10,11 +10,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
 
-/**
- * PhoneLink's Alarms.tick checks every client tick whether alarms.properties exists until it has loaded alarms.
- * Both the path lookup (FabricLoader.getConfigDir stats the config dir) and the exists check hit the disk on the
- * render thread, which can stall the game for a second on Windows when a file system filter holds the call.
- */
 @Pseudo
 @Mixin(targets = "dev.phonelink.tools.Alarms", remap = false)
 public class MixinPhoneLinkAlarmFileCheck {
