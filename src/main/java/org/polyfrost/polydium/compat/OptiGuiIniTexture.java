@@ -6,12 +6,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-/**
- * OptiGUI's INI loader leaves out the interaction.texture selector when a section does not set it, so the section
- * replaces every replaceable texture for its container. A [villager] rule then re-skins a server chest opened by
- * right-clicking a villager NPC. docs/INI.md and the .properties loader both default it to the container's own
- * texture, which this adds.
- */
 public final class OptiGuiIniTexture {
     private static final String KEY = "interaction.texture";
 
