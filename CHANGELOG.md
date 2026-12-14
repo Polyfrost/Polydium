@@ -1,4 +1,5 @@
 ## Unreleased changes
+- Fixed running out of video memory on resource reload with Nuit sky packs that have hundreds of skyboxes
 - Fixed Iris shaders rendering the world washed out on Minecraft 1.21.1 unless F3 or a highlighted inventory slot was on screen
 - Dropped support for Iris versions older than 1.12 on Minecraft 26.3
 - Fixed broken shaderpack lighting and shadows with Iris on Vulkan on Minecraft 26.3 (#185)

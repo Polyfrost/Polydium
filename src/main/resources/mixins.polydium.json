@@ -607,6 +607,8 @@
     //? if >= 1.21.10
     "client.perf.nuit.MixinNuitRenderBackend",
     "client.perf.nuit.MixinNuitSkyDisc",
+    "client.compat.nuit.MixinNuitSkyboxTextures",
+    "client.compat.nuit.MixinNuitTextureUse",
     //? if >= 1.21.10
     "client.perf.voxy.MixinVoxyShaderLoader",
     //? if >= 1.21.10
