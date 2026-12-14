@@ -1003,6 +1003,7 @@
     "client.perf.wwaypoints.MixinEssentialSharingContextResolver",
     "client.perf.punchy.MixinPunchyBlacklistCache",
     "client.perf.tiertagger.MixinTierTaggerModeCache",
+    "client.perf.phonelink.MixinPhoneLinkAlarmFileCheck",
     //? if >= 1.21.8
     "client.perf.shieldstatus.MixinShieldStatusIdentityCheck",
     //? if >= 1.21.8
