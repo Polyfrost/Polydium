@@ -4,27 +4,21 @@ import net.minecraft.client.resources.language.LanguageManager;
 import org.spongepowered.asm.mixin.Mixin;
 
 //? if languagereload {
-import com.bawnorton.mixinsquared.TargetHandler;
 import org.polyfrost.polydium.compat.LanguageReloadSync;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 //?}
 
-@Mixin(value = LanguageManager.class, priority = 1500)
+@Mixin(LanguageManager.class)
 public abstract class MixinLanguageReloadSync {
     //? if languagereload {
     @Shadow
     private String currentCode;
 
-    //? if >= 26.1 {
-    @TargetHandler(mixin = "jerozgen.languagereload.mixin.LanguageManagerMixin", name = "onResourceManagerReload$addFallbacks")
-    //?} else {
-    /*@TargetHandler(mixin = "jerozgen.languagereload.mixin.LanguageManagerMixin", name = "onReload$addFallbacks")
-    *///?}
-    @Inject(method = "@MixinSquared:Handler", at = @At("HEAD"))
-    private void polydium$syncConfigLanguage(CallbackInfoReturnable<Boolean> cir) {
+    @Inject(method = "onResourceManagerReload", at = @At("HEAD"))
+    private void polydium$syncConfigLanguage(CallbackInfo ci) {
         LanguageReloadSync.sync(this.currentCode);
     }
     //?}

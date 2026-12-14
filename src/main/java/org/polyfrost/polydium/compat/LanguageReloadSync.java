@@ -12,18 +12,19 @@ public final class LanguageReloadSync {
     }
 
     public static void sync(String language) {
+        if (LanguageReload.shouldSetSystemLanguage)
+            return;
+
         Config config = Config.getInstance();
         if (config.language.equals(language))
             return;
 
-        LanguageReload.LOGGER.info("Game language ({}) and config language ({}) are different. Updating config", language, config.language);
         config.previousLanguage = config.language;
         config.previousFallbacks = config.fallbacks;
         config.language = language;
         config.fallbacks = new LinkedList<>();
         if (!language.equals(Language.DEFAULT))
             config.fallbacks.add(Language.DEFAULT);
-        Config.save();
     }
 }
 //?}
