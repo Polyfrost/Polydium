@@ -75,8 +75,10 @@ public final class SkyFarPlane {
     private static final String DEFINE = "POLYDIUM_FAR_PLANE";
     private static final String EXACT_DEFINE = "POLYDIUM_FAR_PLANE_EXACT";
     private static final String POSITION = "gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);";
+    private static final String SKY_SHADER = "minecraft:shaders/core/sky.vsh";
+    private static final String ATMOSPHERICS_SKY_POSITION = "gl_Position = ProjMat * ModelViewMat * vec4(clampedPosition, 1.0);";
     private static final String CIRRUS_POSITION = "gl_Position = clipPosition;";
-    private static final Set<String> SHADERS = Set.of("minecraft:shaders/core/sky.vsh", "minecraft:shaders/core/stars.vsh", "minecraft:shaders/core/position_color.vsh", "minecraft:shaders/core/position_tex.vsh");
+    private static final Set<String> SHADERS = Set.of(SKY_SHADER, "minecraft:shaders/core/stars.vsh", "minecraft:shaders/core/position_color.vsh", "minecraft:shaders/core/position_tex.vsh");
     private static final String POSITION_TEX_COLOR_SHADER = "minecraft:shaders/core/position_tex_color.vsh";
     private static final String CIRRUS_MASK_SHADER = "cirrus:shaders/core/cirrus_cloud_mask.vsh";
     //? if >= 26.4 {
@@ -546,6 +548,9 @@ public final class SkyFarPlane {
         String position = position(id);
         if (position == null) {
             return source;
+        }
+        if (SKY_SHADER.equals(id) && !source.contains(position)) {
+            position = ATMOSPHERICS_SKY_POSITION;
         }
         if (!source.contains(position)) {
             PATCHED.remove(id);
