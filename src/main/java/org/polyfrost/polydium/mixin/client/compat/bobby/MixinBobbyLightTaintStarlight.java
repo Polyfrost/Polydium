@@ -8,18 +8,33 @@ import net.minecraft.world.level.chunk.DataLayer;
 import org.polyfrost.polydium.compat.BobbyLightTaint;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Slice;
 
 @Pseudo
 @Mixin(targets = {"ca.spottedleaf.starlight.common.light.StarLightInterface$1", "ca.spottedleaf.starlight.common.light.StarLightInterface$2"}, priority = 1100)
 public abstract class MixinBobbyLightTaintStarlight {
-    @WrapOperation(method = "bobby_setTainted", at = @At(value = "NEW", target = "()Lnet/minecraft/world/level/chunk/DataLayer;", remap = true), remap = false)
+    @Unique
+    private boolean polydium$layerPrepared;
+
+    @WrapOperation(method = "bobby_setTainted", at = @At(value = "NEW", target = "()Lnet/minecraft/world/level/chunk/DataLayer;", remap = true), remap = false, require = 0)
     private DataLayer polydium$taintWithLookup(Operation<DataLayer> original, @Local(ordinal = 0) DataLayer source, @Local(argsOnly = true) int delta) {
+        this.polydium$layerPrepared = true;
         return BobbyLightTaint.applyDelta(source, delta);
     }
 
-    @ModifyExpressionValue(method = "bobby_setTainted", at = @At(value = "CONSTANT", args = "intValue=16"), remap = false)
+    @ModifyExpressionValue(
+            method = "bobby_setTainted",
+            slice = @Slice(from = @At(value = "NEW", target = "()Lnet/minecraft/world/level/chunk/DataLayer;", remap = true)),
+            at = @At(value = "CONSTANT", args = "intValue=16", ordinal = 0),
+            remap = false,
+            require = 0
+    )
     private int polydium$skipNibbleLoop(int bound) {
+        if (!this.polydium$layerPrepared)
+            return bound;
+        this.polydium$layerPrepared = false;
         return 0;
     }
 }
