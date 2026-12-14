@@ -18,8 +18,11 @@ public abstract class MixinLanguageReloadSync {
     @Shadow
     private String currentCode;
 
-    // Runs where LanguageReload adds its fallbacks, after it may have applied the system language
+    //? if >= 26.1 {
     @TargetHandler(mixin = "jerozgen.languagereload.mixin.LanguageManagerMixin", name = "onResourceManagerReload$addFallbacks")
+    //?} else {
+    /*@TargetHandler(mixin = "jerozgen.languagereload.mixin.LanguageManagerMixin", name = "onReload$addFallbacks")
+    *///?}
     @Inject(method = "@MixinSquared:Handler", at = @At("HEAD"))
     private void polydium$syncConfigLanguage(CallbackInfoReturnable<Boolean> cir) {
         LanguageReloadSync.sync(this.currentCode);
