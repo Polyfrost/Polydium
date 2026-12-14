@@ -484,6 +484,9 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.contains(".perf.shieldstatus.") && !Mods.loaded("shieldstatus"))
             return false;
 
+        if (mixinClassName.contains(".perf.atmospherics.") && !Mods.loaded("atmospherics"))
+            return false;
+
         if (mixinClassName.endsWith(".MixinSkyLightSourcesUpdate") && !Mods.loadedBefore("scalablelux", "0.3.0-alpha"))
             return false;
 
