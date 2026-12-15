@@ -1027,8 +1027,6 @@
     "client.compat.flashback.MixinImGuiWindowerSdl",
     //? if = 1.21.1 || = 1.21.11 || = 26.3
     //"client.compat.rimulib.MixinRimulibFov",
-    //? if = 1.21.1 || = 1.21.11 || = 26.3
-    //"client.compat.rimulib.MixinRimulibFovGate",
     "client.perf.immediatelyfast.MixinBatchableBufferSetPool",
     "client.perf.polytone.MixinPolytoneTypelessMenu",
     "client.perf.MixinLinkFsExists",
