@@ -9,6 +9,7 @@ import net.minecraft.network.chat.ComponentContents
 import net.minecraft.network.chat.HoverEvent
 import net.minecraft.network.chat.MutableComponent
 import net.minecraft.network.chat.Style
+import net.minecraft.util.FormattedCharSequence
 //? if >= 1.21.11 {
 import net.minecraft.resources.Identifier
 //?} else {
@@ -82,6 +83,37 @@ class PreparedTextCacheTest {
         (1 until 4).forEach { id -> assertNull(seen(cache, id)); cache.remember("v$id") }
         PerfClock.frame++
         (1 until 4).forEach { assertEquals("v$it", seen(cache, it)) }
+    }
+
+    private fun seen(cache: PreparedTextCache<String>, text: Any): String? {
+        cache.begin(1)
+        return cache.seen(text, 0f, 0f, 0, 0, 0)
+    }
+
+    private fun warm(cache: PreparedTextCache<String>, texts: List<Any>) {
+        PerfClock.frame++
+        texts.forEach { seen(cache, it) }
+        PerfClock.frame++
+        texts.forEachIndexed { i, text -> if (seen(cache, text) == null) cache.remember("v$i") }
+    }
+
+    @Test
+    fun `foreign sequences never take a seen slot`() {
+        val cache = PreparedTextCache<String>(4)
+        val texts = (0 until 4).map { "t$it" }
+        warm(cache, texts)
+        PerfClock.frame++
+        repeat(8) { assertNull(seen(cache, FormattedCharSequence { true })) }
+        texts.forEachIndexed { i, text -> assertEquals("v$i", seen(cache, text)) }
+    }
+
+    @Test
+    fun `vanilla sequences still hit`() {
+        val cache = PreparedTextCache<String>(4)
+        val texts = (0 until 4).map { FormattedCharSequence.forward("t$it", Style.EMPTY) }
+        warm(cache, texts)
+        PerfClock.frame++
+        texts.forEachIndexed { i, text -> assertEquals("v$i", seen(cache, text)) }
     }
 
     @Test

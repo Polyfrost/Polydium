@@ -1,8 +1,19 @@
 ## Unreleased changes
 - Fixed running out of video memory on resource reload with Nuit sky packs that have hundreds of skyboxes
+
+## 1.4.44
+- Fixed Entity Texture Features random and dyed textures (such as Fresh Animations sheep) all showing as one variant
+- The Default graphics API now tries Vulkan first on Minecraft 26.4 like vanilla, also on integrated GPUs (#178)
+- Integrated GPUs now get OpenGL selected explicitly instead of being left on Default, so the graphics API setting shows what is used
+- Reduced the freeze with Bobby when the server unloads many chunks at once
 - Fixed Iris shaders rendering the world washed out on Minecraft 1.21.1 unless F3 or a highlighted inventory slot was on screen
 - Dropped support for Iris versions older than 1.12 on Minecraft 26.3
 - Fixed broken shaderpack lighting and shadows with Iris on Vulkan on Minecraft 26.3 (#185)
+- Fixed Iris shader packs that scale a pass (such as Foxy) drawing the world in a small box in the corner on Vulkan
+- Fixed the game freezing on world join with Simple Voice Chat's microphone
+- Faster GUI rendering with enchanted items, shields, compasses and clocks in the inventory or hotbar
+- Faster text rendering in lobbies with many nametags
+- Fewer framebuffer switches on OpenGL on Minecraft 1.21.11 to 26.2
 
 ## 1.4.43
 - Fixed the game sitting at 1 FPS after raising render distance, and stutter when loading chunks, on Intel GPUs with Mesa (Linux) OpenGL
