@@ -1010,7 +1010,7 @@
     "client.perf.wwaypoints.MixinEssentialSharingContextResolver",
     "client.perf.punchy.MixinPunchyBlacklistCache",
     "client.perf.tiertagger.MixinTierTaggerModeCache",
-    //? if >= 1.21.11 && < 26.1
+    //? if >= 1.21.11
     "client.perf.tiertagger.MixinTierTaggerNametagCache",
     //? if >= 1.21.8
     "client.perf.shieldstatus.MixinShieldStatusIdentityCheck",
