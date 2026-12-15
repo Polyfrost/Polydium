@@ -2,6 +2,7 @@ package org.polyfrost.polydium.mixin.client.perf.tiertagger;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import org.polyfrost.polydium.compat.TierTaggerNametagCache;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Unique;
@@ -35,5 +36,6 @@ public class MixinTierTaggerModeCache {
     @Inject(method = "init", at = @At("RETURN"), remap = false, require = 0)
     private static void polydium$resetModes(CallbackInfo ci) {
         polydium$modes = new ConcurrentHashMap<>();
+        TierTaggerNametagCache.invalidate();
     }
 }
