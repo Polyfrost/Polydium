@@ -125,7 +125,11 @@ public final class LegacyCoreShaders {
         String path = location.getPath();
         if (!path.startsWith("shaders/")) return null;
         for (ShaderType type : ShaderType.values()) {
+            //? if >= 26.4 {
             String extension = type.getExtension();
+            //?} else {
+            /*String extension = type == ShaderType.VERTEX ? ".vsh" : ".fsh";
+            *///?}
             if (path.endsWith(extension)) {
                 String id = path.substring("shaders/".length(), path.length() - extension.length());
                 return new ShaderKey(location.withPath(id).toString(), type);
