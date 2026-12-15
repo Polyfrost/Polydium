@@ -1016,8 +1016,8 @@
     "client.perf.shieldstatus.MixinShieldStatusGuiKey",
     //? if >= 1.21.8
     "client.compat.mountopacity.MixinMountOpacityAlpha",
-    //? if = 1.21.11
-    "client.compat.polytone.MixinPolytoneFluidExtraModifiers",
+    //? if < 26.3
+    //"client.compat.polytone.MixinPolytoneFluidExtraModifiers",
     "client.compat.flashback.MixinReplayUI",
     "client.compat.cwb.MixinCwbWindowedName",
     //? if >= 26.2
