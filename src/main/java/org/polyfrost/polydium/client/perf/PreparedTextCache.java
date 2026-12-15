@@ -145,7 +145,36 @@ public final class PreparedTextCache<V> {
         }
     };
 
-    private record Seen(Object text, int x, int y, int color, int background, int flags) {
+    private static final class Seen {
+        private Object text;
+        private int x;
+        private int y;
+        private int color;
+        private int background;
+        private int flags;
+        private int hash;
+
+        private Seen set(Object text, int x, int y, int color, int background, int flags) {
+            this.text = text;
+            this.x = x;
+            this.y = y;
+            this.color = color;
+            this.background = background;
+            this.flags = flags;
+            this.hash = 31 * (31 * (31 * (31 * (31 * text.hashCode() + x) + y) + color) + background) + flags;
+            return this;
+        }
+
+        @Override
+        public int hashCode() {
+            return this.hash;
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            return other instanceof Seen seen && this.hash == seen.hash && this.x == seen.x && this.y == seen.y && this.color == seen.color
+                    && this.background == seen.background && this.flags == seen.flags && this.text.equals(seen.text);
+        }
     }
 
     private static final class Slot<T> {
@@ -166,6 +195,7 @@ public final class PreparedTextCache<V> {
     private int seenUsed;
     private Slot<Object> pending;
     private final Key scratch = new Key();
+    private final Seen seenScratch = new Seen();
     private int generation;
     private int runHash;
     private Style lastStyle;
@@ -189,13 +219,17 @@ public final class PreparedTextCache<V> {
 
     @SuppressWarnings("unchecked")
     public V seen(Object text, float x, float y, int color, int background, int flags) {
-        Seen key = new Seen(text, Float.floatToIntBits(x), Float.floatToIntBits(y), color, background, flags);
-        Slot<Object> slot = this.seen.get(key);
         this.pending = null;
+        if (!mayHit(text)) {
+            return null;
+        }
+        Seen key = this.seenScratch.set(text, Float.floatToIntBits(x), Float.floatToIntBits(y), color, background, flags);
+        Slot<Object> slot = this.seen.get(key);
+        key.text = null;
         if (slot == null) {
             if (this.seenUsed < this.limit) {
                 this.seenUsed++;
-                this.seen.put(key, new Slot<>(SEEN, this.frame));
+                this.seen.put(new Seen().set(text, key.x, key.y, color, background, flags), new Slot<>(SEEN, this.frame));
             }
             return null;
         }
@@ -221,6 +255,10 @@ public final class PreparedTextCache<V> {
             this.pending = null;
         }
         return value;
+    }
+
+    private static boolean mayHit(Object text) {
+        return !(text instanceof FormattedCharSequence) || CAPTURED.get(text.getClass()) != null;
     }
 
     private static boolean immutable(Object value) {
