@@ -1,6 +1,6 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan;
 
-//? if >= 26.4 {
+//? if >= 26.2 {
 import com.mojang.renderpearl.backend.vulkan.VulkanDevice;
 import org.polyfrost.polydium.client.perf.OcclusionDepth;
 import org.spongepowered.asm.mixin.Mixin;
