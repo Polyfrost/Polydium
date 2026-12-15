@@ -20,8 +20,15 @@ import com.mojang.renderpearl.api.pipeline.UniformType;
 import org.lwjgl.opengl.GL;
 import org.lwjgl.system.MemoryStack;
 //?}
-//? if >= 26.4
+//? if >= 26.4 {
 import com.mojang.renderpearl.api.pipeline.RenderPassLayout;
+import org.lwjgl.vulkan.VK11;
+import org.lwjgl.vulkan.VK12;
+import org.lwjgl.vulkan.VkPhysicalDevice;
+import org.lwjgl.vulkan.VkPhysicalDeviceDepthStencilResolveProperties;
+import org.lwjgl.vulkan.VkPhysicalDeviceDriverProperties;
+import org.lwjgl.vulkan.VkPhysicalDeviceProperties2;
+//?}
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
@@ -78,6 +85,8 @@ public final class OcclusionDepth {
     private static final float[] FRAME_MATRIX = new float[16];
     private static final float[] CAPTURED_MATRIX = new float[16];
     private static final float[] LATEST_DEPTH = new float[TEXELS];
+    //? if >= 26.4
+    private static volatile boolean gatherSwizzleEmulated;
     private static final float[] LATEST_MATRIX = new float[16];
     private static final IntArrayList FRAME_ANIMATED = new IntArrayList();
     private static final IntArrayList LATEST_EXCLUDED = new IntArrayList();
@@ -298,7 +307,32 @@ public final class OcclusionDepth {
     }
 
     private static boolean canGather() {
-        return !"OpenGL".equals(RenderSystem.getDevice().getDeviceInfo().backendName()) || GL.getCapabilities().GL_ARB_texture_gather;
+        if ("OpenGL".equals(RenderSystem.getDevice().getDeviceInfo().backendName()))
+            return GL.getCapabilities().GL_ARB_texture_gather;
+
+        //? if >= 26.4 {
+        return !gatherSwizzleEmulated;
+        //?} else
+        //return true;
+    }
+    //?}
+
+    //? if >= 26.4 {
+    /**
+     * MoltenVK emulates image view swizzles in shaders on GPUs outside Metal's Mac2 family, and wraps every
+     * textureGather in a helper that uses {@code declval}, which older Metal compilers (macOS 12) do not declare.
+     * MoltenVK enables MIN/MAX depth resolve on exactly the GPUs that swizzle natively, so that limit tells them apart.
+     */
+    public static void detectGatherSupport(VkPhysicalDevice physicalDevice) {
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            VkPhysicalDeviceDriverProperties driver = VkPhysicalDeviceDriverProperties.calloc(stack).sType$Default();
+            VkPhysicalDeviceDepthStencilResolveProperties resolve = VkPhysicalDeviceDepthStencilResolveProperties.calloc(stack).sType$Default();
+            VkPhysicalDeviceProperties2 properties = VkPhysicalDeviceProperties2.calloc(stack).sType$Default().pNext(driver).pNext(resolve);
+
+            VK11.vkGetPhysicalDeviceProperties2(physicalDevice, properties);
+            gatherSwizzleEmulated = driver.driverID() == VK12.VK_DRIVER_ID_MOLTENVK
+                && (resolve.supportedDepthResolveModes() & VK12.VK_RESOLVE_MODE_MIN_BIT) == 0;
+        }
     }
     //?}
 
