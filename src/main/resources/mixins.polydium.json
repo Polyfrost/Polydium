@@ -538,6 +538,8 @@
     "client.perf.MixinParticleDrawMapPool",
     //? if sodium
     "client.perf.sodium.MixinModelCubeWrites",
+    //? if sodium && >= 1.21.11
+    "client.perf.sodium.MixinEndCrystalModelFullRender",
     "client.perf.MixinModelPartCallbackPool",
     "client.perf.MixinRenderThreadStack",
     "client.perf.MixinRenderThreadStackCapture",
