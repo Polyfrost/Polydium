@@ -18,6 +18,7 @@ import it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.Identifier;
+import org.polyfrost.polydium.compat.NuitTextureLoad;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -30,6 +31,7 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 //?}
@@ -65,10 +67,14 @@ public abstract class MixinNuitSkyboxTextures {
     private final Object2LongOpenHashMap<Identifier> polydium$lastUsedTick = new Object2LongOpenHashMap<>();
 
     @Unique
+    private final Map<Identifier, NuitTextureLoad> polydium$pendingLoads = new HashMap<>();
+
+    @Unique
     private long polydium$tick;
 
     // Nuit uploads every skybox texture on reload, which runs out of video memory on packs with hundreds of skyboxes.
-    // Past the budget, a skybox's textures load on tick once it is active, so they are never uploaded inside a render pass.
+    // Past the budget, a skybox's textures decode off-thread once it is active and upload on tick. It stays out of
+    // activeSkyboxes until then, so nothing is decoded on the client thread or uploaded inside a render pass.
     @Inject(method = "registerTextures", at = @At("HEAD"), cancellable = true, require = 0)
     private void polydium$deferPastBudget(Skybox skybox, CallbackInfo ci) {
         if (this.polydium$totalBytes < BUDGET_BYTES)
@@ -81,6 +87,7 @@ public abstract class MixinNuitSkyboxTextures {
     private void polydium$measurePreloaded(Skybox skybox, CallbackInfo ci) {
         for (Identifier texture : polydium$textures(skybox)) {
             this.polydium$lastUsedTick.removeLong(texture);
+            polydium$discardPending(texture);
             if (!this.polydium$residentBytes.containsKey(texture))
                 polydium$addResident(texture);
         }
@@ -92,7 +99,10 @@ public abstract class MixinNuitSkyboxTextures {
         if (textures == null)
             return;
         for (Identifier texture : textures) {
-            if (this.polydium$lastUsedTick.containsKey(texture) && !polydium$isDeferred(texture))
+            if (polydium$isDeferred(texture))
+                continue;
+            polydium$discardPending(texture);
+            if (this.polydium$lastUsedTick.containsKey(texture))
                 polydium$unload(texture);
         }
         ci.cancel();
@@ -101,33 +111,59 @@ public abstract class MixinNuitSkyboxTextures {
     @Inject(method = "releaseTextures", at = @At("TAIL"), require = 0)
     private void polydium$forgetReleased(Skybox skybox, CallbackInfo ci) {
         for (Identifier texture : polydium$textures(skybox)) {
-            if (!this.polydium$lastUsedTick.containsKey(texture) && !this.preloadedTextures.contains(texture))
-                polydium$removeResident(texture);
+            if (this.polydium$lastUsedTick.containsKey(texture) || this.preloadedTextures.contains(texture))
+                continue;
+            polydium$removeResident(texture);
+            if (polydium$isDeferred(texture))
+                this.activeSkyboxes.removeIf(active -> polydium$textures(active).contains(texture) && this.polydium$deferredSkyboxes.containsKey(active));
         }
     }
 
-    // ponytail: synchronous decode on the client tick; decode off-thread if the hitch when a large skybox turns on matters
     @Inject(method = "tick", at = @At("TAIL"), require = 0)
     private void polydium$loadActiveDeferred(CallbackInfo ci) {
         if (this.polydium$deferredSkyboxes.isEmpty())
             return;
 
         long tick = ++this.polydium$tick;
-        for (Skybox skybox : this.activeSkyboxes) {
-            List<Identifier> textures = this.polydium$deferredSkyboxes.get(skybox);
+        TextureManager textureManager = Minecraft.getInstance().getTextureManager();
+        Iterator<Map.Entry<Identifier, NuitTextureLoad>> loads = this.polydium$pendingLoads.entrySet().iterator();
+        while (loads.hasNext()) {
+            Map.Entry<Identifier, NuitTextureLoad> load = loads.next();
+            if (!load.getValue().isDone())
+                continue;
+            loads.remove();
+            load.getValue().finish(textureManager);
+            this.polydium$lastUsedTick.put(load.getKey(), tick);
+            polydium$addResident(load.getKey());
+        }
+
+        Iterator<Skybox> active = this.activeSkyboxes.iterator();
+        while (active.hasNext()) {
+            List<Identifier> textures = this.polydium$deferredSkyboxes.get(active.next());
             if (textures == null)
                 continue;
+            boolean uploaded = true;
             for (Identifier texture : textures) {
-                boolean preloaded = this.polydium$residentBytes.containsKey(texture) && !this.polydium$lastUsedTick.containsKey(texture);
-                if (!preloaded && this.polydium$lastUsedTick.put(texture, tick) == 0L) {
-                    Minecraft.getInstance().getTextureManager().getTexture(texture);
-                    polydium$addResident(texture);
+                if (this.polydium$lastUsedTick.containsKey(texture)) {
+                    this.polydium$lastUsedTick.put(texture, tick);
+                } else if (!this.polydium$residentBytes.containsKey(texture)) {
+                    uploaded = false;
+                    this.polydium$pendingLoads.computeIfAbsent(texture, NuitTextureLoad::new);
                 }
             }
+            if (!uploaded)
+                active.remove();
         }
 
         if (this.polydium$totalBytes > BUDGET_BYTES && tick % 20L == 0L)
             polydium$evictUnused(tick);
+    }
+
+    @Unique
+    private void polydium$discardPending(Identifier texture) {
+        NuitTextureLoad load = this.polydium$pendingLoads.remove(texture);
+        if (load != null)
+            load.discard(Minecraft.getInstance().getTextureManager());
     }
 
     @Unique
