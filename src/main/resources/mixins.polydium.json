@@ -922,6 +922,8 @@
     //? if >= 1.21.10
     "client.perf.MixinBlockEntityCullBox",
     "client.perf.MixinBlockEntityLightCache",
+    "client.compat.bobby.MixinBobbyLightTaintStarlight",
+    "client.compat.bobby.MixinBobbyLightTaintVanilla",
     //? if >= 26.2
     "client.perf.MixinBobbySkyFog",
     //? if >= 26.2

@@ -1,4 +1,5 @@
 ## Unreleased changes
+- Reduced the freeze with Bobby when the server unloads many chunks at once
 - Fixed Iris shaders rendering the world washed out on Minecraft 1.21.1 unless F3 or a highlighted inventory slot was on screen
 - Dropped support for Iris versions older than 1.12 on Minecraft 26.3
 - Fixed broken shaderpack lighting and shadows with Iris on Vulkan on Minecraft 26.3 (#185)
