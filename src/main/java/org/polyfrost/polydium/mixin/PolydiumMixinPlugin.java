@@ -141,7 +141,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             Map.entry("SinglePassTextShadow", new String[]{"caxton"}),
             Map.entry("VulkanBackendList", new String[]{"vulkanmod", "modernui", "longview", "photonics", "physicsmod"}),
             Map.entry("GraphicsApiOption", new String[]{"vulkanmod", "modernui", "longview", "photonics", "physicsmod"}),
-            Map.entry("HideReloadOverlay", new String[]{"forcecloseworldloadingscreen", "rrls"}),
+            Map.entry("HideReloadOverlay", new String[]{"forcecloseworldloadingscreen"}),
             Map.entry("FpsLimit", new String[]{"sodiumfpscapfix", "not-enough-fps"}),
             Map.entry("WaitMeter", new String[]{"vulkanmod"}),
             Map.entry("GlIndirectLegacy", new String[]{"voxy"}),
@@ -246,6 +246,9 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             return true;
 
         if (mixinClassName.contains("RenderAheadWaitMeter") && !(Mods.loaded("slipstream") && System.getProperty("os.name", "").startsWith("Mac")))
+            return true;
+
+        if (mixinClassName.contains("HideReloadOverlay") && Mods.loaded("rrls") && (!Mods.loaded("polyplus") || Mods.loadedBefore("polyplus", "2.0.3")))
             return true;
 
         for (Map.Entry<String, String[]> entry : STAND_DOWN.entrySet()) {
