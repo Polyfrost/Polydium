@@ -4,19 +4,24 @@ import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.preprocessor.GlslPreprocessor;
 import com.mojang.renderpearl.api.pipeline.ShaderType;
 import net.minecraft.client.renderer.ShaderDefines;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.system.MemoryUtil;
 import org.lwjgl.util.shaderc.Shaderc;
+import org.polyfrost.polydium.client.SpirvUnwrittenInputs;
 import org.polyfrost.polydium.client.perf.SpirvCache;
 import org.polyfrost.polydium.vulkan.VulkanBindGroupLayout;
 import org.polyfrost.polydium.vulkan.VulkanConst;
 import org.polyfrost.polydium.vulkan.VulkanDevice;
 import org.polyfrost.polydium.vulkan.compat.GpuFormat;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.nio.ByteBuffer;
 import java.nio.file.Path;
 import java.util.*;
 
 public class GlslCompiler implements AutoCloseable {
+    private static final Logger LOGGER = LoggerFactory.getLogger("Polydium");
     public static final String OPTIONS = "vulkan1.2 auto-bind auto-map debug-info O0";
 
     private final long shaderCompiler = Shaderc.shaderc_compiler_initialize();
@@ -133,13 +138,33 @@ public class GlslCompiler implements AutoCloseable {
         vertexInputNames.addAll(pipeline.getVertexFormat().getElementAttributeNames());
 
         vertex.rebind(vertexInputNames, entries, false);
-        fragment.rebind(vertexOutputNames, entries, true);
-        long vertexId = vertex.createVulkanShaderModule(device);
-        long fragmentId = fragment.createVulkanShaderModule(device);
-        VulkanBindGroupLayout layout = VulkanBindGroupLayout.create(device, entries, pipelineName);
-        Map<String, Integer> inputTypes = new HashMap<>();
-        for (SpvVariable input : vertex.inputs()) inputTypes.put(input.name(), input.baseType());
-        return new GlslCompiler.CompiledModules(vertexId, fragmentId, layout, inputTypes);
+        try (IntermediaryShaderModule zeroFilled = zeroFillUnwrittenInputs(fragment, vertexOutputNames)) {
+            IntermediaryShaderModule fragmentModule = zeroFilled != null ? zeroFilled : fragment;
+            fragmentModule.rebind(vertexOutputNames, entries, true);
+            long vertexId = vertex.createVulkanShaderModule(device);
+            long fragmentId = fragmentModule.createVulkanShaderModule(device);
+            VulkanBindGroupLayout layout = VulkanBindGroupLayout.create(device, entries, pipelineName);
+            Map<String, Integer> inputTypes = new HashMap<>();
+            for (SpvVariable input : vertex.inputs()) inputTypes.put(input.name(), input.baseType());
+            return new GlslCompiler.CompiledModules(vertexId, fragmentId, layout, inputTypes);
+        }
+    }
+
+    private static @Nullable IntermediaryShaderModule zeroFillUnwrittenInputs(IntermediaryShaderModule fragment, List<String> vertexOutputNames) throws ShaderCompileException {
+        if (fragment.spirv() == null) {
+            return null;
+        }
+        SpirvUnwrittenInputs.Result result = SpirvUnwrittenInputs.zeroFill(fragment.spirv(), (name, location, slots) -> !vertexOutputNames.contains(name));
+        if (result == null) {
+            return null;
+        }
+        LOGGER.warn("Fragment shader {} reads inputs its vertex shader doesn't write, using zero for them: {}", fragment.name(), result.names());
+        try {
+            return IntermediaryShaderModule.createFromSpirv(fragment.name(), result.spirv(), false);
+        } catch (ShaderCompileException e) {
+            MemoryUtil.memFree(result.spirv());
+            throw e;
+        }
     }
 
     @Override
