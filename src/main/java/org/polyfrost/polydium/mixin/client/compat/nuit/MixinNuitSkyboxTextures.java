@@ -5,18 +5,23 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 
 //? if nuit {
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import me.flashyreese.mods.nuit.api.skyboxes.Skybox;
 //? if >= 1.21.11 {
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import me.flashyreese.mods.nuit.api.skyboxes.RenderableSkybox;
 import me.flashyreese.mods.nuit.api.skyboxes.SkyboxTextureProvider;
 //?} else {
 /*import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.vertex.PoseStack;
+import me.flashyreese.mods.nuit.mixin.SkyRendererAccessor;
 import me.flashyreese.mods.nuit.skybox.TextureRegistrar;
+import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
+import org.joml.Matrix4f;
 import org.lwjgl.opengl.GL11;
 *///?}
-import it.unimi.dsi.fastutil.objects.Object2LongMap;
-import it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap;
-import it.unimi.dsi.fastutil.objects.Reference2LongOpenHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.Identifier;
@@ -29,14 +34,14 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 //?}
 
 @Pseudo
@@ -46,47 +51,29 @@ public abstract class MixinNuitSkyboxTextures {
     @Unique
     private static final long BUDGET_BYTES = 512L * 1024L * 1024L;
 
-    @Unique
-    private static final long EVICT_AFTER_TICKS = 200L;
-
-    @Shadow
-    @Final
-    private List<Identifier> preloadedTextures;
-
     @Shadow
     @Final
     private List<Skybox> activeSkyboxes;
 
     @Unique
-    private final Map<Identifier, Long> polydium$residentBytes = new HashMap<>();
-
-    @Unique
-    private long polydium$totalBytes;
+    private long polydium$preloadedBytes;
 
     @Unique
     private final Map<Skybox, List<Identifier>> polydium$deferredSkyboxes = new IdentityHashMap<>();
 
     @Unique
-    private final Object2LongOpenHashMap<Identifier> polydium$lastUsedTick = new Object2LongOpenHashMap<>();
-
-    @Unique
     private final Map<Identifier, NuitTextureLoad> polydium$pendingLoads = new HashMap<>();
 
     @Unique
-    private long polydium$tick;
+    private final Set<Identifier> polydium$loadedTextures = new HashSet<>();
 
     @Unique
-    private final Reference2LongOpenHashMap<Skybox> polydium$activationOrder = new Reference2LongOpenHashMap<>();
-
-    @Unique
-    private long polydium$nextActivation;
+    private final Set<Skybox> polydium$notReady = new HashSet<>();
 
     // Nuit uploads every skybox texture on reload, which runs out of video memory on packs with hundreds of skyboxes.
-    // Past the budget, a skybox's textures decode off-thread once it is active and upload on tick. It stays out of
-    // activeSkyboxes until then, so nothing is decoded on the client thread or uploaded inside a render pass.
     @Inject(method = "registerTextures", at = @At("HEAD"), cancellable = true, require = 0)
     private void polydium$deferPastBudget(Skybox skybox, CallbackInfo ci) {
-        if (this.polydium$totalBytes < BUDGET_BYTES)
+        if (this.polydium$preloadedBytes < BUDGET_BYTES)
             return;
         this.polydium$deferredSkyboxes.put(skybox, List.copyOf(polydium$textures(skybox)));
         ci.cancel();
@@ -94,12 +81,9 @@ public abstract class MixinNuitSkyboxTextures {
 
     @Inject(method = "registerTextures", at = @At("TAIL"), require = 0)
     private void polydium$measurePreloaded(Skybox skybox, CallbackInfo ci) {
-        for (Identifier texture : polydium$textures(skybox)) {
-            this.polydium$lastUsedTick.removeLong(texture);
-            polydium$discardPending(texture);
-            if (!this.polydium$residentBytes.containsKey(texture))
-                polydium$addResident(texture);
-        }
+        TextureManager textureManager = Minecraft.getInstance().getTextureManager();
+        for (Identifier texture : polydium$textures(skybox))
+            this.polydium$preloadedBytes += polydium$bytes(textureManager, texture);
     }
 
     @Inject(method = "releaseTextures", at = @At("HEAD"), cancellable = true, require = 0)
@@ -107,40 +91,21 @@ public abstract class MixinNuitSkyboxTextures {
         List<Identifier> textures = this.polydium$deferredSkyboxes.remove(skybox);
         if (textures == null)
             return;
-        for (Identifier texture : textures) {
-            if (polydium$isDeferred(texture))
-                continue;
-            polydium$discardPending(texture);
-            if (this.polydium$lastUsedTick.containsKey(texture))
-                polydium$unload(texture);
-        }
+        for (Identifier texture : textures)
+            polydium$release(texture);
         ci.cancel();
     }
 
-    @Inject(method = "releaseTextures", at = @At("TAIL"), require = 0)
-    private void polydium$forgetReleased(Skybox skybox, CallbackInfo ci) {
-        for (Identifier texture : polydium$textures(skybox)) {
-            if (this.polydium$lastUsedTick.containsKey(texture) || this.preloadedTextures.contains(texture))
-                continue;
-            polydium$removeResident(texture);
-            if (polydium$isDeferred(texture))
-                this.activeSkyboxes.removeIf(active -> polydium$textures(active).contains(texture) && this.polydium$deferredSkyboxes.containsKey(active));
-        }
-    }
-
     @Inject(method = "clearSkyboxes", at = @At("HEAD"), require = 0)
-    private void polydium$dropPendingOnReload(CallbackInfo ci) {
-        this.polydium$pendingLoads.values().forEach(NuitTextureLoad::discard);
-        this.polydium$pendingLoads.clear();
-        this.polydium$activationOrder.clear();
+    private void polydium$resetBudget(CallbackInfo ci) {
+        this.polydium$preloadedBytes = 0L;
     }
 
     @Inject(method = "tick", at = @At("TAIL"), require = 0)
     private void polydium$loadActiveDeferred(CallbackInfo ci) {
-        if (this.polydium$deferredSkyboxes.isEmpty())
+        if (this.polydium$deferredSkyboxes.isEmpty() && this.polydium$loadedTextures.isEmpty())
             return;
 
-        long tick = ++this.polydium$tick;
         TextureManager textureManager = Minecraft.getInstance().getTextureManager();
         Iterator<Map.Entry<Identifier, NuitTextureLoad>> loads = this.polydium$pendingLoads.entrySet().iterator();
         while (loads.hasNext()) {
@@ -149,97 +114,77 @@ public abstract class MixinNuitSkyboxTextures {
                 continue;
             loads.remove();
             load.getValue().finish(textureManager);
-            this.polydium$lastUsedTick.put(load.getKey(), tick);
-            polydium$addResident(load.getKey());
+            this.polydium$loadedTextures.add(load.getKey());
         }
 
-        this.polydium$activationOrder.keySet().removeIf(skybox -> !skybox.isActive());
-        for (Skybox skybox : this.activeSkyboxes)
-            this.polydium$activationOrder.putIfAbsent(skybox, this.polydium$nextActivation++);
-
         Map<Identifier, ?> registered = ((TextureManagerAccessor) textureManager).polydium$byPath();
-        Iterator<Skybox> active = this.activeSkyboxes.iterator();
-        while (active.hasNext()) {
-            List<Identifier> textures = this.polydium$deferredSkyboxes.get(active.next());
+        Set<Identifier> needed = new HashSet<>();
+        this.polydium$notReady.clear();
+        for (Skybox skybox : this.activeSkyboxes) {
+            List<Identifier> textures = this.polydium$deferredSkyboxes.get(skybox);
             if (textures == null)
                 continue;
-            boolean uploaded = true;
             for (Identifier texture : textures) {
-                if (this.polydium$lastUsedTick.containsKey(texture)) {
-                    this.polydium$lastUsedTick.put(texture, tick);
-                } else if (!this.polydium$residentBytes.containsKey(texture) && !registered.containsKey(texture)) {
-                    uploaded = false;
+                needed.add(texture);
+                if (!this.polydium$loadedTextures.contains(texture) && !registered.containsKey(texture)) {
+                    this.polydium$notReady.add(skybox);
                     this.polydium$pendingLoads.computeIfAbsent(texture, NuitTextureLoad::new);
                 }
             }
-            if (!uploaded)
-                active.remove();
         }
-        this.activeSkyboxes.sort(Comparator.comparingInt(Skybox::getLayer).thenComparingLong(this.polydium$activationOrder::getLong));
 
-        if (this.polydium$totalBytes > BUDGET_BYTES && tick % 20L == 0L)
-            polydium$evictUnused(tick);
+        for (Identifier texture : List.copyOf(this.polydium$loadedTextures)) {
+            if (!needed.contains(texture))
+                polydium$release(texture);
+        }
+        this.polydium$pendingLoads.keySet().removeIf(texture -> {
+            if (needed.contains(texture))
+                return false;
+            this.polydium$pendingLoads.get(texture).discard();
+            return true;
+        });
     }
 
-    @Unique
-    private void polydium$discardPending(Identifier texture) {
-        NuitTextureLoad load = this.polydium$pendingLoads.remove(texture);
-        if (load != null)
-            load.discard();
+    //? if >= 1.21.11 {
+    @WrapOperation(method = "extract", at = @At(value = "CONSTANT", args = "classValue=me/flashyreese/mods/nuit/api/skyboxes/RenderableSkybox"), require = 0)
+    private boolean polydium$skipNotReady(Object skybox, Operation<Boolean> original) {
+        return original.call(skybox) && !this.polydium$notReady.contains(skybox);
     }
 
-    @Unique
-    private void polydium$evictUnused(long tick) {
-        List<Identifier> unused = new ArrayList<>();
-        for (Object2LongMap.Entry<Identifier> entry : this.polydium$lastUsedTick.object2LongEntrySet()) {
-            if (tick - entry.getLongValue() > EVICT_AFTER_TICKS)
-                unused.add(entry.getKey());
-        }
-        unused.sort(Comparator.comparingLong(this.polydium$lastUsedTick::getLong));
-        for (Identifier texture : unused) {
-            if (this.polydium$totalBytes <= BUDGET_BYTES)
-                break;
-            polydium$unload(texture);
-        }
-    }
-
-    @Unique
-    private boolean polydium$isDeferred(Identifier texture) {
-        for (List<Identifier> textures : this.polydium$deferredSkyboxes.values()) {
-            if (textures.contains(texture))
+    @ModifyReturnValue(method = "hasActiveRenderableSkyboxes", at = @At("RETURN"), require = 0)
+    private boolean polydium$anyReady(boolean original) {
+        if (!original || this.polydium$notReady.isEmpty())
+            return original;
+        for (Skybox skybox : this.activeSkyboxes) {
+            if (skybox instanceof RenderableSkybox && !this.polydium$notReady.contains(skybox))
                 return true;
         }
         return false;
     }
+    //?} else {
+    /*@WrapOperation(method = "renderSkyboxes", at = @At(value = "INVOKE", target = "Lme/flashyreese/mods/nuit/api/skyboxes/Skybox;render"), require = 0)
+    private void polydium$skipNotReady(Skybox skybox, SkyRendererAccessor access, PoseStack poseStack, Matrix4f projection, float tickDelta, Camera camera, boolean thickFog, Runnable fogCallback, Operation<Void> original) {
+        if (!this.polydium$notReady.contains(skybox))
+            original.call(skybox, access, poseStack, projection, tickDelta, camera, thickFog, fogCallback);
+    }
+    *///?}
 
     @Unique
-    private void polydium$unload(Identifier texture) {
-        this.polydium$lastUsedTick.removeLong(texture);
-        polydium$removeResident(texture);
+    private void polydium$release(Identifier texture) {
+        NuitTextureLoad load = this.polydium$pendingLoads.remove(texture);
+        if (load != null)
+            load.discard();
+        if (!this.polydium$loadedTextures.remove(texture))
+            return;
         TextureManager textureManager = Minecraft.getInstance().getTextureManager();
         //? if < 1.21.11 {
-        /*
-        Map<Identifier, ?> registered = ((TextureManagerAccessor) textureManager).polydium$byPath();
+        /*Map<Identifier, ?> registered = ((TextureManagerAccessor) textureManager).polydium$byPath();
         if (registered.get(texture) == MissingTextureAtlasSprite.getTexture()) {
             registered.remove(texture);
             return;
         }
         *///?}
         textureManager.release(texture);
-    }
-
-    @Unique
-    private void polydium$addResident(Identifier texture) {
-        long bytes = polydium$bytes(Minecraft.getInstance().getTextureManager(), texture);
-        this.polydium$residentBytes.put(texture, bytes);
-        this.polydium$totalBytes += bytes;
-    }
-
-    @Unique
-    private void polydium$removeResident(Identifier texture) {
-        Long bytes = this.polydium$residentBytes.remove(texture);
-        if (bytes != null)
-            this.polydium$totalBytes -= bytes;
     }
 
     @Unique
