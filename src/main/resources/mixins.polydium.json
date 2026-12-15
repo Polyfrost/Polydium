@@ -823,6 +823,8 @@
     "client.MixinLegacyCoreShaderFallback",
     //? if >= 26.2
     "client.MixinGlslLineContinuations",
+    //? if >= 26.2
+    "client.MixinUnwrittenFragmentInputs",
     //? if >= 26.3
     "client.MixinGlslIncludeLineContinuations",
     //? if >= 26.3

@@ -5,3 +5,6 @@ accessible class com/mojang/renderpearl/backend/opengl/GlBuffer
 accessible class com/mojang/renderpearl/backend/opengl/GlBuffer$Direct
 accessible class com/mojang/renderpearl/backend/opengl/GlTexture
 #?}
+#? if >= 26.2 && < 26.3 {
+#accessible class com/mojang/blaze3d/vulkan/glsl/SpvVariable
+#?}
