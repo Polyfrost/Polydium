@@ -5,3 +5,6 @@ accessible class com/mojang/renderpearl/backend/opengl/GlBuffer
 accessible class com/mojang/renderpearl/backend/opengl/GlBuffer$Direct
 accessible class com/mojang/renderpearl/backend/opengl/GlTexture
 #?}
+#? if < 1.21.11 {
+#accessible class net/minecraft/client/renderer/texture/SimpleTexture$TextureImage
+#?}

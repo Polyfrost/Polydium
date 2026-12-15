@@ -21,9 +21,8 @@ import net.minecraft.client.renderer.texture.TextureResources;
 
 import java.io.IOException;
 import java.nio.file.Path;
-//?} else if >= 1.21.11 {
-/*import net.minecraft.client.renderer.texture.SimpleTexture;
-*///?}
+//?} else
+/*import net.minecraft.client.renderer.texture.SimpleTexture;*/
 
 public final class NuitTextureLoad {
     private final Identifier id;
@@ -33,7 +32,7 @@ public final class NuitTextureLoad {
     /*private final SimpleTexture texture;
     private final CompletableFuture<TextureContents> contents;
     *///?} else {
-    /*private final CompletableFuture<Void> contents;
+    /*private final CompletableFuture<SimpleTexture.TextureImage> contents;
     *///?}
 
     public NuitTextureLoad(Identifier id) {
@@ -59,7 +58,7 @@ public final class NuitTextureLoad {
             }
         }, Util.backgroundExecutor());
         *///?} else {
-        /*this.contents = Minecraft.getInstance().getTextureManager().preload(id, Util.backgroundExecutor());
+        /*this.contents = CompletableFuture.supplyAsync(() -> SimpleTexture.TextureImage.load(resources, id), Util.backgroundExecutor());
         *///?}
     }
 
@@ -74,14 +73,26 @@ public final class NuitTextureLoad {
         //?} else if >= 1.21.11 {
         /*this.texture.apply(this.contents.join());
         textureManager.register(this.id, this.texture);
+        *///?} else {
+        /*SimpleTexture.TextureImage image = this.contents.join();
+        textureManager.register(this.id, new SimpleTexture(this.id) {
+            private SimpleTexture.TextureImage prepared = image;
+
+            @Override
+            protected SimpleTexture.TextureImage getTextureImage(ResourceManager resourceManager) {
+                SimpleTexture.TextureImage ready = this.prepared;
+                this.prepared = null;
+                return ready != null ? ready : super.getTextureImage(resourceManager);
+            }
+        });
         *///?}
     }
 
-    public void discard(TextureManager textureManager) {
+    public void discard() {
         //? if >= 1.21.11 {
         this.contents.thenAccept(TextureContents::close);
         //?} else {
-        /*this.contents.thenRun(() -> textureManager.release(this.id));
+        /*this.contents.thenAccept(SimpleTexture.TextureImage::close);
         *///?}
     }
 
