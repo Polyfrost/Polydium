@@ -1,4 +1,5 @@
 ## Unreleased changes
+- Fixed Entity Texture Features random and dyed textures (such as Fresh Animations sheep) all showing as one variant
 - The Default graphics API now tries Vulkan first on Minecraft 26.4 like vanilla, also on integrated GPUs (#178)
 - Integrated GPUs now get OpenGL selected explicitly instead of being left on Default, so the graphics API setting shows what is used
 - Reduced the freeze with Bobby when the server unloads many chunks at once
