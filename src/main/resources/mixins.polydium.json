@@ -943,6 +943,8 @@
     //? if >= 1.21.8
     "client.perf.MixinGuiItemBakeModel",
     //? if >= 1.21.8
+    "client.perf.MixinGuiItemBakeSpecialModel",
+    //? if >= 1.21.8
     "client.perf.MixinGuiItemBakeState",
     //? if >= 1.21.8
     "client.perf.MixinGuiItemBakeTick",
