@@ -84,7 +84,8 @@ public final class EarlyVulkan implements LanguageAdapter {
         }
     }
 
-    // "" = auto-switched, first launch not checked yet; "no" = not switched
+    // "" = auto-switched, first launch not checked yet; "opengl" = no Vulkan-capable dGPU, OpenGL selected explicitly
+    // "no" = not switched, left on Default by older builds; decided again once so it gets OpenGL selected explicitly
     // "checked" = checked, so a default backend is the user's own choice
     // "vulkan-failed" = a Vulkan start failed and the backend was reset, not retried until the user picks Vulkan
     // "failed" = the same, written by builds that counted Sodium blocking Vulkan as a failure
@@ -118,7 +119,7 @@ public final class EarlyVulkan implements LanguageAdapter {
 
     public static void markFailed(String reason) {
         backendChanged = true;
-        LoggerFactory.getLogger("polydium/vulkan").warn("Resetting graphics API to Default: {}", reason);
+        LoggerFactory.getLogger("polydium/vulkan").warn("Undoing automatic Vulkan switch: {}", reason);
         try {
             Files.createDirectories(marker().getParent());
             Files.writeString(marker(), "vulkan-failed");
@@ -431,10 +432,10 @@ public final class EarlyVulkan implements LanguageAdapter {
         //?} else {
         /*boolean retry = sodiumRetryPending();
         *///?}
-        boolean decided = !retry && Files.exists(marker()) && (switched() || (!Boolean.TRUE.equals(vulkanEligible())
-                && Files.getLastModifiedTime(marker()).toInstant().isAfter(Instant.now().minus(Duration.ofDays(30)))));
+        boolean decided = !retry && Files.exists(marker()) && switched();
         //? if < 26.2 {
-        /*if (decided)
+        /*boolean reopen = decided && autoOpenGlNowEligible("opengl".equals(graphicsApi()));
+        if (decided && !reopen)
             return;
         *///?}
 
@@ -488,6 +489,7 @@ public final class EarlyVulkan implements LanguageAdapter {
         String api = graphicsApi();
         boolean apiUsable = !("vulkan".equals(api) && failed());
         boolean backendInFile = index >= 0 && !lines.get(index).contains("default");
+        boolean reopen = decided && Files.exists(options) && autoOpenGlNowEligible(index >= 0 && lines.get(index).contains("opengl"));
         boolean savedOverPack = apiUsable && backendInFile && !Files.exists(options) && Files.exists(graphicsApiFile());
         if (!savedOverPack && !lines.isEmpty() && version < BACKEND_FIX_VERSION)
             return;
@@ -497,17 +499,17 @@ public final class EarlyVulkan implements LanguageAdapter {
                 finishSwitch();
             return;
         }
-        if (backendInFile) {
+        if (backendInFile && !reopen) {
             if (retry)
                 finishSwitch();
             if (!Files.exists(options))
                 writeOptions(options, lines);
             return;
         }
-        if (decided)
+        if (decided && !reopen)
             return;
         //?} else {
-        /*if (!"default".equals(graphicsApi()))
+        /*if (!"default".equals(graphicsApi()) && !reopen)
             return;
         *///?}
 
@@ -516,11 +518,18 @@ public final class EarlyVulkan implements LanguageAdapter {
         Boolean vulkan = vulkanEligible();
         if (vulkan == null)
             return;
+        // Backend first, so a failed write leaves the decision open for the next launch
+        if (!vulkan) {
+            //? if < 26.2 {
+            /*setGraphicsApi("opengl");
+            *///?} else {
+            writeBackend(options, lines, index, "opengl");
+            //?}
+        }
         if (retry)
             finishSwitch();
-
         Files.createDirectories(marker().getParent());
-        Files.writeString(marker(), vulkan ? "" : "no");
+        Files.writeString(marker(), vulkan ? "" : "opengl");
         if (!vulkan)
             return;
         backendChanged = Files.exists(options);
@@ -582,6 +591,16 @@ public final class EarlyVulkan implements LanguageAdapter {
     }
 
     //?}
+
+    // OpenGL that Polydium picked because no dGPU was found is decided again once one is, unless the player changed it
+    private static boolean autoOpenGlNowEligible(boolean openGlSaved) {
+        return openGlSaved && "opengl".equals(markerState()) && Boolean.TRUE.equals(vulkanEligible());
+    }
+
+    public static void playerPickedGraphicsApi() {
+        if ("opengl".equals(markerState()))
+            finishSwitch();
+    }
 
     public static Boolean vulkanEligible() {
         String forced = System.getProperty("polydium.vulkanEligible");
@@ -665,7 +684,8 @@ public final class EarlyVulkan implements LanguageAdapter {
         for (int i = 0; i < lines.size(); i++)
             if (lines.get(i).startsWith(KEY))
                 index = i;
-        if (index >= 0 && !lines.get(index).contains("default"))
+        boolean autoOpenGl = "opengl".equals(markerState());
+        if (index >= 0 && !lines.get(index).contains("default") && !(autoOpenGl && lines.get(index).contains("opengl")))
             return;
         LoggerFactory.getLogger("polydium/vulkan").warn("Last startup crashed loading the OpenGL driver: switching to Vulkan");
         backendChanged = true;

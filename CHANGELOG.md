@@ -1,5 +1,8 @@
 ## Unreleased changes
 - Fixed Entity Texture Features random and dyed textures (such as Fresh Animations sheep) all showing as one variant
+- The Default graphics API now tries Vulkan first on Minecraft 26.4 like vanilla, also on integrated GPUs (#178)
+- Integrated GPUs now get OpenGL selected explicitly instead of being left on Default, so the graphics API setting shows what is used
+- Reduced the freeze with Bobby when the server unloads many chunks at once
 - Fixed Iris shaders rendering the world washed out on Minecraft 1.21.1 unless F3 or a highlighted inventory slot was on screen
 - Dropped support for Iris versions older than 1.12 on Minecraft 26.3
 - Fixed broken shaderpack lighting and shadows with Iris on Vulkan on Minecraft 26.3 (#185)

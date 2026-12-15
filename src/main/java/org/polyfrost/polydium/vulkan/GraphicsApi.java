@@ -38,6 +38,7 @@ public enum GraphicsApi implements StringRepresentable {
             new OptionInstance.Enum<>(List.of(values()), StringRepresentable.fromEnum(GraphicsApi::values)),
             STARTUP,
             value -> {
+                EarlyVulkan.playerPickedGraphicsApi();
                 EarlyVulkan.setGraphicsApi(value.name);
                 VulkanPrompt.saved(value.name);
             }
