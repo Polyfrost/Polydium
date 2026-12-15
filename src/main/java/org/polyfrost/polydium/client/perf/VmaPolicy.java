@@ -20,7 +20,9 @@ public final class VmaPolicy {
 
     private static boolean transientScope;
 
-    private static volatile BudgetMode budgetMode;
+    private static volatile AllocatorFlag budgetMode;
+
+    private static volatile AllocatorFlag nvidiaPascal;
 
     private VmaPolicy() {
     }
@@ -38,6 +40,13 @@ public final class VmaPolicy {
         return withinBudgetFirst(allocator, flags, budgetFlags -> createDedicatedIfLarge(allocator, bytes, budgetFlags, create));
     }
 
+    public static int createImage(final long allocator, final long bytes, final int usage, final int flags, final IntUnaryOperator create) {
+        if ((usage & (VK10.VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK10.VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT)) == 0 || !nvidiaPascal(allocator)) {
+            return create(allocator, bytes, flags, create);
+        }
+        return withinBudgetFirst(allocator, flags, budgetFlags -> createDedicated(allocator, budgetFlags, create));
+    }
+
     private static int withinBudgetFirst(final long allocator, final int flags, final IntUnaryOperator create) {
         if ((flags & Vma.VMA_ALLOCATION_CREATE_WITHIN_BUDGET_BIT) != 0 || !budgetFirst(allocator)) {
             return create.applyAsInt(flags);
@@ -49,8 +58,14 @@ public final class VmaPolicy {
     private static int createDedicatedIfLarge(final long allocator, final long bytes, final int flags, final IntUnaryOperator create) {
         if (bytes < ((flags & Vma.VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT) != 0 ? MAPPED_DEDICATED_MIN_BYTES : DEDICATED_MIN_BYTES)
             || transientScope
-            || (flags & (Vma.VMA_ALLOCATION_CREATE_DEDICATED_MEMORY_BIT | Vma.VMA_ALLOCATION_CREATE_HOST_ACCESS_RANDOM_BIT)) != 0
-            || nearAllocationLimit(allocator)) {
+            || (flags & Vma.VMA_ALLOCATION_CREATE_HOST_ACCESS_RANDOM_BIT) != 0) {
+            return create.applyAsInt(flags);
+        }
+        return createDedicated(allocator, flags, create);
+    }
+
+    private static int createDedicated(final long allocator, final int flags, final IntUnaryOperator create) {
+        if ((flags & Vma.VMA_ALLOCATION_CREATE_DEDICATED_MEMORY_BIT) != 0 || nearAllocationLimit(allocator)) {
             return create.applyAsInt(flags);
         }
         int result = create.applyAsInt(flags | Vma.VMA_ALLOCATION_CREATE_DEDICATED_MEMORY_BIT);
@@ -58,9 +73,9 @@ public final class VmaPolicy {
     }
 
     private static boolean budgetFirst(final long allocator) {
-        BudgetMode mode = budgetMode;
+        AllocatorFlag mode = budgetMode;
         if (mode == null || mode.allocator != allocator) {
-            mode = new BudgetMode(allocator, BUDGET_FIRST != null ? Boolean.parseBoolean(BUDGET_FIRST) : integratedWithHostHeap(allocator));
+            mode = new AllocatorFlag(allocator, BUDGET_FIRST != null ? Boolean.parseBoolean(BUDGET_FIRST) : integratedWithHostHeap(allocator));
             budgetMode = mode;
         }
         return mode.enabled;
@@ -84,7 +99,26 @@ public final class VmaPolicy {
         }
     }
 
-    private record BudgetMode(long allocator, boolean enabled) {
+    private static boolean nvidiaPascal(final long allocator) {
+        AllocatorFlag pascal = nvidiaPascal;
+        if (pascal == null || pascal.allocator != allocator) {
+            try (MemoryStack stack = MemoryStack.stackPush()) {
+                PointerBuffer props = stack.mallocPointer(1);
+                Vma.vmaGetPhysicalDeviceProperties(allocator, props);
+                VkPhysicalDeviceProperties properties = VkPhysicalDeviceProperties.create(props.get(0));
+                pascal = new AllocatorFlag(allocator, properties.vendorID() == 0x10DE && isPascalDeviceId(properties.deviceID()));
+            }
+            nvidiaPascal = pascal;
+        }
+        return pascal.enabled;
+    }
+
+    private static boolean isPascalDeviceId(final int deviceId) {
+        return deviceId >= 0x15F0 && deviceId <= 0x15FF
+            || deviceId >= 0x1B00 && deviceId <= 0x1D7F;
+    }
+
+    private record AllocatorFlag(long allocator, boolean enabled) {
     }
 
     private static boolean nearAllocationLimit(final long allocator) {
