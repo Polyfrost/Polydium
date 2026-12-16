@@ -1138,6 +1138,8 @@
     "client.fix.MixinMouseButtonResync",
     "client.fix.MixinContainerMouseKeys",
     "client.fix.MixinCreativeTabPageClamp",
+    //? if >= 26.4
+    "client.fix.MixinKeyboardHotbarInputType",
     "client.MixinAlertScreen",
     "client.MixinCommandSuggestionsRenderThread"
   ]
