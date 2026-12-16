@@ -1,3 +1,6 @@
+## Unreleased changes
+- Fixed Polydium making an invalid Vulkan call with resource packs whose shaders use no uniforms, such as Fullbright UB's lightmap, which some drivers may crash on
+
 ## 1.4.44
 - Fixed Entity Texture Features random and dyed textures (such as Fresh Animations sheep) all showing as one variant
 - The Default graphics API now tries Vulkan first on Minecraft 26.4 like vanilla, also on integrated GPUs (#178)
