@@ -1092,6 +1092,7 @@
     "client.compat.cwb.MixinCwbOverlayClosed",
     "client.compat.cwb.MixinCwbWindowClose",
     "client.compat.cwb.OptionInstanceValueAccessor",
+    "client.compat.remembermytxt.MixinRememberMyTxtFullscreenResolution",
     //? if >= 26.3
     "client.compat.flashback.MixinImGuiWindowerSdl",
     "client.perf.immediatelyfast.MixinBatchableBufferSetPool",
