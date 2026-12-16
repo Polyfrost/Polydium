@@ -8,6 +8,7 @@ import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormatElement;
+import com.mojang.logging.LogUtils;
 //? if < 26.1 {
 /*import com.mojang.renderpearl.api.pipeline.CompareOp;
 import com.mojang.blaze3d.platform.DepthTestFunction;
@@ -39,6 +40,7 @@ import org.lwjgl.vulkan.VkPushConstantRange;
 import org.lwjgl.vulkan.VkVertexInputAttributeDescription;
 import org.lwjgl.vulkan.VkVertexInputBindingDescription;
 import org.lwjgl.vulkan.VkPipelineShaderStageCreateInfo.Buffer;
+import org.slf4j.Logger;
 
 public record VulkanRenderPipeline(
   RenderPipeline info,
@@ -52,6 +54,7 @@ public record VulkanRenderPipeline(
   long fragmentModule
 ) implements CompiledRenderPipeline, Destroyable {
   public static final long INVALID_PIPELINE = 0L;
+  private static final Logger LOGGER = LogUtils.getLogger();
   public static final int SODIUM_PUSH_CONSTANT_RANGE = 20;
 
   @Override
@@ -179,11 +182,21 @@ public record VulkanRenderPipeline(
       List<String> attribNames = vertexFormat.getElementAttributeNames();
 
       for (VertexFormatElement element : vertexFormat.getElements()) {
+        int offset = vertexFormat.getOffset(element);
+        int format = VulkanConst.toVk(element, inputTypes.getOrDefault(attribNames.get(attribLocation), 0));
+        if (!device.supportsVertexFormat(format)) {
+          int widened = VulkanConst.widenVertexFormat(format);
+          if (widened != -1 && offset + element.type().size() * 4 <= vertexFormat.getVertexSize() && device.supportsVertexFormat(widened)) {
+            format = widened;
+          } else {
+            LOGGER.warn("Vertex format {} of {} in {} is not supported by this GPU", format, attribNames.get(attribLocation), pipeline.getLocation());
+          }
+        }
         vertexAttributeDescriptions.get(attribLocation)
           .location(attribLocation)
           .binding(0)
-          .offset(vertexFormat.getOffset(element))
-          .format(VulkanConst.toVk(element, inputTypes.getOrDefault(attribNames.get(attribLocation), 0)));
+          .offset(offset)
+          .format(format);
         attribLocation++;
       }
 

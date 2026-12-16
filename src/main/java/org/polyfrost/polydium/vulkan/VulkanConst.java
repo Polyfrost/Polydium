@@ -260,6 +260,14 @@ public final class VulkanConst {
     };
   }
 
+  public static int widenVertexFormat(final int format) {
+    return switch (format) {
+      case 23, 24, 25, 26, 27, 28 -> format + 14;
+      case 84, 85, 86, 87, 88, 89, 90 -> format + 7;
+      default -> -1;
+    };
+  }
+
   public static int toVk(final VertexFormatElement element, final int shaderType) {
     int n = element.count() - 1;
     //? if >= 26.1 {
