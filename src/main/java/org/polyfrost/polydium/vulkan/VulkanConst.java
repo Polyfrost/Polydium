@@ -17,9 +17,15 @@ import com.mojang.blaze3d.textures.TextureFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormatElement;
 import org.lwjgl.opengl.GL33;
-import org.lwjgl.util.spvc.Spvc;
 
 public final class VulkanConst {
+  private static final int SPVC_BASETYPE_INT8 = 3;
+  private static final int SPVC_BASETYPE_UINT8 = 4;
+  private static final int SPVC_BASETYPE_INT16 = 5;
+  private static final int SPVC_BASETYPE_UINT16 = 6;
+  private static final int SPVC_BASETYPE_INT32 = 7;
+  private static final int SPVC_BASETYPE_UINT32 = 8;
+
   public VulkanConst() {
   }
 
@@ -268,10 +274,10 @@ public final class VulkanConst {
     /*boolean norm = element.usage() == VertexFormatElement.Usage.NORMAL
       || element.usage() == VertexFormatElement.Usage.COLOR;
     *///?}
-    boolean unsignedIn = shaderType == Spvc.SPVC_BASETYPE_UINT8 || shaderType == Spvc.SPVC_BASETYPE_UINT16
-      || shaderType == Spvc.SPVC_BASETYPE_UINT32;
-    boolean signedIn = shaderType == Spvc.SPVC_BASETYPE_INT8 || shaderType == Spvc.SPVC_BASETYPE_INT16
-      || shaderType == Spvc.SPVC_BASETYPE_INT32;
+    boolean unsignedIn = shaderType == SPVC_BASETYPE_UINT8 || shaderType == SPVC_BASETYPE_UINT16
+      || shaderType == SPVC_BASETYPE_UINT32;
+    boolean signedIn = shaderType == SPVC_BASETYPE_INT8 || shaderType == SPVC_BASETYPE_INT16
+      || shaderType == SPVC_BASETYPE_INT32;
     if (!norm && (unsignedIn || signedIn) && element.type() != VertexFormatElement.Type.FLOAT) {
       return (switch (element.type().size()) {
         case 1 -> unsignedIn ? new int[]{13, 20, 27, 41} : new int[]{14, 21, 28, 42};
