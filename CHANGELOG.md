@@ -1,3 +1,6 @@
+## Unreleased changes
+- Fixed working resource pack core shaders being replaced with vanilla on Minecraft 26.3 and newer, such as misplaced menus on Wynncraft
+
 ## 1.4.44
 - Fixed Entity Texture Features random and dyed textures (such as Fresh Animations sheep) all showing as one variant
 - The Default graphics API now tries Vulkan first on Minecraft 26.4 like vanilla, also on integrated GPUs (#178)
