@@ -1,7 +1,7 @@
 package org.polyfrost.polydium.vulkan;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import net.caffeinemc.mods.sodium.client.gui.VideoSettingsScreen;
+import net.caffeinemc.mods.sodium.client.config.ConfigManager;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 //? if >= 26.1 {
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
@@ -67,13 +67,11 @@ public final class IrisVulkan {
         }
         Screen s = mc.screen;
         mc.setScreen(new ConfirmScreen(yes -> {
-            if (yes) {
+            if (yes)
                 GraphicsApi.OPTION.set(value);
-                mc.setScreen(s);
-            } else {
-                s.onClose();
-                mc.setScreen(VideoSettingsScreen.createScreen(mc.screen));
-            }
+            else
+                ConfigManager.CONFIG.resetAllOptionsFromBindings();
+            mc.setScreen(s);
         }, Component.literal("Iris"), Component.literal("Setting the backend to Vulkan will remove your ability to use shaders.\nWould you like to proceed?")));
     }
 }
