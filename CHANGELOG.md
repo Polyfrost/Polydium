@@ -1,3 +1,6 @@
+## Unreleased changes
+- Fixed some optimizations sometimes not applying depending on mod load order
+
 ## 1.4.45
 - Fixed a crash when minimizing the game on older Intel GPUs with OpenGL on Windows
 - Fixed crashes and errors in mods that use the Iris API, such as Wakes, on Vulkan with Iris installed
