@@ -182,4 +182,12 @@ class GlslRelaxerTest {
         assertTrue(out.contains("layout(std140, binding = packed) uniform"))
         assertFalse(out.contains("polydium_texture2D"))
     }
+
+    @Test
+    fun `renames the reserved word active`() {
+        val out = GlslRelaxer.relax("#version 330\nout vec4 o;\nvoid main() { float active = 1.0; o = vec4(active); }\n")
+
+        assertFalse(Regex("\\bactive\\b").containsMatchIn(out))
+        assertTrue(out.contains("float polydium_active = 1.0;"))
+    }
 }

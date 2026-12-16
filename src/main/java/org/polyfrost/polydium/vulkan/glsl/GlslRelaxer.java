@@ -31,6 +31,7 @@ public final class GlslRelaxer {
     private static final Pattern PACKING = Pattern.compile("(?<=^|,)(\\s*)(?:shared|packed)(?=\\s*(?:,|$))");
     private static final Pattern SPLICE = Pattern.compile("\\\\[ \\t]*\\r?\\n");
     private static final Pattern CONDITIONAL = Pattern.compile("^\\s*#\\s*(?:if|ifdef|ifndef|elif)\\b");
+    private static final Pattern RESERVED_ACTIVE = Pattern.compile("\\bactive\\b");
     private static final String MARKER = "POLYDIUM_DEFINED_";
     private static final Pattern EXTENSION_REQUIRE = Pattern.compile("(#[ \\t]*extension[ \\t]+\\w+[ \\t]*:[ \\t]*)require\\b");
     private static final String[][] LEGACY_BUILTINS = {
@@ -74,6 +75,7 @@ public final class GlslRelaxer {
 
     public static String relax(String source) {
         source = GlslLines.joinContinuations(stripComments(source));
+        source = RESERVED_ACTIVE.matcher(source).replaceAll("polydium_active");
         Map<String, List<String>> macros = new HashMap<>();
         Matcher define = OBJECT_MACRO.matcher(SPLICE.matcher(source).replaceAll(""));
         while (define.find()) {
