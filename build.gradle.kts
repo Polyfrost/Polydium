@@ -339,13 +339,25 @@ val curseforgeId = listOf("oneconfig.publish.curseforge", "publish.curseforge").
 val curseforgeToken = listOf("oneconfig.publish.curseforge.token", "publish.curseforge.token", "curseforge.token")
     .firstNotNullOfOrNull(::optionalProperty)
 
-val changelogs = rootProject.file("CHANGELOG.md").takeIf { it.exists() }?.readText() ?: "No changelog provided."
+val changelogFile = rootProject.file("CHANGELOG.md")
+
+fun currentChangelogSection(): String? {
+    if (!changelogFile.exists()) return null
+    val headingPattern = Regex("^##\\s+\\[?v?" + Regex.escape(modVersion) + "]?(\\s.*)?$")
+    val lines = changelogFile.readLines()
+    val start = lines.indexOfFirst { headingPattern.matches(it.trimEnd()) }
+    if (start < 0) return null
+    val end = (start + 1 until lines.size).firstOrNull { lines[it].startsWith("## ") } ?: lines.size
+    val section = lines.subList(start + 1, end)
+    if (section.none { it.isNotBlank() && !it.trimStart().startsWith("#") }) return null
+    return section.joinToString("\n").trim()
+}
 
 val validateChangelog = tasks.register("validateChangelog") {
     description = "Validates that the changelog is written for the current version."
     group = "publishing"
     doLast {
-        if (!changelogs.contains(modVersion)) {
+        if (currentChangelogSection() == null) {
             throw GradleException("Changelog for version $modVersion not found.")
         }
     }
@@ -373,7 +385,7 @@ publishMods {
 
     displayName = modVersion
     version = "v$modVersion"
-    changelog = changelogs
+    changelog = providers.provider { currentChangelogSection() ?: throw GradleException("Changelog for version $modVersion not found.") }
     type = STABLE
 
     modLoaders.add("fabric")
