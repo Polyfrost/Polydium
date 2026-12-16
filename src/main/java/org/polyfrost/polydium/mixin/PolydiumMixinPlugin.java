@@ -1,7 +1,6 @@
 package org.polyfrost.polydium.mixin;
 
 import net.fabricmc.loader.api.FabricLoader;
-import org.objectweb.asm.Handle;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
 import org.objectweb.asm.commons.ClassRemapper;
@@ -43,7 +42,6 @@ import org.slf4j.LoggerFactory;
 import java.util.Locale;
 *///?}
 
-import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -83,8 +81,6 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
     private static final String[] FAR_SKY_MIXINS = {".cirrus.MixinCirrusVertexBuffer", ".cirrus.MixinCirrusSkyRenderer", ".nuit.MixinNuitRenderBackend", ".nuit.MixinNuitSkyDisc", ".dh.MixinDhBlazeMetaRenderer", ".dh.MixinDhGlMetaRenderer", ".dh.MixinDhGlShader"};
     private static final List<ClassNode> FAR_SKY_TARGETS = new CopyOnWriteArrayList<>();
     private static final Map<String, Boolean> FAR_SKY_HOOKED = new ConcurrentHashMap<>();
-    private static volatile ClassNode particleExtractGroup;
-    private static boolean particleExtractHooked;
 
     private static final String SODIUM_08_PACKAGE = SODIUM_PERF_PACKAGE + "v08.";
     private static final Set<String> SODIUM_09_ONLY = Set.of(
@@ -127,6 +123,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             Map.entry("WaitMeter", new String[]{"vulkanmod"}),
             Map.entry("GlIndirectLegacy", new String[]{"voxy"}),
             Map.entry("TransformSharedDefaults", new String[]{"zakoopt"}),
+            Map.entry("QuadParticleParallelExtract", new String[]{"zakoopt"}),
             // Iris begins its own render passes from the descriptor it passed in, so a clear folded into the load op never runs and its shadow map keeps stale depth
             //? if = 26.3
             //Map.entry("VulkanDeferral", new String[]{"iris"}),
@@ -207,62 +204,6 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
                 return called.containsAll(handlers);
         }
         return null;
-    }
-
-    public static boolean particleExtractHooked() {
-        ClassNode target = particleExtractGroup;
-        if (target != null) {
-            particleExtractGroup = null;
-            particleExtractHooked = foreignCodeReached(target, "polydium$extractParallel");
-            if (particleExtractHooked)
-                LoggerFactory.getLogger("polydium/perf").debug("Another mod hooks {}, extracting its particles on one thread", target.name);
-        }
-        return particleExtractHooked;
-    }
-
-    private static boolean foreignCodeReached(ClassNode target, String handler) {
-        Map<String, MethodNode> methods = new HashMap<>();
-        for (MethodNode method : target.methods)
-            methods.put(method.name + method.desc, method);
-
-        ArrayDeque<MethodNode> queue = new ArrayDeque<>();
-        for (MethodNode method : target.methods) {
-            if (!method.name.contains(handler))
-                continue;
-            for (AbstractInsnNode insn : method.instructions) {
-                if (insn instanceof MethodInsnNode call && call.owner.equals(target.name)) {
-                    MethodNode callee = methods.get(call.name + call.desc);
-                    if (callee != null && mergedFrom(callee).isEmpty())
-                        queue.add(callee);
-                }
-            }
-        }
-        if (queue.isEmpty())
-            return true;
-
-        Set<MethodNode> seen = new HashSet<>(queue);
-        while (!queue.isEmpty()) {
-            MethodNode method = queue.poll();
-            String mixin = mergedFrom(method);
-            if (!mixin.isEmpty() && !mixin.startsWith("org.polyfrost.polydium."))
-                return true;
-            for (AbstractInsnNode insn : method.instructions) {
-                if (insn instanceof MethodInsnNode call) {
-                    if (call.owner.equals(target.name))
-                        reach(methods.get(call.name + call.desc), seen, queue);
-                } else if (insn instanceof InvokeDynamicInsnNode indy) {
-                    for (Object arg : indy.bsmArgs)
-                        if (arg instanceof Handle h && h.getOwner().equals(target.name))
-                            reach(methods.get(h.getName() + h.getDesc()), seen, queue);
-                }
-            }
-        }
-        return false;
-    }
-
-    private static void reach(MethodNode method, Set<MethodNode> seen, ArrayDeque<MethodNode> queue) {
-        if (method != null && seen.add(method))
-            queue.add(method);
     }
 
     private static boolean contains(String[] fragments, String name) {
@@ -708,11 +649,6 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.endsWith(".skyboxify.MixinSkyFeatureRenderer")) {
             // MixinExtras only wires up @WrapOperation call sites after every postApply, so inspect the class once it's fully transformed
             skyboxifyRenderer = targetClass;
-            return;
-        }
-
-        if (mixinClassName.endsWith(".MixinQuadParticleParallelExtract")) {
-            particleExtractGroup = targetClass;
             return;
         }
 

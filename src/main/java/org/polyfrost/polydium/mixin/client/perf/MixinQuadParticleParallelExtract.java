@@ -17,7 +17,6 @@ import net.minecraft.client.renderer.state.QuadParticleRenderState;
 *///?}
 import org.polyfrost.polydium.client.PolydiumToggles;
 import org.polyfrost.polydium.client.perf.ParticleParallelExtract;
-import org.polyfrost.polydium.mixin.PolydiumMixinPlugin;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -59,7 +58,7 @@ public abstract class MixinQuadParticleParallelExtract {
         Queue<Object> particles = ((ParticleGroupAccessor) this).polydium$particles();
         int tasks = ParticleParallelExtract.tasks(particles.size());
         if (this.polydium$isShadow || tasks < 2 || !PolydiumToggles.particleParallelExtract || !RenderSystem.isOnRenderThread()
-                || !ParticleParallelExtract.vanillaOnly(particles) || PolydiumMixinPlugin.particleExtractHooked()) {
+                || !ParticleParallelExtract.vanillaOnly(particles)) {
             return original.call(frustum, camera, partialTick);
         }
 
