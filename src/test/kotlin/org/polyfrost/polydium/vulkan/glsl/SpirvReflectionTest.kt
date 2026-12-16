@@ -2,6 +2,7 @@ package org.polyfrost.polydium.vulkan.glsl
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.Test
 import org.lwjgl.system.MemoryStack
 import org.lwjgl.system.MemoryUtil
@@ -9,6 +10,11 @@ import org.lwjgl.util.shaderc.Shaderc
 import org.lwjgl.util.spvc.Spvc
 import org.lwjgl.util.spvc.SpvcReflectedResource
 import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.nio.file.Files
+import java.nio.file.Path
+import kotlin.io.path.isDirectory
+import kotlin.io.path.listDirectoryEntries
 
 class SpirvReflectionTest {
     private data class Entry(val name: String, val offset: Int, val extra: Int)
@@ -67,8 +73,26 @@ class SpirvReflectionTest {
         Shaderc.shaderc_fragment_shader,
     )
 
-    private fun assertMatchesSpvc(source: String, kind: Int) {
-        val spirv = compile(source, kind)
+    @Test
+    fun `matches spvc on cached game shaders`() {
+        val dir = System.getenv("POLYDIUM_SPIRV_CORPUS")?.let(Path::of)
+        assumeTrue(dir != null && dir.isDirectory())
+        val files = dir!!.listDirectoryEntries("*.spv")
+        for (file in files) {
+            val bytes = Files.readAllBytes(file)
+            val spirv = MemoryUtil.memAlloc(bytes.size - 8).put(bytes, 8, bytes.size - 8).flip()
+            if (spirv.order(ByteOrder.LITTLE_ENDIAN).getInt(0) != 0x07230203) {
+                MemoryUtil.memFree(spirv)
+                continue
+            }
+            assertMatchesSpvc(spirv, file.fileName.toString(), requireResources = false)
+        }
+        println("SpirvReflection matched spvc on ${files.size} cached shaders")
+    }
+
+    private fun assertMatchesSpvc(source: String, kind: Int) = assertMatchesSpvc(compile(source, kind), "test", requireResources = true)
+
+    private fun assertMatchesSpvc(spirv: ByteBuffer, label: String, requireResources: Boolean) {
         try {
             val reflection = SpirvReflection.parse(spirv.asIntBuffer())
             val ours = mapOf(
@@ -79,8 +103,8 @@ class SpirvReflectionTest {
             )
             val theirs = spvc(spirv)
             for ((kindName, expected) in theirs) {
-                assertTrue(expected.isNotEmpty() || kindName == "uniform buffers", "spvc found no $kindName")
-                assertEquals(expected, ours[kindName], kindName)
+                if (requireResources) assertTrue(expected.isNotEmpty() || kindName == "uniform buffers", "spvc found no $kindName")
+                assertEquals(expected, ours[kindName], "$label $kindName")
             }
         } finally {
             MemoryUtil.memFree(spirv)
