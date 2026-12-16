@@ -1,5 +1,5 @@
 ## Unreleased changes
-- Fixed the game crashing at Vulkan startup on Minecraft 1.21.11 and 26.1 when Windows Smart App Control blocks spirv-cross.dll
+- Fixed the game crashing at startup on Minecraft 1.21.11 and 26.1 when Windows Smart App Control blocks one of Vulkan's libraries; the game now falls back to OpenGL
 
 ## 1.4.44
 - Fixed Entity Texture Features random and dyed textures (such as Fresh Animations sheep) all showing as one variant
