@@ -3,34 +3,42 @@ package org.polyfrost.polydium.mixin.client;
 //? if >= 26.3 {
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.mojang.renderpearl.api.pipeline.ShaderType;
-import com.mojang.renderpearl.util.ShaderCompileException;
 //? if >= 26.4 {
-import com.mojang.blaze3d.pipeline.GlslCompiler;
+import com.mojang.blaze3d.pipeline.PipelineBuilder;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.ShaderSource;
-import com.mojang.renderpearl.api.device.DeviceInfo;
+import com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline;
+import com.mojang.renderpearl.api.pipeline.RenderPassLayout;
 //?} else {
-/*import com.mojang.renderpearl.api.pipeline.ShaderSource;
-import com.mojang.renderpearl.api.pipeline.SpvModule;
-import com.mojang.renderpearl.frontend.shaders.GlslCompiler;
+/*import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.ShaderSource;
+import com.mojang.renderpearl.backend.api.BackendRenderPipeline;
+import com.mojang.renderpearl.frontend.shaders.PipelineBuilder;
+import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ReferenceArrayList;
 *///?}
-import net.minecraft.client.renderer.ShaderDefines;
 import org.polyfrost.polydium.client.LegacyCoreShaders;
 import org.spongepowered.asm.mixin.Mixin;
 
-import java.nio.ByteBuffer;
-
-@Mixin(GlslCompiler.class)
+@Mixin(PipelineBuilder.class)
 public abstract class MixinLegacyCoreShaderCompile {
     //? if >= 26.4 {
-    @WrapMethod(method = "compileToSpv")
-    private ByteBuffer polydium$fallBackOnFailure(String name, String source, ShaderType type, ShaderDefines shaderDefines, ShaderSource shaderSource, DeviceInfo deviceInfo, Operation<ByteBuffer> original) throws ShaderCompileException {
-        return LegacyCoreShaders.compile(name, source, type, shaderSource, (src, sources) -> original.call(name, src, type, shaderDefines, sources, deviceInfo));
+    @WrapMethod(method = "compilePipeline(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lcom/mojang/renderpearl/api/pipeline/RenderPassLayout$Subpass;Lcom/mojang/blaze3d/pipeline/ShaderSource;)Lcom/mojang/renderpearl/api/pipeline/CompiledRenderPipeline$Pending;")
+    private CompiledRenderPipeline.Pending polydium$fallBackOnFailure(RenderPipeline pipeline, RenderPassLayout.Subpass subpass, ShaderSource source, Operation<CompiledRenderPipeline.Pending> original) {
+        CompiledRenderPipeline.Pending result = LegacyCoreShaders.compile(pipeline.getLocation(), source, src -> {
+            CompiledRenderPipeline.Pending pending = original.call(pipeline, subpass, src);
+            return pending == CompiledRenderPipeline.Pending.NULL ? null : pending;
+        });
+        return result == null ? CompiledRenderPipeline.Pending.NULL : result;
     }
     //?} else {
-    /*@WrapMethod(method = "compileToSpv")
-    private SpvModule polydium$fallBackOnFailure(String name, String source, ShaderType type, ShaderDefines shaderDefines, ShaderSource shaderSource, Operation<SpvModule> original) throws ShaderCompileException {
-        return LegacyCoreShaders.compile(name, source, type, shaderSource, (src, sources) -> original.call(name, src, type, shaderDefines, sources));
+    /*@WrapMethod(method = "generateBackendCreateInfo")
+    private BackendRenderPipeline.CreateInfo polydium$fallBackOnFailure(RenderPipeline pipeline, ShaderSource source, ReferenceArrayList<BackendRenderPipeline.CreateInfo.Shader> shaders, Object2IntOpenHashMap<String> uniforms, Operation<BackendRenderPipeline.CreateInfo> original) {
+        return LegacyCoreShaders.compile(pipeline.getLocation(), source, src -> {
+            shaders.clear();
+            uniforms.clear();
+            return original.call(pipeline, src, shaders, uniforms);
+        });
     }
     *///?}
 }
