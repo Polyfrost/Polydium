@@ -222,6 +222,8 @@
     "client.perf.ParticleGroupAccessor",
     //? if >= 1.21.10
     "client.perf.MixinQuadParticleParallelExtract",
+    //? if >= 1.21.10
+    "client.perf.MixinParticleFastExtract",
     //? if >= 26.2
     "client.perf.MixinStagedVertexBufferPool",
     //? if >= 26.2

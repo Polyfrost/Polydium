@@ -76,6 +76,9 @@ public class PolydiumToggles {
     //? if >= 1.21.10
     @Switch(title = "Parallel Particle Extraction", description = "Collects large particle groups for drawing on several threads.")
     public static boolean particleParallelExtract = true;
+    //? if >= 1.21.10
+    @Switch(title = "Fast Particle Extraction", description = "Writes plain quad particles straight into the frame's particle list, skipping the per-particle hook chain where the hooks would change nothing.")
+    public static boolean particleFastExtract = true;
     @Switch(title = "Direct Model Part Rendering", description = "Renders an entity model's child parts directly instead of through each part's full render call.")
     public static boolean modelFastChildren = true;
     @Switch(title = "Synced Data Copies", description = "Reads entity flags, custom names and display view ranges from plain copies instead of the synced entity data table.")
