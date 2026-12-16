@@ -314,6 +314,12 @@ public final class EarlyVulkan implements LanguageAdapter {
                 Path options = FabricLoader.getInstance().getGameDir().resolve("options.txt");
                 boolean exists = Files.exists(options);
                 List<String> lines = exists ? Files.readAllLines(options) : packOptions();
+                //? if >= 26.2 {
+                // The launcher edits options.txt without touching the graphics-api file, so the game's own line wins
+                for (String line : lines)
+                    if (line.startsWith(KEY))
+                        vulkan = line.contains("vulkan");
+                //?}
                 unclean = lines.contains("startedCleanly:false");
                 startFailed = unclean && exists && !lines.equals(packOptions());
             } catch (IOException ignored) {

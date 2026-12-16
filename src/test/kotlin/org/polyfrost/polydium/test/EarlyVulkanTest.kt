@@ -443,6 +443,20 @@ class EarlyVulkanTest {
         assertTrue(EarlyVulkan.vulkanAtStartup())
     }
 
+    //? if >= 26.2 {
+    @Test
+    fun backendChangedOutsideTheGameDecidesVulkanStart() {
+        EarlyVulkan.setGraphicsApi("default")
+        Files.writeString(options, "version:${EarlyVulkan.BACKEND_FIX_VERSION}\npreferredGraphicsBackend:\"vulkan\"\nstartedCleanly:true\n")
+        assertTrue(EarlyVulkan.vulkanAtStartup())
+
+        resetStartupCheck()
+        EarlyVulkan.setGraphicsApi("vulkan")
+        Files.writeString(options, "version:${EarlyVulkan.BACKEND_FIX_VERSION}\npreferredGraphicsBackend:\"opengl\"\nstartedCleanly:true\n")
+        assertFalse(EarlyVulkan.vulkanAtStartup())
+    }
+    //?}
+
     @Test
     fun savedGraphicsApiBeatsPackGraphicsApi() {
         Files.createDirectories(extraGraphicsApi.parent)
