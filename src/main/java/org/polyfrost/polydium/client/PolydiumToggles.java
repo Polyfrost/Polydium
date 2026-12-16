@@ -51,6 +51,9 @@ public class PolydiumToggles {
     //? if >= 1.21.8
     @Switch(title = "Occlusion Culling", description = "Skips chunk sections hidden behind nearer terrain when the GPU is the bottleneck.")
     public static boolean occlusionCulling = true;
+    //? if >= 1.21.8
+    @Switch(title = "Occlusion Reprojection Without Waiting", description = "When the camera moves, the render thread shares the occlusion depth reprojection with helper threads that are already running instead of waiting for idle ones to wake up. Same result.")
+    public static boolean occlusionReprojectClaim = true;
     public static boolean skipItemQuadStack = true;
     @Switch(title = "Entity Outline Scissor", description = "Runs the glowing outline post passes only over the screen area the outlines can reach.")
     public static boolean outlineScissor = true;
