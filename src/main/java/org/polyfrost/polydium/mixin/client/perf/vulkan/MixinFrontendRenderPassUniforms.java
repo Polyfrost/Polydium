@@ -127,7 +127,7 @@ public abstract class MixinFrontendRenderPassUniforms implements TextureList.Bin
     }
 
     @WrapMethod(method = "setPipeline")
-    private void polydium$skipRebind(CompiledRenderPipeline pipeline, Operation<Void> original) {
+    private void polydium$inline$skipRebind(CompiledRenderPipeline pipeline, Operation<Void> original) {
         boolean tracked = this.polydium$tracksBackend();
         //? if >= 26.4 {
         // nextSubpass unbinds the pipeline, so the next subpass binds it again
@@ -153,14 +153,14 @@ public abstract class MixinFrontendRenderPassUniforms implements TextureList.Bin
     //? if < 26.4 {
     /*// ordinal 2 is the attachment loop bound; returning 0 skips re-validating a pipeline already checked in this pass
     @ModifyExpressionValue(method = "setPipeline", at = @At(value = "INVOKE", target = "Ljava/util/List;size()I", ordinal = 2))
-    private int polydium$skipValidatedAttachments(int attachments, @Local(argsOnly = true) CompiledRenderPipeline pipeline) {
+    private int polydium$skipValidatedAttachments(int attachments, CompiledRenderPipeline pipeline) {
         return this.polydium$tracksBackend() && ((PipelineUniforms) pipeline).polydium$validatedPass() == this.polydium$pass() ? 0 : attachments;
     }
     *///?}
 
     @WrapOperation(method = "setPipeline", at = @At(value = "INVOKE", target = "Ljava/util/HashMap;forEach(Ljava/util/function/BiConsumer;)V"))
     private void polydium$applyPipelineUniforms(HashMap<String, Object> uniforms, BiConsumer<String, Object> action, Operation<Void> original,
-                                                @Local(argsOnly = true) CompiledRenderPipeline pipeline) {
+                                                CompiledRenderPipeline pipeline) {
         if (!this.polydium$tracksBackend()) {
             original.call(uniforms, action);
             return;
@@ -184,7 +184,7 @@ public abstract class MixinFrontendRenderPassUniforms implements TextureList.Bin
         at = @At(value = "NEW", target = "(Lcom/mojang/renderpearl/api/textures/GpuTextureView;Lcom/mojang/renderpearl/api/textures/GpuSampler;)Lcom/mojang/renderpearl/util/TextureViewAndSampler;")
     )
     private TextureViewAndSampler polydium$reuseBoundTexture(GpuTextureView textureView, GpuSampler sampler, Operation<TextureViewAndSampler> original,
-                                                             @Local(argsOnly = true) String name) {
+                                                             String name) {
         if (!this.polydium$tracksBackend()) {
             return original.call(textureView, sampler);
         }
