@@ -1,7 +1,10 @@
 package org.polyfrost.polydium.mixin.client;
 
 //? if >= 26.2 {
-import com.mojang.renderpearl.frontend.shaders.GlslCompiler;
+//? if >= 26.4 {
+import com.mojang.blaze3d.pipeline.GlslCompiler;
+//?} else
+//import com.mojang.renderpearl.frontend.shaders.GlslCompiler;
 import org.polyfrost.polydium.client.GlslLines;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

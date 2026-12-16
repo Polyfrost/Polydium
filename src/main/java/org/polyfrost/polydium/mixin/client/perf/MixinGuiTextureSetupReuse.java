@@ -4,10 +4,8 @@ package org.polyfrost.polydium.mixin.client.perf;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.mojang.blaze3d.systems.RenderSystem;
-//? if >= 1.21.11 {
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuSampler;
-//?}
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.render.TextureSetup;
@@ -24,7 +22,6 @@ public abstract class MixinGuiTextureSetupReuse {
     @Unique
     private static int polydium$nextSlot;
 
-    //? if >= 1.21.11 {
     @WrapMethod(method = "singleTextureWithLightmap")
     private static TextureSetup polydium$reuseLastSetup(GpuTextureView texture, GpuSampler sampler, Operation<TextureSetup> original) {
 
@@ -52,30 +49,6 @@ public abstract class MixinGuiTextureSetupReuse {
 
         return setup;
     }
-    //?} else {
-    /*@WrapMethod(method = "singleTextureWithLightmap")
-    private static TextureSetup polydium$reuseLastSetup(GpuTextureView texture, Operation<TextureSetup> original) {
-
-        GpuTextureView lightmap = Minecraft.getInstance().gameRenderer.lightTexture().getTextureView();
-        TextureSetup[] setups = polydium$setups;
-        int start = polydium$lastHit;
-
-        for (int i = 0; i < setups.length; i++) {
-            int slot = (start + i) & (setups.length - 1);
-            TextureSetup cached = setups[slot];
-            if (cached != null && cached.texure0() == texture && cached.texure2() == lightmap) {
-                polydium$lastHit = slot;
-                return cached;
-            }
-        }
-
-        TextureSetup setup = original.call(texture);
-
-        polydium$store(setup);
-
-        return setup;
-    }
-    *///?}
 
     @Unique
     private static void polydium$store(TextureSetup setup) {

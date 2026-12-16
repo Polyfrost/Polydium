@@ -1,0 +1,32 @@
+package org.polyfrost.polydium.mixin.client.perf;
+
+//? if < 1.21.11 {
+/*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.FogRenderer;
+import net.minecraft.util.CubicSampler;
+import net.minecraft.world.phys.Vec3;
+import org.polyfrost.polydium.client.perf.BiomeColorMemo;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+
+@Mixin(FogRenderer.class)
+public abstract class MixinFogColorMemo {
+    @WrapOperation(
+            method = "setupColor",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/util/CubicSampler;gaussianSampleVec3(Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/util/CubicSampler$Vec3Fetcher;)Lnet/minecraft/world/phys/Vec3;")
+    )
+    private static Vec3 polydium$memoFogSample(Vec3 pos, CubicSampler.Vec3Fetcher fetcher, Operation<Vec3> original, @Local(argsOnly = true) ClientLevel level) {
+        return polydium$sample(pos, fetcher, original, level);
+    }
+
+    @Unique
+    private static Vec3 polydium$sample(Vec3 pos, CubicSampler.Vec3Fetcher fetcher, Operation<Vec3> original, ClientLevel level) {
+        Vec3 cached = BiomeColorMemo.FOG.get(level, pos);
+        return cached != null ? cached : BiomeColorMemo.FOG.put(level, pos, original.call(pos, fetcher));
+    }
+}
+*///?}

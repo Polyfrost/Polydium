@@ -1,29 +1,36 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
+import org.polyfrost.polydium.client.perf.BlockEntityCullBox;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 //? if >= 1.21.10 {
 import com.bawnorton.mixinsquared.TargetHandler;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.AABB;
-import org.polyfrost.polydium.client.perf.BlockEntityCullBox;
-import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
-import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Coerce;
-import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+//?}
 
 // Entity Culling builds two AABBs per block entity per frame for its frustum test
 @Mixin(value = BlockEntityRenderDispatcher.class, priority = 1500)
 public abstract class MixinEntityCullingBlockEntityBox {
+    @Inject(method = "onResourceManagerReload", at = @At("RETURN"))
+    private void polydium$invalidateCullBoxes(CallbackInfo ci) {
+        BlockEntityCullBox.RENDERER_EPOCH.incrementAndGet();
+    }
+
+    //? if >= 1.21.10 {
     private static final String POLYDIUM$MIXIN = "dev.tr7zw.entityculling.mixin.BlockEntityRenderDispatcherMixin";
 
     @Shadow
@@ -31,11 +38,6 @@ public abstract class MixinEntityCullingBlockEntityBox {
 
     @Unique
     private BlockEntity polydium$cullTarget;
-
-    @Inject(method = "onResourceManagerReload", at = @At("RETURN"))
-    private void polydium$invalidateCullBoxes(CallbackInfo ci) {
-        BlockEntityCullBox.RENDERER_EPOCH.incrementAndGet();
-    }
 
     @TargetHandler(mixin = POLYDIUM$MIXIN, name = "tryExtractRenderState")
     @WrapOperation(method = "@MixinSquared:Handler", at = @At(value = "INVOKE", target = "Ldev/tr7zw/entityculling/EntityCullingModBase;setupAABB(Lnet/minecraft/world/level/block/entity/BlockEntity;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/phys/AABB;"), require = 0, expect = 0)
@@ -68,5 +70,5 @@ public abstract class MixinEntityCullingBlockEntityBox {
         }
         return frustum.isVisible(box);
     }
+    //?}
 }
-//?}

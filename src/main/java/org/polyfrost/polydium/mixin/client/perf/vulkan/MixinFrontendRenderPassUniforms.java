@@ -32,7 +32,7 @@ import java.util.function.BiConsumer;
 /*import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.renderpearl.backend.vulkan.VulkanRenderPass;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
@@ -129,7 +129,11 @@ public abstract class MixinFrontendRenderPassUniforms implements TextureList.Bin
     @WrapMethod(method = "setPipeline")
     private void polydium$skipRebind(CompiledRenderPipeline pipeline, Operation<Void> original) {
         boolean tracked = this.polydium$tracksBackend();
-        if (tracked && pipeline != null && pipeline == this.polydium$requestedPipeline) {
+        //? if >= 26.4 {
+        // nextSubpass unbinds the pipeline, so the next subpass binds it again
+        if (tracked && pipeline != null && pipeline == this.polydium$requestedPipeline && pipeline == this.boundPipeline) {
+        //?} else
+        //if (tracked && pipeline != null && pipeline == this.polydium$requestedPipeline) {
             this.constantsPushed = false;
             return;
         }
@@ -146,11 +150,13 @@ public abstract class MixinFrontendRenderPassUniforms implements TextureList.Bin
         }
     }
 
-    // ordinal 2 is the attachment loop bound; returning 0 skips re-validating a pipeline already checked in this pass
+    //? if < 26.4 {
+    /*// ordinal 2 is the attachment loop bound; returning 0 skips re-validating a pipeline already checked in this pass
     @ModifyExpressionValue(method = "setPipeline", at = @At(value = "INVOKE", target = "Ljava/util/List;size()I", ordinal = 2))
     private int polydium$skipValidatedAttachments(int attachments, @Local(argsOnly = true) CompiledRenderPipeline pipeline) {
         return this.polydium$tracksBackend() && ((PipelineUniforms) pipeline).polydium$validatedPass() == this.polydium$pass() ? 0 : attachments;
     }
+    *///?}
 
     @WrapOperation(method = "setPipeline", at = @At(value = "INVOKE", target = "Ljava/util/HashMap;forEach(Ljava/util/function/BiConsumer;)V"))
     private void polydium$applyPipelineUniforms(HashMap<String, Object> uniforms, BiConsumer<String, Object> action, Operation<Void> original,
@@ -294,7 +300,7 @@ public abstract class MixinFrontendRenderPassUniforms {
         method = {
             "setUniform(Ljava/lang/String;Lcom/mojang/renderpearl/api/buffers/GpuBuffer;)V",
             "setUniform(Ljava/lang/String;Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;)V",
-            /^? if >= 1.21.11 {^/"bindTexture"/^?} else {^//^"bindSampler"^//^?}^/
+"bindTexture"
         },
         at = @At(value = "INVOKE", target = "Ljava/util/HashMap;put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;")
     )
@@ -308,7 +314,7 @@ public abstract class MixinFrontendRenderPassUniforms {
         method = {
             "setUniform(Ljava/lang/String;Lcom/mojang/renderpearl/api/buffers/GpuBuffer;)V",
             "setUniform(Ljava/lang/String;Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;)V",
-            /^? if >= 1.21.11 {^/"bindTexture"/^?} else {^//^"bindSampler"^//^?}^/
+"bindTexture"
         },
         at = @At(value = "INVOKE", target = "Ljava/util/Set;add(Ljava/lang/Object;)Z")
     )

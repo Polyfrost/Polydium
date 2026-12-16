@@ -46,23 +46,15 @@ public abstract class MixinDirectVertexGlyph {
 
     //? if >= 1.21.4 {
     @WrapOperation(
-            //? if >= 1.21.8 {
             method = "renderChar",
-            //?} else {
-            /*method = {"renderChar", "render(ZFFLorg/joml/Matrix4f;Lcom/mojang/blaze3d/vertex/VertexConsumer;IZI)V"},
-            *///?}
             //? if >= 26.1 {
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/font/glyphs/BakedSheetGlyph;render(ZFFFLorg/joml/Matrix4fc;Lcom/mojang/blaze3d/vertex/VertexConsumer;IZI)V")
     )
     private void polydium$writeGlyphIntoTarget(BakedSheetGlyph glyph, boolean italic, float x, float y, float z, Matrix4fc pose,
-            //?} else if >= 1.21.10 {
+            //?} else {
             /*at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/font/glyphs/BakedSheetGlyph;render(ZFFFLorg/joml/Matrix4f;Lcom/mojang/blaze3d/vertex/VertexConsumer;IZI)V")
     )
     private void polydium$writeGlyphIntoTarget(BakedSheetGlyph glyph, boolean italic, float x, float y, float z, Matrix4f pose,
-            *///?} else {
-            /*at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/font/glyphs/BakedGlyph;render(ZFFFLorg/joml/Matrix4f;Lcom/mojang/blaze3d/vertex/VertexConsumer;IZI)V")
-    )
-    private void polydium$writeGlyphIntoTarget(BakedGlyph glyph, boolean italic, float x, float y, float z, Matrix4f pose,
             *///?}
                                                VertexConsumer builder, int color, boolean bold, int light, Operation<Void> original) {
         long pointer = DirectVertexBuffers.reserve(builder, GlyphVertex.FORMAT, GlyphVertex.STRIDE, 4);
@@ -75,7 +67,8 @@ public abstract class MixinDirectVertexGlyph {
             this.polydium$writeQuad(pointer, false, italic, x, y, z, pose, color, bold, light);
             return;
         }
-        VertexBufferWriter writer = VertexBufferWriter.tryOf(builder);
+        //~ if >= 26.4 'tryOf(' -> 'sodium$tryOf('
+        VertexBufferWriter writer = VertexBufferWriter.sodium$tryOf(builder);
         if (writer == null) {
             original.call(glyph, italic, x, y, z, pose, builder, color, bold, light);
             return;
@@ -84,7 +77,8 @@ public abstract class MixinDirectVertexGlyph {
         try (MemoryStack stack = MemoryStack.stackPush()) {
             long buffer = stack.nmalloc(4 * GlyphVertex.STRIDE);
             this.polydium$writeQuad(buffer, lit, italic, x, y, z, pose, color, bold, light);
-            writer.push(stack, buffer, 4, lit ? GlyphVertex.FORMAT : DefaultVertexFormat.POSITION_TEX_COLOR);
+            //~ if >= 26.4 'push(' -> 'sodium$push('
+            writer.sodium$push(stack, buffer, 4, lit ? GlyphVertex.FORMAT : DefaultVertexFormat.POSITION_TEX_COLOR);
         }
     }
     //?} else {

@@ -5,7 +5,7 @@ package org.polyfrost.polydium.client.perf;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import net.minecraft.client.Minecraft;
@@ -16,11 +16,14 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.Identifier;
 import org.joml.Matrix3x2fc;
 import org.joml.Matrix4f;
-import org.polyfrost.polydium.mixin.client.perf.GuiItemGlintPipelinesAccessor;
-//? if >= 1.21.11 {
-import net.minecraft.client.renderer.rendertype.TextureTransform;
+//? if >= 26.4 {
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 //?} else
-//import org.polyfrost.polydium.mixin.client.perf.GuiItemGlintTexturingInvoker;
+//import org.polyfrost.polydium.mixin.client.perf.GuiItemGlintPipelinesAccessor;
+import net.minecraft.client.renderer.rendertype.TextureTransform;
 //? if >= 26.1 {
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import net.minecraft.client.renderer.state.gui.BlitRenderState;
@@ -33,8 +36,6 @@ import net.minecraft.client.gui.render.state.GuiElementRenderState;
 import net.minecraft.client.renderer.BindGroupLayouts;
 //?} else
 //import com.mojang.blaze3d.shaders.UniformType;
-//? if = 1.21.8
-//import com.mojang.blaze3d.platform.DepthTestFunction;
 
 public final class GuiItemGlint {
     public static boolean withoutFoil;
@@ -84,13 +85,8 @@ public final class GuiItemGlint {
         transformed = true;
         //? if >= 26.2 {
         Matrix4f matrix = TextureTransform.GLINT_TEXTURING.createMatrix();
-        //?} elif >= 1.21.11 {
+        //?} else {
         /*Matrix4f matrix = TextureTransform.GLINT_TEXTURING.getMatrix();
-        *///?} else {
-        /*Matrix4f previous = RenderSystem.getTextureMatrix();
-        GuiItemGlintTexturingInvoker.polydium$setupGlintTexturing(8.0F);
-        Matrix4f matrix = RenderSystem.getTextureMatrix();
-        RenderSystem.setTextureMatrix(previous);
         *///?}
         m00 = matrix.m00();
         m10 = matrix.m10();
@@ -101,12 +97,9 @@ public final class GuiItemGlint {
     }
 
     private static TextureSetup textures(GpuTextureView atlas) {
-        GpuTextureView glint = Minecraft.getInstance().getTextureManager().getTexture(TEXTURE).getTextureView();
+        GpuTextureView glint = Minecraft.getInstance().getTextureManager().getTexture(TEXTURE)./*? if >= 26.4 {*/textureView()/*?} else {*//*getTextureView()*//*?}*/;
         if (textures == null || textures.texure0() != atlas || textures.texure1() != glint) {
-            //? if >= 1.21.11 {
             textures = TextureSetup.doubleTexture(atlas, RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST), glint, RenderSystem.getSamplerCache().getRepeat(FilterMode.LINEAR));
-            //?} else
-            //textures = TextureSetup.doubleTexture(atlas, glint);
         }
         return textures;
     }
@@ -119,7 +112,21 @@ public final class GuiItemGlint {
 
     // Built after vanilla's pipelines, so it sorts after the item blits of its GUI layer
     private static final class Pipeline {
-        static final RenderPipeline GLINT = RenderPipeline.builder(GuiItemGlintPipelinesAccessor.polydium$guiTexturedSnippet())
+        //? if >= 26.4 {
+        static final GuiPipeline GLINT = GuiPipeline.of(() -> RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
+            .withBindGroupLayout(BindGroupLayouts.PROJECTION)
+            .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+            .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
+            .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
+            .withPrimitiveTopology(PrimitiveTopology.QUADS)
+            .withLocation(Identifier.fromNamespaceAndPath("polydium", "pipeline/gui_item_glint"))
+            .withVertexShader(Identifier.fromNamespaceAndPath("polydium", "core/gui_item_glint"))
+            .withFragmentShader(Identifier.fromNamespaceAndPath("polydium", "core/gui_item_glint"))
+            .withBindGroupLayout(BindGroupLayouts.SAMPLER1)
+            .withColorTargetState(new ColorTargetState(BlendFunction.GLINT))
+            .build());
+        //?} else {
+        /*static final RenderPipeline GLINT = RenderPipeline.builder(GuiItemGlintPipelinesAccessor.polydium$guiTexturedSnippet())
             .withLocation(Identifier.fromNamespaceAndPath("polydium", "pipeline/gui_item_glint"))
             //~ if < 26.3 '"core/gui_item_glint"' -> '"core/gui_item_glint_legacy"' {
             .withVertexShader(Identifier.fromNamespaceAndPath("polydium", "core/gui_item_glint"))
@@ -133,10 +140,8 @@ public final class GuiItemGlint {
             .withColorTargetState(new ColorTargetState(BlendFunction.GLINT))
             //?} else
             //.withBlend(BlendFunction.GLINT)
-            // z holds the tint, so turn off 1.21.8's depth test
-            //? if = 1.21.8
-            //.withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST).withDepthWrite(false)
             .build();
+        *///?}
     }
 
     private static final class Overlay implements GuiElementRenderState {
@@ -151,7 +156,6 @@ public final class GuiItemGlint {
         }
 
         @Override
-        //~ if < 1.21.10 'consumer)' -> 'consumer, float depth)'
         public void buildVertices(VertexConsumer consumer) {
             BlitRenderState b = this.blit;
             TextureAtlasSprite s = this.sprite;
@@ -171,7 +175,7 @@ public final class GuiItemGlint {
         }
 
         @Override
-        public RenderPipeline pipeline() {
+        public /*? if >= 26.4 {*/GuiPipeline/*?} else {*//*RenderPipeline*//*?}*/ pipeline() {
             return Pipeline.GLINT;
         }
 

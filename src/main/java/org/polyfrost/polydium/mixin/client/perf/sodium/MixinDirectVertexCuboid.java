@@ -5,7 +5,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import net.caffeinemc.mods.sodium.api.vertex.buffer.VertexBufferWriter;
 import net.caffeinemc.mods.sodium.api.vertex.format.common.EntityVertex;
 import net.caffeinemc.mods.sodium.client.render.immediate.model.ModelCuboid;
@@ -24,13 +24,13 @@ public abstract class MixinDirectVertexCuboid {
                                                  @Local(argsOnly = true) ModelCuboid cuboid,
                                                  @Share("polydium$direct") LocalBooleanRef direct) {
         int faces = 0;
-        for (int face = 0; face < /*? if >= 1.21.8 || < 1.21.4 {*/ModelCuboid.NUM_CUBE_FACES/*?} else {*//*6*//*?}*/; face++) {
+        for (int face = 0; face < ModelCuboid.NUM_CUBE_FACES; face++) {
             if (cuboid.shouldDrawFace(face)) {
                 faces++;
             }
         }
         if (faces > 0) {
-            long pointer = DirectVertexBuffers.reserve(writer, EntityVertex.FORMAT, EntityVertex.STRIDE, faces * /*? if >= 1.21.8 || < 1.21.4 {*/ModelCuboid.NUM_FACE_VERTICES/*?} else {*//*4*//*?}*/);
+            long pointer = DirectVertexBuffers.reserve(writer, EntityVertex.FORMAT, EntityVertex.STRIDE, faces * ModelCuboid.NUM_FACE_VERTICES);
             if (pointer != 0L) {
                 direct.set(true);
                 return pointer;
@@ -42,9 +42,9 @@ public abstract class MixinDirectVertexCuboid {
     @WrapOperation(
             method = "renderCuboid",
             at = {
-                    @At(value = "INVOKE", target = "Lnet/caffeinemc/mods/sodium/api/vertex/buffer/VertexBufferWriter;push(Lorg/lwjgl/system/MemoryStack;JILcom/mojang/renderpearl/api/vertex/VertexFormat;)V"),
+                    @At(value = "INVOKE", target = "Lnet/caffeinemc/mods/sodium/api/vertex/buffer/VertexBufferWriter;push(Lorg/lwjgl/system/MemoryStack;JILcom/mojang/blaze3d/vertex/VertexFormat;)V"),
                     // Sodium 0.9.3-beta.2 and above
-                    @At(value = "INVOKE", target = "Lnet/caffeinemc/mods/sodium/api/vertex/buffer/VertexBufferWriter;sodium$push(Lorg/lwjgl/system/MemoryStack;JILcom/mojang/renderpearl/api/vertex/VertexFormat;)V")
+                    @At(value = "INVOKE", target = "Lnet/caffeinemc/mods/sodium/api/vertex/buffer/VertexBufferWriter;sodium$push(Lorg/lwjgl/system/MemoryStack;JILcom/mojang/blaze3d/vertex/VertexFormat;)V")
             }
     )
     private static void polydium$skipCopy(VertexBufferWriter writer, MemoryStack stack, long source, int count, VertexFormat format, Operation<Void> original,

@@ -1,5 +1,58 @@
-## 1.4.33
-- Marked AsyncParticles versions older than 21.11.2.6 (1.21.11), 26.1.2.8 (26.1), and 26.2.0c-alpha.4 (26.2) as incompatible
-- Removed Vulkan compatibility for Odin and Stella on Minecraft 1.21.11 and 26.1, since SkyBlock can no longer be played on these versions
-- Improved terrain rendering performance on Intel integrated GPUs by using batched multidraw instead of multi-draw indirect
-- Added an API for mods like PolyReflex to hook into the Vulkan backend
+## 1.4.44
+- Fixed Entity Texture Features random and dyed textures (such as Fresh Animations sheep) all showing as one variant
+- The Default graphics API now tries Vulkan first on Minecraft 26.4 like vanilla, also on integrated GPUs (#178)
+- Integrated GPUs now get OpenGL selected explicitly instead of being left on Default, so the graphics API setting shows what is used
+- Reduced the freeze with Bobby when the server unloads many chunks at once
+- Fixed Iris shaders rendering the world washed out on Minecraft 1.21.1 unless F3 or a highlighted inventory slot was on screen
+- Dropped support for Iris versions older than 1.12 on Minecraft 26.3
+- Fixed broken shaderpack lighting and shadows with Iris on Vulkan on Minecraft 26.3 (#185)
+- Fixed Iris shader packs that scale a pass (such as Foxy) drawing the world in a small box in the corner on Vulkan
+- Fixed the game freezing on world join with Simple Voice Chat's microphone
+- Faster GUI rendering with enchanted items, shields, compasses and clocks in the inventory or hotbar
+- Faster text rendering in lobbies with many nametags
+- Fewer framebuffer switches on OpenGL on Minecraft 1.21.11 to 26.2
+
+## 1.4.43
+- Fixed the game sitting at 1 FPS after raising render distance, and stutter when loading chunks, on Intel GPUs with Mesa (Linux) OpenGL
+- Added support for Iris on Minecraft 26.4
+- Fixed stale overlapping GUI item icons, a crash on Intel and missing shaderpack shadows on RADV with Iris on Vulkan
+- Fixed a Vulkan crash while typing commands
+- Fixed a crash after Save and Quit on Minecraft 26.3
+- Fixed a crash with Vitrail on Minecraft 26.3
+- Fixed a Vulkan crash with RenderScale on Minecraft 26.3
+- Fixed a Vulkan crash with Salt's SSAA and upscaling
+- Fixed Alt+Tab showing the last frame instead of the desktop in exclusive fullscreen on Vulkan
+- Fixed Cubes Without Borders switching players from Borderless to Exclusive fullscreen
+- Fixed clicks being dropped during resource reloads on the title screen
+- Ported Noxesium's vanilla bug fixes (piston AO flicker, rider teleport desync, MC-301281, mouse button resync, MC-577, creative tab page clamp)
+- Faster model loading on item-heavy resource packs
+- Occlusion culling reacts sooner when a block is close to the camera
+- Capture-Friendly Borderless now states its FPS cost
+
+## 1.4.42
+- Sodium Extra's FPS counter no longer does work until its overlay is turned on
+
+## 1.4.41
+- Fixed Minecraft 26.4 resetting Vulkan to Default in a shared options.txt, which made older versions fall back to OpenGL. Instances that were already reset get Vulkan back once
+- Fixed a crash on startup with CWB on Minecraft 26.4
+- Fixed a crash on startup with zakoopt
+- Fixed Essential crashing on Vulkan on Minecraft 1.21.11 and 26.1
+- Fixed a crash on Minecraft 26.2 with Vulkan when a resource pack shader fails to compile
+
+## 1.4.40
+- Added support for Minecraft 26.4, including Sodium 0.9.4 but not Iris yet
+- Improved recovery when the game didn't finish starting on Vulkan
+
+## 1.4.39
+- Fixed a crash on Vulkan when a resource pack shader fails to compile
+
+## 1.4.38
+- Added support for Sodium 0.9.4 on Minecraft 26.1.2 and 26.2, and Sodium 0.8.14 on Minecraft 1.21.1
+- Improved particle rendering performance by collecting large particle groups on several threads
+- Improved entity rendering performance
+- Improved OpenGL performance on Minecraft 26.3 by skipping redundant framebuffer switches
+- Added an option to keep persistent buffers on NVIDIA with OpenGL on Minecraft 26.3 (off by default)
+
+## 1.4.37
+- Fixed a crash on OpenGL with mods that use Render Chest for glow such as SBO, Skyblocker, and SkyHanni
+- Fixed glow from mods that use Render Chest such as SBO, Skyblocker, and SkyHanni not working

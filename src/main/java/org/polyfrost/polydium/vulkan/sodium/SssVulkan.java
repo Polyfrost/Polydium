@@ -1,6 +1,6 @@
 package org.polyfrost.polydium.vulkan.sodium;
 
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.buffers.Std140Builder;
 import net.minecraft.client.renderer.DynamicUniformStorage;
 import org.polyfrost.polydium.compat.Mods;

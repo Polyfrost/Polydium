@@ -1,8 +1,9 @@
 package org.polyfrost.polydium.client.perf;
 
 //? if >= 1.21.8 && < 26.2 {
-/*import com.mojang.blaze3d.buffers.GpuFence;
+/*import com.mojang.renderpearl.api.commands.GpuFence;
 import com.mojang.blaze3d.systems.RenderSystem;
+import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import java.util.function.Supplier;
 import org.lwjgl.opengl.GL11;
 
@@ -10,9 +11,15 @@ public final class FenceBatcher {
     static Supplier<GpuFence> factory = () -> RenderSystem.getDevice().createCommandEncoder().createFence();
     static Runnable glFlush = GL11::glFlush;
 
+    private static final ReferenceOpenHashSet<Object> owners = new ReferenceOpenHashSet<>();
     private static Batch pending;
+    private static int epoch;
 
-    public static GpuFence defer() {
+    public static GpuFence defer(Object owner) {
+        if (!owners.add(owner)) {
+            flush();
+            owners.add(owner);
+        }
         if (pending == null) {
             pending = new Batch();
         }
@@ -20,7 +27,12 @@ public final class FenceBatcher {
         return new Handle(pending);
     }
 
+    public static void swapped() {
+        epoch++;
+    }
+
     public static void flush() {
+        owners.clear();
         Batch batch = pending;
         if (batch == null) {
             return;
@@ -28,12 +40,14 @@ public final class FenceBatcher {
         pending = null;
         if (batch.refs > 0) {
             batch.fence = factory.get();
+            batch.epoch = epoch;
         }
     }
 
     private static final class Batch {
         GpuFence fence;
         int refs;
+        int epoch;
         boolean signaled;
     }
 
@@ -52,8 +66,11 @@ public final class FenceBatcher {
             }
             if (b.fence == null) {
                 flush();
-                // the fence was only just queued, and drivers like Intel's and Apple's never signal it before a flush
+            }
+            if (b.epoch == epoch) {
+                // the fence is still queued, and drivers like Intel's and Apple's never signal it before a flush
                 glFlush.run();
+                epoch++;
             }
             return b.signaled = b.fence.awaitCompletion(timeout);
         }

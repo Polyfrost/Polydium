@@ -5,15 +5,10 @@ package org.polyfrost.polydium.client.perf;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.commands.RenderPass;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
-//? if >= 1.21.11 {
 import com.mojang.renderpearl.api.textures.FilterMode;
-//?} else {
-/*import com.mojang.blaze3d.textures.AddressMode;
-import com.mojang.blaze3d.textures.FilterMode;
-*///?}
 //? if >= 26.1 {
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.CompareOp;
@@ -27,7 +22,7 @@ import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 //?} else {
 /*import com.mojang.blaze3d.textures.TextureFormat;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.OptionalInt;
 *///?}
 //? if >= 26.3 {
@@ -35,6 +30,8 @@ import com.mojang.renderpearl.api.pipeline.UniformType;
 import com.mojang.renderpearl.backend.opengl.GlTexture;
 //?} else
 /*import com.mojang.blaze3d.opengl.GlTexture;*/
+//? if >= 26.4
+import net.minecraft.client.renderer.RenderPassLayouts;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
@@ -65,7 +62,10 @@ public final class DhLodDepth {
         .withVertexShader(Identifier.fromNamespaceAndPath("polydium", "core/occlusion_depth"))
         .withFragmentShader(Identifier.fromNamespaceAndPath("polydium", "core/dh_lod_depth"))
         .withShaderDefine("REVERSED_DEPTH")
-        .withColorTargetState(new ColorTargetState(Optional.empty(), ColorTargetState.DEFAULT.format(), ColorTargetState.WRITE_NONE))
+        //? if >= 26.4 {
+        .withColorTargetState(new ColorTargetState(Optional.empty(), ColorTargetState.WRITE_NONE))
+        //?} else
+        //.withColorTargetState(new ColorTargetState(Optional.empty(), ColorTargetState.DEFAULT.format(), ColorTargetState.WRITE_NONE))
         .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN, true))
         .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
         .build();
@@ -163,10 +163,9 @@ public final class DhLodDepth {
         }
         //? if >= 26.2 {
         boolean gl = "OpenGL".equals(RenderSystem.getDevice().getDeviceInfo().backendName());
-        //?} else if >= 1.21.11 {
+        //?} else {
         /*boolean gl = !VulkanActive.active;
-        *///?} else
-        /*boolean gl = true;*/
+        *///?}
         return "OPEN_GL".equals(engine) && gl && PolydiumMixinPlugin.farSkyHooked(GL_HOOK, GL_FADE_HOOK);
     }
 
@@ -217,14 +216,21 @@ public final class DhLodDepth {
             return;
         }
         //?}
-        try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Polydium DH LOD depth", main.getColorTextureView(), /*? if >= 26.2 {*/Optional.empty()/*?} else {*//*OptionalInt.empty()*//*?}*/, main.getDepthTextureView(), OptionalDouble.empty())) {
+        //? if >= 26.4 {
+        try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Polydium DH LOD depth", RenderPassLayouts.COLOR_DEPTH, main.getColorTextureView(), Optional.empty(), main.getDepthTextureView(), OptionalDouble.empty())) {
+        //?} else {
+        /*try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Polydium DH LOD depth", main.getColorTextureView(), /^? if >= 26.2 {^/Optional.empty()/^?} else {^//^OptionalInt.empty()^//^?}^/, main.getDepthTextureView(), OptionalDouble.empty())) {
+        *///?}
             draw(pass, depth);
         }
     }
 
     private static void draw(RenderPass pass, GpuTextureView depth) {
+        //? if >= 26.4 {
+        pass.setPipeline(RenderSystem.getCompiledPipeline(PIPELINE, pass.activeSubpass()));
+        //?} else if >= 26.3
+        //pass.setPipeline(RenderSystem.getCompiledPipeline(PIPELINE));
         //? if >= 26.3 {
-        pass.setPipeline(RenderSystem.getCompiledPipeline(PIPELINE));
         pass.setUniform(SAMPLER, depth, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
         pass.draw(3, 1, 0, 0);
         //?} else if >= 26.2 {
@@ -233,7 +239,7 @@ public final class DhLodDepth {
         pass.draw(3, 1, 0, 0);
         *///?} else {
         /*pass.setPipeline(PIPELINE);
-        pass./^? if >= 1.21.11 {^/bindTexture(SAMPLER, depth, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST))/^?} else {^//^bindSampler(SAMPLER, depth)^//^?}^/;
+        pass.bindTexture(SAMPLER, depth, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
         pass.draw(0, 3);
         *///?}
     }
@@ -269,19 +275,16 @@ public final class DhLodDepth {
             if (glTextureView != null) {
                 glTextureView.close();
             }
-            //? if >= 26.2 {
-            glTexture = new GlTexture(GpuTexture.USAGE_TEXTURE_BINDING, "Distant Horizons depth", GpuFormat.D32_FLOAT, width, height, 1, 1, id, null) {
-            //?} else
+            //? if >= 26.4 {
+            glTexture = new GlTexture(null, GpuTexture.USAGE_TEXTURE_BINDING, "Distant Horizons depth", GpuFormat.D32_FLOAT, width, height, 1, 1, id, null) {
+            //?} else if >= 26.2 {
+            /*glTexture = new GlTexture(GpuTexture.USAGE_TEXTURE_BINDING, "Distant Horizons depth", GpuFormat.D32_FLOAT, width, height, 1, 1, id, null) {
+            *///?} else
             /*glTexture = new GlTexture(GpuTexture.USAGE_TEXTURE_BINDING, "Distant Horizons depth", TextureFormat.DEPTH32, width, height, 1, 1, id) {*/
                 @Override
                 public void close() {
                 }
             };
-            //? if < 1.21.11 {
-            /*// Binding writes these onto the GL texture itself, so they must match the NEAREST / clamp DH created it with
-            glTexture.setTextureFilter(FilterMode.NEAREST, false);
-            glTexture.setAddressMode(AddressMode.CLAMP_TO_EDGE);
-            *///?}
             glTextureView = RenderSystem.getDevice().createTextureView(glTexture);
             glId = id;
         }

@@ -3,10 +3,10 @@ package org.polyfrost.polydium.mixin.client.perf.vulkan.backport;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.GpuFence;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.commands.GpuFence;
+import com.mojang.renderpearl.api.commands.CommandEncoder;
+import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.mojang.blaze3d.textures.TextureFormat;
 import java.nio.ByteBuffer;
 import java.util.List;
@@ -40,7 +40,7 @@ public class MixinVulkanXaeroWorldMap {
         ci.cancel();
     }
 
-    @WrapOperation(method = "uploadBufferHelper*", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/CommandEncoder;mapBuffer(Lcom/mojang/blaze3d/buffers/GpuBuffer;ZZ)Lcom/mojang/blaze3d/buffers/GpuBuffer$MappedView;"), require = 0)
+    @WrapOperation(method = "uploadBufferHelper*", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/commands/CommandEncoder;mapBuffer(Lcom/mojang/renderpearl/api/buffers/GpuBuffer;ZZ)Lcom/mojang/renderpearl/api/buffers/GpuBuffer$MappedView;"), require = 0)
     private GpuBuffer.MappedView polydium$awaitDownload(CommandEncoder encoder, GpuBuffer buffer, boolean read, boolean write, Operation<GpuBuffer.MappedView> original) {
         if (VulkanActive.active) XaeroVulkan.awaitDownload(buffer);
         return original.call(encoder, buffer, read, write);
@@ -102,7 +102,7 @@ public class MixinVulkanXaeroWorldMap {
         if (VulkanActive.active) ci.cancel();
     }
 
-    @WrapOperation(method = "export", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/buffers/GpuFence;awaitCompletion(J)Z"), require = 0)
+    @WrapOperation(method = "export", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/commands/GpuFence;awaitCompletion(J)Z"), require = 0)
     private boolean polydium$submitThenAwait(GpuFence fence, long timeout, Operation<Boolean> original) {
         if (VulkanActive.active) XaeroVulkan.submit();
         return original.call(fence, timeout);

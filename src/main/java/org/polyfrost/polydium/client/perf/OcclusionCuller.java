@@ -1,9 +1,11 @@
 package org.polyfrost.polydium.client.perf;
 
-//? if >= 1.21.8 {
+//? if >= 1.21.8 && sodium {
 
 //? if >= 26.3
 import net.minecraft.client.Minecraft;
+//? if >= 26.1 && < 26.2
+/*import com.mojang.blaze3d.systems.RenderSystem;*/
 import org.polyfrost.polydium.client.PolydiumToggles;
 import org.polyfrost.polydium.mixin.PolydiumMixinPlugin;
 import org.polyfrost.polydium.mixin.client.perf.sodium.MixinOcclusionListAccessor;
@@ -26,7 +28,7 @@ import org.joml.Matrix4f;
 
 public final class OcclusionCuller {
 
-    private static final boolean ENABLED = !PolydiumMixinPlugin.isDisabled("OcclusionCull");
+    private static final boolean ENABLED = PolydiumMixinPlugin.SODIUM_PERF && !PolydiumMixinPlugin.isDisabled("OcclusionCull");
     private static final boolean FORCE = Boolean.getBoolean("polydium.forceOcclusionCull");
     private static final int WIDTH = OcclusionDepth.WIDTH;
     private static final int HEIGHT = OcclusionDepth.HEIGHT;
@@ -50,6 +52,9 @@ public final class OcclusionCuller {
     static final long MIN_INTERVAL = Integer.getInteger("polydium.occlusionCaptureMs", 100) * 1_000_000L;
     private static final double TEST_BUDGET = 0.5;
     private static final double EYE_TOLERANCE = 0.5;
+    // The pyramid is reused while the eye stays this fraction of the nearest occluder's view depth away,
+    // so moving through scaffolding, ladders or fences never tests against faces the eye has already passed.
+    private static final double NEAR_TOLERANCE = 0.25;
     private static final double REPROJECT_LIMIT = 8.0;
     private static final float HIGH_YIELD = 0.15F;
     private static final float LOW_YIELD = 0.05F;
@@ -65,6 +70,7 @@ public final class OcclusionCuller {
     private static final float[] NDC_X = ndcColumns();
     private static final int REPROJECT_BANDS = Math.clamp(Runtime.getRuntime().availableProcessors() / 2, 1, 4);
     private static final float[][] BAND_DEPTH = bandDepths();
+    private static final float[] BAND_NEAREST = new float[REPROJECT_BANDS];
     private static final float[] TESTED_MATRIX = new float[16];
     private static final float[] CORNER_OFFSETS = new float[CORNER_SLOTS * CORNER_FLOATS];
     private static final int[] CORNER_SIZES = new int[CORNER_SLOTS];
@@ -97,6 +103,7 @@ public final class OcclusionCuller {
     private static double testedX;
     private static double testedY;
     private static double testedZ;
+    private static double eyeTolerance = EYE_TOLERANCE;
     private static float reprojectShiftX, reprojectShiftY, reprojectShiftZ, reprojectShiftW;
     private static float reprojectInverseX, reprojectInverseY, reprojectInverseZ, reprojectInverseW;
     private static double sourceX;
@@ -181,7 +188,12 @@ public final class OcclusionCuller {
     }
 
     private static void update(ChunkRenderListIterable lists, ChunkRenderMatrices matrices, double cameraX, double cameraY, double cameraZ) {
-        //? if < 26.2 {
+        //? if >= 26.1 && < 26.2 {
+        /*float depthScale = RenderSystem.getDevice().isZZeroToOne() ? 1.0F : 0.5F;
+
+        for (int column = 0; column < 16; column += 4)
+            MATRIX[column + 2] = (MATRIX[column + 3] - MATRIX[column + 2]) * depthScale;
+        *///?} else if < 26.2 {
         /*for (int column = 0; column < 16; column += 4)
             MATRIX[column + 2] = (MATRIX[column + 3] - MATRIX[column + 2]) * 0.5F;
         *///?} else {
@@ -540,7 +552,7 @@ public final class OcclusionCuller {
     }
 
     private static boolean isUnchanged(double cameraX, double cameraY, double cameraZ) {
-        if (!culling || sectionsChanged || isBeyond(cameraX, cameraY, cameraZ, testedX, testedY, testedZ, EYE_TOLERANCE))
+        if (!culling || sectionsChanged || isBeyond(cameraX, cameraY, cameraZ, testedX, testedY, testedZ, eyeTolerance))
             return false;
 
         if (retestPending)
@@ -578,7 +590,7 @@ public final class OcclusionCuller {
     }
 
     private static boolean isPyramidCurrent(double cameraX, double cameraY, double cameraZ) {
-        return culling && !retestPending && OcclusionDepth.latestVersion() == testedVersion && !isBeyond(cameraX, cameraY, cameraZ, testedX, testedY, testedZ, EYE_TOLERANCE);
+        return culling && !retestPending && OcclusionDepth.latestVersion() == testedVersion && !isBeyond(cameraX, cameraY, cameraZ, testedX, testedY, testedZ, eyeTolerance);
     }
 
     private static void retestUntested() {
@@ -886,34 +898,42 @@ public final class OcclusionCuller {
         float moveX = (float) (testedX - sourceX);
         float moveY = (float) (testedY - sourceY);
         float moveZ = (float) (testedZ - sourceZ);
-
-        if (moveX == 0.0F && moveY == 0.0F && moveZ == 0.0F) {
-            System.arraycopy(TESTED_DEPTH, 0, target, 0, TESTED_DEPTH.length);
-
-            return;
-        }
-
         float[] matrix = TESTED_MATRIX;
-        float shiftX = matrix[0] * moveX + matrix[4] * moveY + matrix[8] * moveZ;
-        float shiftY = matrix[1] * moveX + matrix[5] * moveY + matrix[9] * moveZ;
-        float shiftZ = matrix[2] * moveX + matrix[6] * moveY + matrix[10] * moveZ;
-        float shiftW = matrix[3] * moveX + matrix[7] * moveY + matrix[11] * moveZ;
 
         INVERSE.set(matrix).invert();
-
-        reprojectShiftX = shiftX;
-        reprojectShiftY = shiftY;
-        reprojectShiftZ = shiftZ;
-        reprojectShiftW = shiftW;
         reprojectInverseX = INVERSE.m03();
         reprojectInverseY = INVERSE.m13();
         reprojectInverseZ = INVERSE.m23();
         reprojectInverseW = INVERSE.m33();
 
+        if (moveX == 0.0F && moveY == 0.0F && moveZ == 0.0F) {
+            System.arraycopy(TESTED_DEPTH, 0, target, 0, TESTED_DEPTH.length);
+            eyeTolerance = Math.min(EYE_TOLERANCE, nearestUnmoved() * NEAR_TOLERANCE);
+
+            return;
+        }
+
+        float shiftX = matrix[0] * moveX + matrix[4] * moveY + matrix[8] * moveZ;
+        float shiftY = matrix[1] * moveX + matrix[5] * moveY + matrix[9] * moveZ;
+        float shiftZ = matrix[2] * moveX + matrix[6] * moveY + matrix[10] * moveZ;
+        float shiftW = matrix[3] * moveX + matrix[7] * moveY + matrix[11] * moveZ;
+
+        reprojectShiftX = shiftX;
+        reprojectShiftY = shiftY;
+        reprojectShiftZ = shiftZ;
+        reprojectShiftW = shiftW;
+
         if (REPROJECT_BANDS == 1)
             reprojectBand(0);
         else
             IntStream.range(0, REPROJECT_BANDS).parallel().forEach(OcclusionCuller::reprojectBand);
+
+        float nearest = Float.POSITIVE_INFINITY;
+
+        for (float bandNearest : BAND_NEAREST)
+            nearest = Math.min(nearest, bandNearest);
+
+        eyeTolerance = Math.min(EYE_TOLERANCE, nearest * NEAR_TOLERANCE);
 
         for (int index = 0; index < target.length; index++) {
             float depth = target[index];
@@ -935,6 +955,8 @@ public final class OcclusionCuller {
         float inverseY = reprojectInverseY;
         float inverseZ = reprojectInverseZ;
         float inverseW = reprojectInverseW;
+
+        float nearest = Float.POSITIVE_INFINITY;
 
         Arrays.fill(target, Float.POSITIVE_INFINITY);
 
@@ -971,6 +993,8 @@ public final class OcclusionCuller {
                 if (!(left > -1.0F && left < WIDTH && bottom > -1.0F && bottom < HEIGHT))
                     continue;
 
+                nearest = Math.min(nearest, divisor / scale);
+
                 float moved = (depth - shiftZ * scale) * inverseDivisor;
                 int floorX = left >= 0.0F ? (int) left : -1;
                 int floorY = bottom >= 0.0F ? (int) bottom : -1;
@@ -985,6 +1009,30 @@ public final class OcclusionCuller {
                 }
             }
         }
+
+        BAND_NEAREST[band] = nearest;
+    }
+
+    private static float nearestUnmoved() {
+        float nearest = Float.POSITIVE_INFINITY;
+
+        for (int y = 0; y < HEIGHT; y++) {
+            float rowScale = reprojectInverseY * ((y + 0.5F) / HEIGHT * 2.0F - 1.0F) + reprojectInverseW;
+
+            for (int x = 0; x < WIDTH; x++) {
+                float depth = TESTED_DEPTH[y * WIDTH + x];
+
+                if (depth <= 0.0F)
+                    continue;
+
+                float scale = reprojectInverseX * NDC_X[x] + rowScale + reprojectInverseZ * depth;
+
+                if (scale > 0.0F)
+                    nearest = Math.min(nearest, 1.0F / scale);
+            }
+        }
+
+        return nearest;
     }
 
     private static void buildPyramid() {
