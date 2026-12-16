@@ -77,8 +77,8 @@ class SpirvReflectionTest {
     fun `matches spvc on cached game shaders`() {
         val dir = System.getenv("POLYDIUM_SPIRV_CORPUS")?.let(Path::of)
         assumeTrue(dir != null && dir.isDirectory())
-        val files = dir!!.listDirectoryEntries("*.spv")
-        for (file in files) {
+        var compared = 0
+        for (file in dir!!.listDirectoryEntries("*.spv")) {
             val bytes = Files.readAllBytes(file)
             val spirv = MemoryUtil.memAlloc(bytes.size - 8).put(bytes, 8, bytes.size - 8).flip()
             if (spirv.order(ByteOrder.LITTLE_ENDIAN).getInt(0) != 0x07230203) {
@@ -86,8 +86,9 @@ class SpirvReflectionTest {
                 continue
             }
             assertMatchesSpvc(spirv, file.fileName.toString(), requireResources = false)
+            compared++
         }
-        println("SpirvReflection matched spvc on ${files.size} cached shaders")
+        println("SpirvReflection matched spvc on $compared cached shaders")
     }
 
     private fun assertMatchesSpvc(source: String, kind: Int) = assertMatchesSpvc(compile(source, kind), "test", requireResources = true)
