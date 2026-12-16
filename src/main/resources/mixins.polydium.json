@@ -1070,6 +1070,8 @@
     "client.perf.scalablelux.MixinChunkLoadDirtyOnce",
     //? if sodium
     "client.perf.sodiumextra.MixinExpandedCylindricalGate",
+    "client.perf.sodiumextra.MixinSodiumExtraAnimationLookup",
+    "client.perf.MixinTextureTickDefer",
     "client.perf.scalablelux.MixinLightNibbleView",
     //? if sodium
     "client.perf.sodium.MixinClonedLightView",
