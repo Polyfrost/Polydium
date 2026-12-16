@@ -94,7 +94,7 @@ public class PolydiumToggles {
     //? if >= 26.3
     @Switch(title = "NVIDIA Persistent Buffers", description = "On OpenGL with an NVIDIA GPU, keeps the persistently mapped buffers vanilla turns off there, so per-draw data is written straight into GPU memory. Off by default: vanilla turned it off there for lag spikes (MC-307596). Applies after restarting the game.")
     public static boolean glNvidiaBufferStorage = false;
-    //? if >= 26.3
+    //? if >= 1.21.11
     @Switch(title = "Fewer Framebuffer Switches", description = "On OpenGL, stops clears and screenshots switching back to the screen's framebuffer when they finish; the next pass switches to its own anyway.")
     public static boolean glLazyFramebufferUnbind = true;
     //? if >= 26.2

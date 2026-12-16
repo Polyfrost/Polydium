@@ -6,6 +6,9 @@ import net.minecraft.client.renderer.item.TrackingItemStackRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 //? if >= 26.1
 import net.minecraft.client.gui.render.DynamicAtlasAllocator;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Options;
+import net.minecraft.util.Util;
 import org.polyfrost.polydium.client.PolydiumToggles;
 import org.polyfrost.polydium.mixin.PolydiumMixinPlugin;
 
@@ -13,9 +16,14 @@ public final class GuiItemBake {
     public static final int SPRITE = 1;
     /** Foil left out of the slot and drawn on top by {@link GuiItemGlint}. */
     public static final int GLINT = 2;
+    public static final int FOIL = 4;
+    private static final long GLINT_STEP = 60L;
     private static final boolean GLINT_MIXINS = !PolydiumMixinPlugin.isDisabled("GuiItemGlint");
 
     public static long textureTick;
+    private static long glintFrame;
+    private static double glintStrength = Double.NaN;
+    private static long glintEpoch;
 
     private static boolean preparing;
 
@@ -40,6 +48,13 @@ public final class GuiItemBake {
 
     public static void begin() {
         preparing = true;
+        Options options = Minecraft.getInstance().options;
+        double strength = options.glintStrength().get();
+        if (strength != glintStrength) {
+            glintStrength = strength;
+            glintEpoch++;
+        }
+        glintFrame = (long) (Util.getMillis() * options.glintSpeed().get() * 8.0) / GLINT_STEP + glintEpoch;
     }
 
     public static void end() {
@@ -56,7 +71,7 @@ public final class GuiItemBake {
     }
 
     public static boolean glintOverlay(ItemStackRenderState state) {
-        return preparing && (((Access) state).polydium$baked() & GLINT) != 0 && !state.isAnimated();
+        return preparing && (((Access) state).polydium$baked() & (GLINT | FOIL)) == GLINT && !state.isAnimated();
     }
 
     //? if >= 26.1 {
@@ -109,7 +124,8 @@ public final class GuiItemBake {
             return 0L;
         }
         long time = (reasons & SPRITE) != 0 ? textureTick : 0L;
-        return time << 2 | reasons;
+        long frame = (reasons & FOIL) != 0 ? glintFrame : 0L;
+        return (time + frame) << 3 | reasons;
     }
 }
 //?}
