@@ -1,3 +1,6 @@
+## Unreleased changes
+- Fixed a crash with ZakoOpt when many particles are on screen
+
 ## 1.4.44
 - Fixed Entity Texture Features random and dyed textures (such as Fresh Animations sheep) all showing as one variant
 - The Default graphics API now tries Vulkan first on Minecraft 26.4 like vanilla, also on integrated GPUs (#178)
