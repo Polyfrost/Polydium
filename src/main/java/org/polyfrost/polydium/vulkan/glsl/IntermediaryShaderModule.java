@@ -11,12 +11,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import org.jspecify.annotations.Nullable;
-import org.lwjgl.PointerBuffer;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
-import org.lwjgl.util.spvc.Spvc;
-import org.lwjgl.util.spvc.SpvcReflectedResource;
-import org.lwjgl.util.spvc.SpvcReflectedResource.Buffer;
 import org.lwjgl.vulkan.VK12;
 import org.lwjgl.vulkan.VkShaderModuleCreateInfo;
 
@@ -37,88 +33,24 @@ public record IntermediaryShaderModule(
     List<SpvSampler> samplers = new ArrayList<>();
     List<SpvVariable> outputs = new ArrayList<>();
     List<SpvVariable> inputs = new ArrayList<>();
-    MemoryStack stack = MemoryStack.stackPush();
+    SpirvReflection reflection = SpirvReflection.parse(spirv.asIntBuffer());
 
-    try {
-      PointerBuffer pointer = stack.callocPointer(1);
-      IntBuffer intReturnBuffer = stack.callocInt(1);
-      throwIfError(Spvc.spvc_context_create(pointer), "Couldn't create spvc context");
-      long context = pointer.get(0);
-
-      try {
-        throwIfError(Spvc.spvc_context_parse_spirv(context, spirv.asIntBuffer(), spirv.remaining() / 4, pointer), "Couldn't parse spirv");
-        long ir = pointer.get(0);
-        throwIfError(Spvc.spvc_context_create_compiler(context, 0, ir, 1, pointer), "Couldn't create compiler");
-        long compiler = pointer.get(0);
-        throwIfError(Spvc.spvc_compiler_create_shader_resources(compiler, pointer), "Couldn't create resource list");
-        long spvcResources = pointer.get(0);
-        PointerBuffer countPointer = stack.callocPointer(1);
-        throwIfError(Spvc.spvc_resources_get_resource_list_for_type(spvcResources, 1, pointer, countPointer), "Couldn't list uniform buffers");
-        long spvcList = pointer.get(0);
-        long spvcCount = countPointer.get(0);
-        Buffer resources = SpvcReflectedResource.create(spvcList, (int)spvcCount);
-
-        for (int i = 0; i < spvcCount; i++) {
-          SpvcReflectedResource resource = (SpvcReflectedResource)resources.get(i);
-          String name = resource.nameString();
-          int bindingOffset = getDecorationOffset(compiler, resource, 33, intReturnBuffer);
-          uniformBuffers.add(new SpvUniformBuffer(name, bindingOffset));
-        }
-
-        throwIfError(Spvc.spvc_resources_get_resource_list_for_type(spvcResources, 7, pointer, countPointer), "Couldn't list sampled images");
-        spvcList = pointer.get(0);
-        spvcCount = countPointer.get(0);
-        resources = SpvcReflectedResource.create(spvcList, (int)spvcCount);
-
-        for (int i = 0; i < spvcCount; i++) {
-          SpvcReflectedResource resource = (SpvcReflectedResource)resources.get(i);
-          String name = resource.nameString();
-          int bindingOffset = getDecorationOffset(compiler, resource, 33, intReturnBuffer);
-          long typeHandle = Spvc.spvc_compiler_get_type_handle(compiler, resource.type_id());
-          int dimension = Spvc.spvc_type_get_image_dimension(typeHandle);
-          samplers.add(new SpvSampler(name, bindingOffset, dimension));
-        }
-
-        throwIfError(Spvc.spvc_resources_get_resource_list_for_type(spvcResources, 4, pointer, countPointer), "Couldn't list output variables");
-        spvcList = pointer.get(0);
-        spvcCount = countPointer.get(0);
-        resources = SpvcReflectedResource.create(spvcList, (int)spvcCount);
-
-        for (int i = 0; i < spvcCount; i++) {
-          SpvcReflectedResource resource = (SpvcReflectedResource)resources.get(i);
-          String name = resource.nameString();
-          int bindingOffset = getDecorationOffset(compiler, resource, 30, intReturnBuffer);
-          outputs.add(new SpvVariable(name, bindingOffset, 0));
-        }
-
-        throwIfError(Spvc.spvc_resources_get_resource_list_for_type(spvcResources, 3, pointer, countPointer), "Couldn't list input variables");
-        spvcList = pointer.get(0);
-        spvcCount = countPointer.get(0);
-        resources = SpvcReflectedResource.create(spvcList, (int)spvcCount);
-
-        for (int i = 0; i < spvcCount; i++) {
-          SpvcReflectedResource resource = (SpvcReflectedResource)resources.get(i);
-          String name = resource.nameString();
-          int bindingOffset = getDecorationOffset(compiler, resource, 30, intReturnBuffer);
-          inputs.add(new SpvVariable(name, bindingOffset, Spvc.spvc_type_get_basetype(Spvc.spvc_compiler_get_type_handle(compiler, resource.base_type_id()))));
-        }
-      } finally {
-        Spvc.spvc_context_destroy(context);
-      }
-    } catch (Throwable var36) {
-      if (stack != null) {
-        try {
-          stack.close();
-        } catch (Throwable var34) {
-          var36.addSuppressed(var34);
-        }
-      }
-
-      throw var36;
+    for (SpirvReflection.Resource resource : reflection.uniformBuffers) {
+      uniformBuffers.add(new SpvUniformBuffer(resource.name(), getDecorationOffset(reflection, resource, SpirvReflection.DECORATION_BINDING)));
     }
 
-    if (stack != null) {
-      stack.close();
+    for (SpirvReflection.Resource resource : reflection.sampledImages) {
+      int bindingOffset = getDecorationOffset(reflection, resource, SpirvReflection.DECORATION_BINDING);
+      samplers.add(new SpvSampler(resource.name(), bindingOffset, reflection.imageDimension(resource.typeId())));
+    }
+
+    for (SpirvReflection.Resource resource : reflection.stageOutputs) {
+      outputs.add(new SpvVariable(resource.name(), getDecorationOffset(reflection, resource, SpirvReflection.DECORATION_LOCATION), 0));
+    }
+
+    for (SpirvReflection.Resource resource : reflection.stageInputs) {
+      int locationOffset = getDecorationOffset(reflection, resource, SpirvReflection.DECORATION_LOCATION);
+      inputs.add(new SpvVariable(resource.name(), locationOffset, reflection.baseType(resource.typeId())));
     }
 
     IntBuffer spvAsIntBuffer = spirv.asIntBuffer();
@@ -291,24 +223,11 @@ public record IntermediaryShaderModule(
     return null;
   }
 
-  private static void throwIfError(final int result, final String message) throws ShaderCompileException {
-    if (result != 0) {
-      String name = switch (result) {
-        case -4 -> "SPVC_ERROR_INVALID_ARGUMENT";
-        case -3 -> "SPVC_ERROR_OUT_OF_MEMORY";
-        case -2 -> "SPVC_ERROR_UNSUPPORTED_SPIRV";
-        case -1 -> "SPVC_ERROR_INVALID_SPIRV";
-        default -> Integer.toString(result);
-      };
-      throw new ShaderCompileException(message + " (" + name + ")");
+  private static int getDecorationOffset(final SpirvReflection reflection, final SpirvReflection.Resource resource, final int decoration) throws ShaderCompileException {
+    int offset = reflection.decorationOffset(resource.id(), decoration);
+    if (offset < 0) {
+      throw new ShaderCompileException("Couldn't find byte offset for location decoration of " + resource.name());
     }
-  }
-
-  private static int getDecorationOffset(final long compiler, final SpvcReflectedResource resource, final int decoration, final IntBuffer returnBuffer) throws ShaderCompileException {
-    if (!Spvc.spvc_compiler_get_binary_offset_for_decoration(compiler, resource.id(), decoration, returnBuffer)) {
-      throw new ShaderCompileException("Couldn't find byte offset for location decoration of " + resource.nameString());
-    } else {
-      return returnBuffer.get(0);
-    }
+    return offset;
   }
 }
