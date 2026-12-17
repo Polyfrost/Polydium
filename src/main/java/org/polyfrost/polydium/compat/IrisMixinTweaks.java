@@ -34,6 +34,7 @@ public final class IrisMixinTweaks implements MixinCanceller, MixinAnnotationAdj
         //? if >= 1.21.11 && < 26.2 {
         /*if (IrisVulkanGate.applied && annotationNode instanceof MatchCountAnnotationNode injector && targetsIrisHandler(handlerNode)) {
             injector.setRequire(0);
+            injector.setExpect(0);
             return annotationNode;
         }
         *///?}
