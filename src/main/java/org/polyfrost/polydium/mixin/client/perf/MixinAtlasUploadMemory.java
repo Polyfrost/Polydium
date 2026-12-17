@@ -5,7 +5,8 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import java.util.List;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+//? if < 26.4
+//import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import org.polyfrost.polydium.client.perf.AtlasUploadMemory;
@@ -17,7 +18,11 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(TextureAtlas.class)
-public abstract class MixinAtlasUploadMemory extends AbstractTexture {
+//? if >= 26.4 {
+public abstract class MixinAtlasUploadMemory {
+//?} else {
+/*public abstract class MixinAtlasUploadMemory extends AbstractTexture {
+*///?}
     @Shadow
     private List<TextureAtlasSprite> sprites;
 
@@ -41,15 +46,20 @@ public abstract class MixinAtlasUploadMemory extends AbstractTexture {
         if (!AtlasUploadMemory.enabled()) {
             return;
         }
-        if (this.texture == null || AtlasUploadMemory.atlasBytes(this.width, this.height, this.mipLevelCount) < AtlasUploadMemory.RELEASE_BYTES) {
+        //? if >= 26.4 {
+        boolean hadTexture = this.width > 0;
+        //?} else
+        /*boolean hadTexture = this.texture != null;*/
+        if (!hadTexture || AtlasUploadMemory.atlasBytes(this.width, this.height, this.mipLevelCount) < AtlasUploadMemory.RELEASE_BYTES) {
             AtlasUploadMemory.retirePending();
             return;
         }
-        //? if >= 26.2 {
-        this.clearTextureData();
+        //? if >= 26.2 && < 26.4 {
+        /*this.clearTextureData();
         this.releaseTextures();
-        //?} else
-        /*this.close();*/
+        *///?} elif < 26.2 {
+        /*this.close();
+        *///?}
         AtlasUploadMemory.retire();
     }
 
