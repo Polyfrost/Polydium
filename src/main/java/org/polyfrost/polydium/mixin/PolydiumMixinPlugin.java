@@ -536,6 +536,9 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.endsWith(".MixinC2meSamplePoolKeep") && !Mods.loaded("c2me-opts-allocs"))
             return false;
 
+        if (mixinClassName.contains(".compat.capes.") && !Mods.loaded("capes"))
+            return false;
+
         if (mixinClassName.contains(".compat.flashback.") && !Mods.loaded("flashback"))
             return false;
 
