@@ -8,7 +8,6 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.core.BlockPos;
-import org.polyfrost.polydium.client.PolydiumToggles;
 import org.polyfrost.polydium.client.perf.PerfClock;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -78,9 +77,8 @@ public class MixinParticleLightCache {
             at = @At(value = "INVOKE", target = "Lnet/minecraft/core/BlockPos;containing(DDD)Lnet/minecraft/core/BlockPos;")
     )
     private BlockPos polydium$inline$lightPosition(double x, double y, double z, Operation<BlockPos> original) {
-        // A cached light skips hasChunkAt and the lookup below, so the position is never read.
         //? if >= 1.21.10 {
-        if (PolydiumToggles.particleFastExtract && this.polydium$lightCached()) {
+        if (this.polydium$lightCached()) {
             return BlockPos.ZERO;
         }
         //?}

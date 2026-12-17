@@ -35,12 +35,10 @@ public final class ParticleParallelExtract {
         return Math.min(particles / MIN_PER_TASK, WORKERS + 1);
     }
 
-    /** Chunks to cut a parallel group into; several per thread, so a late worker leaves its share to the others. */
     public static int chunks(int particles) {
         return Math.max(2, Math.min(particles / CHUNK, MAX_CHUNKS));
     }
 
-    /** Extracts shadow groups, each claimed once from a shared counter by whichever thread gets to it first. */
     public static final class Job implements Runnable {
         private final QuadParticleGroup[] shadows;
         private final int chunks;
@@ -60,7 +58,6 @@ public final class ParticleParallelExtract {
 
         @Override
         public void run() {
-            // A worker that wakes after every chunk is claimed finds none and returns; it never touches a later frame's shadows.
             for (int chunk; (chunk = this.next.getAndIncrement()) < this.chunks; ) {
                 try {
                     this.shadows[chunk].extractRenderState(this.frustum, this.camera, this.partialTick);
@@ -72,7 +69,6 @@ public final class ParticleParallelExtract {
             }
         }
 
-        /** Waits for chunks other threads claimed and are still extracting: at most about one chunk's time. */
         public void await() {
             for (int spins = 0; this.finished.get() < this.chunks; spins++) {
                 if (spins < 4096) Thread.onSpinWait();

@@ -17,7 +17,6 @@ import java.util.Arrays;
 import java.util.Iterator;
 import java.util.concurrent.ForkJoinPool;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.stream.IntStream;
 import net.caffeinemc.mods.sodium.client.render.chunk.ChunkRenderMatrices;
 import net.caffeinemc.mods.sodium.client.render.chunk.LocalSectionIndex;
 import net.caffeinemc.mods.sodium.client.render.chunk.lists.ChunkRenderList;
@@ -934,10 +933,8 @@ public final class OcclusionCuller {
 
         if (REPROJECT_BANDS == 1)
             reprojectBand(0);
-        else if (PolydiumToggles.occlusionReprojectClaim)
-            reprojectClaimed();
         else
-            IntStream.range(0, REPROJECT_BANDS).parallel().forEach(OcclusionCuller::reprojectBand);
+            reprojectClaimed();
 
         float nearest = Float.POSITIVE_INFINITY;
 
@@ -956,14 +953,10 @@ public final class OcclusionCuller {
         }
     }
 
-    // The parallel stream parks the render thread until woken pool threads finish their bands (~0.4 ms per rebuild in
-    // fly, where the camera crosses EYE_TOLERANCE every few frames). Here every thread, the render thread included,
-    // claims bands until none are left, so the render thread only waits for bands a helper has already started.
     private static void reprojectClaimed() {
         DONE_BANDS.set(0);
-        NEXT_BAND.set(0); // after the reproject fields: a helper that claims a band sees them
+        NEXT_BAND.set(0);
 
-        // Helpers still queued from an earlier rebuild claim this one's bands, so a blocked pool never piles up more.
         for (int helper = QUEUED_HELPERS.get() + 1; helper < REPROJECT_BANDS; helper++) {
             QUEUED_HELPERS.incrementAndGet();
             ForkJoinPool.commonPool().execute(CLAIM_BANDS);
@@ -978,7 +971,6 @@ public final class OcclusionCuller {
     private static void claimBands() {
         int band;
 
-        // A helper that starts after the last rebuild finished finds no band left (or claims one of the next rebuild).
         while ((band = NEXT_BAND.getAndIncrement()) < REPROJECT_BANDS) {
             try {
                 reprojectBand(band);

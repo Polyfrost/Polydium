@@ -63,8 +63,6 @@ public abstract class MixinQuadParticleParallelExtract {
             return original.call(frustum, camera, partialTick);
         }
 
-        // Small chunks claimed from a shared counter: the render thread keeps extracting while workers wake up, and only
-        // waits for chunks a worker has already started, never for a worker that hasn't.
         int chunks = ParticleParallelExtract.chunks(particles.size());
         QuadParticleGroup[] shadows = this.polydium$shadows(chunks);
         int perChunk = (particles.size() + chunks - 1) / chunks, i = 0;
@@ -102,7 +100,6 @@ public abstract class MixinQuadParticleParallelExtract {
             for (int t = had; t < count; t++) {
                 QuadParticleGroup shadow = new QuadParticleGroup(((ParticleGroupAccessor) this).polydium$engine(), this.particleType);
                 ((MixinQuadParticleParallelExtract) (Object) shadow).polydium$isShadow = true;
-                // The group's own queue preallocates its full capacity (16384, or far more with Polytone); a shadow holds one chunk.
                 ((ParticleGroupAccessor) shadow).polydium$setParticles(new ArrayDeque<>());
                 shadows[t] = shadow;
             }

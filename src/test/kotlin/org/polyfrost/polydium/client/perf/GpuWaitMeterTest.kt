@@ -28,11 +28,6 @@ class GpuWaitMeterTest {
     private fun setLong(name: String, value: Long) =
         GpuWaitMeter::class.java.getDeclaredField(name).apply { isAccessible = true }.setLong(null, value)
 
-    /**
-     * One 500 ms window of a machine whose render thread spends [cpuMs] per frame and whose GPU spends [gpuMs]; culling,
-     * while engaged, costs [cullMs] of render-thread time, removes [saved] of the GPU work and [cpuSaved] ms of other
-     * render-thread work. [tested] is false while no depth result has arrived yet. Returns whether it ran.
-     */
     private fun window(cpuMs: Double, gpuMs: Double, cullMs: Double, saved: Double, cpuSaved: Double = 0.0, tested: Boolean = true): Boolean {
         val culling = GpuWaitMeter.cullingPays()
         val cpu = cpuMs + if (culling) cullMs - cpuSaved else 0.0
@@ -55,7 +50,6 @@ class GpuWaitMeterTest {
     private fun windowsOn(cpuMs: Double, gpuMs: Double, cullMs: Double, saved: Double, cpuSaved: Double = 0.0, windows: Int = 120) =
         (1..windows).count { window(cpuMs, gpuMs, cullMs, saved, cpuSaved) }
 
-    /** One 500 ms window with a fixed [frames], [waitedMs] and [costMs] of culling cost; returns whether culling ran. */
     private fun fixed(frames: Int, waitedMs: Double, costMs: Double): Boolean {
         val culling = GpuWaitMeter.cullingPays()
 
@@ -77,8 +71,6 @@ class GpuWaitMeterTest {
 
     @Test
     fun `fast GPU with a busy wait but nothing to gain stays mostly off`() {
-        // RTX 2080 in fly (combined4 spark, Vulkan): ~19% of the render thread waits on the GPU without culling and ~22%
-        // with it, so culling frees no GPU time (the depth capture adds a little); it costs ~0.03 ms a frame on average.
         val on = windowsOn(cpuMs = 0.45, gpuMs = 0.55, cullMs = 0.03, saved = -0.02)
 
         assertTrue(on <= 12, "culling ran $on of 120 windows")

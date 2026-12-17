@@ -5,10 +5,9 @@ import org.junit.jupiter.api.Test
 import java.util.function.Supplier
 
 class TextureTickDeferTest {
-    // One frame: the start-of-frame flush, then the texture step if the frame ticks. Returns texture ticks run.
-    private fun frame(ticks: Boolean, defer: Boolean): Int {
+    private fun frame(ticks: Boolean): Int {
         var ran = if (TextureTickDefer.takePending()) 1 else 0
-        if (ticks) ran += TextureTickDefer.atTick(defer)
+        if (ticks && TextureTickDefer.atTick()) ran++
         return ran
     }
 
@@ -16,18 +15,9 @@ class TextureTickDeferTest {
     fun `each step runs once, one frame late`() {
         TextureTickDefer.takePending()
         val ticks = listOf(true, false, false, true, true, true, false, true, false)
-        val ran = ticks.map { frame(it, true) }
+        val ran = ticks.map { frame(it) }
         assertEquals(listOf(0, 1, 0, 0, 1, 1, 1, 0, 1), ran)
         assertEquals(ticks.count { it }, ran.sum())
-    }
-
-    @Test
-    fun `switching it off runs the pending step and then the current one`() {
-        TextureTickDefer.takePending()
-        assertEquals(0, frame(true, true))
-        assertEquals(2, TextureTickDefer.atTick(false))
-        assertEquals(0, frame(false, false))
-        assertEquals(1, frame(true, false))
     }
 
     @Test

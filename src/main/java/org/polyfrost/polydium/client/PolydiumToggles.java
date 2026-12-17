@@ -22,10 +22,6 @@ public class PolydiumToggles {
     public static boolean debugEntryCache = true;
     @Switch(title = "Sound Listener Throttle", description = "Stops sending unchanged listener position updates to the sound thread.")
     public static boolean soundListenerThrottle = true;
-    @Switch(title = "Texture Animation After Tick Frames", description = "Advances animated textures at the start of the frame after a client tick instead of in the tick's own frame, so the two don't add up in one slow frame. Each animation step shows one frame later.")
-    public static boolean textureTickAfterTick = true;
-    @Switch(title = "Fast Sodium Extra Animation Filter", description = "Looks up Sodium Extra's per-texture animation settings with one map lookup per animated sprite instead of scanning its lists for each one.")
-    public static boolean sodiumExtraAnimationLookup = true;
     //? if < 26.1
     //@Switch(title = "Precise Frame Limiter", description = "Replaces the vanilla FPS limiter with a more accurate one implemented in MC 26.1+.")
     public static boolean preciseFrameLimiter = true;
@@ -55,9 +51,6 @@ public class PolydiumToggles {
     //? if >= 1.21.8
     @Switch(title = "Occlusion Culling", description = "Skips chunk sections hidden behind nearer terrain when the GPU is the bottleneck.")
     public static boolean occlusionCulling = true;
-    //? if >= 1.21.8
-    @Switch(title = "Occlusion Reprojection Without Waiting", description = "When the camera moves, the render thread shares the occlusion depth reprojection with helper threads that are already running instead of waiting for idle ones to wake up. Same result.")
-    public static boolean occlusionReprojectClaim = true;
     public static boolean skipItemQuadStack = true;
     @Switch(title = "Entity Outline Scissor", description = "Runs the glowing outline post passes only over the screen area the outlines can reach.")
     public static boolean outlineScissor = true;
@@ -83,9 +76,6 @@ public class PolydiumToggles {
     //? if >= 1.21.10
     @Switch(title = "Parallel Particle Extraction", description = "Collects large particle groups for drawing on several threads.")
     public static boolean particleParallelExtract = true;
-    //? if >= 1.21.10
-    @Switch(title = "Fast Particle Extraction", description = "Writes plain quad particles straight into the frame's particle list, skipping the per-particle hook chain where the hooks would change nothing.")
-    public static boolean particleFastExtract = true;
     @Switch(title = "Direct Model Part Rendering", description = "Renders an entity model's child parts directly instead of through each part's full render call.")
     public static boolean modelFastChildren = true;
     @Switch(title = "Synced Data Copies", description = "Reads entity flags, custom names and display view ranges from plain copies instead of the synced entity data table.")

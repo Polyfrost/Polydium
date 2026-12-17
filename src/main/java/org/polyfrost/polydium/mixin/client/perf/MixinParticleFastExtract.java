@@ -17,17 +17,11 @@ import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
-import org.polyfrost.polydium.client.PolydiumToggles;
 import org.polyfrost.polydium.client.perf.ParticleFastExtract;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 
-/**
- * Extracts a quad particle in one method: the camera's rotation is used as it is instead of copied into a new
- * quaternion, and the values go straight to the render state, the same ones vanilla's extract, extractRotatedQuad and
- * the hooks in them produce. See {@link ParticleFastExtract} for which hooks are reproduced and when it steps aside.
- */
 @Mixin(SingleQuadParticle.class)
 public abstract class MixinParticleFastExtract extends Particle {
     @Shadow
@@ -72,7 +66,7 @@ public abstract class MixinParticleFastExtract extends Particle {
 
     @WrapMethod(method = "extract")
     private void polydium$fastExtract(QuadParticleRenderState state, Camera camera, float partialTick, Operation<Void> original) {
-        if (!PolydiumToggles.particleFastExtract || !this.polydium$extractFast(state, camera, partialTick)) {
+        if (!this.polydium$extractFast(state, camera, partialTick)) {
             original.call(state, camera, partialTick);
         }
     }
@@ -88,12 +82,11 @@ public abstract class MixinParticleFastExtract extends Particle {
             if (Float.isNaN(scale)) {
                 return false;
             }
-            // extract
             ParticleFastExtract.smoothSprite(self);
             SingleQuadParticle.FacingCameraMode mode = this.getFacingCameraMode();
             Quaternionf rotation;
             if (mode == SingleQuadParticle.FacingCameraMode.LOOKAT_XYZ && this.roll == 0.0F) {
-                rotation = camera.rotation(); // what vanilla copies into its new quaternion; only read here
+                rotation = camera.rotation();
             } else {
                 rotation = new Quaternionf();
                 mode.setRotation(rotation, camera, partialTick);
@@ -101,12 +94,10 @@ public abstract class MixinParticleFastExtract extends Particle {
                     rotation.rotateZ(Mth.lerp(partialTick, this.oRoll, this.roll));
                 }
             }
-            // extractRotatedQuad(state, camera, rotation, partialTick)
             Vec3 pos = camera.position();
             float x = (float) (Mth.lerp((double) partialTick, this.xo, this.x) - pos.x());
             float y = (float) (Mth.lerp((double) partialTick, this.yo, this.y) - pos.y());
             float z = (float) (Mth.lerp((double) partialTick, this.zo, this.z) - pos.z());
-            // extractRotatedQuad(state, rotation, x, y, z, partialTick), arguments in vanilla's order
             ParticleFastExtract.tickSprite(self, this.sprite);
             state.add(
                     this.getLayer(),

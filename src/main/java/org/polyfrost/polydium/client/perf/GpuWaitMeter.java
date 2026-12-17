@@ -7,10 +7,7 @@ public final class GpuWaitMeter {
     private static final double MIN_WAIT = 0.02;
     private static final double NO_GAIN = 2.0;
     private static final int PROBE_AT = 60;
-    // Window-to-window frame time drifts with the scene; a trial gain smaller than this share of the frame is noise.
-    // Drift above it still flips single trials toward culling on.
     private static final double NOISE = 0.03;
-    // Each failed trial doubles the time off (2x the wait, decaying 5% a window): 7 s, then 14 s ... up to ~40 s at 5.
     private static final int MAX_FAILURES = 5;
 
     private static long windowStart = System.nanoTime();
@@ -20,7 +17,6 @@ public final class GpuWaitMeter {
     private static int frames;
     private static int cullWindows;
     private static int failures;
-    // Tested culling windows in a row before this one.
     private static int warm;
     private static boolean cullingRan;
     private static boolean cullingTested;
@@ -65,13 +61,6 @@ public final class GpuWaitMeter {
 
             waitWithoutCulling = Math.max(share, waitWithoutCulling * DECAY);
 
-            // A GPU wait only says the GPU is busy, not that hiding sections frees it: culling pays when frames get
-            // shorter, or, when frame pacing holds the frame time, when the wait plus its own cost per frame drops.
-            // Each side skips the window right after a switch (batch rebuilds on, teardown off), so a trial is checked
-            // once, on its second warm window, against the last settled off window; runs end at PROBE_AT so the next
-            // trial re-checks.
-            // A trial with no settled off baseline (frameTimeOff 0, e.g. right after a menu) is never checked
-            // and runs to PROBE_AT, no worse than culling always on; collect a baseline first if that matters.
             boolean measured = cullingTested && warm == 2 && frameTimeOff > 0.0 && frames > 0;
             double margin = frameTimeOff * NOISE;
             double frameTime = (double) span / frames;
