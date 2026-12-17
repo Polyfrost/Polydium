@@ -1,3 +1,6 @@
+## Unreleased changes
+- Fixed a crash on startup with AsyncParticles and Iris when using Vulkan on Minecraft 1.21.11
+
 ## 1.4.46
 - Fixed fog, stars and comets from Atmospherics drawing over terrain
 - Fixed obfuscated text shaking (MC-302569)
