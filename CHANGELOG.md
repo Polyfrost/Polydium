@@ -1,8 +1,13 @@
-## Unreleased changes
+## 1.4.46
 - Fixed fog, stars and comets from Atmospherics drawing over terrain
+- Fixed obfuscated text shaking (MC-302569)
 - Improved compatibility with other mods by replacing conflict-prone mixins with safer alternatives
 - Fixed some optimizations sometimes not applying depending on mod load order
 - Reduced the overhead of Polydium's hooks in hot rendering paths such as entities, text, particles, and chunks
+- Faster particle rendering for plain particles
+- Smoother frames on ticks with animated textures, which now update in the frame after the tick
+- Occlusion culling now turns itself off when it does not make frames faster
+- Less render thread waiting when occlusion culling rebuilds while flying
 
 ## 1.4.45
 - Fixed a crash when minimizing the game on older Intel GPUs with OpenGL on Windows
