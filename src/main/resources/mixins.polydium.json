@@ -972,11 +972,11 @@
     "client.perf.MixinGuiItemGlintFoil",
     //? if >= 1.21.8
     "client.perf.MixinGuiItemGlintLayer",
-    //? if >= 26.1 && < 26.3
+    //? if >= 1.21.11 && < 26.3
     //"client.perf.MixinGuiItemGlintCapture",
-    //? if >= 26.1 && < 26.3
+    //? if >= 1.21.11 && < 26.3
     //"client.perf.MixinGuiItemGlintCaptureAtlas",
-    //? if >= 26.1 && < 26.3
+    //? if >= 1.21.11 && < 26.3
     //"client.perf.MixinGuiItemGlintCaptureTransform",
     //? if >= 1.21.8 && < 26.4
     //"client.perf.GuiItemGlintPipelinesAccessor",

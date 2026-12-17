@@ -36,9 +36,12 @@ import net.minecraft.client.gui.render.state.GuiElementRenderState;
 import net.minecraft.client.renderer.BindGroupLayouts;
 //?} else
 //import com.mojang.blaze3d.shaders.UniformType;
-//? if >= 26.1 && < 26.3 {
-/*import com.mojang.renderpearl.api.pipeline.DepthStencilState;
+//? if >= 1.21.11 && < 26.3 {
+/*//? if >= 26.1 {
+import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import com.mojang.renderpearl.api.pipeline.CompareOp;
+//?} else
+//import com.mojang.blaze3d.platform.DepthTestFunction;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 //? if >= 26.2 {
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
@@ -97,7 +100,7 @@ public final class GuiItemGlint {
         }
         updateTransform();
         GpuTextureView atlas = blit.textureSetup().texure0();
-        //? if >= 26.1 && < 26.3 {
+        //? if >= 1.21.11 && < 26.3 {
         /*if (pendingGlintUvs != null) {
             return new Overlay(blit, foilTextures(atlas, pendingGlintUvs), null, Pipeline.FOIL);
         }
@@ -178,7 +181,7 @@ public final class GuiItemGlint {
             .build();
         *///?}
 
-        //? if >= 26.1 && < 26.3 {
+        //? if >= 1.21.11 && < 26.3 {
         /*static final RenderPipeline FOIL = RenderPipeline.builder(GuiItemGlintPipelinesAccessor.polydium$guiTexturedSnippet())
             .withLocation(Identifier.fromNamespaceAndPath("polydium", "pipeline/gui_item_glint_foil"))
             .withVertexShader(Identifier.fromNamespaceAndPath("polydium", "core/gui_item_glint_legacy"))
@@ -189,12 +192,15 @@ public final class GuiItemGlint {
             .withBindGroupLayout(BindGroupLayouts.SAMPLER2)
             //?} else
             //.withSampler("Sampler1").withSampler("Sampler2").withUniform("Globals", UniformType.UNIFORM_BUFFER)
+            //? if >= 26.1 {
             .withColorTargetState(new ColorTargetState(BlendFunction.GLINT))
+            //?} else
+            //.withBlend(BlendFunction.GLINT)
             .build();
         *///?}
     }
 
-    //? if >= 26.1 && < 26.3 {
+    //? if >= 1.21.11 && < 26.3 {
     /*/^* Stands in for vanilla's glint pipeline while foil is captured, writing each pixel's unscrolled glint UV. ^/
     public static final RenderPipeline CAPTURE = RenderPipeline.builder()
         //? if >= 26.2 {
@@ -210,7 +216,10 @@ public final class GuiItemGlint {
         .withVertexShader(Identifier.fromNamespaceAndPath("polydium", "core/gui_item_glint_capture"))
         .withFragmentShader(Identifier.fromNamespaceAndPath("polydium", "core/gui_item_glint_capture"))
         .withCull(false)
+        //? if >= 26.1 {
         .withDepthStencilState(new DepthStencilState(CompareOp.EQUAL, false))
+        //?} else
+        //.withDepthTestFunction(DepthTestFunction.EQUAL_DEPTH_TEST).withDepthWrite(false)
         .build();
     *///?}
 

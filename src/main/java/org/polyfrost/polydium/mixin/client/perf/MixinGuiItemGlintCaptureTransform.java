@@ -1,6 +1,6 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
-//? if >= 26.1 && < 26.3 {
+//? if >= 1.21.11 && < 26.3 {
 /*import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.client.renderer.rendertype.TextureTransform;
 import org.joml.Matrix4f;

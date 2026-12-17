@@ -72,4 +72,84 @@ public class MixinGuiItemGlintCaptureAtlas {
         }
     }
 }
+*///?} else if >= 1.21.11 && < 26.1 {
+/*import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.renderpearl.api.device.GpuDevice;
+import com.mojang.renderpearl.api.textures.GpuTexture;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
+import net.minecraft.client.gui.render.GuiRenderer;
+import net.minecraft.client.renderer.item.TrackingItemStackRenderState;
+import org.polyfrost.polydium.client.perf.GuiItemBake;
+import org.polyfrost.polydium.client.perf.GuiItemGlint;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+import java.util.IdentityHashMap;
+import java.util.Map;
+
+@Mixin(GuiRenderer.class)
+public class MixinGuiItemGlintCaptureAtlas {
+    @Shadow private GpuTexture itemsAtlas;
+    @Shadow private GpuTexture itemsAtlasDepth;
+
+    @Unique private final Map<GpuTexture, GpuTextureView> polydium$glintUvs = new IdentityHashMap<>();
+
+    @Inject(method = "renderItemToAtlas", at = @At("HEAD"))
+    private void polydium$captureFoil(TrackingItemStackRenderState item, PoseStack poseStack, int x, int y, int size, CallbackInfo ci) {
+        if (!GuiItemBake.foilOverlay(item)) {
+            return;
+        }
+        GpuDevice device = RenderSystem.getDevice();
+        GpuTextureView glintUvs = this.polydium$glintUvs.get(this.itemsAtlas);
+        int atlasSize = this.itemsAtlas.getWidth(0);
+        if (glintUvs == null) {
+            GpuTexture texture = device.createTexture("UI items atlas glint UVs", 13, this.itemsAtlas.getFormat(), atlasSize, atlasSize, 1, 1);
+            glintUvs = device.createTextureView(texture);
+            this.polydium$glintUvs.put(this.itemsAtlas, glintUvs);
+            device.createCommandEncoder().clearColorTexture(texture, GuiRenderer.CLEAR_COLOR);
+        } else {
+            device.createCommandEncoder().clearColorAndDepthTextures(glintUvs.texture(), GuiRenderer.CLEAR_COLOR, this.itemsAtlasDepth, 1.0,
+                x, atlasSize - y - size, size, size);
+        }
+        GuiItemGlint.capture = glintUvs;
+    }
+
+    @Inject(method = "renderItemToAtlas", at = @At("RETURN"))
+    private void polydium$endCapture(CallbackInfo ci) {
+        GuiItemGlint.capture = null;
+    }
+
+    @Inject(method = "submitBlitFromItemAtlas", at = @At("HEAD"))
+    private void polydium$exposeGlintUvs(CallbackInfo ci) {
+        GuiItemGlint.atlasGlintUvs = this.polydium$glintUvs.get(this.itemsAtlas);
+    }
+
+    @Inject(method = "invalidateItemAtlas", at = @At("HEAD"))
+    private void polydium$closeAtlasGlintUvs(CallbackInfo ci) {
+        polydium$close(this.polydium$glintUvs.remove(this.itemsAtlas));
+    }
+
+    @Inject(method = "close", at = @At("HEAD"))
+    private void polydium$closeGlintUvs(CallbackInfo ci) {
+        this.polydium$glintUvs.values().forEach(MixinGuiItemGlintCaptureAtlas::polydium$close);
+        this.polydium$glintUvs.clear();
+    }
+
+    @Unique
+    private static void polydium$close(GpuTextureView glintUvs) {
+        if (glintUvs == null) {
+            return;
+        }
+        if (GuiItemGlint.atlasGlintUvs == glintUvs) {
+            GuiItemGlint.atlasGlintUvs = null;
+        }
+        glintUvs.texture().close();
+        glintUvs.close();
+    }
+}
 *///?}

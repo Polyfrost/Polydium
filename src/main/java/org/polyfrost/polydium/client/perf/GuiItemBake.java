@@ -80,7 +80,7 @@ public final class GuiItemBake {
     }
 
     private static boolean foilCaptured(int reasons) {
-        //? if >= 26.1 && < 26.3 {
+        //? if >= 1.21.11 && < 26.3 {
         /*return (reasons & FOIL) != 0 && GLINT_MIXINS && PolydiumToggles.guiItemGlint;
         *///?} else
         return false;
