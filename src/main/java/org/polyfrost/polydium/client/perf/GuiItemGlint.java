@@ -36,25 +36,45 @@ import net.minecraft.client.gui.render.state.GuiElementRenderState;
 import net.minecraft.client.renderer.BindGroupLayouts;
 //?} else
 //import com.mojang.blaze3d.shaders.UniformType;
+//? if >= 26.1 && < 26.3 {
+/*import com.mojang.renderpearl.api.pipeline.DepthStencilState;
+import com.mojang.renderpearl.api.pipeline.CompareOp;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+//? if >= 26.2 {
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+//?} else
+//import com.mojang.blaze3d.vertex.VertexFormat;
+*///?}
 
 public final class GuiItemGlint {
     public static boolean withoutFoil;
+    /** Glint UV texture of the atlas slot being drawn, while its foil is captured. */
+    public static GpuTextureView capture;
+    /** Glint UV texture of the atlas that handed out the last item slot. */
+    public static GpuTextureView atlasGlintUvs;
 
     private static final Identifier TEXTURE = Identifier.withDefaultNamespace("textures/misc/enchanted_glint_item.png");
 
     private static BlitRenderState pending;
     private static TextureAtlasSprite pendingSprite;
+    private static GpuTextureView pendingGlintUvs;
     private static boolean transformed;
     private static float m00, m10, m30, m01, m11, m31;
     private static TextureSetup textures;
+    private static TextureSetup foilTextures;
 
     private GuiItemGlint() {
     }
 
     public static void queue(ItemStackRenderState item, BlitRenderState blit) {
+        pendingGlintUvs = null;
         if (GuiItemBake.glintOverlay(item)) {
             pending = blit;
             pendingSprite = ((GuiItemBake.Access) item).polydium$glintSprite();
+        } else if (atlasGlintUvs != null && GuiItemBake.foilOverlay(item)) {
+            pending = blit;
+            pendingSprite = null;
+            pendingGlintUvs = atlasGlintUvs;
         } else {
             pending = null;
         }
@@ -63,6 +83,7 @@ public final class GuiItemGlint {
     public static void clear() {
         pending = null;
         transformed = false;
+        capture = null;
     }
 
     public static GuiElementRenderState take(GuiElementRenderState element) {
@@ -75,7 +96,13 @@ public final class GuiItemGlint {
             return null;
         }
         updateTransform();
-        return new Overlay(blit, textures(blit.textureSetup().texure0()), pendingSprite);
+        GpuTextureView atlas = blit.textureSetup().texure0();
+        //? if >= 26.1 && < 26.3 {
+        /*if (pendingGlintUvs != null) {
+            return new Overlay(blit, foilTextures(atlas, pendingGlintUvs), null, Pipeline.FOIL);
+        }
+        *///?}
+        return new Overlay(blit, textures(atlas), pendingSprite, Pipeline.GLINT);
     }
 
     private static void updateTransform() {
@@ -102,6 +129,14 @@ public final class GuiItemGlint {
             textures = TextureSetup.doubleTexture(atlas, RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST), glint, RenderSystem.getSamplerCache().getRepeat(FilterMode.LINEAR));
         }
         return textures;
+    }
+
+    private static TextureSetup foilTextures(GpuTextureView atlas, GpuTextureView glintUvs) {
+        TextureSetup base = textures(atlas);
+        if (foilTextures == null || foilTextures.texure0() != atlas || foilTextures.texure1() != base.texure1() || foilTextures.texure2() != glintUvs) {
+            foilTextures = new TextureSetup(atlas, base.texure1(), glintUvs, base.sampler0(), base.sampler1(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+        }
+        return foilTextures;
     }
 
     private static int pack(float u, float v) {
@@ -142,17 +177,55 @@ public final class GuiItemGlint {
             //.withBlend(BlendFunction.GLINT)
             .build();
         *///?}
+
+        //? if >= 26.1 && < 26.3 {
+        /*static final RenderPipeline FOIL = RenderPipeline.builder(GuiItemGlintPipelinesAccessor.polydium$guiTexturedSnippet())
+            .withLocation(Identifier.fromNamespaceAndPath("polydium", "pipeline/gui_item_glint_foil"))
+            .withVertexShader(Identifier.fromNamespaceAndPath("polydium", "core/gui_item_glint_legacy"))
+            .withFragmentShader(Identifier.fromNamespaceAndPath("polydium", "core/gui_item_glint_legacy"))
+            .withShaderDefine("CAPTURED")
+            //? if >= 26.2 {
+            .withBindGroupLayout(BindGroupLayouts.SAMPLER1)
+            .withBindGroupLayout(BindGroupLayouts.SAMPLER2)
+            //?} else
+            //.withSampler("Sampler1").withSampler("Sampler2").withUniform("Globals", UniformType.UNIFORM_BUFFER)
+            .withColorTargetState(new ColorTargetState(BlendFunction.GLINT))
+            .build();
+        *///?}
     }
+
+    //? if >= 26.1 && < 26.3 {
+    /*/^* Stands in for vanilla's glint pipeline while foil is captured, writing each pixel's unscrolled glint UV. ^/
+    public static final RenderPipeline CAPTURE = RenderPipeline.builder()
+        //? if >= 26.2 {
+        .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
+        .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX)
+        .withPrimitiveTopology(PrimitiveTopology.QUADS)
+        //?} else {
+        /^.withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
+        .withUniform("Projection", UniformType.UNIFORM_BUFFER)
+        .withVertexFormat(DefaultVertexFormat.POSITION_TEX, VertexFormat.Mode.QUADS)
+        ^///?}
+        .withLocation(Identifier.fromNamespaceAndPath("polydium", "pipeline/gui_item_glint_capture"))
+        .withVertexShader(Identifier.fromNamespaceAndPath("polydium", "core/gui_item_glint_capture"))
+        .withFragmentShader(Identifier.fromNamespaceAndPath("polydium", "core/gui_item_glint_capture"))
+        .withCull(false)
+        .withDepthStencilState(new DepthStencilState(CompareOp.EQUAL, false))
+        .build();
+    *///?}
 
     private static final class Overlay implements GuiElementRenderState {
         private final BlitRenderState blit;
         private final TextureSetup textures;
         private final TextureAtlasSprite sprite;
+        private final /*? if >= 26.4 {*/GuiPipeline/*?} else {*//*RenderPipeline*//*?}*/ pipeline;
 
-        Overlay(BlitRenderState blit, TextureSetup textures, TextureAtlasSprite sprite) {
+        // Without a sprite the glint UVs come from the captured texture, so the vertices only carry the scroll
+        Overlay(BlitRenderState blit, TextureSetup textures, TextureAtlasSprite sprite, /*? if >= 26.4 {*/GuiPipeline/*?} else {*//*RenderPipeline*//*?}*/ pipeline) {
             this.blit = blit;
             this.textures = textures;
             this.sprite = sprite;
+            this.pipeline = pipeline;
         }
 
         @Override
@@ -160,10 +233,14 @@ public final class GuiItemGlint {
             BlitRenderState b = this.blit;
             TextureAtlasSprite s = this.sprite;
             float tint = b.color() & 0xFFFFFF;
-            this.vertex(consumer, b.x0(), b.y0(), b.u0(), b.v0(), s.getU0(), s.getV0(), tint);
-            this.vertex(consumer, b.x0(), b.y1(), b.u0(), b.v1(), s.getU0(), s.getV1(), tint);
-            this.vertex(consumer, b.x1(), b.y1(), b.u1(), b.v1(), s.getU1(), s.getV1(), tint);
-            this.vertex(consumer, b.x1(), b.y0(), b.u1(), b.v0(), s.getU1(), s.getV0(), tint);
+            float su0 = s == null ? 0.0F : s.getU0();
+            float sv0 = s == null ? 0.0F : s.getV0();
+            float su1 = s == null ? 0.0F : s.getU1();
+            float sv1 = s == null ? 0.0F : s.getV1();
+            this.vertex(consumer, b.x0(), b.y0(), b.u0(), b.v0(), su0, sv0, tint);
+            this.vertex(consumer, b.x0(), b.y1(), b.u0(), b.v1(), su0, sv1, tint);
+            this.vertex(consumer, b.x1(), b.y1(), b.u1(), b.v1(), su1, sv1, tint);
+            this.vertex(consumer, b.x1(), b.y0(), b.u1(), b.v0(), su1, sv0, tint);
         }
 
         // One UV slot that holds the glint's, color holds the atlas UV and z holds the tint
@@ -176,7 +253,7 @@ public final class GuiItemGlint {
 
         @Override
         public /*? if >= 26.4 {*/GuiPipeline/*?} else {*//*RenderPipeline*//*?}*/ pipeline() {
-            return Pipeline.GLINT;
+            return this.pipeline;
         }
 
         @Override
