@@ -22,6 +22,10 @@ public class PolydiumToggles {
     public static boolean debugEntryCache = true;
     @Switch(title = "Sound Listener Throttle", description = "Stops sending unchanged listener position updates to the sound thread.")
     public static boolean soundListenerThrottle = true;
+    @Switch(title = "Texture Animation After Tick Frames", description = "Advances animated textures at the start of the frame after a client tick instead of in the tick's own frame, so the two don't add up in one slow frame. Each animation step shows one frame later.")
+    public static boolean textureTickAfterTick = true;
+    @Switch(title = "Fast Sodium Extra Animation Filter", description = "Looks up Sodium Extra's per-texture animation settings with one map lookup per animated sprite instead of scanning its lists for each one.")
+    public static boolean sodiumExtraAnimationLookup = true;
     //? if < 26.1
     //@Switch(title = "Precise Frame Limiter", description = "Replaces the vanilla FPS limiter with a more accurate one implemented in MC 26.1+.")
     public static boolean preciseFrameLimiter = true;
