@@ -64,6 +64,9 @@ public class MixinGuiItemGlintCaptureAtlas {
     @Inject(method = "close", at = @At("TAIL"))
     private void polydium$closeGlintUvs(CallbackInfo ci) {
         if (this.polydium$glintUvs != null) {
+            if (GuiItemGlint.atlasGlintUvs == this.polydium$glintUvsView) {
+                GuiItemGlint.atlasGlintUvs = null;
+            }
             this.polydium$glintUvsView.close();
             this.polydium$glintUvs.close();
         }
