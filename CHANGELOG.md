@@ -1,4 +1,5 @@
 ## Unreleased changes
+- Fixed fog, stars and comets from Atmospherics drawing over terrain
 - Improved compatibility with other mods by replacing conflict-prone mixins with safer alternatives
 - Fixed some optimizations sometimes not applying depending on mod load order
 - Reduced the overhead of Polydium's hooks in hot rendering paths such as entities, text, particles, and chunks
