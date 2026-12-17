@@ -21,6 +21,15 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+/**
+ * Frees Vulkan textures and direct buffers on a background thread, except in the first frames after a swapchain
+ * configure.
+ * <p>
+ * A configure (window resize, F11, video mode change) queues the old render targets for destruction, and Polydium
+ * presents a frame before its destruction queue rotates. Freeing those images while the first present on the new
+ * swapchain runs can hang inside the driver (Intel on Windows, exclusive fullscreen: vmaDestroyImage never returns).
+ * So those frames run in vanilla order: frees inline on the render thread, then the present.
+ */
 public final class BackgroundDestroyer implements DestructionQueue.Destroyer<Destroyable> {
     private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor(task -> {
         Thread thread = new Thread(task, "Polydium GPU destroyer");
@@ -28,6 +37,8 @@ public final class BackgroundDestroyer implements DestructionQueue.Destroyer<Des
         return thread;
     });
     private static volatile CompletableFuture<Void> pending = CompletableFuture.completedFuture(null);
+    private static final int VANILLA_FRAMES_AFTER_CONFIGURE = 3;
+    private static int vanillaFrames;
 
     private final DestructionQueue.Destroyer<Destroyable> vanilla;
     private List<Destroyable> batch;
@@ -62,6 +73,11 @@ public final class BackgroundDestroyer implements DestructionQueue.Destroyer<Des
         List<Destroyable> destroyables = this.batch;
         if (destroyables != null) {
             this.batch = null;
+            if (vanillaFrames > 0) {
+                drain();
+                destroyables.forEach(this.vanilla::destroy);
+                return;
+            }
             DestructionQueue.Destroyer<Destroyable> vanilla = this.vanilla;
             pending = pending.thenRunAsync(() -> destroyables.forEach(vanilla::destroy), EXECUTOR);
         }
@@ -69,6 +85,23 @@ public final class BackgroundDestroyer implements DestructionQueue.Destroyer<Des
 
     public static void drain() {
         pending.join();
+    }
+
+    /** Render thread, before a swapchain configure. */
+    public static void swapchainConfiguring() {
+        drain();
+        vanillaFrames = VANILLA_FRAMES_AFTER_CONFIGURE;
+    }
+
+    /** True while the frame must free inline and present after its submit, like vanilla. */
+    public static boolean isVanillaFrame() {
+        return vanillaFrames > 0;
+    }
+
+    public static void frameSubmitted() {
+        if (vanillaFrames > 0) {
+            vanillaFrames--;
+        }
     }
 }
 //?}
