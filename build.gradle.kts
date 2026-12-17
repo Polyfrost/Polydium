@@ -267,9 +267,38 @@ val sodiumTestClasses = tasks.register<Sync>("sodiumTestClasses") {
     into(layout.buildDirectory.dir("sodium-test-classes"))
 }
 
+val bypassTest = sourceSets.create("bypassTest") {
+    java.setSrcDirs(listOf(rootProject.file("src/bypassTest/java")))
+    resources.setSrcDirs(listOf(rootProject.file("src/bypassTest/resources")))
+    compileClasspath = sourceSets.test.get().compileClasspath
+}
+
+tasks.named<JavaCompile>(bypassTest.compileJavaTaskName) {
+    options.compilerArgs.add("-proc:none")
+}
+
+val bypassMods = listOf("CancelGuard", "CancelClient").map { mixin ->
+    tasks.register<Jar>("bypassMod$mixin") {
+        archiveFileName.set("$mixin.jar")
+        destinationDirectory.set(layout.buildDirectory.dir("bypass-mod"))
+        from(bypassTest.output)
+        filesMatching("bypass-test.mixins.json") {
+            expand("mixin" to mixin)
+        }
+    }
+}
+
 tasks.test {
+    inputs.files(bypassMods)
     workingDir = layout.buildDirectory.dir("test-run").get().asFile
-    doFirst { workingDir.mkdirs() }
+    systemProperty("polydium.bypassMods", layout.buildDirectory.dir("bypass-mod").get().asFile.absolutePath)
+    doFirst {
+        workingDir.mkdirs()
+        val args = temporaryDir.resolve("classpath.args")
+        val paths = classpath.filter { it.exists() }.asPath.replace('\\', '/')
+        args.writeText("-cp \"$paths\"")
+        systemProperty("polydium.testArgs", args.absolutePath)
+    }
     classpath += files(sodiumTestClasses)
     useJUnitPlatform()
     systemProperty("fabric.classPathGroups", modOutputGroup)
@@ -295,12 +324,15 @@ tasks.withType<ProcessResources>().configureEach {
     inputs.property("irisMin", irisMin).optional(true)
     val breaks = buildMap {
         put("gpu_booster", "*")
+        put("ichor", "*")
+        put("lunarclient", "*")
         if (sodiumMin != null) put("sodium", "<$sodiumMin")
         if (irisMin != null) put("iris", "<$irisMin")
         if (asyncParticlesMin != null) {
             put("asyncparticles", "<${asyncParticlesMin}")
         }
     }
+    inputs.property("breaks", breaks)
     val recommends = if (sodiumMin != null) mapOf("sodium" to ">=$sodiumMin") else emptyMap()
     filesMatching("fabric.mod.json") {
         // the source quotes `${deps}` to stay valid JSON, since Loom parses it unexpanded

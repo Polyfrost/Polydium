@@ -23,7 +23,10 @@ import org.objectweb.asm.tree.TryCatchBlockNode;
 import org.objectweb.asm.tree.TypeInsnNode;
 import org.objectweb.asm.tree.VarInsnNode;
 import com.llamalad7.mixinextras.utils.MixinInternals;
+import org.spongepowered.asm.mixin.MixinEnvironment;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
+import org.spongepowered.asm.mixin.transformer.ext.IExtension;
+import org.spongepowered.asm.mixin.transformer.ext.ITargetClassContext;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 import org.spongepowered.asm.service.MixinService;
 
@@ -32,6 +35,7 @@ import org.polyfrost.polydium.early.EarlyVulkan;
 //? if >= 1.21.11
 import org.polyfrost.polydium.early.EarlyVulkanPreLaunch;
 import org.polyfrost.polydium.early.LocalRefHoister;
+import org.polyfrost.polydium.early.LunarGuard;
 import org.polyfrost.polydium.early.OperationInliner;
 //? if >= 1.21.11 && < 26.2
 /*import org.polyfrost.polydium.vulkan.IrisVulkanGate;*/
@@ -606,6 +610,8 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public void onLoad(String mixinPackage) {
+        LunarGuard.check();
+        MixinInternals.registerExtension(new StartupProtection());
         //? if >= 1.21.11 {
         new EarlyVulkanPreLaunch().beforeMixinSelection();
         //?}
@@ -644,6 +650,43 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public void acceptTargets(Set<String> myTargets, Set<String> otherTargets) {
+        for (String target : otherTargets)
+            StartupProtection.checkTarget(target);
+    }
+
+    static final class StartupProtection implements IExtension {
+        static void checkTarget(String name) {
+            if (!name.startsWith("org"))
+                return;
+            switch (name.replace('/', '.')) {
+                case "org.polyfrost.polydium.early.LunarGuard",
+                     "org.polyfrost.polydium.early.LunarMixinCheck",
+                     "org.polyfrost.polydium.early.EarlyVulkan",
+                     "org.polyfrost.polydium.early.EarlyVulkanPreLaunch",
+                     "org.polyfrost.polydium.client.PolydiumClient",
+                     "org.polyfrost.polydium.mixin.PolydiumMixinPlugin",
+                     "org.polyfrost.polydium.mixin.PolydiumMixinPlugin$StartupProtection" ->
+                    throw new IllegalStateException("Polydium does not allow mixins targeting its startup checks (" + name + "). Remove the conflicting mod or client.");
+            }
+        }
+
+        @Override
+        public boolean checkActive(MixinEnvironment environment) {
+            return true;
+        }
+
+        @Override
+        public void preApply(ITargetClassContext context) {
+            checkTarget(context.getClassNode().name);
+        }
+
+        @Override
+        public void postApply(ITargetClassContext context) {
+        }
+
+        @Override
+        public void export(MixinEnvironment environment, String name, boolean force, ClassNode node) {
+        }
     }
 
     @Override
