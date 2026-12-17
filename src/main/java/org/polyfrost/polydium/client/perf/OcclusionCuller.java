@@ -15,7 +15,8 @@ import it.unimi.dsi.fastutil.objects.ReferenceArrayList;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import java.util.Arrays;
 import java.util.Iterator;
-import java.util.stream.IntStream;
+import java.util.concurrent.ForkJoinPool;
+import java.util.concurrent.atomic.AtomicInteger;
 import net.caffeinemc.mods.sodium.client.render.chunk.ChunkRenderMatrices;
 import net.caffeinemc.mods.sodium.client.render.chunk.LocalSectionIndex;
 import net.caffeinemc.mods.sodium.client.render.chunk.lists.ChunkRenderList;
@@ -71,6 +72,13 @@ public final class OcclusionCuller {
     private static final int REPROJECT_BANDS = Math.clamp(Runtime.getRuntime().availableProcessors() / 2, 1, 4);
     private static final float[][] BAND_DEPTH = bandDepths();
     private static final float[] BAND_NEAREST = new float[REPROJECT_BANDS];
+    private static final AtomicInteger NEXT_BAND = new AtomicInteger(REPROJECT_BANDS);
+    private static final AtomicInteger DONE_BANDS = new AtomicInteger(REPROJECT_BANDS);
+    private static final AtomicInteger QUEUED_HELPERS = new AtomicInteger();
+    private static final Runnable CLAIM_BANDS = () -> {
+        QUEUED_HELPERS.decrementAndGet();
+        claimBands();
+    };
     private static final float[] TESTED_MATRIX = new float[16];
     private static final float[] CORNER_OFFSETS = new float[CORNER_SLOTS * CORNER_FLOATS];
     private static final int[] CORNER_SIZES = new int[CORNER_SLOTS];
@@ -926,7 +934,7 @@ public final class OcclusionCuller {
         if (REPROJECT_BANDS == 1)
             reprojectBand(0);
         else
-            IntStream.range(0, REPROJECT_BANDS).parallel().forEach(OcclusionCuller::reprojectBand);
+            reprojectClaimed();
 
         float nearest = Float.POSITIVE_INFINITY;
 
@@ -942,6 +950,33 @@ public final class OcclusionCuller {
                 depth = Math.min(depth, BAND_DEPTH[band][index]);
 
             target[index] = depth == Float.POSITIVE_INFINITY ? 0.0F : depth;
+        }
+    }
+
+    private static void reprojectClaimed() {
+        DONE_BANDS.set(0);
+        NEXT_BAND.set(0);
+
+        for (int helper = QUEUED_HELPERS.get() + 1; helper < REPROJECT_BANDS; helper++) {
+            QUEUED_HELPERS.incrementAndGet();
+            ForkJoinPool.commonPool().execute(CLAIM_BANDS);
+        }
+
+        claimBands();
+
+        while (DONE_BANDS.get() < REPROJECT_BANDS)
+            Thread.onSpinWait();
+    }
+
+    private static void claimBands() {
+        int band;
+
+        while ((band = NEXT_BAND.getAndIncrement()) < REPROJECT_BANDS) {
+            try {
+                reprojectBand(band);
+            } finally {
+                DONE_BANDS.incrementAndGet();
+            }
         }
     }
 

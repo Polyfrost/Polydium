@@ -184,10 +184,13 @@ public final class VulkanPrompt {
 
     private static @Nullable String requestedBackend(String preference) {
         String value = preference.toLowerCase(Locale.ROOT);
-        //? if >= 26.2 {
+        //? if >= 26.4 {
         if (value.equals("default"))
+            return "vulkan";
+        //?} else if >= 26.2 {
+        /*if (value.equals("default"))
             return "opengl";
-        //?}
+        *///?}
         return value.equals("vulkan") || value.equals("opengl") ? value : null;
     }
 
