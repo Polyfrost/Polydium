@@ -3,8 +3,6 @@ package org.polyfrost.polydium.mixin.client.perf.vulkan;
 //? if >= 26.2 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-//? if < 26.4
-//import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.logging.LogUtils;
 //? if < 26.4
 //import com.mojang.renderpearl.api.commands.RenderPassDescriptor;
@@ -93,7 +91,7 @@ public abstract class MixinVulkanLegacyEncoder {
         method = "createRenderPass",
         at = @At(value = "INVOKE", target = "Lorg/lwjgl/vulkan/KHRDynamicRendering;vkCmdBeginRenderingKHR(Lorg/lwjgl/vulkan/VkCommandBuffer;Lorg/lwjgl/vulkan/VkRenderingInfo;)V")
     )
-    private void polydium$beginRenderPass(VkCommandBuffer commandBuffer, VkRenderingInfo renderingInfo, Operation<Void> original, @Local(argsOnly = true) RenderPassDescriptor descriptor) {
+    private void polydium$beginRenderPass(VkCommandBuffer commandBuffer, VkRenderingInfo renderingInfo, Operation<Void> original, RenderPassDescriptor descriptor) {
         boolean profiled = GpuProfileFlag.ENABLED && GpuProfiler.recording;
         if (profiled) {
             GpuProfiler.beginPass(commandBuffer);

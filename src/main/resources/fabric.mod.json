@@ -16,6 +16,7 @@
             "org.polyfrost.polydium.client.PolydiumClient"
         ],
         "mixinsquared": [
+            "org.polyfrost.polydium.early.LunarMixinCheck",
             "org.polyfrost.polydium.compat.IrisMixinTweaks"
         ],
         "mixinsquared-adjuster": [

@@ -22,7 +22,7 @@ public abstract class MixinMaterialSpriteHandoff implements SpriteHandoff {
     }
 
     @WrapOperation(method = "buffer(Lnet/minecraft/client/renderer/MultiBufferSource;Ljava/util/function/Function;)Lcom/mojang/blaze3d/vertex/VertexConsumer;", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/resources/model/Material;sprite()Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;"))
-    private TextureAtlasSprite polydium$handedSprite(Material material, Operation<TextureAtlasSprite> original) {
+    private TextureAtlasSprite polydium$inline$handedSprite(Material material, Operation<TextureAtlasSprite> original) {
         TextureAtlasSprite handed = this.polydium$handed;
         return handed != null ? handed : original.call(material);
     }
