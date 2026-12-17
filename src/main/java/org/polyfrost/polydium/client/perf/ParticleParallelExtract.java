@@ -1,7 +1,10 @@
 package org.polyfrost.polydium.client.perf;
 
 //? if >= 1.21.10 {
+import net.minecraft.client.Camera;
+import net.minecraft.client.particle.QuadParticleGroup;
 import net.minecraft.client.particle.SingleQuadParticle;
+import net.minecraft.client.renderer.culling.Frustum;
 //? if >= 26.1 {
 import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
 //?} else {
@@ -14,10 +17,13 @@ import java.util.Arrays;
 import java.util.Map;
 import java.util.concurrent.ForkJoinPool;
 import java.util.concurrent.ForkJoinWorkerThread;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /** Splits a particle group's extraction into slices for worker threads, then joins their render states in slice order. */
 public final class ParticleParallelExtract {
     private static final int MIN_PER_TASK = 1024;
+    private static final int CHUNK = 512;
+    private static final int MAX_CHUNKS = 32;
     private static final int WORKERS = Math.max(0, Math.min(Runtime.getRuntime().availableProcessors() - 2, 6));
     private static ForkJoinPool pool;
 
@@ -27,6 +33,52 @@ public final class ParticleParallelExtract {
     /** Slices to cut this many particles into, the render thread's own included; below 2 extraction stays on the render thread. */
     public static int tasks(int particles) {
         return Math.min(particles / MIN_PER_TASK, WORKERS + 1);
+    }
+
+    /** Chunks to cut a parallel group into; several per thread, so a late worker leaves its share to the others. */
+    public static int chunks(int particles) {
+        return Math.max(2, Math.min(particles / CHUNK, MAX_CHUNKS));
+    }
+
+    /** Extracts shadow groups, each claimed once from a shared counter by whichever thread gets to it first. */
+    public static final class Job implements Runnable {
+        private final QuadParticleGroup[] shadows;
+        private final int chunks;
+        private final Frustum frustum;
+        private final Camera camera;
+        private final float partialTick;
+        private final AtomicInteger next = new AtomicInteger(), finished = new AtomicInteger();
+        public volatile Throwable failure;
+
+        public Job(QuadParticleGroup[] shadows, int chunks, Frustum frustum, Camera camera, float partialTick) {
+            this.shadows = shadows;
+            this.chunks = chunks;
+            this.frustum = frustum;
+            this.camera = camera;
+            this.partialTick = partialTick;
+        }
+
+        @Override
+        public void run() {
+            // A worker that wakes after every chunk is claimed finds none and returns; it never touches a later frame's shadows.
+            for (int chunk; (chunk = this.next.getAndIncrement()) < this.chunks; ) {
+                try {
+                    this.shadows[chunk].extractRenderState(this.frustum, this.camera, this.partialTick);
+                } catch (Throwable t) {
+                    if (this.failure == null) this.failure = t;
+                } finally {
+                    this.finished.incrementAndGet();
+                }
+            }
+        }
+
+        /** Waits for chunks other threads claimed and are still extracting: at most about one chunk's time. */
+        public void await() {
+            for (int spins = 0; this.finished.get() < this.chunks; spins++) {
+                if (spins < 4096) Thread.onSpinWait();
+                else Thread.yield();
+            }
+        }
     }
 
     /**
