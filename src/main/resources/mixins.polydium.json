@@ -1149,6 +1149,8 @@
     "client.fix.MixinMouseButtonResync",
     "client.fix.MixinContainerMouseKeys",
     "client.fix.MixinCreativeTabPageClamp",
+    //? if >= 1.21.11
+    "client.fix.MixinFontObfuscatedShaking",
     "client.MixinAlertScreen",
     "client.MixinCommandSuggestionsRenderThread"
   ]
