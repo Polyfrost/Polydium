@@ -32,6 +32,8 @@ import org.polyfrost.polydium.vulkan.glsl.IntermediaryShaderModule;
 import org.polyfrost.polydium.vulkan.glsl.ShaderCompileException;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
+import it.unimi.dsi.fastutil.ints.Int2BooleanMap;
+import it.unimi.dsi.fastutil.ints.Int2BooleanOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntIntPair;
 import java.nio.ByteBuffer;
 import java.util.Collections;
@@ -61,6 +63,7 @@ import org.lwjgl.system.MemoryStack;
 import org.lwjgl.vulkan.VK12;
 import org.lwjgl.vulkan.VkBufferCopy;
 import org.lwjgl.vulkan.VkDevice;
+import org.lwjgl.vulkan.VkFormatProperties;
 import org.lwjgl.vulkan.VkPhysicalDeviceLimits;
 import org.lwjgl.vulkan.VkPhysicalDeviceVulkan11Properties;
 import org.slf4j.Logger;
@@ -82,6 +85,7 @@ public class VulkanDevice implements GpuDeviceBackend {
   private final VulkanQueue transferQueue;
   private final boolean isIntegratedIntelMoltenVK;
   private final boolean fillModeNonSolid;
+  private final Int2BooleanMap vertexFormatSupport = new Int2BooleanOpenHashMap();
   private final boolean dynamicRendering;
   private final boolean pushDescriptors;
   private final RenderPassCache renderPassCache = new RenderPassCache(this);
@@ -196,6 +200,16 @@ public class VulkanDevice implements GpuDeviceBackend {
 
   public VulkanInstance instance() {
     return this.instance;
+  }
+
+  public synchronized boolean supportsVertexFormat(final int format) {
+    return this.vertexFormatSupport.computeIfAbsent(format, f -> {
+      try (MemoryStack stack = MemoryStack.stackPush()) {
+        VkFormatProperties properties = VkFormatProperties.calloc(stack);
+        VK12.vkGetPhysicalDeviceFormatProperties(this.vkDevice.getPhysicalDevice(), f, properties);
+        return (properties.bufferFeatures() & VK12.VK_FORMAT_FEATURE_VERTEX_BUFFER_BIT) != 0;
+      }
+    });
   }
 
   public boolean fillModeNonSolid() {
