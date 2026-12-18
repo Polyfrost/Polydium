@@ -22,6 +22,7 @@ import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.TryCatchBlockNode;
 import org.objectweb.asm.tree.TypeInsnNode;
 import org.objectweb.asm.tree.VarInsnNode;
+import com.bawnorton.mixinsquared.canceller.MixinCancellerRegistrar;
 import com.llamalad7.mixinextras.utils.MixinInternals;
 import org.spongepowered.asm.mixin.MixinEnvironment;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
@@ -542,6 +543,9 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.contains(".compat.cwb.") && !Mods.loaded("cwb"))
             return false;
 
+        if (mixinClassName.contains(".compat.krypton.") && !kryptonE4mcConflict())
+            return false;
+
         if (mixinClassName.endsWith(".MixinReplayEntityTickets") && !Mods.loaded("flashback"))
             return false;
 
@@ -611,9 +615,17 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         return !SODIUM_08 || !SODIUM_09_ONLY.contains(mixinClassName);
     }
 
+    private static boolean kryptonE4mcConflict() {
+        return Mods.loaded("krypton") && Mods.loaded("e4mc");
+    }
+
     @Override
     public void onLoad(String mixinPackage) {
         LunarGuard.check();
+        //? if = 26.3 {
+        /*if (kryptonE4mcConflict())
+            MixinCancellerRegistrar.register((targets, mixin) -> mixin.replace('/', '.').equals("me.steinborn.krypton.mixin.shared.network.pipeline.encryption.ServerLoginPacketListenerImplMixin"));
+        *///?}
         MixinInternals.registerExtension(new StartupProtection());
         //? if >= 1.21.11 {
         new EarlyVulkanPreLaunch().beforeMixinSelection();
