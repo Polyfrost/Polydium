@@ -81,7 +81,8 @@ public final class GuiItemBake {
 
     private static boolean foilCaptured(int reasons) {
         //? if >= 1.21.11 && < 26.3 {
-        /*return (reasons & FOIL) != 0 && GLINT_MIXINS && PolydiumToggles.guiItemGlint;
+        /*return (reasons & FOIL) != 0 && GLINT_MIXINS && PolydiumToggles.guiItemGlint
+            && PolydiumMixinPlugin.glintCaptureMixins == 3;
         *///?} else
         return false;
     }
