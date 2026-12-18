@@ -8,6 +8,8 @@
 //~ identifier
 package org.polyfrost.polydium.mesh.sodiumCompat;
 
+//? if >= 26.3
+import com.mojang.blaze3d.systems.RenderSystem;
 import org.polyfrost.polydium.mesh.Nvidium;
 import org.polyfrost.polydium.mesh.config.MeshOcclusion;
 import org.polyfrost.polydium.mesh.config.StatisticsLoggingLevel;
@@ -60,6 +62,12 @@ public class ShaderLoader {
         if (Nvidium.config.use_nv_fragment_shader_barycentric && Nvidium.GL_BARYCENTRIC) {
             builder.define("USE_NV_FRAGMENT_SHADER_BARYCENTRIC");
         }
+
+        //? if >= 26.3 {
+        if (RenderSystem.getDevice().getDeviceInfo().isZZeroToOne()) {
+            builder.define("RENDERPEARL_DEPTH_IS_ZERO_TO_ONE");
+        }
+        //?}
 
         builder.define("LOW_ALPHA_CUTOFF", Nvidium.lowAlphaCutoff());
         builder.define("TEXTURE_MAX_SCALE", String.valueOf(NvidiumCompactChunkVertex.TEXTURE_MAX_VALUE));
