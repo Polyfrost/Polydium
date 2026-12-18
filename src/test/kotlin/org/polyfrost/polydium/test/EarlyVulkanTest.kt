@@ -41,6 +41,7 @@ class EarlyVulkanTest {
         EarlyVulkan.removeCreatedOptions()
         polydiumDir.toFile().deleteRecursively()
         Files.deleteIfExists(options)
+        Files.deleteIfExists(gameDir.resolve("options.txt.polydium"))
         System.setProperty("polydium.vulkanEligible", "true")
         gameDir.resolve("config/yosbr").toFile().deleteRecursively()
         Files.deleteIfExists(configManagerOptions)
@@ -103,10 +104,10 @@ class EarlyVulkanTest {
     }
 
     @Test
-    fun negativeMarkerStandsWithoutGpu() {
+    fun openGlMarkerStandsWithoutGpu() {
         System.setProperty("polydium.vulkanEligible", "false")
         Files.createDirectories(polydiumDir)
-        Files.writeString(marker, "no")
+        Files.writeString(marker, "opengl")
         val written = FileTime.from(Instant.now().minus(Duration.ofDays(1)))
         Files.setLastModifiedTime(marker, written)
 
@@ -114,6 +115,87 @@ class EarlyVulkanTest {
 
         assertEquals(written, Files.getLastModifiedTime(marker))
     }
+
+    @Test
+    fun negativeMarkerMigratesToExplicitOpenGl() {
+        System.setProperty("polydium.vulkanEligible", "false")
+        Files.createDirectories(polydiumDir)
+        Files.writeString(marker, "no")
+
+        EarlyVulkan()
+
+        assertEquals("opengl", Files.readString(marker))
+        //? if < 26.2
+        /*assertEquals("opengl", EarlyVulkan.graphicsApi())*/
+    }
+
+    private fun automaticOpenGl() {
+        Files.createDirectories(polydiumDir)
+        //? if >= 26.2 {
+        Files.write(options, listOf("version:${EarlyVulkan.BACKEND_FIX_VERSION}", "fov:1.0", "preferredGraphicsBackend:\"opengl\""))
+        //?} else {
+        /*EarlyVulkan.setGraphicsApi("opengl")
+        *///?}
+        Files.writeString(marker, "opengl")
+    }
+
+    @Test
+    fun automaticOpenGlSwitchesOnceGpuIsFound() {
+        automaticOpenGl()
+
+        EarlyVulkan()
+
+        assertEquals("", Files.readString(marker))
+        //? if >= 26.2 {
+        assertEquals(listOf("version:${EarlyVulkan.BACKEND_FIX_VERSION}", "fov:1.0", "preferredGraphicsBackend:\"vulkan\""), Files.readAllLines(options))
+        //?} else {
+        /*assertEquals("vulkan", EarlyVulkan.graphicsApi())
+        *///?}
+    }
+
+    @Test
+    fun pickedOpenGlStaysOnceGpuIsFound() {
+        automaticOpenGl()
+        EarlyVulkan.playerPickedGraphicsApi()
+
+        EarlyVulkan()
+
+        assertEquals("checked", Files.readString(marker))
+        //? if >= 26.2 {
+        assertEquals(listOf("version:${EarlyVulkan.BACKEND_FIX_VERSION}", "fov:1.0", "preferredGraphicsBackend:\"opengl\""), Files.readAllLines(options))
+        //?} else {
+        /*assertEquals("opengl", EarlyVulkan.graphicsApi())
+        *///?}
+    }
+
+    //? if >= 26.2 {
+    @Test
+    fun negativeMarkerMigrationOnlyChangesBackend() {
+        System.setProperty("polydium.vulkanEligible", "false")
+        Files.write(options, listOf("version:${EarlyVulkan.BACKEND_FIX_VERSION}", "fov:1.0", "preferredGraphicsBackend:\"default\"", "key_key.jump:key.keyboard.j"))
+        Files.createDirectories(polydiumDir)
+        Files.writeString(marker, "no")
+
+        EarlyVulkan()
+
+        assertEquals("opengl", Files.readString(marker))
+        assertEquals(listOf("version:${EarlyVulkan.BACKEND_FIX_VERSION}", "fov:1.0", "key_key.jump:key.keyboard.j", "preferredGraphicsBackend:\"opengl\""), Files.readAllLines(options))
+    }
+
+    @Test
+    fun negativeMarkerMigrationCarriesPackOptions() {
+        System.setProperty("polydium.vulkanEligible", "false")
+        Files.createDirectories(yosbrOptions.parent)
+        Files.write(yosbrOptions, listOf("version:${EarlyVulkan.BACKEND_FIX_VERSION}", "fov:1.0", "preferredGraphicsBackend:\"default\"", "key_key.jump:key.keyboard.j"))
+        Files.createDirectories(polydiumDir)
+        Files.writeString(marker, "no")
+
+        EarlyVulkan()
+
+        assertEquals("opengl", Files.readString(marker))
+        assertEquals(listOf("version:${EarlyVulkan.BACKEND_FIX_VERSION}", "fov:1.0", "key_key.jump:key.keyboard.j", "preferredGraphicsBackend:\"opengl\""), Files.readAllLines(options))
+    }
+    //?}
 
     @Test
     fun staleGpuResultDecidesNothing() {
@@ -191,14 +273,18 @@ class EarlyVulkanTest {
     }
 
     @Test
-    fun freshInstallStaysDefaultOnIneligibleHardware() {
+    fun freshInstallSelectsOpenGlOnIneligibleHardware() {
         System.setProperty("polydium.vulkanEligible", "false")
 
         EarlyVulkan()
 
-        assertEquals("no", Files.readString(marker))
-        assertEquals("default", EarlyVulkan.graphicsApi())
+        assertEquals("opengl", Files.readString(marker))
+        //? if >= 26.2 {
+        assertEquals(listOf("version:${EarlyVulkan.BACKEND_FIX_VERSION}", "preferredGraphicsBackend:\"opengl\""), Files.readAllLines(options))
+        //?} else {
+        /*assertEquals("opengl", EarlyVulkan.graphicsApi())
         assertFalse(Files.exists(options))
+        *///?}
     }
 
     @Test
@@ -742,6 +828,36 @@ class EarlyVulkanTest {
         Files.writeString(nativeCrash, "j  org.lwjgl.vulkan.VK10.vkCreateDevice\n")
         EarlyVulkan()
         assertFalse(EarlyVulkan.glLoadCrashed)
+    }
+    //?}
+
+    //? if >= 26.3 {
+    @Test
+    fun glDriverLoadCrashLeavesAutomaticOpenGl() {
+        Files.write(options, listOf("version:${EarlyVulkan.BACKEND_FIX_VERSION}", "preferredGraphicsBackend:\"opengl\"", "startedCleanly:false"))
+        Files.setLastModifiedTime(options, FileTime.from(Instant.now().minus(Duration.ofMinutes(1))))
+        val nativeCrash = gameDir.resolve("crash-reports/hs_err_pid1.log")
+        Files.createDirectories(nativeCrash.parent)
+        Files.writeString(nativeCrash, "j  org.lwjgl.sdl.SDLVideo.nSDL_GL_LoadLibrary(J)Z+6\n")
+        Files.createDirectories(polydiumDir)
+        Files.writeString(polydiumDir.resolve("last-pid"), "1")
+        Files.writeString(marker, "opengl")
+
+        EarlyVulkan()
+
+        assertTrue(Files.readAllLines(options).contains("preferredGraphicsBackend:\"vulkan\""))
+    }
+    //?}
+
+    //? if >= 26.2 {
+    @Test
+    fun failedOpenGlWriteLeavesDecisionOpen() {
+        System.setProperty("polydium.vulkanEligible", "false")
+        Files.createDirectory(gameDir.resolve("options.txt.polydium"))
+
+        EarlyVulkan()
+
+        assertFalse(Files.exists(marker))
     }
     //?}
 
