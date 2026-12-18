@@ -27,10 +27,6 @@ public final class PrecipitationCache {
         activeLevel = level;
     }
 
-    public static void end() {
-        activeLevel = null;
-    }
-
     public static ClientLevel activeLevel() {
         return activeLevel;
     }
