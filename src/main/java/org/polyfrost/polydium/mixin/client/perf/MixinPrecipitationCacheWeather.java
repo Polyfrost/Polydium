@@ -16,11 +16,12 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.biome.Biome;
 import org.polyfrost.polydium.client.perf.PrecipitationCache;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 *///?}
 
 @Mixin(/*? if >= 1.21.4 {*/WeatherEffectRenderer/*?} else {*//*LevelRenderer*//*?}*/.class)
@@ -45,20 +46,16 @@ public class MixinPrecipitationCacheWeather {
     /*@Shadow
     private ClientLevel level;
 
-    @WrapOperation(method = "renderSnowAndRain", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;getBiome(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/core/Holder;"))
-    private Holder<Biome> polydium$cachedBiome(Level level, BlockPos pos, Operation<Holder<Biome>> original) {
-        if (!RenderSystem.isOnRenderThread() || !(level instanceof ClientLevel clientLevel)) {
-            return original.call(level, pos);
+    @Inject(method = {"renderSnowAndRain", "tickRain"}, at = @At("HEAD"))
+    private void polydium$beginPrecipitationCache(CallbackInfo ci) {
+        if (this.level != null && RenderSystem.isOnRenderThread()) {
+            PrecipitationCache.begin(this.level);
         }
-        return ((PrecipitationCache.Access) clientLevel).polydium$precipitationCache().biome(clientLevel, pos, original);
     }
 
-    @WrapOperation(method = "tickRain", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/LevelReader;getBiome(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/core/Holder;"))
-    private Holder<Biome> polydium$cachedRainBiome(LevelReader level, BlockPos pos, Operation<Holder<Biome>> original) {
-        if (!RenderSystem.isOnRenderThread() || !(level instanceof ClientLevel clientLevel)) {
-            return original.call(level, pos);
-        }
-        return ((PrecipitationCache.Access) clientLevel).polydium$precipitationCache().biome(clientLevel, pos, original);
+    @Inject(method = {"renderSnowAndRain", "tickRain"}, at = @At("RETURN"))
+    private void polydium$endPrecipitationCache(CallbackInfo ci) {
+        PrecipitationCache.end();
     }
 
     @WrapOperation(method = {"renderSnowAndRain", "tickRain"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/biome/Biome;getPrecipitationAt(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/biome/Biome$Precipitation;"))
