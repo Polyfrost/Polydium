@@ -351,6 +351,8 @@
     "client.perf.sodium.MixinRegionPassArrays",
     //? if sodium && >= 26.1
     "client.perf.sodium.MixinSodiumBoxPredicate",
+    //? if sodium && >= 26.3
+    "client.perf.sodium.MixinSodiumEntityCull",
     //? if sodium
     "client.perf.sodium.MixinSodiumPerFrameChecksEstimator",
     //? if sodium
