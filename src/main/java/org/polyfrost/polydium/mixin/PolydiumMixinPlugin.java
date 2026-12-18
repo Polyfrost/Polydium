@@ -542,7 +542,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.contains(".compat.cwb.") && !Mods.loaded("cwb"))
             return false;
 
-        if (mixinClassName.contains(".compat.sspb.") && !Mods.loaded("sspb"))
+        if (mixinClassName.contains(".compat.sspb.") && !Mods.loadedMatching("sspb", ">=6.0.1 <7.0.0", ">=7.0.1 <8.0.0", ">=8.1.0"))
             return false;
 
         if (mixinClassName.endsWith(".MixinReplayEntityTickets") && !Mods.loaded("flashback"))
