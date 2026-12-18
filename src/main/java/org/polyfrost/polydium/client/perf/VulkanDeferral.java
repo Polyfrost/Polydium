@@ -89,6 +89,8 @@ public final class VulkanDeferral {
     private boolean openPassContinued;
     private boolean openPassSampledAttachment;
     private boolean endingSuspendedPass;
+    private RenderPassDescriptor attachedDescriptor;
+    private GpuTexture[] attachedTextures;
     private final Reference2IntOpenHashMap<GpuTexture> layouts = new Reference2IntOpenHashMap<>();
 
     public interface Host {
@@ -369,7 +371,7 @@ public final class VulkanDeferral {
         }
         GpuTexture texture = view.texture();
         boolean pendingClear = texture == this.clearColorTexture || texture == this.clearDepthTexture;
-        boolean attached = attaches(descriptor, texture);
+        boolean attached = this.attachedToOpenPass(descriptor, texture);
         boolean general = this.layouts.getInt(texture) == VK10.VK_IMAGE_LAYOUT_GENERAL;
         if (attached && !pendingClear) {
             this.openPassSampledAttachment = true;
@@ -378,6 +380,19 @@ public final class VulkanDeferral {
             this.openPassContinued = false;
             this.restartPass(descriptor, texture, attached && !pendingClear);
         }
+    }
+
+    private boolean attachedToOpenPass(RenderPassDescriptor descriptor, GpuTexture texture) {
+        if (descriptor != this.attachedDescriptor) {
+            this.attachedDescriptor = descriptor;
+            this.attachedTextures = attachedTextures(descriptor);
+        }
+        for (GpuTexture attached : this.attachedTextures) {
+            if (attached == texture) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public void beginUpload(GpuBufferSlice destination, ByteBuffer data) {
@@ -842,6 +857,15 @@ public final class VulkanDeferral {
         return false;
     }
 
+    private static GpuTexture[] attachedTextures(RenderPassDescriptor descriptor) {
+        List<RenderPassDescriptor.Attachment> attachments = descriptor.attachments();
+        GpuTexture[] textures = new GpuTexture[attachments.size()];
+        for (int index = 0; index < textures.length; index++) {
+            textures[index] = attachments.get(index).textureView().texture();
+        }
+        return textures;
+    }
+
     private static RenderPassDescriptor.Attachment depthAttachment(RenderPassDescriptor descriptor) {
         int index = descriptor.layout().subpass(0).depthStencilAttachment();
         return index < 0 ? null : descriptor.attachments().get(index);
@@ -883,6 +907,19 @@ public final class VulkanDeferral {
             }
         }
         return descriptor.depthAttachment() != null && descriptor.depthAttachment().textureView().texture() == texture;
+    }
+
+    private static GpuTexture[] attachedTextures(RenderPassDescriptor descriptor) {
+        List<RenderPassDescriptor.Attachment<Optional<Vector4fc>>> colors = descriptor.colorAttachments();
+        GpuTexture[] textures = new GpuTexture[colors.size() + 1];
+        for (int index = 0; index < colors.size(); index++) {
+            RenderPassDescriptor.Attachment<Optional<Vector4fc>> color = colors.get(index);
+            textures[index] = color == null ? null : color.textureView().texture();
+        }
+        if (descriptor.depthAttachment() != null) {
+            textures[colors.size()] = descriptor.depthAttachment().textureView().texture();
+        }
+        return textures;
     }
     *///?}
 
