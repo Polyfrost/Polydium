@@ -3,6 +3,7 @@ package org.polyfrost.polydium.client.perf;
 //? if >= 1.21.11 {
 //? if >= 26.2 {
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.renderpearl.backend.vulkan.VulkanCommandEncoder;
 //?} else {
 /*import org.polyfrost.polydium.vulkan.VulkanActive;
 import org.polyfrost.polydium.vulkan.VulkanCommandEncoder;
@@ -82,11 +83,7 @@ public final class AtlasUploadMemory {
     }
 
     public static void retire() {
-        //? if >= 26.2 {
-        int submits = 3;
-        //?} else
-        /*int submits = VulkanCommandEncoder.MAX_SUBMITS_IN_FLIGHT + 1;*/
-        for (int i = 0; i < submits; i++) {
+        for (int i = 0; i < VulkanCommandEncoder.MAX_SUBMITS_IN_FLIGHT + 1; i++) {
             //? if >= 26.2 {
             RenderSystem.getDevice().createCommandEncoder().submit();
             //?} else

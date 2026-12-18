@@ -9,6 +9,7 @@ import org.lwjgl.util.vma.Vma;
 import org.lwjgl.util.vma.VmaAllocationCreateInfo;
 import org.lwjgl.util.vma.VmaBudget;
 import org.lwjgl.vulkan.VK10;
+import org.lwjgl.vulkan.VkPhysicalDevice;
 import org.lwjgl.vulkan.VkPhysicalDeviceMemoryProperties;
 import org.lwjgl.vulkan.VkPhysicalDeviceProperties;
 import org.slf4j.Logger;
@@ -40,48 +41,22 @@ public final class VmaPolicy {
     }
 
     public static int create(final long allocator, final long bytes, final VmaAllocationCreateInfo info, final IntSupplier create) {
-        int result = withinBudget(allocator, bytes, info, () -> createDedicatedIfLarge(allocator, bytes, info, create));
+        int result = withinBudget(allocator, info, () -> createDedicatedIfLarge(allocator, bytes, info, create));
         if (result < 0) {
             LOGGER.warn("Vulkan allocation of {} bytes failed ({}); heaps: {}", bytes, result, heapReport(allocator));
         }
         return result;
     }
 
-    public static int withinBudget(final long allocator, final long bytes, final VmaAllocationCreateInfo info, final IntSupplier create) {
+    private static int withinBudget(final long allocator, final VmaAllocationCreateInfo info, final IntSupplier create) {
         int flags = info.flags();
-        BudgetMode mode = budgetMode(allocator);
-        if ((flags & Vma.VMA_ALLOCATION_CREATE_WITHIN_BUDGET_BIT) != 0 || !mode.enabled()) {
+        if ((flags & Vma.VMA_ALLOCATION_CREATE_WITHIN_BUDGET_BIT) != 0 || !budgetMode(allocator).enabled()) {
             return create.getAsInt();
         }
-        int typeBits = info.memoryTypeBits();
-        int budgetTypes = typesWithinBudget(allocator, mode.typeHeaps(), bytes, typeBits);
-        if (budgetTypes != 0) {
-            info.flags(flags | Vma.VMA_ALLOCATION_CREATE_WITHIN_BUDGET_BIT).memoryTypeBits(budgetTypes);
-            int result = create.getAsInt();
-            info.flags(flags).memoryTypeBits(typeBits);
-            if (result >= 0) {
-                return result;
-            }
-        }
-        return create.getAsInt();
-    }
-
-    private static int typesWithinBudget(final long allocator, final int[] typeHeaps, final long bytes, final int typeBits) {
-        try (MemoryStack stack = MemoryStack.stackPush()) {
-            VmaBudget.Buffer budgets = VmaBudget.calloc(VK10.VK_MAX_MEMORY_HEAPS, stack);
-            Vma.vmaGetHeapBudgets(allocator, budgets);
-            int allowed = 0;
-            for (int type = 0; type < typeHeaps.length; type++) {
-                if (typeBits != 0 && (typeBits & (1 << type)) == 0) {
-                    continue;
-                }
-                VmaBudget budget = budgets.get(typeHeaps[type]);
-                if (budget.usage() + bytes <= budget.budget()) {
-                    allowed |= 1 << type;
-                }
-            }
-            return allowed;
-        }
+        info.flags(flags | Vma.VMA_ALLOCATION_CREATE_WITHIN_BUDGET_BIT);
+        int result = create.getAsInt();
+        info.flags(flags);
+        return result < 0 ? create.getAsInt() : result;
     }
 
     private static int createDedicatedIfLarge(final long allocator, final long bytes, final VmaAllocationCreateInfo info, final IntSupplier create) {
@@ -121,25 +96,29 @@ public final class VmaPolicy {
         return mode != null && mode.enabled();
     }
 
+    public static void allocatorCreated(final long allocator) {
+        budgetMode(allocator);
+    }
+
     private static BudgetMode budgetMode(final long allocator) {
         BudgetMode mode = budgetMode;
         if (mode == null || mode.allocator() != allocator) {
-            mode = new BudgetMode(allocator, BUDGET_FIRST != null ? Boolean.parseBoolean(BUDGET_FIRST) : integratedWithHostHeap(allocator), typeHeaps(allocator));
+            mode = new BudgetMode(allocator, BUDGET_FIRST != null ? Boolean.parseBoolean(BUDGET_FIRST) : integratedWithHostHeap(allocator));
             budgetMode = mode;
         }
         return mode;
     }
 
-    private static int[] typeHeaps(final long allocator) {
+    public static boolean budgetMode(final VkPhysicalDevice device) {
+        if (BUDGET_FIRST != null) {
+            return Boolean.parseBoolean(BUDGET_FIRST);
+        }
         try (MemoryStack stack = MemoryStack.stackPush()) {
-            PointerBuffer props = stack.mallocPointer(1);
-            Vma.vmaGetMemoryProperties(allocator, props);
-            VkPhysicalDeviceMemoryProperties memory = VkPhysicalDeviceMemoryProperties.create(props.get(0));
-            int[] heaps = new int[memory.memoryTypeCount()];
-            for (int type = 0; type < heaps.length; type++) {
-                heaps[type] = memory.memoryTypes(type).heapIndex();
-            }
-            return heaps;
+            VkPhysicalDeviceProperties properties = VkPhysicalDeviceProperties.malloc(stack);
+            VK10.vkGetPhysicalDeviceProperties(device, properties);
+            VkPhysicalDeviceMemoryProperties memory = VkPhysicalDeviceMemoryProperties.malloc(stack);
+            VK10.vkGetPhysicalDeviceMemoryProperties(device, memory);
+            return integratedWithHostHeap(properties, memory);
         }
     }
 
@@ -147,21 +126,25 @@ public final class VmaPolicy {
         try (MemoryStack stack = MemoryStack.stackPush()) {
             PointerBuffer props = stack.mallocPointer(1);
             Vma.vmaGetPhysicalDeviceProperties(allocator, props);
-            if (VkPhysicalDeviceProperties.create(props.get(0)).deviceType() != VK10.VK_PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU) {
-                return false;
-            }
+            VkPhysicalDeviceProperties properties = VkPhysicalDeviceProperties.create(props.get(0));
             Vma.vmaGetMemoryProperties(allocator, props);
-            VkPhysicalDeviceMemoryProperties memory = VkPhysicalDeviceMemoryProperties.create(props.get(0));
-            for (int i = 0; i < memory.memoryHeapCount(); i++) {
-                if ((memory.memoryHeaps(i).flags() & VK10.VK_MEMORY_HEAP_DEVICE_LOCAL_BIT) == 0) {
-                    return true;
-                }
-            }
-            return false;
+            return integratedWithHostHeap(properties, VkPhysicalDeviceMemoryProperties.create(props.get(0)));
         }
     }
 
-    private record BudgetMode(long allocator, boolean enabled, int[] typeHeaps) {
+    private static boolean integratedWithHostHeap(final VkPhysicalDeviceProperties properties, final VkPhysicalDeviceMemoryProperties memory) {
+        if (properties.deviceType() != VK10.VK_PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU) {
+            return false;
+        }
+        for (int i = 0; i < memory.memoryHeapCount(); i++) {
+            if ((memory.memoryHeaps(i).flags() & VK10.VK_MEMORY_HEAP_DEVICE_LOCAL_BIT) == 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private record BudgetMode(long allocator, boolean enabled) {
     }
 
     private static boolean nearAllocationLimit(final long allocator) {

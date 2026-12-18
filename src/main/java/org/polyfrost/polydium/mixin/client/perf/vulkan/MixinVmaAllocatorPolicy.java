@@ -8,6 +8,7 @@ import com.mojang.renderpearl.backend.vulkan.VulkanBackend;
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.util.vma.Vma;
 import org.lwjgl.util.vma.VmaAllocatorCreateInfo;
+import org.lwjgl.vulkan.VK10;
 import org.lwjgl.vulkan.VkDevice;
 import org.polyfrost.polydium.client.perf.VmaPolicy;
 import org.spongepowered.asm.mixin.Mixin;
@@ -29,7 +30,7 @@ import java.util.Set;
 public abstract class MixinVmaAllocatorPolicy {
     //? if >= 26.3 {
     @Unique
-    private static final FeatureSet polydium$MEMORY_BUDGET = new FeatureSet("Memory Budget", Set.of(VmaPolicy.MEMORY_BUDGET_EXTENSION), Set.of());
+    private static final FeatureSet polydium$MEMORY_BUDGET = new FeatureSet("Memory Budget", Set.of(VmaPolicy.MEMORY_BUDGET_EXTENSION), Set.of(), VmaPolicy::budgetMode);
 
     @Inject(
         //? if >= 26.4 {
@@ -47,7 +48,7 @@ public abstract class MixinVmaAllocatorPolicy {
         at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vulkan/VulkanBackend;createDevice(Ljava/util/Collection;Lcom/mojang/blaze3d/vulkan/VulkanPhysicalDevice;Ljava/util/Set;)Lorg/lwjgl/vulkan/VkDevice;")
     )
     private VkDevice polydium$addMemoryBudget(Collection<String> extensions, VulkanPhysicalDevice physicalDevice, Set<?> features, Operation<VkDevice> original) {
-        if (physicalDevice.hasDeviceExtension(VmaPolicy.MEMORY_BUDGET_EXTENSION)) {
+        if (physicalDevice.hasDeviceExtension(VmaPolicy.MEMORY_BUDGET_EXTENSION) && VmaPolicy.budgetMode(physicalDevice.vkPhysicalDevice())) {
             extensions.add(VmaPolicy.MEMORY_BUDGET_EXTENSION);
         }
         return original.call(extensions, physicalDevice, features);
@@ -60,7 +61,11 @@ public abstract class MixinVmaAllocatorPolicy {
         if (device.getCapabilities().VK_EXT_memory_budget) {
             createInfo.flags(createInfo.flags() | Vma.VMA_ALLOCATOR_CREATE_EXT_MEMORY_BUDGET_BIT);
         }
-        return original.call(createInfo, allocator);
+        int result = original.call(createInfo, allocator);
+        if (result == VK10.VK_SUCCESS) {
+            VmaPolicy.allocatorCreated(allocator.get(0));
+        }
+        return result;
     }
 }
 //?}
