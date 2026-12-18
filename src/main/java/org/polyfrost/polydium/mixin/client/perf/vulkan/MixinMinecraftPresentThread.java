@@ -15,6 +15,7 @@ import net.minecraft.client.Options;
 import org.lwjgl.system.Platform;
 import org.objectweb.asm.Opcodes;
 import org.polyfrost.polydium.client.PolydiumToggles;
+import org.polyfrost.polydium.client.perf.BackgroundDestroyer;
 import org.polyfrost.polydium.client.perf.FramePath;
 import org.polyfrost.polydium.client.perf.PresentThread;
 import org.polyfrost.polydium.client.perf.VulkanHooks;
@@ -161,8 +162,15 @@ public abstract class MixinMinecraftPresentThread {
 
     @WrapOperation(method = "renderFrame", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/commands/CommandEncoder;submit()V"))
     private void polydium$presentOnPresentThread(CommandEncoder encoder, Operation<Void> original) {
-        if (!this.polydium$presentThread) {
-            original.call(encoder);
+        if (!this.polydium$presentThread || BackgroundDestroyer.isVanillaFrame()) {
+            try {
+                original.call(encoder);
+            } finally {
+                BackgroundDestroyer.frameSubmitted();
+            }
+
+            if (this.polydium$presentThread)
+                FramePath.frameSubmitted();
 
             return;
         }

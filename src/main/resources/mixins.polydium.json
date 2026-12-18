@@ -704,6 +704,8 @@
     "client.perf.vulkan.MixinVulkanBackgroundDestroy",
     //? if >= 26.2
     "client.perf.vulkan.MixinVulkanBackgroundDestroyDrain",
+    //? if >= 1.21.11
+    "client.perf.vulkan.MixinWindowDestroyDrain",
     //? if >= 26.2 && < 26.3
     //"client.perf.vulkan.MixinVulkanDeferPipelineDestroy",
     //? if >= 26.2
