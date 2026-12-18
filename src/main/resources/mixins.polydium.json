@@ -1047,6 +1047,8 @@
     //"client.compat.polytone.MixinPolytoneFluidExtraModifiers",
     "client.compat.flashback.MixinReplayUI",
     "client.compat.cwb.MixinCwbWindowedName",
+    //? if sodium && >= 1.21.11
+    "client.compat.sspb.MixinSspbVanillaCalcInit",
     //? if >= 26.2
     "client.compat.cwb.MixinCwbVulkanBorderlessInstance",
     //? if >= 26.2

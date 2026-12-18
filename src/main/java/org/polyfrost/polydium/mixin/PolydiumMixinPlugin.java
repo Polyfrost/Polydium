@@ -392,6 +392,16 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         //?}
     }
 
+    private static boolean sspbHasVanillaCalcInit() {
+        if (!Mods.loaded("sspb")) return false;
+        try {
+            ClassNode mixin = xaeroNode("rynnavinx.sspb.common.mixin.sodium.SmoothLightPipelineMixin");
+            return mixin.methods.stream().anyMatch(m -> m.name.equals("sspb$initVanillaCalc") && m.desc.equals("()V"));
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     private static ClassNode xaeroNode(String name) throws Exception {
         return MixinService.getService().getBytecodeProvider().getClassNode(name);
     }
@@ -540,6 +550,9 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             return false;
 
         if (mixinClassName.contains(".compat.cwb.") && !Mods.loaded("cwb"))
+            return false;
+
+        if (mixinClassName.contains(".compat.sspb.") && !sspbHasVanillaCalcInit())
             return false;
 
         if (mixinClassName.endsWith(".MixinReplayEntityTickets") && !Mods.loaded("flashback"))
