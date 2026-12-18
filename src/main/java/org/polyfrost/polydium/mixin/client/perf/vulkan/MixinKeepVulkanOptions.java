@@ -65,6 +65,8 @@ public abstract class MixinKeepVulkanOptions {
         if (this.polydium$sharedBackend == null || (backend == this.polydium$sharedBackend && EarlyVulkan.graphicsApiSaved())
                 || EarlyVulkan.vanillaOpenGl)
             return;
+        if (backend != this.polydium$sharedBackend)
+            EarlyVulkan.playerPickedGraphicsApi();
         this.polydium$sharedBackend = backend;
         EarlyVulkan.setGraphicsApi(backend.getSerializedName());
     }

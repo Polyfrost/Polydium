@@ -1,0 +1,6 @@
+{
+  "required": true,
+  "package": "fixture",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["${mixin}"]
+}

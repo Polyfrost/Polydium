@@ -23,7 +23,10 @@ import org.objectweb.asm.tree.TryCatchBlockNode;
 import org.objectweb.asm.tree.TypeInsnNode;
 import org.objectweb.asm.tree.VarInsnNode;
 import com.llamalad7.mixinextras.utils.MixinInternals;
+import org.spongepowered.asm.mixin.MixinEnvironment;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
+import org.spongepowered.asm.mixin.transformer.ext.IExtension;
+import org.spongepowered.asm.mixin.transformer.ext.ITargetClassContext;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 import org.spongepowered.asm.service.MixinService;
 
@@ -32,6 +35,7 @@ import org.polyfrost.polydium.early.EarlyVulkan;
 //? if >= 1.21.11
 import org.polyfrost.polydium.early.EarlyVulkanPreLaunch;
 import org.polyfrost.polydium.early.LocalRefHoister;
+import org.polyfrost.polydium.early.LunarGuard;
 import org.polyfrost.polydium.early.OperationInliner;
 //? if >= 1.21.11 && < 26.2
 /*import org.polyfrost.polydium.vulkan.IrisVulkanGate;*/
@@ -70,6 +74,18 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
     /*private static final String[] SODIUM_PERF_VERSIONS = {"0.8.13", "0.8.14"};
     *///?}
 
+    //? if >= 26.3 {
+    private static final String POLYTONE_FLUID_FIXED = null;
+    //?} else if >= 26.2 {
+    /*private static final String POLYTONE_FLUID_FIXED = "26.2-6.8.4";
+    *///?} else if >= 26.1 {
+    /*private static final String POLYTONE_FLUID_FIXED = "26.1.2-6.7.3";
+    *///?} else if >= 1.21.11 {
+    /*private static final String POLYTONE_FLUID_FIXED = null;
+    *///?} else {
+    /*private static final String POLYTONE_FLUID_FIXED = "1.21-4.5.2";
+    *///?}
+
     private static final String SODIUM_VERSION = FabricLoader.getInstance().getModContainer("sodium")
             .map(mod -> mod.getMetadata().getVersion().getFriendlyString())
             .orElse("");
@@ -78,7 +94,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
 
     private static volatile ClassNode skyboxifyRenderer;
     private static boolean skyboxifyFarSky;
-    private static final String[] FAR_SKY_MIXINS = {".cirrus.MixinCirrusVertexBuffer", ".cirrus.MixinCirrusSkyRenderer", ".nuit.MixinNuitRenderBackend", ".nuit.MixinNuitSkyDisc", ".dh.MixinDhBlazeMetaRenderer", ".dh.MixinDhGlMetaRenderer", ".dh.MixinDhGlShader"};
+    private static final String[] FAR_SKY_MIXINS = {".cirrus.MixinCirrusVertexBuffer", ".cirrus.MixinCirrusSkyRenderer", ".nuit.MixinNuitRenderBackend", ".nuit.MixinNuitSkyDisc", ".dh.MixinDhBlazeMetaRenderer", ".dh.MixinDhGlMetaRenderer", ".dh.MixinDhGlShader", ".atmospherics.MixinAtmosphericsSkyPipeline", ".atmospherics.MixinAtmosphericsSkyDome", ".atmospherics.MixinAtmosphericsAfterSky", ".atmospherics.MixinAtmosphericsComets", ".atmospherics.MixinAtmosphericsCelestial", ".atmospherics.MixinAtmosphericsSkyLayers", ".atmospherics.MixinAtmosphericsStars"};
     private static final List<ClassNode> FAR_SKY_TARGETS = new CopyOnWriteArrayList<>();
     private static final Map<String, Boolean> FAR_SKY_HOOKED = new ConcurrentHashMap<>();
 
@@ -252,6 +268,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             Map.entry("OcclusionBoundsConsumer", new String[]{"OcclusionBoundsVertex", "OcclusionBoundsBuffers"}),
             Map.entry("OcclusionCull", new String[]{"OcclusionRegion", "OcclusionListAccessor"}),
             Map.entry("ImmediateDrawRing", new String[]{"ImmediateDrawRingSeparate", "ImmediateDrawRingEmulated", "ImmediateDrawRingFrame", "ImmediateDrawRingClose"}),
+            Map.entry("BlockEntityRenderDistance", new String[]{"BlockEntityRenderDistanceCenter"}),
             Map.entry("EntityCullingBlockEntityBox", new String[]{"MixinBlockEntityCullBox"}),
             Map.entry("EntityCullingPrefetch", new String[]{"EntityCullingBlockEntityBox", "MixinBlockEntityCullBox", "EntityCullingPrefetchChunk"}),
             Map.entry("ParticleLightBatch", new String[]{"ParticleLightDrain", "ParticleLightSourceInvoker", "ParticleLevelAccessor"}),
@@ -276,7 +293,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             Map.entry("OitlessRenderTypeFallback", new String[]{"RenderTypeSetupAccessor", "RenderSetupOitAccessor"}),
             Map.entry("VulkanDeferral", new String[]{"VulkanSampledAttachment", "VulkanBlitLayout", "VulkanTextureViewsAccessor"}),
             Map.entry("VulkanInitCommandBuffer", new String[]{"VulkanInitCommandBufferSubmission", "VulkanLazyTransientStageAccessor"}),
-            Map.entry("GuiItemBake", new String[]{"GuiItemBakeState", "GuiItemBakeTick", "GuiItemBakeSlot", "GuiItemBakeAtlas", "GuiItemAtlasReuse"}),
+            Map.entry("GuiItemBake", new String[]{"GuiItemBakeState", "GuiItemBakeTick", "GuiItemBakeSlot", "GuiItemBakeAtlas", "GuiItemAtlasReuse", "GuiItemBakeSpecialModel"}),
             Map.entry("ParticleAirCollision", new String[]{"ParticleCollisionReach", "ParticleCollisionReachSection", "ParticleCollisionReachChunk", "ParticleCollisionReachViewRadius"}),
             //? if >= 1.21.4 {
             Map.entry("SkinTextureNoPackProbe", new String[]{"TextureManagerAccessor"})
@@ -450,6 +467,10 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.contains(".perf.polytone.") && !Mods.loaded("polytone"))
             return false;
 
+        if (mixinClassName.endsWith(".MixinPolytoneFluidExtraModifiers")
+                && (!Mods.loaded("polytone") || POLYTONE_FLUID_FIXED != null && !Mods.loadedBefore("polytone", POLYTONE_FLUID_FIXED)))
+            return false;
+
         if (mixinClassName.contains(".compat.mountopacity.") && (!Mods.loaded("mountopacity") || Mods.loadedBefore("mountopacity", "1.1.0") || !Mods.loadedBefore("mountopacity", "1.2.6")))
             return false;
 
@@ -474,13 +495,16 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.contains(".lambdabettergrass.") && !Mods.loaded("lambdabettergrass"))
             return false;
 
-        if (mixinClassName.endsWith(".MixinExpandedCylindricalGate") && !Mods.loaded("sodium-extra"))
+        if ((mixinClassName.endsWith(".MixinExpandedCylindricalGate") || mixinClassName.endsWith(".MixinSodiumExtraAnimationLookup")) && !Mods.loaded("sodium-extra"))
             return false;
 
         if (mixinClassName.endsWith(".MixinTierTaggerModeCache") && !Mods.loaded("tiertagger") && !Mods.loaded("tier-tagger"))
             return false;
 
         if (mixinClassName.contains(".perf.shieldstatus.") && !Mods.loaded("shieldstatus"))
+            return false;
+
+        if (mixinClassName.contains(".perf.atmospherics.") && !Mods.loaded("atmospherics"))
             return false;
 
         if (mixinClassName.endsWith(".MixinSkyLightSourcesUpdate") && !Mods.loadedBefore("scalablelux", "0.3.0-alpha"))
@@ -523,6 +547,12 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.contains(".MixinBobbySkyFog") && !Mods.loaded("bobby"))
             return false;
 
+        if (mixinClassName.contains(".compat.bobby.") && !Mods.loaded("bobby"))
+            return false;
+
+        if (mixinClassName.endsWith(".MixinBobbyLightTaintStarlight") && !Mods.loaded("scalablelux") && !Mods.loaded("starlight"))
+            return false;
+
         if ((mixinClassName.endsWith(".MixinEntityCullingBlockEntityBox") || mixinClassName.endsWith(".MixinBlockEntityCullBox") || mixinClassName.contains(".MixinEntityCullingPrefetch")) && !Mods.loaded("entityculling"))
             return false;
 
@@ -535,7 +565,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.endsWith("MixinVulkanOwoBlur") && !Mods.loaded("owo"))
         return false;
 
-        if ((mixinClassName.endsWith("MixinIrisUppercasePaths") || mixinClassName.endsWith("MixinIrisForeignProgramBind")) && !Mods.loaded("iris"))
+        if ((mixinClassName.endsWith("MixinIrisUppercasePaths") || mixinClassName.endsWith("MixinIrisForeignProgramBind") || mixinClassName.contains(".MixinIrisVkOnly")) && !Mods.loaded("iris"))
             return false;
 
         if (mixinClassName.endsWith("MixinBlocksParallelCache") && Mods.loaded("modernfix")
@@ -577,6 +607,8 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public void onLoad(String mixinPackage) {
+        LunarGuard.check();
+        MixinInternals.registerExtension(new StartupProtection());
         //? if >= 1.21.11 {
         new EarlyVulkanPreLaunch().beforeMixinSelection();
         //?}
@@ -584,7 +616,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         /*if (Mods.loaded("iris"))
             syncIrisBackend();
         *///?}
-        if (!isDisabled("OperationInliner") && (Mods.loaded("particle_core") || Mods.loaded("mountopacity") || Mods.loaded("overflowparticles") || Mods.loaded("lambdynlights") || Mods.loaded("obe") || Mods.loaded("entityculling") || Mods.loaded("entity_model_features")))
+        if (!isDisabled("OperationInliner"))
             MixinInternals.registerExtension(new OperationInliner("particle_core", "mountopacity", "overflowparticles", "obe", "inline"));
         if (!isDisabled("LocalRefHoister") && Mods.loaded("sodium"))
             MixinInternals.registerExtension(new LocalRefHoister());
@@ -615,6 +647,43 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public void acceptTargets(Set<String> myTargets, Set<String> otherTargets) {
+        for (String target : otherTargets)
+            StartupProtection.checkTarget(target);
+    }
+
+    static final class StartupProtection implements IExtension {
+        static void checkTarget(String name) {
+            if (!name.startsWith("org"))
+                return;
+            switch (name.replace('/', '.')) {
+                case "org.polyfrost.polydium.early.LunarGuard",
+                     "org.polyfrost.polydium.early.LunarMixinCheck",
+                     "org.polyfrost.polydium.early.EarlyVulkan",
+                     "org.polyfrost.polydium.early.EarlyVulkanPreLaunch",
+                     "org.polyfrost.polydium.client.PolydiumClient",
+                     "org.polyfrost.polydium.mixin.PolydiumMixinPlugin",
+                     "org.polyfrost.polydium.mixin.PolydiumMixinPlugin$StartupProtection" ->
+                    throw new IllegalStateException("Polydium does not allow mixins targeting its startup checks (" + name + "). Remove the conflicting mod or client.");
+            }
+        }
+
+        @Override
+        public boolean checkActive(MixinEnvironment environment) {
+            return true;
+        }
+
+        @Override
+        public void preApply(ITargetClassContext context) {
+            checkTarget(context.getClassNode().name);
+        }
+
+        @Override
+        public void postApply(ITargetClassContext context) {
+        }
+
+        @Override
+        public void export(MixinEnvironment environment, String name, boolean force, ClassNode node) {
+        }
     }
 
     @Override
