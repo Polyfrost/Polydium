@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.Mixin;
 @Mixin(value = MemoryStack.class, remap = false)
 public class MixinRenderThreadStack {
     @WrapMethod(method = "stackGet")
-    private static MemoryStack polydium$renderThreadStack(Operation<MemoryStack> original) {
+    private static MemoryStack polydium$inline$renderThreadStack(Operation<MemoryStack> original) {
         if (RenderThreadStack.isOwner()) {
             return RenderThreadStack.stack();
         }

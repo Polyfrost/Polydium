@@ -17,7 +17,7 @@ public abstract class MixinAnimateTickFluid {
             method = "doAnimateTick",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientLevel;getFluidState(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/material/FluidState;")
     )
-    private FluidState polydium$fluidFromState(ClientLevel level, BlockPos pos, Operation<FluidState> original, @Local(ordinal = 0) BlockState state) {
+    private FluidState polydium$inline$fluidFromState(ClientLevel level, BlockPos pos, Operation<FluidState> original, @Local(ordinal = 0) BlockState state) {
         //? if < 26.4 {
         /*if (level.isDebug()) {
             return original.call(level, pos);
