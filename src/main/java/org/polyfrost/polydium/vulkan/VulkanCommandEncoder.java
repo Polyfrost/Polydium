@@ -261,7 +261,11 @@ public class VulkanCommandEncoder implements CommandEncoderBackend, Destroyable 
   }
 
   private void memoryBarrier(final MemoryStack stack) {
-    memoryBarrier(this.commandBuffer(), stack);
+    VkCommandBuffer commandBuffer = this.commandBuffer();
+    boolean timed = GpuProfileFlag.ENABLED && GpuProfiler.beginFlush(commandBuffer, GpuProfiler.OP_BARRIER);
+    memoryBarrier(commandBuffer, stack);
+    if (timed)
+      GpuProfiler.endFlush(commandBuffer);
   }
 
   public static void memoryBarrier(final VkCommandBuffer commandBuffer, final MemoryStack stack) {

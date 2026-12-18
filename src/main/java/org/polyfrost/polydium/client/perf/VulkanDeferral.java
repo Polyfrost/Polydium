@@ -126,6 +126,11 @@ public final class VulkanDeferral {
 
         default void polydium$general(GpuTexture texture) {
         }
+
+        default int polydium$transferSource(GpuTexture texture) {
+            this.polydium$general(texture);
+            return VK10.VK_IMAGE_LAYOUT_GENERAL;
+        }
     }
 
     public VulkanDeferral(Host host) {
@@ -539,7 +544,7 @@ public final class VulkanDeferral {
         }
         this.touched(sampled);
         try (MemoryStack stack = MemoryStack.stackPush()) {
-            VulkanCommandEncoder.memoryBarrier(commandBuffer, stack);
+            memoryBarrier(commandBuffer, stack);
             VkRect2D renderArea = VkRect2D.calloc(stack);
             renderArea.offset().set(area.x(), area.y());
             renderArea.extent().set(area.width(), area.height());
@@ -666,7 +671,12 @@ public final class VulkanDeferral {
 
     private void attach(VkImageMemoryBarrier2.Buffer barriers, VkRenderingAttachmentInfo info, GpuTextureView view, RenderArea area, int layout) {
         GpuTexture texture = view.texture();
-        if (this.layouts.getInt(texture) == VK10.VK_IMAGE_LAYOUT_GENERAL) {
+        int current = this.layouts.getInt(texture);
+        if (current == VK10.VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL) {
+            boolean discard = info.loadOp() == VK10.VK_ATTACHMENT_LOAD_OP_CLEAR && texture.getDepthOrLayers() == 1 && coversTexture(view, texture, area) && !hasStencil(texture);
+            this.layouts.put(texture, layout);
+            layoutBarrier(barriers.get(), texture, discard ? VK10.VK_IMAGE_LAYOUT_UNDEFINED : current, layout);
+        } else if (current == VK10.VK_IMAGE_LAYOUT_GENERAL) {
             if (this.layouts.containsKey(texture) || info.loadOp() != VK10.VK_ATTACHMENT_LOAD_OP_CLEAR || texture.getDepthOrLayers() != 1 || !coversTexture(view, texture, area) || hasStencil(texture)) {
                 return;
             }
@@ -688,12 +698,33 @@ public final class VulkanDeferral {
         transition(this.host.polydium$commandBuffer(), texture, discard && !hasStencil(texture) ? VK10.VK_IMAGE_LAYOUT_UNDEFINED : current, VK10.VK_IMAGE_LAYOUT_GENERAL);
     }
 
+    public int toTransferSource(GpuTexture texture) {
+        this.touched(texture);
+        int current = this.layouts.getInt(texture);
+        if (current == VK10.VK_IMAGE_LAYOUT_GENERAL || current == VK10.VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL) {
+            return current;
+        }
+        this.layouts.put(texture, VK10.VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
+        transition(this.host.polydium$commandBuffer(), texture, current, VK10.VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
+        return VK10.VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL;
+    }
+
     private static void transition(VkCommandBuffer commandBuffer, GpuTexture texture, int oldLayout, int newLayout) {
+        boolean timed = GpuProfileFlag.ENABLED && GpuProfiler.beginFlush(commandBuffer, GpuProfiler.OP_BARRIER);
         try (MemoryStack stack = MemoryStack.stackPush()) {
             VkImageMemoryBarrier2.Buffer barriers = VkImageMemoryBarrier2.calloc(1, stack);
             layoutBarrier(barriers.get(0), texture, oldLayout, newLayout);
             VulkanSync.pipelineBarrier(commandBuffer, VkDependencyInfo.calloc(stack).sType$Default().pImageMemoryBarriers(barriers));
         }
+        if (timed)
+            GpuProfiler.endFlush(commandBuffer);
+    }
+
+    private static void memoryBarrier(VkCommandBuffer commandBuffer, MemoryStack stack) {
+        boolean timed = GpuProfileFlag.ENABLED && GpuProfiler.beginFlush(commandBuffer, GpuProfiler.OP_BARRIER);
+        VulkanCommandEncoder.memoryBarrier(commandBuffer, stack);
+        if (timed)
+            GpuProfiler.endFlush(commandBuffer);
     }
 
     private static void layoutBarrier(VkImageMemoryBarrier2 barrier, GpuTexture texture, int oldLayout, int newLayout) {
@@ -818,7 +849,7 @@ public final class VulkanDeferral {
         this.barrierPending = false;
         this.pendingRanges.clear();
         try (MemoryStack stack = MemoryStack.stackPush()) {
-            VulkanCommandEncoder.memoryBarrier(commandBuffer, stack);
+            memoryBarrier(commandBuffer, stack);
         }
     }
 

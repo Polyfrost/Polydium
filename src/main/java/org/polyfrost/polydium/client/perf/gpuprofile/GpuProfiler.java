@@ -77,6 +77,7 @@ public final class GpuProfiler {
     public static final int OP_UPLOAD = label("upload");
     public static final int OP_COPY = label("copy");
     public static final int OP_PRESENT = label("present");
+    public static final int OP_BARRIER = label("barrier");
     static final String PASS_BEGIN_NAME = "(begin pass, attachment clears)";
     private static final int PASS_BEGIN = label(PASS_BEGIN_NAME);
     private static final int FIXED_LABELS = labelNames.size();
@@ -529,9 +530,9 @@ public final class GpuProfiler {
             keys[slot][cursor] = DISCARDED;
     }
 
-    public static void beginFlush(@Nullable Object context, int op) {
+    public static boolean beginFlush(@Nullable Object context, int op) {
         if (!recording || context == null || flushOpen || !stamps.accepts(context))
-            return;
+            return false;
 
         resumeAfterFlush = sampleOpen;
 
@@ -542,6 +543,7 @@ public final class GpuProfiler {
 
         open(context, key(ENCODER, op), 0);
         flushOpen = sampleOpen;
+        return flushOpen;
     }
 
     public static void endFlush(@Nullable Object context) {
