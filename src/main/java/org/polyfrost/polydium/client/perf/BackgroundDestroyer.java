@@ -14,6 +14,9 @@ import org.polyfrost.polydium.vulkan.VulkanGpuBuffer;
 import org.polyfrost.polydium.vulkan.VulkanGpuTexture;
 import org.polyfrost.polydium.vulkan.VulkanGpuTextureView;
 *///?}
+import com.mojang.renderpearl.api.device.GpuDevice;
+import com.mojang.blaze3d.systems.RenderSystem;
+import org.lwjgl.system.Platform;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -27,8 +30,8 @@ import java.util.concurrent.Executors;
  * <p>
  * A configure (window resize, F11, video mode change) queues the old render targets for destruction, and Polydium
  * presents a frame before its destruction queue rotates. Freeing those images while the first present on the new
- * swapchain runs can hang inside the driver (Intel on Windows, exclusive fullscreen: vmaDestroyImage never returns).
- * So those frames run in vanilla order: frees inline on the render thread, then the present.
+ * swapchain runs can hang inside the Intel driver on Windows (exclusive fullscreen: vmaDestroyImage never returns).
+ * So on Intel on Windows those frames run in vanilla order: frees inline on the render thread, then the present.
  */
 public final class BackgroundDestroyer implements DestructionQueue.Destroyer<Destroyable> {
     private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor(task -> {
@@ -37,8 +40,9 @@ public final class BackgroundDestroyer implements DestructionQueue.Destroyer<Des
         return thread;
     });
     private static volatile CompletableFuture<Void> pending = CompletableFuture.completedFuture(null);
-    private static final int VANILLA_FRAMES_AFTER_CONFIGURE = 3;
+    private static final int VANILLA_FRAMES_AFTER_CONFIGURE = 5;
     private static int vanillaFrames;
+    private static Boolean vanillaOrderAfterConfigure;
 
     private final DestructionQueue.Destroyer<Destroyable> vanilla;
     private List<Destroyable> batch;
@@ -90,7 +94,22 @@ public final class BackgroundDestroyer implements DestructionQueue.Destroyer<Des
     /** Render thread, before a swapchain configure. */
     public static void swapchainConfiguring() {
         drain();
-        vanillaFrames = VANILLA_FRAMES_AFTER_CONFIGURE;
+        if (vanillaOrderAfterConfigure())
+            vanillaFrames = VANILLA_FRAMES_AFTER_CONFIGURE;
+    }
+
+    private static boolean vanillaOrderAfterConfigure() {
+        if (vanillaOrderAfterConfigure == null) {
+            GpuDevice device = RenderSystem.tryGetDevice();
+            if (device == null)
+                return false;
+            //? if >= 26.2 {
+            String vendor = device.getDeviceInfo().vendorName();
+            //?} else
+            /*String vendor = device.getVendor();*/
+            vanillaOrderAfterConfigure = Platform.get() == Platform.WINDOWS && SodiumGlIndirect.isIntel(vendor);
+        }
+        return vanillaOrderAfterConfigure;
     }
 
     /** True while the frame must free inline and present after its submit, like vanilla. */
