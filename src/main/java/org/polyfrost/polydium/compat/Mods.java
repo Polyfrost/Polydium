@@ -3,7 +3,6 @@ package org.polyfrost.polydium.compat;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.Version;
 import net.fabricmc.loader.api.VersionParsingException;
-import net.fabricmc.loader.api.metadata.version.VersionPredicate;
 
 public final class Mods {
     public static final boolean PARTICLE_CORE = loaded("particle_core");
@@ -25,19 +24,5 @@ public final class Mods {
         } catch (VersionParsingException e) {
             throw new IllegalArgumentException(e);
         }
-    }
-
-    public static boolean loadedMatching(String id, String... anyOf) {
-        return FabricLoader.getInstance().getModContainer(id).map(mod -> {
-            Version version = mod.getMetadata().getVersion();
-            for (String predicate : anyOf) {
-                try {
-                    if (VersionPredicate.parse(predicate).test(version)) return true;
-                } catch (VersionParsingException e) {
-                    throw new IllegalArgumentException(e);
-                }
-            }
-            return false;
-        }).orElse(false);
     }
 }
