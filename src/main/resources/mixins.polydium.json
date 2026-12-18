@@ -867,6 +867,8 @@
     //? if >= 26.2
     "client.perf.vulkan.MixinVulkanRawGl",
     //? if >= 26.2
+    "client.perf.vulkan.MixinVulkanGatherSwizzle",
+    //? if >= 26.2
     "client.perf.vulkan.MixinVulkanLegacyEncoder",
     //? if >= 26.2
     "client.perf.vulkan.MixinVulkanLegacyFeatures",
