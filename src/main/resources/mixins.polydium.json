@@ -1045,6 +1045,8 @@
     "client.compat.mountopacity.MixinMountOpacityAlpha",
     //? if < 26.3
     //"client.compat.polytone.MixinPolytoneFluidExtraModifiers",
+    //? if < 26.1
+    //"client.compat.fixkeyboard.MixinFixKeyboardOnLinux",
     "client.compat.flashback.MixinReplayUI",
     "client.compat.cwb.MixinCwbWindowedName",
     //? if >= 26.2
