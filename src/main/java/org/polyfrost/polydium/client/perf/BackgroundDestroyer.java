@@ -29,9 +29,10 @@ import java.util.concurrent.Executors;
  * configure.
  * <p>
  * A configure (window resize, F11, video mode change) queues the old render targets for destruction, and Polydium
- * presents a frame before its destruction queue rotates. Freeing those images while the first present on the new
- * swapchain runs can hang inside the Intel driver on Windows (exclusive fullscreen: vmaDestroyImage never returns).
- * So on Intel on Windows those frames run in vanilla order: frees inline on the render thread, then the present.
+ * presents a frame before its destruction queue rotates. On Intel on Windows, freeing those images on the background
+ * thread around a configure or mode change can hang inside the driver (exclusive fullscreen: vmaDestroyImage never
+ * returns). So there the frees are drained first and the next frames run in vanilla order: frees inline on the render
+ * thread, then the present.
  */
 public final class BackgroundDestroyer implements DestructionQueue.Destroyer<Destroyable> {
     private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor(task -> {
@@ -93,9 +94,16 @@ public final class BackgroundDestroyer implements DestructionQueue.Destroyer<Des
 
     /** Render thread, before a swapchain configure. */
     public static void swapchainConfiguring() {
+        if (!vanillaOrderAfterConfigure())
+            return;
         drain();
+        vanillaFrames = VANILLA_FRAMES_AFTER_CONFIGURE;
+    }
+
+    /** Render thread, before a window mode change. */
+    public static void modeChanging() {
         if (vanillaOrderAfterConfigure())
-            vanillaFrames = VANILLA_FRAMES_AFTER_CONFIGURE;
+            drain();
     }
 
     private static boolean vanillaOrderAfterConfigure() {

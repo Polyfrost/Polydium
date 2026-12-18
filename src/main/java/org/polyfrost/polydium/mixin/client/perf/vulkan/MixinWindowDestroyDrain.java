@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class MixinWindowDestroyDrain {
     @Inject(method = "setMode", at = @At("HEAD"))
     private void polydium$finishDestroysBeforeModeChange(CallbackInfo ci) {
-        BackgroundDestroyer.drain();
+        BackgroundDestroyer.modeChanging();
     }
 }
 //?}
