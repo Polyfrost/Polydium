@@ -1,8 +1,8 @@
 package org.polyfrost.polydium.mixin.client.perf.opengl;
 
-//? if >= 1.21.11 && < 26.2 {
-/*import com.mojang.blaze3d.opengl.GlBuffer;
-import com.mojang.blaze3d.opengl.GlStateManager;
+//? if >= 1.21.8 && < 26.2 {
+/*import com.mojang.renderpearl.backend.opengl.GlBuffer;
+import com.mojang.renderpearl.backend.opengl.GlStateManager;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import org.lwjgl.opengl.GL15;
 import org.polyfrost.polydium.client.perf.ImmediateDrawRing;
@@ -29,12 +29,12 @@ public abstract class MixinImmediateDrawRingEmulated {
         }
     }
 
-    @ModifyArg(method = "setupCombinedAttributes", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/opengl/GlStateManager;_vertexAttribPointer(IIIZIJ)V"), index = 5)
+    @ModifyArg(method = "setupCombinedAttributes", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/opengl/GlStateManager;_vertexAttribPointer(IIIZIJ)V"), index = 5)
     private static long polydium$offsetPointer(long pointer) {
         return pointer + ImmediateDrawRing.vertexOffset();
     }
 
-    @ModifyArg(method = "setupCombinedAttributes", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/opengl/GlStateManager;_vertexAttribIPointer(IIIIJ)V"), index = 4)
+    @ModifyArg(method = "setupCombinedAttributes", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/opengl/GlStateManager;_vertexAttribIPointer(IIIIJ)V"), index = 4)
     private static long polydium$offsetIntPointer(long pointer) {
         return pointer + ImmediateDrawRing.vertexOffset();
     }

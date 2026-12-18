@@ -18,5 +18,17 @@ public interface QuadParticleStorageAccessor {
 
     @Accessor("currentParticleIndex")
     int polydium$particleCount();
+
+    @Accessor("floatValues")
+    void polydium$setFloatValues(float[] values);
+
+    @Accessor("intValues")
+    void polydium$setIntValues(int[] values);
+
+    @Accessor("capacity")
+    void polydium$setCapacity(int capacity);
+
+    @Accessor("currentParticleIndex")
+    void polydium$setParticleCount(int count);
 }
 //?}

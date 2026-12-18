@@ -48,6 +48,9 @@ vec4 sampleRGSS(sampler2D source, vec2 uv, vec2 pixelSize) {
     float transitionStart = minPixelSize * 1.0;
     float transitionEnd = minPixelSize * 2.0;
     float blendFactor = smoothstep(transitionStart, transitionEnd, maxTexelSize);
+    if (blendFactor == 0.0) {
+        return sampleNearest(source, uv, pixelSize, du, dv, texelScreenSize);
+    }
 
     float duLength = length(du);
     float dvLength = length(dv);

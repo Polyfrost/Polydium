@@ -23,6 +23,7 @@
             "org.polyfrost.polydium.client.PolydiumClient"
         ],
         "mixinsquared": [
+            "org.polyfrost.polydium.early.LunarMixinCheck",
             "org.polyfrost.polydium.compat.IrisMixinTweaks"
         ],
         "mixinsquared-adjuster": [
@@ -33,9 +34,9 @@
         "polydium-early": "org.polyfrost.polydium.early.EarlyVulkan"
     },
     "mixins": [
-        "mixins.${mod_id}.json",
-        "mixins.${mod_id}.mesh.json"
+        "mixins.${mod_id}.json", "mixins.${mod_id}.mesh.json"
     ],
+    "accessWidener": "${mod_id}.accesswidener",
     "depends": {
         "minecraft": "${minor_mc_version}",
         "fabric-api": "*",
@@ -44,13 +45,8 @@
         "fabric-language-kotlin": ">=1.13.13",
         "oneconfigv1": ">=${oneconfig_version}"
     },
-    "recommends": {
-        "sodium": ">=${sodium_min}"
-    },
-    "breaks": {
-        "gpu_booster": "*",
-        "sodium": "<${sodium_min}"
-    },
+    "recommends": "${recommends}",
+    "breaks": "${breaks}",
     "conflicts": {
         "vulkanmod": "*"
     }

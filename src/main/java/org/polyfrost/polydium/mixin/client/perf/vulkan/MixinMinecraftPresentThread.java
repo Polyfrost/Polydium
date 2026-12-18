@@ -12,10 +12,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 //? if < 26.3
 /*import org.lwjgl.glfw.GLFW;*/
+import org.lwjgl.system.Platform;
 import org.objectweb.asm.Opcodes;
 import org.polyfrost.polydium.client.PolydiumToggles;
 import org.polyfrost.polydium.client.perf.FramePath;
 import org.polyfrost.polydium.client.perf.PresentThread;
+import org.polyfrost.polydium.client.perf.VulkanHooks;
 import org.slf4j.Logger;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -82,7 +84,7 @@ public abstract class MixinMinecraftPresentThread {
             FramePath.reset();
         }
 
-        boolean worker = FramePath.beginFrame(PresentThread.canDeferAcquire(this.windowSurface));
+        boolean worker = FramePath.beginFrame(PresentThread.canDeferAcquire(this.windowSurface) && VulkanHooks.allowPresentThread());
 
         this.polydium$frameAcquiredEarly = this.polydium$imageAcquiredEarly || this.polydium$earlyAcquireFailure != null;
         this.polydium$acquireDeferred = !needsReconfiguring && worker && !this.polydium$frameAcquiredEarly;
@@ -133,7 +135,15 @@ public abstract class MixinMinecraftPresentThread {
     @ModifyExpressionValue(method = "renderFrame", at = @At(value = "FIELD", target = "Lnet/minecraft/client/Minecraft;surfaceIsInvalid:Z", opcode = Opcodes.GETFIELD))
     private boolean polydium$skipDeferredAcquire(boolean invalid) {
         //? if >= 26.3 {
-        if (this.window.isIconified() && !this.polydium$frameAcquiredEarly)
+        boolean hidden = this.window.isIconified() && !this.polydium$frameAcquiredEarly;
+        if (hidden && Platform.get() == Platform.WINDOWS && this.window.isExclusiveFullscreen())
+        //?} else {
+        /*boolean hidden = this.window.isMinimized() && !this.polydium$frameAcquiredEarly;
+        if (hidden && Platform.get() == Platform.WINDOWS && GLFW.glfwGetWindowMonitor(this.window.handle()) != 0L)
+        *///?}
+            ((PresentThread.SwapchainRelease) this.windowSurface).polydium$releaseSwapchain();
+        //? if >= 26.3 {
+        if (hidden)
             return true;
         //?}
         return invalid || this.polydium$acquireDeferred;
@@ -157,7 +167,11 @@ public abstract class MixinMinecraftPresentThread {
             return;
         }
 
-        if (this.windowSurface.isAcquired())
+        //? if >= 26.4 {
+        // The DXGI surface has no present hand-off, so only the Vulkan swapchain may arm it
+        if (PresentThread.vulkanSurface && this.windowSurface.isAcquired())
+        //?} else
+        //if (this.windowSurface.isAcquired())
             PresentThread.arm(this.windowSurface);
 
         try {

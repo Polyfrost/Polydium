@@ -15,25 +15,16 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
-//? if >= 1.21.11 {
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.TextureAtlas;
-//?} else {
-/^import net.minecraft.client.renderer.RenderType;
-^///?}
 
 import java.util.List;
 
 @Mixin(BlockModelWrapper.class)
 public abstract class MixinOpaqueItemCutout {
-    //? if >= 1.21.11 {
     @Unique
     private static final RenderType POLYDIUM_CUTOUT = RenderTypes.entityCutout(TextureAtlas.LOCATION_ITEMS);
-    //?} else {
-    /^@Unique
-    private static final RenderType POLYDIUM_CUTOUT = Sheets.cutoutBlockSheet();
-    ^///?}
 
     @Shadow
     @Final
@@ -42,11 +33,7 @@ public abstract class MixinOpaqueItemCutout {
     @Unique
     private byte polydium$translucent;
 
-    //? if >= 1.21.11 {
     @ModifyArg(method = "update", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/item/ItemStackRenderState$LayerRenderState;setRenderType(Lnet/minecraft/client/renderer/rendertype/RenderType;)V"))
-    //?} else {
-    /^@ModifyArg(method = "update", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/item/ItemStackRenderState$LayerRenderState;setRenderType(Lnet/minecraft/client/renderer/RenderType;)V"))
-    ^///?}
     private RenderType polydium$cutoutOpaqueItem(RenderType type, @Local ItemStackRenderState.LayerRenderState layer) {
         if (!PolydiumToggles.opaqueItemCutout || type != Sheets.translucentItemSheet()) {
             return type;

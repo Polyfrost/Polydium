@@ -1,7 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.opengl;
 
-//? if >= 1.21.11 && < 26.2 {
-/*import com.mojang.blaze3d.opengl.GlBuffer;
+//? if >= 1.21.8 && < 26.2 {
+/*import com.mojang.renderpearl.backend.opengl.GlBuffer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import org.lwjgl.opengl.ARBVertexAttribBinding;
 import org.polyfrost.polydium.client.perf.ImmediateDrawRing;

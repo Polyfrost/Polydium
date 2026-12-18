@@ -3,7 +3,10 @@ package org.polyfrost.polydium.client.perf;
 //? if >= 1.21.11 {
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
-import com.mojang.renderpearl.api.pipeline.ShaderSource;
+//? if >= 26.4 {
+import com.mojang.blaze3d.pipeline.ShaderSource;
+//?} else
+//import com.mojang.renderpearl.api.pipeline.ShaderSource;
 import com.mojang.renderpearl.api.pipeline.ShaderType;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.renderer.ShaderDefines;

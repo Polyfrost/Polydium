@@ -7,7 +7,7 @@ import net.minecraft.client.Minecraft;
 import org.polyfrost.polydium.client.perf.GpuWaitMeter;
 import org.spongepowered.asm.mixin.Mixin;
 
-@Mixin(targets = /*? if >= 26.3 {*/"com.mojang.renderpearl.backend.opengl.GlCommandEncoder"/*?} else {*//*"com.mojang.blaze3d.opengl.GlCommandEncoder"*//*?}*/)
+@Mixin(targets = /*? if >= 26.3 {*/"com.mojang.renderpearl.backend.opengl.GlCommandEncoder"/*?} else {*//*"com.mojang.renderpearl.backend.opengl.GlCommandEncoder"*//*?}*/)
 public abstract class MixinGlSubmitWaitMeter {
     @WrapMethod(method = "awaitSubmit")
     private boolean polydium$timeSubmitWait(long index, long timeout, Operation<Boolean> original) {

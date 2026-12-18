@@ -1,6 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
-import net.minecraft.client.renderer.texture.AbstractTexture;
+//? if < 26.4
+//import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
 //? if >= 1.21.11 {
 import net.minecraft.resources.Identifier;
@@ -15,9 +16,11 @@ import java.util.Map;
 @Mixin(TextureManager.class)
 public interface TextureManagerAccessor {
     @Accessor("byPath")
-    //? if >= 1.21.11 {
-    Map<Identifier, AbstractTexture> polydium$byPath();
-    //?} else {
+    //? if >= 26.4 {
+    Map<Identifier, ?> polydium$byPath();
+    //?} else if >= 1.21.11 {
+    /*Map<Identifier, AbstractTexture> polydium$byPath();
+    *///?} else {
     /*Map<ResourceLocation, AbstractTexture> polydium$byPath();
     *///?}
 }

@@ -9,7 +9,6 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.polyfrost.polydium.client.perf.SpriteTransparency
 import org.polyfrost.polydium.mixin.client.perf.SpriteContentsMipAccessor
-//? if < 1.21.10
 import net.minecraft.server.packs.resources.ResourceMetadata
 
 class SpriteMipTransparencyTest {
@@ -17,18 +16,10 @@ class SpriteMipTransparencyTest {
         val image = NativeImage(2, 2, false)
         for (y in 0..1) for (x in 0..1) {
             val color = if (x == 0 && y == 0) firstPixel else -1
-            //? if >= 1.21.4 {
-            image.setPixel(x, y, color)
-            //?} else {
-            /^image.setPixelRGBA(x, y, color)
-            ^///?}
+            image.setPixelRGBA(x, y, color)
         }
         val id = ResourceLocation.withDefaultNamespace("test")
-        //? if < 1.21.10 {
         val contents = SpriteContents(id, FrameSize(2, 2), image, ResourceMetadata.EMPTY)
-        //?} else {
-        /^val contents = SpriteContents(id, FrameSize(2, 2), image)
-        ^///?}
         return contents.use {
             it.increaseMipLevel(mips)
             if (releaseMips) {

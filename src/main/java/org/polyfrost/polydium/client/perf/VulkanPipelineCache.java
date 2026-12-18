@@ -24,6 +24,7 @@ import java.util.Arrays;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
+import java.util.function.Supplier;
 import java.util.zip.CRC32;
 
 public final class VulkanPipelineCache {
@@ -32,6 +33,7 @@ public final class VulkanPipelineCache {
 
     private final ReadWriteLock lock = new ReentrantReadWriteLock();
     private long handle;
+    private boolean deviceClosed;
 
     public interface Holder {
         VulkanPipelineCache polydium$pipelineCache();
@@ -59,6 +61,29 @@ public final class VulkanPipelineCache {
             LongBuffer handle = stack.callocLong(1);
             VkPipelineCacheCreateInfo info = VkPipelineCacheCreateInfo.calloc(stack).sType$Default().pInitialData(initial);
             return VK10.vkCreatePipelineCache(device, info, null, handle) == VK10.VK_SUCCESS ? handle.get(0) : 0L;
+        }
+    }
+
+    public <T> T compile(Supplier<T> compile) {
+        Lock use = this.lock.readLock();
+        use.lock();
+        try {
+            if (this.deviceClosed) {
+                throw new IllegalStateException("Vulkan device is closed");
+            }
+            return compile.get();
+        } finally {
+            use.unlock();
+        }
+    }
+
+    public void closeDevice() {
+        Lock exclusive = this.lock.writeLock();
+        exclusive.lock();
+        try {
+            this.deviceClosed = true;
+        } finally {
+            exclusive.unlock();
         }
     }
 
