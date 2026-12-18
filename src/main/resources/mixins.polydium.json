@@ -89,7 +89,7 @@
     "client.perf.MixinFeatureRendererList",
     //? if >= 1.21.4
     "client.perf.MixinFrustumBoxTest",
-    "client.perf.MixinGlowSpectatorCache",
+    "client.perf.MixinPlayerInfoMissCache",
     //? if >= 26.3
     "client.perf.MixinWindowMinimizedPoll",
     //? if >= 26.3
