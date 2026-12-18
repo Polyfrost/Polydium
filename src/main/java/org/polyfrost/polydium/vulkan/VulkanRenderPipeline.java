@@ -227,6 +227,10 @@ public record VulkanRenderPipeline(
       blendAttachments.position(0);
 
       VkPipelineColorBlendStateCreateInfo colorBlendState = VkPipelineColorBlendStateCreateInfo.calloc(stack).sType$Default().pAttachments(blendAttachments);
+      float[] blendConstants = VulkanActive.BLEND_CONSTANTS.get(pipeline);
+      if (blendConstants != null) {
+        for (int i = 0; i < blendConstants.length; i++) colorBlendState.blendConstants(i, blendConstants[i]);
+      }
       VkPipelineViewportStateCreateInfo viewportState = VkPipelineViewportStateCreateInfo.calloc(stack).sType$Default().scissorCount(1).viewportCount(1);
       VkPipelineMultisampleStateCreateInfo multisampleState = VkPipelineMultisampleStateCreateInfo.calloc(stack)
         .sType$Default()

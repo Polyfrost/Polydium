@@ -507,6 +507,7 @@
     "client.perf.vulkan.backport.MixinVulkanSubmissionPresentDrainBackport",
     "client.perf.vulkan.backport.MixinVulkanTexelViewCacheBackport",
     "client.perf.vulkan.backport.MixinVulkanUniversalCraft",
+    "client.perf.vulkan.backport.MixinVulkanVersefall",
     "client.perf.vulkan.backport.MixinVulkanXaero",
     "client.perf.vulkan.backport.MixinVulkanXaeroWorldMap",
     *///?}

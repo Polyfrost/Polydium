@@ -360,7 +360,7 @@ public class VulkanDevice implements GpuDeviceBackend {
 
   private static final Pattern RESERVED_SAMPLER = Pattern.compile("\\bsampler\\b");
   private IntermediaryShaderModule compileShader(final VulkanDevice.ShaderCompilationKey key, final ShaderSource shaderSource) {
-    String source = ShineVulkan.shader(key.id, key.type, DistantHorizonsVulkan.shader(key.id, shaderSource.get(key.id, key.type)));
+    String source = VersefallVulkan.shader(key.id, key.type, ShineVulkan.shader(key.id, key.type, DistantHorizonsVulkan.shader(key.id, shaderSource.get(key.id, key.type))));
     if (source == null) {
       LOGGER.error("Couldn't find source for {} shader ({})", key.type, key.id);
       return IntermediaryShaderModule.INVALID;
