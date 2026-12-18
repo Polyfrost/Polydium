@@ -2,7 +2,7 @@ package org.polyfrost.polydium.vulkan.compat;
 
 import com.mojang.blaze3d.systems.*;
 
-import com.mojang.blaze3d.textures.GpuTextureView;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import java.util.Collection;
 import java.util.Optional;
 
@@ -33,6 +33,14 @@ public class GpuSurface implements AutoCloseable {
     } else {
       this.backend.configure(config);
       this.currentConfiguration = Optional.of(config);
+    }
+  }
+
+  public void releaseSwapchain() {
+    if (this.hasImageAcquired) {
+      throw new IllegalStateException("Cannot release a surface while it is acquired");
+    } else {
+      this.backend.releaseSwapchain();
     }
   }
 

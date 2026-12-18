@@ -1,7 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.xaero;
 
 //? if xaerominimap && >= 1.21.6 {
-//? if >= 26.3 {
+/*//? if >= 26.3 {
 import com.llamalad7.mixinextras.injector.WrapWithCondition;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -13,8 +13,8 @@ import xaero.hud.minimap.render.MinimapPipRenderer;
 //? if >= 26.1 {
 import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
 //?} else {
-/*import net.minecraft.client.gui.render.state.pip.PictureInPictureRenderState;
-*///?}
+/^import net.minecraft.client.gui.render.state.pip.PictureInPictureRenderState;
+^///?}
 //? if < 26.2
 //import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
@@ -36,10 +36,10 @@ public abstract class MixinMinimapPipRenderer extends PictureInPictureRenderer<P
     private final XaeroMinimapHudCache polydium$hudCache = new XaeroMinimapHudCache();
 
     //? if < 26.2 {
-    /*protected MixinMinimapPipRenderer(MultiBufferSource.BufferSource bufferSource) {
+    /^protected MixinMinimapPipRenderer(MultiBufferSource.BufferSource bufferSource) {
         super(bufferSource);
     }
-    *///?}
+    ^///?}
 
     @Override
     protected boolean textureIsReadyToBlit(PictureInPictureRenderState renderState) {
@@ -75,4 +75,4 @@ public abstract class MixinMinimapPipRenderer extends PictureInPictureRenderer<P
     }
     //?}
 }
-//?}
+*///?}

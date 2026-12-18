@@ -72,7 +72,8 @@ public abstract class MixinQuadParticleBatchWrite {
                 || !ParticleQuadSupport.canBatch(QuadParticleRenderState.class, storage.getClass())) {
             return false;
         }
-        VertexBufferWriter writer = VertexBufferWriter.tryOf(builder);
+        //~ if >= 26.4 'tryOf(' -> 'sodium$tryOf('
+        VertexBufferWriter writer = VertexBufferWriter.sodium$tryOf(builder);
         QuadParticleStorageAccessor stored = (QuadParticleStorageAccessor) storage;
         int count = stored.polydium$particleCount();
         if (writer == null || count <= 0 || count > POLYDIUM_MAX_BATCH) {
@@ -118,7 +119,8 @@ public abstract class MixinQuadParticleBatchWrite {
             return true;
         }
         try (MemoryStack stack = MemoryStack.stackPush()) {
-            writer.push(stack, buffer, count * 4, ParticleVertex.FORMAT);
+            //~ if >= 26.4 'push(' -> 'sodium$push('
+            writer.sodium$push(stack, buffer, count * 4, ParticleVertex.FORMAT);
         }
         return true;
     }

@@ -12,6 +12,7 @@ import org.lwjgl.vulkan.VkQueue;
 import org.lwjgl.vulkan.VkSemaphoreSubmitInfo;
 import org.lwjgl.vulkan.VkSubmitInfo2;
 import org.lwjgl.vulkan.VkSubmitInfo2.Buffer;
+import org.polyfrost.polydium.client.perf.VulkanHooks;
 import org.polyfrost.polydium.client.perf.VulkanSync;
 
 public record VulkanQueue(VkQueue vkQueue, int queueFamilyIndex) {
@@ -147,6 +148,7 @@ public record VulkanQueue(VkQueue vkQueue, int queueFamilyIndex) {
         }
 
         submits.position(0);
+        VulkanHooks.beforeQueueSubmit(VulkanQueue.this.vkQueue, submits, stack);
         VulkanSync.queueSubmit(VulkanQueue.this.vkQueue, submits, 0L);
         this.closed = true;
       } catch (Throwable var9) {

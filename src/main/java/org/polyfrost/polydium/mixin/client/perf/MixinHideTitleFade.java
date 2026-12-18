@@ -20,10 +20,13 @@ public abstract class MixinHideTitleFade {
     @Shadow
     private boolean fading;
 
-    //? if >= 26.1 {
+    //? if >= 26.4 {
     @Inject(method = "extractRenderState", at = @At("HEAD"))
+    private void polydium$skipFade(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+    //?} else if >= 26.1 {
+    /*@Inject(method = "extractRenderState", at = @At("HEAD"))
     private void polydium$skipFade(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
-    //?} else {
+    *///?} else {
     /*@Inject(method = "render", at = @At("HEAD"))
     private void polydium$skipFade(GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
     *///?}

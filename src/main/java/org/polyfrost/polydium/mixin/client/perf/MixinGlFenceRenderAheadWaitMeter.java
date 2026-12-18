@@ -3,7 +3,7 @@ package org.polyfrost.polydium.mixin.client.perf;
 //? if >= 1.21.8 && < 26.2 {
 /*import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.mojang.blaze3d.opengl.GlFence;
+import com.mojang.renderpearl.backend.opengl.GlFence;
 import net.minecraft.client.Minecraft;
 import org.polyfrost.polydium.client.perf.GpuWaitMeter;
 import org.spongepowered.asm.mixin.Mixin;

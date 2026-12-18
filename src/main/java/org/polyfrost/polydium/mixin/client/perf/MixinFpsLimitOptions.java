@@ -5,7 +5,6 @@ import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Options;
-import net.minecraft.util.Mth;
 import org.polyfrost.polydium.client.PolydiumConstants;
 import org.slf4j.Logger;
 import org.spongepowered.asm.mixin.Final;
@@ -78,7 +77,7 @@ public abstract class MixinFpsLimitOptions {
         if (!Files.exists(path)) return 0;
         try {
             String limit = Files.readString(path).trim();
-            return limit.equals("unlimited") ? PolydiumConstants.UNLIMITED_FRAMERATE_CUTOFF : Mth.clamp(Integer.parseInt(limit), 10, PolydiumConstants.UNLIMITED_FRAMERATE_CUTOFF);
+            return limit.equals("unlimited") ? PolydiumConstants.UNLIMITED_FRAMERATE_CUTOFF : Math.clamp(Integer.parseInt(limit), 10, PolydiumConstants.UNLIMITED_FRAMERATE_CUTOFF);
         } catch (IOException | NumberFormatException e) {
             polydium$LOGGER.warn("Could not read {}", path, e);
             return 0;

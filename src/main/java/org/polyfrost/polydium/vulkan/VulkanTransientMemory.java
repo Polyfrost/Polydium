@@ -1,8 +1,8 @@
 package org.polyfrost.polydium.vulkan;
 
 import org.polyfrost.polydium.vulkan.compat.VkMappedView;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import org.polyfrost.polydium.vulkan.compat.TransientMemory;
 import org.polyfrost.polydium.vulkan.compat.TransientBlockAllocator;
 import it.unimi.dsi.fastutil.ints.IntArrayList;

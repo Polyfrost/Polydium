@@ -1,5 +1,6 @@
 package org.polyfrost.polydium.mixin.client.perf.sodium.vulkan;
 
+import com.llamalad7.mixinextras.sugar.Local;
 import net.caffeinemc.mods.sodium.api.config.StorageEventHandler;
 import net.caffeinemc.mods.sodium.api.config.option.OptionFlag;
 import net.caffeinemc.mods.sodium.api.config.structure.ConfigBuilder;
@@ -25,8 +26,9 @@ public class MixinGraphicsApiOptionSodium {
     @Final
     private StorageEventHandler vanillaStorage;
 
+    // Sodium 0.9.4 added a VanillaOptions parameter; @Local keeps one handler for both signatures
     @Inject(method = "buildGeneralPage", at = @At("RETURN"))
-    private void polydium$graphicsApi(ConfigBuilder builder, CallbackInfoReturnable<OptionPageBuilder> cir) {
+    private void polydium$graphicsApi(CallbackInfoReturnable<OptionPageBuilder> cir, @Local(argsOnly = true) ConfigBuilder builder) {
         cir.getReturnValue().addOptionGroup(builder.createOptionGroup().addOption(
                 builder.createEnumOption(Identifier.fromNamespaceAndPath("sodium", "general.graphics_api"), GraphicsApi.class)
                         .setStorageHandler(this.vanillaStorage)

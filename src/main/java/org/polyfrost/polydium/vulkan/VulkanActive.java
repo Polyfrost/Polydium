@@ -1,7 +1,7 @@
 package org.polyfrost.polydium.vulkan;
 
 import com.mojang.blaze3d.opengl.GlTexture;
-import com.mojang.blaze3d.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 //? if >= 26.1
 import com.mojang.blaze3d.systems.RenderSystem;

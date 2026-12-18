@@ -34,7 +34,7 @@ public abstract class MixinWholeBufferSlice {
     private GpuBufferSlice polydium$wholeSlice;
 
     @WrapOperation(method = "slice()Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;", at = @At(value = "NEW", target = "com/mojang/renderpearl/api/buffers/GpuBufferSlice"))
-    private GpuBufferSlice polydium$cachedWholeSlice(GpuBuffer buffer, /^? if >= 1.21.11 {^/long/^?} else {^//^int^//^?}^/ offset, /^? if >= 1.21.11 {^/long/^?} else {^//^int^//^?}^/ length, Operation<GpuBufferSlice> original) {
+    private GpuBufferSlice polydium$cachedWholeSlice(GpuBuffer buffer, long offset, long length, Operation<GpuBufferSlice> original) {
         GpuBufferSlice slice = this.polydium$wholeSlice;
         if (slice == null) {
             this.polydium$wholeSlice = slice = original.call(buffer, offset, length);

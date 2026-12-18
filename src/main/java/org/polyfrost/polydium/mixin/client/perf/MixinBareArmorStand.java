@@ -38,7 +38,7 @@ public abstract class MixinBareArmorStand {
             *///?}
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/model/EntityModel;setupAnim(Ljava/lang/Object;)V")
     )
-    private void polydium$skipBareArmorStandPose(EntityModel<?> model, Object state, Operation<Void> original) {
+    private void polydium$inline$skipBareArmorStandPose(EntityModel<?> model, Object state, Operation<Void> original) {
         if (state instanceof ArmorStandRenderState stand
                 && ((Object) this).getClass() == ArmorStandRenderer.class
                 && model.root().getClass() == ModelPart.class
@@ -66,11 +66,7 @@ public abstract class MixinBareArmorStand {
     @Unique
     private static boolean polydium$isBare(ArmorStandRenderState state) {
         return state.headEquipment.isEmpty() && state.chestEquipment.isEmpty() && state.legsEquipment.isEmpty() && state.feetEquipment.isEmpty()
-                //? if >= 1.21.11 {
                 && state.rightHandItemState.isEmpty() && state.leftHandItemState.isEmpty()
-                //?} else {
-                /*&& state.rightHandItem.isEmpty() && state.leftHandItem.isEmpty()
-                *///?}
                 && state.headItem.isEmpty() && state.wornHeadType == null;
     }
 }

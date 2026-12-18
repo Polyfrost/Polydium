@@ -1,6 +1,5 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
-//? if >= 1.21.10 {
 import net.minecraft.world.level.chunk.LevelChunk;
 import org.polyfrost.polydium.client.perf.ChunkPrefetchCache;
 import org.spongepowered.asm.mixin.Mixin;
@@ -43,4 +42,3 @@ public abstract class MixinEntityCullingPrefetchChunk implements ChunkPrefetchCa
         this.polydium$invalidatePrefetch();
     }
 }
-//?}
