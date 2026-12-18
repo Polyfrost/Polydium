@@ -12,13 +12,23 @@ public final class FenceBatcher {
     static Runnable glFlush = GL11::glFlush;
 
     private static final ReferenceOpenHashSet<Object> owners = new ReferenceOpenHashSet<>();
+    private static final ReferenceOpenHashSet<Object> rotated = new ReferenceOpenHashSet<>();
+    private static ReferenceOpenHashSet<Object> repeated = new ReferenceOpenHashSet<>();
+    private static ReferenceOpenHashSet<Object> repeating = new ReferenceOpenHashSet<>();
     private static Batch pending;
     private static int epoch;
 
     public static GpuFence defer(Object owner) {
+        if (!rotated.add(owner)) {
+            repeated.add(owner);
+        }
+        if (repeating.contains(owner)) {
+            return own();
+        }
         if (!owners.add(owner)) {
             flush();
-            owners.add(owner);
+            repeating.add(owner);
+            return own();
         }
         if (pending == null) {
             pending = new Batch();
@@ -27,8 +37,25 @@ public final class FenceBatcher {
         return new Handle(pending);
     }
 
+    private static GpuFence own() {
+        Batch batch = new Batch();
+        batch.refs = 1;
+        batch.fence = factory.get();
+        batch.epoch = epoch;
+        return new Handle(batch);
+    }
+
     public static void swapped() {
         epoch++;
+    }
+
+    public static void endFrame() {
+        flush();
+        ReferenceOpenHashSet<Object> last = repeating;
+        repeating = repeated;
+        repeated = last;
+        repeated.clear();
+        rotated.clear();
     }
 
     public static void flush() {
