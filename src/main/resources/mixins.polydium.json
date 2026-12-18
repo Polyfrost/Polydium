@@ -248,6 +248,8 @@
     "client.perf.iris.MixinIrisTimeUniforms",
     //? if iris && >= 26.3
     "client.perf.iris.MixinIrisVulkanRawCommands",
+    //? if iris && >= 26.3
+    "client.perf.iris.MixinIrisShaderSourceLocale",
     //? if iris && = 26.2 {
     /*"client.perf.iris.MixinIrisVkOnlyApi",
     "client.perf.iris.MixinIrisVkOnlyApiConfig",
