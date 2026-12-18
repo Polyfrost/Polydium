@@ -1,0 +1,100 @@
+// Copyright (C) Cortex and the Nvidium contributors
+// SPDX-License-Identifier: LGPL-3.0-only
+#version 460
+#pragma unroll
+#pragma optionNV(unroll all)
+#extension GL_ARB_shading_language_include : enable
+#extension GL_NV_gpu_shader5 : enable
+#extension GL_KHR_shader_subgroup_basic : require
+#extension GL_KHR_shader_subgroup_arithmetic : require
+
+#import <polydium:mesh/occlusion/scene.glsl>
+
+layout(local_size_x = 32) in;
+
+uint getReflectedTranslucentSectionId(uint sectionId) {
+    ivec4 header = sectionData[sectionId].header;
+    if (!sectionEmpty(header)) {
+        sectionId &= ~0xFFu;
+        sectionId |= uint((header.y>>18)&0xFFu);
+    }
+    return sectionId;
+}
+
+bool hasTranslucentData(uint sectionId) {
+    return sectionData[sectionId].tranlucentQuadCount > 0;
+}
+
+#ifdef SODIUM_OCCLUSION
+uint readVisibility(uint sectionId) {
+    uint bits = uint(sectionVisibility[(gl_WorkGroupID.x << 5) | ((sectionId & 0xFFu) >> 3)]);
+    if (((bits >> (sectionId & 7u)) & 1u) == 0u) {
+        return 0u;
+    }
+    ivec4 header = sectionData[sectionId].header;
+    return (sectionEmpty(header) || (header.y & (1 << 17)) != 0) ? 0u : 1u;
+}
+#else
+uint readVisibility(uint sectionId) {
+    return uint(sectionVisibility[sectionId]);
+}
+#endif
+
+void main() {
+    #ifndef SODIUM_OCCLUSION
+    if (regionVisibility[gl_WorkGroupID.x] == uint8_t(0)) {
+        if (subgroupElect()) {
+            terrainCommandBuffer[gl_WorkGroupID.x] = uvec2(0);
+            translucencyCommandBuffer[(uint(regionCount) - gl_WorkGroupID.x) - 1] = uvec2(0);
+            temporalCommandBuffer[gl_WorkGroupID.x] = uvec2(0);
+        }
+        return;
+    }
+    #endif
+
+    uint baseSectionId = uint(regionIndicies[gl_WorkGroupID.x]) << 8;
+
+    uvec3 renderCounts = uvec3(0);
+    for (uint i = 0; i < 8; i++) {
+        uint visibilityIndex = baseSectionId + gl_LocalInvocationID.x * 8 + i;
+        uint visibilityData = readVisibility(visibilityIndex);
+
+        uint translucentVisibilityIndex = getReflectedTranslucentSectionId(visibilityIndex);
+        uint translucentVisibilityData = readVisibility(translucentVisibilityIndex);
+
+        renderCounts += uvec3(
+            uint((visibilityData & 1u) == 1),
+            uint((translucentVisibilityData & 1u) == 1 && hasTranslucentData(translucentVisibilityIndex)),
+            uint((visibilityData & 3u) == 1)
+        );
+    }
+
+    uvec3 workId = subgroupExclusiveAdd(renderCounts);
+    uvec3 totalSectionCount = subgroupAdd(renderCounts);
+
+    for (uint i = 0; i < 8; i++) {
+        uint visibilityIndex = baseSectionId + gl_LocalInvocationID.x * 8 + i;
+        uint visibilityData = readVisibility(visibilityIndex);
+
+        if ((visibilityData & 1u) == 1) {
+            sectionIndices[baseSectionId + workId.x++].x = uint8_t(visibilityIndex & 0xFF);
+        }
+
+        uint translucentVisibilityIndex = getReflectedTranslucentSectionId(visibilityIndex);
+        uint translucentVisibilityData = readVisibility(translucentVisibilityIndex);
+
+        if ((translucentVisibilityData & 1u) == 1 && hasTranslucentData(translucentVisibilityIndex)) {
+            sectionIndices[baseSectionId + workId.y++].y = uint8_t(translucentVisibilityIndex & 0xFF);
+        }
+
+        if ((visibilityData & 3u) == 1) {
+            sectionIndices[baseSectionId + workId.z++].z = uint8_t(visibilityIndex & 0xFF);
+        }
+    }
+
+    if (subgroupElect()) {
+        terrainCommandBuffer[gl_WorkGroupID.x] = uvec2(totalSectionCount.x, baseSectionId);
+        translucencyCommandBuffer[(uint(regionCount) - gl_WorkGroupID.x) - 1] = uvec2(totalSectionCount.y, baseSectionId);
+        temporalCommandBuffer[gl_WorkGroupID.x] = uvec2(totalSectionCount.z, baseSectionId);
+    }
+}
