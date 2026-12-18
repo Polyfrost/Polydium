@@ -590,10 +590,8 @@
     "client.perf.MixinGuiGlyphMatrixReuse",
     //? if >= 1.21.8
     "client.perf.MixinProjectionUploadSkip",
-    //? if >= 1.21.8 {
-    //? if >= 26.3 || < 26.2
-    "client.perf.MixinWholeBufferSlice",
-    //?}
+    //? if >= 1.21.8 && < 26.2
+    //"client.perf.MixinWholeBufferSlice",
     //? if >= 26.3
     "client.perf.MixinWholeBufferSliceHolder",
     //? if >= 1.21.10
