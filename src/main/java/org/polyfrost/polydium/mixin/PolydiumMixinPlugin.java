@@ -514,6 +514,9 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.contains(".lambdabettergrass.") && !Mods.loaded("lambdabettergrass"))
             return false;
 
+        if (mixinClassName.contains(".perf.bettergrassify.") && (!Mods.loaded("bettergrass") || Mods.loadedBefore("bettergrass", "1.8.1") || !Mods.loadedBefore("bettergrass", "1.8.9")))
+            return false;
+
         if ((mixinClassName.endsWith(".MixinExpandedCylindricalGate") || mixinClassName.endsWith(".MixinSodiumExtraAnimationLookup")) && !Mods.loaded("sodium-extra"))
             return false;
 

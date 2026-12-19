@@ -1088,6 +1088,7 @@
     "client.perf.lambdynlights.MixinLightSourceSetRemove",
     "client.perf.lambdynlights.MixinLightEntryPosition",
     "client.perf.cullfewerleaves.MixinLeafCullScratchPos",
+    "client.perf.bettergrassify.MixinBetterSnowNeighbourScan",
     "client.perf.lambdabettergrass.MixinLayerAlternateScanSkip",
     "client.perf.lambdabettergrass.MixinLayerMatchLoop",
     "client.perf.TextureManagerAccessor",
