@@ -800,6 +800,8 @@
     //"client.perf.opengl.MixinGlBufferMapFlags",
     //? if >= 1.21.8 && < 26.2
     //"client.perf.opengl.MixinGlMapInvalidateDx12",
+    //? if >= 1.21.8 && < 26.2
+    //"client.perf.opengl.MixinGlFenceFlush",
     //? if >= 1.21.8 && < 26.3
     //"client.perf.opengl.MixinGlBufferNoUnmapFlush",
     //? if >= 26.2 && < 26.3
@@ -899,8 +901,6 @@
     //? if >= 1.21.8 && < 26.2
     //"client.perf.MixinGlFenceRenderAheadWaitMeter",
     //? if >= 1.21.8 && < 26.2
-    //"client.perf.MixinFenceBatchFlush",
-    //? if >= 1.21.8 && < 26.2
     //"client.perf.MixinImmediateDrawRing",
     //? if >= 1.21.8 && < 26.2
     //"client.perf.opengl.MixinImmediateDrawRingSeparate",
@@ -910,8 +910,6 @@
     //"client.perf.MixinImmediateDrawRingFrame",
     //? if >= 1.21.8 && < 26.2
     //"client.perf.MixinImmediateDrawRingClose",
-    //? if >= 1.21.8 && < 26.2
-    //"client.perf.MixinFenceBatchRingBuffer",
     //? if >= 26.2
     "client.perf.MixinGlPresentWaitMeter",
     //? if >= 26.2

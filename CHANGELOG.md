@@ -1,3 +1,6 @@
+## Unreleased changes
+- Fixed lower FPS on OpenGL on Minecraft 1.21.11 and 26.1, mostly when looking at the sky
+
 ## 1.4.46
 - Fixed fog, stars and comets from Atmospherics drawing over terrain
 - Fixed obfuscated text shaking (MC-302569)
