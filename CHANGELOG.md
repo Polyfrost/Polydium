@@ -1,3 +1,6 @@
+## Unreleased changes
+- Fixed resource packs being removed on Vulkan when a shader uses a reserved GLSL word such as `active`, `filter` or `input` as a variable name
+
 ## 1.4.46
 - Fixed fog, stars and comets from Atmospherics drawing over terrain
 - Fixed obfuscated text shaking (MC-302569)
