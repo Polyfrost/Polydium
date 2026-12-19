@@ -46,8 +46,7 @@ import java.util.Set;
 import java.util.function.Supplier;
 import java.util.regex.Pattern;
 //? if < 26.1 {
-/*import org.polyfrost.polydium.vulkan.glsl.GlslDepthRemap;
-import net.minecraft.util.Mth;
+/*import net.minecraft.util.Mth;
 *///?}
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ShaderDefines;
@@ -354,12 +353,6 @@ public class VulkanDevice implements GpuDeviceBackend {
       return IntermediaryShaderModule.INVALID;
     } else {
       String sourceWithDefines = GlslPreprocessor.injectDefines(RESERVED_SAMPLER.matcher(source).replaceAll("sampler_"), key.defines);
-      //? if < 26.1 {
-      /*if (key.type == ShaderType.VERTEX) {
-        sourceWithDefines = GlslDepthRemap.glToVulkanDepth(sourceWithDefines);
-      }
-      *///?}
-
       try {
         return this.glslCompiler.createIntermediary(key.id.toDebugFileName(), sourceWithDefines, key.type);
       } catch (ShaderCompileException var6) {
