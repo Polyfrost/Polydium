@@ -1,9 +1,15 @@
-## Unreleased changes
+## 1.4.47
+- Added support for Minecraft 26.4.1
 - Fixed a crash with Iris 1.12.5 when many particles are on screen, and particles showing as the wrong type to shader packs
 - Fixed a crash on startup with AsyncParticles and Iris on Vulkan on Minecraft 1.21.11 and 26.1
 - Fixed nearby terrain, the hand and the HUD disappearing with Distant Horizons and no shaderpack on Minecraft 1.21.1
 - Fixed resource packs being removed on Vulkan when a shader uses a reserved GLSL word such as `active`, `filter` or `input` as a variable name
 - Fixed a possible crash when scrolling on Minecraft 26.4
+- Fixed a crash when it rains with Serene Seasons on Minecraft 1.21.1
+- Fixed Iris shaders crashing on Vulkan when the system language uses non-Latin digits
+- Fixed a crash with Bobby's Dynamic Multi World when several worlds merge into each other
+- Fixed a Flashback crash from zero-size UI areas on Minecraft 26.2 and 26.3
+- Faster entity culling with Sodium on Minecraft 26.3 and newer
 
 ## 1.4.46
 - Fixed fog, stars and comets from Atmospherics drawing over terrain
