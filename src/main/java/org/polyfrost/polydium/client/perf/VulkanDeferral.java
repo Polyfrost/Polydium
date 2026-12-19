@@ -309,7 +309,6 @@ public final class VulkanDeferral {
         this.suspendedPass = null;
         this.suspendedDescriptor = null;
         this.openDescriptor = descriptor;
-        this.attachedDescriptor = null;
         this.openPassContinued = true;
         this.openPassSampledAttachment = false;
         //? if >= 26.4 {
@@ -333,7 +332,6 @@ public final class VulkanDeferral {
         //?} else {
         /*this.openDescriptor = descriptor;
         *///?}
-        this.attachedDescriptor = null;
         this.openPassContinued = false;
         this.openPassSampledAttachment = false;
         if (RenderPassStats.ENABLED) {
