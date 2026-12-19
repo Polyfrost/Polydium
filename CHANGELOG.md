@@ -1,5 +1,6 @@
 ## Unreleased changes
 - Fixed a crash on startup with AsyncParticles and Iris on Vulkan on Minecraft 1.21.11 and 26.1
+- Fixed low FPS on discrete GPUs with Vulkan on Minecraft 26.2 and newer when many dropped items or entities are in view
 
 ## 1.4.46
 - Fixed fog, stars and comets from Atmospherics drawing over terrain
