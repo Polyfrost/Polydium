@@ -65,12 +65,12 @@ public final class GpuWaitMeter {
             double margin = frameTimeOff * NOISE;
             double frameTime = (double) span / frames;
             boolean gains = measured && (frameTime < frameTimeOff - margin
-                    || frameTime <= frameTimeOff + margin && (double) (waited + culled) / frames < waitPerFrameOff - margin);
+                    || (frameTime <= frameTimeOff + margin && (double) (waited + culled) / frames < waitPerFrameOff - margin));
 
             if (measured)
                 frameTimeOff = 0.0;
 
-            if (cullingTested && (!cullingHid || measured && !gains)) {
+            if (cullingTested && (!cullingHid || (measured && !gains))) {
                 penalize();
             } else {
                 trial = warm < 2;

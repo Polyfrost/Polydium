@@ -31,7 +31,7 @@ public class MixinRenderTypeEquality {
         }
         for (int i = 0, size = list.size(); i < size; i++) {
             Object entry = list.get(i);
-            if (entry == wanted || entry instanceof PreparedRenderType other && RenderTypeEquality.same(wanted, other)) {
+            if (entry == wanted || (entry instanceof PreparedRenderType other && RenderTypeEquality.same(wanted, other))) {
                 return i;
             }
         }

@@ -108,7 +108,7 @@ public final class ParticleAirCollision {
                                 if (type == TYPE_CORNER)
                                     continue;
                                 BlockState state = section.getBlockState(x & 15, y & 15, z & 15);
-                                if (state.isAir() || type == TYPE_FACE && !state.hasLargeCollisionShape() || type == TYPE_EDGE && !state.is(Blocks.MOVING_PISTON))
+                                if (state.isAir() || (type == TYPE_FACE && !state.hasLargeCollisionShape()) || (type == TYPE_EDGE && !state.is(Blocks.MOVING_PISTON)))
                                     continue;
                                 if (pos == null) {
                                     pos = new BlockPos.MutableBlockPos();

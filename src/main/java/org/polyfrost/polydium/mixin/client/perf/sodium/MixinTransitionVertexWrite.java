@@ -31,7 +31,7 @@ public abstract class MixinTransitionVertexWrite {
                 matrix.m01() * x + matrix.m11() * y + matrix.m21() * z + matrix.m31(),
                 matrix.m02() * x + matrix.m12() * y + matrix.m22() * z + matrix.m32(),
                 (alpha & 0xFF) << 24 | 0xFFFFFF, u, v, overlay,
-                blockLight & 0xFFFF | (skyLight & 0xFFFF) << 16,
+                (blockLight & 0xFFFF) | (skyLight & 0xFFFF) << 16,
                 NormI8.pack(normalX, normalY, normalZ));
     }
 }

@@ -101,7 +101,7 @@ public abstract class MixinFrontendRenderPassUniforms implements TextureList.Bin
         byte kind = this.polydium$backendKind;
         if (kind == 0) {
             boolean tracked = this.backend instanceof VulkanRenderPass
-                    || "com.mojang.renderpearl.backend.opengl.GlRenderPass".equals(this.backend.getClass().getName()) && !IrisShaders.packInUse();
+                    || ("com.mojang.renderpearl.backend.opengl.GlRenderPass".equals(this.backend.getClass().getName()) && !IrisShaders.packInUse());
             kind = this.polydium$backendKind = (byte) (tracked ? 1 : 2);
         }
         return kind == 1;

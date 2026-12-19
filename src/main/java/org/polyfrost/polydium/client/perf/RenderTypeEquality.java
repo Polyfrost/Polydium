@@ -16,7 +16,7 @@ public final class RenderTypeEquality {
 
         @Override
         public boolean equals(PreparedRenderType a, PreparedRenderType b) {
-            return a == b || a != null && b != null && same(a, b);
+            return a == b || (a != null && b != null && same(a, b));
         }
     };
 
@@ -57,7 +57,7 @@ public final class RenderTypeEquality {
             return true;
         if (a == null || b == null || a.enabled() != b.enabled())
             return false;
-        return !a.enabled() || a.x() == b.x() && a.y() == b.y() && a.width() == b.width() && a.height() == b.height();
+        return !a.enabled() || (a.x() == b.x() && a.y() == b.y() && a.width() == b.width() && a.height() == b.height());
     }
 
     public static int scissorHash(ScissorState state) {

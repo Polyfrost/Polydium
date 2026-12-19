@@ -55,7 +55,7 @@ public final class SectionBounds {
 
             hash = (hash ^ ((long) Float.floatToRawIntBits(x) << 32 | Integer.toUnsignedLong(Float.floatToRawIntBits(y)))) * MIX;
             hash = (hash ^ ((long) Float.floatToRawIntBits(z) << 32 | Integer.toUnsignedLong(Float.floatToRawIntBits(vertex.u)))) * MIX;
-            hash = (hash ^ ((long) Float.floatToRawIntBits(vertex.v) << 32 | Integer.toUnsignedLong(vertex.color & 0xFF000000 | materialBits))) * MIX;
+            hash = (hash ^ ((long) Float.floatToRawIntBits(vertex.v) << 32 | Integer.toUnsignedLong((vertex.color & 0xFF000000) | materialBits))) * MIX;
         }
 
         extent[0] = minX;
@@ -124,15 +124,15 @@ public final class SectionBounds {
     }
 
     public static int min(int bounds, int axis) {
-        return (bounds >>> axis * BITS & MAX_BITS) - ORIGIN;
+        return (bounds >>> (axis * BITS) & MAX_BITS) - ORIGIN;
     }
 
     public static int max(int bounds, int axis) {
-        return (bounds >>> (axis + 3) * BITS & MAX_BITS) - ORIGIN + 1;
+        return (bounds >>> ((axis + 3) * BITS) & MAX_BITS) - ORIGIN + 1;
     }
 
     private static int pack(float minX, float minY, float minZ, float maxX, float maxY, float maxZ) {
-        return lower(minX) | lower(minY) << BITS | lower(minZ) << BITS * 2 | upper(maxX) << BITS * 3 | upper(maxY) << BITS * 4 | upper(maxZ) << BITS * 5;
+        return lower(minX) | lower(minY) << BITS | lower(minZ) << (BITS * 2) | upper(maxX) << (BITS * 3) | upper(maxY) << (BITS * 4) | upper(maxZ) << (BITS * 5);
     }
 
     private static int lower(float value) {

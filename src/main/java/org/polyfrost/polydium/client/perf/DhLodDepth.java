@@ -170,7 +170,7 @@ public final class DhLodDepth {
     }
 
     public static String patchFade(String id, String source) {
-        if (!LOADED || !id.endsWith("fade/blaze/vanilla_fade.fsh") && !id.endsWith("fade/gl/vanilla_fade.frag")) {
+        if (!LOADED || (!id.endsWith("fade/blaze/vanilla_fade.fsh") && !id.endsWith("fade/gl/vanilla_fade.frag"))) {
             return source;
         }
         if (!source.contains(REVERSED_GROUND) || !source.contains(GROUND)) {

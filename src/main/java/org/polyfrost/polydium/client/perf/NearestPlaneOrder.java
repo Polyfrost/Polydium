@@ -61,7 +61,7 @@ public final class NearestPlaneOrder {
 
     static int coordinate(long vertex, int axis) {
         int shift = axis * 10;
-        return (MemoryUtil.memGetInt(vertex) >>> shift & 0x3FF) << 10 | MemoryUtil.memGetInt(vertex + 4) >>> shift & 0x3FF;
+        return (MemoryUtil.memGetInt(vertex) >>> shift & 0x3FF) << 10 | (MemoryUtil.memGetInt(vertex + 4) >>> shift & 0x3FF);
     }
 
     private static void permute(long base, int quadSize, int[] destinations, int count) {

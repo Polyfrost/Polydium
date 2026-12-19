@@ -250,7 +250,7 @@ public final class EarlyVulkan implements LanguageAdapter {
 
     private static boolean eventPump(String className, String method) {
         return className.startsWith("org.lwjgl.sdl.SDLEvents")
-                || className.equals("org.lwjgl.glfw.GLFW") && method.contains("Events");
+                || (className.equals("org.lwjgl.glfw.GLFW") && method.contains("Events"));
     }
 
     private static Path vulkanStartFile() {
@@ -813,8 +813,8 @@ public final class EarlyVulkan implements LanguageAdapter {
             String suffix = pid < 0 ? "" : name.substring(Math.min(name.length(), name.lastIndexOf('%') + 2));
             for (Path file : files(dirs, prefix, suffix)) {
                 String fileName = file.getFileName().toString();
-                if (!prefix.isEmpty() || fileName.length() > suffix.length()
-                        && fileName.substring(0, fileName.length() - suffix.length()).chars().allMatch(Character::isDigit))
+                if (!prefix.isEmpty() || (fileName.length() > suffix.length()
+                        && fileName.substring(0, fileName.length() - suffix.length()).chars().allMatch(Character::isDigit)))
                     found.add(file);
             }
         }

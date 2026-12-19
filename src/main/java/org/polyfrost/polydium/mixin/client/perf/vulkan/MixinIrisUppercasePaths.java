@@ -16,7 +16,7 @@ public abstract class MixinIrisUppercasePaths {
 
     @ModifyReturnValue(method = "validPathChar", at = @At("RETURN"))
     private static boolean polydium$allowUppercase(boolean valid, @Local(argsOnly = true) char c) {
-        return valid || c >= 'A' && c <= 'Z';
+        return valid || (c >= 'A' && c <= 'Z');
     }
 }
 //?}

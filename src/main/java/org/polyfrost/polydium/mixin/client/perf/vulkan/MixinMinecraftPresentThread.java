@@ -241,7 +241,7 @@ public abstract class MixinMinecraftPresentThread {
     @Unique
     private void polydium$configureAndAcquire() {
         //? if >= 26.3 {
-        if ((this.windowSurfaceNeedsReconfiguring || this.windowSurface.isSuboptimal() && !this.surfaceIsInvalid) && !this.window.isIconified()) {
+        if ((this.windowSurfaceNeedsReconfiguring || (this.windowSurface.isSuboptimal() && !this.surfaceIsInvalid)) && !this.window.isIconified()) {
             Window.FramebufferSize framebufferSize = this.window.queryFramebufferSize();
             GpuSurface.PresentMode presentMode = GpuSurface.PresentMode.getSupportedVsyncMode(this.windowSurface.supportedPresentModes(), this.options.enableVsync().get());
             GpuSurface.Configuration config = new GpuSurface.Configuration(framebufferSize.width(), framebufferSize.height(), presentMode);

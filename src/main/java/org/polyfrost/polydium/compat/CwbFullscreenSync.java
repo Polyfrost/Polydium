@@ -114,6 +114,6 @@ public final class CwbFullscreenSync {
             if (line.startsWith(EXCLUSIVE_KEY)) value = "true".equals(line.substring(EXCLUSIVE_KEY.length()).trim());
             else if (line.startsWith(SYNCED_KEY)) synced = true;
         }
-        return synced || !cwbConfigSaved() ? value : null;
+        return (synced || !cwbConfigSaved()) ? value : null;
     }
 }

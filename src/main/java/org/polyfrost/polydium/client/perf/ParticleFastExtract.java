@@ -80,7 +80,7 @@ public final class ParticleFastExtract {
                     return false;
                 }
             }
-            if (op && Op.MOD_ENABLED == null || oa && Oa.ENABLED == null || sodium && Sodium.SHOULD_TICK == null) {
+            if ((op && Op.MOD_ENABLED == null) || (oa && Oa.ENABLED == null) || (sodium && Sodium.SHOULD_TICK == null)) {
                 return false;
             }
         } catch (Throwable t) {
@@ -139,9 +139,9 @@ public final class ParticleFastExtract {
             return 1.0F;
         }
         Object type = (Object) Op.TYPE.invokeExact(config);
-        if (!(boolean) Op.ENABLED.invokeExact(config) && type != Op.BLOCKS_TYPE
-                || (boolean) Op.CUSTOM_COLOR.invokeExact(config) && type != Op.FOOTSTEP_TYPE
-                || !(boolean) Op.FIREWORK.invokeExact(config) && ((boolean) Op.BLOCKS.invokeExact(config) ? (boolean) Op.BLOCK_FADE.invokeExact((Object) Op.BLOCK_SETTING.invokeExact()) : (boolean) Op.FADE.invokeExact(config))) {
+        if ((!(boolean) Op.ENABLED.invokeExact(config) && type != Op.BLOCKS_TYPE)
+                || ((boolean) Op.CUSTOM_COLOR.invokeExact(config) && type != Op.FOOTSTEP_TYPE)
+                || (!(boolean) Op.FIREWORK.invokeExact(config) && ((boolean) Op.BLOCKS.invokeExact(config) ? (boolean) Op.BLOCK_FADE.invokeExact((Object) Op.BLOCK_SETTING.invokeExact()) : (boolean) Op.FADE.invokeExact(config)))) {
             return Float.NaN;
         }
         return (float) Op.SIZE.invokeExact(config);

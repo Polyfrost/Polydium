@@ -113,7 +113,7 @@ public abstract class MixinModelCubeWrites {
             part.render(poseStack, buffer, lightCoords, overlayCoords, color);
             return;
         }
-        if (!part.visible || self.cubes.isEmpty() && children.isEmpty()) {
+        if (!part.visible || (self.cubes.isEmpty() && children.isEmpty())) {
             return;
         }
         boolean identity = part.x == 0.0F && part.y == 0.0F && part.z == 0.0F

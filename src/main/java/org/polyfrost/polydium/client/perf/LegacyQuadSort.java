@@ -6,7 +6,7 @@ public final class LegacyQuadSort {
 
     public static int descendingKey(float key) {
         int bits = Float.floatToRawIntBits(key + 0.0F);
-        return ~(bits ^ bits >> 31 & Integer.MAX_VALUE);
+        return ~(bits ^ (bits >> 31 & Integer.MAX_VALUE));
     }
 
     public static int[] order(int[] keys, int length) {

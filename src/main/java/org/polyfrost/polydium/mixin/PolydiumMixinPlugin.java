@@ -547,7 +547,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             return false;
 
         if (mixinClassName.endsWith(".MixinPolytoneFluidExtraModifiers")
-                && (!Mods.loaded("polytone") || POLYTONE_FLUID_FIXED != null && !Mods.loadedBefore("polytone", POLYTONE_FLUID_FIXED)))
+                && (!Mods.loaded("polytone") || (POLYTONE_FLUID_FIXED != null && !Mods.loadedBefore("polytone", POLYTONE_FLUID_FIXED))))
             return false;
 
         if (mixinClassName.contains(".compat.betternightvision.") && !Mods.loadedBefore("betternightvision", "1.0.7"))
@@ -1841,7 +1841,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             if (!(pack instanceof MethodInsnNode of) || of.getOpcode() != Opcodes.INVOKESTATIC || !of.name.equals("of"))
                 continue;
             AbstractInsnNode next = handler.getNext();
-            while (next instanceof InsnNode || next instanceof MethodInsnNode call && call.owner.equals(of.owner))
+            while (next instanceof InsnNode || (next instanceof MethodInsnNode call && call.owner.equals(of.owner)))
                 next = next.getNext();
             if (!(next instanceof MethodInsnNode neighbors) || !neighbors.name.equals("visitNeighbors")
                     || !Arrays.equals(Type.getArgumentTypes(neighbors.desc), Type.getArgumentTypes(of.desc)))
@@ -1980,11 +1980,11 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         int end = -1;
         for (AbstractInsnNode insn : handler.instructions) {
             int op = insn.getOpcode();
-            boolean read = insn instanceof VarInsnNode var && op >= Opcodes.ILOAD && op <= Opcodes.ALOAD && var.var < ciSlot
+            boolean read = (insn instanceof VarInsnNode var && op >= Opcodes.ILOAD && op <= Opcodes.ALOAD && var.var < ciSlot)
                     || op == Opcodes.GETSTATIC || op == Opcodes.GETFIELD || op == Opcodes.CHECKCAST || op == Opcodes.LDC
-                    || op >= Opcodes.ACONST_NULL && op <= Opcodes.ICONST_5
-                    || insn instanceof MethodInsnNode m && op != Opcodes.INVOKESPECIAL && !m.owner.startsWith("org/spongepowered/");
-            boolean exit = op == Opcodes.RETURN || insn instanceof JumpInsnNode && op != Opcodes.GOTO && op != Opcodes.JSR;
+                    || (op >= Opcodes.ACONST_NULL && op <= Opcodes.ICONST_5)
+                    || (insn instanceof MethodInsnNode m && op != Opcodes.INVOKESPECIAL && !m.owner.startsWith("org/spongepowered/"));
+            boolean exit = op == Opcodes.RETURN || (insn instanceof JumpInsnNode && op != Opcodes.GOTO && op != Opcodes.JSR);
             if (op < 0) {
                 if (insn instanceof LabelNode)
                     prefix.add(insn);

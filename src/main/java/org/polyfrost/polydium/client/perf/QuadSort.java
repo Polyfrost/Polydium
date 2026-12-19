@@ -22,7 +22,7 @@ public final class QuadSort {
         long[] packed = scratch(length);
         for (int i = 0; i < length; i++) {
             int index = perm[i];
-            packed[i] = (long) keys[index] << 32 | index & 0xFFFFFFFFL;
+            packed[i] = (long) keys[index] << 32 | (index & 0xFFFFFFFFL);
         }
         Arrays.sort(packed, 0, length);
         for (int i = 0; i < length; i++) {
@@ -75,7 +75,7 @@ public final class QuadSort {
             int a = keys[before];
             int b = keys[after];
             int comparison = signed ? Integer.compare(a, b) : Integer.compareUnsigned(a, b);
-            if (comparison > 0 || comparison == 0 && before > after) {
+            if (comparison > 0 || (comparison == 0 && before > after)) {
                 return null;
             }
         }

@@ -30,6 +30,7 @@ public abstract class MixinEntityCullingBlockEntityBox {
     }
 
     //? if >= 1.21.10 {
+    @Unique
     private static final String POLYDIUM$MIXIN = "dev.tr7zw.entityculling.mixin.BlockEntityRenderDispatcherMixin";
 
     @Shadow

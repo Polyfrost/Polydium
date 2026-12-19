@@ -43,7 +43,7 @@ public final class VertexCopy {
         if (lastLevelFrame != 0L) {
             long frameNanos = now - lastLevelFrame;
 
-            averageFrameNanos = averageFrameNanos == 0L ? frameNanos : averageFrameNanos + (frameNanos - averageFrameNanos >> SMOOTHING_SHIFT);
+            averageFrameNanos = averageFrameNanos == 0L ? frameNanos : averageFrameNanos + ((frameNanos - averageFrameNanos) >> SMOOTHING_SHIFT);
             fastFrames = averageFrameNanos < FAST_FRAME_NANOS;
         }
 

@@ -38,10 +38,10 @@ public class MixinTransformEquality {
         if (last instanceof DynamicUniforms.Transform a && data instanceof DynamicUniforms.Transform b) {
     *///?}
             return a == b
-                    || Objects.equals(a.modelOffset(), b.modelOffset())
+                    || (Objects.equals(a.modelOffset(), b.modelOffset())
                             && Objects.equals(a.colorModulator(), b.colorModulator())
                             && Objects.equals(a.modelView(), b.modelView())
-                            && Objects.equals(a.textureMatrix(), b.textureMatrix());
+                            && Objects.equals(a.textureMatrix(), b.textureMatrix()));
         }
         return original.call(last, data);
     }

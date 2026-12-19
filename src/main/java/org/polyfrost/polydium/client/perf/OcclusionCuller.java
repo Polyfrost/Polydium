@@ -681,7 +681,7 @@ public final class OcclusionCuller {
         if (Arrays.equals(current, HIDDEN))
             return;
 
-        if ((HIDDEN[0] & ~current[0] | HIDDEN[1] & ~current[1] | HIDDEN[2] & ~current[2] | HIDDEN[3] & ~current[3]) != 0L)
+        if (((HIDDEN[0] & ~current[0]) | (HIDDEN[1] & ~current[1]) | (HIDDEN[2] & ~current[2]) | (HIDDEN[3] & ~current[3])) != 0L)
             occlusion.polydium$setHiddenAfter(OcclusionDepth.captureCount());
 
         System.arraycopy(HIDDEN, 0, current, 0, MASK_WORDS);
@@ -794,10 +794,10 @@ public final class OcclusionCuller {
     }
 
     private static int placeCorners(int bounds) {
-        int sizes = 1 << SIZE_BITS * 3;
+        int sizes = 1 << (SIZE_BITS * 3);
 
         for (int axis = 0; axis < 3; axis++)
-            sizes |= SectionBounds.max(bounds, axis) - SectionBounds.min(bounds, axis) << axis * SIZE_BITS;
+            sizes |= (SectionBounds.max(bounds, axis) - SectionBounds.min(bounds, axis)) << (axis * SIZE_BITS);
 
         int slot = HashCommon.mix(sizes) & CORNER_SLOTS - 1;
         int start = slot * CORNER_FLOATS;

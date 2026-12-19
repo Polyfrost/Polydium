@@ -52,7 +52,7 @@ public abstract class MixinMappableRingBufferPersistentMap implements Persistent
         if (view == null) {
             //? if >= 26.2 {
             if ((buffer.usage() & GpuBuffer.USAGE_MAP_WRITE) == 0 || buffer.size() > Integer.MAX_VALUE
-                    || buffer instanceof GlBuffer && (POLYDIUM$GL_NEEDS_FLUSH || !((GlBufferAccessor) buffer).polydium$canPersistentMap())) {
+                    || (buffer instanceof GlBuffer && (POLYDIUM$GL_NEEDS_FLUSH || !((GlBufferAccessor) buffer).polydium$canPersistentMap()))) {
                 return null;
             }
             view = views[index] = buffer.map(false, true);

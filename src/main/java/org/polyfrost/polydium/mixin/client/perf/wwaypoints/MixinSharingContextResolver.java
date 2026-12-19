@@ -35,7 +35,7 @@ public abstract class MixinSharingContextResolver {
 
     @Unique
     private static boolean polydium$usernameChar(char c) {
-        return c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '_';
+        return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_';
     }
 
     @WrapOperation(method = {"lambda$visiblePlayers$0", "lambda$visiblePlayers$1"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/network/chat/Component;getString()Ljava/lang/String;", remap = true), require = 0)

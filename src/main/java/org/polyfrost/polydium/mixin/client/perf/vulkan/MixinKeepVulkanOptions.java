@@ -22,6 +22,7 @@ import java.io.File;
 
 @Mixin(value = Options.class, priority = 900)
 public abstract class MixinKeepVulkanOptions {
+    @Unique
     private static final String KEY = "preferredGraphicsBackend";
 
     @Shadow

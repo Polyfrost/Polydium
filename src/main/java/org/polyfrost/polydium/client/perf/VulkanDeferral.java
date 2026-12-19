@@ -385,7 +385,7 @@ public final class VulkanDeferral {
         if (attached && !pendingClear) {
             this.openPassSampledAttachment = true;
         }
-        if (pendingClear || !general || attached && this.openPassContinued) {
+        if (pendingClear || !general || (attached && this.openPassContinued)) {
             this.openPassContinued = false;
             this.restartPass(descriptor, texture, attached && !pendingClear);
         }
@@ -445,7 +445,7 @@ public final class VulkanDeferral {
         if (this.clearColorTexture != null && (!persistLayouts() || attaches(descriptor, this.clearColorTexture))) {
             return false;
         }
-        boolean depthClearElsewhere = this.clearDepthTexture == null || persistLayouts() && !attaches(descriptor, this.clearDepthTexture);
+        boolean depthClearElsewhere = this.clearDepthTexture == null || (persistLayouts() && !attaches(descriptor, this.clearDepthTexture));
         //? if >= 26.4 {
         if (!area(descriptor).equals(area(previous)) || descriptor.layout().subpasses().size() != 1 || !descriptor.layout().equals(previous.layout())) {
             return false;

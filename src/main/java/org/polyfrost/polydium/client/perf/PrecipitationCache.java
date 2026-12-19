@@ -62,13 +62,13 @@ public final class PrecipitationCache {
         int minQuartY = level./*? if >= 1.21.4 {*/getMinY/*?} else {*//*getMinBuildHeight*//*?}*/() >> 2;
         Holder<Biome> result = null;
         for (int corner = 0; corner < 4; corner++) {
-            Holder<Biome>[] chunk = this.sections(level, quartX + (corner & 1) >> 2, quartZ + (corner >> 1) >> 2);
+            Holder<Biome>[] chunk = this.sections(level, (quartX + (corner & 1)) >> 2, (quartZ + (corner >> 1)) >> 2);
             if (chunk == null) {
                 return null;
             }
             for (int y = quartY; y <= quartY + 1; y++) {
                 Holder<Biome> biome = chunk[PrecipitationColumn.section(y, minQuartY, chunk.length)];
-                if (biome == null || result != null && biome != result) {
+                if (biome == null || (result != null && biome != result)) {
                     return null;
                 }
                 result = biome;

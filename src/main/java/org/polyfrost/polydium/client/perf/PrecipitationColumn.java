@@ -13,11 +13,11 @@ public final class PrecipitationColumn {
     private int coldBottom = Integer.MAX_VALUE;
 
     public static long key(int x, int z) {
-        return (long) x << 32 | z & 0xFFFFFFFFL;
+        return (long) x << 32 | (z & 0xFFFFFFFFL);
     }
 
     public static int quart(int block) {
-        return block - 2 >> 2;
+        return (block - 2) >> 2;
     }
 
     public static int section(int quartY, int minQuartY, int sections) {

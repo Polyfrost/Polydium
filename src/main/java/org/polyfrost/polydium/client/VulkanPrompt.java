@@ -254,7 +254,7 @@ public final class VulkanPrompt {
     }
 
     public static void saved(String preference) {
-        if (backend == null || !changed && preference.equals(loadPreference))
+        if (backend == null || (!changed && preference.equals(loadPreference)))
             return;
         changed = true;
         switchedTo = null;

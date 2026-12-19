@@ -17,7 +17,7 @@ public abstract class MixinVulkanPushConstantCall {
             at = @At(value = "INVOKE", target = "Lorg/lwjgl/vulkan/VK12;vkCmdPushConstants(Lorg/lwjgl/vulkan/VkCommandBuffer;JIILjava/nio/ByteBuffer;)V")
     )
     private boolean polydium$pushThroughDowncall(VkCommandBuffer commandBuffer, long layout, int stageFlags, int offset, ByteBuffer values) {
-        return !(PushConstantCall.push(commandBuffer, layout, stageFlags, offset, values));
+        return !PushConstantCall.push(commandBuffer, layout, stageFlags, offset, values);
     }
 }
 //?}

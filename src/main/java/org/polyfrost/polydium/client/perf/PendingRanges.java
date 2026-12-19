@@ -42,10 +42,10 @@ public final class PendingRanges {
         int low = 0;
         int high = ranges.size() / 3;
         while (low < high) {
-            int middle = low + high >>> 1;
+            int middle = (low + high) >>> 1;
             long middleBuffer = ranges.getLong(middle * 3);
             long middleStart = ranges.getLong(middle * 3 + 1);
-            if (middleBuffer < buffer || middleBuffer == buffer && (middleStart < start || middleStart == start && ranges.getLong(middle * 3 + 2) <= end)) {
+            if (middleBuffer < buffer || (middleBuffer == buffer && (middleStart < start || (middleStart == start && ranges.getLong(middle * 3 + 2) <= end)))) {
                 low = middle + 1;
             } else {
                 high = middle;
@@ -59,9 +59,9 @@ public final class PendingRanges {
         int low = 0;
         int high = ranges.size() / 3;
         while (low < high) {
-            int middle = low + high >>> 1;
+            int middle = (low + high) >>> 1;
             long middleBuffer = ranges.getLong(middle * 3);
-            if (middleBuffer < buffer || middleBuffer == buffer && ranges.getLong(middle * 3 + 1) < start) {
+            if (middleBuffer < buffer || (middleBuffer == buffer && ranges.getLong(middle * 3 + 1) < start)) {
                 low = middle + 1;
             } else {
                 high = middle;
@@ -84,8 +84,8 @@ public final class PendingRanges {
                     check(sorted.overlaps(probe[0], probe[1], probe[2]) == linearOverlaps(linear, probe), "overlap differs from the linear scan");
                     checks++;
                 }
-                boolean flush = linearOverlaps(linear, target) || source != null && linearOverlaps(linear, source);
-                check(flush == (sorted.overlaps(target[0], target[1], target[2]) || source != null && sorted.overlaps(source[0], source[1], source[2])), "flush decision differs");
+                boolean flush = linearOverlaps(linear, target) || (source != null && linearOverlaps(linear, source));
+                check(flush == (sorted.overlaps(target[0], target[1], target[2]) || (source != null && sorted.overlaps(source[0], source[1], source[2]))), "flush decision differs");
                 if (flush) {
                     sorted.clear();
                     linear.clear();
