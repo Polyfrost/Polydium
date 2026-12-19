@@ -10,10 +10,10 @@ import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
 //?} else {
 /*import net.minecraft.client.renderer.state.QuadParticleRenderState;
 *///?}
+import org.polyfrost.polydium.compat.IrisParticleIds;
 import org.polyfrost.polydium.mixin.client.perf.QuadParticleRenderStateAccessor;
 import org.polyfrost.polydium.mixin.client.perf.QuadParticleStorageAccessor;
 
-import java.util.Arrays;
 import java.util.Map;
 import java.util.concurrent.ForkJoinPool;
 import java.util.concurrent.ForkJoinWorkerThread;
@@ -108,7 +108,9 @@ public final class ParticleParallelExtract {
         return p;
     }
 
-    private static final class Worker extends ForkJoinWorkerThread {
+    public static final class Worker extends ForkJoinWorkerThread {
+        public int irisParticleId;
+
         Worker(ForkJoinPool pool) {
             super(null, pool, true);
             setName("Polydium Particle Extract " + getPoolIndex());
@@ -118,7 +120,7 @@ public final class ParticleParallelExtract {
     /**
      * Appends every particle of {@code from} to {@code into}, layer by layer. Only each layer's first particle goes through
      * {@code add}; the rest are copied in bulk, so a mod hooking {@code QuadParticleRenderState.add} sees one call per
-     * layer and slice (none in OneClient's pack does).
+     * layer and slice.
      */
     public static void append(QuadParticleRenderState from, QuadParticleRenderState into) {
         Map<Object, Object> intoLayers = ((QuadParticleRenderStateAccessor) into).polydium$layers();
@@ -134,16 +136,11 @@ public final class ParticleParallelExtract {
             into.add((SingleQuadParticle.Layer) layer.getKey(), f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7], f[8], f[9], f[10], f[11], i[0], i[1]);
             QuadParticleStorageAccessor dst = (QuadParticleStorageAccessor) intoLayers.get(layer.getKey());
             int at = dst.polydium$particleCount(), total = at + n - 1;
-            float[] df = dst.polydium$floatValues();
-            int[] di = dst.polydium$intValues();
-            if (total * 12 > df.length) {
-                int capacity = Integer.highestOneBit(total - 1) << 1;
-                dst.polydium$setFloatValues(df = Arrays.copyOf(df, capacity * 12));
-                dst.polydium$setIntValues(di = Arrays.copyOf(di, capacity * 2));
-                dst.polydium$setCapacity(capacity);
-            }
-            System.arraycopy(f, 12, df, at * 12, (n - 1) * 12);
-            System.arraycopy(i, 2, di, at * 2, (n - 1) * 2);
+            while (total > dst.polydium$capacity())
+                dst.polydium$grow();
+            System.arraycopy(f, 12, dst.polydium$floatValues(), at * 12, (n - 1) * 12);
+            System.arraycopy(i, 2, dst.polydium$intValues(), at * 2, (n - 1) * 2);
+            IrisParticleIds.copy(src, dst, at - 1, n);
             dst.polydium$setParticleCount(total);
             added += n - 1;
         }
