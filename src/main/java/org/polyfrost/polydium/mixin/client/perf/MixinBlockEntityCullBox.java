@@ -1,5 +1,6 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+//? if >= 1.21.11 {
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.AABB;
 import org.polyfrost.polydium.client.perf.BlockEntityCullBox;
@@ -29,3 +30,4 @@ public abstract class MixinBlockEntityCullBox implements BlockEntityCullBox {
         this.polydium$cullBoxEpoch = rendererEpoch;
     }
 }
+//?}

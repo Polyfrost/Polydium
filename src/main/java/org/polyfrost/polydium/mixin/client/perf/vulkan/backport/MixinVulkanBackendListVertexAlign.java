@@ -1,6 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan.backport;
 
-import com.mojang.blaze3d.vertex.VertexFormat;
+//? if = 1.21.11 {
+/*import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormatElement;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -19,3 +20,4 @@ public abstract class MixinVulkanBackendListVertexAlign {
             this.offset = (this.offset + 3) & ~3;
     }
 }
+*///?}

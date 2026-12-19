@@ -3,9 +3,5 @@
   "required": false,
   "compatibilityLevel": "JAVA_21",
   "minVersion": "0.8",
-  "plugin": "org.polyfrost.polydium.mixin.PolydiumMixinPlugin",
-  "client": [
-    "MixinVulkanEssential",
-    "MixinVulkanUniversalCraft"
-  ]
+  "plugin": "org.polyfrost.polydium.mixin.PolydiumMixinPlugin"
 }

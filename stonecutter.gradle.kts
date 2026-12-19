@@ -1,11 +1,15 @@
 plugins {
     id("dev.kikugie.stonecutter")
+    id("org.polyfrost.mod.root")
 }
 
 stonecutter active "26.4-fabric"
 
-stonecutter handlers {
-    inherit("json5", "json")
+polyfrost {
+    replacements {
+        classTweakerNamed()
+    }
+    format { ratchetFrom = "origin/main" }
 }
 
 val renderpearl264Moves = mapOf(
@@ -97,9 +101,6 @@ stonecutter parameters {
         string(eval(current.version, ">= 1.21.11"), "identifier") {
             replace("ResourceLocation", "Identifier")
         }
-        string(eval(current.version, ">= 26.1")) {
-            replace("accessWidener v2 named", "accessWidener v2 official")
-        }
         string(eval(current.version, "< 26.1")) {
             for (name in listOf(
                 "GLFWErrorCapture", "pipeline.ColorTargetState", "pipeline.DepthStencilState", "platform.CompareOp",
@@ -132,5 +133,4 @@ stonecutter parameters {
 
 stonecutter tasks {
     order("runClient")
-    order("publishModrinth")
 }
