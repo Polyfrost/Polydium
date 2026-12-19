@@ -1046,6 +1046,8 @@
     //? if < 26.3
     //"client.compat.polytone.MixinPolytoneFluidExtraModifiers",
     "client.compat.flashback.MixinReplayUI",
+    "client.compat.flashback.BlockableEventLoopAccessor",
+    "client.compat.flashback.MixinReplayServerDrainTasks",
     "client.compat.cwb.MixinCwbWindowedName",
     //? if >= 26.2
     "client.compat.cwb.MixinCwbVulkanBorderlessInstance",
