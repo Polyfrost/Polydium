@@ -123,6 +123,8 @@
     "client.perf.MixinPrecipitationCache",
     "client.perf.MixinPrecipitationCacheInvalidation",
     "client.perf.MixinPrecipitationCacheWeather",
+    //? if < 1.21.4
+    //"client.perf.MixinPrecipitationCacheBiomeManager",
     //? if >= 1.21.10
     "client.perf.MixinQuadParticleLayerCache",
     //? if < 26.1
