@@ -1,6 +1,7 @@
 ## Unreleased changes
 - Fixed a crash with Iris 1.12.5 when many particles are on screen, and particles showing as the wrong type to shader packs
 - Fixed a crash on startup with AsyncParticles and Iris on Vulkan on Minecraft 1.21.11 and 26.1
+- Fixed nearby terrain, the hand and the HUD disappearing with Distant Horizons and no shaderpack on Minecraft 1.21.1
 
 ## 1.4.46
 - Fixed fog, stars and comets from Atmospherics drawing over terrain
