@@ -959,6 +959,8 @@
     "client.perf.MixinBlockEntityLightCache",
     "client.compat.bobby.MixinBobbyLightTaintStarlight",
     "client.compat.bobby.MixinBobbyLightTaintVanilla",
+    "client.compat.bobby.MixinBobbyMergePin",
+    "client.compat.bobby.MixinBobbyMergeWorld",
     //? if >= 26.2
     "client.perf.MixinBobbySkyFog",
     //? if >= 26.2
