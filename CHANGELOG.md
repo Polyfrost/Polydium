@@ -1,3 +1,6 @@
+## Unreleased changes
+- Fixed Fix Keyboard on Linux blocking characters typed with AltGr (Ctrl+Alt) on Windows and with Option on macOS
+
 ## 1.4.46
 - Fixed fog, stars and comets from Atmospherics drawing over terrain
 - Fixed obfuscated text shaking (MC-302569)
