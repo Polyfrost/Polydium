@@ -20,3 +20,6 @@ By pairing this alongside Polydium's own Vulkan optimizations, you can expect be
 - Faster startup and resource reloads through shader, pipeline, and resource pack caching
 - Optimizations for the new Vulkan backend
 - F3 debug screen caching, refreshing entries on an interval instead of every frame
+
+## Credits
+- [Nvidium](https://github.com/MCRcortex/nvidium) by Cortex: the mesh shader terrain renderer in `org.polyfrost.polydium.mesh` and its shaders in `assets/polydium/shaders/mesh` are ported from it. Those files stay under LGPL-3.0; see `src/main/resources/LICENSE-LGPL`.

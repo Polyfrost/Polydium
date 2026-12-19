@@ -1,0 +1,44 @@
+{
+  "package": "org.polyfrost.polydium.mesh.mixin",
+  "required": false,
+  "compatibilityLevel": "JAVA_21",
+  "minVersion": "0.8",
+  "plugin": "org.polyfrost.polydium.client.perf.MeshTerrainMixinPlugin",
+  "client": [
+    //? if >= 26.2
+    "gl.FrontendCommandEncoderAccessor",
+    //? if >= 26.2
+    "gl.FrontendRenderPassAccessor",
+    //? if >= 26.2
+    "gl.GlCommandEncoderAccessor",
+    //? if >= 26.1 && < 26.2
+    //"gl.GlDeviceAccessor",
+    "gl.MixinGlDevice",
+    "gl.MixinSodiumWorldRenderer",
+    "minecraft.MixinCamera",
+    "minecraft.MixinFogRenderer",
+    "minecraft.TextureAtlasAccessor",
+    "sodium.MixinChunkBuilderMeshingTask",
+    "sodium.MixinChunkBuildOutput",
+    "sodium.MixinChunkJobQueue",
+    "sodium.MixinRenderRegionManager",
+    "sodium.MixinRenderSection",
+    "sodium.MixinRenderSectionManager",
+    //? if >= 26.1 && < 26.2 {
+    //"sodium.MixinSodium08RenderRegionManager",
+    //"sodium.MixinSodium08RenderSectionManager",
+    //?}
+    //? if >= 1.21.11
+    "vk.MixinVulkanBackend",
+    //? if >= 1.21.11
+    "vk.MixinVulkanConstStorage",
+    //? if >= 1.21.11
+    "vk.VulkanEncoderMeshAccessor",
+    //? if >= 1.21.11
+    "vk.VulkanRenderPassMeshAccessor",
+    "sodium.ViewportAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

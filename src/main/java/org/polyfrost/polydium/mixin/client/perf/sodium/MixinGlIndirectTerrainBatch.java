@@ -2,6 +2,8 @@ package org.polyfrost.polydium.mixin.client.perf.sodium;
 
 //? if >= 26.2 {
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
+//? if < 26.4
+/*import org.polyfrost.polydium.mesh.Nvidium;*/
 import net.caffeinemc.mods.sodium.client.gpu.device.batch.MultiDrawBatch;
 import net.caffeinemc.mods.sodium.client.gpu.device.context.DrawContext;
 import org.lwjgl.system.MemoryUtil;
@@ -79,7 +81,7 @@ public abstract class MixinGlIndirectTerrainBatch implements SodiumGlIndirect.Ba
         GpuBufferSlice prepared = polydium$prepared;
         polydium$prepared = null;
         long commands = polydium$commands;
-        if (commands == 0 || SodiumGlIndirect.irisTessellation || !PolydiumToggles.glIndirectTerrain) {
+        if (commands == 0 || SodiumGlIndirect.irisTessellation || !PolydiumToggles.glIndirectTerrain/*? if < 26.4 {*//* || Nvidium.IS_ENABLED*//*?}*/) {
             return;
         }
 

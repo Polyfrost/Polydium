@@ -1,0 +1,67 @@
+// Copyright (C) Cortex and the Nvidium contributors
+// SPDX-License-Identifier: LGPL-3.0-only
+#version 460
+
+#import <polydium:mesh/vk/section.glsl>
+
+layout(local_size_x = 32) in;
+
+layout(std430, set = 0, binding = 0) readonly buffer RegionIndices {
+    uint regionIndicies[];
+};
+
+layout(std430, set = 0, binding = 1) readonly buffer Sections {
+    Section sectionData[];
+};
+
+layout(std430, set = 0, binding = 2) buffer Visibility {
+    uint visibility[];
+};
+
+layout(std430, set = 0, binding = 3) writeonly buffer SectionIndices {
+    uint sectionIndices[];
+};
+
+layout(std430, set = 0, binding = 4) writeonly buffer Commands {
+    uint commands[];
+};
+
+shared uint sectionCount;
+
+void main() {
+    uint slot = gl_WorkGroupID.x;
+    uint baseSectionId = regionIndicies[slot] << 8;
+    if (gl_LocalInvocationIndex == 0u) {
+        sectionCount = 0u;
+    }
+    barrier();
+
+    for (uint i = 0; i < 8; i++) {
+        uint local = gl_LocalInvocationIndex * 8 + i;
+        ivec4 header = sectionData[baseSectionId | local].header;
+        bool live = !sectionEmpty(header) && !sectionHidden(header);
+        #ifdef SODIUM_OCCLUSION
+        bool visible = ((visibility[(slot << 3) | (local >> 5)] >> (local & 31u)) & 1u) != 0u;
+        #else
+        uint history = visibility[baseSectionId | local];
+        bool visible = (history & 1u) != 0u;
+        visibility[baseSectionId | local] = live ? (history << 1u) & 0xFEu : 1u;
+        #endif
+        if (visible && live) {
+            sectionIndices[(slot << 8) + atomicAdd(sectionCount, 1u)] = baseSectionId | local;
+        }
+    }
+    barrier();
+
+    uint groups = (sectionCount + TASK_SECTIONS - 1u) / TASK_SECTIONS;
+    for (uint i = sectionCount + gl_LocalInvocationIndex; i < groups * TASK_SECTIONS; i += 32u) {
+        sectionIndices[(slot << 8) + i] = NO_SECTION;
+    }
+
+    if (gl_LocalInvocationIndex == 0u) {
+        commands[slot * 4] = groups;
+        commands[slot * 4 + 1] = 1u;
+        commands[slot * 4 + 2] = 1u;
+        commands[slot * 4 + 3] = slot << 8;
+    }
+}

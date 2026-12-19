@@ -131,6 +131,16 @@ if (!vulkanBackport) sourceSets.main {
     )
 }
 
+// Mesh terrain needs a port to 26.4's Vulkan render passes and subpass-input transparency shaders.
+val meshTerrain = stonecutter.current.parsed < "26.4"
+if (!meshTerrain) {
+    sourceSets.main {
+        java.exclude("org/polyfrost/polydium/mesh/**", "org/polyfrost/polydium/client/perf/MeshTerrainMixinPlugin.java")
+        resources.exclude("mixins.polydium.mesh.json", "assets/polydium/shaders/mesh/**")
+    }
+    sourceSets.test { kotlin.exclude("**/VkMeshShaderTest.kt", "**/BufferArenaSplitTest.kt", "**/MeshTaskMappingTest.kt") }
+}
+
 if (!sodium) {
     sourceSets.main { java.exclude("org/polyfrost/polydium/mixin/client/perf/sodium/**", "org/polyfrost/polydium/mixin/client/perf/sodiumextra/**") }
     sourceSets.test { kotlin.exclude("**/OcclusionCarveTest.kt", "**/OcclusionUnionTest.kt") }
@@ -337,6 +347,7 @@ tasks.withType<ProcessResources>().configureEach {
     filesMatching("fabric.mod.json") {
         // the source quotes `${deps}` to stay valid JSON, since Loom parses it unexpanded
         filter { line -> line.replace("\"\${breaks}\"", "\${breaks}").replace("\"\${recommends}\"", "\${recommends}") }
+        if (!meshTerrain) filter { line -> line.replace(", \"mixins.\${mod_id}.mesh.json\"", "") }
         expand(
             mapOf(
                 "mod_id" to modId,
