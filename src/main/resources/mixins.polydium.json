@@ -262,6 +262,8 @@
     *///?}
     //? if iris
     "client.perf.iris.MixinLevelRenderer",
+    //? if iris && >= 1.21.10
+    "client.perf.iris.MixinIrisParticleIdPerThread",
     //? if iris && >= 1.21.4
     "client.perf.iris.MixinSkyRenderer",
     //? if sodium && iris
