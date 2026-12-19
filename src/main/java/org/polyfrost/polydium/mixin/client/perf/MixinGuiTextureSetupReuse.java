@@ -23,7 +23,7 @@ public abstract class MixinGuiTextureSetupReuse {
     private static int polydium$nextSlot;
 
     @WrapMethod(method = "singleTextureWithLightmap")
-    private static TextureSetup polydium$reuseLastSetup(GpuTextureView texture, GpuSampler sampler, Operation<TextureSetup> original) {
+    private static TextureSetup polydium$inline$reuseLastSetup(GpuTextureView texture, GpuSampler sampler, Operation<TextureSetup> original) {
 
         //? if >= 26.1 {
         GpuTextureView lightmap = Minecraft.getInstance().gameRenderer.lightmap();

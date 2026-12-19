@@ -1,5 +1,26 @@
 ## Unreleased changes
+- Fixed a crash with Iris 1.12.5 when many particles are on screen, and particles showing as the wrong type to shader packs
+- Fixed a crash on startup with AsyncParticles and Iris on Vulkan on Minecraft 1.21.11 and 26.1
+- Fixed nearby terrain, the hand and the HUD disappearing with Distant Horizons and no shaderpack on Minecraft 1.21.1
+- Fixed resource packs being removed on Vulkan when a shader uses a reserved GLSL word such as `active`, `filter` or `input` as a variable name
 - Fixed a possible crash when scrolling on Minecraft 26.4
+
+## 1.4.46
+- Fixed fog, stars and comets from Atmospherics drawing over terrain
+- Fixed obfuscated text shaking (MC-302569)
+- Improved compatibility with other mods by replacing conflict-prone mixins with safer alternatives
+- Fixed some optimizations sometimes not applying depending on mod load order
+- Reduced the overhead of Polydium's hooks in hot rendering paths such as entities, text, particles, and chunks
+- Faster particle rendering for plain particles
+- Smoother frames on ticks with animated textures, which now update in the frame after the tick
+- Occlusion culling now turns itself off when it does not make frames faster
+- Less render thread waiting when occlusion culling rebuilds while flying
+
+## 1.4.45
+- Fixed a crash when minimizing the game on older Intel GPUs with OpenGL on Windows
+- Fixed crashes and errors in mods that use the Iris API, such as Wakes, on Vulkan with Iris installed
+
+## 1.4.44
 - Fixed Entity Texture Features random and dyed textures (such as Fresh Animations sheep) all showing as one variant
 - The Default graphics API now tries Vulkan first on Minecraft 26.4 like vanilla, also on integrated GPUs (#178)
 - Integrated GPUs now get OpenGL selected explicitly instead of being left on Default, so the graphics API setting shows what is used
@@ -7,6 +28,11 @@
 - Fixed Iris shaders rendering the world washed out on Minecraft 1.21.1 unless F3 or a highlighted inventory slot was on screen
 - Dropped support for Iris versions older than 1.12 on Minecraft 26.3
 - Fixed broken shaderpack lighting and shadows with Iris on Vulkan on Minecraft 26.3 (#185)
+- Fixed Iris shader packs that scale a pass (such as Foxy) drawing the world in a small box in the corner on Vulkan
+- Fixed the game freezing on world join with Simple Voice Chat's microphone
+- Faster GUI rendering with enchanted items, shields, compasses and clocks in the inventory or hotbar
+- Faster text rendering in lobbies with many nametags
+- Fewer framebuffer switches on OpenGL on Minecraft 1.21.11 to 26.2
 
 ## 1.4.43
 - Fixed the game sitting at 1 FPS after raising render distance, and stutter when loading chunks, on Intel GPUs with Mesa (Linux) OpenGL

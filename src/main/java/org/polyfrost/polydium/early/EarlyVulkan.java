@@ -64,6 +64,7 @@ public final class EarlyVulkan implements LanguageAdapter {
     //?}
 
     public EarlyVulkan() {
+        LunarGuard.check();
         //? if >= 1.21.11 {
         try {
             preferVulkan();

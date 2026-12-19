@@ -3,7 +3,6 @@ package org.polyfrost.polydium.mixin.client.perf;
 //? if >= 1.21.1 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.renderer.entity.ItemFrameRenderer;
 //? if >= 1.21.4 {
 import net.minecraft.client.renderer.entity.state.ItemFrameRenderState;
@@ -23,11 +22,11 @@ public abstract class MixinItemFrameRenderOffset {
 
     //? if >= 1.21.4 {
     @WrapOperation(method = "getRenderOffset(Lnet/minecraft/client/renderer/entity/state/ItemFrameRenderState;)Lnet/minecraft/world/phys/Vec3;", at = @At(value = "NEW", target = "(DDD)Lnet/minecraft/world/phys/Vec3;"))
-    private Vec3 polydium$sharedRenderOffset(double x, double y, double z, Operation<Vec3> original, @Local(argsOnly = true) ItemFrameRenderState state) {
+    private Vec3 polydium$sharedRenderOffset(double x, double y, double z, Operation<Vec3> original, ItemFrameRenderState state) {
         Vec3 offset = polydium$OFFSETS[state.direction.ordinal()];
     //?} else {
     /*@WrapOperation(method = "getRenderOffset(Lnet/minecraft/world/entity/decoration/ItemFrame;F)Lnet/minecraft/world/phys/Vec3;", at = @At(value = "NEW", target = "(DDD)Lnet/minecraft/world/phys/Vec3;"))
-    private Vec3 polydium$sharedRenderOffset(double x, double y, double z, Operation<Vec3> original, @Local(argsOnly = true) ItemFrame frame) {
+    private Vec3 polydium$sharedRenderOffset(double x, double y, double z, Operation<Vec3> original, ItemFrame frame) {
         Vec3 offset = polydium$OFFSETS[frame.getDirection().ordinal()];
     *///?}
         return offset.x == x && offset.y == y && offset.z == z ? offset : original.call(x, y, z);
