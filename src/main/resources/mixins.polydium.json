@@ -800,6 +800,8 @@
     //"client.perf.opengl.MixinGlBufferMapFlags",
     //? if >= 1.21.8 && < 26.2
     //"client.perf.opengl.MixinGlMapInvalidateDx12",
+    //? if >= 1.21.8 && < 26.2
+    //"client.perf.opengl.MixinGlFenceFlush",
     //? if >= 1.21.8 && < 26.3
     //"client.perf.opengl.MixinGlBufferNoUnmapFlush",
     //? if >= 26.2 && < 26.3
