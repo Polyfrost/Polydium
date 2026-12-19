@@ -26,13 +26,18 @@ import java.util.List;
 *///?}
 public abstract class MixinTextEffectMerge {
     //? if >= 1.21.10 {
-    @Shadow private List<TextRenderable> effects;
+    @Shadow
+    private List<TextRenderable> effects;
 
-    @Shadow protected abstract void markSize(float left, float top, float right, float bottom);
+    @Shadow
+    protected abstract void markSize(float left, float top, float right, float bottom);
 
-    @Unique private final TextEffectRun polydium$strikethrough = new TextEffectRun();
-    @Unique private final TextEffectRun polydium$underline = new TextEffectRun();
-    @Unique private TextEffectRun polydium$pending;
+    @Unique
+    private final TextEffectRun polydium$strikethrough = new TextEffectRun();
+    @Unique
+    private final TextEffectRun polydium$underline = new TextEffectRun();
+    @Unique
+    private TextEffectRun polydium$pending;
 
     @WrapOperation(
             method = "accept(ILnet/minecraft/network/chat/Style;Lnet/minecraft/client/gui/font/glyphs/BakedGlyph;)Z",

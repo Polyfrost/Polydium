@@ -40,11 +40,11 @@ public abstract class MixinParticleAirCollision {
             this.polydium$airMemo = memo = new ParticleAirCollision.Memo();
         Vec3 resolved;
         if (colliders.isEmpty()
-            //? if >= 26.2 {
-            && (resolved = ParticleAirCollision.collide(level, context, box, movement, memo)) != null
-            //?} else {
-            /*&& context == null && (resolved = ParticleAirCollision.collide(level, CollisionContext.empty(), box, movement, memo)) != null
-            *///?}
+                //? if >= 26.2 {
+                && (resolved = ParticleAirCollision.collide(level, context, box, movement, memo)) != null
+                //?} else {
+                /*&& context == null && (resolved = ParticleAirCollision.collide(level, CollisionContext.empty(), box, movement, memo)) != null
+                *///?}
         ) {
             return resolved;
         }

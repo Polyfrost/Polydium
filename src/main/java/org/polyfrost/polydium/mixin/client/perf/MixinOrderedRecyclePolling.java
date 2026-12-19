@@ -13,12 +13,12 @@ import java.util.function.Predicate;
 @Mixin(targets = "net.minecraft.client.renderer.StagedVertexBuffer$GpuBufferPool")
 public class MixinOrderedRecyclePolling {
     @WrapOperation(
-        method = "tryRecycleBuffers",
-        at = @At(value = "INVOKE", target = "Ljava/util/List;removeIf(Ljava/util/function/Predicate;)Z")
+            method = "tryRecycleBuffers",
+            at = @At(value = "INVOKE", target = "Ljava/util/List;removeIf(Ljava/util/function/Predicate;)Z")
     )
     private boolean polydium$recycleInOrder(List<Object> pending, Predicate<Object> tryRecycle, Operation<Boolean> original) {
         boolean removed = false;
-        for (Iterator<Object> it = pending.iterator(); it.hasNext(); ) {
+        for (Iterator<Object> it = pending.iterator(); it.hasNext();) {
             if (!tryRecycle.test(it.next())) {
                 break;
             }

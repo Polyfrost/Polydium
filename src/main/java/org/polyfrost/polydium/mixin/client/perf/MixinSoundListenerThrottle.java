@@ -26,8 +26,8 @@ public class MixinSoundListenerThrottle {
     private long polydium$sentNanos;
 
     @WrapOperation(
-        method = "updateSource",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/sounds/SoundEngineExecutor;execute(Ljava/lang/Runnable;)V")
+            method = "updateSource",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/sounds/SoundEngineExecutor;execute(Ljava/lang/Runnable;)V")
     )
     private void polydium$throttleListener(SoundEngineExecutor executor, Runnable task, Operation<Void> original, @Local ListenerTransform transform) {
         if (!PolydiumToggles.soundListenerThrottle) {

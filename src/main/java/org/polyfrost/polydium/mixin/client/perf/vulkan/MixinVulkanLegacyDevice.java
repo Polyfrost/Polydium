@@ -21,8 +21,8 @@ public abstract class MixinVulkanLegacyDevice {
     }
 
     @ModifyExpressionValue(
-        method = "<init>",
-        at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/vulkan/D3D12GpuSurface;available(Lorg/lwjgl/vulkan/VkPhysicalDevice;Lcom/mojang/renderpearl/backend/vulkan/init/FeatureSet;)Z")
+            method = "<init>",
+            at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/vulkan/D3D12GpuSurface;available(Lorg/lwjgl/vulkan/VkPhysicalDevice;Lcom/mojang/renderpearl/backend/vulkan/init/FeatureSet;)Z")
     )
     private boolean polydium$dxgiNeedsSync2(boolean available, @Local(argsOnly = true) FeatureSet enabledFeatures) {
         return available && enabledFeatures.extensions().contains("VK_KHR_synchronization2");

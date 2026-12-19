@@ -16,8 +16,8 @@ import java.util.Map;
 @Mixin(ShaderManager.class)
 public abstract class MixinLegacyCoreShaderFallback {
     @ModifyExpressionValue(
-        method = "loadConfigs",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/server/packs/resources/ResourceManager;listResources(Ljava/lang/String;Lnet/minecraft/server/packs/resources/ResourceManager$Selector;)Ljava/util/Map;")
+            method = "loadConfigs",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/server/packs/resources/ResourceManager;listResources(Ljava/lang/String;Lnet/minecraft/server/packs/resources/ResourceManager$Selector;)Ljava/util/Map;")
     )
     private static Map<Identifier, Resource> polydium$skipLegacyShaders(Map<Identifier, Resource> files, @Local(argsOnly = true) ResourceManager manager) {
         return LegacyCoreShaders.replaceLegacy(files, manager);

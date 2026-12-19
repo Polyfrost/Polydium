@@ -11,9 +11,9 @@ import org.spongepowered.asm.mixin.Mixin;
 public class MixinVulkanSodiumOptions {
 
     @WrapMethod(method = {
-        "lambda$buildNoErrorContextOption$2(Lnet/caffeinemc/mods/sodium/api/config/ConfigState;)Ljava/lang/Boolean;",
-        "lambda$buildNoErrorContextOption$41(Lnet/caffeinemc/mods/sodium/api/config/ConfigState;)Ljava/lang/Boolean;",
-        "lambda$buildNoErrorContextOption$49(Lnet/caffeinemc/mods/sodium/api/config/ConfigState;)Ljava/lang/Boolean;"
+            "lambda$buildNoErrorContextOption$2(Lnet/caffeinemc/mods/sodium/api/config/ConfigState;)Ljava/lang/Boolean;",
+            "lambda$buildNoErrorContextOption$41(Lnet/caffeinemc/mods/sodium/api/config/ConfigState;)Ljava/lang/Boolean;",
+            "lambda$buildNoErrorContextOption$49(Lnet/caffeinemc/mods/sodium/api/config/ConfigState;)Ljava/lang/Boolean;"
     }, require = 1)
     private static Boolean polydium$noGlContextOption(ConfigState state, Operation<Boolean> original) {
         return VulkanActive.active ? Boolean.FALSE : original.call(state);

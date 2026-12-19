@@ -45,7 +45,8 @@ import org.joml.Vector4f;
 @Mixin(LevelRenderer.class)
 public abstract class MixinDeferredSky {
     //? if >= 26.4 {
-    @Shadow @Final
+    @Shadow
+    @Final
     private GameRenderer gameRenderer;
 
     @WrapOperation(

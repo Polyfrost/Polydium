@@ -27,7 +27,7 @@ public abstract class MixinItemFrameRenderOffset {
     //?} else {
     /*@WrapOperation(method = "getRenderOffset(Lnet/minecraft/world/entity/decoration/ItemFrame;F)Lnet/minecraft/world/phys/Vec3;", at = @At(value = "NEW", target = "(DDD)Lnet/minecraft/world/phys/Vec3;"))
     private Vec3 polydium$sharedRenderOffset(double x, double y, double z, Operation<Vec3> original, ItemFrame frame) {
-        Vec3 offset = polydium$OFFSETS[frame.getDirection().ordinal()];
+    Vec3 offset = polydium$OFFSETS[frame.getDirection().ordinal()];
     *///?}
         return offset.x == x && offset.y == y && offset.z == z ? offset : original.call(x, y, z);
     }

@@ -22,11 +22,11 @@ public abstract class MixinZipPackIndex {
 
     @WrapOperation(method = "listResources", at = @At(value = "INVOKE", target = "Ljava/util/zip/ZipFile;entries()Ljava/util/Enumeration;"))
     private Enumeration<? extends ZipEntry> polydium$listFromIndex(
-        ZipFile zipFile,
-        Operation<Enumeration<? extends ZipEntry>> original,
-        @Local(argsOnly = true) PackType type,
-        @Local(argsOnly = true, ordinal = 0) String namespace,
-        @Local(argsOnly = true, ordinal = 1) String directory
+            ZipFile zipFile,
+            Operation<Enumeration<? extends ZipEntry>> original,
+            @Local(argsOnly = true) PackType type,
+            @Local(argsOnly = true, ordinal = 0) String namespace,
+            @Local(argsOnly = true, ordinal = 1) String directory
     ) {
         return ZipPackIndex.entries(zipFile, this.addPrefix(type.getDirectory() + "/" + namespace + "/") + directory + "/");
     }

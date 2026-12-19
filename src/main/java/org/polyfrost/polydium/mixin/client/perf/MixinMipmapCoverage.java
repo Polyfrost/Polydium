@@ -37,10 +37,11 @@ public abstract class MixinMipmapCoverage {
                 int texelCoverage;
                 if (min - alphaRef > MARGIN)
                     texelCoverage = 16;
-                else if (alphaRef - max > MARGIN)
-                    texelCoverage = 0;
                 else
-                    texelCoverage = polydium$subsamples(alpha00, alpha10, alpha01, alpha11, alphaRef);
+                    if (alphaRef - max > MARGIN)
+                        texelCoverage = 0;
+                    else
+                        texelCoverage = polydium$subsamples(alpha00, alpha10, alpha01, alpha11, alphaRef);
                 coverage += texelCoverage / 16.0F;
             }
             float[] swap = top;

@@ -19,7 +19,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Pseudo
 @Mixin(targets = "net.caffeinemc.mods.sodium.client.world.LevelSlice", remap = false)
 public abstract class MixinSharedStateUnpack {
-    @Shadow @Final
+    @Shadow
+    @Final
     private BlockState[][] blockArrays;
 
     @Unique

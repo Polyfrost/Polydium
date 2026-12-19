@@ -33,18 +33,26 @@ import java.util.concurrent.CompletableFuture;
 
 @Mixin(value = ParticleEngine.class, priority = 200002)
 public abstract class MixinParticleTickOverlap implements ParticleTickOverlap.Finisher {
-    @Shadow @Final private Queue<TrackingEmitter> trackingEmitters;
-    @Shadow @Final private Queue<Particle> particlesToAdd;
-    @Shadow @Final private Map<ParticleRenderType, ParticleGroup<?>> particles;
+    @Shadow
+    @Final
+    private Queue<TrackingEmitter> trackingEmitters;
+    @Shadow
+    @Final
+    private Queue<Particle> particlesToAdd;
+    @Shadow
+    @Final
+    private Map<ParticleRenderType, ParticleGroup<?>> particles;
 
     @Shadow
     private ParticleGroup<?> createParticleGroup(ParticleRenderType type) {
         throw new AssertionError();
     }
 
-    @Shadow protected abstract void updateCount(ParticleLimit limit, int change);
+    @Shadow
+    protected abstract void updateCount(ParticleLimit limit, int change);
 
-    @Unique private static MethodHandle polydium$finalize;
+    @Unique
+    private static MethodHandle polydium$finalize;
 
     //? if >= 1.21.11 && < 26.2 {
     /*@Unique private static final boolean polydium$RESERVOIR_CAP = !PolydiumMixinPlugin.isDisabled("org.polyfrost.polydium.mixin.client.perf.MixinParticleReservoirCap");

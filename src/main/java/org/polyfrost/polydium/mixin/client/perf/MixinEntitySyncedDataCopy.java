@@ -42,10 +42,12 @@ public abstract class MixinEntitySyncedDataCopy implements SyncedDataCopy {
     public void polydium$storeSyncedValue(EntityDataAccessor<?> accessor, Object value) {
         if (accessor == DATA_SHARED_FLAGS_ID)
             this.polydium$sharedFlags = (Byte) value;
-        else if (accessor == DATA_CUSTOM_NAME)
-            this.polydium$customName = (Optional<?>) value;
-        else if (accessor == DATA_CUSTOM_NAME_VISIBLE)
-            this.polydium$customNameVisible = (Boolean) value;
+        else
+            if (accessor == DATA_CUSTOM_NAME)
+                this.polydium$customName = (Optional<?>) value;
+            else
+                if (accessor == DATA_CUSTOM_NAME_VISIBLE)
+                    this.polydium$customNameVisible = (Boolean) value;
     }
 
     @Unique

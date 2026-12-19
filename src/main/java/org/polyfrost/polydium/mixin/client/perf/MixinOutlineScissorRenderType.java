@@ -22,14 +22,14 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 *///?}
-//? if >= 1.21.11 && < 26.2 {
-/*import com.mojang.blaze3d.pipeline.RenderPipeline;
-import net.minecraft.client.renderer.pipeline.RenderPipelines;
-import net.minecraft.client.renderer.rendertype.RenderType;
-*///?} else if < 1.21.4 {
-/*import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.RenderType;
-*///?}
+   //? if >= 1.21.11 && < 26.2 {
+   /*import com.mojang.blaze3d.pipeline.RenderPipeline;
+   import net.minecraft.client.renderer.pipeline.RenderPipelines;
+   import net.minecraft.client.renderer.rendertype.RenderType;
+   *///?} else if < 1.21.4 {
+   /*import net.minecraft.client.renderer.GameRenderer;
+   import net.minecraft.client.renderer.RenderType;
+   *///?}
 
 //? if >= 26.2 {
 @Mixin(RenderType.class)

@@ -24,7 +24,7 @@ public final class LtrText {
     }
 
     public static boolean isSingleLtrRun(String text) {
-        for (int i = 0, length = text.length(); i < length; ) {
+        for (int i = 0, length = text.length(); i < length;) {
             int codePoint = text.codePointAt(i);
             i += Character.charCount(codePoint);
             if (codePoint >= FIRST_RTL_CODE_POINT && (REORDERING_CLASSES & 1 << UCharacter.getDirection(codePoint)) != 0) {

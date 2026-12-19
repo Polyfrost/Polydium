@@ -13,7 +13,8 @@ import org.spongepowered.asm.mixin.Shadow;
 @Pseudo
 @Mixin(targets = "dev.lambdaurora.lambdabettergrass.metadata.layer.LBGLayerTypeData", remap = false)
 public abstract class MixinLayerMatchLoop {
-    @Shadow @Final
+    @Shadow
+    @Final
     private List<? extends Predicate<BlockState>> matchers;
 
     // Vanilla streams the matchers with a capturing lambda; the empty case allocates nothing

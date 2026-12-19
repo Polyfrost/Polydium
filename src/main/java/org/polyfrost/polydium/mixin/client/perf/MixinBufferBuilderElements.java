@@ -20,8 +20,8 @@ public class MixinBufferBuilderElements {
     private static String[] elementNames;
 
     @WrapOperation(
-        method = "<init>",
-        at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/VertexFormat;getElement(Ljava/lang/String;)Lcom/mojang/blaze3d/vertex/VertexFormatElement;")
+            method = "<init>",
+            at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/VertexFormat;getElement(Ljava/lang/String;)Lcom/mojang/blaze3d/vertex/VertexFormatElement;")
     )
     private VertexFormatElement polydium$cachedElement(VertexFormat format, String name, Operation<VertexFormatElement> original, @Local(ordinal = 1) int index) {
         String[] names = elementNames;

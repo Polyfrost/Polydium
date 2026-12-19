@@ -21,7 +21,7 @@ import org.spongepowered.asm.mixin.Unique;
 public abstract class MixinSkinLayersBatchWrite {
     @WrapMethod(method = "compile", require = 0, expect = 0)
     private void polydium$writeMesh(ModelPart vanillaModel, PoseStack.Pose pose, VertexConsumer consumer, int light, int overlay, int color,
-                                    Operation<Void> original) {
+            Operation<Void> original) {
         float[] data = SkinLayerMeshes.polygons(this);
         if (data == null || data.length == 0) {
             original.call(vanillaModel, pose, consumer, light, overlay, color);

@@ -22,13 +22,13 @@ public class MixinDefaultTextureMatrix {
     private static final Matrix4f POLYDIUM_IDENTITY = new Matrix4f();
 
     @WrapOperation(
-        //? if >= 26.2 {
-        method = "writeDynamicTransforms",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/rendertype/TextureTransform;createMatrix()Lorg/joml/Matrix4f;")
-        //?} else {
-        /*method = "draw",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/rendertype/TextureTransform;getMatrix()Lorg/joml/Matrix4f;")
-        *///?}
+            //? if >= 26.2 {
+            method = "writeDynamicTransforms",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/rendertype/TextureTransform;createMatrix()Lorg/joml/Matrix4f;")
+            //?} else {
+            /*method = "draw",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/rendertype/TextureTransform;getMatrix()Lorg/joml/Matrix4f;")
+            *///?}
     )
     private Matrix4f polydium$inline$sharedIdentity(TextureTransform transform, Operation<Matrix4f> original) {
         if (transform == TextureTransform.DEFAULT_TEXTURING) {

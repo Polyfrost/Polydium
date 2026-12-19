@@ -86,16 +86,16 @@ public final class SkyFarPlane {
     private static final String SKY_OCCLUDER_POSITION = "gl_Position = vec4(position, NEAR_PLANE_DEPTH, 1.0);";
     //?}
     private static final Map<String, String> MOD_SHADERS = Map.of(
-        "nuit:shaders/core/mono_color_skybox.vsh", POSITION,
-        "nuit:shaders/core/textured_skybox.vsh", POSITION,
-        "nuit:shaders/core/multi_textured_skybox.vsh", POSITION,
-        "cirrus:shaders/core/cirrus_aurora.vsh", CIRRUS_POSITION,
-        CIRRUS_MASK_SHADER, CIRRUS_POSITION,
-        "cirrus:shaders/core/cirrus_lightning_sky.vsh", CIRRUS_POSITION,
-        "cirrus:shaders/core/cirrus_milky_way.vsh", CIRRUS_POSITION,
-        "cirrus:shaders/core/cirrus_stars.vsh", "gl_Position = ProjMat * ModelViewMat * vec4(expandedPosition, 1.0);",
-        "atmospherics:shaders/core/atmospherics_smooth_sky.vsh", POSITION,
-        "atmospherics:shaders/core/colored_stars.vsh", POSITION
+            "nuit:shaders/core/mono_color_skybox.vsh", POSITION,
+            "nuit:shaders/core/textured_skybox.vsh", POSITION,
+            "nuit:shaders/core/multi_textured_skybox.vsh", POSITION,
+            "cirrus:shaders/core/cirrus_aurora.vsh", CIRRUS_POSITION,
+            CIRRUS_MASK_SHADER, CIRRUS_POSITION,
+            "cirrus:shaders/core/cirrus_lightning_sky.vsh", CIRRUS_POSITION,
+            "cirrus:shaders/core/cirrus_milky_way.vsh", CIRRUS_POSITION,
+            "cirrus:shaders/core/cirrus_stars.vsh", "gl_Position = ProjMat * ModelViewMat * vec4(expandedPosition, 1.0);",
+            "atmospherics:shaders/core/atmospherics_smooth_sky.vsh", POSITION,
+            "atmospherics:shaders/core/colored_stars.vsh", POSITION
     );
     private static final Set<String> PATCHED = ConcurrentHashMap.newKeySet();
     private static final boolean SKYBOXIFY = FabricLoader.getInstance().isModLoaded("skyboxify");
@@ -121,8 +121,8 @@ public final class SkyFarPlane {
     private static final boolean ATMOSPHERICS = FabricLoader.getInstance().isModLoaded("atmospherics");
     //? if >= 26.4 {
     private static final String[] ATMOSPHERICS_HOOKS = {
-        "polydium$farAtmosphericsPipeline", "polydium$farAtmosphericsDome", "polydium$farAtmosphericsColoredStars",
-        "polydium$deferAtmosphericsSkyLayers", "polydium$holdAtmosphericsHaze", "polydium$holdAtmosphericsComets", "polydium$farAtmosphericsCometPipeline"
+            "polydium$farAtmosphericsPipeline", "polydium$farAtmosphericsDome", "polydium$farAtmosphericsColoredStars",
+            "polydium$deferAtmosphericsSkyLayers", "polydium$holdAtmosphericsHaze", "polydium$holdAtmosphericsComets", "polydium$farAtmosphericsCometPipeline"
     };
     private static final String ATMOSPHERICS_COMETS = "com.beash.atmospherics.render.TexturedComets";
     //?} else if >= 26.3 {
@@ -166,78 +166,78 @@ public final class SkyFarPlane {
         private static final DepthStencilState BEHIND_TERRAIN = new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false);
 
         public static final RenderPipeline SKY = RenderPipeline.builder()
-            .withBindGroupLayout(BindGroupLayouts.GLOBALS)
-            //? if >= 26.3 {
-            .withBindGroupLayout(BindGroupLayouts.PROJECTION)
-            .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
-            //?} else {
-            /*.withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
-            *///?}
-            .withBindGroupLayout(BindGroupLayouts.FOG)
-            .withLocation(Identifier.fromNamespaceAndPath("polydium", "pipeline/sky_far"))
-            .withVertexShader("core/sky")
-            .withFragmentShader("core/sky")
-            .withShaderDefine(DEFINE)
-            .withVertexBinding(0, DefaultVertexFormat.POSITION)
-            .withPrimitiveTopology(PrimitiveTopology.TRIANGLE_FAN)
-            .withColorTargetState(ColorTargetState.DEFAULT)
-            .withDepthStencilState(BEHIND_TERRAIN)
-            .build();
+                .withBindGroupLayout(BindGroupLayouts.GLOBALS)
+                //? if >= 26.3 {
+                .withBindGroupLayout(BindGroupLayouts.PROJECTION)
+                .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+                //?} else {
+                /*.withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
+                *///?}
+                .withBindGroupLayout(BindGroupLayouts.FOG)
+                .withLocation(Identifier.fromNamespaceAndPath("polydium", "pipeline/sky_far"))
+                .withVertexShader("core/sky")
+                .withFragmentShader("core/sky")
+                .withShaderDefine(DEFINE)
+                .withVertexBinding(0, DefaultVertexFormat.POSITION)
+                .withPrimitiveTopology(PrimitiveTopology.TRIANGLE_FAN)
+                .withColorTargetState(ColorTargetState.DEFAULT)
+                .withDepthStencilState(BEHIND_TERRAIN)
+                .build();
 
         public static final RenderPipeline SUNRISE_SUNSET = RenderPipeline.builder()
-            .withBindGroupLayout(BindGroupLayouts.GLOBALS)
-            //? if >= 26.3 {
-            .withBindGroupLayout(BindGroupLayouts.PROJECTION)
-            .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
-            //?} else {
-            /*.withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
-            *///?}
-            .withLocation(Identifier.fromNamespaceAndPath("polydium", "pipeline/sunrise_sunset_far"))
-            .withVertexShader("core/position_color")
-            .withFragmentShader("core/position_color")
-            .withShaderDefine(DEFINE)
-            .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
-            .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
-            .withPrimitiveTopology(PrimitiveTopology.TRIANGLE_FAN)
-            .withDepthStencilState(BEHIND_TERRAIN)
-            .build();
+                .withBindGroupLayout(BindGroupLayouts.GLOBALS)
+                //? if >= 26.3 {
+                .withBindGroupLayout(BindGroupLayouts.PROJECTION)
+                .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+                //?} else {
+                /*.withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
+                *///?}
+                .withLocation(Identifier.fromNamespaceAndPath("polydium", "pipeline/sunrise_sunset_far"))
+                .withVertexShader("core/position_color")
+                .withFragmentShader("core/position_color")
+                .withShaderDefine(DEFINE)
+                .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+                .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
+                .withPrimitiveTopology(PrimitiveTopology.TRIANGLE_FAN)
+                .withDepthStencilState(BEHIND_TERRAIN)
+                .build();
 
         public static final RenderPipeline STARS = RenderPipeline.builder()
-            .withBindGroupLayout(BindGroupLayouts.GLOBALS)
-            //? if >= 26.3 {
-            .withBindGroupLayout(BindGroupLayouts.PROJECTION)
-            .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
-            //?} else {
-            /*.withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
-            *///?}
-            .withLocation(Identifier.fromNamespaceAndPath("polydium", "pipeline/stars_far"))
-            .withVertexShader("core/stars")
-            .withFragmentShader("core/stars")
-            .withShaderDefine(DEFINE)
-            .withColorTargetState(new ColorTargetState(BlendFunction.OVERLAY))
-            .withVertexBinding(0, DefaultVertexFormat.POSITION)
-            .withPrimitiveTopology(PrimitiveTopology.QUADS)
-            .withDepthStencilState(BEHIND_TERRAIN)
-            .build();
+                .withBindGroupLayout(BindGroupLayouts.GLOBALS)
+                //? if >= 26.3 {
+                .withBindGroupLayout(BindGroupLayouts.PROJECTION)
+                .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+                //?} else {
+                /*.withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
+                *///?}
+                .withLocation(Identifier.fromNamespaceAndPath("polydium", "pipeline/stars_far"))
+                .withVertexShader("core/stars")
+                .withFragmentShader("core/stars")
+                .withShaderDefine(DEFINE)
+                .withColorTargetState(new ColorTargetState(BlendFunction.OVERLAY))
+                .withVertexBinding(0, DefaultVertexFormat.POSITION)
+                .withPrimitiveTopology(PrimitiveTopology.QUADS)
+                .withDepthStencilState(BEHIND_TERRAIN)
+                .build();
 
         public static final RenderPipeline CELESTIAL = RenderPipeline.builder()
-            .withBindGroupLayout(BindGroupLayouts.GLOBALS)
-            //? if >= 26.3 {
-            .withBindGroupLayout(BindGroupLayouts.PROJECTION)
-            .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
-            //?} else {
-            /*.withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
-            *///?}
-            .withLocation(Identifier.fromNamespaceAndPath("polydium", "pipeline/celestial_far"))
-            .withVertexShader("core/position_tex")
-            .withFragmentShader("core/position_tex")
-            .withShaderDefine(DEFINE)
-            .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
-            .withColorTargetState(new ColorTargetState(BlendFunction.OVERLAY))
-            .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX)
-            .withPrimitiveTopology(PrimitiveTopology.QUADS)
-            .withDepthStencilState(BEHIND_TERRAIN)
-            .build();
+                .withBindGroupLayout(BindGroupLayouts.GLOBALS)
+                //? if >= 26.3 {
+                .withBindGroupLayout(BindGroupLayouts.PROJECTION)
+                .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+                //?} else {
+                /*.withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
+                *///?}
+                .withLocation(Identifier.fromNamespaceAndPath("polydium", "pipeline/celestial_far"))
+                .withVertexShader("core/position_tex")
+                .withFragmentShader("core/position_tex")
+                .withShaderDefine(DEFINE)
+                .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
+                .withColorTargetState(new ColorTargetState(BlendFunction.OVERLAY))
+                .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX)
+                .withPrimitiveTopology(PrimitiveTopology.QUADS)
+                .withDepthStencilState(BEHIND_TERRAIN)
+                .build();
 
         public static final RenderPipeline SUN = copy(CELESTIAL, "_sun", EXACT_DEFINE, false);
         //?} else {
@@ -314,8 +314,8 @@ public final class SkyFarPlane {
             Class<?> manager = Class.forName("me.flashyreese.mods.nuit.SkyboxManager", false, SkyFarPlane.class.getClassLoader());
             MethodHandles.Lookup lookup = MethodHandles.publicLookup();
             return MethodHandles.filterReturnValue(
-                lookup.findStatic(manager, "getInstance", MethodType.methodType(manager)),
-                lookup.findVirtual(manager, "getActiveSkyboxes", MethodType.methodType(List.class)));
+                    lookup.findStatic(manager, "getInstance", MethodType.methodType(manager)),
+                    lookup.findVirtual(manager, "getActiveSkyboxes", MethodType.methodType(List.class)));
         } catch (ReflectiveOperationException e) {
             return null;
         }
@@ -329,8 +329,8 @@ public final class SkyFarPlane {
             Class<?> other = Class.forName("org.polyfrost.overflowanimations.config.category.OtherConfigCategory", false, loader);
             MethodHandles.Lookup lookup = MethodHandles.publicLookup();
             MethodHandle otherCategory = MethodHandles.filterReturnValue(
-                lookup.findStatic(config, "instance", MethodType.methodType(config)),
-                lookup.findGetter(config, "other", other));
+                    lookup.findStatic(config, "instance", MethodType.methodType(config)),
+                    lookup.findGetter(config, "other", other));
             MethodHandle[] handles = new MethodHandle[OVERFLOW_UNHOOKED_SKY.length + 1];
             handles[0] = lookup.findStatic(mod, "isEnabled", MethodType.methodType(boolean.class));
             for (int i = 0; i < OVERFLOW_UNHOOKED_SKY.length; i++) {
@@ -427,22 +427,22 @@ public final class SkyFarPlane {
     //? if >= 26.2 {
     private static RenderPipeline copy(RenderPipeline source, String suffix, String define, boolean keepDepth) {
         RenderPipeline.Builder builder = RenderPipeline.builder()
-            .withLocation(source.getLocation().withSuffix(suffix))
-            //? if >= 26.3 {
-            .withVertexShader(source.getShaders().get(ShaderType.VERTEX))
-            .withFragmentShader(source.getShaders().get(ShaderType.FRAGMENT))
-            .withColorTargetState(source.getColorTargetStates().getFirst())
-            //?} else {
-            /*.withVertexShader(source.getVertexShader())
-            .withFragmentShader(source.getFragmentShader())
-            .withColorTargetState(source.getColorTargetState())
-            *///?}
-            .withShaderDefine(define)
-            .withVertexBinding(0, source.getVertexFormatBinding(0))
-            .withPrimitiveTopology(source.getPrimitiveTopology())
-            .withPolygonMode(source.getPolygonMode())
-            .withCull(source.isCull())
-            .withDepthStencilState(keepDepth ? source.getDepthStencilState() : Pipelines.BEHIND_TERRAIN);
+                .withLocation(source.getLocation().withSuffix(suffix))
+                //? if >= 26.3 {
+                .withVertexShader(source.getShaders().get(ShaderType.VERTEX))
+                .withFragmentShader(source.getShaders().get(ShaderType.FRAGMENT))
+                .withColorTargetState(source.getColorTargetStates().getFirst())
+                //?} else {
+                /*.withVertexShader(source.getVertexShader())
+                .withFragmentShader(source.getFragmentShader())
+                .withColorTargetState(source.getColorTargetState())
+                *///?}
+                .withShaderDefine(define)
+                .withVertexBinding(0, source.getVertexFormatBinding(0))
+                .withPrimitiveTopology(source.getPrimitiveTopology())
+                .withPolygonMode(source.getPolygonMode())
+                .withCull(source.isCull())
+                .withDepthStencilState(keepDepth ? source.getDepthStencilState() : Pipelines.BEHIND_TERRAIN);
         source.getBindGroupLayouts().forEach(builder::withBindGroupLayout);
         source.getShaderDefines().flags().forEach(builder::withShaderDefine);
         return builder.build();
@@ -585,9 +585,9 @@ public final class SkyFarPlane {
         boolean mask = CIRRUS_MASK_SHADER.equals(id);
         //? if >= 26.3 {
         return source.replace(position, position
-            + "\n#ifdef RENDERPEARL_DEPTH_IS_ZERO_TO_ONE" + depth(mask ? "5e-7 * gl_Position.w" : "1e-6 * gl_Position.w", "0.0")
-            + "\n#else" + depth(mask ? "(1e-6 - 1.0) * gl_Position.w" : "(2e-6 - 1.0) * gl_Position.w", "-gl_Position.w")
-            + "\n#endif");
+                + "\n#ifdef RENDERPEARL_DEPTH_IS_ZERO_TO_ONE" + depth(mask ? "5e-7 * gl_Position.w" : "1e-6 * gl_Position.w", "0.0")
+                + "\n#else" + depth(mask ? "(1e-6 - 1.0) * gl_Position.w" : "(2e-6 - 1.0) * gl_Position.w", "-gl_Position.w")
+                + "\n#endif");
         //?} else if >= 26.2 {
         /*boolean zeroToOne = RenderSystem.getDevice().getDeviceInfo().isZZeroToOne();
         return source.replace(position, position + (zeroToOne

@@ -73,7 +73,7 @@ public final class ZipPackIndex {
     public static void main(String[] args) throws IOException {
         Path file = Files.createTempFile("polydium-zipindex", ".zip");
         String[] paths = {"assets/", "assets/b/textures/z.png", "assets/a/textures/", "assets/a/textures/x.png", "pack.mcmeta",
-            "assets/a/textures/Bad Name.png", "assets/a/textures2/y.png", "assets/a/textures/sub/￿.png", "assets/a/textures", "assets/a/textures/a.png"};
+                "assets/a/textures/Bad Name.png", "assets/a/textures2/y.png", "assets/a/textures/sub/￿.png", "assets/a/textures", "assets/a/textures/a.png"};
         try (ZipOutputStream out = new ZipOutputStream(Files.newOutputStream(file))) {
             for (String path : paths) {
                 out.putNextEntry(new ZipEntry(path));
@@ -81,7 +81,7 @@ public final class ZipPackIndex {
             }
         }
         try (ZipFile zipFile = new ZipFile(file.toFile())) {
-            for (String prefix : new String[] {"assets/a/textures/", "assets/a/", "assets/c/", "", "assets/a/textures/sub/", "pack.mcmeta"}) {
+            for (String prefix : new String[]{"assets/a/textures/", "assets/a/", "assets/c/", "", "assets/a/textures/sub/", "pack.mcmeta"}) {
                 List<String> expected = new ArrayList<>();
                 for (ZipEntry entry : Collections.list(zipFile.entries())) {
                     if (!entry.isDirectory() && entry.getName().startsWith(prefix)) {

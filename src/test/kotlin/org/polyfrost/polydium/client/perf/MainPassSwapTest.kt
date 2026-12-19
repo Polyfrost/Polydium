@@ -18,9 +18,13 @@ class MainPassSwapTest {
                     closes++
                     null
                 }
+
                 "hashCode" -> System.identityHashCode(self)
+
                 "equals" -> self === args[0]
+
                 "toString" -> "Pass"
+
                 else -> null
             }
         } as RenderPass

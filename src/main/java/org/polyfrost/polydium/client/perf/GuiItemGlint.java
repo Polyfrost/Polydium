@@ -114,17 +114,17 @@ public final class GuiItemGlint {
     private static final class Pipeline {
         //? if >= 26.4 {
         static final GuiPipeline GLINT = GuiPipeline.of(() -> RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
-            .withBindGroupLayout(BindGroupLayouts.PROJECTION)
-            .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
-            .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
-            .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
-            .withPrimitiveTopology(PrimitiveTopology.QUADS)
-            .withLocation(Identifier.fromNamespaceAndPath("polydium", "pipeline/gui_item_glint"))
-            .withVertexShader(Identifier.fromNamespaceAndPath("polydium", "core/gui_item_glint"))
-            .withFragmentShader(Identifier.fromNamespaceAndPath("polydium", "core/gui_item_glint"))
-            .withBindGroupLayout(BindGroupLayouts.SAMPLER1)
-            .withColorTargetState(new ColorTargetState(BlendFunction.GLINT))
-            .build());
+                .withBindGroupLayout(BindGroupLayouts.PROJECTION)
+                .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+                .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
+                .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
+                .withPrimitiveTopology(PrimitiveTopology.QUADS)
+                .withLocation(Identifier.fromNamespaceAndPath("polydium", "pipeline/gui_item_glint"))
+                .withVertexShader(Identifier.fromNamespaceAndPath("polydium", "core/gui_item_glint"))
+                .withFragmentShader(Identifier.fromNamespaceAndPath("polydium", "core/gui_item_glint"))
+                .withBindGroupLayout(BindGroupLayouts.SAMPLER1)
+                .withColorTargetState(new ColorTargetState(BlendFunction.GLINT))
+                .build());
         //?} else {
         /*static final RenderPipeline GLINT = RenderPipeline.builder(GuiItemGlintPipelinesAccessor.polydium$guiTexturedSnippet())
             .withLocation(Identifier.fromNamespaceAndPath("polydium", "pipeline/gui_item_glint"))
@@ -170,8 +170,8 @@ public final class GuiItemGlint {
         private void vertex(VertexConsumer consumer, float x, float y, float u, float v, float spriteU, float spriteV, float tint) {
             Matrix3x2fc pose = this.blit.pose();
             consumer.addVertex(pose.m00() * x + pose.m10() * y + pose.m20(), pose.m01() * x + pose.m11() * y + pose.m21(), tint)
-                .setUv(m00 * spriteU + m10 * spriteV + m30, m01 * spriteU + m11 * spriteV + m31)
-                .setColor(pack(u, v));
+                    .setUv(m00 * spriteU + m10 * spriteV + m30, m01 * spriteU + m11 * spriteV + m31)
+                    .setColor(pack(u, v));
         }
 
         @Override

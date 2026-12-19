@@ -6,20 +6,20 @@ import com.mojang.renderpearl.api.textures.GpuTextureView;
 import java.util.Collection;
 
 public interface GpuSurfaceBackend extends AutoCloseable {
-  void configure(GpuSurface.Configuration config) throws SurfaceException;
+    void configure(GpuSurface.Configuration config) throws SurfaceException;
 
-  boolean isSuboptimal();
+    boolean isSuboptimal();
 
-  void releaseSwapchain();
+    void releaseSwapchain();
 
-  void acquireNextTexture() throws SurfaceException;
+    void acquireNextTexture() throws SurfaceException;
 
-  void blitFromTexture(CommandEncoderBackend commandEncoder, GpuTextureView textureView);
+    void blitFromTexture(CommandEncoderBackend commandEncoder, GpuTextureView textureView);
 
-  void present();
+    void present();
 
-  @Override
-  void close();
+    @Override
+    void close();
 
-  Collection<GpuSurface.PresentMode> supportedPresentModes();
+    Collection<GpuSurface.PresentMode> supportedPresentModes();
 }

@@ -156,6 +156,6 @@ public class GlslCompiler implements AutoCloseable {
     }
 
     public record CompiledModules(long vertex, long fragment, VulkanBindGroupLayout layout,
-                                  Map<String, Integer> inputTypes) {
+            Map<String, Integer> inputTypes) {
     }
 }

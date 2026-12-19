@@ -30,9 +30,9 @@ public abstract class MixinVulkanChunkRenderer {
 
     @WrapMethod(method = "render")
     private void polydium$renderVulkan(ChunkRenderMatrices matrices, CommandList commandList, ChunkRenderListIterable renderLists,
-                                       TerrainRenderPass renderPass, CameraTransform camera, FogParameters parameters,
-                                       boolean indexedRenderingEnabled, GpuSampler terrainSampler, GpuBufferSlice uniformBuffer,
-                                       GlTexelBuffer sectionTimeInfoTexture, Operation<Void> original) {
+            TerrainRenderPass renderPass, CameraTransform camera, FogParameters parameters,
+            boolean indexedRenderingEnabled, GpuSampler terrainSampler, GpuBufferSlice uniformBuffer,
+            GlTexelBuffer sectionTimeInfoTexture, Operation<Void> original) {
         if (!VulkanActive.active) {
             original.call(matrices, commandList, renderLists, renderPass, camera, parameters, indexedRenderingEnabled, terrainSampler,
                     uniformBuffer, sectionTimeInfoTexture);

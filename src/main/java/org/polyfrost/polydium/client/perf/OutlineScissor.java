@@ -62,34 +62,34 @@ public final class OutlineScissor {
     private static final boolean IRIS = Mods.loaded("iris");
 
     private static final String[] VANILLA_FILES = {
-        "post_effect/entity_outline.json",
-        "shaders/post/entity_outline.json",
-        "shaders/post/entity_sobel.fsh",
-        "shaders/post/entity_outline_box_blur.json",
-        "shaders/post/entity_outline_box_blur.fsh",
-        "shaders/post/blit.json",
-        "shaders/post/blit.fsh",
-        "shaders/post/blit.vsh",
-        "shaders/post/sobel.vsh",
-        "shaders/post/blur.vsh",
-        "shaders/post/screenquad.vsh",
-        "shaders/program/entity_outline.json",
-        "shaders/program/entity_sobel.fsh",
-        "shaders/program/entity_outline_box_blur.json",
-        "shaders/program/entity_outline_box_blur.fsh",
-        "shaders/program/blit.json",
-        "shaders/program/blit.fsh",
-        "shaders/program/blit.vsh",
-        "shaders/program/sobel.vsh",
-        "shaders/program/blur.vsh",
-        "shaders/core/screenquad.vsh",
-        "shaders/core/blit_screen.json",
-        "shaders/core/blit_screen.vsh",
-        "shaders/core/blit_screen.fsh",
-        "shaders/core/rendertype_outline.json",
-        "shaders/core/rendertype_outline.vsh",
-        "shaders/include/dynamictransforms.glsl",
-        "shaders/include/projection.glsl"
+            "post_effect/entity_outline.json",
+            "shaders/post/entity_outline.json",
+            "shaders/post/entity_sobel.fsh",
+            "shaders/post/entity_outline_box_blur.json",
+            "shaders/post/entity_outline_box_blur.fsh",
+            "shaders/post/blit.json",
+            "shaders/post/blit.fsh",
+            "shaders/post/blit.vsh",
+            "shaders/post/sobel.vsh",
+            "shaders/post/blur.vsh",
+            "shaders/post/screenquad.vsh",
+            "shaders/program/entity_outline.json",
+            "shaders/program/entity_sobel.fsh",
+            "shaders/program/entity_outline_box_blur.json",
+            "shaders/program/entity_outline_box_blur.fsh",
+            "shaders/program/blit.json",
+            "shaders/program/blit.fsh",
+            "shaders/program/blit.vsh",
+            "shaders/program/sobel.vsh",
+            "shaders/program/blur.vsh",
+            "shaders/core/screenquad.vsh",
+            "shaders/core/blit_screen.json",
+            "shaders/core/blit_screen.vsh",
+            "shaders/core/blit_screen.fsh",
+            "shaders/core/rendertype_outline.json",
+            "shaders/core/rendertype_outline.vsh",
+            "shaders/include/dynamictransforms.glsl",
+            "shaders/include/projection.glsl"
     };
 
     //? if >= 26.2 {
@@ -108,8 +108,8 @@ public final class OutlineScissor {
         }
     };
     private static final Field[] VANILLA_PHASES = Arrays.stream(SubmitNodeCollection.class.getFields())
-        .filter(field -> !Modifier.isStatic(field.getModifiers()) && FeatureRenderPhase.class.isAssignableFrom(field.getType()))
-        .toArray(Field[]::new);
+            .filter(field -> !Modifier.isStatic(field.getModifiers()) && FeatureRenderPhase.class.isAssignableFrom(field.getType()))
+            .toArray(Field[]::new);
     //?} else {
     /*private static final float[] BOX = new float[BOX_VALUES];
     *///?}

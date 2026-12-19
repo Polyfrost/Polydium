@@ -26,8 +26,8 @@ public abstract class MixinBlockDisplaySharedModel {
     private static BlockModelSet polydium$modelSet;
 
     @WrapOperation(
-        method = "extractRenderState(Lnet/minecraft/world/entity/Display$BlockDisplay;Lnet/minecraft/client/renderer/entity/state/BlockDisplayEntityRenderState;F)V",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/block/BlockModelResolver;update(Lnet/minecraft/client/renderer/block/BlockModelRenderState;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/client/renderer/block/model/BlockDisplayContext;)V")
+            method = "extractRenderState(Lnet/minecraft/world/entity/Display$BlockDisplay;Lnet/minecraft/client/renderer/entity/state/BlockDisplayEntityRenderState;F)V",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/block/BlockModelResolver;update(Lnet/minecraft/client/renderer/block/BlockModelRenderState;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/client/renderer/block/model/BlockDisplayContext;)V")
     )
     private void polydium$shareModel(BlockModelResolver resolver, BlockModelRenderState renderState, BlockState blockState, BlockDisplayContext context, Operation<Void> original, Display.BlockDisplay display, BlockDisplayEntityRenderState state) {
         BlockModelSet current = Minecraft.getInstance().getModelManager().getBlockModelSet();

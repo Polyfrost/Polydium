@@ -91,8 +91,8 @@ public abstract class MixinDynamicGpuDataPersistentWrite {
     private GpuBufferSlice polydium$lastSlice;
 
     @WrapOperation(
-        method = POLYDIUM$WRITE_DATA,
-        at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/buffers/GpuBuffer;slice(JJ)Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;")
+            method = POLYDIUM$WRITE_DATA,
+            at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/buffers/GpuBuffer;slice(JJ)Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;")
     )
     private GpuBufferSlice polydium$reuseSlice(GpuBuffer buffer, long offset, long length, Operation<GpuBufferSlice> original) {
         GpuBufferSlice last = this.polydium$lastSlice;
@@ -104,18 +104,18 @@ public abstract class MixinDynamicGpuDataPersistentWrite {
 
     @WrapOperation(method = {"endFrame", "close"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/MappableRingBuffer;close()V"))
     private void polydium$releaseBeforeClose(MappableRingBuffer ring, Operation<Void> original) {
-        PersistentRingBuffer.release(ring);
+        PersistentRingBuffers.release(ring);
         original.call(ring);
     }
 
     //? if >= 26.2 {
     @WrapOperation(
-        //? if >= 26.3 {
-        method = {POLYDIUM$WRITE_DATA, POLYDIUM$WRITE_DATA_ARRAY, POLYDIUM$WRITE_DATA_BATCHED, POLYDIUM$WRITE_DATA_BATCHED_MULTIPLE},
-        //?} else {
-        /*method = {POLYDIUM$WRITE_DATA, POLYDIUM$WRITE_DATA_ARRAY},
-        *///?}
-        at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;map(ZZ)Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice$MappedView;")
+            //? if >= 26.3 {
+            method = {POLYDIUM$WRITE_DATA, POLYDIUM$WRITE_DATA_ARRAY, POLYDIUM$WRITE_DATA_BATCHED, POLYDIUM$WRITE_DATA_BATCHED_MULTIPLE},
+            //?} else {
+            /*method = {POLYDIUM$WRITE_DATA, POLYDIUM$WRITE_DATA_ARRAY},
+            *///?}
+            at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;map(ZZ)Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice$MappedView;")
     )
     private GpuBufferSlice.MappedView polydium$inline$writeThroughPersistentView(GpuBufferSlice slice, boolean read, boolean write, Operation<GpuBufferSlice.MappedView> original) {
         if ((slice.buffer() instanceof VulkanGpuBuffer.Direct || slice.buffer() instanceof GlBuffer.Direct) && !slice.buffer().isClosed()) {

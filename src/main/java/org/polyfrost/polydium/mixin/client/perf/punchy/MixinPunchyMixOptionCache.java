@@ -63,7 +63,7 @@ public class MixinPunchyMixOptionCache {
         Item item = stack.getItem();
         for (int i = 0; i < POLYDIUM$SLOTS; i++) {
             if (polydium$stack[i] == stack && polydium$item[i] == item && entryType.equals(polydium$type[i])
-                && now - polydium$checkedAt[i] < POLYDIUM$REFRESH_NANOS) {
+                    && now - polydium$checkedAt[i] < POLYDIUM$REFRESH_NANOS) {
                 return polydium$option[i];
             }
         }

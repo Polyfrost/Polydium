@@ -169,18 +169,18 @@ public final class OcclusionDepth {
         //? if >= 26.3 {
         //? if >= 26.4 {
         try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Polydium depth downsample", LAYOUT, targetView, Optional.empty());
-             MemoryStack stack = MemoryStack.stackPush()) {
+                MemoryStack stack = MemoryStack.stackPush()) {
             ByteBuffer sizes = stack.malloc(PUSH_CONSTANTS);
 
             sizes.putInt(depth.getWidth(0)).putInt(depth.getHeight(0)).putInt(WIDTH).putInt(HEIGHT).flip();
             pass.setPipeline(RenderSystem.getCompiledPipeline(canGather() ? PIPELINE : FETCH_PIPELINE, pass.activeSubpass()));
         //?} else {
         /*try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Polydium depth downsample", targetView, Optional.empty());
-             MemoryStack stack = MemoryStack.stackPush()) {
-            ByteBuffer sizes = stack.malloc(PUSH_CONSTANTS);
+         MemoryStack stack = MemoryStack.stackPush()) {
+        ByteBuffer sizes = stack.malloc(PUSH_CONSTANTS);
 
-            sizes.putInt(depth.getWidth(0)).putInt(depth.getHeight(0)).putInt(WIDTH).putInt(HEIGHT).flip();
-            pass.setPipeline(RenderSystem.getCompiledPipeline(canGather() ? PIPELINE : FETCH_PIPELINE));
+        sizes.putInt(depth.getWidth(0)).putInt(depth.getHeight(0)).putInt(WIDTH).putInt(HEIGHT).flip();
+        pass.setPipeline(RenderSystem.getCompiledPipeline(canGather() ? PIPELINE : FETCH_PIPELINE));
         *///?}
             pass.setUniform("DepthSampler", mainTarget.getDepthTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
             pass.pushConstants(sizes);
@@ -285,16 +285,16 @@ public final class OcclusionDepth {
     //? if >= 26.3 {
     private static RenderPipeline.Builder pipelineBuilder() {
         return RenderPipeline.builder()
-            .withBindGroupLayout(SAMPLER)
-            .withPushConstantSize(PUSH_CONSTANTS)
-            .withCull(false)
-            .withVertexShader(Identifier.fromNamespaceAndPath("polydium", "core/occlusion_depth"))
-            .withFragmentShader(Identifier.fromNamespaceAndPath("polydium", "core/occlusion_depth"))
-            //? if >= 26.4 {
-            .withColorTargetState(new ColorTargetState(Optional.empty(), WRITE_RED))
-            //?} else
-            //.withColorTargetState(new ColorTargetState(Optional.empty(), GpuFormat.R32_FLOAT, WRITE_RED))
-            .withPrimitiveTopology(PrimitiveTopology.TRIANGLES);
+                .withBindGroupLayout(SAMPLER)
+                .withPushConstantSize(PUSH_CONSTANTS)
+                .withCull(false)
+                .withVertexShader(Identifier.fromNamespaceAndPath("polydium", "core/occlusion_depth"))
+                .withFragmentShader(Identifier.fromNamespaceAndPath("polydium", "core/occlusion_depth"))
+                //? if >= 26.4 {
+                .withColorTargetState(new ColorTargetState(Optional.empty(), WRITE_RED))
+                //?} else
+                //.withColorTargetState(new ColorTargetState(Optional.empty(), GpuFormat.R32_FLOAT, WRITE_RED))
+                .withPrimitiveTopology(PrimitiveTopology.TRIANGLES);
     }
 
     private static boolean canGather() {

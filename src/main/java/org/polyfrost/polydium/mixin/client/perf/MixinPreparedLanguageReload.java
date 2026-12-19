@@ -20,7 +20,7 @@ public interface MixinPreparedLanguageReload {
     //? if >= 1.21.10 {
     @WrapMethod(method = "reload")
     private CompletableFuture<Void> polydium$prepareLanguage(PreparableReloadListener.SharedState currentReload, Executor taskExecutor, PreparableReloadListener.PreparationBarrier preparationBarrier,
-                                                             Executor reloadExecutor, Operation<CompletableFuture<Void>> original) {
+            Executor reloadExecutor, Operation<CompletableFuture<Void>> original) {
         if (this instanceof PreparedLanguage.Access language) {
             return language.polydium$reload(preparationBarrier, currentReload.resourceManager(), taskExecutor, reloadExecutor);
         }

@@ -78,7 +78,7 @@ public final class VulkanDynamicState {
 
     public static boolean changesViewport(long buffer, float x, float y, float width, float height, float minDepth, float maxDepth) {
         if (buffer == commandBuffer && viewportSet && x == viewportX && y == viewportY && width == viewportWidth
-            && height == viewportHeight && minDepth == viewportMinDepth && maxDepth == viewportMaxDepth) {
+                && height == viewportHeight && minDepth == viewportMinDepth && maxDepth == viewportMaxDepth) {
             return false;
         }
         track(buffer);
@@ -112,7 +112,7 @@ public final class VulkanDynamicState {
         }
         long viewport = viewports.address();
         return changesViewport(buffer.address(), VkViewport.nx(viewport), VkViewport.ny(viewport), VkViewport.nwidth(viewport),
-            VkViewport.nheight(viewport), VkViewport.nminDepth(viewport), VkViewport.nmaxDepth(viewport));
+                VkViewport.nheight(viewport), VkViewport.nminDepth(viewport), VkViewport.nmaxDepth(viewport));
     }
 
     public static boolean changesScissor(VkCommandBuffer buffer, int firstScissor, VkRect2D.Buffer scissors) {
@@ -122,7 +122,7 @@ public final class VulkanDynamicState {
         }
         long scissor = scissors.address();
         return changesScissor(buffer.address(), VkOffset2D.nx(scissor + VkRect2D.OFFSET), VkOffset2D.ny(scissor + VkRect2D.OFFSET),
-            VkExtent2D.nwidth(scissor + VkRect2D.EXTENT), VkExtent2D.nheight(scissor + VkRect2D.EXTENT));
+                VkExtent2D.nwidth(scissor + VkRect2D.EXTENT), VkExtent2D.nheight(scissor + VkRect2D.EXTENT));
     }
 
     public static int slot(String name) {

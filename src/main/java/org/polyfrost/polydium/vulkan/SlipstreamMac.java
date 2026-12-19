@@ -28,158 +28,158 @@ import org.slf4j.LoggerFactory;
  * Slipstream stays an optional runtime companion. Disable with {@code -Dpolydium.slipstreamPresent=false}.
  */
 public final class SlipstreamMac {
-  private static final Logger LOGGER = LoggerFactory.getLogger("polydium/slipstream");
-  private static final MethodHandle CREATE_DEVICE;
-  private static final MethodHandle CREATE;
-  private static final MethodHandle ACQUIRE;
-  private static final MethodHandle IMAGE;
-  private static final MethodHandle SEMAPHORE;
-  private static final MethodHandle SUBMITTED;
-  private static final MethodHandle PRESENT;
-  private static final MethodHandle CLOSE;
+    private static final Logger LOGGER = LoggerFactory.getLogger("polydium/slipstream");
+    private static final MethodHandle CREATE_DEVICE;
+    private static final MethodHandle CREATE;
+    private static final MethodHandle ACQUIRE;
+    private static final MethodHandle IMAGE;
+    private static final MethodHandle SEMAPHORE;
+    private static final MethodHandle SUBMITTED;
+    private static final MethodHandle PRESENT;
+    private static final MethodHandle CLOSE;
 
-  static {
-    MethodHandle createDevice = null, create = null, acquire = null, image = null, semaphore = null, submitted = null, present = null, close = null;
-    if (Platform.get() == Platform.MACOSX && Mods.loaded("slipstream") && !"false".equals(System.getProperty("polydium.slipstreamPresent"))) {
-      try {
-        Class<?> presenter = Class.forName("dev.rdh.slipstream.VulkanPresenter");
-        MethodHandles.Lookup lookup = MethodHandles.publicLookup();
-        createDevice = lookup.findStatic(presenter, "createDevice",
-          MethodType.methodType(int.class, VkPhysicalDevice.class, VkDeviceCreateInfo.class, VkAllocationCallbacks.class, PointerBuffer.class));
-        create = lookup.findStatic(presenter, "create",
-          MethodType.methodType(presenter, VkDevice.class, long.class, boolean.class, int.class, int.class, int.class));
-        acquire = instance(lookup, presenter, "acquire", boolean.class);
-        image = instance(lookup, presenter, "image", long.class);
-        semaphore = instance(lookup, presenter, "semaphore", long.class);
-        submitted = instance(lookup, presenter, "submitted", long.class);
-        present = instance(lookup, presenter, "present", void.class);
-        close = instance(lookup, presenter, "close", void.class);
-        create = create.asType(MethodType.methodType(Object.class, VkDevice.class, long.class, boolean.class, int.class, int.class, int.class));
-      } catch (ReflectiveOperationException | LinkageError e) {
-        LOGGER.warn("Slipstream is loaded but its Vulkan presenter API is unavailable; keeping the MoltenVK swapchain", e);
-        createDevice = create = null;
-      }
-    }
-    CREATE_DEVICE = createDevice;
-    CREATE = create;
-    ACQUIRE = acquire;
-    IMAGE = image;
-    SEMAPHORE = semaphore;
-    SUBMITTED = submitted;
-    PRESENT = present;
-    CLOSE = close;
-  }
-
-  private SlipstreamMac() {
-  }
-
-  private static MethodHandle instance(MethodHandles.Lookup lookup, Class<?> owner, String name, Class<?> returnType) throws ReflectiveOperationException {
-    return lookup.findVirtual(owner, name, MethodType.methodType(returnType)).asType(MethodType.methodType(returnType, Object.class));
-  }
-
-  public static boolean available() {
-    return CREATE != null;
-  }
-
-  /** {@code vkCreateDevice}, additionally enabling {@code VK_EXT_metal_objects} when Slipstream can present with it. */
-  public static int createDevice(final VkPhysicalDevice physical, final VkDeviceCreateInfo info, final PointerBuffer result) {
-    if (CREATE_DEVICE != null) {
-      try {
-        return (int) CREATE_DEVICE.invokeExact(physical, info, (VkAllocationCallbacks) null, result);
-      } catch (Throwable t) {
-        LOGGER.warn("Slipstream device creation failed; creating the device without it", t);
-      }
+    static {
+        MethodHandle createDevice = null, create = null, acquire = null, image = null, semaphore = null, submitted = null, present = null, close = null;
+        if (Platform.get() == Platform.MACOSX && Mods.loaded("slipstream") && !"false".equals(System.getProperty("polydium.slipstreamPresent"))) {
+            try {
+                Class<?> presenter = Class.forName("dev.rdh.slipstream.VulkanPresenter");
+                MethodHandles.Lookup lookup = MethodHandles.publicLookup();
+                createDevice = lookup.findStatic(presenter, "createDevice",
+                        MethodType.methodType(int.class, VkPhysicalDevice.class, VkDeviceCreateInfo.class, VkAllocationCallbacks.class, PointerBuffer.class));
+                create = lookup.findStatic(presenter, "create",
+                        MethodType.methodType(presenter, VkDevice.class, long.class, boolean.class, int.class, int.class, int.class));
+                acquire = instance(lookup, presenter, "acquire", boolean.class);
+                image = instance(lookup, presenter, "image", long.class);
+                semaphore = instance(lookup, presenter, "semaphore", long.class);
+                submitted = instance(lookup, presenter, "submitted", long.class);
+                present = instance(lookup, presenter, "present", void.class);
+                close = instance(lookup, presenter, "close", void.class);
+                create = create.asType(MethodType.methodType(Object.class, VkDevice.class, long.class, boolean.class, int.class, int.class, int.class));
+            } catch (ReflectiveOperationException | LinkageError e) {
+                LOGGER.warn("Slipstream is loaded but its Vulkan presenter API is unavailable; keeping the MoltenVK swapchain", e);
+                createDevice = create = null;
+            }
+        }
+        CREATE_DEVICE = createDevice;
+        CREATE = create;
+        ACQUIRE = acquire;
+        IMAGE = image;
+        SEMAPHORE = semaphore;
+        SUBMITTED = submitted;
+        PRESENT = present;
+        CLOSE = close;
     }
 
-    return VK12.vkCreateDevice(physical, info, null, result);
-  }
-
-  /** Creates a presenter for the window, or returns null if Slipstream can't present to it. */
-  public static @Nullable Presenter create(final VkDevice device, final long window, final int width, final int height, final int format) {
-    if (CREATE == null) {
-      return null;
+    private SlipstreamMac() {
     }
 
-    try {
-      Object handle = (Object) CREATE.invokeExact(device, window, false, width, height, format);
-      if (handle == null) {
-        return null;
-      }
-
-      LOGGER.info("Presenting Vulkan through Slipstream IOSurfaces ({}x{}); MoltenVK swapchain acquire/present bypassed", width, height);
-      return new Presenter(handle);
-    } catch (Throwable t) {
-      LOGGER.warn("Slipstream presenter initialization failed; keeping the MoltenVK swapchain", t);
-      return null;
-    }
-  }
-
-  private static RuntimeException rethrow(Throwable t) {
-    if (t instanceof RuntimeException e) {
-      return e;
-    }
-    if (t instanceof Error e) {
-      throw e;
-    }
-    return new IllegalStateException(t);
-  }
-
-  public static final class Presenter {
-    private final Object handle;
-
-    private Presenter(final Object handle) {
-      this.handle = handle;
+    private static MethodHandle instance(MethodHandles.Lookup lookup, Class<?> owner, String name, Class<?> returnType) throws ReflectiveOperationException {
+        return lookup.findVirtual(owner, name, MethodType.methodType(returnType)).asType(MethodType.methodType(returnType, Object.class));
     }
 
-    /** Shows any finished frame, then reserves a free IOSurface. Returns false if none is free yet. */
-    public boolean acquire() {
-      try {
-        return (boolean) ACQUIRE.invokeExact(this.handle);
-      } catch (Throwable t) {
-        throw rethrow(t);
-      }
+    public static boolean available() {
+        return CREATE != null;
     }
 
-    public long image() {
-      try {
-        return (long) IMAGE.invokeExact(this.handle);
-      } catch (Throwable t) {
-        throw rethrow(t);
-      }
+    /** {@code vkCreateDevice}, additionally enabling {@code VK_EXT_metal_objects} when Slipstream can present with it. */
+    public static int createDevice(final VkPhysicalDevice physical, final VkDeviceCreateInfo info, final PointerBuffer result) {
+        if (CREATE_DEVICE != null) {
+            try {
+                return (int) CREATE_DEVICE.invokeExact(physical, info, (VkAllocationCallbacks) null, result);
+            } catch (Throwable t) {
+                LOGGER.warn("Slipstream device creation failed; creating the device without it", t);
+            }
+        }
+
+        return VK12.vkCreateDevice(physical, info, null, result);
     }
 
-    public long semaphore() {
-      try {
-        return (long) SEMAPHORE.invokeExact(this.handle);
-      } catch (Throwable t) {
-        throw rethrow(t);
-      }
+    /** Creates a presenter for the window, or returns null if Slipstream can't present to it. */
+    public static @Nullable Presenter create(final VkDevice device, final long window, final int width, final int height, final int format) {
+        if (CREATE == null) {
+            return null;
+        }
+
+        try {
+            Object handle = (Object) CREATE.invokeExact(device, window, false, width, height, format);
+            if (handle == null) {
+                return null;
+            }
+
+            LOGGER.info("Presenting Vulkan through Slipstream IOSurfaces ({}x{}); MoltenVK swapchain acquire/present bypassed", width, height);
+            return new Presenter(handle);
+        } catch (Throwable t) {
+            LOGGER.warn("Slipstream presenter initialization failed; keeping the MoltenVK swapchain", t);
+            return null;
+        }
     }
 
-    /** Timeline value the blit submission must signal for the reserved IOSurface. */
-    public long submitted() {
-      try {
-        return (long) SUBMITTED.invokeExact(this.handle);
-      } catch (Throwable t) {
-        throw rethrow(t);
-      }
+    private static RuntimeException rethrow(Throwable t) {
+        if (t instanceof RuntimeException e) {
+            return e;
+        }
+        if (t instanceof Error e) {
+            throw e;
+        }
+        return new IllegalStateException(t);
     }
 
-    /** Non-blocking: hands the newest completed IOSurface to the window's layer. */
-    public void present() {
-      try {
-        PRESENT.invokeExact(this.handle);
-      } catch (Throwable t) {
-        throw rethrow(t);
-      }
-    }
+    public static final class Presenter {
+        private final Object handle;
 
-    public void close() {
-      try {
-        CLOSE.invokeExact(this.handle);
-      } catch (Throwable t) {
-        throw rethrow(t);
-      }
+        private Presenter(final Object handle) {
+            this.handle = handle;
+        }
+
+        /** Shows any finished frame, then reserves a free IOSurface. Returns false if none is free yet. */
+        public boolean acquire() {
+            try {
+                return (boolean) ACQUIRE.invokeExact(this.handle);
+            } catch (Throwable t) {
+                throw rethrow(t);
+            }
+        }
+
+        public long image() {
+            try {
+                return (long) IMAGE.invokeExact(this.handle);
+            } catch (Throwable t) {
+                throw rethrow(t);
+            }
+        }
+
+        public long semaphore() {
+            try {
+                return (long) SEMAPHORE.invokeExact(this.handle);
+            } catch (Throwable t) {
+                throw rethrow(t);
+            }
+        }
+
+        /** Timeline value the blit submission must signal for the reserved IOSurface. */
+        public long submitted() {
+            try {
+                return (long) SUBMITTED.invokeExact(this.handle);
+            } catch (Throwable t) {
+                throw rethrow(t);
+            }
+        }
+
+        /** Non-blocking: hands the newest completed IOSurface to the window's layer. */
+        public void present() {
+            try {
+                PRESENT.invokeExact(this.handle);
+            } catch (Throwable t) {
+                throw rethrow(t);
+            }
+        }
+
+        public void close() {
+            try {
+                CLOSE.invokeExact(this.handle);
+            } catch (Throwable t) {
+                throw rethrow(t);
+            }
+        }
     }
-  }
 }

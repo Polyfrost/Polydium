@@ -20,8 +20,8 @@ public class MixinGlowSpectatorCache {
     private boolean polydium$spectator;
 
     @WrapOperation(
-        method = "shouldEntityAppearGlowing",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isSpectator()Z")
+            method = "shouldEntityAppearGlowing",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isSpectator()Z")
     )
     private boolean polydium$spectatorOncePerFrame(LocalPlayer player, Operation<Boolean> original) {
         if (!((Minecraft) (Object) this).isSameThread()) {

@@ -60,9 +60,9 @@ public final class CwbBorderlessPresent {
             return;
 
         VkSurfaceFullScreenExclusiveInfoEXT exclusive = VkSurfaceFullScreenExclusiveInfoEXT.calloc(MemoryStack.stackGet())
-            .sType$Default()
-            .pNext(info.pNext())
-            .fullScreenExclusive(EXTFullScreenExclusive.VK_FULL_SCREEN_EXCLUSIVE_DISALLOWED_EXT);
+                .sType$Default()
+                .pNext(info.pNext())
+                .fullScreenExclusive(EXTFullScreenExclusive.VK_FULL_SCREEN_EXCLUSIVE_DISALLOWED_EXT);
         info.pNext(exclusive.address());
     }
 

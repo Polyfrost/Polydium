@@ -69,7 +69,7 @@ public final class EtfStateReuse {
             if (current == null)
                 return;
             originalMake = lookup.findVirtual(init, "make", MethodType.methodType(state, etfEntity))
-                .asType(MethodType.methodType(Object.class, Object.class, Object.class));
+                    .asType(MethodType.methodType(Object.class, Object.class, Object.class));
             original = current;
             MethodType makeType = MethodType.methodType(state, etfEntity);
             MethodHandle make = lookup.findStatic(EtfStateReuse.class, "make", MethodType.methodType(Object.class, Object.class));

@@ -19,9 +19,12 @@ import java.util.Queue;
 
 @Mixin(ParticleGroup.class)
 public abstract class MixinParticleGroupVanillaOnly implements ParticleTickOverlap.VanillaOnly {
-    @Shadow @Final protected Queue<? extends Particle> particles;
+    @Shadow
+    @Final
+    protected Queue<? extends Particle> particles;
 
-    @Unique private boolean polydium$mayHaveModded;
+    @Unique
+    private boolean polydium$mayHaveModded;
 
     @Inject(method = "add", at = @At("HEAD"))
     //? if >= 26.2 {

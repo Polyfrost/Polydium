@@ -13,13 +13,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Pseudo
 @Mixin(targets = {
-    "journeymap.client.texture.gl.GlRegionTexture",
-    "journeymap.client.texture.gl.GlMaskedTexture",
-    "journeymap.client.render.RenderWrapper",
-    "journeymap.client.render.JMRenderTypes",
-    "journeymap.client.texture.RegionTexture",
-    "journeymap.client.texture.LodTexture",
-    "journeymap.client.task.main.ExpireTextureTask"
+        "journeymap.client.texture.gl.GlRegionTexture",
+        "journeymap.client.texture.gl.GlMaskedTexture",
+        "journeymap.client.render.RenderWrapper",
+        "journeymap.client.render.JMRenderTypes",
+        "journeymap.client.texture.RegionTexture",
+        "journeymap.client.texture.LodTexture",
+        "journeymap.client.task.main.ExpireTextureTask"
 }, remap = false)
 public class MixinVulkanJourneyMap {
 
@@ -29,7 +29,7 @@ public class MixinVulkanJourneyMap {
     }
 
     @Inject(method = {"enableBlend", "disableBlend", "blendFuncSeparate", "blendFunc", "enableDepthTest", "disableDepthTest", "texParameter",
-        "activeTexture", "bindTexture", "clear", "depthFunc", "texSubImage2D", "clearDepth"}, at = @At("HEAD"), cancellable = true, require = 0)
+            "activeTexture", "bindTexture", "clear", "depthFunc", "texSubImage2D", "clearDepth"}, at = @At("HEAD"), cancellable = true, require = 0)
     private static void polydium$skipGl(CallbackInfo ci) {
         if (VulkanActive.active) ci.cancel();
     }

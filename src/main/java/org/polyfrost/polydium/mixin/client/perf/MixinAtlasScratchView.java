@@ -22,8 +22,8 @@ public abstract class MixinAtlasScratchView {
     private GpuTextureView polydium$scratchView;
 
     @WrapOperation(
-        method = "uploadInitialContents",
-        at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/device/GpuDevice;createTextureView(Lcom/mojang/renderpearl/api/textures/GpuTexture;)Lcom/mojang/renderpearl/api/textures/GpuTextureView;")
+            method = "uploadInitialContents",
+            at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/device/GpuDevice;createTextureView(Lcom/mojang/renderpearl/api/textures/GpuTexture;)Lcom/mojang/renderpearl/api/textures/GpuTextureView;")
     )
     private GpuTextureView polydium$shareScratchView(GpuDevice device, GpuTexture scratchTexture, Operation<GpuTextureView> original) {
         if (scratchTexture == this.polydium$scratchTexture) {

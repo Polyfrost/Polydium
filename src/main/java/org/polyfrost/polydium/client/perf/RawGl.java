@@ -60,8 +60,8 @@ public final class RawGl {
 
     // Minecraft's pipelines and render passes own this state on OpenGL too, so losing a mod's stray write changes nothing
     private static final Set<String> PIPELINE_STATE = Set.of("glEnable", "glDisable", "glBlendFunc", "glBlendFuncSeparate",
-        "glDepthFunc", "glDepthMask", "glColorMask", "glPolygonMode", "glPolygonOffset", "glScissor", "glViewport",
-        "glFinish", "glFlush", "glGetError");
+            "glDepthFunc", "glDepthMask", "glColorMask", "glPolygonMode", "glPolygonOffset", "glScissor", "glViewport",
+            "glFinish", "glFlush", "glGetError");
 
     // only the render thread has these capabilities, so none of this state is shared
     private static final Set<String> reported = new HashSet<>();
@@ -186,8 +186,8 @@ public final class RawGl {
         try {
             List<StackFrame> frames = WALKER.walk(stack -> stack.dropWhile(frame -> !frame.getClassName().startsWith("org.lwjgl.opengl.")).limit(16).toList());
             StackFrame caller = frames.stream()
-                .filter(frame -> !frame.getClassName().startsWith("org.lwjgl.") && !frame.getClassName().startsWith("com.mojang.blaze3d.opengl."))
-                .findFirst().orElse(null);
+                    .filter(frame -> !frame.getClassName().startsWith("org.lwjgl.") && !frame.getClassName().startsWith("com.mojang.blaze3d.opengl."))
+                    .findFirst().orElse(null);
             if (caller == null)
                 return;
 

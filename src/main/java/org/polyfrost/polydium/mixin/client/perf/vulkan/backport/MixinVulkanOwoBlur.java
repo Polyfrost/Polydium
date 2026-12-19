@@ -25,8 +25,8 @@ public class MixinVulkanOwoBlur {
 
     @WrapMethod(method = "executeDrawRange")
     private void polydium$splitAtBlur(
-        Supplier<String> label, RenderTarget mainRenderTarget, GpuBufferSlice fogBuffer, GpuBufferSlice dynamicTransforms, GpuBuffer indexBuffer,
-        VertexFormat.IndexType indexType, int startIndex, int endIndex, Operation<Void> original
+            Supplier<String> label, RenderTarget mainRenderTarget, GpuBufferSlice fogBuffer, GpuBufferSlice dynamicTransforms, GpuBuffer indexBuffer,
+            VertexFormat.IndexType indexType, int startIndex, int endIndex, Operation<Void> original
     ) {
         if (!VulkanActive.active) {
             original.call(label, mainRenderTarget, fogBuffer, dynamicTransforms, indexBuffer, indexType, startIndex, endIndex);
@@ -42,7 +42,7 @@ public class MixinVulkanOwoBlur {
             }
 
             RenderSystem.getDevice().createCommandEncoder().copyTextureToTexture(
-                mainRenderTarget.getColorTexture(), OwoVulkan.blurInput().getColorTexture(), 0, 0, 0, 0, 0, mainRenderTarget.width, mainRenderTarget.height
+                    mainRenderTarget.getColorTexture(), OwoVulkan.blurInput().getColorTexture(), 0, 0, 0, 0, 0, mainRenderTarget.width, mainRenderTarget.height
             );
             original.call(label, mainRenderTarget, fogBuffer, dynamicTransforms, indexBuffer, indexType, i, i + 1);
             segStart = i + 1;

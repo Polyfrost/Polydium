@@ -97,7 +97,7 @@ public final class VulkanDescriptorWrites {
     private static long texelView(MemoryStack stack, GpuBufferSlice slice, int format, VulkanDevice device, VulkanCommandEncoder encoder) {
         VulkanGpuBuffer buffer = (VulkanGpuBuffer) slice.buffer();
         TexelViewCache.Views views = buffer instanceof VulkanGpuBuffer.Direct && !buffer.isClosed() && buffer instanceof TexelViewCache cache
-            ? cache.polydium$texelViews() : null;
+                ? cache.polydium$texelViews() : null;
         if (views != null) {
             long cached = views.find(slice.offset(), slice.length(), format);
             if (cached != 0L) {

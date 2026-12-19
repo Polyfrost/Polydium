@@ -32,9 +32,9 @@ public class MixinItemBoundsCache {
     @WrapMethod(method = "getModelBoundingBox")
     private AABB polydium$cachedModelBounds(Operation<AABB> original) {
         if (this.cachedModelBoundingBox != null
-            || this.activeLayerCount != 1
-            || !RenderSystem.isOnRenderThread()
-            || !ItemBoundsCache.isPlainLayer(this.layers[0])) {
+                || this.activeLayerCount != 1
+                || !RenderSystem.isOnRenderThread()
+                || !ItemBoundsCache.isPlainLayer(this.layers[0])) {
             return original.call();
         }
         ItemBoundsLayerAccessor layer = (ItemBoundsLayerAccessor) this.layers[0];

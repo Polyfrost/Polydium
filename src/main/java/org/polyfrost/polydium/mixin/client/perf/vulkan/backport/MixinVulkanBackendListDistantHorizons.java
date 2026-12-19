@@ -17,10 +17,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Pseudo
 @Mixin(targets = {
-    "com.seibel.distanthorizons.common.AbstractModInitializer",
-    "com.seibel.distanthorizons.common.wrappers.DependencySetup",
-    "com.seibel.distanthorizons.common.render.blaze.util.BlazeDhVertexFormatUtil",
-    "com.seibel.distanthorizons.core.util.math.Mat4f"
+        "com.seibel.distanthorizons.common.AbstractModInitializer",
+        "com.seibel.distanthorizons.common.wrappers.DependencySetup",
+        "com.seibel.distanthorizons.common.render.blaze.util.BlazeDhVertexFormatUtil",
+        "com.seibel.distanthorizons.core.util.math.Mat4f"
 }, remap = false)
 public class MixinVulkanBackendListDistantHorizons {
     @Inject(method = "tryCreateModCompatAccessor(Ljava/lang/String;Ljava/lang/Class;Ljava/util/function/Supplier;)V", at = @At("HEAD"), cancellable = true, require = 0)

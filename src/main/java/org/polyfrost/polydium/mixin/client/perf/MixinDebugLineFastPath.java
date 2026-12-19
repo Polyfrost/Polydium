@@ -70,11 +70,11 @@ public abstract class MixinDebugLineFastPath {
     //?} else {
     /*@WrapMethod(method = "renderLines")
     private void polydium$buildLinesIdentityPose(PoseStack poseStack, MultiBufferSource bufferSource, CameraRenderState camera, /^? if >= 26.1 {^/Matrix4fc/^?} else {^//^Matrix4f^//^?}^/ modelViewMatrix, Operation<Void> original) {
-        PoseStack.Pose pose = poseStack.last();
-        if (this.lines.isEmpty() || !POLYDIUM_IDENTITY.equals(pose.pose())) {
-            original.call(poseStack, bufferSource, camera, modelViewMatrix);
-            return;
-        }
+    PoseStack.Pose pose = poseStack.last();
+    if (this.lines.isEmpty() || !POLYDIUM_IDENTITY.equals(pose.pose())) {
+    original.call(poseStack, bufferSource, camera, modelViewMatrix);
+    return;
+    }
     *///?}
 
         //? if >= 26.3 {
@@ -98,11 +98,11 @@ public abstract class MixinDebugLineFastPath {
             float width = line.width();
         //?} else {
         /*for (Object element : this.lines) {
-            GizmoLineAccessor line = (GizmoLineAccessor) element;
-            Vec3 start = line.polydium$start();
-            Vec3 end = line.polydium$end();
-            int color = line.polydium$color();
-            float width = line.polydium$width();
+        GizmoLineAccessor line = (GizmoLineAccessor) element;
+        Vec3 start = line.polydium$start();
+        Vec3 end = line.polydium$end();
+        int color = line.polydium$color();
+        float width = line.polydium$width();
         *///?}
             p[0] = (float) (start.x() - camX);
             p[1] = (float) (start.y() - camY);

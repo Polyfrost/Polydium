@@ -9,52 +9,52 @@ import org.lwjgl.vulkan.VkCommandBuffer;
 import org.lwjgl.vulkan.VkQueue;
 
 abstract class AbstractCheckpointStorage implements CheckpointExtension.CheckpointStorage {
-  protected final VkQueue queue;
-  private final int maxFramesInFlight;
-  private int frame;
-  private final AbstractCheckpointStorage.Frame[] checkpointsByFrame;
-  private int nextCheckpointId;
+    protected final VkQueue queue;
+    private final int maxFramesInFlight;
+    private int frame;
+    private final AbstractCheckpointStorage.Frame[] checkpointsByFrame;
+    private int nextCheckpointId;
 
-  protected AbstractCheckpointStorage(final VulkanQueue queue, final int maxFramesInFlight) {
-    this.queue = queue.vkQueue();
-    this.maxFramesInFlight = maxFramesInFlight;
-    this.checkpointsByFrame = new AbstractCheckpointStorage.Frame[maxFramesInFlight];
+    protected AbstractCheckpointStorage(final VulkanQueue queue, final int maxFramesInFlight) {
+        this.queue = queue.vkQueue();
+        this.maxFramesInFlight = maxFramesInFlight;
+        this.checkpointsByFrame = new AbstractCheckpointStorage.Frame[maxFramesInFlight];
 
-    for (int i = 0; i < maxFramesInFlight; i++) {
-      this.checkpointsByFrame[i] = new AbstractCheckpointStorage.Frame(new ArrayList<>());
-    }
-  }
-
-  @Override
-  public void rotate() {
-    this.frame = (this.frame + 1) % this.maxFramesInFlight;
-    this.checkpointsByFrame[this.frame].checkpoints.clear();
-  }
-
-  @Override
-  public void recordCheckpoint(final VkCommandBuffer commandBuffer, final CheckpointExtension.CheckpointType type, final Supplier<String> label) {
-    int id = this.nextCheckpointId++;
-    this.checkpointsByFrame[this.frame].checkpoints.add(new AbstractCheckpointStorage.Checkpoint(id, label.get(), type));
-    this.recordCheckpoint(commandBuffer, id);
-  }
-
-  protected abstract void recordCheckpoint(VkCommandBuffer commandBuffer, int id);
-
-  protected AbstractCheckpointStorage.@Nullable Checkpoint findCheckpoint(final int id) {
-    for (AbstractCheckpointStorage.Frame frame : this.checkpointsByFrame) {
-      for (AbstractCheckpointStorage.Checkpoint checkpoint : frame.checkpoints) {
-        if (checkpoint.id() == id) {
-          return checkpoint;
+        for (int i = 0; i < maxFramesInFlight; i++) {
+            this.checkpointsByFrame[i] = new AbstractCheckpointStorage.Frame(new ArrayList<>());
         }
-      }
     }
 
-    return null;
-  }
+    @Override
+    public void rotate() {
+        this.frame = (this.frame + 1) % this.maxFramesInFlight;
+        this.checkpointsByFrame[this.frame].checkpoints.clear();
+    }
 
-  protected record Checkpoint(int id, String label, CheckpointExtension.CheckpointType type) {
-  }
+    @Override
+    public void recordCheckpoint(final VkCommandBuffer commandBuffer, final CheckpointExtension.CheckpointType type, final Supplier<String> label) {
+        int id = this.nextCheckpointId++;
+        this.checkpointsByFrame[this.frame].checkpoints.add(new AbstractCheckpointStorage.Checkpoint(id, label.get(), type));
+        this.recordCheckpoint(commandBuffer, id);
+    }
 
-  private record Frame(List<AbstractCheckpointStorage.Checkpoint> checkpoints) {
-  }
+    protected abstract void recordCheckpoint(VkCommandBuffer commandBuffer, int id);
+
+    protected AbstractCheckpointStorage.@Nullable Checkpoint findCheckpoint(final int id) {
+        for (AbstractCheckpointStorage.Frame frame : this.checkpointsByFrame) {
+            for (AbstractCheckpointStorage.Checkpoint checkpoint : frame.checkpoints) {
+                if (checkpoint.id() == id) {
+                    return checkpoint;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    protected record Checkpoint(int id, String label, CheckpointExtension.CheckpointType type) {
+    }
+
+    private record Frame(List<AbstractCheckpointStorage.Checkpoint> checkpoints) {
+    }
 }

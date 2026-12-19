@@ -19,7 +19,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(targets = "net.caffeinemc.mods.sodium.client.render.chunk.region.RenderRegion", remap = false)
 public abstract class MixinSpriteSetRegion implements SpriteSet.Access {
     //? if >= 26.1 {
-    @Shadow @Final private TextureAtlasSprite[][] animatedSprites;
+    @Shadow
+    @Final
+    private TextureAtlasSprite[][] animatedSprites;
     //?} else {
     /*@Shadow @Final private RenderSection[] sections;
     *///?}

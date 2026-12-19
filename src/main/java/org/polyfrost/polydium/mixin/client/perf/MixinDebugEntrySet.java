@@ -30,8 +30,8 @@ public class MixinDebugEntrySet {
     private long polydium$enabledCopyVersion;
 
     @WrapOperation(
-        method = "getCurrentlyEnabled",
-        at = @At(value = "INVOKE", target = "Ljava/util/List;copyOf(Ljava/util/Collection;)Ljava/util/List;")
+            method = "getCurrentlyEnabled",
+            at = @At(value = "INVOKE", target = "Ljava/util/List;copyOf(Ljava/util/Collection;)Ljava/util/List;")
     )
     private List<Object> polydium$reuseEnabledCopy(Collection<Object> currentlyEnabled, Operation<List<Object>> original) {
         List<Object> copy = this.polydium$enabledCopy;
@@ -45,8 +45,8 @@ public class MixinDebugEntrySet {
     //?}
 
     @WrapOperation(
-        method = "isCurrentlyEnabled",
-        at = @At(value = "INVOKE", target = "Ljava/util/List;contains(Ljava/lang/Object;)Z")
+            method = "isCurrentlyEnabled",
+            at = @At(value = "INVOKE", target = "Ljava/util/List;contains(Ljava/lang/Object;)Z")
     )
     private boolean polydium$lookupInSet(List<Object> currentlyEnabled, Object location, Operation<Boolean> original) {
         Set<Object> set = this.polydium$enabledSet;

@@ -19,8 +19,8 @@ public abstract class MixinTransitionVertexWrite {
             expect = 0
     )
     private static void polydium$writeVertex(VertexConsumer consumer, Matrix4f matrix, float x, float y, float z, float u, float v,
-                                             int overlay, int blockLight, int skyLight, float normalX, float normalY, float normalZ, int alpha,
-                                             Operation<Void> original) {
+            int overlay, int blockLight, int skyLight, float normalX, float normalY, float normalZ, int alpha,
+            Operation<Void> original) {
         long pointer = DirectVertexBuffers.reserve(consumer, EntityVertex.FORMAT, EntityVertex.STRIDE, 1);
         if (pointer == 0L) {
             original.call(consumer, matrix, x, y, z, u, v, overlay, blockLight, skyLight, normalX, normalY, normalZ, alpha);

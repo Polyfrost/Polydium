@@ -66,7 +66,7 @@ public abstract class MixinGpuProfileFrontendEncoder {
     }
 
     @Inject(method = {"writeToBuffer", "copyToBuffer", "writeToTexture", "copyBufferToTexture", "copyTextureToBuffer", "copyTextureToTexture"},
-        at = @At("RETURN"), require = 0)
+            at = @At("RETURN"), require = 0)
     private void polydium$profileOpEnd(CallbackInfo ci) {
         if (GpuProfiler.recording)
             GpuProfiler.end(this);

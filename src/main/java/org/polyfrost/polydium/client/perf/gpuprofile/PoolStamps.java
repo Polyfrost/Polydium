@@ -59,12 +59,14 @@ final class PoolStamps implements GpuStamps {
 
         if (context instanceof RenderPass pass)
             pass.writeTimestamp(pool, local);
-        else if (context instanceof CommandEncoder commands)
-            commands.writeTimestamp(pool, local);
-        else if (context instanceof VkCommandBuffer buffer)
-            writeRaw(buffer, index, local);
         else
-            encoder.writeTimestamp(pool, local);
+            if (context instanceof CommandEncoder commands)
+                commands.writeTimestamp(pool, local);
+            else
+                if (context instanceof VkCommandBuffer buffer)
+                    writeRaw(buffer, index, local);
+                else
+                    encoder.writeTimestamp(pool, local);
     }
 
     private void writeRaw(VkCommandBuffer buffer, int index, int query) {

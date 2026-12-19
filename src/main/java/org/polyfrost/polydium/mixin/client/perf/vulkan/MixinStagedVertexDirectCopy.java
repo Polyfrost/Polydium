@@ -55,7 +55,7 @@ public abstract class MixinStagedVertexDirectCopy implements VertexCopy.Owner {
     @WrapMethod(method = "uploadDrawsToBuffers")
     private void polydium$writeDirectly(GpuDevice device, List<StagedVertexBuffer.Draw> draws, GpuBuffer vertexGpuBuffer, GpuBuffer indexGpuBuffer, int vertexBufferSize, int indexBufferSize, Operation<Void> original) {
         if (!polydium$isWritable(vertexGpuBuffer)
-            || (indexGpuBuffer != null && !polydium$isWritable(indexGpuBuffer))) {
+                || (indexGpuBuffer != null && !polydium$isWritable(indexGpuBuffer))) {
             original.call(device, draws, vertexGpuBuffer, indexGpuBuffer, vertexBufferSize, indexBufferSize);
             return;
         }
@@ -64,7 +64,7 @@ public abstract class MixinStagedVertexDirectCopy implements VertexCopy.Owner {
             return;
         }
         if (Math.max(vertexBufferSize, indexBufferSize) <= POLYDIUM$SUBDATA_MAX_BYTES
-            && GlSubData.applies(vertexGpuBuffer) && (indexGpuBuffer == null || GlSubData.applies(indexGpuBuffer))) {
+                && GlSubData.applies(vertexGpuBuffer) && (indexGpuBuffer == null || GlSubData.applies(indexGpuBuffer))) {
             this.polydium$uploadWithSubData(draws, vertexGpuBuffer, indexGpuBuffer, vertexBufferSize, indexBufferSize);
             return;
         }

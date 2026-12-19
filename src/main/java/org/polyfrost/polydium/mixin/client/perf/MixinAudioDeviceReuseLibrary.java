@@ -57,7 +57,7 @@ public abstract class MixinAudioDeviceReuseLibrary {
     //?} else {
     /*@WrapMethod(method = "init")
     private void polydium$reuseDevice(String preferredDevice, boolean useHrtf, Operation<Void> original) {
-        String currentDevices = Library.getDefaultDeviceName();
+    String currentDevices = Library.getDefaultDeviceName();
     *///?}
         if (this.polydium$deviceKept) {
             this.polydium$deviceKept = false;

@@ -164,8 +164,9 @@ public final class GpuProfiler {
 
             if (collected && presented)
                 finish(true);
-            else if (++drainFrames > SLOTS * 8)
-                finish(false);
+            else
+                if (++drainFrames > SLOTS * 8)
+                    finish(false);
 
             return;
         }
@@ -481,7 +482,7 @@ public final class GpuProfiler {
 
         if (id < 0) {
             id = keyParts.size();
-            keyParts.add(new long[] {pass, label});
+            keyParts.add(new long[]{pass, label});
             keyIds.put(packed, id);
         }
 

@@ -33,7 +33,7 @@ public abstract class MixinItemVertexBuilderReuse {
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/feature/ItemFeatureRenderer;getVertexBuilder(Lnet/minecraft/client/renderer/rendertype/RenderType;)Lcom/mojang/blaze3d/vertex/VertexConsumer;")
     )
     private VertexConsumer polydium$inline$reuseVertexBuilder(ItemFeatureRenderer renderer, RenderType renderType, Operation<VertexConsumer> original,
-                                                       ItemFeatureRenderer.Submit submit) {
+            ItemFeatureRenderer.Submit submit) {
         if (submit == this.polydium$lastSubmit && renderType == this.polydium$lastRenderType && renderType.canConsolidateConsecutiveGeometry()) {
             return this.polydium$lastVertexBuilder;
         }

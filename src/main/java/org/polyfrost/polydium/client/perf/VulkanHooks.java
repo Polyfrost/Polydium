@@ -14,8 +14,8 @@ import org.polyfrost.polydium.api.PolydiumVulkanHooks;
 
 public final class VulkanHooks {
     private static final PolydiumVulkanHooks[] HOOKS = FabricLoader.getInstance()
-        .getEntrypoints(PolydiumVulkanHooks.ENTRYPOINT, PolydiumVulkanHooks.class)
-        .toArray(PolydiumVulkanHooks[]::new);
+            .getEntrypoints(PolydiumVulkanHooks.ENTRYPOINT, PolydiumVulkanHooks.class)
+            .toArray(PolydiumVulkanHooks[]::new);
 
     private VulkanHooks() {
     }

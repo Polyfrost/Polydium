@@ -43,30 +43,30 @@ public abstract class MixinPreparedLanguage implements ResourceManagerReloadList
     public CompletableFuture<Void> polydium$reload(PreparableReloadListener.PreparationBarrier preparationBarrier, ResourceManager manager, Executor taskExecutor, Executor reloadExecutor/*? if < 1.21.4 {*//*, ProfilerFiller reloadProfiler*//*?}*/) {
         String code = this.currentCode;
         return CompletableFuture.supplyAsync(() -> polydium$prepare(manager, code), taskExecutor)
-            .thenCompose(preparationBarrier::wait)
-            .thenAcceptAsync(prepared -> {
-                //? if >= 1.21.4 {
-                ProfilerFiller reloadProfiler = Profiler.get();
-                //?} else {
-                /*reloadProfiler.startTick();
-                *///?}
-                reloadProfiler.push("listener");
-                this.polydium$prepared = prepared;
-                try {
-                    this.onResourceManagerReload(manager);
-                } finally {
-                    this.polydium$prepared = null;
-                }
-                reloadProfiler.pop();
-                //? if < 1.21.4 {
-                /*reloadProfiler.endTick();
-                *///?}
-            }, reloadExecutor);
+                .thenCompose(preparationBarrier::wait)
+                .thenAcceptAsync(prepared -> {
+                    //? if >= 1.21.4 {
+                    ProfilerFiller reloadProfiler = Profiler.get();
+                    //?} else {
+                    /*reloadProfiler.startTick();
+                    *///?}
+                    reloadProfiler.push("listener");
+                    this.polydium$prepared = prepared;
+                    try {
+                        this.onResourceManagerReload(manager);
+                    } finally {
+                        this.polydium$prepared = null;
+                    }
+                    reloadProfiler.pop();
+                    //? if < 1.21.4 {
+                    /*reloadProfiler.endTick();
+                    *///?}
+                }, reloadExecutor);
     }
 
     @WrapOperation(
-        method = "onResourceManagerReload",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/resources/language/LanguageManager;extractLanguages(Ljava/util/stream/Stream;)Ljava/util/Map;")
+            method = "onResourceManagerReload",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/resources/language/LanguageManager;extractLanguages(Ljava/util/stream/Stream;)Ljava/util/Map;")
     )
     private Map<String, LanguageInfo> polydium$usePreparedLanguages(Stream<PackResources> resourcePacks, Operation<Map<String, LanguageInfo>> original) {
         PreparedLanguage prepared = this.polydium$prepared;
@@ -74,8 +74,8 @@ public abstract class MixinPreparedLanguage implements ResourceManagerReloadList
     }
 
     @WrapOperation(
-        method = "onResourceManagerReload",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/resources/language/ClientLanguage;loadFrom(Lnet/minecraft/server/packs/resources/ResourceManager;Ljava/util/List;Z)Lnet/minecraft/client/resources/language/ClientLanguage;")
+            method = "onResourceManagerReload",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/resources/language/ClientLanguage;loadFrom(Lnet/minecraft/server/packs/resources/ResourceManager;Ljava/util/List;Z)Lnet/minecraft/client/resources/language/ClientLanguage;")
     )
     private ClientLanguage polydium$usePreparedTranslations(ResourceManager resourceManager, List<String> languageStack, boolean defaultRightToLeft, Operation<ClientLanguage> original) {
         PreparedLanguage prepared = this.polydium$prepared;

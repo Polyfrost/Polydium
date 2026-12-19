@@ -41,7 +41,7 @@ public abstract class MixinVulkanLegacyFeatures {
     @Inject(method = "optionalFeatureSets", at = @At("RETURN"))
     private static void polydium$enableWhenPresent(CallbackInfoReturnable<Set<FeatureSet>> cir) {
         cir.getReturnValue().add(new FeatureSet(
-            "KHR Synchronization2", Set.of("VK_KHR_synchronization2"), Set.of(new VulkanFeature(SYNC2_FEATURES_STRUCT, "synchronization2"))
+                "KHR Synchronization2", Set.of("VK_KHR_synchronization2"), Set.of(new VulkanFeature(SYNC2_FEATURES_STRUCT, "synchronization2"))
         ));
     }
 }

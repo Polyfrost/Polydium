@@ -56,19 +56,19 @@ public final class DhLodDepth {
 
     //? if >= 26.3 {
     private static final RenderPipeline PIPELINE = RenderPipeline.builder()
-        .withLocation(Identifier.fromNamespaceAndPath("polydium", "pipeline/dh_lod_depth"))
-        .withBindGroupLayout(BindGroupLayout.builder().withUniform(SAMPLER, UniformType.COMBINED_IMAGE_SAMPLER).build())
-        .withCull(false)
-        .withVertexShader(Identifier.fromNamespaceAndPath("polydium", "core/occlusion_depth"))
-        .withFragmentShader(Identifier.fromNamespaceAndPath("polydium", "core/dh_lod_depth"))
-        .withShaderDefine("REVERSED_DEPTH")
-        //? if >= 26.4 {
-        .withColorTargetState(new ColorTargetState(Optional.empty(), ColorTargetState.WRITE_NONE))
-        //?} else
-        //.withColorTargetState(new ColorTargetState(Optional.empty(), ColorTargetState.DEFAULT.format(), ColorTargetState.WRITE_NONE))
-        .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN, true))
-        .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
-        .build();
+            .withLocation(Identifier.fromNamespaceAndPath("polydium", "pipeline/dh_lod_depth"))
+            .withBindGroupLayout(BindGroupLayout.builder().withUniform(SAMPLER, UniformType.COMBINED_IMAGE_SAMPLER).build())
+            .withCull(false)
+            .withVertexShader(Identifier.fromNamespaceAndPath("polydium", "core/occlusion_depth"))
+            .withFragmentShader(Identifier.fromNamespaceAndPath("polydium", "core/dh_lod_depth"))
+            .withShaderDefine("REVERSED_DEPTH")
+            //? if >= 26.4 {
+            .withColorTargetState(new ColorTargetState(Optional.empty(), ColorTargetState.WRITE_NONE))
+            //?} else
+            //.withColorTargetState(new ColorTargetState(Optional.empty(), ColorTargetState.DEFAULT.format(), ColorTargetState.WRITE_NONE))
+            .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN, true))
+            .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
+            .build();
     //?} else if >= 26.2 {
     /*private static final RenderPipeline PIPELINE = RenderPipeline.builder()
         .withLocation(Identifier.fromNamespaceAndPath("polydium", "pipeline/dh_lod_depth"))
@@ -137,13 +137,13 @@ public final class DhLodDepth {
             Class<?> unsafe = Class.forName("com.seibel.distanthorizons.api.interfaces.IDhApiUnsafeWrapper", false, loader);
             MethodHandles.Lookup lookup = MethodHandles.publicLookup();
             return new MethodHandle[]{
-                lookup.findStaticGetter(delayed, "renderProxy", proxy),
-                lookup.unreflect(proxy.getMethod("getRenderingEngine")),
-                lookup.unreflect(proxy.getMethod("getDhDepthTextureBlazeWrapper")),
-                lookup.unreflect(proxy.getMethod("getDhDepthTextureGlId")),
-                lookup.findGetter(result, "success", boolean.class),
-                lookup.findGetter(result, "payload", Object.class),
-                lookup.findVirtual(unsafe, "getWrappedMcObject", MethodType.methodType(Object.class))
+                    lookup.findStaticGetter(delayed, "renderProxy", proxy),
+                    lookup.unreflect(proxy.getMethod("getRenderingEngine")),
+                    lookup.unreflect(proxy.getMethod("getDhDepthTextureBlazeWrapper")),
+                    lookup.unreflect(proxy.getMethod("getDhDepthTextureGlId")),
+                    lookup.findGetter(result, "success", boolean.class),
+                    lookup.findGetter(result, "payload", Object.class),
+                    lookup.findVirtual(unsafe, "getWrappedMcObject", MethodType.methodType(Object.class))
             };
         } catch (ReflectiveOperationException | LinkageError e) {
             return null;

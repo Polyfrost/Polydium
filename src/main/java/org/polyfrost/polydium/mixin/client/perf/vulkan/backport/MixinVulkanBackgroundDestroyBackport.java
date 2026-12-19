@@ -12,9 +12,9 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 public abstract class MixinVulkanBackgroundDestroyBackport {
     @SuppressWarnings("unchecked")
     @ModifyArg(
-        method = "<init>",
-        at = @At(value = "INVOKE", target = "Lorg/polyfrost/polydium/vulkan/DestructionQueue;<init>(ILorg/polyfrost/polydium/vulkan/DestructionQueue$Destroyer;)V"),
-        index = 1
+            method = "<init>",
+            at = @At(value = "INVOKE", target = "Lorg/polyfrost/polydium/vulkan/DestructionQueue;<init>(ILorg/polyfrost/polydium/vulkan/DestructionQueue$Destroyer;)V"),
+            index = 1
     )
     private DestructionQueue.Destroyer<?> polydium$destroyInBackground(DestructionQueue.Destroyer<?> destroyer) {
         return new BackgroundDestroyer((DestructionQueue.Destroyer<Destroyable>) destroyer);

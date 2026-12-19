@@ -24,7 +24,8 @@ public interface MixinStagedDrawAccessor {
     int polydium$indexOffset();
 
     @Accessor("quadSorting")
-    @Nullable VertexSorting polydium$quadSorting();
+    @Nullable
+    VertexSorting polydium$quadSorting();
 
     @Invoker("indexType")
     IndexType polydium$indexType();

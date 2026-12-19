@@ -33,16 +33,33 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(/*? if >= 1.21.10 {*/BakedSheetGlyph/*?} else {*//*BakedGlyph*//*?}*/.class)
 public abstract class MixinDirectVertexGlyph {
-    @Unique private static final int POLYDIUM_TEXT_STRIDE = 24;
+    @Unique
+    private static final int POLYDIUM_TEXT_STRIDE = 24;
 
-    @Shadow @Final private float left;
-    @Shadow @Final private float right;
-    @Shadow @Final private float up;
-    @Shadow @Final private float down;
-    @Shadow @Final private float u0;
-    @Shadow @Final private float u1;
-    @Shadow @Final private float v0;
-    @Shadow @Final private float v1;
+    @Shadow
+    @Final
+    private float left;
+    @Shadow
+    @Final
+    private float right;
+    @Shadow
+    @Final
+    private float up;
+    @Shadow
+    @Final
+    private float down;
+    @Shadow
+    @Final
+    private float u0;
+    @Shadow
+    @Final
+    private float u1;
+    @Shadow
+    @Final
+    private float v0;
+    @Shadow
+    @Final
+    private float v1;
 
     //? if >= 1.21.4 {
     @WrapOperation(
@@ -53,10 +70,10 @@ public abstract class MixinDirectVertexGlyph {
     private void polydium$inline$writeGlyphIntoTarget(BakedSheetGlyph glyph, boolean italic, float x, float y, float z, Matrix4fc pose,
             //?} else {
             /*at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/font/glyphs/BakedSheetGlyph;render(ZFFFLorg/joml/Matrix4f;Lcom/mojang/blaze3d/vertex/VertexConsumer;IZI)V")
-    )
-    private void polydium$inline$writeGlyphIntoTarget(BakedSheetGlyph glyph, boolean italic, float x, float y, float z, Matrix4f pose,
+            )
+            private void polydium$inline$writeGlyphIntoTarget(BakedSheetGlyph glyph, boolean italic, float x, float y, float z, Matrix4f pose,
             *///?}
-                                               VertexConsumer builder, int color, boolean bold, int light, Operation<Void> original) {
+            VertexConsumer builder, int color, boolean bold, int light, Operation<Void> original) {
         long pointer = DirectVertexBuffers.reserve(builder, GlyphVertex.FORMAT, GlyphVertex.STRIDE, 4);
         if (pointer != 0L) {
             this.polydium$writeQuad(pointer, true, italic, x, y, z, pose, color, bold, light);

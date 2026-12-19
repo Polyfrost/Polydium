@@ -35,7 +35,7 @@ public final class EtfSubmitDataPool {
                 if (fields == 2) {
                     MethodHandles.Lookup lookup = MethodHandles.lookup();
                     mounted = lookup.findStatic(Class.forName(pkg + "ETFState", false, loader), "state", MethodType.methodType(state))
-                        .asType(MethodType.methodType(Object.class));
+                            .asType(MethodType.methodType(Object.class));
                     setBackup = lookup.findSetter(data, "backupState", state).asType(MethodType.methodType(void.class, Object.class, Object.class));
                     getData = lookup.findGetter(data, "data", Map.class).asType(MethodType.methodType(Map.class, Object.class));
                 } else {

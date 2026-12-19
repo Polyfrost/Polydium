@@ -27,8 +27,8 @@ public abstract class MixinVulkanSodium08ChunkRenderer {
 
     @WrapMethod(method = "render")
     private void polydium$renderVulkan(ChunkRenderMatrices matrices, CommandList commandList, ChunkRenderListIterable renderLists,
-                                       TerrainRenderPass renderPass, CameraTransform camera, FogParameters parameters,
-                                       boolean indexedRenderingEnabled, GpuSampler terrainSampler, Operation<Void> original) {
+            TerrainRenderPass renderPass, CameraTransform camera, FogParameters parameters,
+            boolean indexedRenderingEnabled, GpuSampler terrainSampler, Operation<Void> original) {
         if (!VulkanActive.active) {
             original.call(matrices, commandList, renderLists, renderPass, camera, parameters, indexedRenderingEnabled, terrainSampler);
             return;

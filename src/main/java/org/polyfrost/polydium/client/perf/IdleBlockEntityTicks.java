@@ -48,6 +48,6 @@ public final class IdleBlockEntityTicks {
     private static boolean isStillAndAlone(Level level, BlockEntity entity, BaseSpawner spawner) {
         BaseSpawnerSpinAccessor spin = (BaseSpawnerSpinAccessor) spawner;
         return Double.doubleToRawLongBits(spin.polydium$oSpin()) == Double.doubleToRawLongBits(spin.polydium$spin())
-            && !spin.polydium$isNearPlayer(level, entity.getBlockPos());
+                && !spin.polydium$isNearPlayer(level, entity.getBlockPos());
     }
 }

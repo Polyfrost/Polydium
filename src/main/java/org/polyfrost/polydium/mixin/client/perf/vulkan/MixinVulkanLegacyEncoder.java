@@ -62,8 +62,8 @@ public abstract class MixinVulkanLegacyEncoder {
 
     //? if >= 26.4 {
     @WrapOperation(
-        method = "createRenderPass",
-        at = @At(value = "INVOKE", target = "Lorg/lwjgl/vulkan/VK12;vkCmdBeginRenderPass2(Lorg/lwjgl/vulkan/VkCommandBuffer;Lorg/lwjgl/vulkan/VkRenderPassBeginInfo;Lorg/lwjgl/vulkan/VkSubpassBeginInfo;)V")
+            method = "createRenderPass",
+            at = @At(value = "INVOKE", target = "Lorg/lwjgl/vulkan/VK12;vkCmdBeginRenderPass2(Lorg/lwjgl/vulkan/VkCommandBuffer;Lorg/lwjgl/vulkan/VkRenderPassBeginInfo;Lorg/lwjgl/vulkan/VkSubpassBeginInfo;)V")
     )
     private void polydium$profileBeginRenderPass(VkCommandBuffer commandBuffer, VkRenderPassBeginInfo beginInfo, VkSubpassBeginInfo subpassBeginInfo, Operation<Void> original) {
         boolean profiled = GpuProfileFlag.ENABLED && GpuProfiler.recording;
@@ -145,8 +145,8 @@ public abstract class MixinVulkanLegacyEncoder {
     *///?}
 
     @WrapOperation(
-        method = "memoryBarrier(Lorg/lwjgl/vulkan/VkCommandBuffer;Lorg/lwjgl/system/MemoryStack;)V",
-        at = @At(value = "INVOKE", target = "Lorg/lwjgl/vulkan/KHRSynchronization2;vkCmdPipelineBarrier2KHR(Lorg/lwjgl/vulkan/VkCommandBuffer;Lorg/lwjgl/vulkan/VkDependencyInfo;)V")
+            method = "memoryBarrier(Lorg/lwjgl/vulkan/VkCommandBuffer;Lorg/lwjgl/system/MemoryStack;)V",
+            at = @At(value = "INVOKE", target = "Lorg/lwjgl/vulkan/KHRSynchronization2;vkCmdPipelineBarrier2KHR(Lorg/lwjgl/vulkan/VkCommandBuffer;Lorg/lwjgl/vulkan/VkDependencyInfo;)V")
     )
     private static void polydium$legacyBarrier(VkCommandBuffer commandBuffer, VkDependencyInfo info, Operation<Void> original) {
         if (VulkanSync.sync2) {
@@ -157,9 +157,9 @@ public abstract class MixinVulkanLegacyEncoder {
     }
 
     @WrapOperation(
-        method = {"writeTimestamp", "getTimestampNow"},
-        at = @At(value = "INVOKE", target = "Lorg/lwjgl/vulkan/KHRSynchronization2;vkCmdWriteTimestamp2KHR(Lorg/lwjgl/vulkan/VkCommandBuffer;JJI)V"),
-        require = 2
+            method = {"writeTimestamp", "getTimestampNow"},
+            at = @At(value = "INVOKE", target = "Lorg/lwjgl/vulkan/KHRSynchronization2;vkCmdWriteTimestamp2KHR(Lorg/lwjgl/vulkan/VkCommandBuffer;JJI)V"),
+            require = 2
     )
     private void polydium$legacyTimestamp(VkCommandBuffer commandBuffer, long stage, long queryPool, int query, Operation<Void> original) {
         if (VulkanSync.sync2) {

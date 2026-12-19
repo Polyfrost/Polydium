@@ -219,8 +219,8 @@ public final class VulkanDeferral {
             }
             if (attachment.load() && attachment.clearValue() == null) {
                 RenderPassDescriptor.Attachment.ClearValue clear = color
-                    ? new RenderPassDescriptor.Attachment.ClearValue(this.clearColor, 0.0F, (byte) 0)
-                    : new RenderPassDescriptor.Attachment.ClearValue(new Vector4f(), (float) this.clearDepth, (byte) 0);
+                        ? new RenderPassDescriptor.Attachment.ClearValue(this.clearColor, 0.0F, (byte) 0)
+                        : new RenderPassDescriptor.Attachment.ClearValue(new Vector4f(), (float) this.clearDepth, (byte) 0);
                 attachments.set(index, new RenderPassDescriptor.Attachment(view, true, attachment.store(), clear));
             }
             if (color) {
@@ -576,19 +576,19 @@ public final class VulkanDeferral {
         }
         long renderPass = device.renderpassCache().getRenderPass(descriptor.layout(), attachments);
         VkFramebufferCreateInfo framebufferInfo = VkFramebufferCreateInfo.calloc(stack).sType$Default()
-            .renderPass(renderPass)
-            .pAttachments(views)
-            .width(outputWidth(descriptor))
-            .height(outputHeight(descriptor))
-            .layers(1);
+                .renderPass(renderPass)
+                .pAttachments(views)
+                .width(outputWidth(descriptor))
+                .height(outputHeight(descriptor))
+                .layers(1);
         LongBuffer pointer = stack.mallocLong(1);
         VulkanUtils.crashIfFailure(device, VK12.vkCreateFramebuffer(device.vkDevice(), framebufferInfo, null, pointer), "Failed to create VkFramebuffer");
         long framebuffer = pointer.get(0);
         ((VulkanCommandEncoder) (Object) this.host).queueForDestroy(() -> VK12.vkDestroyFramebuffer(device.vkDevice(), framebuffer, null));
         VkRenderPassBeginInfo beginInfo = VkRenderPassBeginInfo.calloc(stack).sType$Default()
-            .renderPass(renderPass)
-            .framebuffer(framebuffer)
-            .renderArea(renderArea);
+                .renderPass(renderPass)
+                .framebuffer(framebuffer)
+                .renderArea(renderArea);
         VK12.vkCmdBeginRenderPass2(commandBuffer, beginInfo, VkSubpassBeginInfo.calloc(stack).sType$Default().contents(VK12.VK_SUBPASS_CONTENTS_INLINE));
     }
     //?} else {
@@ -732,18 +732,18 @@ public final class VulkanDeferral {
 
     private static void layoutBarrier(VkImageMemoryBarrier2 barrier, GpuTexture texture, int oldLayout, int newLayout) {
         int aspect = texture.getFormat().hasColorAspect()
-            ? VK10.VK_IMAGE_ASPECT_COLOR_BIT
-            : VK10.VK_IMAGE_ASPECT_DEPTH_BIT | (hasStencil(texture) ? VK10.VK_IMAGE_ASPECT_STENCIL_BIT : 0);
+                ? VK10.VK_IMAGE_ASPECT_COLOR_BIT
+                : VK10.VK_IMAGE_ASPECT_DEPTH_BIT | (hasStencil(texture) ? VK10.VK_IMAGE_ASPECT_STENCIL_BIT : 0);
         barrier.sType$Default()
-            .srcStageMask(KHRSynchronization2.VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT_KHR)
-            .srcAccessMask(KHRSynchronization2.VK_ACCESS_2_MEMORY_READ_BIT_KHR | KHRSynchronization2.VK_ACCESS_2_MEMORY_WRITE_BIT_KHR)
-            .dstStageMask(KHRSynchronization2.VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT_KHR)
-            .dstAccessMask(KHRSynchronization2.VK_ACCESS_2_MEMORY_READ_BIT_KHR | KHRSynchronization2.VK_ACCESS_2_MEMORY_WRITE_BIT_KHR)
-            .oldLayout(oldLayout)
-            .newLayout(newLayout)
-            .srcQueueFamilyIndex(VK10.VK_QUEUE_FAMILY_IGNORED)
-            .dstQueueFamilyIndex(VK10.VK_QUEUE_FAMILY_IGNORED)
-            .image(((VulkanGpuTexture) texture).vkImage());
+                .srcStageMask(KHRSynchronization2.VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT_KHR)
+                .srcAccessMask(KHRSynchronization2.VK_ACCESS_2_MEMORY_READ_BIT_KHR | KHRSynchronization2.VK_ACCESS_2_MEMORY_WRITE_BIT_KHR)
+                .dstStageMask(KHRSynchronization2.VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT_KHR)
+                .dstAccessMask(KHRSynchronization2.VK_ACCESS_2_MEMORY_READ_BIT_KHR | KHRSynchronization2.VK_ACCESS_2_MEMORY_WRITE_BIT_KHR)
+                .oldLayout(oldLayout)
+                .newLayout(newLayout)
+                .srcQueueFamilyIndex(VK10.VK_QUEUE_FAMILY_IGNORED)
+                .dstQueueFamilyIndex(VK10.VK_QUEUE_FAMILY_IGNORED)
+                .image(((VulkanGpuTexture) texture).vkImage());
         barrier.subresourceRange().aspectMask(aspect).baseMipLevel(0).levelCount(texture.getMipLevels()).baseArrayLayer(0).layerCount(texture.getDepthOrLayers());
     }
 

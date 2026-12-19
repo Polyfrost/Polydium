@@ -18,10 +18,14 @@ import org.spongepowered.asm.mixin.Unique;
 
 @Mixin(Font.class)
 public abstract class MixinPreparedTextCache implements PreparedTextCache.Access {
-    @Unique private static final int POLYDIUM_SHADOW = 1;
-    @Unique private static final int POLYDIUM_INCLUDE_EMPTY = 2;
-    @Unique private static final int POLYDIUM_STRING = 4;
-    @Unique private static final int POLYDIUM_OUTLINE = 8;
+    @Unique
+    private static final int POLYDIUM_SHADOW = 1;
+    @Unique
+    private static final int POLYDIUM_INCLUDE_EMPTY = 2;
+    @Unique
+    private static final int POLYDIUM_STRING = 4;
+    @Unique
+    private static final int POLYDIUM_OUTLINE = 8;
 
     @Unique
     private PreparedTextCache<Font.PreparedText> polydium$preparedTextCache;

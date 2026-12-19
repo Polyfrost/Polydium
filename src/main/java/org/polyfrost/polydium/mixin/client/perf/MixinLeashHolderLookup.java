@@ -12,8 +12,8 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(EntityRenderer.class)
 public abstract class MixinLeashHolderLookup {
     @WrapOperation(
-        method = {"shouldRender", "extractRenderState"},
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Leashable;getLeashHolder()Lnet/minecraft/world/entity/Entity;")
+            method = {"shouldRender", "extractRenderState"},
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Leashable;getLeashHolder()Lnet/minecraft/world/entity/Entity;")
     )
     private Entity polydium$leashHolder(Leashable leashable, Operation<Entity> original) {
         Leashable.LeashData leashData;

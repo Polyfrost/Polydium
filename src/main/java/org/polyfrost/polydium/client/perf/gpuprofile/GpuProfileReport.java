@@ -30,7 +30,7 @@ final class GpuProfileReport {
     }
 
     record Row(String pass, String label, String namespace, double avgMs, double share, double maxMs, double callsPerFrame,
-               double drawsPerFrame) {
+            double drawsPerFrame) {
     }
 
     static String write(GpuProfileSession session, List<String> labels, List<long[]> keyParts) throws IOException {
@@ -40,21 +40,21 @@ final class GpuProfileReport {
 
         if (session.frames == 0)
             return String.format(Locale.ROOT, "GPU profile failed: no frame's GPU timestamps became available (%d recorded, %d skipped). "
-                + "No report was written.", session.recordedFrames, session.skippedFrames);
+                    + "No report was written.", session.recordedFrames, session.skippedFrames);
 
         if (session.samples == 0)
             return String.format(Locale.ROOT, "GPU profile failed: %d frames read back, but no GPU call was timed in any of them. "
-                + "No profiler hook saw a draw on this renderer. No report was written.", session.frames);
+                    + "No profiler hook saw a draw on this renderer. No report was written.", session.frames);
 
         if (measuredMs == 0 && percentileMs(session.gpuSpans, 1.0) == 0)
             return String.format(Locale.ROOT, "GPU profile failed: %d frames read back, but every GPU timestamp was zero (%s, %s). "
-                + "This driver does not report usable GPU timings. No report was written.",
-                session.frames, session.environment.get("gpu"), session.environment.get("driver"));
+                    + "This driver does not report usable GPU timings. No report was written.",
+                    session.frames, session.environment.get("gpu"), session.environment.get("driver"));
 
         List<Row> byKey = rows(session.byKey, frames, measuredMs, id -> labels.get((int) keyParts.get(id)[0]),
-            id -> labels.get((int) keyParts.get(id)[1]), session.passLevel);
+                id -> labels.get((int) keyParts.get(id)[1]), session.passLevel);
         List<Row> byPass = session.passGroups.isEmpty() ? rows(session.byPass, frames, measuredMs, labels::get, id -> "", false)
-            : groupedPasses(session, frames, measuredMs, labels);
+                : groupedPasses(session, frames, measuredMs, labels);
         List<Row> byMod = byNamespace(byKey, measuredMs);
 
         Path dir = FabricLoader.getInstance().getGameDir().resolve("polydium").resolve("gpu-profiles");
@@ -70,8 +70,8 @@ final class GpuProfileReport {
         StringBuilder summary = new StringBuilder();
 
         summary.append(String.format(Locale.ROOT, "GPU profile: %d frames, measured GPU work %.2f ms/frame, first-to-last stamp span %.2f ms "
-            + "(p99 %.2f, includes GPU idle), present call time %.2f ms", session.frames, measuredMs, avgMs(session.gpuSpans),
-            percentileMs(session.gpuSpans, 0.99), avgMs(session.presentWaits)));
+                + "(p99 %.2f, includes GPU idle), present call time %.2f ms", session.frames, measuredMs, avgMs(session.gpuSpans),
+                percentileMs(session.gpuSpans, 0.99), avgMs(session.presentWaits)));
 
         if (session.passLevel)
             summary.append("\nApple GPU: times are per render pass; per-pipeline rows are not per-draw.");
@@ -103,7 +103,7 @@ final class GpuProfileReport {
             String namespace = passLevel && labelName.equals(GpuProfiler.PASS_BEGIN_NAME) ? UNATTRIBUTED : namespace(pass.of(id), labelName);
 
             rows.add(new Row(pass.of(id), labelName, namespace, avg, share(avg, measuredMs),
-                totals.maxFrameNanos[id] / 1e6, (double) totals.calls[id] / frames, (double) totals.draws[id] / frames));
+                    totals.maxFrameNanos[id] / 1e6, (double) totals.calls[id] / frames, (double) totals.draws[id] / frames));
         }
 
         rows.sort(Comparator.comparingDouble(Row::avgMs).reversed());
@@ -140,7 +140,7 @@ final class GpuProfileReport {
             double avg = nanos / 1e6 / frames;
 
             rows.add(new Row(name.toString(), "", namespace(labels.get(root), ""), avg, share(avg, measuredMs),
-                members.size() == 1 ? totals.maxFrameNanos[members.get(0)] / 1e6 : Double.NaN, (double) calls / frames, (double) draws / frames));
+                    members.size() == 1 ? totals.maxFrameNanos[members.get(0)] / 1e6 : Double.NaN, (double) calls / frames, (double) draws / frames));
         });
         rows.sort(Comparator.comparingDouble(Row::avgMs).reversed());
 
@@ -219,8 +219,8 @@ final class GpuProfileReport {
         out.append("====================\n");
         session.environment.forEach((key, value) -> out.append(String.format(Locale.ROOT, "%-12s %s%n", key, value)));
         out.append(String.format(Locale.ROOT, "%-12s %d s requested, %d frames read back (%d recorded, %d skipped, %d over %d samples)%n",
-            "capture", session.request.seconds(), session.frames, session.recordedFrames, session.skippedFrames,
-            session.overflowFrames, GpuProfiler.SAMPLES_PER_FRAME));
+                "capture", session.request.seconds(), session.frames, session.recordedFrames, session.skippedFrames,
+                session.overflowFrames, GpuProfiler.SAMPLES_PER_FRAME));
         out.append('\n');
 
         double cpuMs = avgMs(session.allCpuFrames);
@@ -232,13 +232,13 @@ final class GpuProfileReport {
         out.append(stats("GPU in measured calls", session.measured));
         out.append(stats("Present call time", session.presentWaits));
         out.append(String.format(Locale.ROOT, "%nPresent call time is wall time spent inside swapchain acquire and present (vkAcquireNextImageKHR,%n"
-            + "vkQueuePresentKHR, or the GL buffer swap), per frame in the capture, skipped frames included. It covers vsync and%n"
-            + "compositor waits, but also driver work and scheduling inside those calls.%n"));
+                + "vkQueuePresentKHR, or the GL buffer swap), per frame in the capture, skipped frames included. It covers vsync and%n"
+                + "compositor waits, but also driver work and scheduling inside those calls.%n"));
         out.append("Presented on: ").append(presentThreads(session)).append('\n');
         out.append(String.format(Locale.ROOT, "Incomplete present waits: %d frames, whose present was still running %d frames later; "
-            + "they count only the wait seen by then.%n", session.incompletePresentFrames, GpuProfiler.PRESENT_FRAMES));
+                + "they count only the wait seen by then.%n", session.incompletePresentFrames, GpuProfiler.PRESENT_FRAMES));
         out.append(String.format(Locale.ROOT, "%nAverage FPS %.1f. Measured calls cover %.1f%% of the GPU span; the rest is GPU idle time between "
-            + "submissions plus work no hook saw.%n%n", cpuMs > 0 ? 1000.0 / cpuMs : 0, spanMs > 0 ? measuredMs * 100 / spanMs : 0));
+                + "submissions plus work no hook saw.%n%n", cpuMs > 0 ? 1000.0 / cpuMs : 0, spanMs > 0 ? measuredMs * 100 / spanMs : 0));
 
         table(out, "By render pass", byPass, false, Integer.MAX_VALUE);
         table(out, "By mod (pipeline namespace)", byMod, false, Integer.MAX_VALUE);
@@ -293,7 +293,7 @@ final class GpuProfileReport {
             max = Math.max(max, values.getLong(i));
 
         return String.format(Locale.ROOT, "%-24s %6.2f   %6.2f   %6.2f   %6.2f ms%n", name, avgMs(values), percentileMs(values, 0.5),
-            percentileMs(values, 0.99), max / 1e6);
+                percentileMs(values, 0.99), max / 1e6);
     }
 
     private static void table(StringBuilder out, String title, List<Row> rows, boolean withLabel, int limit) {
@@ -305,7 +305,7 @@ final class GpuProfileReport {
             String name = row.pass.isEmpty() ? row.namespace : withLabel ? row.pass + "  >  " + row.label : row.pass;
 
             out.append(String.format(Locale.ROOT, "    %8.3f  %5.1f%%  %7s  %7.1f  %7.1f  %s%n", row.avgMs, row.share,
-                Double.isNaN(row.maxMs) ? "-" : String.format(Locale.ROOT, "%.2f", row.maxMs), row.callsPerFrame, row.drawsPerFrame, name));
+                    Double.isNaN(row.maxMs) ? "-" : String.format(Locale.ROOT, "%.2f", row.maxMs), row.callsPerFrame, row.drawsPerFrame, name));
         }
 
         if (rows.size() > limit)

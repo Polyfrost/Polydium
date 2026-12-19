@@ -14,6 +14,7 @@ public interface VulkanCommandEncoderInvoker {
     void polydium$endCommandBuffer();
 
     @Accessor("currentCommandBuffer")
-    @Nullable VkCommandBuffer polydium$currentCommandBuffer();
+    @Nullable
+    VkCommandBuffer polydium$currentCommandBuffer();
 }
 //?}

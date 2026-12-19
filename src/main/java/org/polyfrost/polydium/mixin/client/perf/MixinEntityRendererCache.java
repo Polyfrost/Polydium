@@ -22,9 +22,9 @@ public class MixinEntityRendererCache {
     private Map<EntityType<?>, ?> renderers;
 
     @WrapOperation(
-        method = "getRenderer(Lnet/minecraft/world/entity/Entity;)Lnet/minecraft/client/renderer/entity/EntityRenderer;",
-        at = @At(value = "INVOKE", target = "Ljava/util/Map;get(Ljava/lang/Object;)Ljava/lang/Object;"),
-        require = 0
+            method = "getRenderer(Lnet/minecraft/world/entity/Entity;)Lnet/minecraft/client/renderer/entity/EntityRenderer;",
+            at = @At(value = "INVOKE", target = "Ljava/util/Map;get(Ljava/lang/Object;)Ljava/lang/Object;"),
+            require = 0
     )
     private Object polydium$cachedRenderer(Map<?, ?> map, Object type, Operation<Object> original) {
         if (map != this.renderers || !(type instanceof EntityType<?>)) {
@@ -35,9 +35,9 @@ public class MixinEntityRendererCache {
 
     //? if >= 1.21.5 {
     @WrapOperation(
-        method = "getRenderer(Lnet/minecraft/client/renderer/entity/state/EntityRenderState;)Lnet/minecraft/client/renderer/entity/EntityRenderer;",
-        at = @At(value = "INVOKE", target = "Ljava/util/Map;get(Ljava/lang/Object;)Ljava/lang/Object;"),
-        require = 0
+            method = "getRenderer(Lnet/minecraft/client/renderer/entity/state/EntityRenderState;)Lnet/minecraft/client/renderer/entity/EntityRenderer;",
+            at = @At(value = "INVOKE", target = "Ljava/util/Map;get(Ljava/lang/Object;)Ljava/lang/Object;"),
+            require = 0
     )
     private Object polydium$cachedStateRenderer(Map<?, ?> map, Object type, Operation<Object> original) {
         if (map != this.renderers || !(type instanceof EntityType<?>)) {

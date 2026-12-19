@@ -12,10 +12,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Pseudo
 @Mixin(targets = {
-    "xaero.common.graphics.OpenGlHelper",
-    "xaero.map.graphics.OpenGlHelper",
-    "xaero.common.graphics.renderer.multitexture.MultiTextureRenderTypeRendererProvider",
-    "xaero.map.graphics.renderer.multitexture.MultiTextureRenderTypeRendererProvider"
+        "xaero.common.graphics.OpenGlHelper",
+        "xaero.map.graphics.OpenGlHelper",
+        "xaero.common.graphics.renderer.multitexture.MultiTextureRenderTypeRendererProvider",
+        "xaero.map.graphics.renderer.multitexture.MultiTextureRenderTypeRendererProvider"
 }, remap = false)
 public class MixinVulkanXaero {
 

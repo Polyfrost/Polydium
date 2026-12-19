@@ -41,8 +41,8 @@ public class MixinPunchyAnimationMergeCache {
         int defaultsSize = defaults.size();
         for (int i = 0; i < POLYDIUM$SLOTS; i++) {
             if (polydium$primary[i] == primary && polydium$defaults[i] == defaults
-                && polydium$primarySize[i] == primarySize && polydium$defaultsSize[i] == defaultsSize
-                && now - polydium$checkedAt[i] < POLYDIUM$REFRESH_NANOS) {
+                    && polydium$primarySize[i] == primarySize && polydium$defaultsSize[i] == defaultsSize
+                    && now - polydium$checkedAt[i] < POLYDIUM$REFRESH_NANOS) {
                 return polydium$result[i];
             }
         }

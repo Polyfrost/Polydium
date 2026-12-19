@@ -122,7 +122,7 @@ public final class FrameModels {
         private static final int SUBMIT_ARGUMENTS = 7;
     //?} else {
     /*public record Submission(Function<ChunkSectionLayer, RenderType> renderTypes, boolean translucent, List<BlockStateModelPart> parts, Mesh mesh, int[] tints, BlockModelRenderState state) {
-        private static final int SUBMIT_ARGUMENTS = 9;
+    private static final int SUBMIT_ARGUMENTS = 9;
     *///?}
         private static final int FIRST_LIGHT = LightCoordsUtil.pack(3, 11);
         private static final int SECOND_LIGHT = LightCoordsUtil.pack(14, 2);
@@ -181,19 +181,19 @@ public final class FrameModels {
         }
     //?} else {
     /*private record Call(Function<ChunkSectionLayer, RenderType> renderTypes, boolean translucent, List<BlockStateModelPart> parts, Mesh mesh, int[] tints, int lightCoords, int overlayCoords, int outlineColor) {
-        private boolean sameAs(Call other) {
-            if (this.translucent != other.translucent || !this.parts.equals(other.parts) || !Arrays.equals(this.tints, other.tints)) {
-                return false;
-            }
+    private boolean sameAs(Call other) {
+    if (this.translucent != other.translucent || !this.parts.equals(other.parts) || !Arrays.equals(this.tints, other.tints)) {
+    return false;
+    }
 
-            for (ChunkSectionLayer layer : ChunkSectionLayer.values()) {
-                if (this.renderTypes.apply(layer) != other.renderTypes.apply(layer)) {
-                    return false;
-                }
-            }
+    for (ChunkSectionLayer layer : ChunkSectionLayer.values()) {
+    if (this.renderTypes.apply(layer) != other.renderTypes.apply(layer)) {
+    return false;
+    }
+    }
 
-            return true;
-        }
+    return true;
+    }
     *///?}
 
         private boolean passes(BlockModelRenderState state, int lightCoords, int overlayCoords, int outlineColor) {

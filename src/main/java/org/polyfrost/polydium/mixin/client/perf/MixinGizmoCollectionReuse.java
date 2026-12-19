@@ -17,8 +17,8 @@ public class MixinGizmoCollectionReuse {
     private DrawableGizmoPrimitives polydium$alwaysOnTop;
 
     @WrapOperation(
-        method = "finalizeGizmoCollection",
-        at = @At(value = "NEW", target = "()Lnet/minecraft/client/renderer/gizmos/DrawableGizmoPrimitives;", ordinal = 0)
+            method = "finalizeGizmoCollection",
+            at = @At(value = "NEW", target = "()Lnet/minecraft/client/renderer/gizmos/DrawableGizmoPrimitives;", ordinal = 0)
     )
     private DrawableGizmoPrimitives polydium$reuseStandard(Operation<DrawableGizmoPrimitives> original) {
         DrawableGizmoPrimitives kept = this.polydium$standard;
@@ -29,8 +29,8 @@ public class MixinGizmoCollectionReuse {
     }
 
     @WrapOperation(
-        method = "finalizeGizmoCollection",
-        at = @At(value = "NEW", target = "()Lnet/minecraft/client/renderer/gizmos/DrawableGizmoPrimitives;", ordinal = 1)
+            method = "finalizeGizmoCollection",
+            at = @At(value = "NEW", target = "()Lnet/minecraft/client/renderer/gizmos/DrawableGizmoPrimitives;", ordinal = 1)
     )
     private DrawableGizmoPrimitives polydium$reuseAlwaysOnTop(Operation<DrawableGizmoPrimitives> original) {
         DrawableGizmoPrimitives kept = this.polydium$alwaysOnTop;

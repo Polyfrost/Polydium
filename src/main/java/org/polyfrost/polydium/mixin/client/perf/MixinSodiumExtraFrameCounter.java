@@ -14,19 +14,28 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Pseudo
 @Mixin(targets = "me.flashyreese.mods.sodiumextra.client.FrameCounter", remap = false)
 public abstract class MixinSodiumExtraFrameCounter {
-    @Unique private static final long IDLE_NANOS = 2_000_000_000L;
+    @Unique
+    private static final long IDLE_NANOS = 2_000_000_000L;
 
-    @Shadow private double cachedSmoothFps;
-    @Shadow private double cachedAverageFps;
-    @Shadow private double cachedOnePercentLowFps;
-    @Shadow private double cachedPointOnePercentLowFps;
+    @Shadow
+    private double cachedSmoothFps;
+    @Shadow
+    private double cachedAverageFps;
+    @Shadow
+    private double cachedOnePercentLowFps;
+    @Shadow
+    private double cachedPointOnePercentLowFps;
 
-    @Unique private final FrameStats polydium$stats = new FrameStats();
-    @Unique private long polydium$lastRead = System.nanoTime() - IDLE_NANOS;
-    @Unique private boolean polydium$readsSeen;
+    @Unique
+    private final FrameStats polydium$stats = new FrameStats();
+    @Unique
+    private long polydium$lastRead = System.nanoTime() - IDLE_NANOS;
+    @Unique
+    private boolean polydium$readsSeen;
     // markRead goes into every getter that exists, so when all of them do, no read can be missed and
     // Sodium Extra's own onFrame is never needed. Otherwise fall back to it until a read is seen.
-    @Unique private final boolean polydium$readsHooked = polydium$hasGetters(((Object) this).getClass());
+    @Unique
+    private final boolean polydium$readsHooked = polydium$hasGetters(((Object) this).getClass());
 
     @Unique
     private static boolean polydium$hasGetters(Class<?> type) {

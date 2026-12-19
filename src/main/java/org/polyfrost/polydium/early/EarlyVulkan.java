@@ -236,8 +236,9 @@ public final class EarlyVulkan implements LanguageAdapter {
                 continue;
             if (eventPump(frame.group(1), frame.group(2)))
                 belowPump = true;
-            else if (renderFrame(frame.group(1)))
-                return true;
+            else
+                if (renderFrame(frame.group(1)))
+                    return true;
         }
         return false;
     }
@@ -465,10 +466,12 @@ public final class EarlyVulkan implements LanguageAdapter {
             String line = lines.get(i);
             if (line.startsWith("version:"))
                 version = Integer.parseInt(line.substring("version:".length()).trim());
-            else if (line.startsWith(KEY))
-                index = i;
-            else if (line.trim().equals("startedCleanly:false"))
-                return;
+            else
+                if (line.startsWith(KEY))
+                    index = i;
+                else
+                    if (line.trim().equals("startedCleanly:false"))
+                        return;
         }
         //? if >= 26.2 {
         // Older builds let 26.4 save Default over an explicit Vulkan choice; the graphics-api file still holds it.

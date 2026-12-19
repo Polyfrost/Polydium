@@ -37,7 +37,7 @@ public final class SectionStates {
         }
 
         boolean acquire() {
-            for (int refs; (refs = this.get()) >= 0; ) {
+            for (int refs; (refs = this.get()) >= 0;) {
                 if (this.compareAndSet(refs, refs + 1)) {
                     if (!this.retired) {
                         return true;

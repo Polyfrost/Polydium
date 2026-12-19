@@ -342,10 +342,10 @@ public final class OcclusionCuller {
 
                 if (animated[section] != 0 && (hidden[section >>> 6] >>> section & 1L) == 0L)
                     OcclusionDepth.addFrameAnimated(
-                        SectionPos.sectionToBlockCoord(region.getChunkX() + LocalSectionIndex.unpackX(section)),
-                        SectionPos.sectionToBlockCoord(region.getChunkY() + LocalSectionIndex.unpackY(section)),
-                        SectionPos.sectionToBlockCoord(region.getChunkZ() + LocalSectionIndex.unpackZ(section)),
-                        animated[section]);
+                            SectionPos.sectionToBlockCoord(region.getChunkX() + LocalSectionIndex.unpackX(section)),
+                            SectionPos.sectionToBlockCoord(region.getChunkY() + LocalSectionIndex.unpackY(section)),
+                            SectionPos.sectionToBlockCoord(region.getChunkZ() + LocalSectionIndex.unpackZ(section)),
+                            animated[section]);
             }
         }
     }
@@ -494,10 +494,11 @@ public final class OcclusionCuller {
 
         if (yield >= HIGH_YIELD)
             captureBackoff = 1;
-        else if (yieldAverage <= LOW_YIELD)
-            captureBackoff = Math.min(captureBackoff << 1, MAX_BACKOFF);
         else
-            captureBackoff = Math.max(captureBackoff >> 1, 1);
+            if (yieldAverage <= LOW_YIELD)
+                captureBackoff = Math.min(captureBackoff << 1, MAX_BACKOFF);
+            else
+                captureBackoff = Math.max(captureBackoff >> 1, 1);
     }
 
     private static void showAll() {

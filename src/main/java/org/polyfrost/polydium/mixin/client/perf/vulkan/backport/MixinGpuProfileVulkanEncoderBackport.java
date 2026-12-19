@@ -37,7 +37,7 @@ public abstract class MixinGpuProfileVulkanEncoderBackport {
     }
 
     @Inject(method = {"clearColorTexture", "clearColorAndDepthTextures", "clearDepthTexture", "writeToBuffer", "copyToBuffer", "writeToTexture",
-        "copyBufferToTexture", "copyTextureToBuffer", "copyTextureToTexture"}, at = @At("RETURN"), require = 0)
+            "copyBufferToTexture", "copyTextureToBuffer", "copyTextureToTexture"}, at = @At("RETURN"), require = 0)
     private void polydium$profileOpEnd(CallbackInfo ci) {
         if (GpuProfiler.recording)
             GpuProfiler.end(polydium$profiledBuffer);

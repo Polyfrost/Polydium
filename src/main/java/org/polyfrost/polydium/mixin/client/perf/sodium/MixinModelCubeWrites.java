@@ -44,11 +44,11 @@ public abstract class MixinModelCubeWrites {
             expect = 0
     )
     private List<ModelPart.Cube> polydium$writeCuboids(List<ModelPart.Cube> cubes,
-                                                      @Local(argsOnly = true) PoseStack.Pose pose,
-                                                      @Local(argsOnly = true) VertexConsumer builder,
-                                                      @Local(argsOnly = true, ordinal = 0) int lightCoords,
-                                                      @Local(argsOnly = true, ordinal = 1) int overlayCoords,
-                                                      @Local(argsOnly = true, ordinal = 2) int color) {
+            @Local(argsOnly = true) PoseStack.Pose pose,
+            @Local(argsOnly = true) VertexConsumer builder,
+            @Local(argsOnly = true, ordinal = 0) int lightCoords,
+            @Local(argsOnly = true, ordinal = 1) int overlayCoords,
+            @Local(argsOnly = true, ordinal = 2) int color) {
         if (!SodiumModelParts.CUBOIDS) {
             return cubes;
         }
@@ -77,11 +77,11 @@ public abstract class MixinModelCubeWrites {
             expect = 0
     )
     private Collection<ModelPart> polydium$renderChildrenFromArray(Collection<ModelPart> values,
-                                                                   @Local(argsOnly = true) PoseStack poseStack,
-                                                                   @Local(argsOnly = true) VertexConsumer buffer,
-                                                                   @Local(argsOnly = true, ordinal = 0) int lightCoords,
-                                                                   @Local(argsOnly = true, ordinal = 1) int overlayCoords,
-                                                                   @Local(argsOnly = true, ordinal = 2) int color) {
+            @Local(argsOnly = true) PoseStack poseStack,
+            @Local(argsOnly = true) VertexConsumer buffer,
+            @Local(argsOnly = true, ordinal = 0) int lightCoords,
+            @Local(argsOnly = true, ordinal = 1) int overlayCoords,
+            @Local(argsOnly = true, ordinal = 2) int color) {
         if (!SodiumModelParts.CHILD_ARRAYS || this.children.getClass() != Object2ObjectArrayMap.class) {
             return values;
         }

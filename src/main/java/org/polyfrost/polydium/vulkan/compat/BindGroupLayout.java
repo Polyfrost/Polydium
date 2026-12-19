@@ -9,111 +9,111 @@ import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
 public class BindGroupLayout {
-  private final List<String> samplers;
-  private final List<BindGroupLayout.UniformDescription> uniforms;
+    private final List<String> samplers;
+    private final List<BindGroupLayout.UniformDescription> uniforms;
 
-  private BindGroupLayout(final List<String> samplers, final List<BindGroupLayout.UniformDescription> uniforms) {
-    this.samplers = samplers;
-    this.uniforms = uniforms;
-  }
-
-  public static BindGroupLayout.Builder builder() {
-    return new BindGroupLayout.Builder();
-  }
-
-  public List<String> getSamplers() {
-    return this.samplers;
-  }
-
-  public List<BindGroupLayout.UniformDescription> getUniforms() {
-    return this.uniforms;
-  }
-
-  public static List<String> flattenSamplers(final List<BindGroupLayout> bindGroupLayouts) {
-    List<String> flattened = new ArrayList<>();
-
-    for (BindGroupLayout bindGroupLayout : bindGroupLayouts) {
-      flattened.addAll(bindGroupLayout.getSamplers());
+    private BindGroupLayout(final List<String> samplers, final List<BindGroupLayout.UniformDescription> uniforms) {
+        this.samplers = samplers;
+        this.uniforms = uniforms;
     }
 
-    return flattened;
-  }
-
-  public static List<BindGroupLayout.UniformDescription> flattenUniforms(final List<BindGroupLayout> bindGroupLayouts) {
-    List<BindGroupLayout.UniformDescription> flattened = new ArrayList<>();
-
-    for (BindGroupLayout bindGroupLayout : bindGroupLayouts) {
-      flattened.addAll(bindGroupLayout.getUniforms());
+    public static BindGroupLayout.Builder builder() {
+        return new BindGroupLayout.Builder();
     }
 
-    return flattened;
-  }
+    public List<String> getSamplers() {
+        return this.samplers;
+    }
 
-  public static void ensureCompatible(final List<BindGroupLayout> bindGroupLayouts) {
-    Set<String> names = new HashSet<>();
+    public List<BindGroupLayout.UniformDescription> getUniforms() {
+        return this.uniforms;
+    }
 
-    for (int layoutIndex = 0; layoutIndex < bindGroupLayouts.size(); layoutIndex++) {
-      BindGroupLayout bindGroupLayout = bindGroupLayouts.get(layoutIndex);
+    public static List<String> flattenSamplers(final List<BindGroupLayout> bindGroupLayouts) {
+        List<String> flattened = new ArrayList<>();
 
-      for (BindGroupLayout.UniformDescription uniform : bindGroupLayout.getUniforms()) {
-        if (!names.add(uniform.name())) {
-          throw new IllegalArgumentException("Duplicate bind name '" + uniform.name() + "' in bind group layout " + layoutIndex);
+        for (BindGroupLayout bindGroupLayout : bindGroupLayouts) {
+            flattened.addAll(bindGroupLayout.getSamplers());
         }
-      }
 
-      for (String sampler : bindGroupLayout.getSamplers()) {
-        if (!names.add(sampler)) {
-          throw new IllegalArgumentException("Duplicate bind name '" + sampler + "' in bind group layout " + layoutIndex);
+        return flattened;
+    }
+
+    public static List<BindGroupLayout.UniformDescription> flattenUniforms(final List<BindGroupLayout> bindGroupLayouts) {
+        List<BindGroupLayout.UniformDescription> flattened = new ArrayList<>();
+
+        for (BindGroupLayout bindGroupLayout : bindGroupLayouts) {
+            flattened.addAll(bindGroupLayout.getUniforms());
         }
-      }
-    }
-  }
 
-  public static class Builder {
-    private final List<String> samplers = new ArrayList<>();
-    private final List<BindGroupLayout.UniformDescription> uniforms = new ArrayList<>();
-
-    private Builder() {
+        return flattened;
     }
 
-    public BindGroupLayout.Builder withSampler(final String sampler) {
-      this.samplers.add(sampler);
-      return this;
+    public static void ensureCompatible(final List<BindGroupLayout> bindGroupLayouts) {
+        Set<String> names = new HashSet<>();
+
+        for (int layoutIndex = 0; layoutIndex < bindGroupLayouts.size(); layoutIndex++) {
+            BindGroupLayout bindGroupLayout = bindGroupLayouts.get(layoutIndex);
+
+            for (BindGroupLayout.UniformDescription uniform : bindGroupLayout.getUniforms()) {
+                if (!names.add(uniform.name())) {
+                    throw new IllegalArgumentException("Duplicate bind name '" + uniform.name() + "' in bind group layout " + layoutIndex);
+                }
+            }
+
+            for (String sampler : bindGroupLayout.getSamplers()) {
+                if (!names.add(sampler)) {
+                    throw new IllegalArgumentException("Duplicate bind name '" + sampler + "' in bind group layout " + layoutIndex);
+                }
+            }
+        }
     }
 
-    public BindGroupLayout.Builder withUniform(final String name, final UniformType type) {
-      if (type == UniformType.TEXEL_BUFFER) {
-        throw new IllegalArgumentException("Cannot use texel buffer without specifying texture format");
-      } else {
-        this.uniforms.add(new BindGroupLayout.UniformDescription(name, type));
-        return this;
-      }
+    public static class Builder {
+        private final List<String> samplers = new ArrayList<>();
+        private final List<BindGroupLayout.UniformDescription> uniforms = new ArrayList<>();
+
+        private Builder() {
+        }
+
+        public BindGroupLayout.Builder withSampler(final String sampler) {
+            this.samplers.add(sampler);
+            return this;
+        }
+
+        public BindGroupLayout.Builder withUniform(final String name, final UniformType type) {
+            if (type == UniformType.TEXEL_BUFFER) {
+                throw new IllegalArgumentException("Cannot use texel buffer without specifying texture format");
+            } else {
+                this.uniforms.add(new BindGroupLayout.UniformDescription(name, type));
+                return this;
+            }
+        }
+
+        public BindGroupLayout.Builder withUniform(final String name, final UniformType type, final GpuFormat format) {
+            if (type != UniformType.TEXEL_BUFFER) {
+                throw new IllegalArgumentException("Only texel buffer can specify texture format");
+            } else {
+                this.uniforms.add(new BindGroupLayout.UniformDescription(name, format));
+                return this;
+            }
+        }
+
+        public BindGroupLayout build() {
+            return new BindGroupLayout(List.copyOf(this.samplers), List.copyOf(this.uniforms));
+        }
     }
 
-    public BindGroupLayout.Builder withUniform(final String name, final UniformType type, final GpuFormat format) {
-      if (type != UniformType.TEXEL_BUFFER) {
-        throw new IllegalArgumentException("Only texel buffer can specify texture format");
-      } else {
-        this.uniforms.add(new BindGroupLayout.UniformDescription(name, format));
-        return this;
-      }
-    }
+    public record UniformDescription(String name, UniformType type, @Nullable GpuFormat gpuFormat) {
+        public UniformDescription(final String name, final UniformType type) {
+            this(name, type, null);
+            if (type == UniformType.TEXEL_BUFFER) {
+                throw new IllegalArgumentException("Texel buffer needs a texture format");
+            }
+        }
 
-    public BindGroupLayout build() {
-      return new BindGroupLayout(List.copyOf(this.samplers), List.copyOf(this.uniforms));
+        public UniformDescription(final String name, final GpuFormat gpuFormat) {
+            this(name, UniformType.TEXEL_BUFFER, gpuFormat);
+        }
     }
-  }
-
-  public record UniformDescription(String name, UniformType type, @Nullable GpuFormat gpuFormat) {
-    public UniformDescription(final String name, final UniformType type) {
-      this(name, type, null);
-      if (type == UniformType.TEXEL_BUFFER) {
-        throw new IllegalArgumentException("Texel buffer needs a texture format");
-      }
-    }
-
-    public UniformDescription(final String name, final GpuFormat gpuFormat) {
-      this(name, UniformType.TEXEL_BUFFER, gpuFormat);
-    }
-  }
 }

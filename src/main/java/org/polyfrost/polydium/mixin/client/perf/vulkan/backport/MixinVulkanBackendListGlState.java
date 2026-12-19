@@ -10,8 +10,8 @@ import org.spongepowered.asm.mixin.Mixin;
 public class MixinVulkanBackendListGlState {
 
     @WrapMethod(method = {
-        "_enableBlend", "_disableBlend", "_enableDepthTest", "_disableDepthTest",
-        "_enableCull", "_disableCull", "_enableScissorTest", "_disableScissorTest"
+            "_enableBlend", "_disableBlend", "_enableDepthTest", "_disableDepthTest",
+            "_enableCull", "_disableCull", "_enableScissorTest", "_disableScissorTest"
     })
     private static void polydium$skipOnVulkan(Operation<Void> original) {
         if (!VulkanActive.active) original.call();

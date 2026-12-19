@@ -44,15 +44,15 @@ public abstract class MixinVulkanClosedTextureSkip {
     private boolean polydium$skipDraw;
 
     @WrapWithCondition(
-        method = {
-            "drawIndexed(IIIII)V",
-            "multiDrawIndexed(Ljava/nio/IntBuffer;III)V",
-            "drawIndexedIndirect(Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;I)V",
-            "draw(IIII)V",
-            "multiDraw(Ljava/nio/IntBuffer;III)V",
-            "drawIndirect(Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;I)V"
-        },
-        at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/vulkan/VulkanRenderPass;pushDescriptors()V")
+            method = {
+                    "drawIndexed(IIIII)V",
+                    "multiDrawIndexed(Ljava/nio/IntBuffer;III)V",
+                    "drawIndexedIndirect(Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;I)V",
+                    "draw(IIII)V",
+                    "multiDraw(Ljava/nio/IntBuffer;III)V",
+                    "drawIndirect(Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;I)V"
+            },
+            at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/vulkan/VulkanRenderPass;pushDescriptors()V")
     )
     private boolean polydium$refuseClosedTextures(VulkanRenderPass pass) {
         this.polydium$skipDraw = this.anyDescriptorDirty && this.polydium$samplesClosedTexture();
@@ -105,14 +105,14 @@ public abstract class MixinVulkanClosedTextureSkip {
     }
 
     @WrapWithCondition(
-        method = {
-            "drawIndexedIndirect(Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;I)V",
-            "drawIndirect(Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;I)V"
-        },
-        at = {
-            @At(value = "INVOKE", target = "Lorg/lwjgl/vulkan/VK12;vkCmdDrawIndexedIndirect(Lorg/lwjgl/vulkan/VkCommandBuffer;JJII)V"),
-            @At(value = "INVOKE", target = "Lorg/lwjgl/vulkan/VK12;vkCmdDrawIndirect(Lorg/lwjgl/vulkan/VkCommandBuffer;JJII)V")
-        }
+            method = {
+                    "drawIndexedIndirect(Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;I)V",
+                    "drawIndirect(Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;I)V"
+            },
+            at = {
+                    @At(value = "INVOKE", target = "Lorg/lwjgl/vulkan/VK12;vkCmdDrawIndexedIndirect(Lorg/lwjgl/vulkan/VkCommandBuffer;JJII)V"),
+                    @At(value = "INVOKE", target = "Lorg/lwjgl/vulkan/VK12;vkCmdDrawIndirect(Lorg/lwjgl/vulkan/VkCommandBuffer;JJII)V")
+            }
     )
     private boolean polydium$drawIndirect(VkCommandBuffer commandBuffer, long buffer, long offset, int drawCount, int stride) {
         return !this.polydium$skipDraw;

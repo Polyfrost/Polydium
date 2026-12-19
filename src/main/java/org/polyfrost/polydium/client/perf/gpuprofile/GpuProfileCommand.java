@@ -23,10 +23,10 @@ public final class GpuProfileCommand {
 
     public static void register() {
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, context) -> dispatcher.register(
-            literal("polydium").then(literal("gpuprofile")
-                .executes(command -> run(command.getSource(), DEFAULT_SECONDS))
-                .then(argument("seconds", IntegerArgumentType.integer(1, MAX_SECONDS))
-                    .executes(command -> run(command.getSource(), IntegerArgumentType.getInteger(command, "seconds")))))));
+                literal("polydium").then(literal("gpuprofile")
+                        .executes(command -> run(command.getSource(), DEFAULT_SECONDS))
+                        .then(argument("seconds", IntegerArgumentType.integer(1, MAX_SECONDS))
+                                .executes(command -> run(command.getSource(), IntegerArgumentType.getInteger(command, "seconds")))))));
     }
 
     private static int run(FabricClientCommandSource source, int seconds) {

@@ -11,14 +11,14 @@ import com.mojang.blaze3d.pipeline.RenderPipeline;
 import org.polyfrost.polydium.client.perf.SkyFarPlane;
 import org.spongepowered.asm.mixin.injection.At;
 *///?}
-//? if skyboxify && >= 26.3 {
-/*import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline;
-import org.spongepowered.asm.mixin.Unique;
+   //? if skyboxify && >= 26.3 {
+   /*import com.mojang.blaze3d.systems.RenderSystem;
+   import com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline;
+   import org.spongepowered.asm.mixin.Unique;
 
-import java.util.IdentityHashMap;
-import java.util.Map;
-*///?}
+   import java.util.IdentityHashMap;
+   import java.util.Map;
+   *///?}
 
 @Pseudo
 @Mixin(targets = "btw.lowercase.skyboxify.skybox.renderer.SkyFeatureRenderer", remap = false)

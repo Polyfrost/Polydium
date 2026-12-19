@@ -12,9 +12,11 @@ import org.spongepowered.asm.mixin.Shadow;
 @Pseudo
 @Mixin(targets = "net.caffeinemc.mods.sodium.client.world.cloned.ClonedChunkSectionCache", remap = false)
 public abstract class MixinSectionCopyCacheCleanup {
-    @Shadow @Final
+    @Shadow
+    @Final
     private static long MAX_CACHE_DURATION;
-    @Shadow @Final
+    @Shadow
+    @Final
     private Long2ReferenceLinkedOpenHashMap<ClonedChunkSection> positionToEntry;
     @Shadow
     private long time;

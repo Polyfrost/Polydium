@@ -157,9 +157,9 @@ public final class ParticleAirCollision {
 
         boolean matches(int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
             return this.section != null
-                && this.minX == minX && this.minY == minY && this.minZ == minZ
-                && this.maxX == maxX && this.maxY == maxY && this.maxZ == maxZ
-                && this.section.getStates() == this.states && version(this.states) == this.version;
+                    && this.minX == minX && this.minY == minY && this.minZ == minZ
+                    && this.maxX == maxX && this.maxY == maxY && this.maxZ == maxZ
+                    && this.section.getStates() == this.states && version(this.states) == this.version;
         }
 
         void remember(LevelChunkSection section, PalettedContainer<BlockState> states, int version, int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
@@ -217,9 +217,9 @@ public final class ParticleAirCollision {
         if (shape == Shapes.block())
             return box.intersects(x, y, z, x + 1.0, y + 1.0, z + 1.0);
         return !shape.isEmpty()
-            && shape.min(Direction.Axis.X) + x < box.maxX && shape.max(Direction.Axis.X) + x > box.minX
-            && shape.min(Direction.Axis.Y) + y < box.maxY && shape.max(Direction.Axis.Y) + y > box.minY
-            && shape.min(Direction.Axis.Z) + z < box.maxZ && shape.max(Direction.Axis.Z) + z > box.minZ;
+                && shape.min(Direction.Axis.X) + x < box.maxX && shape.max(Direction.Axis.X) + x > box.minX
+                && shape.min(Direction.Axis.Y) + y < box.maxY && shape.max(Direction.Axis.Y) + y > box.minY
+                && shape.min(Direction.Axis.Z) + z < box.maxZ && shape.max(Direction.Axis.Z) + z > box.minZ;
     }
 }
 //?}

@@ -20,16 +20,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Pseudo
 @Mixin(targets = {
-    "xaero.map.graphics.OpenGlHelper",
-    "xaero.map.graphics.TextureUploader",
-    "xaero.map.graphics.TextureUploadBenchmark",
-    "xaero.map.graphics.GpuObjectDeleter",
-    "xaero.map.MapLimiter",
-    "xaero.map.file.export.PNGExporter",
-    "xaero.map.region.MapTileChunk",
-    "xaero.map.highlight.DimensionHighlighterHandler",
-    "xaero.map.region.LeveledRegion",
-    "xaero.map.region.texture.RegionTexture"
+        "xaero.map.graphics.OpenGlHelper",
+        "xaero.map.graphics.TextureUploader",
+        "xaero.map.graphics.TextureUploadBenchmark",
+        "xaero.map.graphics.GpuObjectDeleter",
+        "xaero.map.MapLimiter",
+        "xaero.map.file.export.PNGExporter",
+        "xaero.map.region.MapTileChunk",
+        "xaero.map.highlight.DimensionHighlighterHandler",
+        "xaero.map.region.LeveledRegion",
+        "xaero.map.region.texture.RegionTexture"
 }, remap = false)
 public class MixinVulkanXaeroWorldMap {
 

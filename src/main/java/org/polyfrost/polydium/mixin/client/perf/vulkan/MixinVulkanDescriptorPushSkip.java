@@ -153,15 +153,15 @@ public abstract class MixinVulkanDescriptorPushSkip implements VulkanPassPool.Re
     *///?}
 
     @WrapWithCondition(
-        method = {
-            "drawIndexed(IIIII)V",
-            "multiDrawIndexed(Ljava/nio/IntBuffer;III)V",
-            "drawIndexedIndirect(Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;I)V",
-            "draw(IIII)V",
-            "multiDraw(Ljava/nio/IntBuffer;III)V",
-            "drawIndirect(Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;I)V"
-        },
-        at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/vulkan/VulkanRenderPass;pushDescriptors()V")
+            method = {
+                    "drawIndexed(IIIII)V",
+                    "multiDrawIndexed(Ljava/nio/IntBuffer;III)V",
+                    "drawIndexedIndirect(Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;I)V",
+                    "draw(IIII)V",
+                    "multiDraw(Ljava/nio/IntBuffer;III)V",
+                    "drawIndirect(Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;I)V"
+            },
+            at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/vulkan/VulkanRenderPass;pushDescriptors()V")
     )
     private boolean polydium$pushChangedDescriptors(VulkanRenderPass pass) {
         if (!this.anyDescriptorDirty) {

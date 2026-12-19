@@ -22,9 +22,9 @@ public class MixinBlockEntityRendererCache {
     private Map<BlockEntityType<?>, ?> renderers;
 
     @WrapOperation(
-        method = "getRenderer(Lnet/minecraft/world/level/block/entity/BlockEntity;)Lnet/minecraft/client/renderer/blockentity/BlockEntityRenderer;",
-        at = @At(value = "INVOKE", target = "Ljava/util/Map;get(Ljava/lang/Object;)Ljava/lang/Object;"),
-        require = 0
+            method = "getRenderer(Lnet/minecraft/world/level/block/entity/BlockEntity;)Lnet/minecraft/client/renderer/blockentity/BlockEntityRenderer;",
+            at = @At(value = "INVOKE", target = "Ljava/util/Map;get(Ljava/lang/Object;)Ljava/lang/Object;"),
+            require = 0
     )
     private Object polydium$cachedRenderer(Map<?, ?> map, Object type, Operation<Object> original) {
         if (map != this.renderers || !(type instanceof BlockEntityType<?>)) {

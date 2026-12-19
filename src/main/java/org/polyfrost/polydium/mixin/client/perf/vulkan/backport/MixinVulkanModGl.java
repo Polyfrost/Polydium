@@ -11,8 +11,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 // RawGl already keeps raw OpenGL calls from crashing; these skip whole routines that would only draw its warnings
 @Pseudo
 @Mixin(targets = {
-    "fudge.notenoughcrashes.utils.GlUtil",
-    "me.cortex.voxy.client.VoxyClient"
+        "fudge.notenoughcrashes.utils.GlUtil",
+        "me.cortex.voxy.client.VoxyClient"
 }, remap = false)
 public class MixinVulkanModGl {
 

@@ -8,7 +8,8 @@ import net.minecraft.client.renderer.MappableRingBuffer;
 import java.nio.ByteBuffer;
 
 public interface PersistentRingBuffer {
-@Nullable ByteBuffer polydium$persistentData(GpuBuffer buffer);
+    @Nullable
+    ByteBuffer polydium$persistentData(GpuBuffer buffer);
 
     void polydium$releasePersistentViews();
 

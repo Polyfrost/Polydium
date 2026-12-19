@@ -13,8 +13,8 @@ import java.nio.ByteBuffer;
 @Mixin(VulkanRenderPass.class)
 public abstract class MixinVulkanPushConstantCall {
     @WrapWithCondition(
-        method = "pushConstants",
-        at = @At(value = "INVOKE", target = "Lorg/lwjgl/vulkan/VK12;vkCmdPushConstants(Lorg/lwjgl/vulkan/VkCommandBuffer;JIILjava/nio/ByteBuffer;)V")
+            method = "pushConstants",
+            at = @At(value = "INVOKE", target = "Lorg/lwjgl/vulkan/VK12;vkCmdPushConstants(Lorg/lwjgl/vulkan/VkCommandBuffer;JIILjava/nio/ByteBuffer;)V")
     )
     private boolean polydium$pushThroughDowncall(VkCommandBuffer commandBuffer, long layout, int stageFlags, int offset, ByteBuffer values) {
         return !(PushConstantCall.push(commandBuffer, layout, stageFlags, offset, values));

@@ -101,7 +101,7 @@ public abstract class MixinFrontendRenderPassUniforms implements TextureList.Bin
         byte kind = this.polydium$backendKind;
         if (kind == 0) {
             boolean tracked = this.backend instanceof VulkanRenderPass
-                || "com.mojang.renderpearl.backend.opengl.GlRenderPass".equals(this.backend.getClass().getName()) && !IrisShaders.packInUse();
+                    || "com.mojang.renderpearl.backend.opengl.GlRenderPass".equals(this.backend.getClass().getName()) && !IrisShaders.packInUse();
             kind = this.polydium$backendKind = (byte) (tracked ? 1 : 2);
         }
         return kind == 1;
@@ -160,7 +160,7 @@ public abstract class MixinFrontendRenderPassUniforms implements TextureList.Bin
 
     @WrapOperation(method = "setPipeline", at = @At(value = "INVOKE", target = "Ljava/util/HashMap;forEach(Ljava/util/function/BiConsumer;)V"))
     private void polydium$applyPipelineUniforms(HashMap<String, Object> uniforms, BiConsumer<String, Object> action, Operation<Void> original,
-                                                CompiledRenderPipeline pipeline) {
+            CompiledRenderPipeline pipeline) {
         if (!this.polydium$tracksBackend()) {
             original.call(uniforms, action);
             return;
@@ -180,11 +180,11 @@ public abstract class MixinFrontendRenderPassUniforms implements TextureList.Bin
     }
 
     @WrapOperation(
-        method = "setUniform(Ljava/lang/String;Lcom/mojang/renderpearl/api/textures/GpuTextureView;Lcom/mojang/renderpearl/api/textures/GpuSampler;)V",
-        at = @At(value = "NEW", target = "(Lcom/mojang/renderpearl/api/textures/GpuTextureView;Lcom/mojang/renderpearl/api/textures/GpuSampler;)Lcom/mojang/renderpearl/util/TextureViewAndSampler;")
+            method = "setUniform(Ljava/lang/String;Lcom/mojang/renderpearl/api/textures/GpuTextureView;Lcom/mojang/renderpearl/api/textures/GpuSampler;)V",
+            at = @At(value = "NEW", target = "(Lcom/mojang/renderpearl/api/textures/GpuTextureView;Lcom/mojang/renderpearl/api/textures/GpuSampler;)Lcom/mojang/renderpearl/util/TextureViewAndSampler;")
     )
     private TextureViewAndSampler polydium$reuseBoundTexture(GpuTextureView textureView, GpuSampler sampler, Operation<TextureViewAndSampler> original,
-                                                             String name) {
+            String name) {
         if (!this.polydium$tracksBackend()) {
             return original.call(textureView, sampler);
         }
@@ -201,8 +201,8 @@ public abstract class MixinFrontendRenderPassUniforms implements TextureList.Bin
     }
 
     @ModifyExpressionValue(
-        method = "setUniform(Ljava/lang/String;Ljava/lang/Object;)V",
-        at = @At(value = "INVOKE", target = "Ljava/util/HashMap;put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;")
+            method = "setUniform(Ljava/lang/String;Ljava/lang/Object;)V",
+            at = @At(value = "INVOKE", target = "Ljava/util/HashMap;put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;")
     )
     private Object polydium$compareWithPrevious(Object previous, @Local(argsOnly = true) Object value) {
         this.polydium$sameValue = !this.polydium$settingPipeline && value.equals(previous) && this.polydium$tracksBackend();
@@ -210,8 +210,8 @@ public abstract class MixinFrontendRenderPassUniforms implements TextureList.Bin
     }
 
     @WrapWithCondition(
-        method = "setUniform(Ljava/lang/String;Ljava/lang/Object;)V",
-        at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/api/RenderPassBackend;setUniform(ILjava/lang/Object;)V")
+            method = "setUniform(Ljava/lang/String;Ljava/lang/Object;)V",
+            at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/api/RenderPassBackend;setUniform(ILjava/lang/Object;)V")
     )
     private boolean polydium$storeChangedUniform(RenderPassBackend backend, int index, Object value) {
         boolean same = this.polydium$sameValue;

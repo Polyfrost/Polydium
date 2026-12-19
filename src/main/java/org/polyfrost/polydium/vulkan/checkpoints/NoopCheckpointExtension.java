@@ -7,37 +7,37 @@ import java.util.function.Supplier;
 import org.lwjgl.vulkan.VkCommandBuffer;
 
 public class NoopCheckpointExtension implements CheckpointExtension {
-  public static final NoopCheckpointExtension INSTANCE = new NoopCheckpointExtension();
+    public static final NoopCheckpointExtension INSTANCE = new NoopCheckpointExtension();
 
-  public NoopCheckpointExtension() {
-  }
-
-  @Override
-  public CheckpointExtension.CheckpointStorage createStorage(final VulkanDevice device, final VulkanQueue queue, final int maxFramesInFlight) {
-    return NoopCheckpointExtension.NoopCheckpointStorage.INSTANCE;
-  }
-
-  @Override
-  public List<CheckpointExtension.QueueCheckpoints> retrieveCheckpoints(final boolean isDeviceLost) {
-    return List.of();
-  }
-
-  @Override
-  public void close() {
-  }
-
-  private static class NoopCheckpointStorage implements CheckpointExtension.CheckpointStorage {
-    private static final NoopCheckpointExtension.NoopCheckpointStorage INSTANCE = new NoopCheckpointExtension.NoopCheckpointStorage();
-
-    private NoopCheckpointStorage() {
+    public NoopCheckpointExtension() {
     }
 
     @Override
-    public void rotate() {
+    public CheckpointExtension.CheckpointStorage createStorage(final VulkanDevice device, final VulkanQueue queue, final int maxFramesInFlight) {
+        return NoopCheckpointExtension.NoopCheckpointStorage.INSTANCE;
     }
 
     @Override
-    public void recordCheckpoint(final VkCommandBuffer commandBuffer, final CheckpointExtension.CheckpointType type, final Supplier<String> label) {
+    public List<CheckpointExtension.QueueCheckpoints> retrieveCheckpoints(final boolean isDeviceLost) {
+        return List.of();
     }
-  }
+
+    @Override
+    public void close() {
+    }
+
+    private static class NoopCheckpointStorage implements CheckpointExtension.CheckpointStorage {
+        private static final NoopCheckpointExtension.NoopCheckpointStorage INSTANCE = new NoopCheckpointExtension.NoopCheckpointStorage();
+
+        private NoopCheckpointStorage() {
+        }
+
+        @Override
+        public void rotate() {
+        }
+
+        @Override
+        public void recordCheckpoint(final VkCommandBuffer commandBuffer, final CheckpointExtension.CheckpointType type, final Supplier<String> label) {
+        }
+    }
 }
