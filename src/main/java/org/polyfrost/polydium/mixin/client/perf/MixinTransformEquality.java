@@ -22,6 +22,7 @@ import java.util.Objects;
 /*@Mixin(DynamicUniformStorage.class)
 *///?}
 public class MixinTransformEquality {
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     //? if >= 26.3 {
     @WrapOperation(
             method = "writeData(Lnet/minecraft/client/renderer/DynamicGpuDataStorage$DynamicGpuData;)Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;",

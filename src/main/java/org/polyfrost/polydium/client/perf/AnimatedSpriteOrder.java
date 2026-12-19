@@ -10,9 +10,13 @@ public final class AnimatedSpriteOrder {
     }
 
     public interface Interpolated {
-        boolean polydium$interpolateFrames();
+        default boolean polydium$interpolateFrames() {
+            throw new UnsupportedOperationException();
+        }
 
-        void polydium$interpolateFrames(boolean interpolate);
+        default void polydium$interpolateFrames(boolean interpolate) {
+            throw new UnsupportedOperationException();
+        }
     }
 
     public static ImmutableList<SpriteContents.AnimationState> group(List<SpriteContents.AnimationState> states) {

@@ -37,7 +37,7 @@ public class MixinTierTaggerModeCache {
         throw new AssertionError();
     }
 
-    @SuppressWarnings({"rawtypes", "unchecked"})
+    @SuppressWarnings({"rawtypes", "unchecked"}) // the target method returns a raw Optional
     @WrapMethod(method = "findMode", remap = false, require = 0)
     private static Optional polydium$cachedMode(String id, Operation<Optional> original) {
         if (id == null) return original.call(id);

@@ -67,6 +67,7 @@ public abstract class MixinDynamicGpuDataPersistentWrite {
     private MappableRingBuffer ringBuffer;
 
     //? if >= 26.2 {
+    @SuppressWarnings("UnnecessaryLambda") // one shared Runnable instance is handed over each time
     @Unique
     private static final Runnable POLYDIUM$KEEP_MAPPED = () -> {
     };
@@ -80,6 +81,7 @@ public abstract class MixinDynamicGpuDataPersistentWrite {
     @Unique
     private ByteBuffer polydium$stagedBlock;
 
+    @SuppressWarnings("UnnecessaryLambda") // one shared Runnable instance is handed over each time
     @Unique
     private final Runnable polydium$uploadStaged = () -> GlSubData.write(this.polydium$stagedSlice.buffer(), this.polydium$stagedSlice.offset(), this.polydium$stagedBlock.clear());
     //?} else {
@@ -90,6 +92,7 @@ public abstract class MixinDynamicGpuDataPersistentWrite {
     @Unique
     private GpuBufferSlice polydium$lastSlice;
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @WrapOperation(
             method = POLYDIUM$WRITE_DATA,
             at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/buffers/GpuBuffer;slice(JJ)Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;")
@@ -99,7 +102,8 @@ public abstract class MixinDynamicGpuDataPersistentWrite {
         if (last != null && last.buffer() == buffer && last.offset() == offset && last.length() == length) {
             return last;
         }
-        return this.polydium$lastSlice = original.call(buffer, offset, length);
+        this.polydium$lastSlice = original.call(buffer, offset, length);
+        return this.polydium$lastSlice;
     }
 
     @WrapOperation(method = {"endFrame", "close"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/MappableRingBuffer;close()V"))

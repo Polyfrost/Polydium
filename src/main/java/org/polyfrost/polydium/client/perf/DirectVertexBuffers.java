@@ -28,6 +28,7 @@ public final class DirectVertexBuffers {
     private DirectVertexBuffers() {
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     public static long reserve(Object writer, VertexFormat format, int stride, int vertices) {
         if (writer.getClass() != BufferBuilder.class || !supported()) {
             return 0L;

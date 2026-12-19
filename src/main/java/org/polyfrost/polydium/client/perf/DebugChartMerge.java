@@ -45,6 +45,7 @@ public final class DebugChartMerge {
         }
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     public static boolean hold(GuiRenderState state, GuiElementRenderState element) {
         if (!merging || submitting) {
             return false;
@@ -80,6 +81,7 @@ public final class DebugChartMerge {
         }
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     private static boolean mergeable(ColoredRectangleRenderState first, ColoredRectangleRenderState next) {
         return first.pipeline() == next.pipeline()
                 && Objects.equals(first.textureSetup(), next.textureSetup())

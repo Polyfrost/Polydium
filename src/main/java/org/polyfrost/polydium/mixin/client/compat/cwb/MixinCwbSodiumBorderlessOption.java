@@ -3,7 +3,6 @@ package org.polyfrost.polydium.mixin.client.compat.cwb;
 //? if >= 1.21.11 && sodium {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.llamalad7.mixinextras.sugar.Local;
 import net.caffeinemc.mods.sodium.api.config.option.OptionImpact;
 import net.caffeinemc.mods.sodium.api.config.structure.ConfigBuilder;
 import net.caffeinemc.mods.sodium.api.config.structure.OptionBuilder;
@@ -28,7 +27,7 @@ public abstract class MixinCwbSodiumBorderlessOption {
             at = @At(value = "INVOKE", target = "Lnet/caffeinemc/mods/sodium/api/config/structure/OptionGroupBuilder;addOption(Lnet/caffeinemc/mods/sodium/api/config/structure/OptionBuilder;)Lnet/caffeinemc/mods/sodium/api/config/structure/OptionGroupBuilder;", ordinal = 0),
             require = 0
     )
-    private OptionGroupBuilder polydium$addCaptureFriendlyBorderless(OptionGroupBuilder group, OptionBuilder option, Operation<OptionGroupBuilder> original, @Local(argsOnly = true) ConfigBuilder builder) {
+    private OptionGroupBuilder polydium$addCaptureFriendlyBorderless(OptionGroupBuilder group, OptionBuilder option, Operation<OptionGroupBuilder> original, ConfigBuilder builder) {
         OptionGroupBuilder result = original.call(group, option);
         if (Util.getPlatform() != Util.OS.WINDOWS)
             return result;

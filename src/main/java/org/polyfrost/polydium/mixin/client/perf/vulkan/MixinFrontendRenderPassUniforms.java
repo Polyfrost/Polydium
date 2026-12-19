@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan;
 
+import org.polyfrost.lint.annotations.AllowInjector;
+
 //? if >= 1.21.8 {
 //? if >= 26.3 {
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -7,7 +9,6 @@ import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline;
 import com.mojang.renderpearl.api.textures.GpuSampler;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
@@ -55,6 +56,7 @@ import java.util.Set;
 *///?}
 
 //? if >= 26.3 {
+@AllowInjector.DuckInterface(reason = "Mixin can stand down at runtime; callers check instanceof, which injection makes always true")
 @Mixin(FrontendRenderPass.class)
 public abstract class MixinFrontendRenderPassUniforms implements TextureList.Binder {
     @Unique
@@ -71,6 +73,7 @@ public abstract class MixinFrontendRenderPassUniforms implements TextureList.Bin
     @Final
     protected HashMap<String, Object> uniforms;
 
+    @SuppressWarnings("UnusedVariable") // write-only shadow: setting it updates the target's own state
     @Shadow
     private boolean constantsPushed;
 
@@ -107,6 +110,7 @@ public abstract class MixinFrontendRenderPassUniforms implements TextureList.Bin
         return kind == 1;
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @Override
     public boolean polydium$bindTexture(String name, TextureViewAndSampler binding) {
         if (!this.polydium$tracksBackend()) {
@@ -126,6 +130,7 @@ public abstract class MixinFrontendRenderPassUniforms implements TextureList.Bin
         return this.polydium$pass;
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @WrapMethod(method = "setPipeline")
     private void polydium$inline$skipRebind(CompiledRenderPipeline pipeline, Operation<Void> original) {
         boolean tracked = this.polydium$tracksBackend();
@@ -158,6 +163,7 @@ public abstract class MixinFrontendRenderPassUniforms implements TextureList.Bin
     }
     *///?}
 
+    @SuppressWarnings("NonApiType") // matches the concrete type the target or pool hands over
     @WrapOperation(method = "setPipeline", at = @At(value = "INVOKE", target = "Ljava/util/HashMap;forEach(Ljava/util/function/BiConsumer;)V"))
     private void polydium$applyPipelineUniforms(HashMap<String, Object> uniforms, BiConsumer<String, Object> action, Operation<Void> original,
             CompiledRenderPipeline pipeline) {
@@ -179,6 +185,7 @@ public abstract class MixinFrontendRenderPassUniforms implements TextureList.Bin
         }
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @WrapOperation(
             method = "setUniform(Ljava/lang/String;Lcom/mojang/renderpearl/api/textures/GpuTextureView;Lcom/mojang/renderpearl/api/textures/GpuSampler;)V",
             at = @At(value = "NEW", target = "(Lcom/mojang/renderpearl/api/textures/GpuTextureView;Lcom/mojang/renderpearl/api/textures/GpuSampler;)Lcom/mojang/renderpearl/util/TextureViewAndSampler;")
@@ -204,7 +211,7 @@ public abstract class MixinFrontendRenderPassUniforms implements TextureList.Bin
             method = "setUniform(Ljava/lang/String;Ljava/lang/Object;)V",
             at = @At(value = "INVOKE", target = "Ljava/util/HashMap;put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;")
     )
-    private Object polydium$compareWithPrevious(Object previous, @Local(argsOnly = true) Object value) {
+    private Object polydium$compareWithPrevious(Object previous, String name, Object value) {
         this.polydium$sameValue = !this.polydium$settingPipeline && value.equals(previous) && this.polydium$tracksBackend();
         return previous;
     }
@@ -239,12 +246,14 @@ public abstract class MixinFrontendRenderPassUniforms {
         },
         at = @At(value = "INVOKE", target = "Ljava/util/HashMap;put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;")
     )
+    @SuppressWarnings("NonApiType") // the wrapped call's receiver is a HashMap
     private Object polydium$compareWithPrevious(HashMap<Object, Object> map, Object name, Object value, Operation<Object> original) {
         Object previous = original.call(map, name, value);
         this.polydium$sameValue = value.equals(previous);
         return previous;
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @Inject(method = "setPipeline", at = @At("HEAD"))
     private void polydium$compareWithBound(RenderPipeline pipeline, CallbackInfo ci) {
         this.polydium$samePipeline = pipeline == this.polydium$pipeline;
@@ -304,6 +313,7 @@ public abstract class MixinFrontendRenderPassUniforms {
         },
         at = @At(value = "INVOKE", target = "Ljava/util/HashMap;put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;")
     )
+    @SuppressWarnings("NonApiType") // the wrapped call's receiver is a HashMap
     private Object polydium$compareWithPrevious(HashMap<Object, Object> map, Object name, Object value, Operation<Object> original) {
         Object previous = original.call(map, name, value);
         this.polydium$sameValue = value.equals(previous);

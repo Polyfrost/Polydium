@@ -47,6 +47,7 @@ import java.nio.ByteBuffer;
 import java.util.List;
 import java.util.Optional;
 
+@SuppressWarnings("ReferenceEquality") // identity comparison on purpose
 public final class OutlineScissor {
     public static final int BOX_VALUES = 6;
 
@@ -114,6 +115,7 @@ public final class OutlineScissor {
     /*private static final float[] BOX = new float[BOX_VALUES];
     *///?}
 
+    @SuppressWarnings("UnusedVariable") // only read on some Minecraft versions
     private static final Matrix4f PROJECTION = new Matrix4f();
     private static final Matrix4d MODEL_VIEW = new Matrix4d();
     private static final Matrix4d CLIP = new Matrix4d();
@@ -135,28 +137,44 @@ public final class OutlineScissor {
     }
 
     public interface Passes {
-        List<PostPass> polydium$passes();
+        default List<PostPass> polydium$passes() {
+            throw new UnsupportedOperationException();
+        }
     }
 
     //? if >= 26.2 {
     public interface DrawGroup {
-        List<StagedVertexBuffer.Draw> polydium$draws();
+        default List<StagedVertexBuffer.Draw> polydium$draws() {
+            throw new UnsupportedOperationException();
+        }
 
-        List<PreparedRenderType> polydium$drawRenderTypes();
+        default List<PreparedRenderType> polydium$drawRenderTypes() {
+            throw new UnsupportedOperationException();
+        }
     }
 
     public interface Draw {
-        void polydium$trackOutline();
+        default void polydium$trackOutline() {
+            throw new UnsupportedOperationException();
+        }
 
-        float[] polydium$outlineBoxes();
+        default float[] polydium$outlineBoxes() {
+            throw new UnsupportedOperationException();
+        }
 
-        int polydium$outlineBoxValues();
+        default int polydium$outlineBoxValues() {
+            throw new UnsupportedOperationException();
+        }
     }
 
     public interface ModelView {
-        Matrix4fc polydium$modelView();
+        default Matrix4fc polydium$modelView() {
+            throw new UnsupportedOperationException();
+        }
 
-        void polydium$setModelView(Matrix4fc modelView);
+        default void polydium$setModelView(Matrix4fc modelView) {
+            throw new UnsupportedOperationException();
+        }
     }
     //?}
 
@@ -171,6 +189,7 @@ public final class OutlineScissor {
     }
     //?}
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     public static void useChain(PostChain current) {
         if (current == chain)
             return;
@@ -189,6 +208,7 @@ public final class OutlineScissor {
         state = UNMEASURED;
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     public static void measure(SubmitNodeStorage storage, Map<FeatureRenderPhase<?>, ? extends List<?>> groupsByPhase, FeatureRendererMap renderers) {
         state = UNBOUNDED;
         if (!active() || storage == null || RenderSystem.getProjectionMatrixBuffer() != projectionSlice || hasModPhase(storage, groupsByPhase))
@@ -232,6 +252,7 @@ public final class OutlineScissor {
     }
     *///?}
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     public static void measureVertices(MeshData mesh, float[] boxes, int offset) {
         MeshData.DrawState drawState = mesh.drawState();
         ByteBuffer buffer = mesh.vertexBuffer();
@@ -272,6 +293,7 @@ public final class OutlineScissor {
         boxes[offset + 5] = highZ;
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     public static boolean isOutlineChain(PostChain current) {
         return active() && current == chain;
     }
@@ -345,6 +367,7 @@ public final class OutlineScissor {
         return false;
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     private static boolean isVanillaPhase(SubmitNodeStorage storage, FeatureRenderPhase<?> phase) {
         try {
             for (SubmitNodeCollection collection : storage.getSubmitsPerOrder().values()) {
@@ -374,6 +397,7 @@ public final class OutlineScissor {
         return true;
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     private static boolean includeDraw(StagedVertexBuffer.Draw draw, PreparedRenderType type) {
         if (draw.isEmpty())
             return true;

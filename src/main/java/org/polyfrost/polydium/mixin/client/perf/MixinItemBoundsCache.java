@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.Unique;
 public class MixinItemBoundsCache {
     //? if < 26.1 {
     /*@Unique
-    private static final Matrix4f POLYDIUM_NO_LOCAL_TRANSFORM = new Matrix4f();
+    private static final Matrix4f polydium$NO_LOCAL_TRANSFORM = new Matrix4f();
 
     *///?}
     @Shadow
@@ -42,7 +42,7 @@ public class MixinItemBoundsCache {
         //? if >= 26.1 {
         Matrix4f localTransform = layer.polydium$localTransform();
         //?} else {
-        /*Matrix4f localTransform = POLYDIUM_NO_LOCAL_TRANSFORM;
+        /*Matrix4f localTransform = polydium$NO_LOCAL_TRANSFORM;
         *///?}
         AABB bounds = ItemBoundsCache.find(layer.polydium$extents(), layer.polydium$itemTransform(), leftHand, localTransform);
         if (bounds != null) {

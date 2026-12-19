@@ -11,6 +11,7 @@ import org.lwjgl.vulkan.VkDescriptorSetLayoutBinding;
 import org.lwjgl.vulkan.VkDescriptorSetLayoutCreateInfo;
 import org.lwjgl.vulkan.VkDescriptorSetLayoutBinding.Buffer;
 
+@SuppressWarnings("ArrayRecordComponent") // backported from vanilla's decompiled Vulkan backend and kept close to it
 public record VulkanBindGroupLayout(long handle, List<VulkanBindGroupLayout.Entry> entries, int[] slots) {
     public static final VulkanBindGroupLayout INVALID_LAYOUT = new VulkanBindGroupLayout(0L, List.of());
 

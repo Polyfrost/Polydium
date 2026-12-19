@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.StringJoiner;
+import java.time.ZoneId;
 
 final class GpuProfileReport {
     private static final int TOP_ROWS = 80;
@@ -61,11 +62,11 @@ final class GpuProfileReport {
 
         Files.createDirectories(dir);
 
-        String stem = "gpu-" + LocalDateTime.now().format(FILE_TIME);
+        String stem = "gpu-" + LocalDateTime.now(ZoneId.systemDefault()).format(FILE_TIME);
         Path text = dir.resolve(stem + ".txt");
 
-        Files.writeString(text, text(session, frames, measuredMs, byPass, byKey, byMod), StandardCharsets.UTF_8);
-        Files.writeString(dir.resolve(stem + ".json"), json(session, frames, measuredMs, byPass, byKey, byMod), StandardCharsets.UTF_8);
+        Files.writeString(text, text(session, measuredMs, byPass, byKey, byMod), StandardCharsets.UTF_8);
+        Files.writeString(dir.resolve(stem + ".json"), json(session, measuredMs, byPass, byKey, byMod), StandardCharsets.UTF_8);
 
         StringBuilder summary = new StringBuilder();
 
@@ -212,7 +213,7 @@ final class GpuProfileReport {
         return sorted[Math.max(0, index)] / 1e6;
     }
 
-    private static String text(GpuProfileSession session, int frames, double measuredMs, List<Row> byPass, List<Row> byKey, List<Row> byMod) {
+    private static String text(GpuProfileSession session, double measuredMs, List<Row> byPass, List<Row> byKey, List<Row> byMod) {
         StringBuilder out = new StringBuilder();
 
         out.append("Polydium GPU profile\n");
@@ -314,7 +315,7 @@ final class GpuProfileReport {
         out.append('\n');
     }
 
-    private static String json(GpuProfileSession session, int frames, double measuredMs, List<Row> byPass, List<Row> byKey, List<Row> byMod) {
+    private static String json(GpuProfileSession session, double measuredMs, List<Row> byPass, List<Row> byKey, List<Row> byMod) {
         JsonObject root = new JsonObject();
         JsonObject env = new JsonObject();
 

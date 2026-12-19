@@ -13,13 +13,15 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 
 @Mixin(GuiRenderState.class)
 public class MixinDebugChartMergeState {
-    @Inject(method = /*? if >= 26.1 {*/"addGuiElement"/*?} else {*//*"submitGuiElement"*//*?}*/, at = @At("HEAD"), cancellable = true)
-    private void polydium$holdRectangle(GuiElementRenderState element, CallbackInfo ci) {
-        if (DebugChartMerge.hold((GuiRenderState) (Object) this, element)) {
-            ci.cancel();
+    @WrapMethod(method = /*? if >= 26.1 {*/"addGuiElement"/*?} else {*//*"submitGuiElement"*//*?}*/)
+    private void polydium$inline$holdRectangle(GuiElementRenderState element, Operation<Void> original) {
+        if (!DebugChartMerge.hold((GuiRenderState) (Object) this, element)) {
+            original.call(element);
         }
     }
 

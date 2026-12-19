@@ -28,6 +28,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import org.joml.Quaternionf;
 import org.joml.Quaternionfc;
 *///?}
+import org.polyfrost.lint.annotations.AllowInjector;
 
 @Mixin(value = SkyRenderer.class, priority = 1500)
 public class MixinSkyRenderer {
@@ -58,6 +59,7 @@ public class MixinSkyRenderer {
 
     //? if >= 26.1 {
     @TargetHandler(mixin = "net.irisshaders.iris.mixin.sky.MixinDimensionSpecialEffects", name = "iris$getSunriseColor")
+    @AllowInjector.CancellableInject(reason = "Skips Iris's sunrise handler while the sky is hidden; it targets that handler only")
     @Inject(method = "@MixinSquared:Handler", at = @At("HEAD"), cancellable = true, require = 0, expect = 0)
     //? if >= 26.3 {
     private void polydium$sunriseCancel(RenderPass renderPass, PoseStack poseStack, float sunAngle, Vector4fc color, CallbackInfo irisCi, CallbackInfo ci) {

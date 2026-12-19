@@ -26,6 +26,7 @@ public final class DebugTextCache {
         return copy;
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     public void put(List<String> lines, Object level, long chunk, int flags, long now, String fps) {
         this.lines = new ArrayList<>(lines);
         if (!this.level.refersTo(level)) {

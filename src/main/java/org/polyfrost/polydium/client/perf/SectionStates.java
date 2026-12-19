@@ -27,7 +27,9 @@ public final class SectionStates {
         void polydium$states(Shared states);
     }
 
+    @SuppressWarnings("serial") // never serialized
     public static final class Shared extends AtomicInteger {
+        @SuppressWarnings("serial") // never serialized
         final BlockState[] states;
         private volatile boolean retired;
 

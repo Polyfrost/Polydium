@@ -62,7 +62,7 @@ public final class MoulberryVulkan {
     private static final Object2IntOpenHashMap<GpuTextureView> IDS = new Object2IntOpenHashMap<>();
     private static final IntArrayList GAPS = new IntArrayList();
     private static final IntOpenHashSet NEAREST = new IntOpenHashSet();
-    private static final Map<GpuTexture, GpuTextureView> TEXTURE_VIEWS = new IdentityHashMap<>();
+    private static final IdentityHashMap<GpuTexture, GpuTextureView> TEXTURE_VIEWS = new IdentityHashMap<>();
     private static final Map<String, Mod> MODS = new HashMap<>();
     private static GpuBuffer identity;
 
@@ -291,6 +291,7 @@ public final class MoulberryVulkan {
         }
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     public static RenderTarget composite(RenderTarget main) throws Throwable {
         RenderTarget out = main;
         for (String name : new String[]{"flashback", "axiom"}) {
@@ -539,7 +540,7 @@ public final class MoulberryVulkan {
                 exportJob = lookup.findStaticGetter(Class.forName("com.moulberry.flashback.Flashback"), "EXPORT_JOB", job);
             } catch (ClassNotFoundException | NoSuchMethodException e) {
                 noExportProjection = true;
-                return enabled;
+                return true;
             }
             Object job = exportJob.invoke();
             return job == null || !"ORTHOGRAPHIC".equals(((Enum<?>) exportProjection.invoke(exportSettings.invoke(job))).name());
@@ -687,7 +688,7 @@ public final class MoulberryVulkan {
             this.drawn = null;
             if (RenderSystem.isOnRenderThread()) this.drawOverlay.invoke();
             boolean editor = (boolean) this.isActive.invoke();
-            if (!(editor || this.inGameUi != null && (boolean) this.inGameUi.invoke()) || this.drawn == null) return main;
+            if (!(editor || (this.inGameUi != null && (boolean) this.inGameUi.invoke())) || this.drawn == null) return main;
 
             Window window = Minecraft.getInstance().getWindow();
             this.composite = resize(this.composite, (int) this.windowWidth.invoke(window), (int) this.windowHeight.invoke(window), this.name + " composite");

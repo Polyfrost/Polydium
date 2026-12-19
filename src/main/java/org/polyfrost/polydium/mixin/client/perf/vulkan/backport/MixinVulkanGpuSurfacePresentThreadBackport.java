@@ -51,9 +51,11 @@ public abstract class MixinVulkanGpuSurfacePresentThreadBackport implements Pres
     @Shadow
     private int currentImageIndex;
 
+    @SuppressWarnings("UnusedVariable") // write-only shadow: setting it updates the target's own state
     @Shadow
     private SurfaceException eatenException;
 
+    @SuppressWarnings("UnusedVariable") // write-only shadow: setting it updates the target's own state
     @Shadow
     private boolean swapchainSuboptimal;
 

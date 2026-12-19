@@ -23,6 +23,7 @@ public abstract class MixinIrisForeignProgramBind {
         polydium$switchTo(pipeline.program());
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @Unique
     private static void polydium$switchTo(Object program) {
         IrisProgram previous = polydium$current;

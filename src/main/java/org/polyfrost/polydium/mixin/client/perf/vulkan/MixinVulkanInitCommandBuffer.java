@@ -20,6 +20,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.List;
+import org.polyfrost.lint.annotations.AllowInjector;
 
 @Mixin(VulkanCommandEncoder.class)
 public abstract class MixinVulkanInitCommandBuffer implements VulkanInitCommandBuffer {
@@ -47,6 +48,7 @@ public abstract class MixinVulkanInitCommandBuffer implements VulkanInitCommandB
         return this.polydium$initCommandBuffer;
     }
 
+    @AllowInjector.CancellableInject(reason = "Hands back the shared init command buffer, so vanilla must not begin another")
     @Inject(method = "textureInitCommandBuffer", at = @At("HEAD"), cancellable = true)
     private void polydium$textureInit(CallbackInfoReturnable<VkCommandBuffer> cir) {
         cir.setReturnValue(this.polydium$objectInitCommandBuffer());

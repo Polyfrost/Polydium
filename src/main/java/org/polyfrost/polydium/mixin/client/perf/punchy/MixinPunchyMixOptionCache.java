@@ -54,6 +54,7 @@ public class MixinPunchyMixOptionCache {
         return result;
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @WrapMethod(method = "getMixPreferredOptionForType", remap = false, require = 0)
     private static String polydium$cachedOptionForType(ItemStack stack, String entryType, Operation<String> original) {
         if (stack == null || entryType == null || !RenderSystem.isOnRenderThread()) {

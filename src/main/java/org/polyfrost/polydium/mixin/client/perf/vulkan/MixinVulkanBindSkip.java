@@ -16,6 +16,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
 import java.nio.LongBuffer;
+import org.polyfrost.lint.annotations.AllowInjector;
 
 @Mixin(VulkanRenderPass.class)
 public abstract class MixinVulkanBindSkip {
@@ -30,24 +31,26 @@ public abstract class MixinVulkanBindSkip {
         return VulkanDynamicState.changesPipeline(commandBuffer.address(), pipeline);
     }
 
+    @AllowInjector.OriginalCall(reason = "The binding is issued directly later, so the buffer this would allocate is unused")
     @WrapOperation(method = "setVertexBuffer", at = @At(value = "INVOKE", target = "Lorg/lwjgl/system/MemoryStack;longs(J)Ljava/nio/LongBuffer;"))
     private LongBuffer polydium$skipBindBuffers(MemoryStack stack, long value, Operation<LongBuffer> original) {
         return null;
     }
 
-    @WrapOperation(
+    @WrapWithCondition(
             method = "setVertexBuffer",
             at = @At(value = "INVOKE", target = "Lorg/lwjgl/vulkan/VK12;vkCmdBindVertexBuffers(Lorg/lwjgl/vulkan/VkCommandBuffer;ILjava/nio/LongBuffer;Ljava/nio/LongBuffer;)V")
     )
-    private void polydium$bindVertexBufferDirectly(VkCommandBuffer commandBuffer, int slot, LongBuffer buffers, LongBuffer offsets, Operation<Void> original,
+    private boolean polydium$bindVertexBufferDirectly(VkCommandBuffer commandBuffer, int slot, LongBuffer buffers, LongBuffer offsets,
             @Local MemoryStack stack, @Local(ordinal = 0) long buffer, @Local(ordinal = 1) long offset) {
         if (!this.polydium$bindings.changesVertexBuffer(slot, buffer, offset)) {
-            return;
+            return false;
         }
         long values = stack.nmalloc(Long.BYTES, 2 * Long.BYTES);
         MemoryUtil.memPutLong(values, buffer);
         MemoryUtil.memPutLong(values + Long.BYTES, offset);
         VK10.nvkCmdBindVertexBuffers(commandBuffer, slot, 1, values, values + Long.BYTES);
+        return false;
     }
 
     @WrapWithCondition(

@@ -13,9 +13,8 @@ import org.polyfrost.polydium.client.perf.AnimationFilter;
 import org.spongepowered.asm.mixin.Dynamic;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 
 @Mixin(value = TextureAtlas.class, priority = 1100)
 public abstract class MixinSodiumExtraAnimationLookup {
@@ -26,10 +25,10 @@ public abstract class MixinSodiumExtraAnimationLookup {
     private boolean polydium$animationFilterRead;
 
     @Dynamic("Added to TextureAtlas by Sodium Extra's MixinTextureAtlas (sodium_extra$shouldAnimate on 26.x, shouldAnimate before)")
-    @Inject(method = {"sodium_extra$shouldAnimate", "shouldAnimate"}, at = @At("HEAD"), cancellable = true, remap = false, require = 0)
-    private void polydium$lookUpAnimation(/*? if >= 1.21.11 {*/Identifier/*?} else {*//*ResourceLocation*//*?}*/ name, CallbackInfoReturnable<Boolean> cir) {
+    @WrapMethod(method = {"sodium_extra$shouldAnimate", "shouldAnimate"}, remap = false, require = 0)
+    private boolean polydium$lookUpAnimation(/*? if >= 1.21.11 {*/Identifier/*?} else {*//*ResourceLocation*//*?}*/ name, Operation<Boolean> original) {
         if (name == null)
-            return;
+            return original.call(name);
 
         if (!this.polydium$animationFilterRead) {
             this.polydium$animationFilterRead = true;
@@ -43,7 +42,6 @@ public abstract class MixinSodiumExtraAnimationLookup {
         }
 
         Map<Object, Supplier<Boolean>> filter = this.polydium$animationFilter;
-        if (filter != null)
-            cir.setReturnValue(AnimationFilter.shouldAnimate(filter, name));
+        return filter != null ? AnimationFilter.shouldAnimate(filter, name) : original.call(name);
     }
 }

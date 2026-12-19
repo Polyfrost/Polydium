@@ -21,6 +21,7 @@ public abstract class MixinAtlasScratchView {
     @Unique
     private GpuTextureView polydium$scratchView;
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @WrapOperation(
             method = "uploadInitialContents",
             at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/device/GpuDevice;createTextureView(Lcom/mojang/renderpearl/api/textures/GpuTexture;)Lcom/mojang/renderpearl/api/textures/GpuTextureView;")

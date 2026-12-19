@@ -26,7 +26,7 @@ public class MixinIrisVulkanConfig {
                 .setName("Iris")
                 .setIcon(Identifier.fromNamespaceAndPath("iris", "textures/gui/config-icon-mono.png"))
                 .setColorTheme(builder.createColorTheme().setBaseThemeRGB(-698654))
-                .setVersion(FabricLoader.getInstance().getModContainer("iris").map(c -> c.getMetadata().getVersion().getFriendlyString().split("\\+")[0]).orElse(""))
+                .setVersion(FabricLoader.getInstance().getModContainer("iris").map(c -> c.getMetadata().getVersion().getFriendlyString().split("\\+", -1)[0]).orElse(""))
                 .addPage(builder.createExternalPage()
                         .setName(Component.translatable("options.iris.shaderPackSelection.title"))
                         .setScreenConsumer(parent -> Minecraft.getInstance().setScreen(IrisVulkan.placeholder(parent))));

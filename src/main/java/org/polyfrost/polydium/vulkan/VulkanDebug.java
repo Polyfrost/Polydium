@@ -19,6 +19,7 @@ import org.lwjgl.vulkan.VkInstance;
 import org.lwjgl.vulkan.VkInstanceCreateInfo;
 import org.slf4j.Logger;
 
+@SuppressWarnings({"LabelledBreakTarget", "OperatorPrecedence"}) // backported from vanilla's decompiled Vulkan backend and kept close to it
 public interface VulkanDebug {
     static VulkanDebug create(final int verbosity, final boolean wantsDebugLabels, final Set<String> availableExtensions, final Set<String> enabledExtensions) {
         if ((verbosity > 0 || wantsDebugLabels) && availableExtensions.contains("VK_EXT_debug_utils")) {

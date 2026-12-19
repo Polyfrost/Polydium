@@ -167,7 +167,9 @@ public final class VulkanDynamicState {
 
     //? if >= 26.2 && < 26.3 {
     /*public interface LayoutSlots {
-        int[] polydium$slots();
+        default int[] polydium$slots() {
+            throw new UnsupportedOperationException();
+        }
     }
     *///?}
 

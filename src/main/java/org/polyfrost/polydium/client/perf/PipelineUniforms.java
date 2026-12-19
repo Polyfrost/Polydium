@@ -2,12 +2,20 @@ package org.polyfrost.polydium.client.perf;
 
 //? if >= 1.21.11 {
 public interface PipelineUniforms {
-    String[] polydium$uniformNames();
+    default String[] polydium$uniformNames() {
+        throw new UnsupportedOperationException();
+    }
 
-    int[] polydium$uniformSlots();
+    default int[] polydium$uniformSlots() {
+        throw new UnsupportedOperationException();
+    }
 
-    long polydium$validatedPass();
+    default long polydium$validatedPass() {
+        throw new UnsupportedOperationException();
+    }
 
-    void polydium$validatedPass(long pass);
+    default void polydium$validatedPass(long pass) {
+        throw new UnsupportedOperationException();
+    }
 }
 //?}

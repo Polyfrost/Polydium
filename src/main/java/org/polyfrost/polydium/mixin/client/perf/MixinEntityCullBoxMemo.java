@@ -11,6 +11,7 @@ import net.minecraft.world.phys.AABB;
 import org.polyfrost.polydium.client.perf.CullBoxMemo;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
+import org.polyfrost.lint.annotations.AllowInjector;
 
 @Mixin(Entity.class)
 public abstract class MixinEntityCullBoxMemo implements CullBoxMemo {
@@ -25,6 +26,7 @@ public abstract class MixinEntityCullBoxMemo implements CullBoxMemo {
     @Unique
     private AABB polydium$memoBox;
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @Override
     public AABB polydium$moveCullBox(AABB base, double dx, double dy, double dz) {
         if (!RenderSystem.isOnRenderThread()) {
@@ -45,6 +47,7 @@ public abstract class MixinEntityCullBoxMemo implements CullBoxMemo {
 
     //? if >= 26.3 {
     // AABB.move is pure, so the memo computes misses itself rather than through original
+    @AllowInjector.OriginalCall(reason = "Returns the memoized culling box; the call it replaces allocates one each time")
     @WrapOperation(method = "getInterpolatedBoundingBox", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/phys/AABB;move(DDD)Lnet/minecraft/world/phys/AABB;"))
     private AABB polydium$memoInterpolatedBox(AABB base, double dx, double dy, double dz, Operation<AABB> original) {
         return this.polydium$moveCullBox(base, dx, dy, dz);

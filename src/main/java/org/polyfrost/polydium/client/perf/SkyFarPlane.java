@@ -71,6 +71,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 
+@SuppressWarnings("ReferenceEquality") // identity comparison on purpose
 public final class SkyFarPlane {
     private static final String DEFINE = "POLYDIUM_FAR_PLANE";
     private static final String EXACT_DEFINE = "POLYDIUM_FAR_PLANE_EXACT";
@@ -156,8 +157,8 @@ public final class SkyFarPlane {
         }
     }
 
-    private static final Map<RenderPipeline, RenderPipeline> FAR = new IdentityHashMap<>();
-    private static final Map<RenderPipeline, RenderPipeline> FAR_DEPTH_WRITE = new IdentityHashMap<>();
+    private static final IdentityHashMap<RenderPipeline, RenderPipeline> FAR = new IdentityHashMap<>();
+    private static final IdentityHashMap<RenderPipeline, RenderPipeline> FAR_DEPTH_WRITE = new IdentityHashMap<>();
     public static final String OVERFLOW_SKY_SHADER = "overflowanimations:shaders/core/legacy_sky.vsh";
     private static final String OVERFLOW_SKY_POSITION = "gl_Position = ProjMat * eye;";
 
@@ -306,6 +307,7 @@ public final class SkyFarPlane {
         try {
             Class.forName(className, false, SkyFarPlane.class.getClassLoader());
         } catch (ClassNotFoundException ignored) {
+            // the optional class isn't there, so its integration stays off
         }
     }
 
@@ -530,7 +532,7 @@ public final class SkyFarPlane {
             loadClass(ATMOSPHERICS_COMETS);
             //? if >= 26.1 && < 26.2 {
             /*atmosphericsHooked = PolydiumMixinPlugin.farSkyHooked(AMBIENTFOG_HOOKS)
-                || PolydiumMixinPlugin.farSkyHooked(ATMOSPHERICS_HOOKS) && (!atmosphericsColoredStars() || PolydiumMixinPlugin.farSkyHooked(ATMOSPHERICS_STARS_HOOK));
+                || (PolydiumMixinPlugin.farSkyHooked(ATMOSPHERICS_HOOKS) && (!atmosphericsColoredStars() || PolydiumMixinPlugin.farSkyHooked(ATMOSPHERICS_STARS_HOOK)));
             *///?} else
             atmosphericsHooked = PolydiumMixinPlugin.farSkyHooked(ATMOSPHERICS_HOOKS);
         }
@@ -661,6 +663,7 @@ public final class SkyFarPlane {
         try {
             Class.forName(name, false, SkyFarPlane.class.getClassLoader());
         } catch (ClassNotFoundException ignored) {
+            // the optional class isn't there, so its integration stays off
         }
     }
     //?} else if >= 26.3 {
@@ -685,13 +688,14 @@ public final class SkyFarPlane {
         try {
             Class.forName(name, false, SkyFarPlane.class.getClassLoader());
         } catch (ClassNotFoundException ignored) {
+            // the optional class isn't there, so its integration stays off
         }
     }
 
     public static boolean drawsIntoMain(SkyRenderer renderer) {
         RenderTarget sky = ((SkyRendererAccessor) renderer).polydium$renderTarget();
         RenderTarget main = Minecraft.getInstance().gameRenderer.mainRenderTarget();
-        if (sky == main || sky.getColorTextureView() == main.getColorTextureView() && sky.getDepthTextureView() == main.getDepthTextureView()) {
+        if (sky == main || (sky.getColorTextureView() == main.getColorTextureView() && sky.getDepthTextureView() == main.getDepthTextureView())) {
             return true;
         }
         if (!loggedForeignTarget) {
@@ -768,6 +772,7 @@ public final class SkyFarPlane {
     }
 
     //? if >= 26.3 {
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     public static RenderPass hostPass(GpuTextureView color, GpuTextureView depth) {
         RenderPass host = hostPass;
         if (host == null) {

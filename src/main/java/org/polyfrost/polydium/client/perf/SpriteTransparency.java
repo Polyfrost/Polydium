@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.WeakHashMap;
 *///?}
 
+@SuppressWarnings("EnumOrdinal") // indexes a per-constant lookup table, which is the optimization
 public final class SpriteTransparency {
     //? if < 1.21.5 {
     /*private static final Map<BakedModel, Boolean> MODELS = new WeakHashMap<>();
@@ -22,7 +23,9 @@ public final class SpriteTransparency {
     }
 
     public interface Holder {
-        boolean polydium$hasTranslucent();
+        default boolean polydium$hasTranslucent() {
+            throw new UnsupportedOperationException();
+        }
     }
 
     public static boolean hasTranslucent(TextureAtlasSprite sprite) {

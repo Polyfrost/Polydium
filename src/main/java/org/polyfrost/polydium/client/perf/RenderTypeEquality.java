@@ -14,6 +14,7 @@ public final class RenderTypeEquality {
             return type == null ? 0 : hash(type);
         }
 
+        @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
         @Override
         public boolean equals(PreparedRenderType a, PreparedRenderType b) {
             return a == b || (a != null && b != null && same(a, b));
@@ -23,6 +24,7 @@ public final class RenderTypeEquality {
     private RenderTypeEquality() {
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     public static boolean same(PreparedRenderType a, PreparedRenderType b) {
         //? if >= 26.4 {
         // Iris extends equals with its render wrapper
@@ -52,6 +54,7 @@ public final class RenderTypeEquality {
         return 31 * hash + Objects.hashCode(type.textures());
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     public static boolean sameScissor(ScissorState a, ScissorState b) {
         if (a == b)
             return true;

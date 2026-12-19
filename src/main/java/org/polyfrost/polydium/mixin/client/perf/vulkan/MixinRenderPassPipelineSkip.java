@@ -30,12 +30,13 @@ public abstract class MixinRenderPassPipelineSkip {
         byte kind = this.polydium$backendKind;
         if (kind == 0) {
             boolean tracked = this.backend instanceof VulkanRenderPass
-                || "com.mojang.renderpearl.backend.opengl.GlRenderPass".equals(this.backend.getClass().getName()) && !IrisShaders.packInUse();
+                || ("com.mojang.renderpearl.backend.opengl.GlRenderPass".equals(this.backend.getClass().getName()) && !IrisShaders.packInUse());
             kind = this.polydium$backendKind = (byte) (tracked ? 1 : 2);
         }
         return kind == 1;
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @WrapMethod(method = "setPipeline")
     private void polydium$skipRebind(RenderPipeline pipeline, Operation<Void> original) {
         if (pipeline != null && pipeline == this.polydium$requestedPipeline) {

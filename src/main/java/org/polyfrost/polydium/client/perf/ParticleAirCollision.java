@@ -37,6 +37,7 @@ public final class ParticleAirCollision {
     private ParticleAirCollision() {
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     public static Vec3 collide(Level level, CollisionContext context, AABB box, Vec3 movement, Memo memo) {
         //? if < 26.4 {
         /*if (level.isDebug())
@@ -155,6 +156,7 @@ public final class ParticleAirCollision {
         private PalettedContainer<BlockState> states;
         private int version, minX, minY, minZ, maxX, maxY, maxZ;
 
+        @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
         boolean matches(int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
             return this.section != null
                     && this.minX == minX && this.minY == minY && this.minZ == minZ
@@ -187,15 +189,25 @@ public final class ParticleAirCollision {
     }
 
     public interface Reach {
-        int polydium$paletteVersion();
+        default int polydium$paletteVersion() {
+            throw new UnsupportedOperationException();
+        }
 
-        void polydium$bumpPaletteVersion();
+        default void polydium$bumpPaletteVersion() {
+            throw new UnsupportedOperationException();
+        }
 
-        void polydium$detachPaletteVersion();
+        default void polydium$detachPaletteVersion() {
+            throw new UnsupportedOperationException();
+        }
 
-        int polydium$reachCode();
+        default int polydium$reachCode() {
+            throw new UnsupportedOperationException();
+        }
 
-        void polydium$setReachCode(int code);
+        default void polydium$setReachCode(int code) {
+            throw new UnsupportedOperationException();
+        }
     }
 
     private static boolean mayReachNeighborCells(PalettedContainer<BlockState> states, int paletteVersion, LevelChunkSection section) {
@@ -213,6 +225,7 @@ public final class ParticleAirCollision {
         return state.hasLargeCollisionShape() || state.is(Blocks.MOVING_PISTON);
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     private static boolean mayCollide(VoxelShape shape, AABB box, int x, int y, int z) {
         if (shape == Shapes.block())
             return box.intersects(x, y, z, x + 1.0, y + 1.0, z + 1.0);

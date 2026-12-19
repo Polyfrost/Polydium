@@ -45,19 +45,29 @@ public final class VulkanLegacyRendering {
     public static final boolean FORCE = Boolean.getBoolean("polydium.vulkan.legacyRenderPasses");
 
     public interface Device {
-        boolean polydium$dynamicRendering();
+        default boolean polydium$dynamicRendering() {
+            throw new UnsupportedOperationException();
+        }
 
-        boolean polydium$pushDescriptors();
+        default boolean polydium$pushDescriptors() {
+            throw new UnsupportedOperationException();
+        }
 
-        RenderPassCache polydium$renderPassCache();
+        default RenderPassCache polydium$renderPassCache() {
+            throw new UnsupportedOperationException();
+        }
     }
 
     public interface Encoder {
-        long polydium$allocateDescriptorSet(long setLayout);
+        default long polydium$allocateDescriptorSet(long setLayout) {
+            throw new UnsupportedOperationException();
+        }
     }
 
     public interface Pipeline {
-        long polydium$descriptorSetLayout();
+        default long polydium$descriptorSetLayout() {
+            throw new UnsupportedOperationException();
+        }
     }
 
     private VulkanLegacyRendering() {

@@ -7,6 +7,7 @@ import org.lwjgl.vulkan.VK12;
 import org.lwjgl.vulkan.VkImageSubresourceRange;
 import org.lwjgl.vulkan.VkImageViewCreateInfo;
 
+@SuppressWarnings("MissingOverride") // backported from vanilla's decompiled Vulkan backend and kept close to it
 public class VulkanGpuTextureView extends GpuTextureView implements Destroyable {
     private final VulkanDevice device;
     private final long vkImageView;

@@ -21,7 +21,7 @@ public final class EntityCullLerp {
 
     public static AABB lerp(Entity entity, AABB box) {
         float partialTicks = partialTick;
-        if (Float.isNaN(partialTicks) || entity.xOld == entity.getX() && entity.yOld == entity.getY() && entity.zOld == entity.getZ()) {
+        if (Float.isNaN(partialTicks) || (entity.xOld == entity.getX() && entity.yOld == entity.getY() && entity.zOld == entity.getZ())) {
             return box;
         }
         return ((CullBoxMemo) entity).polydium$moveCullBox(box,

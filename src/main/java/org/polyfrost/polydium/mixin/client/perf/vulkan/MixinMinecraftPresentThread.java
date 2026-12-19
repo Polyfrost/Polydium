@@ -259,7 +259,7 @@ public abstract class MixinMinecraftPresentThread {
         if (this.surfaceIsInvalid || this.window.isIconified())
             return;
         //?} else {
-        /*if (this.windowSurfaceNeedsReconfiguring || this.windowSurface.isSuboptimal() && !this.surfaceIsInvalid) {
+        /*if (this.windowSurfaceNeedsReconfiguring || (this.windowSurface.isSuboptimal() && !this.surfaceIsInvalid)) {
             int[] width = new int[1];
             int[] height = new int[1];
 

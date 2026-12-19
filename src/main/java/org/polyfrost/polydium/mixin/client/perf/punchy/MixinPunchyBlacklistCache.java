@@ -21,6 +21,7 @@ public class MixinPunchyBlacklistCache {
     @Unique
     private static final Reference2ObjectOpenHashMap<Item, String> polydium$matches = new Reference2ObjectOpenHashMap<>();
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @WrapMethod(method = "findBlacklistMatch", remap = false, require = 0)
     private static String polydium$cachedBlacklistMatch(ItemStack stack, Operation<String> original) {
         if (stack == null || stack.isEmpty() || !RenderSystem.isOnRenderThread()) return original.call(stack);

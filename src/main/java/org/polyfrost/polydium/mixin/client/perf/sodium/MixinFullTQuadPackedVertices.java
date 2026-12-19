@@ -14,6 +14,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import org.polyfrost.lint.annotations.AllowInjector;
 
 @Pseudo
 @Mixin(targets = "net.caffeinemc.mods.sodium.client.render.chunk.translucent_sorting.quad.FullTQuad", remap = false)
@@ -30,14 +32,16 @@ public abstract class MixinFullTQuadPackedVertices {
     private int[] polydium$packed;
 
     // Skips original on purpose: vertices are packed in initVertices and only unpacked on demand
+    @AllowInjector.OriginalCall(reason = "Keeps vertices packed until something reads them; building them here is the cost")
     @WrapOperation(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/caffeinemc/mods/sodium/client/render/chunk/vertex/format/ChunkVertexEncoder$Vertex;uninitializedQuad()[Lnet/caffeinemc/mods/sodium/client/render/chunk/vertex/format/ChunkVertexEncoder$Vertex;"))
     private ChunkVertexEncoder.Vertex[] polydium$deferVertices(Operation<ChunkVertexEncoder.Vertex[]> original) {
         return null;
     }
 
-    @Inject(method = "initVertices", at = @At("HEAD"), cancellable = true)
-    private void polydium$packVertices(ChunkVertexEncoder.Vertex[] source, CallbackInfo ci) {
+    @WrapMethod(method = "initVertices")
+    private void polydium$inline$packVertices(ChunkVertexEncoder.Vertex[] source, Operation<Void> original) {
         if (this.vertices != null) {
+            original.call((Object) source);
             return;
         }
         int[] packed = new int[4 * STRIDE];
@@ -53,7 +57,6 @@ public abstract class MixinFullTQuadPackedVertices {
             packed[o + 7] = v.light;
         }
         this.polydium$packed = packed;
-        ci.cancel();
     }
 
     @Inject(method = "getVertexPositions", at = @At("HEAD"))

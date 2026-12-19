@@ -75,6 +75,7 @@ public final class OcclusionCuller {
     private static final AtomicInteger NEXT_BAND = new AtomicInteger(REPROJECT_BANDS);
     private static final AtomicInteger DONE_BANDS = new AtomicInteger(REPROJECT_BANDS);
     private static final AtomicInteger QUEUED_HELPERS = new AtomicInteger();
+    @SuppressWarnings("UnnecessaryLambda") // one shared Runnable instance is handed over each time
     private static final Runnable CLAIM_BANDS = () -> {
         QUEUED_HELPERS.decrementAndGet();
         claimBands();
@@ -195,6 +196,7 @@ public final class OcclusionCuller {
         return FORCE || GpuWaitMeter.cullingPays();
     }
 
+    @SuppressWarnings("UnusedVariable") // only read on some Minecraft versions
     private static void update(ChunkRenderListIterable lists, ChunkRenderMatrices matrices, double cameraX, double cameraY, double cameraZ) {
         //? if >= 26.1 && < 26.2 {
         /*float depthScale = RenderSystem.getDevice().isZZeroToOne() ? 1.0F : 0.5F;

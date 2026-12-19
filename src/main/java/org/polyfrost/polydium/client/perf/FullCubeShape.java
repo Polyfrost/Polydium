@@ -12,6 +12,7 @@ public final class FullCubeShape {
     private FullCubeShape() {
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     public static VoxelShape canonical(VoxelShape face) {
         if (face == Shapes.block() || face.isEmpty()) {
             return face;

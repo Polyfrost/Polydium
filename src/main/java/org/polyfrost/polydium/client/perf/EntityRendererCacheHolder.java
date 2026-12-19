@@ -6,13 +6,18 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import java.util.Map;
 
 public interface EntityRendererCacheHolder {
-    Entry polydium$getRendererCache();
+    default Entry polydium$getRendererCache() {
+        throw new UnsupportedOperationException();
+    }
 
-    void polydium$setRendererCache(Entry entry);
+    default void polydium$setRendererCache(Entry entry) {
+        throw new UnsupportedOperationException();
+    }
 
     record Entry(Map<?, ?> source, Object renderer) {
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     static Object lookup(Object owner, Map<?, ?> source, Object key, Operation<Object> original) {
         EntityRendererCacheHolder holder = (EntityRendererCacheHolder) owner;
         Entry entry = holder.polydium$getRendererCache();

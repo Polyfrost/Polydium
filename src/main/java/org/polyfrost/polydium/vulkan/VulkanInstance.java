@@ -23,12 +23,10 @@ import org.lwjgl.vulkan.VkLayerProperties;
 import org.lwjgl.vulkan.VkExtensionProperties.Buffer;
 import org.slf4j.Logger;
 
+@SuppressWarnings({"cast", "unchecked"}) // backported from vanilla's decompiled Vulkan backend and kept close to it
 public class VulkanInstance implements AutoCloseable {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final String APPLICATION_NAME = "Minecraft Java Edition";
     private static final int APPLICATION_VERSION = SharedConstants.getCurrentVersion().dataVersion().version();
-    private static final String ENGINE_NAME = "MinecraftJE";
-    private static final int ENGINE_VERSION = 0;
     private final Set<String> enabledExtensions = new HashSet<>();
     private final VkInstance vkInstance;
     private final VulkanDebug debug;

@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.polyfrost.lint.annotations.AllowInjector;
+
 import org.polyfrost.polydium.client.PolydiumToggles;
 import org.polyfrost.polydium.client.perf.HiddenReloadOverlay;
 
@@ -27,6 +29,7 @@ import org.spongepowered.asm.mixin.Unique;
 import java.util.Optional;
 import java.util.function.Consumer;
 
+@AllowInjector.DuckInterface(reason = "Mixin can stand down at runtime; callers check instanceof, which injection makes always true")
 @Mixin(LoadingOverlay.class)
 public abstract class MixinHideReloadOverlay implements HiddenReloadOverlay {
     @Shadow
@@ -135,6 +138,7 @@ public abstract class MixinHideReloadOverlay implements HiddenReloadOverlay {
         *///?}
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @Unique
     private boolean polydium$isShown() {
         //? if >= 26.2 {

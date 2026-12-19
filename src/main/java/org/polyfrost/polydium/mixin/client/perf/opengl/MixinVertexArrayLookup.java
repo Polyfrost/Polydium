@@ -20,6 +20,7 @@ public abstract class MixinVertexArrayLookup {
     @Unique
     private Object polydium$lastArray;
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @WrapOperation(method = "bindVertexArray", at = @At(value = "INVOKE", target = "Ljava/util/Arrays;asList([Ljava/lang/Object;)Ljava/util/List;"))
     private List<?> polydium$skipKey(Object[] bindings, Operation<List<?>> original) {
         return bindings == polydium$lastBindings ? null : original.call((Object) bindings);
@@ -40,6 +41,7 @@ public abstract class MixinVertexArrayLookup {
         return array;
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @WrapOperation(method = "bindVertexArray", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/opengl/GlStateManager;_glBindVertexArray(I)V", ordinal = 1))
     private void polydium$inline$bindIfChanged(int id, Operation<Void> original, VertexFormat[] bindings, GpuBufferSlice[] buffers, VertexArrayCache.VertexArray lastBound) {
         if (lastBound != polydium$lastArray) {

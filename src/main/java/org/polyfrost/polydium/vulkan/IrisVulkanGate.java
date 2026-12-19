@@ -54,6 +54,7 @@ public final class IrisVulkanGate {
     return field(transformer.get(null), "processor");
   }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
   static Object field(Object owner, String name) throws ReflectiveOperationException {
     for (int hop = 0; hop < 4; hop++) {
       Object delegate = null;

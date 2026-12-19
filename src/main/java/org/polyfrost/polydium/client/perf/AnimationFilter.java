@@ -9,7 +9,7 @@ public final class AnimationFilter {
     private AnimationFilter() {
     }
 
-    @SuppressWarnings("unchecked")
+    @SuppressWarnings("unchecked") // the settings come from another mod's untyped map
     public static Map<Object, Supplier<Boolean>> invert(Object lists) {
         if (!(lists instanceof Map<?, ?> map))
             return null;

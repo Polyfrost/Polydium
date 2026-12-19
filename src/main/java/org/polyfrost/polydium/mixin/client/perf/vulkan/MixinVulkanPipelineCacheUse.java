@@ -3,7 +3,6 @@ package org.polyfrost.polydium.mixin.client.perf.vulkan;
 //? if >= 26.2 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.renderpearl.backend.vulkan.VulkanDevice;
 import com.mojang.renderpearl.backend.vulkan.VulkanRenderPipeline;
 import org.lwjgl.vulkan.VkAllocationCallbacks;
@@ -28,7 +27,7 @@ public abstract class MixinVulkanPipelineCacheUse {
             allow = 2
             *///?}
     )
-    private static int polydium$usePipelineCache(VkDevice vkDevice, long pipelineCache, VkGraphicsPipelineCreateInfo.Buffer createInfos, VkAllocationCallbacks allocator, LongBuffer pipelines, Operation<Integer> original, @Local(argsOnly = true) VulkanDevice device) {
+    private static int polydium$usePipelineCache(VkDevice vkDevice, long pipelineCache, VkGraphicsPipelineCreateInfo.Buffer createInfos, VkAllocationCallbacks allocator, LongBuffer pipelines, Operation<Integer> original, VulkanDevice device) {
         return ((VulkanPipelineCache.Holder) device).polydium$pipelineCache().createPipelines(vkDevice, createInfos, allocator, pipelines, original);
     }
 }

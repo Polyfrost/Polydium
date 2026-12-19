@@ -47,6 +47,7 @@ public final class UnifontCache {
     private record Key(Identifier hexFile, List<?> sizeOverrides) {
     }
 
+    @SuppressWarnings("ArrayRecordComponent") // the record only carries the array; nothing compares it by content
     private record Entry(byte[] digest, UnihexProvider provider) {
     }
 }

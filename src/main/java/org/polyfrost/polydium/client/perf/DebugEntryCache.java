@@ -58,6 +58,7 @@ public final class DebugEntryCache {
 
     private static final class Recording implements DebugScreenDisplayer {
         private static final Object PRIORITY = new Object();
+        @SuppressWarnings("UnusedVariable") // only read on some Minecraft versions
         private static final Object REGULAR = new Object();
 
         private final List<Object> lines = new ArrayList<>();
@@ -160,7 +161,7 @@ public final class DebugEntryCache {
             this.target.addToGroup(group, line);
         }
 
-        @SuppressWarnings("unchecked")
+        @SuppressWarnings("unchecked") // the recorded entries keep the types they were added with
         void replay(DebugScreenDisplayer displayer) {
             for (int i = 0, size = this.lines.size(); i < size; i += 2) {
                 Object kind = this.lines.get(i);

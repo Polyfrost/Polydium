@@ -89,6 +89,7 @@ public final class PresentThread {
         return mode == GpuSurface.PresentMode.IMMEDIATE || mode == GpuSurface.PresentMode.MAILBOX;
     }
 
+    @SuppressWarnings("ThreadPriorityCheck") // deliberate scheduling hint for a frame-critical worker
     public static void handOff(VulkanQueue.Submission submission) {
         GpuSurface surface = armed;
 
@@ -174,6 +175,7 @@ public final class PresentThread {
         }
     }
 
+    @SuppressWarnings("StaticAssignmentOfThrowable") // hands the present thread's failure to the render thread
     public static void drain() {
         if (Thread.currentThread() == worker)
             return;
@@ -259,6 +261,7 @@ public final class PresentThread {
         }
     }
 
+    @SuppressWarnings("StaticAssignmentOfThrowable") // hands the present thread's failure to the render thread
     private static void work() {
         while (running) {
             Runnable next = job;

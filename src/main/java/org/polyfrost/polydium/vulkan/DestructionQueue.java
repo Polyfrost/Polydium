@@ -3,6 +3,7 @@ package org.polyfrost.polydium.vulkan;
 import it.unimi.dsi.fastutil.objects.ReferenceArrayList;
 import it.unimi.dsi.fastutil.objects.ReferenceList;
 
+@SuppressWarnings({"cast", "rawtypes", "unchecked"}) // backported from vanilla's decompiled Vulkan backend and kept close to it
 public class DestructionQueue<T> implements AutoCloseable {
     private final DestructionQueue.Destroyer<T> destroyCallback;
     private final ReferenceList<ReferenceArrayList<T>> destructionQueues;

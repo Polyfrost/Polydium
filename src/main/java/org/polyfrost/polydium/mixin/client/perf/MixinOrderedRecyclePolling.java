@@ -9,9 +9,11 @@ import org.spongepowered.asm.mixin.injection.At;
 import java.util.Iterator;
 import java.util.List;
 import java.util.function.Predicate;
+import org.polyfrost.lint.annotations.AllowInjector;
 
 @Mixin(targets = "net.minecraft.client.renderer.StagedVertexBuffer$GpuBufferPool")
 public class MixinOrderedRecyclePolling {
+    @AllowInjector.OriginalCall(reason = "Polls in order and stops early; the full scan it replaces is the cost")
     @WrapOperation(
             method = "tryRecycleBuffers",
             at = @At(value = "INVOKE", target = "Ljava/util/List;removeIf(Ljava/util/function/Predicate;)Z")

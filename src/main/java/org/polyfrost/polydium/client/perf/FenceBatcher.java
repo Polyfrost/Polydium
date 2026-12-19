@@ -72,7 +72,8 @@ public final class FenceBatcher {
                 glFlush.run();
                 epoch++;
             }
-            return b.signaled = b.fence.awaitCompletion(timeout);
+            b.signaled = b.fence.awaitCompletion(timeout);
+        return b.signaled;
         }
 
         @Override

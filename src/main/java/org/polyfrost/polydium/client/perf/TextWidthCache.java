@@ -7,7 +7,9 @@ public final class TextWidthCache {
     private static final int MAX_LENGTH = 256;
 
     public interface Access {
-        void polydium$enableWidthCache();
+        default void polydium$enableWidthCache() {
+            throw new UnsupportedOperationException();
+        }
     }
 
     private final HashMap<String, Integer> widths = new HashMap<>();

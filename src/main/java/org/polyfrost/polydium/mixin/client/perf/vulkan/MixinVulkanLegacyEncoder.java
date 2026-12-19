@@ -40,6 +40,7 @@ public abstract class MixinVulkanLegacyEncoder {
     @Unique
     private static final Logger polydium$LOGGER = LogUtils.getLogger();
 
+    @SuppressWarnings("UnusedVariable") // only read on some Minecraft versions
     @Shadow
     @Final
     private VulkanDevice device;

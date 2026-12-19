@@ -19,6 +19,7 @@ public final class PushConstantCall {
     private PushConstantCall() {
     }
 
+    @SuppressWarnings("restricted") // a direct native call is the whole point of this class
     private static MethodHandle link() {
         try {
             if (ValueLayout.ADDRESS.byteSize() != Long.BYTES) {

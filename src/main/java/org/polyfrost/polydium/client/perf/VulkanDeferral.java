@@ -67,8 +67,10 @@ import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.function.Supplier;
 
+@SuppressWarnings("ReferenceEquality") // identity comparison on purpose
 public final class VulkanDeferral {
     private final Host host;
+    @SuppressWarnings("UnusedVariable") // only read on some Minecraft versions
     private static int nvidia;
     private final PendingRanges pendingRanges = new PendingRanges();
     private int deferDepth;
@@ -150,6 +152,7 @@ public final class VulkanDeferral {
         }
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     public void touched(GpuTexture texture) {
         if (texture != null && (texture == this.clearColorTexture || texture == this.clearDepthTexture)) {
             this.flushClears();
@@ -162,6 +165,7 @@ public final class VulkanDeferral {
         this.flushBarrier();
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     public void deferDepthClear(GpuTexture depthTexture, double clearDepth) {
         if (GpuProfileFlag.ENABLED)
             GpuProfiler.discard();
@@ -176,6 +180,7 @@ public final class VulkanDeferral {
         this.clearDepth = clearDepth;
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     public void deferColorClear(GpuTexture colorTexture, Vector4fc clearColor) {
         if (GpuProfileFlag.ENABLED)
             GpuProfiler.discard();
@@ -188,6 +193,7 @@ public final class VulkanDeferral {
         this.clearColor = new Vector4f(clearColor);
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     public void deferPairedDepthClear(GpuTexture depthTexture, double clearDepth) {
         if (GpuProfileFlag.ENABLED)
             GpuProfiler.discard();
@@ -275,6 +281,7 @@ public final class VulkanDeferral {
     }
     *///?}
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     public VulkanRenderPass continueSuspendedPass(RenderPassDescriptor descriptor) {
         if (!this.canContinue(descriptor)) {
             if (RenderPassStats.ENABLED && this.suspendedPass != null) {
@@ -373,6 +380,7 @@ public final class VulkanDeferral {
         return true;
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     public void sampled(GpuTextureView view) {
         RenderPassDescriptor descriptor = this.openDescriptor;
         if (descriptor == null) {
@@ -437,6 +445,7 @@ public final class VulkanDeferral {
         this.barrierPending = true;
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     private boolean canContinue(RenderPassDescriptor descriptor) {
         RenderPassDescriptor previous = this.suspendedDescriptor;
         if (this.suspendedPass == null || this.barrierPending) {
@@ -747,6 +756,7 @@ public final class VulkanDeferral {
         barrier.subresourceRange().aspectMask(aspect).baseMipLevel(0).levelCount(texture.getMipLevels()).baseArrayLayer(0).layerCount(texture.getDepthOrLayers());
     }
 
+    @SuppressWarnings("UnusedMethod") // only called on some Minecraft versions
     private static boolean released(GpuTexture texture) {
         //? if >= 26.2 {
         return texture.isClosed() && ((MixinVulkanTextureViewsAccessor) texture).polydium$views() == 0;
@@ -766,6 +776,7 @@ public final class VulkanDeferral {
         return GpuProfiler.label("clear" + name);
     }
 
+    @SuppressWarnings("UnusedVariable") // only read on some Minecraft versions
     private static boolean hasStencil(GpuTexture texture) {
         //? if >= 26.2 {
         return texture.getFormat().hasStencilAspect();
@@ -865,6 +876,7 @@ public final class VulkanDeferral {
         return descriptor.attachments().getFirst().textureView().getHeight(0);
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     private static boolean attaches(RenderPassDescriptor descriptor, GpuTexture texture) {
         if (texture == null) {
             return false;
@@ -921,6 +933,7 @@ public final class VulkanDeferral {
     }
     *///?}
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     private static boolean coversTexture(GpuTextureView view, GpuTexture texture, RenderArea area) {
         return view.texture() == texture && texture.getMipLevels() == 1 && view.baseMipLevel() == 0 && view.mipLevels() == 1 && area.fillsTexture(view);
     }

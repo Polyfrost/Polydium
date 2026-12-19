@@ -19,6 +19,7 @@ public class MixinGlowSpectatorCache {
     @Unique
     private boolean polydium$spectator;
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @WrapOperation(
             method = "shouldEntityAppearGlowing",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isSpectator()Z")

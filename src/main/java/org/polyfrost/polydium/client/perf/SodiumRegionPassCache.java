@@ -11,6 +11,7 @@ public final class SodiumRegionPassCache {
     private final Object[] slotsA = new Object[PASSES];
     private final Object[] slotsB = new Object[PASSES];
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     public Object[] slotsFor(Map<?, ?> map) {
         if (map == this.mapA) {
             return this.slotsA;

@@ -1,12 +1,12 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
 //? if < 26.3 {
-/*import com.llamalad7.mixinextras.sugar.Local;
+/*import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.mojang.blaze3d.platform.InputConstants;
+//? if >= 1.21.9
+import com.mojang.blaze3d.platform.Window;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /^*
  * Mods that check whether a keybind is "physically down" (PolySprint, wWaypoints, ...) pass the bound key's
@@ -16,11 +16,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  ^/
 @Mixin(InputConstants.class)
 public abstract class MixinUnboundKeyPoll {
-    @Inject(method = "isKeyDown", at = @At("HEAD"), cancellable = true)
-    private static void polydium$unboundKeyIsUp(CallbackInfoReturnable<Boolean> cir, @Local(argsOnly = true) int key) {
-        if (key < 0) {
-            cir.setReturnValue(false);
-        }
+    @WrapMethod(method = "isKeyDown")
+    private static boolean polydium$inline$unboundKeyIsUp(/^? if >= 1.21.9 {^/Window/^?} else {^//^long^//^?}^/ window, int key, Operation<Boolean> original) {
+        return key >= 0 && original.call(window, key);
     }
 }
 *///?}

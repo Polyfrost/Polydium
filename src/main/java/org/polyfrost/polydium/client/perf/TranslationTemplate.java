@@ -19,6 +19,7 @@ public final class TranslationTemplate {
     private TranslationTemplate() {
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     public static Object[] parts(String template, Object percent, Function<String, Object> literal) {
         Object[] parts = CACHE.get(template);
         if (parts == null) {

@@ -15,6 +15,7 @@ import org.polyfrost.polydium.vulkan.VulkanActive;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.polyfrost.lint.annotations.AllowInjector;
 
 @Mixin(value = GuiRenderer.class, priority = 1500)
 public class MixinVulkanOwoBlur {
@@ -23,6 +24,7 @@ public class MixinVulkanOwoBlur {
     @Final
     private List<?> draws;
 
+    @AllowInjector.OriginalCall(reason = "Splits owo's draw range around blur draws, so each part is drawn by its own call")
     @WrapMethod(method = "executeDrawRange")
     private void polydium$splitAtBlur(
             Supplier<String> label, RenderTarget mainRenderTarget, GpuBufferSlice fogBuffer, GpuBufferSlice dynamicTransforms, GpuBuffer indexBuffer,

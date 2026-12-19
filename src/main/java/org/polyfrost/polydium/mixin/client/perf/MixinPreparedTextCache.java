@@ -24,6 +24,7 @@ public abstract class MixinPreparedTextCache implements PreparedTextCache.Access
     private static final int POLYDIUM_INCLUDE_EMPTY = 2;
     @Unique
     private static final int POLYDIUM_STRING = 4;
+    @SuppressWarnings("UnusedVariable") // only read on some Minecraft versions
     @Unique
     private static final int POLYDIUM_OUTLINE = 8;
 

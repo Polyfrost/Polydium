@@ -22,9 +22,13 @@ public final class NameTagReuse {
     }
 
     public interface Memo {
-        Component polydium$reuseNameTag(Component nameTag);
+        default Component polydium$reuseNameTag(Component nameTag) {
+            throw new UnsupportedOperationException();
+        }
 
-        Component polydium$reuseScoreText(Component scoreText);
+        default Component polydium$reuseScoreText(Component scoreText) {
+            throw new UnsupportedOperationException();
+        }
     }
 
     public static boolean matches(Component remembered, Component fresh) {
@@ -72,6 +76,7 @@ public final class NameTagReuse {
         return true;
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     public static int width(Font font, MutableComponent component) {
         long frame = PerfClock.frame;
         int current = FontGeneration.get();

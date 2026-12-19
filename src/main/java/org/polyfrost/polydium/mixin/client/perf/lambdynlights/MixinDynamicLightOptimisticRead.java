@@ -72,6 +72,7 @@ public abstract class MixinDynamicLightOptimisticRead {
                     if (polydium$sourcesStamp.validate(stamp))
                         return getLightmapWithDynamicLight(dynamicLevel, lightmap);
                 } catch (RuntimeException ignored) {
+                    // best effort: a failure here only means the optional feature stays off
                 }
             }
         }

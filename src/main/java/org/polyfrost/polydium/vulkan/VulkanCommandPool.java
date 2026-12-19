@@ -9,9 +9,8 @@ import org.lwjgl.vulkan.VkCommandBuffer;
 import org.lwjgl.vulkan.VkCommandBufferAllocateInfo;
 import org.lwjgl.vulkan.VkCommandPoolCreateInfo;
 
+@SuppressWarnings("cast") // backported from vanilla's decompiled Vulkan backend and kept close to it
 public class VulkanCommandPool implements Destroyable {
-    private static final int BUFFER_ALLOC_COUNT = 32;
-    private static final int HANDLE_BUFFER_BLOCK_SIZE = 512;
     private final VulkanDevice device;
     private final long commandPool;
     private PointerBuffer allocatedBuffers;

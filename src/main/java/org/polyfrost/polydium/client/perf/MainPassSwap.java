@@ -49,6 +49,7 @@ public final class MainPassSwap {
         return pass;
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     public static RenderPass reclaim(RenderPass pass) {
         RenderPass current = pass == replaced && taken != null ? taken : pass;
 

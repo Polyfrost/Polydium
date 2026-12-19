@@ -71,6 +71,7 @@ public abstract class MixinParticleFastExtract extends Particle {
         }
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @Unique
     private boolean polydium$extractFast(QuadParticleRenderState state, Camera camera, float partialTick) {
         SingleQuadParticle self = (SingleQuadParticle) (Object) this;

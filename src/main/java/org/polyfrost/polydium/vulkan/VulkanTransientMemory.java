@@ -31,11 +31,9 @@ import org.lwjgl.vulkan.VkMemoryType;
 import org.lwjgl.vulkan.VkPhysicalDeviceMemoryProperties;
 import org.lwjgl.vulkan.VkBufferCopy.Buffer;
 
+@SuppressWarnings({"EffectivelyPrivate", "rawtypes", "unchecked"}) // backported from vanilla's decompiled Vulkan backend and kept close to it
 public class VulkanTransientMemory implements TransientMemory, Destroyable {
-    private static final long BLOCK_SIZE = 524288L;
-    private static final long MAX_CPU_ALIGNMENT = 16L;
     private static final long MAX_GPU_ALIGNMENT = Long.highestOneBit(9223372036854775807L);
-    private static final int BUFFER_USAGE_BITS = 471;
     private final VulkanDevice device;
     private final VulkanCommandEncoder encoder;
     private final boolean useDeviceMemoryForMappedGpuStaging;
@@ -200,6 +198,7 @@ public class VulkanTransientMemory implements TransientMemory, Destroyable {
         this.submitIndex++;
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     private void recordGpuMappedCopy(final VulkanTransientMemory.TransferPair block) {
         if (block.cpu() != block.gpu()) {
             assert block.cpu().size == block.gpu().size;

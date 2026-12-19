@@ -21,6 +21,7 @@ import org.lwjgl.util.spvc.SpvcReflectedResource.Buffer;
 import org.lwjgl.vulkan.VK12;
 import org.lwjgl.vulkan.VkShaderModuleCreateInfo;
 
+@SuppressWarnings({"StatementSwitchToExpressionSwitch", "cast"}) // backported from vanilla's decompiled Vulkan backend and kept close to it
 public record IntermediaryShaderModule(
         String name,
         @Nullable ByteBuffer spirv,

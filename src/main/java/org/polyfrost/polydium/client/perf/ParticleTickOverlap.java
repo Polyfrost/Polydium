@@ -77,6 +77,7 @@ public final class ParticleTickOverlap {
             CompletableFuture.runAsync(() -> p.awaitQuiescence(Long.MAX_VALUE, TimeUnit.NANOSECONDS), p).join();
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     public static boolean isTickPool(ForkJoinPool p) {
         return p == pool && p != null;
     }
@@ -104,6 +105,7 @@ public final class ParticleTickOverlap {
             if (fn != 0)
                 JNI.invokeI(QOS_CLASS_USER_INTERACTIVE, 0, fn);
         } catch (Throwable ignored) {
+            // best effort: a failure here only means the optional feature stays off
         }
     }
 
@@ -188,6 +190,7 @@ public final class ParticleTickOverlap {
         LoggerFactory.getLogger("polydium/perf").error("Deferred Particle Core tick failed; joining it in the tick again", t);
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     public static int asyncSize(int size, Map.Entry<?, ?> group) {
         return size > SINGLE_QUADS_ASYNC_MIN && group.getKey() == ParticleRenderType.SINGLE_QUADS && vanillaOnly(group.getValue()) ? Integer.MAX_VALUE : size;
     }

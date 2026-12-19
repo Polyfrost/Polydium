@@ -8,8 +8,12 @@ import com.mojang.renderpearl.backend.vulkan.VulkanQueue;
 import org.lwjgl.vulkan.VkCommandBuffer;
 
 public interface VulkanFrontSubmission {
-    void polydium$executeFirst(VkCommandBuffer commandBuffer, VulkanQueue queue);
+    default void polydium$executeFirst(VkCommandBuffer commandBuffer, VulkanQueue queue) {
+        throw new UnsupportedOperationException();
+    }
 
-    Object polydium$firstStage();
+    default Object polydium$firstStage() {
+        throw new UnsupportedOperationException();
+    }
 }
 //?}

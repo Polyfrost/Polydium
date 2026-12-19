@@ -17,7 +17,7 @@ public final class CyclingParticleIterator<P> implements Iterator<P> {
         this.remaining = queue.size();
     }
 
-    @SuppressWarnings("unchecked")
+    @SuppressWarnings("unchecked") // the instanceof checks guarantee a queue of the same particles
     public static <P> Iterator<P> of(Iterable<P> particles) {
         return particles instanceof ArrayDeque<?> || particles instanceof EvictingQueue<?> ? new CyclingParticleIterator<>((Queue<P>) particles) : null;
     }
@@ -34,7 +34,8 @@ public final class CyclingParticleIterator<P> implements Iterator<P> {
         if (this.remaining <= 0)
             throw new NoSuchElementException();
         this.remaining--;
-        return this.current = this.queue.remove();
+        this.current = this.queue.remove();
+        return this.current;
     }
 
     @Override

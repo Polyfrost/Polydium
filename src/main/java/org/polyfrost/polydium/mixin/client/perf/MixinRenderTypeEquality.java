@@ -20,6 +20,7 @@ public class MixinRenderTypeEquality {
     @Unique
     private Object2IntOpenCustomHashMap<PreparedRenderType> polydium$index;
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @WrapOperation(method = "getOrAddDraw", at = @At(value = "INVOKE", target = "Ljava/util/List;indexOf(Ljava/lang/Object;)I"))
     private int polydium$indexOfPrepared(List<?> list, Object value, Operation<Integer> original) {
         Object2IntOpenCustomHashMap<PreparedRenderType> index = this.polydium$index;

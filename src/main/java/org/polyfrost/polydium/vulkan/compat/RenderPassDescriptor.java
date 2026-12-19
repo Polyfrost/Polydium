@@ -1,7 +1,5 @@
 package org.polyfrost.polydium.vulkan.compat;
 
-import com.mojang.blaze3d.systems.*;
-
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -33,6 +31,7 @@ public class RenderPassDescriptor {
         return this.withColorAttachment(textureView, Optional.empty());
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     public RenderPassDescriptor withColorAttachment(final GpuTextureView textureView, final Optional<Vector4fc> clearValue) {
         if (clearValue.isEmpty() && this.colorAttachments.isEmpty() && this.colorAttachments == this.sharedColors) {
             List<RenderPassDescriptor.@Nullable Attachment<Optional<Vector4fc>>> colors = lastColors;
@@ -53,6 +52,7 @@ public class RenderPassDescriptor {
         return this;
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     private void addColorAttachment(final RenderPassDescriptor.@Nullable Attachment<Optional<Vector4fc>> attachment) {
         if (this.colorAttachments == this.sharedColors) {
             List<RenderPassDescriptor.@Nullable Attachment<Optional<Vector4fc>>> colors = new ArrayList<>(this.colorAttachments.size() + 1);
@@ -67,6 +67,7 @@ public class RenderPassDescriptor {
         return this.withDepthAttachment(textureView, OptionalDouble.empty());
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     public RenderPassDescriptor withDepthAttachment(final GpuTextureView textureView, final OptionalDouble clearValue) {
         RenderPassDescriptor.Attachment<OptionalDouble> depth = lastDepth;
         if (depth == null || depth.textureView() != textureView || !depth.clearValue().equals(clearValue)) {

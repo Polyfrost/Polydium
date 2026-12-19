@@ -349,6 +349,7 @@ public final class SodiumVulkan {
         }
     }
 
+    @SuppressWarnings("deprecation") // still the API this Minecraft version offers for it
     public static GpuBufferSlice globals08(ChunkRenderMatrices matrices, FogParameters fog) {
         if (globals08 == null) {
             globals08 = new DynamicUniformStorage<>("Sodium terrain uniforms", 256, 8);
@@ -363,8 +364,8 @@ public final class SodiumVulkan {
                 fog.environmentalStart(), fog.environmentalEnd(),
                 fog.renderStart(), fog.renderEnd(),
                 1.0f / atlas.sodium$getWidth(), 1.0f / atlas.sodium$getHeight(),
-                (float) (subTexelOffset - (((1.0D / atlas.sodium$getWidth()) / subTexelPrecision))),
-                (float) (subTexelOffset - (((1.0D / atlas.sodium$getHeight()) / subTexelPrecision))),
+                (float) (subTexelOffset - 1.0D / atlas.sodium$getWidth() / subTexelPrecision),
+                (float) (subTexelOffset - 1.0D / atlas.sodium$getHeight() / subTexelPrecision),
                 (float) (1.0 / (Minecraft.getInstance().options.chunkSectionFadeInTime().get() * 1000.0)),
                 Minecraft.getInstance().options.textureFiltering().get() == TextureFilteringMethod.RGSS ? 1 : 0
         ));

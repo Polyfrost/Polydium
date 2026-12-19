@@ -30,7 +30,7 @@ public final class VulkanActive {
 
     public static final Set<RenderPipeline> CULL_FRONT = Collections.newSetFromMap(new IdentityHashMap<>());
 
-    public static final Map<RenderPipeline, ColorTargetState[]> COLOR_TARGETS = new IdentityHashMap<>();
+    public static final IdentityHashMap<RenderPipeline, ColorTargetState[]> COLOR_TARGETS = new IdentityHashMap<>();
 
     public interface Scissor {
         int x();

@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan;
 
+import org.polyfrost.lint.annotations.AllowInjector;
+
 //? if >= 26.2 {
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -29,6 +31,8 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
+@SuppressWarnings({"ReferenceEquality", "NonApiType"}) // identity comparison on purpose
+@AllowInjector.DuckInterface(reason = "Mixin can stand down at runtime; callers check instanceof, which injection makes always true")
 @Mixin(VulkanRenderPass.class)
 public abstract class MixinVulkanDescriptorPushSkip implements VulkanPassPool.Releasable {
     @Shadow

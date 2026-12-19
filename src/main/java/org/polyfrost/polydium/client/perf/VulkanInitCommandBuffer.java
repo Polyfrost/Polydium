@@ -4,6 +4,8 @@ package org.polyfrost.polydium.client.perf;
 /*import org.lwjgl.vulkan.VkCommandBuffer;
 
 public interface VulkanInitCommandBuffer {
-    VkCommandBuffer polydium$objectInitCommandBuffer();
+    default VkCommandBuffer polydium$objectInitCommandBuffer() {
+        throw new UnsupportedOperationException();
+    }
 }
 *///?}

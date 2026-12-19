@@ -128,6 +128,7 @@ public final class BlockEntityLight {
         }
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     private static boolean usable(BlockEntity blockEntity) {
         return blockEntity instanceof Access && blockEntity.getLevel() == Minecraft.getInstance().level && RenderSystem.isOnRenderThread();
     }

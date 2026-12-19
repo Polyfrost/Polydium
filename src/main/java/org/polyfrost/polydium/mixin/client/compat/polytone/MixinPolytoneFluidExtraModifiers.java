@@ -15,8 +15,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
     "net.mehvahdjukaar.polytone.fluid.FluidPropertiesManager"
 }, remap = false)
 public abstract class MixinPolytoneFluidExtraModifiers {
+    @SuppressWarnings("UnusedVariable") // write-only shadow: setting it updates the target's own state
     @Shadow
     private Map<?, ?> extraModifiers;
+    @SuppressWarnings("UnusedVariable") // write-only shadow: setting it updates the target's own state
     @Shadow
     private Map<?, ?> extraImages;
 

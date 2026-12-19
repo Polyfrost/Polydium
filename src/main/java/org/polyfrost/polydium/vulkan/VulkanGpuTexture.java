@@ -15,6 +15,7 @@ import org.lwjgl.vulkan.VkImageMemoryBarrier;
 import org.lwjgl.vulkan.VkImageSubresourceRange;
 import org.lwjgl.vulkan.VkImageMemoryBarrier.Buffer;
 
+@SuppressWarnings("this-escape") // backported from vanilla's decompiled Vulkan backend and kept close to it
 public class VulkanGpuTexture extends GpuTexture implements Destroyable {
   private final VulkanDevice device;
   private final long vkImage;

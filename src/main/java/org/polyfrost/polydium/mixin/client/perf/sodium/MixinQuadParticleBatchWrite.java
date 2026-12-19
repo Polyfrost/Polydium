@@ -60,6 +60,7 @@ public abstract class MixinQuadParticleBatchWrite {
     }
     //?}
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @Unique
     private boolean polydium$tryBuildBatched(SingleQuadParticle.Layer layer, VertexConsumer builder) {
         if (builder.getClass() != BufferBuilder.class

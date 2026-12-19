@@ -26,6 +26,7 @@ public final class ItemBoundsCache {
     private static final int MAX_ENTRIES = 4096;
     private static final Map<Key, AABB> BOUNDS = new HashMap<>();
     private static final Key PROBE = new Key();
+    @SuppressWarnings("UnusedVariable") // only read on some Minecraft versions
     private static boolean fabricBroken;
     //? if < 26.1 {
     /*private static final boolean SODIUM = FabricLoader.getInstance().isModLoaded("sodium");
@@ -103,6 +104,7 @@ public final class ItemBoundsCache {
             this.hash = value;
         }
 
+        @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
         @Override
         public boolean equals(Object other) {
             if (!(other instanceof Key that) || this.extents != that.extents || this.itemTransform != that.itemTransform || this.leftHand != that.leftHand) {

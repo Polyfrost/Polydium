@@ -21,7 +21,9 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(RenderSystem.class)
 public class MixinVulkanBackendListRenderSystem {
     @Shadow private static @Nullable GpuDevice DEVICE;
+    @SuppressWarnings("UnusedVariable") // write-only shadow: setting it updates the target's own state
     @Shadow private static String apiDescription;
+    @SuppressWarnings("UnusedVariable") // write-only shadow: setting it updates the target's own state
     @Shadow private static @Nullable DynamicUniforms dynamicUniforms;
     @Shadow private static SamplerCache samplerCache;
 

@@ -15,6 +15,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import static org.polyfrost.polydium.client.perf.SodiumGlIndirect.COMMAND_SIZE;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 
 @Pseudo
 @Mixin(targets = "net.caffeinemc.mods.sodium.client.gpu.device.batch.GLDrawBatch", remap = false)
@@ -73,13 +75,14 @@ public abstract class MixinGlIndirectTerrainBatch implements SodiumGlIndirect.Ba
         MemoryUtil.memPutInt(command + 12, baseVertex);
     }
 
-    @Inject(method = "draw", at = @At("HEAD"), cancellable = true)
-    private void polydium$drawIndirect(DrawContext context, CallbackInfo ci) {
+    @WrapMethod(method = "draw")
+    private void polydium$inline$drawIndirect(DrawContext context, Operation<Void> original) {
         SodiumGlIndirect.batchDrawing = true;
         GpuBufferSlice prepared = polydium$prepared;
         polydium$prepared = null;
         long commands = polydium$commands;
         if (commands == 0 || SodiumGlIndirect.irisTessellation || !PolydiumToggles.glIndirectTerrain) {
+            original.call(context);
             return;
         }
 
@@ -92,7 +95,6 @@ public abstract class MixinGlIndirectTerrainBatch implements SodiumGlIndirect.Ba
         }
 
         context.getPass().drawIndexedIndirect(prepared, count);
-        ci.cancel();
     }
 
     @Inject(method = "delete", at = @At("TAIL"))

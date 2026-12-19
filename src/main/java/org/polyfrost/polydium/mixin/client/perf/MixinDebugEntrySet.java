@@ -12,6 +12,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.polyfrost.lint.annotations.AllowInjector;
 
 @Mixin(DebugScreenEntryList.class)
 public class MixinDebugEntrySet {
@@ -44,6 +45,7 @@ public class MixinDebugEntrySet {
     }
     //?}
 
+    @AllowInjector.OriginalCall(reason = "Answers from a cached set; the list scan it replaces is the cost")
     @WrapOperation(
             method = "isCurrentlyEnabled",
             at = @At(value = "INVOKE", target = "Ljava/util/List;contains(Ljava/lang/Object;)Z")

@@ -43,6 +43,7 @@ public final class OperationInliner extends LateExtension {
                     inline(target, method);
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     private static void inline(ClassNode owner, MethodNode handler) {
         Type[] params = Type.getArgumentTypes(handler.desc);
         boolean isStatic = (handler.access & Opcodes.ACC_STATIC) != 0;

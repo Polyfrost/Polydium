@@ -90,7 +90,7 @@ public final class XaeroVulkan {
     }
 
     public static int getColour(ByteBuffer buffer, int pos) {
-        return (buffer.get(pos + 2) & 0xFF) << 24 | (buffer.get(pos + 1) & 0xFF) << 16 | (buffer.get(pos) & 0xFF) << 8 | buffer.get(pos + 3) & 0xFF;
+        return (buffer.get(pos + 2) & 0xFF) << 24 | (buffer.get(pos + 1) & 0xFF) << 16 | (buffer.get(pos) & 0xFF) << 8 | (buffer.get(pos + 3) & 0xFF);
     }
 
     public static int cacheVersion(int version) {

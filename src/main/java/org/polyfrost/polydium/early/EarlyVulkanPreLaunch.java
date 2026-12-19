@@ -34,6 +34,7 @@ public final class EarlyVulkanPreLaunch implements PreLaunchEntrypoint {
         detect(true);
     }
 
+    @SuppressWarnings("UnusedVariable") // only read on some Minecraft versions
     private void detect(boolean decide) {
         //? if >= 1.21.11 {
         if (EarlyVulkan.discreteGpuKnown())
@@ -47,6 +48,7 @@ public final class EarlyVulkanPreLaunch implements PreLaunchEntrypoint {
             if (decide)
                 new EarlyVulkan();
         } catch (Throwable ignored) {
+            // best effort: a failure here only means the optional feature stays off
         }
         //?}
     }
@@ -65,6 +67,7 @@ public final class EarlyVulkanPreLaunch implements PreLaunchEntrypoint {
             memFree(key);
             memFree(value);
         } catch (Throwable ignored) {
+            // best effort: a failure here only means the optional feature stays off
         }
     }
 

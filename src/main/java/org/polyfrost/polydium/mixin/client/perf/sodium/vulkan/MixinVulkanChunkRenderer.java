@@ -28,6 +28,7 @@ public abstract class MixinVulkanChunkRenderer {
     @Final
     private SharedQuadIndexBuffer sharedIndexBuffer;
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @WrapMethod(method = "render")
     private void polydium$renderVulkan(ChunkRenderMatrices matrices, CommandList commandList, ChunkRenderListIterable renderLists,
             TerrainRenderPass renderPass, CameraTransform camera, FogParameters parameters,

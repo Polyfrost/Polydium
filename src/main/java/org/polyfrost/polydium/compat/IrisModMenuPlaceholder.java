@@ -9,6 +9,7 @@ public final class IrisModMenuPlaceholder {
     private IrisModMenuPlaceholder() {
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     public static Object factory(ClassLoader loader, UnaryOperator<Screen> screen) throws ClassNotFoundException {
         Class<?> factory = Class.forName("com.terraformersmc.modmenu.api.ConfigScreenFactory", false, loader);
         return Proxy.newProxyInstance(loader, new Class<?>[]{factory}, (proxy, method, args) -> switch (method.getName()) {

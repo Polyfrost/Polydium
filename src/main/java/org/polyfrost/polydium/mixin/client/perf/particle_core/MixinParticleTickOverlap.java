@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.particle_core;
 
+import org.polyfrost.lint.annotations.AllowInjector;
+
 //? if >= 1.21.10 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -31,6 +33,7 @@ import java.util.Map;
 import java.util.Queue;
 import java.util.concurrent.CompletableFuture;
 
+@AllowInjector.DuckInterface(reason = "Mixin can stand down at runtime; callers check instanceof, which injection makes always true")
 @Mixin(value = ParticleEngine.class, priority = 200002)
 public abstract class MixinParticleTickOverlap implements ParticleTickOverlap.Finisher {
     @Shadow
@@ -74,7 +77,7 @@ public abstract class MixinParticleTickOverlap implements ParticleTickOverlap.Fi
     }
 
     @Override
-    @SuppressWarnings({"unchecked", "rawtypes"})
+    @SuppressWarnings({"unchecked", "rawtypes"}) // particle groups are wildcard-typed in vanilla, so adding needs the raw type
     public void polydium$finishTick(CompletableFuture<?>[] futures) {
         try {
             CompletableFuture.allOf(futures).join();

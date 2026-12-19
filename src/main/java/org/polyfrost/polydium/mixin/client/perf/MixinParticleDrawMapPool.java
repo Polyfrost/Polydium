@@ -69,10 +69,12 @@ public abstract class MixinParticleDrawMapPool {
     private HashMap<?, ?> polydium$layers;
 
     @WrapOperation(method = "prepare", at = @At(value = "NEW", target = "()Ljava/util/HashMap;"))
+    @SuppressWarnings("NonApiType") // the wrapped constructor creates a HashMap
     private HashMap<?, ?> polydium$reuseMap(Operation<HashMap<?, ?>> original) {
         HashMap<?, ?> map = this.polydium$layers;
         if (map == null || map.size() > POLYDIUM_UNRESIZED_ENTRIES) {
-            return this.polydium$layers = original.call();
+            this.polydium$layers = original.call();
+        return this.polydium$layers;
         }
         map.clear();
         return map;

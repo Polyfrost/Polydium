@@ -27,6 +27,7 @@ import org.lwjgl.vulkan.VkPhysicalDeviceVulkan11Properties;
 import org.lwjgl.vulkan.VkQueueFamilyProperties;
 import org.lwjgl.vulkan.VkExtensionProperties.Buffer;
 
+@SuppressWarnings({"cast", "this-escape"}) // backported from vanilla's decompiled Vulkan backend and kept close to it
 public class VulkanPhysicalDevice implements AutoCloseable {
     private final VkPhysicalDevice vkPhysicalDevice;
     private final Buffer vkDeviceExtensions;

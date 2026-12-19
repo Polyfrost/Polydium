@@ -10,6 +10,7 @@ import org.jetbrains.annotations.Contract;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.system.MemoryUtil;
 
+@SuppressWarnings({"cast", "rawtypes", "unchecked"}) // backported from vanilla's decompiled Vulkan backend and kept close to it
 public class TransientBlockAllocator<T extends TransientBlockAllocator.Allocator.Block> implements AutoCloseable {
     private final long blockSize;
     private final long maxAlignment;

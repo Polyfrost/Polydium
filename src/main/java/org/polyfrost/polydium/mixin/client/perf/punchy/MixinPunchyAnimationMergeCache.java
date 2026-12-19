@@ -30,7 +30,7 @@ public class MixinPunchyAnimationMergeCache {
     @Unique
     private static int polydium$next;
 
-    @SuppressWarnings({"rawtypes", "unchecked"})
+    @SuppressWarnings({"rawtypes", "unchecked", "ReferenceEquality"}) // identity comparison on purpose
     @WrapMethod(method = "mergeAnimationEntries", remap = false, require = 0)
     private static List polydium$cachedMerge(List primary, List defaults, Operation<List> original) {
         if (primary == null || primary.isEmpty() || defaults == null || defaults.isEmpty() || !RenderSystem.isOnRenderThread()) {

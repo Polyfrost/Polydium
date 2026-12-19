@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.client.perf;
 
 public interface LevelProjectionRing {
-    void polydium$useRing();
+    default void polydium$useRing() {
+        throw new UnsupportedOperationException();
+    }
 }

@@ -7,9 +7,13 @@ import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 import net.minecraft.world.level.levelgen.densityfunction.ScopedDensityBuffer;
 
 public interface DensityPoolContexts {
-    void polydium$track(SamplerContext context);
+    default void polydium$track(SamplerContext context) {
+        throw new UnsupportedOperationException();
+    }
 
-    void polydium$closeContexts();
+    default void polydium$closeContexts() {
+        throw new UnsupportedOperationException();
+    }
 
     static void closeCaches(SamplerContext context) {
         Object[] cells = (Object[]) Handles.CELLS.get(context);

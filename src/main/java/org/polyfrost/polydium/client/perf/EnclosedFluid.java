@@ -18,6 +18,7 @@ public final class EnclosedFluid {
     private EnclosedFluid() {
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     public static boolean enclosed(BlockGetter level, BlockPos pos, FluidState fluidState, BlockPos.MutableBlockPos neighbor) {
         Fluid fluid = fluidState.getType();
 

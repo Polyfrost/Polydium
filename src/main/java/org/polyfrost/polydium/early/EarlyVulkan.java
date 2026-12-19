@@ -28,8 +28,10 @@ import java.util.regex.Pattern;
 
 public final class EarlyVulkan implements LanguageAdapter {
 
+    @SuppressWarnings("UnusedVariable") // only read on some Minecraft versions
     private static final String KEY = "preferredGraphicsBackend:";
 
+    @SuppressWarnings("UnusedVariable") // only read on some Minecraft versions
     private static final String MIXIN = "org.polyfrost.polydium.mixin.client.perf.vulkan.MixinAutoVulkan";
 
     //? if >= 26.2 {
@@ -45,6 +47,7 @@ public final class EarlyVulkan implements LanguageAdapter {
     private static final Pattern DISCRETE_RADEON = Pattern.compile("radeont? rx(?! ?vega)|radeont? rx vega( 56| 64|$)"
             + "|radeon vii|vega frontier|radeon (ai )?pro (wx? ?\\d{4}|r\\d{4})");
 
+    @SuppressWarnings("UnusedVariable") // only read on some Minecraft versions
     private static final Pattern LAUNCH_LOG = Pattern.compile("\\d{4}-\\d{2}-\\d{2}-\\d+\\.log\\.gz");
 
     private static final Pattern STACK_FRAME = Pattern.compile("^\\s+at (?:\\S*//)?([\\w.$]+)\\.([\\w$<>]+)\\(");
@@ -69,6 +72,7 @@ public final class EarlyVulkan implements LanguageAdapter {
         try {
             preferVulkan();
         } catch (Throwable ignored) {
+            // best effort: a failure here only means the optional feature stays off
         }
         //?}
     }
@@ -115,6 +119,7 @@ public final class EarlyVulkan implements LanguageAdapter {
         try {
             Files.writeString(marker(), "checked");
         } catch (IOException ignored) {
+            // best effort: an unreadable or missing file keeps the default behaviour
         }
     }
 
@@ -128,6 +133,7 @@ public final class EarlyVulkan implements LanguageAdapter {
             Files.writeString(crashRecheckFile(), "");
             Files.writeString(marker().resolveSibling("crash-recheck"), "");
         } catch (IOException ignored) {
+            // best effort: an unreadable or missing file keeps the default behaviour
         }
     }
 
@@ -150,6 +156,7 @@ public final class EarlyVulkan implements LanguageAdapter {
             Files.writeString(marker(), "sodium");
             Files.writeString(sodiumRetryFile(), "");
         } catch (IOException ignored) {
+            // best effort: an unreadable or missing file keeps the default behaviour
         }
     }
 
@@ -170,9 +177,11 @@ public final class EarlyVulkan implements LanguageAdapter {
             Files.createDirectories(discreteGpuFile().getParent());
             Files.writeString(discreteGpuFile(), Boolean.toString(discrete));
         } catch (IOException ignored) {
+            // best effort: an unreadable or missing file keeps the default behaviour
         }
     }
 
+    @SuppressWarnings("UnusedMethod") // only called on some Minecraft versions
     private static Boolean discreteGpu() {
         if (!discreteGpuKnown())
             return null;
@@ -270,6 +279,7 @@ public final class EarlyVulkan implements LanguageAdapter {
             Files.createDirectories(vulkanStartFile().getParent());
             Files.writeString(vulkanStartFile(), "");
         } catch (IOException ignored) {
+            // best effort: an unreadable or missing file keeps the default behaviour
         }
     }
 
@@ -282,6 +292,7 @@ public final class EarlyVulkan implements LanguageAdapter {
             Files.createDirectories(vulkanWorkedFile().getParent());
             Files.writeString(vulkanWorkedFile(), "");
         } catch (IOException ignored) {
+            // best effort: an unreadable or missing file keeps the default behaviour
         }
     }
 
@@ -304,6 +315,7 @@ public final class EarlyVulkan implements LanguageAdapter {
             lines.set(index, "startedCleanly:true");
             Files.write(options, lines);
         } catch (Throwable ignored) {
+            // best effort: a failure here only means the optional feature stays off
         }
     }
 
@@ -319,6 +331,7 @@ public final class EarlyVulkan implements LanguageAdapter {
                 unclean = lines.contains("startedCleanly:false");
                 startFailed = unclean && exists && !lines.equals(packOptions());
             } catch (IOException ignored) {
+                // best effort: an unreadable or missing file keeps the default behaviour
             }
             if (vulkan && startFailed && vulkanStartUnfinished()) {
                 if (consumeVulkanWorked()) {
@@ -393,7 +406,7 @@ public final class EarlyVulkan implements LanguageAdapter {
 
     //? if >= 1.21.11 {
     private static boolean mixinDisabled(String mixin) {
-        for (String fragment : System.getProperty("polydium.disable", "").split(","))
+        for (String fragment : System.getProperty("polydium.disable", "").split(",", -1))
             if (!fragment.isBlank() && mixin.contains(fragment.trim()))
                 return true;
         return false;
@@ -416,6 +429,7 @@ public final class EarlyVulkan implements LanguageAdapter {
         Files.copy(pack, graphicsApiFile());
     }
 
+    @SuppressWarnings("UnusedVariable") // locals only read on some Minecraft versions
     private static void preferVulkan() throws IOException {
         if (mixinDisabled(MIXIN))
             return;
@@ -488,6 +502,7 @@ public final class EarlyVulkan implements LanguageAdapter {
                 Files.createDirectories(repaired.getParent());
                 Files.writeString(repaired, "");
             } catch (IOException ignored) {
+                // best effort: an unreadable or missing file keeps the default behaviour
             }
         }
         String api = graphicsApi();
@@ -591,6 +606,7 @@ public final class EarlyVulkan implements LanguageAdapter {
             if (created.equals(Files.readAllLines(options)))
                 Files.delete(options);
         } catch (IOException ignored) {
+            // best effort: an unreadable or missing file keeps the default behaviour
         }
     }
 
@@ -660,6 +676,7 @@ public final class EarlyVulkan implements LanguageAdapter {
                 if (new String(Files.readAllBytes(file), StandardCharsets.ISO_8859_1).contains("There is insufficient memory for the Java Runtime Environment to continue"))
                     return true;
             } catch (IOException ignored) {
+                // best effort: an unreadable or missing file keeps the default behaviour
             }
         }
         return false;
@@ -771,6 +788,7 @@ public final class EarlyVulkan implements LanguageAdapter {
                     return name.startsWith(prefix) && name.endsWith(suffix);
                 }).forEach(found::add);
             } catch (IOException | RuntimeException ignored) {
+                // best effort: an unreadable or missing file keeps the default behaviour
             }
         return found;
     }
@@ -827,6 +845,7 @@ public final class EarlyVulkan implements LanguageAdapter {
                 try {
                     return Path.of(arg.substring("-XX:ErrorFile=".length())).toAbsolutePath().normalize();
                 } catch (InvalidPathException ignored) {
+                    // not a usable path, so there is nothing to check
                 }
         return null;
     }

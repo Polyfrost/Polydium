@@ -14,6 +14,7 @@ public abstract class MixinVulkanBackendListVertexAlign {
     @Shadow
     private int offset;
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @Inject(method = "add", at = @At("HEAD"))
     private void polydium$alignLineWidth(String name, VertexFormatElement element, CallbackInfoReturnable<VertexFormat.Builder> cir) {
         if (element == VertexFormatElement.LINE_WIDTH)

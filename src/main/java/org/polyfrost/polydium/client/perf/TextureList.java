@@ -34,6 +34,7 @@ public final class TextureList extends AbstractList<PreparedRenderType.Texture> 
     }
 
     //? if >= 26.3 {
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     public TextureViewAndSampler binding(String name, GpuTextureView view, GpuSampler sampler) {
         PreparedRenderType.Texture[] textures = this.textures;
         for (int index = 0; index < textures.length; index++) {

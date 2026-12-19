@@ -50,6 +50,7 @@ public abstract class MixinVulkanDescriptorWrite {
     @Shadow
     protected VulkanRenderPipeline pipeline;
 
+    @SuppressWarnings("UnusedVariable") // write-only shadow: setting it updates the target's own state
     @Shadow
     private boolean anyDescriptorDirty;
 

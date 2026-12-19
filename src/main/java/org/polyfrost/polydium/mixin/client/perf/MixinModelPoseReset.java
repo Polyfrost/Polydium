@@ -12,12 +12,14 @@ import org.spongepowered.asm.mixin.injection.At;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
+import org.polyfrost.lint.annotations.AllowInjector;
 
 @Mixin(Model.class)
 public abstract class MixinModelPoseReset {
     @Unique
     private ModelPart[] polydium$parts;
 
+    @AllowInjector.OriginalCall(reason = "Iterates a cached array; the list iterator it replaces allocates each time")
     @WrapOperation(method = "resetPose", at = @At(value = "INVOKE", target = "Ljava/util/List;iterator()Ljava/util/Iterator;"))
     private Iterator<ModelPart> polydium$resetFromArray(List<ModelPart> allParts, Operation<Iterator<ModelPart>> original) {
         ModelPart[] parts = this.polydium$parts;

@@ -13,7 +13,7 @@ class BlockEntityCullBoxTest {
     private class DefaultBounds
 
     private class OwnBounds {
-        @Suppress("unused")
+        @Suppress("unused") // looked up by name through reflection
         fun getRenderBoundingBox(blockEntity: BlockEntity): AABB = throw UnsupportedOperationException()
     }
 

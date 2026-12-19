@@ -18,6 +18,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+@SuppressWarnings("ReferenceEquality") // identity comparison on purpose
 @Mixin(ItemFeatureRenderer.class)
 public abstract class MixinItemVertexBuilderReuse {
     @Unique
@@ -28,6 +29,7 @@ public abstract class MixinItemVertexBuilderReuse {
     private VertexConsumer polydium$lastVertexBuilder;
 
     //? if >= 26.2 {
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @WrapOperation(
             method = "prepareMainSubmit",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/feature/ItemFeatureRenderer;getVertexBuilder(Lnet/minecraft/client/renderer/rendertype/RenderType;)Lcom/mojang/blaze3d/vertex/VertexConsumer;")
@@ -50,16 +52,16 @@ public abstract class MixinItemVertexBuilderReuse {
     )
     private VertexConsumer polydium$inline$reuseVertexBuilder(MultiBufferSource.BufferSource bufferSource, RenderType renderType, Operation<VertexConsumer> original,
                                                        MultiBufferSource.BufferSource itemBufferSource, OutlineBufferSource outlineBufferSource, SubmitNodeStorage.ItemSubmit submit) {
-        if (submit.foilType() != ItemStackRenderState.FoilType.NONE) {
-            return original.call(bufferSource, renderType);
-        }
-        if (submit == this.polydium$lastSubmit && renderType == this.polydium$lastRenderType && renderType.canConsolidateConsecutiveGeometry()) {
+        boolean plain = submit.foilType() == ItemStackRenderState.FoilType.NONE;
+        if (plain && submit == this.polydium$lastSubmit && renderType == this.polydium$lastRenderType && renderType.canConsolidateConsecutiveGeometry()) {
             return this.polydium$lastVertexBuilder;
         }
         VertexConsumer builder = original.call(bufferSource, renderType);
-        this.polydium$lastSubmit = submit;
-        this.polydium$lastRenderType = renderType;
-        this.polydium$lastVertexBuilder = builder;
+        if (plain) {
+            this.polydium$lastSubmit = submit;
+            this.polydium$lastRenderType = renderType;
+            this.polydium$lastVertexBuilder = builder;
+        }
         return builder;
     }
     *///?}

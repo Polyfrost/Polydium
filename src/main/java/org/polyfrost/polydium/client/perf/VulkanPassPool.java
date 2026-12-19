@@ -31,11 +31,12 @@ public final class VulkanPassPool {
         void polydium$release();
     }
 
-    @SuppressWarnings("unchecked")
+    @SuppressWarnings({"unchecked", "NonApiType"}) // matches the concrete type the target or pool hands over
     public static <K, V> @Nullable HashMap<K, V> pollMap() {
         return RenderSystem.isOnRenderThread() ? (HashMap<K, V>) MAPS.pollFirst() : null;
     }
 
+    @SuppressWarnings("NonApiType") // matches the concrete type the target or pool hands over
     public static void offer(HashMap<?, ?> map) {
         map.clear();
         if (MAPS.size() < LIMIT) {
@@ -62,6 +63,7 @@ public final class VulkanPassPool {
         return slots != null ? slots : VulkanDynamicState.NO_SLOTS;
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     public static void offer(Object[] slots) {
         if (slots != VulkanDynamicState.NO_SLOTS && SLOTS.size() < LIMIT * 2) {
             Arrays.fill(slots, null);
@@ -69,6 +71,7 @@ public final class VulkanPassPool {
         }
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     public static @Nullable Object binding(GpuTextureView view, Object sampler) {
         Object cached = BINDINGS[index(view, sampler)];
         return cached != null && view(cached) == view && sampler(cached) == sampler ? cached : null;

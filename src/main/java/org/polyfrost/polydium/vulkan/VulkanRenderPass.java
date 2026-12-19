@@ -51,6 +51,7 @@ import org.lwjgl.vulkan.VkViewport;
 import org.lwjgl.vulkan.VkWriteDescriptorSet;
 import org.lwjgl.vulkan.VkViewport.Buffer;
 
+@SuppressWarnings("cast") // backported from vanilla's decompiled Vulkan backend and kept close to it
 public class VulkanRenderPass implements RenderPassBackend {
     public static final boolean VALIDATION = SharedConstants.IS_RUNNING_IN_IDE;
     private static @Nullable GpuBufferSlice lastDynamicTransforms;
@@ -63,6 +64,7 @@ public class VulkanRenderPass implements RenderPassBackend {
     private static final LongBuffer VERTEX_OFFSET = BufferUtils.createLongBuffer(1);
     private final VulkanDevice device;
     private final VulkanCommandEncoder encoder;
+    @SuppressWarnings("UnusedVariable") // kept like vanilla's render pass; the backport never reads it back
     private final CheckpointExtension.CheckpointStorage checkpointStorage;
     private final @Nullable RenderArea renderArea;
     private final int outputWidth;
@@ -149,6 +151,7 @@ public class VulkanRenderPass implements RenderPassBackend {
         return slots != null ? slots : VulkanDynamicState.NO_SLOTS;
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     private static void releaseSlots(final Object[] slots) {
         if (slots != VulkanDynamicState.NO_SLOTS && FREE_SLOTS.size() < POOL_LIMIT * 2) {
             Arrays.fill(slots, null);
@@ -174,6 +177,7 @@ public class VulkanRenderPass implements RenderPassBackend {
         this.textureSlots = VulkanDynamicState.NO_SLOTS;
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     private static VulkanRenderPass.TextureViewAndSampler textureViewAndSampler(final VulkanGpuTextureView view, final VulkanGpuSampler sampler) {
         int index = (System.identityHashCode(view) * 31 + System.identityHashCode(sampler)) & (TEXTURE_CACHE.length - 1);
         VulkanRenderPass.TextureViewAndSampler cached = TEXTURE_CACHE[index];
@@ -201,6 +205,7 @@ public class VulkanRenderPass implements RenderPassBackend {
         }
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @Override
     public void setPipeline(final RenderPipeline pipeline) {
         if (pipeline == this.requestedPipeline) {
@@ -221,6 +226,7 @@ public class VulkanRenderPass implements RenderPassBackend {
         }
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @Override
     public void bindTexture(final String name, final @Nullable GpuTextureView textureView, final @Nullable GpuSampler sampler) {
         if (textureView != null && sampler != null) {

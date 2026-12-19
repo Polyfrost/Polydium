@@ -116,7 +116,7 @@ public abstract class MixinMinecraftPresentThreadBackport {
 
     @WrapOperation(method = "presentFrame", at = @At(value = "INVOKE", target = "Lorg/polyfrost/polydium/vulkan/compat/GpuSurface;isAcquired()Z"))
     private boolean polydium$keepPresentCallSite(GpuSurface surface, Operation<Boolean> original) {
-        return PresentThread.isHandedOff() || !this.polydium$imageAcquiredEarly && original.call(surface);
+        return PresentThread.isHandedOff() || (!this.polydium$imageAcquiredEarly && original.call(surface));
     }
 
     @WrapOperation(method = "presentFrame", at = @At(value = "INVOKE", target = "Lorg/polyfrost/polydium/vulkan/compat/GpuSurface;present()V"))

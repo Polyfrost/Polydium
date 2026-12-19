@@ -79,7 +79,7 @@ public abstract class MixinAutoVulkan {
 
     //? if >= 26.4 {
     @WrapOperation(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/PreferredGraphicsApi;getBackendsToTry()[Lcom/mojang/renderpearl/api/device/GpuBackend;"))
-    private GpuBackend[] polydium$chooseBackends(PreferredGraphicsApi api, Operation<GpuBackend[]> original, @Local(argsOnly = true) GameConfig config) {
+    private GpuBackend[] polydium$chooseBackends(PreferredGraphicsApi api, Operation<GpuBackend[]> original, GameConfig config) {
         boolean vulkanUnfinished = false;
         if (config.game.forcedGraphicsApi == null) {
             if (EarlyVulkan.vulkanStartUnfinished()) {
@@ -124,7 +124,7 @@ public abstract class MixinAutoVulkan {
     }
 
     @WrapOperation(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/PreferredGraphicsApi;getBackendsToTry()[Lcom/mojang/renderpearl/api/device/GpuBackend;"))
-    private GpuBackend[] polydium$chooseBackends(PreferredGraphicsApi api, Operation<GpuBackend[]> original, @Local(argsOnly = true) GameConfig config) {
+    private GpuBackend[] polydium$chooseBackends(PreferredGraphicsApi api, Operation<GpuBackend[]> original, GameConfig config) {
         if (EarlyVulkan.openGlOnce)
             api = PreferredGraphicsApi.OPENGL;
         GpuBackend[] backends = original.call(api);

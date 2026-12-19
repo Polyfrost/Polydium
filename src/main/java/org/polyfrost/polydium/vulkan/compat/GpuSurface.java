@@ -1,7 +1,7 @@
 package org.polyfrost.polydium.vulkan.compat;
 
-import com.mojang.blaze3d.systems.*;
-
+//? if >= 26.1
+import com.mojang.blaze3d.systems.CommandEncoderBackend;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import java.util.Collection;
 import java.util.Optional;

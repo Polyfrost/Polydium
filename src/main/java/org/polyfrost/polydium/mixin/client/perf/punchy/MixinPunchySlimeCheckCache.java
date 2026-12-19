@@ -17,6 +17,7 @@ public class MixinPunchySlimeCheckCache {
     @Unique
     private static boolean polydium$slimeBelow;
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @WrapMethod(method = "isStandingOnSlime", remap = false, require = 0)
     private static boolean polydium$cachedSlimeCheck(LocalPlayer player, Operation<Boolean> original) {
         if (player != polydium$slimePlayer || player.tickCount != polydium$slimeTick) {

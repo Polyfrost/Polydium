@@ -11,12 +11,14 @@ public final class SodiumCullTreePool {
     private static final ArrayDeque<long[]> FREE = new ArrayDeque<>();
 
     public interface Owner {
+        @SuppressWarnings("NonApiType") // matches the concrete type the target or pool hands over
         ArrayList<long[]> polydium$treeArrays();
     }
 
     private SodiumCullTreePool() {
     }
 
+    @SuppressWarnings("NonApiType") // matches the concrete type the target or pool hands over
     public static void begin(ArrayList<long[]> owned) {
         COLLECTING.set(owned);
     }
@@ -43,6 +45,7 @@ public final class SodiumCullTreePool {
         return array;
     }
 
+    @SuppressWarnings("NonApiType") // matches the concrete type the target or pool hands over
     public static void release(ArrayList<long[]> arrays) {
         synchronized (FREE) {
             for (int i = 0, n = Math.min(arrays.size(), MAX_POOLED - FREE.size()); i < n; i++) {

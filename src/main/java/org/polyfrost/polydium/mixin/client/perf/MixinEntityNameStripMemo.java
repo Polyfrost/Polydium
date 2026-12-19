@@ -17,6 +17,7 @@ public abstract class MixinEntityNameStripMemo {
     @Unique
     private Component polydium$strippedName;
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @WrapOperation(method = "getName()Lnet/minecraft/network/chat/Component;", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;removeAction(Lnet/minecraft/network/chat/Component;)Lnet/minecraft/network/chat/Component;"))
     private Component polydium$memoStrippedName(Component customName, Operation<Component> original) {
         if (!RenderSystem.isOnRenderThread()) {

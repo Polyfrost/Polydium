@@ -81,6 +81,7 @@ public final class EtfStateReuse {
         }
     }
 
+    @SuppressWarnings({"ReferenceEquality", "UnusedMethod"}) // identity comparison on purpose
     private static Object make(Object entity) throws Throwable {
         if (entity != null && entity == idleEntity && RenderSystem.isOnRenderThread()) {
             reusedEntity = trackedEntity = idleEntity = null;

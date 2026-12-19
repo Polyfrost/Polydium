@@ -2,7 +2,6 @@ package org.polyfrost.polydium.mixin.client.perf;
 
 //? if >= 26.2 {
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexSorting;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
@@ -45,8 +44,9 @@ public abstract class MixinOutlineScissorGroup implements OutlineScissor.DrawGro
         return topology == PrimitiveTopology.QUADS ? sorting : null;
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @ModifyExpressionValue(method = "getOrAddDraw", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/StagedVertexBuffer;appendDraw(Lcom/mojang/blaze3d/vertex/VertexFormat;Lcom/mojang/renderpearl/api/pipeline/PrimitiveTopology;Lcom/mojang/blaze3d/vertex/VertexSorting;)Lnet/minecraft/client/renderer/StagedVertexBuffer$Draw;"))
-    private StagedVertexBuffer.Draw polydium$trackOutlineDraw(StagedVertexBuffer.Draw draw, @Local(argsOnly = true) RenderType renderType) {
+    private StagedVertexBuffer.Draw polydium$trackOutlineDraw(StagedVertexBuffer.Draw draw, RenderType renderType) {
         if (OutlineScissor.active() && renderType.isOutline() && renderType.format() == DefaultVertexFormat.POSITION_TEX_COLOR)
             ((OutlineScissor.Draw) draw).polydium$trackOutline();
         return draw;

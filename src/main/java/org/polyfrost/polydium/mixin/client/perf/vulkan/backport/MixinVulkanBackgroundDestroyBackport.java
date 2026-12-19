@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 @Mixin(VulkanCommandEncoder.class)
 public abstract class MixinVulkanBackgroundDestroyBackport {
-    @SuppressWarnings("unchecked")
+    @SuppressWarnings("unchecked") // the queue only ever destroys Destroyable values
     @ModifyArg(
             method = "<init>",
             at = @At(value = "INVOKE", target = "Lorg/polyfrost/polydium/vulkan/DestructionQueue;<init>(ILorg/polyfrost/polydium/vulkan/DestructionQueue$Destroyer;)V"),

@@ -32,7 +32,7 @@ public abstract class MixinParticleSectionCull {
     //? if >= 1.21.10 {
     // Reads the result instead of wrapping the call: particle_core wraps the same call, and a second wrapper per particle costs more than the cull saves.
     @ModifyExpressionValue(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/culling/Frustum;pointInFrustum(DDD)Z"))
-    private boolean polydium$cullHiddenSection(boolean kept, @Local(argsOnly = true) Frustum frustum, @Local SingleQuadParticle particle) {
+    private boolean polydium$cullHiddenSection(boolean kept, Frustum frustum, @Local SingleQuadParticle particle) {
         if (!kept || !PolydiumToggles.particleSectionCull) {
             return kept;
         }

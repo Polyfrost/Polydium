@@ -81,6 +81,7 @@ public abstract class MixinGlDrawSetupDedup {
         SodiumGlIndirect.batchDrawing = false;
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @WrapOperation(method = "trySetup", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/opengl/GlProgram;getUniforms()Ljava/util/Map;", ordinal = 1))
     private Map<?, ?> polydium$skipCleanUniforms(GlProgram program, Operation<Map<?, ?>> original) {
         Set<?> dirty = polydium$passDirty;
@@ -95,6 +96,7 @@ public abstract class MixinGlDrawSetupDedup {
         return original.call(program);
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @Unique
     private Map<?, ?> polydium$texturesOf(GlProgram program, Operation<Map<?, ?>> original) {
         if (program != polydium$texturesProgram) {
@@ -141,6 +143,7 @@ public abstract class MixinGlDrawSetupDedup {
         original.call(x, y, width, height);
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @WrapOperation(method = {"executeDraws", "executeDrawIndirect"}, at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/opengl/GlStateManager;_glBindBuffer(II)V"))
     private void polydium$bindSodiumIndexIfChanged(int target, int handle, Operation<Void> original) {
         if (target == 34963) {
@@ -163,6 +166,7 @@ public abstract class MixinGlDrawSetupDedup {
         polydium$indexHandle = -1;
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @WrapOperation(method = "drawFromBuffers", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/opengl/GlStateManager;_glBindBuffer(II)V"))
     private void polydium$inline$bindIndexIfChanged(int target, int handle, Operation<Void> original) {
         polydium$sodiumIndexPass = null;
@@ -237,6 +241,7 @@ public abstract class MixinGlDrawSetupDedup {
         polydium$programBefore = lastProgram;
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @WrapOperation(method = "trySetup", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/opengl/GlProgram;getUniforms()Ljava/util/Map;", ordinal = 1))
     private Map<?, ?> polydium$skipCleanUniforms(GlProgram program, Operation<Map<?, ?>> original) {
         Set<?> dirty = polydium$passDirty;
@@ -247,6 +252,7 @@ public abstract class MixinGlDrawSetupDedup {
         return original.call(program);
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @Unique
     private Map<?, ?> polydium$texturesOf(GlProgram program, Operation<Map<?, ?>> original) {
         if (program != polydium$texturesProgram) {
@@ -290,6 +296,7 @@ public abstract class MixinGlDrawSetupDedup {
         polydium$indexHandle = -1;
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @WrapOperation(method = "drawFromBuffers", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/opengl/VertexArrayCache;bindVertexArray(Lcom/mojang/blaze3d/vertex/VertexFormat;Lcom/mojang/renderpearl/backend/opengl/GlBuffer;)V"))
     private void polydium$inline$bindVertexArrayIfChanged(VertexArrayCache cache, VertexFormat format, GlBuffer buffer, Operation<Void> original) {
         if (format == polydium$vertexFormat && buffer == polydium$vertexBuffer) {

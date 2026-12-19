@@ -38,6 +38,7 @@ public abstract class MixinKeepVulkanOptions {
         return fixed;
     }
 
+    @SuppressWarnings("UnusedVariable") // only read on some Minecraft versions
     @Unique
     private static boolean polydium$resetByFix(int version, String backend) {
         if (version < EarlyVulkan.BACKEND_FIX_VERSION)

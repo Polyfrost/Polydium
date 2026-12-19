@@ -4,8 +4,12 @@ package org.polyfrost.polydium.client.perf;
 import com.mojang.blaze3d.vertex.VertexFormatElement;
 
 public interface BufferBuilderElements {
-    VertexFormatElement[] polydium$getBufferElements();
+    default VertexFormatElement[] polydium$getBufferElements() {
+        throw new UnsupportedOperationException();
+    }
 
-    void polydium$setBufferElements(VertexFormatElement[] elements);
+    default void polydium$setBufferElements(VertexFormatElement[] elements) {
+        throw new UnsupportedOperationException();
+    }
 }
 //?}

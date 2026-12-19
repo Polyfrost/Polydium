@@ -1,7 +1,11 @@
 package org.polyfrost.polydium.client.perf;
 
 public interface UpscaledSprite {
-    int polydium$upscale();
+    default int polydium$upscale() {
+        throw new UnsupportedOperationException();
+    }
 
-    void polydium$setUpscale(int factor);
+    default void polydium$setUpscale(int factor) {
+        throw new UnsupportedOperationException();
+    }
 }

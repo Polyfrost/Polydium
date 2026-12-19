@@ -1,7 +1,5 @@
 package org.polyfrost.polydium.vulkan.compat;
 
-import com.mojang.blaze3d.systems.*;
-
 import java.util.OptionalLong;
 
 public interface GpuQueryPool extends AutoCloseable {

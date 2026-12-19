@@ -13,6 +13,7 @@ import org.lwjgl.vulkan.VkCheckpointData2NV;
 import org.lwjgl.vulkan.VkCommandBuffer;
 import org.lwjgl.vulkan.VkCheckpointData2NV.Buffer;
 
+@SuppressWarnings({"EffectivelyPrivate", "cast"}) // backported from vanilla's decompiled Vulkan backend and kept close to it
 public class NvidiaCheckpointExtension implements CheckpointExtension {
     private final List<NvidiaCheckpointExtension.NvidiaCheckpointStorage> storages = new ArrayList<>();
 

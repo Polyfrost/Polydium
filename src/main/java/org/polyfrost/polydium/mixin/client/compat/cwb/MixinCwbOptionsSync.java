@@ -53,6 +53,7 @@ public abstract class MixinCwbOptionsSync {
         try {
             Files.writeString(optionsFile.toPath(), lines, StandardCharsets.UTF_8, StandardOpenOption.APPEND);
         } catch (IOException ignored) {
+            // best effort: an unreadable or missing file keeps the default behaviour
         }
     }
 

@@ -15,7 +15,11 @@ import org.polyfrost.polydium.vulkan.compat.GpuFormat;
 
 import java.nio.ByteBuffer;
 import java.nio.file.Path;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 public class GlslCompiler implements AutoCloseable {
     public static final String OPTIONS = "vulkan1.2 auto-bind auto-map debug-info O0";

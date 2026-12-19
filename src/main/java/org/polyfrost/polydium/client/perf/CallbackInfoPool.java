@@ -22,6 +22,7 @@ public final class CallbackInfoPool {
         }
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     public static CallbackInfo acquire(String id) {
         if (CANCELLED == null || depth == POOL.length || !RenderSystem.isOnRenderThread())
             return new CallbackInfo(id, true);
@@ -35,6 +36,7 @@ public final class CallbackInfoPool {
         return info;
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     public static boolean release(CallbackInfo info) {
         if (depth > 0 && POOL[depth - 1] == info)
             depth--;

@@ -65,6 +65,7 @@ public final class GuiItemGlint {
         transformed = false;
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     public static GuiElementRenderState take(GuiElementRenderState element) {
         if (element != pending) {
             return null;
@@ -96,6 +97,7 @@ public final class GuiItemGlint {
         m31 = matrix.m31();
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     private static TextureSetup textures(GpuTextureView atlas) {
         GpuTextureView glint = Minecraft.getInstance().getTextureManager().getTexture(TEXTURE)./*? if >= 26.4 {*/textureView()/*?} else {*//*getTextureView()*//*?}*/;
         if (textures == null || textures.texure0() != atlas || textures.texure1() != glint) {

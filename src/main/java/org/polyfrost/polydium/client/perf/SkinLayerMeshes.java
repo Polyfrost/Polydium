@@ -48,6 +48,7 @@ public final class SkinLayerMeshes {
         return lookup.unreflectGetter(field).asType(MethodType.methodType(type, Object.class));
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     public static float[] polygons(Object mesh) {
         if (POLYGONS == null) {
             return null;

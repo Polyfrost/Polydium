@@ -47,6 +47,7 @@ public abstract class MixinDecoratedPotSpriteCache {
         return side.getFirst();
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @WrapOperation(method = "submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;IILnet/minecraft/world/level/block/entity/PotDecorations;I)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/resources/model/sprite/SpriteGetter;get(Lnet/minecraft/client/resources/model/sprite/SpriteId;)Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;"))
     private TextureAtlasSprite polydium$cachedSprite(SpriteGetter sprites, SpriteId id, Operation<TextureAtlasSprite> original) {
         return id == this.polydium$lastId ? this.polydium$lastSide.getSecond() : original.call(sprites, id);
@@ -102,7 +103,7 @@ public abstract class MixinDecoratedPotSpriteCache {
     @Unique
     private final Reference2ObjectOpenHashMap<Material, TextureAtlasSprite> polydium$sprites = new Reference2ObjectOpenHashMap<>();
 
-    @SuppressWarnings({"rawtypes", "unchecked"})
+    @SuppressWarnings({"rawtypes", "unchecked"}) // the target's Function argument is passed through unchanged
     @WrapOperation(method = {"render(Lnet/minecraft/world/level/block/entity/DecoratedPotBlockEntity;FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;II)V", "renderSide"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/resources/model/Material;buffer(Lnet/minecraft/client/renderer/MultiBufferSource;Ljava/util/function/Function;)Lcom/mojang/blaze3d/vertex/VertexConsumer;"))
     private VertexConsumer polydium$cachedBuffer(Material material, MultiBufferSource buffers, Function factory, Operation<VertexConsumer> original) {
         if (!((Object) material instanceof SpriteHandoff handoff)) {

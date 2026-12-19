@@ -8,6 +8,7 @@ import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.polyfrost.lint.annotations.AllowInjector;
 
 @Pseudo
 @Mixin(targets = {
@@ -16,6 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 }, remap = false)
 public class MixinVulkanFancyMenu {
 
+    @AllowInjector.CancellableInject(reason = "FancyMenu's GLSL path uses raw OpenGL, which crashes on the Vulkan backend")
     @Inject(
             method = {
                     "render(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIIIFLjava/lang/String;Lde/keksuccino/fancymenu/util/rendering/glsl/GlslShaderRuntime$RenderSettings;)Z",

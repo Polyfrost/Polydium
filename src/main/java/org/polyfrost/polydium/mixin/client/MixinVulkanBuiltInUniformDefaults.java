@@ -18,6 +18,7 @@ public abstract class MixinVulkanBuiltInUniformDefaults {
         method = "pushDescriptors",
         at = @At(value = "INVOKE", target = "Ljava/util/HashMap;get(Ljava/lang/Object;)Ljava/lang/Object;", ordinal = 1)
     )
+    @SuppressWarnings("NonApiType") // the wrapped call's receiver is a HashMap
     private Object polydium$defaultBuiltIn(HashMap<Object, Object> uniforms, Object name, Operation<Object> original) {
         Object value = original.call(uniforms, name);
         return value != null ? value : polydium$builtIn((String) name);

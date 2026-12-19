@@ -19,7 +19,7 @@ public final class BufferSetPool implements Function<Object, Object> {
         return this.free.isEmpty() ? new ReferenceLinkedOpenHashSet<>() : this.free.pop();
     }
 
-    @SuppressWarnings("unchecked")
+    @SuppressWarnings({"unchecked", "ReferenceEquality"}) // identity comparison on purpose
     public void release(Object set) {
         if (!(set instanceof ReferenceLinkedOpenHashSet<?> pooled) || this.free.size() >= MAX_POOLED) {
             return;

@@ -80,6 +80,7 @@ public abstract class MixinCameraFluidCache {
     @Unique
     private FogType polydium$fluid;
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @WrapMethod(method = "getFluidInCamera")
     private FogType polydium$inline$cacheFluid(Operation<FogType> original) {
         long frame = PerfClock.frame;

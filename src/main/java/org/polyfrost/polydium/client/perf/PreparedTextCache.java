@@ -37,6 +37,7 @@ public final class PreparedTextCache<V> {
         return 31 * (31 * hash + flags) + style.getFont().hashCode();
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     public static boolean renderEquals(Style a, Style b) {
         if (a == b) {
             return true;
@@ -61,7 +62,9 @@ public final class PreparedTextCache<V> {
     }
 
     public interface Access {
-        void polydium$enablePreparedTextCache();
+        default void polydium$enablePreparedTextCache() {
+            throw new UnsupportedOperationException();
+        }
     }
 
     public static final class Key {
@@ -96,6 +99,7 @@ public final class PreparedTextCache<V> {
             return this.hash;
         }
 
+        @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
         @Override
         public boolean equals(Object other) {
             if (!(other instanceof Key key) || this.hash != key.hash || this.length != key.length || this.x != key.x || this.y != key.y
@@ -208,6 +212,7 @@ public final class PreparedTextCache<V> {
         this.scratch.styles = new Object[MAX_LENGTH];
     }
 
+    @SuppressWarnings("NonApiType") // matches the concrete type the target or pool hands over
     private static <K, T> LinkedHashMap<K, T> lru(int limit) {
         return new LinkedHashMap<>(64, 0.75F, true) {
             @Override
@@ -217,7 +222,7 @@ public final class PreparedTextCache<V> {
         };
     }
 
-    @SuppressWarnings("unchecked")
+    @SuppressWarnings("unchecked") // slots hold values of type V stored as Object
     public V seen(Object text, float x, float y, int color, int background, int flags) {
         this.pending = null;
         if (!mayHit(text)) {

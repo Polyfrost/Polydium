@@ -18,7 +18,9 @@ public final class PrecipitationCache {
     private static final boolean SEASONAL = Mods.SERENE_SEASONS || Mods.loaded("seasons");
 
     public interface Access {
-        PrecipitationCache polydium$precipitationCache();
+        default PrecipitationCache polydium$precipitationCache() {
+            throw new UnsupportedOperationException();
+        }
     }
 
     private static ClientLevel activeLevel;
@@ -55,6 +57,7 @@ public final class PrecipitationCache {
         return biome;
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     private Holder<Biome> uniformBiome(ClientLevel level, BlockPos pos) {
         int quartX = PrecipitationColumn.quart(pos.getX());
         int quartY = PrecipitationColumn.quart(pos.getY());
@@ -77,7 +80,7 @@ public final class PrecipitationCache {
         return result;
     }
 
-    @SuppressWarnings("unchecked")
+    @SuppressWarnings({"unchecked", "ReferenceEquality", "rawtypes"}) // identity comparison on purpose
     private Holder<Biome>[] sections(ClientLevel level, int chunkX, int chunkZ) {
         long key = PrecipitationColumn.key(chunkX, chunkZ);
         if (this.lastSections != null && this.lastChunk == key) {
@@ -105,6 +108,7 @@ public final class PrecipitationCache {
         return result;
     }
 
+    @SuppressWarnings("EnumOrdinal") // indexes a per-constant lookup table, which is the optimization
     public Biome.Precipitation precipitation(Biome biome, BlockPos pos, int seaLevel, Operation<Biome.Precipitation> original) {
         if (SEASONAL) {
             return original.call(biome, pos/*? if >= 1.21.4 {*/, seaLevel/*?}*/);

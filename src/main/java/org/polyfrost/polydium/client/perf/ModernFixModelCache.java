@@ -19,6 +19,7 @@ public final class ModernFixModelCache {
         try {
             RESET.invokeExact();
         } catch (Throwable ignored) {
+            // best effort: a failure here only means the optional feature stays off
         }
     }
 

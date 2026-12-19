@@ -159,6 +159,7 @@ public final class ShineVulkan {
         }
     }
 
+    @SuppressWarnings("BooleanLiteral") // returns an Object marker, not a boolean
     public static Object attachmentGate(Object directStateAccess) {
         return VulkanActive.active ? Boolean.TRUE : directStateAccess;
     }

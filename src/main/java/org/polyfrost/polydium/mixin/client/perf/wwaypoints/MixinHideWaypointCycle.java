@@ -24,6 +24,7 @@ public class MixinHideWaypointCycle {
         if (polydium$lastCycle != null && legacy == polydium$lastLegacy && Arrays.equals(raw, polydium$lastRaw)) return polydium$lastCycle;
         polydium$lastRaw = raw == null ? null : raw.clone();
         polydium$lastLegacy = legacy;
-        return polydium$lastCycle = original.call(raw, legacy);
+        polydium$lastCycle = original.call(raw, legacy);
+        return polydium$lastCycle;
     }
 }

@@ -43,6 +43,7 @@ public final class VulkanPrompt {
     //? if >= 1.21.11
     private static final Identifier IMAGE = Identifier.fromNamespaceAndPath("polydium", "textures/gui/vulkan_prompt.png");
 
+    @SuppressWarnings("UnusedVariable") // only read on some Minecraft versions
     private static boolean pending;
     //? if >= 1.21.11 {
     private static final String SHADER_MENU = "net.irisshaders.iris.gui.screen.ShaderPackScreen";
@@ -68,6 +69,7 @@ public final class VulkanPrompt {
     public static final class Notice extends AlertScreen {
         public static final int MAX_WIDTH = 320;
 
+        @SuppressWarnings("UnusedMethod") // only called on some Minecraft versions
         private Notice(Runnable callback) {
             super(callback, Component.translatable("polydium.vulkanModNotice.title"), Component.translatable("polydium.vulkanModNotice"), CommonComponents.GUI_OK, true);
         }
@@ -250,6 +252,7 @@ public final class VulkanPrompt {
             Files.createDirectories(file.getParent());
             Files.writeString(file, value);
         } catch (IOException ignored) {
+            // best effort: an unreadable or missing file keeps the default behaviour
         }
     }
 
@@ -300,6 +303,7 @@ public final class VulkanPrompt {
         try {
             Files.delete(guard);
         } catch (IOException ignored) {
+            // best effort: an unreadable or missing file keeps the default behaviour
         }
     }
 
@@ -314,6 +318,7 @@ public final class VulkanPrompt {
                 Files.writeString(marker, "");
                 return marker;
             } catch (IOException ignored) {
+                // best effort: an unreadable or missing file keeps the default behaviour
             }
         }
         return null;

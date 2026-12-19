@@ -9,6 +9,8 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 
 @Pseudo
 @Mixin(targets = "ca.spottedleaf.starlight.common.light.SWMRNibbleArray", remap = false)
@@ -26,18 +28,20 @@ public abstract class MixinLightNibbleView {
     @Shadow
     public abstract boolean isDirty();
 
-    @Inject(method = "toVanillaNibble", at = @At("HEAD"), cancellable = true, require = 0)
-    private void polydium$view(CallbackInfoReturnable<DataLayer> cir) {
+    @WrapMethod(method = "toVanillaNibble", require = 0)
+    private DataLayer polydium$view(Operation<DataLayer> original) {
         if (LightNibbleView.viewer == Thread.currentThread()) {
             synchronized (this) {
                 if (this.stateVisible == 2) {
                     this.polydium$shared = true;
-                    cir.setReturnValue(new DataLayer(this.storageVisible));
+                    return new DataLayer(this.storageVisible);
                 }
             }
         }
+        return original.call();
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @Inject(method = "updateVisible", at = @At("HEAD"), require = 0)
     private void polydium$unshare(CallbackInfoReturnable<Boolean> cir) {
         if (!this.isDirty())

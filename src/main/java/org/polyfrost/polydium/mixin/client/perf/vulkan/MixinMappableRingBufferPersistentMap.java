@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan;
 
+import org.polyfrost.lint.annotations.AllowInjector;
+
 //? if >= 1.21.8 {
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 //? if >= 26.2 {
@@ -23,6 +25,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.nio.ByteBuffer;
 
+@AllowInjector.DuckInterface(reason = "Mixin can stand down at runtime; callers check instanceof, which injection makes always true")
 @Mixin(MappableRingBuffer.class)
 public abstract class MixinMappableRingBufferPersistentMap implements PersistentRingBuffer {
     @Unique
@@ -38,6 +41,7 @@ public abstract class MixinMappableRingBufferPersistentMap implements Persistent
     @Unique
     private MappedView[] polydium$views;
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @Override
     public ByteBuffer polydium$persistentData(GpuBuffer buffer) {
         int index = this.current;
@@ -58,7 +62,7 @@ public abstract class MixinMappableRingBufferPersistentMap implements Persistent
             view = views[index] = buffer.map(false, true);
             //?} else {
             /*if ((buffer.usage() & GpuBuffer.USAGE_MAP_WRITE) == 0 || buffer.size() > Integer.MAX_VALUE
-                || buffer instanceof GlBuffer && (POLYDIUM$GL_NEEDS_FLUSH || ((GlBufferAccessor) buffer).polydium$persistentBuffer() == null)) {
+                || (buffer instanceof GlBuffer && (POLYDIUM$GL_NEEDS_FLUSH || ((GlBufferAccessor) buffer).polydium$persistentBuffer() == null))) {
                 return null;
             }
             view = views[index] = RenderSystem.getDevice().createCommandEncoder().mapBuffer(buffer, false, true);

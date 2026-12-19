@@ -18,12 +18,16 @@ public abstract class MixinSodiumExtraFrameCounter {
     @Unique
     private static final long IDLE_NANOS = 2_000_000_000L;
 
+    @SuppressWarnings("UnusedVariable") // write-only shadow: setting it updates the target's own state
     @Shadow
     private double cachedSmoothFps;
+    @SuppressWarnings("UnusedVariable") // write-only shadow: setting it updates the target's own state
     @Shadow
     private double cachedAverageFps;
+    @SuppressWarnings("UnusedVariable") // write-only shadow: setting it updates the target's own state
     @Shadow
     private double cachedOnePercentLowFps;
+    @SuppressWarnings("UnusedVariable") // write-only shadow: setting it updates the target's own state
     @Shadow
     private double cachedPointOnePercentLowFps;
 
@@ -46,6 +50,7 @@ public abstract class MixinSodiumExtraFrameCounter {
         this.polydium$readsHooked = polydium$hasGetters(((Object) this).getClass());
     }
 
+    @SuppressWarnings("ReturnValueIgnored") // called only for its side effect or to check that it exists
     @Unique
     private static boolean polydium$hasGetters(Class<?> type) {
         // A local, not a static field: FrameCounter builds its INSTANCE in its static initializer, before the

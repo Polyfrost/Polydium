@@ -56,7 +56,7 @@ public final class DynamicLightSourceAccess {
         }
     }
 
-    @SuppressWarnings("unchecked")
+    @SuppressWarnings("unchecked") // sneaky throw, the cast is erased on purpose
     private static <T extends Throwable> RuntimeException sneaky(Throwable t) throws T {
         throw (T) t;
     }

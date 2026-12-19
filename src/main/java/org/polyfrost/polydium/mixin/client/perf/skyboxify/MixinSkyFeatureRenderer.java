@@ -25,7 +25,7 @@ import org.spongepowered.asm.mixin.injection.At;
 public class MixinSkyFeatureRenderer {
     //? if skyboxify && >= 26.3 {
     /*@Unique
-    private final Map<CompiledRenderPipeline, RenderPipeline> polydium$sources = new IdentityHashMap<>();
+    private final IdentityHashMap<CompiledRenderPipeline, RenderPipeline> polydium$sources = new IdentityHashMap<>();
 
     @WrapOperation(
             method = "createSubmit",

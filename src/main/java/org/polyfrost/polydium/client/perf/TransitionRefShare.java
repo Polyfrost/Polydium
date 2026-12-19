@@ -13,6 +13,7 @@ public final class TransitionRefShare {
     private TransitionRefShare() {
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     public static WeakReference<Object> of(Object entity) {
         if (!(entity instanceof Holder holder))
             return new WeakReference<>(entity);

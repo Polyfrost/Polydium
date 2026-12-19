@@ -127,6 +127,7 @@ public final class ParticleFastExtract {
         }
     };
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     public static float overflowScale(Particle particle) throws Throwable {
         if (!overflowParticles || !(boolean) Op.MOD_ENABLED.invokeExact()) {
             return 1.0F;

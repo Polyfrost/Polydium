@@ -16,6 +16,7 @@ public final class SodiumExtraMac {
                     Class.forName("me.flashyreese.mods.sodiumextra.client.util.MacReducedResolution"), "isEnabled", MethodType.methodType(boolean.class)
             );
         } catch (ReflectiveOperationException | LinkageError ignored) {
+            // the other mod changed shape; leave its integration off
         }
         IS_ENABLED = handle;
     }

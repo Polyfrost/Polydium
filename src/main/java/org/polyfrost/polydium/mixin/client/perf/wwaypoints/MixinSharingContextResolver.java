@@ -11,6 +11,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.polyfrost.lint.annotations.AllowInjector;
 
 @Pseudo
 @Mixin(targets = "com.wwaypoints.client.sharing.SharingContextResolver", remap = false)
@@ -38,6 +39,7 @@ public abstract class MixinSharingContextResolver {
         return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_';
     }
 
+    @AllowInjector.OriginalCall(reason = "Stops at the first non-username character; the full string build is the cost")
     @WrapOperation(method = {"lambda$visiblePlayers$0", "lambda$visiblePlayers$1"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/network/chat/Component;getString()Ljava/lang/String;", remap = true), require = 0)
     private static String polydium$usernameOrNull(Component component, Operation<String> original) {
         StringBuilder builder = new StringBuilder(16);

@@ -39,7 +39,7 @@ public abstract class MixinDebugLineFastPath extends RenderTypeFeatureRenderer<G
 public abstract class MixinDebugLineFastPath {
 *///?}
     @Unique
-    private static final Matrix4f POLYDIUM_IDENTITY = new Matrix4f();
+    private static final Matrix4f polydium$IDENTITY = new Matrix4f();
 
     @Unique
     private final float[] polydium$line = new float[6];
@@ -63,7 +63,7 @@ public abstract class MixinDebugLineFastPath {
     @WrapMethod(method = "buildLines")
     private void polydium$buildLinesIdentityPose(List<DrawableGizmoPrimitives.Line> lines, CameraRenderState camera, Matrix4fc modelViewMatrix, boolean opaque, Operation<Void> original) {
         PoseStack.Pose pose = this.poseStack.last();
-        if (lines.isEmpty() || !POLYDIUM_IDENTITY.equals(pose.pose())) {
+        if (lines.isEmpty() || !polydium$IDENTITY.equals(pose.pose())) {
             original.call(lines, camera, modelViewMatrix, opaque);
             return;
         }
@@ -71,7 +71,7 @@ public abstract class MixinDebugLineFastPath {
     /*@WrapMethod(method = "renderLines")
     private void polydium$buildLinesIdentityPose(PoseStack poseStack, MultiBufferSource bufferSource, CameraRenderState camera, /^? if >= 26.1 {^/Matrix4fc/^?} else {^//^Matrix4f^//^?}^/ modelViewMatrix, Operation<Void> original) {
     PoseStack.Pose pose = poseStack.last();
-    if (this.lines.isEmpty() || !POLYDIUM_IDENTITY.equals(pose.pose())) {
+    if (this.lines.isEmpty() || !polydium$IDENTITY.equals(pose.pose())) {
     original.call(poseStack, bufferSource, camera, modelViewMatrix);
     return;
     }

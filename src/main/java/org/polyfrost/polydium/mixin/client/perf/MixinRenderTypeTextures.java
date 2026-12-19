@@ -32,6 +32,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 
+@SuppressWarnings("ReferenceEquality") // identity comparison on purpose
 @Mixin(RenderSetup.class)
 public abstract class MixinRenderTypeTextures {
 
@@ -166,6 +167,7 @@ public abstract class MixinRenderTypeTextures {
         return true;
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @Unique
     private static boolean polydium$same(PreparedRenderType.Texture texture, String name, GpuTextureView textureView, GpuSampler sampler) {
         return texture.name().equals(name) && texture.textureView() == textureView && texture.sampler() == sampler;

@@ -33,6 +33,7 @@ public final class ImmediateDrawRing {
         return vertexOffset;
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     public static boolean holds(GpuBuffer buffer) {
         return buffer != null && buffer == active;
     }

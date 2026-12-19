@@ -22,6 +22,7 @@ public abstract class MixinGuiTextureSetupReuse {
     @Unique
     private static int polydium$nextSlot;
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @WrapMethod(method = "singleTextureWithLightmap")
     private static TextureSetup polydium$inline$reuseLastSetup(GpuTextureView texture, GpuSampler sampler, Operation<TextureSetup> original) {
 

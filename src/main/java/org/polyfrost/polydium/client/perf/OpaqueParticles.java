@@ -23,9 +23,12 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 
 public final class OpaqueParticles {
     //? if >= 1.21.10 {
+    @SuppressWarnings("deprecation") // deprecated on some Minecraft versions without a replacement there
     public static final SingleQuadParticle.Layer TERRAIN = new SingleQuadParticle.Layer(false, TextureAtlas.LOCATION_BLOCKS, RenderPipelines.OPAQUE_PARTICLE);
+    @SuppressWarnings("deprecation") // deprecated on some Minecraft versions without a replacement there
     public static final SingleQuadParticle.Layer ITEMS = new SingleQuadParticle.Layer(false, TextureAtlas.LOCATION_ITEMS, RenderPipelines.OPAQUE_PARTICLE);
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     public static SingleQuadParticle.Layer layer(SingleQuadParticle.Layer layer, TextureAtlasSprite sprite, float alpha) {
         if (alpha < 1.0F) {
             return layer;
@@ -41,6 +44,7 @@ public final class OpaqueParticles {
     //?} else {
     /^public static final ParticleRenderType TERRAIN_SHEET = new ParticleRenderType() {
         @Override
+        @SuppressWarnings("deprecation") // deprecated on some Minecraft versions without a replacement there
         public BufferBuilder begin(Tesselator tesselator, TextureManager textureManager) {
             RenderSystem.disableBlend();
             RenderSystem.depthMask(true);
@@ -57,6 +61,7 @@ public final class OpaqueParticles {
 
     //? if < 1.21.10 {
     /^// The engine groups a particle by this type once, when it is added, so a subclass that fades later could never leave the opaque group. Only exact vanilla classes, which never fade, qualify.
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     public static ParticleRenderType renderType(ParticleRenderType type, TextureAtlasSprite sprite, float alpha, Class<?> particle) {
         boolean neverFades = particle == TerrainParticle.class || particle == BreakingItemParticle.class || particle == BlockMarker.class;
         return type == ParticleRenderType.TERRAIN_SHEET && neverFades && alpha >= 1.0F && sprite != null && !SpriteTransparency.hasTranslucent(sprite) ? TERRAIN_SHEET : type;

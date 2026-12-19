@@ -20,7 +20,7 @@ public abstract class MixinGlBufferMapFlags {
         if ((flags & 2) != 0) {
             flags &= ~16;
             if (polydium$glOnDx12 == null) {
-                polydium$glOnDx12 = Util.getPlatform() == Util.OS.WINDOWS && Util.isAarch64() || GlStateManager._getString(7937).startsWith("D3D12");
+                polydium$glOnDx12 = (Util.getPlatform() == Util.OS.WINDOWS && Util.isAarch64()) || GlStateManager._getString(7937).startsWith("D3D12");
             }
             if (polydium$glOnDx12) {
                 flags &= ~32;

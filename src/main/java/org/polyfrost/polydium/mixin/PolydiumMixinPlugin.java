@@ -158,6 +158,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
 
     private static final String[] OPT_IN = {"UnfocusedFullscreenThrottle"};
 
+    @SuppressWarnings("UnusedVariable") // only read on some Minecraft versions
     private static boolean sodiumVulkanWarned;
 
     //? if >= 1.21.11 && < 26.2 {
@@ -478,6 +479,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         return node.methods.stream().filter(m -> m.name.equals(name)).findFirst().orElse(null);
     }
 
+    @SuppressWarnings("UnusedMethod") // only called on some Minecraft versions
     private static int xaeroArgs(MethodNode method, Type type) {
         int n = 0;
         for (Type arg : Type.getArgumentTypes(method.desc)) if (arg.equals(type)) n++;
@@ -491,6 +493,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         return false;
     }
 
+    @SuppressWarnings("UnusedMethod") // only called on some Minecraft versions
     private static boolean xaeroInvokes(MethodNode method, String name) {
         for (AbstractInsnNode insn : method.instructions) {
             if (insn instanceof MethodInsnNode call && call.name.equals(name)) return true;
@@ -783,6 +786,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             if (vulkan && IrisVulkanGate.PORT)
                 IrisVulkanGate.apply();
         } catch (ClassNotFoundException ignored) {
+            // the optional class isn't there, so its integration stays off
         } catch (Throwable t) {
             LoggerFactory.getLogger("polydium/perf").warn("Couldn't sync Iris graphics backend", t);
         }
@@ -846,6 +850,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
 
     private static final String[] SODIUM_GL_HANDLERS = {"sodium$preRender", "sodium$postRender", "sodium$preSwapBuffers", "sodium$postContextReady"};
 
+    @SuppressWarnings("RedundantControlFlow") // the continue keeps the pattern-matched guards readable
     @Override
     public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
         if (mixinClassName.startsWith(SODIUM_PERF_PACKAGE))
@@ -972,7 +977,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
 
         if (mixinClassName.endsWith("MixinVulkanBackendListAsyncParticles")) {
             ClassNode renamed = new ClassNode();
-            targetClass.accept(new ClassRemapper(renamed, new Remapper() {
+            targetClass.accept(new ClassRemapper(renamed, new Remapper(Opcodes.ASM9) {
                 @Override
                 public String map(String name) {
                     return name.startsWith("net/vulkanmod/") || name.endsWith("/compat/vulkanmod/RendererAddon")
@@ -1288,8 +1293,10 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             for (MethodNode method : MixinService.getService().getBytecodeProvider().getClassNode(SODIUM_WRITER).methods)
                 names.add(method.name);
         } catch (Exception ignored) {
+            // best effort: a failure here only means the optional feature stays off
         }
-        return sodiumWriterMethods = names;
+        sodiumWriterMethods = names;
+        return names;
     }
 
     private static final String OWO_VULKAN = "org/polyfrost/polydium/vulkan/OwoVulkan";

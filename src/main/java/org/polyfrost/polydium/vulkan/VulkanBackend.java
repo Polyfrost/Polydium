@@ -58,6 +58,7 @@ import org.lwjgl.vulkan.VkPhysicalDeviceVulkan12Features;
 import org.lwjgl.vulkan.VkDeviceQueueCreateInfo.Buffer;
 import org.slf4j.Logger;
 
+@SuppressWarnings({"LabelledBreakTarget", "rawtypes", "try", "unchecked"}) // backported from vanilla's decompiled Vulkan backend and kept close to it
 public class VulkanBackend implements GpuBackend {
     private static final Logger LOGGER = LogUtils.getLogger();
     // 26.4-snapshot-1 dropped VK_KHR_dynamic_rendering and VK_KHR_push_descriptor; both are still used when present

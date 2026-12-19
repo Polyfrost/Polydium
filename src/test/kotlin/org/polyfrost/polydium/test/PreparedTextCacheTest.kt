@@ -128,6 +128,7 @@ class PreparedTextCacheTest {
 
     //? if >= 1.21.8 {
     private class UnhashableContents : ComponentContents {
+        @Suppress("ExceptionRaisedInUnexpectedLocation") // the test fails if anything hashes this component
         override fun hashCode(): Int = throw AssertionError("hover component was hashed")
 
         override fun equals(other: Any?): Boolean = this === other
@@ -181,7 +182,7 @@ class PreparedTextCacheTest {
     @Test
     fun `deep hover components are never hashed`() {
         val style = hover(MutableComponent.create(UnhashableContents()))
-        assertThrows(AssertionError::class.java) { style.hashCode() }
+        assertThrows(AssertionError::class.java) { val _ = style.hashCode() }
 
         PreparedTextCache.renderHash(style)
         val cache = PreparedTextCache<String>(16)

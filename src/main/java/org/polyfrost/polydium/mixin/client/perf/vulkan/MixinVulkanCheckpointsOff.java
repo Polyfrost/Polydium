@@ -39,6 +39,7 @@ public abstract class MixinVulkanCheckpointsOff {
         return optional;
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @ModifyArg(
             //? if >= 26.4 {
             method = "createDevice(Ljava/lang/String;ILcom/mojang/renderpearl/api/device/GpuDebugOptions;)Lcom/mojang/renderpearl/api/device/GpuDevice;",
@@ -92,6 +93,7 @@ public abstract class MixinVulkanCheckpointsOff {
         return original.call(physicalDevice, extension);
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @ModifyArg(
         method = "createDevice(JLcom/mojang/renderpearl/api/pipeline/ShaderSource;Lcom/mojang/blaze3d/shaders/GpuDebugOptions;Ljava/lang/Runnable;)Lcom/mojang/renderpearl/api/device/GpuDevice;",
         at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/vulkan/VulkanDevice;<init>(Lcom/mojang/renderpearl/api/pipeline/ShaderSource;Lcom/mojang/renderpearl/backend/vulkan/VulkanInstance;Lcom/mojang/renderpearl/backend/vulkan/VulkanPhysicalDevice;Ljava/util/Set;Lorg/lwjgl/vulkan/VkDevice;JLcom/mojang/renderpearl/backend/vulkan/checkpoints/CheckpointExtension;)V"),

@@ -20,6 +20,7 @@ public final class EntityShadowBlockCache {
     private EntityShadowBlockCache() {
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     public static Entry get(LevelReader currentLevel, BlockPos pos, ChunkAccess chunk) {
         if (PerfClock.tick != tick || level.get() != currentLevel) {
             ENTRIES.clear();

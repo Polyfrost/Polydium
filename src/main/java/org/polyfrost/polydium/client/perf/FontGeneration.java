@@ -10,6 +10,7 @@ public final class FontGeneration {
         return generation;
     }
 
+    @SuppressWarnings("NonAtomicVolatileUpdate") // only one thread writes it; readers just need visibility
     public static void bump() {
         generation++;
     }

@@ -19,7 +19,8 @@ public abstract class MixinVisGraphScratch {
     private BitArray polydium$inline$copyIntoScratch(BitArray blocks, Operation<BitArray> original) {
         BitArray visited = this.polydium$visited;
         if (visited == null) {
-            return this.polydium$visited = original.call(blocks);
+            this.polydium$visited = original.call(blocks);
+            return this.polydium$visited;
         }
         long[] from = ((BitArrayAccessor) blocks).polydium$words();
         System.arraycopy(from, 0, ((BitArrayAccessor) visited).polydium$words(), 0, from.length);

@@ -13,6 +13,7 @@ import net.minecraft.client.renderer.texture.StitcherException;
 import org.polyfrost.polydium.client.perf.UpscaledSprite;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
+import org.polyfrost.lint.annotations.AllowInjector;
 
 @Mixin(SpriteLoader.class)
 public abstract class MixinSpriteMipUpscale {
@@ -21,6 +22,7 @@ public abstract class MixinSpriteMipUpscale {
     @Unique
     private static final long MAX_SCALED_PIXELS = 1L << 26;
 
+    @AllowInjector.OriginalCall(reason = "Retries the stitch without upscaled sprites when the upscaled atlas doesn't fit")
     @WrapMethod(method = "stitch")
     private SpriteLoader.Preparations polydium$upscaleCappingSprites(List<SpriteContents> sprites, int maxMipmapLevels, Executor executor, Operation<SpriteLoader.Preparations> original) {
         int target = maxMipmapLevels;

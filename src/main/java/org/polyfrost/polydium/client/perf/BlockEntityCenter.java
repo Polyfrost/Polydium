@@ -3,7 +3,11 @@ package org.polyfrost.polydium.client.perf;
 import net.minecraft.world.phys.Vec3;
 
 public interface BlockEntityCenter {
-    Vec3 polydium$center();
+    default Vec3 polydium$center() {
+        throw new UnsupportedOperationException();
+    }
 
-    void polydium$setCenter(Vec3 center);
+    default void polydium$setCenter(Vec3 center) {
+        throw new UnsupportedOperationException();
+    }
 }

@@ -24,6 +24,7 @@ public final class PrecipitationColumn {
         return Math.max(0, Math.min(quartY - minQuartY, sections * 4 - 1)) >> 2;
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     public int get(Object biome, int seaLevel, int y) {
         if (this.biome != biome || this.seaLevel != seaLevel) {
             return UNKNOWN;
@@ -37,6 +38,7 @@ public final class PrecipitationColumn {
         return y >= this.coldBottom ? this.cold : UNKNOWN;
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     public void put(Object biome, int seaLevel, int y, int value, boolean snow) {
         if (this.biome != biome || this.seaLevel != seaLevel) {
             this.biome = biome;

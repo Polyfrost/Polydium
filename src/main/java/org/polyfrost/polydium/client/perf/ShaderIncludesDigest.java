@@ -2,8 +2,12 @@ package org.polyfrost.polydium.client.perf;
 
 //? if >= 1.21.11 {
 public interface ShaderIncludesDigest {
-    byte[] polydium$includesDigest();
+    default byte[] polydium$includesDigest() {
+        throw new UnsupportedOperationException();
+    }
 
-    void polydium$setIncludesDigest(byte[] digest);
+    default void polydium$setIncludesDigest(byte[] digest) {
+        throw new UnsupportedOperationException();
+    }
 }
 //?}

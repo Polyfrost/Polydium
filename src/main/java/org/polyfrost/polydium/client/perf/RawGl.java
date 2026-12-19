@@ -226,6 +226,7 @@ public final class RawGl {
                 merged = true;
             }
         } catch (ReflectiveOperationException | LinkageError ignored) {
+            // the other mod changed shape; leave its integration off
         }
 
         Path source = merged ? null : codeSource(caller.getDeclaringClass());
@@ -268,11 +269,13 @@ public final class RawGl {
                 if (mod.findPath(classFile).isPresent())
                     return mod;
             } catch (InvalidPathException ignored) {
+                // not a usable path, so there is nothing to check
             }
         }
         return null;
     }
 
+    @SuppressWarnings("deprecation") // still the API this Minecraft version offers for it
     private static void showToasts() {
         // the first calls can come before translations have loaded
         if (pendingToasts.isEmpty() || !Language.getInstance().has(TOAST_TITLE))

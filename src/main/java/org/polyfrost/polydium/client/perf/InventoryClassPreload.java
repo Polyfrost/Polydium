@@ -40,6 +40,7 @@ public final class InventoryClassPreload {
                 try {
                     Class.forName(name, false, loader);
                 } catch (ClassNotFoundException ignored) {
+                    // the optional class isn't there, so its integration stays off
                 }
             }
         });

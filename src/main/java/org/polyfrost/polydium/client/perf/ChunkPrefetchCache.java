@@ -1,11 +1,17 @@
 package org.polyfrost.polydium.client.perf;
 
 public interface ChunkPrefetchCache {
-    Object[] polydium$storedPrefetch();
+    default Object[] polydium$storedPrefetch() {
+        throw new UnsupportedOperationException();
+    }
 
-    int polydium$prefetchGeneration();
+    default int polydium$prefetchGeneration() {
+        throw new UnsupportedOperationException();
+    }
 
-    void polydium$setPrefetch(Object[] cullables, int generation);
+    default void polydium$setPrefetch(Object[] cullables, int generation) {
+        throw new UnsupportedOperationException();
+    }
 
     default Object[] polydium$prefetch(int generation) {
         return generation == this.polydium$prefetchGeneration() ? this.polydium$storedPrefetch() : null;

@@ -27,7 +27,7 @@ public final class CwbFullscreenSync {
 
     private CwbFullscreenSync() {}
 
-    @SuppressWarnings({"unchecked", "rawtypes"})
+    @SuppressWarnings({"unchecked", "rawtypes"}) // the enum class is only known at runtime through reflection
     private static boolean init() {
         if (config != null) return true;
         if (broken) return false;
@@ -59,6 +59,7 @@ public final class CwbFullscreenSync {
         LOGGER.warn("Polydium could not sync fullscreen settings with Cubes Without Borders", t);
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     public static void applyOptions(Path optionsFile, boolean fullscreen) {
         if (!init()) return;
         try {
@@ -87,6 +88,7 @@ public final class CwbFullscreenSync {
         pendingFullscreen = null;
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     public static Boolean exclusive() {
         if (!init()) return null;
         Window window = Minecraft.getInstance() != null ? Minecraft.getInstance().getWindow() : null;

@@ -62,6 +62,7 @@ public abstract class MixinDirectVertexGlyph {
     private float v1;
 
     //? if >= 1.21.4 {
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @WrapOperation(
             method = "renderChar",
             //? if >= 26.1 {

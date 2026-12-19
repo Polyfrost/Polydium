@@ -10,6 +10,7 @@ import java.util.List;
 import org.lwjgl.vulkan.AMDBufferMarker;
 import org.lwjgl.vulkan.VkCommandBuffer;
 
+@SuppressWarnings({"EffectivelyPrivate", "NarrowCalculation"}) // backported from vanilla's decompiled Vulkan backend and kept close to it
 public class AmdCheckpointExtension implements CheckpointExtension {
     private static final long[] STAGES = new long[]{1L, 8192L};
     private final List<AmdCheckpointExtension.AmdCheckpointStorage> storages = new ArrayList<>();

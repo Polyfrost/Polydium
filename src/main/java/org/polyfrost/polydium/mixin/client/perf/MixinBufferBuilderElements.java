@@ -12,6 +12,7 @@ import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
+import org.polyfrost.lint.annotations.AllowInjector;
 
 @Mixin(BufferBuilder.class)
 public class MixinBufferBuilderElements {
@@ -19,6 +20,8 @@ public class MixinBufferBuilderElements {
     @Final
     private static String[] elementNames;
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
+    @AllowInjector.OriginalCall(reason = "Fills the whole element cache at once by looking up each name")
     @WrapOperation(
             method = "<init>",
             at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/VertexFormat;getElement(Ljava/lang/String;)Lcom/mojang/blaze3d/vertex/VertexFormatElement;")

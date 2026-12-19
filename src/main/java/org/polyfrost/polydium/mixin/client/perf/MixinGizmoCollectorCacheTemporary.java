@@ -7,9 +7,11 @@ import net.minecraft.gizmos.Gizmos;
 import org.polyfrost.polydium.client.perf.GizmoCollectorCache;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.polyfrost.lint.annotations.AllowInjector;
 
 @Mixin(Gizmos.TemporaryCollection.class)
 public class MixinGizmoCollectorCacheTemporary {
+    @AllowInjector.OriginalCall(reason = "Returns the cached collector; the ThreadLocal lookup it replaces is the cost")
     @WrapOperation(method = "<init>", at = @At(value = "INVOKE", target = "Ljava/lang/ThreadLocal;get()Ljava/lang/Object;"))
     private Object polydium$cachedCollector(ThreadLocal<?> collector, Operation<Object> original) {
         return GizmoCollectorCache.get(collector);

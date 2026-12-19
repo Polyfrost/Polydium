@@ -36,6 +36,7 @@ public abstract class MixinGlTexBufferCache {
         return buffer;
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @WrapWithCondition(method = {"trySetup", "setupDraw"}, at = {
             @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL33C;glTexBuffer(III)V"),
             @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL31;glTexBuffer(III)V")

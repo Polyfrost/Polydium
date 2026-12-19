@@ -15,7 +15,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public final class ParticleLightBatch {
     private static final int SLOTS = 128;
 
-    @SuppressWarnings("unchecked")
+    @SuppressWarnings({"unchecked", "rawtypes"}) // generic array creation needs the raw type
     private static final ArrayList<Particle>[] slots = new ArrayList[SLOTS];
 
     static {
@@ -49,6 +49,7 @@ public final class ParticleLightBatch {
         return true;
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     private static boolean isTickPool(ForkJoinPool pool) {
         //? if >= 1.21.10 {
         return ParticleTickOverlap.isTickPool(pool);
@@ -95,6 +96,7 @@ public final class ParticleLightBatch {
             tick(particle, level);
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     private static void tick(Particle particle, ClientLevel level) {
         if (((ParticleLevelAccessor) particle).polydium$level() == level)
             ParticleLightSourceInvoker.polydium$doTickParticle(particle);

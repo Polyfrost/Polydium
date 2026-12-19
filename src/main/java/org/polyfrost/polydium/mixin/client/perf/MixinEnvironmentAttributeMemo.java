@@ -24,6 +24,7 @@ public class MixinEnvironmentAttributeMemo {
     @Unique
     private Object polydium$memoResult;
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @WrapMethod(method = "get")
     private Object polydium$inline$memoGet(EnvironmentAttribute<?> attribute, float partialTicks, Operation<Object> original) {
         Object next = this.newValue;

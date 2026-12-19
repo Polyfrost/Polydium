@@ -26,11 +26,17 @@ public interface BlockEntityCullBox {
         return FIXED_BOUNDS.get(renderer);
     }
 
-    AABB polydium$storedCullBox();
+    default AABB polydium$storedCullBox() {
+        throw new UnsupportedOperationException();
+    }
 
-    int polydium$cullBoxEpoch();
+    default int polydium$cullBoxEpoch() {
+        throw new UnsupportedOperationException();
+    }
 
-    void polydium$setCullBox(AABB box, int rendererEpoch);
+    default void polydium$setCullBox(AABB box, int rendererEpoch) {
+        throw new UnsupportedOperationException();
+    }
 
     default AABB polydium$cullBox(int rendererEpoch) {
         return rendererEpoch == this.polydium$cullBoxEpoch() ? this.polydium$storedCullBox() : null;

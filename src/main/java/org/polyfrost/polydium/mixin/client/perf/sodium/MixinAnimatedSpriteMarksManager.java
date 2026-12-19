@@ -20,6 +20,7 @@ public abstract class MixinAnimatedSpriteMarksManager {
     @Unique
     private long polydium$markedVersion = -1L;
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @WrapMethod(method = "tickVisibleRenders")
     private void polydium$inline$skipRepeatedMarks(Operation<Void> original) {
         long version = SpriteMarkVersion.current();

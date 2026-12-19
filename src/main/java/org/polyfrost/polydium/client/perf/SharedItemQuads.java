@@ -5,6 +5,8 @@ package org.polyfrost.polydium.client.perf;
 import net.minecraft.client./^? if >= 26.1 {^/resources.model.geometry/^?} else {^//^renderer.block.model^//^?}^/.BakedQuad;
 
 public interface SharedItemQuads {
-    void polydium$shareQuads(List<BakedQuad> shared);
+    default void polydium$shareQuads(List<BakedQuad> shared) {
+        throw new UnsupportedOperationException();
+    }
 }
 *///?}

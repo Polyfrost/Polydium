@@ -40,6 +40,7 @@ public abstract class MixinSpriteSetManager {
     @Unique
     private boolean polydium$setUnsupported;
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @ModifyExpressionValue(method = "tickVisibleRenders", at = @At(value = "INVOKE", target = "Lnet/caffeinemc/mods/sodium/client/render/chunk/lists/SortedRenderLists;iterator()Ljava/util/Iterator;"), require = 0)
     private Iterator<ChunkRenderList> polydium$markSpriteSet(Iterator<ChunkRenderList> lists) {
         if (this.polydium$setUnsupported || IrisShaders.shadowPass()) {

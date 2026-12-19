@@ -10,7 +10,9 @@ import java.util.concurrent.locks.LockSupport;
 public final class VertexCopy {
 
     public interface Owner {
-        void polydium$finishVertexCopy();
+        default void polydium$finishVertexCopy() {
+            throw new UnsupportedOperationException();
+        }
     }
 
     private static final int CHUNK_BYTES = 32768;
@@ -66,6 +68,7 @@ public final class VertexCopy {
         return levelPrepare;
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     public static void track(Owner owner) {
         if (inFlight != null && inFlight != owner)
             inFlight.polydium$finishVertexCopy();
@@ -73,6 +76,7 @@ public final class VertexCopy {
         inFlight = owner;
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     public static void untrack(Owner owner) {
         if (inFlight == owner)
             inFlight = null;
@@ -178,6 +182,7 @@ public final class VertexCopy {
     private static final class Worker {
 
         private static final AtomicReference<VertexCopy> JOB = new AtomicReference<>();
+        @SuppressWarnings("ThreadPriorityCheck") // deliberate scheduling hint for a frame-critical worker
         private static final Thread THREAD = Thread.ofPlatform().name("Polydium Vertex Copy").daemon().priority(Thread.MAX_PRIORITY).start(Worker::work);
 
         private static void queue(VertexCopy copy, boolean wake) {

@@ -33,6 +33,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import java.nio.ByteBuffer;
 import java.nio.file.Path;
 
+@SuppressWarnings("dangling-doc-comments") // the empty comment is a Stonecutter marker, not a doc comment
 @Mixin(GlslCompiler.class)
 public abstract class MixinSpirvCache {
     //? if >= 26.4 {

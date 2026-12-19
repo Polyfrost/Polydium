@@ -45,6 +45,7 @@ public final class FrameModels {
     private FrameModels() {
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     public static BlockModelRenderState prepared(BlockModelResolver resolver, boolean glowing, boolean map) {
         BlockModelSet current = Minecraft.getInstance().getModelManager().getBlockModelSet();
 
@@ -66,6 +67,7 @@ public final class FrameModels {
         return STATES[variant];
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     public static boolean isPrepared(BlockModelRenderState state) {
         for (BlockModelRenderState prepared : STATES) {
             if (prepared == state) {
@@ -75,6 +77,7 @@ public final class FrameModels {
         return false;
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     public static Submission submission(BlockModelRenderState state) {
         for (int variant = 0; variant < VARIANTS; variant++) {
             if (STATES[variant] == state) {
@@ -110,6 +113,7 @@ public final class FrameModels {
         return parts.size() == 1 && parts.get(0) instanceof SimpleModelWrapper part && part.quads().getClass() == QuadCollection.class;
     }
 
+    @SuppressWarnings("UnusedVariable") // only read on some Minecraft versions
     private static int lightFor(BlockModelRenderState state, int lightCoords) {
         //? if >= 26.2 {
         return LightCoordsUtil.max(lightCoords, state.blockLightCoords);
@@ -118,6 +122,7 @@ public final class FrameModels {
     }
 
     //? if >= 26.4 {
+    @SuppressWarnings("ArrayRecordComponent") // the record only carries the array; nothing compares it by content
     public record Submission(RenderType renderType, List<BlockStateModelPart> parts, int[] tints, BlockModelRenderState state) {
         private static final int SUBMIT_ARGUMENTS = 7;
     //?} else {
@@ -131,6 +136,7 @@ public final class FrameModels {
         private static final int FIRST_OUTLINE = 0xFF123456;
         private static final int SECOND_OUTLINE = 0;
 
+        @SuppressWarnings({"ReferenceEquality", "deprecation"}) // identity comparison on purpose
         public boolean submit(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, int overlayCoords, int outlineColor) {
             //? if >= 26.4 {
             if (this.renderType != RenderTypes.entitySolidZOffsetForward(TextureAtlas.LOCATION_BLOCKS)) {
@@ -175,7 +181,9 @@ public final class FrameModels {
     }
 
     //? if >= 26.4 {
+    @SuppressWarnings({"ReferenceEquality", "ArrayRecordComponent"}) // identity comparison on purpose
     private record Call(RenderType renderType, List<BlockStateModelPart> parts, int[] tints, int lightCoords, int overlayCoords, int outlineColor) {
+        @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
         private boolean sameAs(Call other) {
             return this.renderType == other.renderType && this.parts.equals(other.parts) && Arrays.equals(this.tints, other.tints);
         }
@@ -213,7 +221,7 @@ public final class FrameModels {
         }
 
         @Override
-        @SuppressWarnings("unchecked")
+        @SuppressWarnings({"ReferenceEquality", "unchecked"}) // identity comparison on purpose; proxy arguments arrive untyped
         public Object invoke(Object proxy, Method method, Object[] args) {
             this.calls++;
 
