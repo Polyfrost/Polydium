@@ -9,6 +9,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Pseudo
@@ -27,15 +28,23 @@ public abstract class MixinSodiumExtraFrameCounter {
     private double cachedPointOnePercentLowFps;
 
     @Unique
-    private final FrameStats polydium$stats = new FrameStats();
+    private FrameStats polydium$stats;
     @Unique
-    private long polydium$lastRead = System.nanoTime() - IDLE_NANOS;
+    private long polydium$lastRead;
     @Unique
     private boolean polydium$readsSeen;
     // markRead goes into every getter that exists, so when all of them do, no read can be missed and
     // Sodium Extra's own onFrame is never needed. Otherwise fall back to it until a read is seen.
     @Unique
-    private final boolean polydium$readsHooked = polydium$hasGetters(((Object) this).getClass());
+    private boolean polydium$readsHooked;
+
+    // not field initialisers: Mixin keeps only the last one once their annotations sit on lines of their own
+    @Inject(method = "<init>", at = @At("TAIL"), remap = false)
+    private void polydium$init(CallbackInfo ci) {
+        this.polydium$stats = new FrameStats();
+        this.polydium$lastRead = System.nanoTime() - IDLE_NANOS;
+        this.polydium$readsHooked = polydium$hasGetters(((Object) this).getClass());
+    }
 
     @Unique
     private static boolean polydium$hasGetters(Class<?> type) {
