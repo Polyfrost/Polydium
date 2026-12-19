@@ -1,4 +1,5 @@
 ## Unreleased changes
+- Fixed no progress bar showing during resource reloads when Hide Reload Overlay is on
 - Fixed some Flashback replays failing to open or getting stuck on the loading screen
 
 ## 1.4.48
