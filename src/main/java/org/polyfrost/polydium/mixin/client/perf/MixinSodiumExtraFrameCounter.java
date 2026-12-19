@@ -42,7 +42,7 @@ public abstract class MixinSodiumExtraFrameCounter {
     @Unique
     private boolean polydium$readsHooked;
 
-    // not field initialisers: Mixin keeps only the last one once their annotations sit on lines of their own
+    // not field initialisers: Mixin drops all but the last when the last calls a method on a later line than its annotation
     @Inject(method = "<init>", at = @At("TAIL"), remap = false)
     private void polydium$init(CallbackInfo ci) {
         this.polydium$stats = new FrameStats();
