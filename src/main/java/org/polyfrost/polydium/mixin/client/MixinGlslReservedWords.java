@@ -1,28 +1,27 @@
 package org.polyfrost.polydium.mixin.client;
 
 //? if >= 26.2 {
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 //? if >= 26.4 {
 import com.mojang.blaze3d.pipeline.GlslCompiler;
 //?} else
 //import com.mojang.renderpearl.frontend.shaders.GlslCompiler;
-import java.util.regex.Pattern;
+import org.polyfrost.polydium.client.ReservedWordRetry;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.ModifyVariable;
+
+import java.nio.ByteBuffer;
 
 @Mixin(GlslCompiler.class)
 public abstract class MixinGlslReservedWords {
-    @Unique
-    private static final Pattern polydium$RESERVED = Pattern.compile("\\bactive\\b");
-
     //? if >= 26.3 {
-    @ModifyVariable(method = "compileToSpv", at = @At("HEAD"), argsOnly = true, ordinal = 1)
+    @WrapOperation(method = "compileToSpv", at = @At(value = "INVOKE", target = "Lorg/lwjgl/util/shaderc/Shaderc;shaderc_compile_into_spv(JLjava/nio/ByteBuffer;ILjava/nio/ByteBuffer;Ljava/nio/ByteBuffer;J)J"))
     //?} else {
-    /*@ModifyVariable(method = "createIntermediary", at = @At("HEAD"), argsOnly = true, ordinal = 1)
+    /*@WrapOperation(method = "createIntermediary", at = @At(value = "INVOKE", target = "Lorg/lwjgl/util/shaderc/Shaderc;shaderc_compile_into_spv(JLjava/nio/ByteBuffer;ILjava/nio/ByteBuffer;Ljava/nio/ByteBuffer;J)J"))
     *///?}
-    private String polydium$renameReservedWords(String source) {
-        return source.contains("active") ? polydium$RESERVED.matcher(source).replaceAll("polydium_active") : source;
+    private long polydium$retryReservedWords(long compiler, ByteBuffer source, int type, ByteBuffer filename, ByteBuffer entrypoint, long options, Operation<Long> original) {
+        return ReservedWordRetry.compile(options, opts -> original.call(compiler, source, type, filename, entrypoint, opts));
     }
 }
 //?}
