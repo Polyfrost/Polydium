@@ -3,6 +3,7 @@
 - Fixed a crash on startup with AsyncParticles and Iris on Vulkan on Minecraft 1.21.11 and 26.1
 - Fixed nearby terrain, the hand and the HUD disappearing with Distant Horizons and no shaderpack on Minecraft 1.21.1
 - Fixed resource packs being removed on Vulkan when a shader uses a reserved GLSL word such as `active`, `filter` or `input` as a variable name
+- Fixed a possible crash when scrolling on Minecraft 26.4
 
 ## 1.4.46
 - Fixed fog, stars and comets from Atmospherics drawing over terrain
