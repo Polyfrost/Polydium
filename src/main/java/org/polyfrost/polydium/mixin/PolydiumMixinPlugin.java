@@ -572,6 +572,9 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.contains(".compat.bobby.") && !Mods.loaded("bobby"))
             return false;
 
+        if (mixinClassName.contains(".compat.essential.") && !Mods.loaded("essential") && !Mods.loaded("essential-loader") && !Mods.loaded("essential-container"))
+            return false;
+
         if (mixinClassName.endsWith(".MixinBobbyLightTaintStarlight") && !Mods.loaded("scalablelux") && !Mods.loaded("starlight"))
             return false;
 

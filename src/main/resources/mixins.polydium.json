@@ -963,6 +963,8 @@
     "client.compat.bobby.MixinBobbyLightTaintVanilla",
     "client.compat.bobby.MixinBobbyMergePin",
     "client.compat.bobby.MixinBobbyMergeWorld",
+    //? if >= 26.3
+    "client.compat.essential.MixinEssentialServerListBackup",
     //? if >= 26.2
     "client.perf.MixinBobbySkyFog",
     //? if >= 26.2
