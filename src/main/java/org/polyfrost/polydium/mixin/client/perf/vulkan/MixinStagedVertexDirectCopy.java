@@ -98,9 +98,8 @@ public abstract class MixinStagedVertexDirectCopy implements VertexCopy.Owner {
     private static void polydium$writeVertices(List<StagedVertexBuffer.Draw> draws, ByteBuffer buffer) {
         for (StagedVertexBuffer.Draw draw : draws) {
             if (!draw.isEmpty()) {
-                MixinStagedDrawAccessor accessor = (MixinStagedDrawAccessor) draw;
-                buffer.position(accessor.polydium$vertexOffset());
-                for (ByteBufferBuilder.Result slice : accessor.polydium$vertexBufferSlices()) {
+                buffer.position(draw.vertexOffset);
+                for (ByteBufferBuilder.Result slice : draw.vertexBufferSlices) {
                     buffer.put(slice.byteBuffer());
                 }
             }
@@ -111,14 +110,13 @@ public abstract class MixinStagedVertexDirectCopy implements VertexCopy.Owner {
     private static void polydium$writeIndices(List<StagedVertexBuffer.Draw> draws, ByteBuffer buffer) {
         for (StagedVertexBuffer.Draw draw : draws) {
             if (!draw.isEmpty()) {
-                MixinStagedDrawAccessor accessor = (MixinStagedDrawAccessor) draw;
-                VertexSorting sorting = accessor.polydium$quadSorting();
+                VertexSorting sorting = draw.quadSorting;
                 if (buffer != null && sorting != null) {
-                    MeshData.SortState sortState = new MeshData.SortState(decodeSortingPoints(draw), accessor.polydium$indexType());
-                    buffer.position(accessor.polydium$indexOffset());
+                    MeshData.SortState sortState = new MeshData.SortState(decodeSortingPoints(draw), draw.indexType());
+                    buffer.position(draw.indexOffset);
                     sortState.writeSortedIndexBuffer(buffer, sorting);
                 }
-                accessor.polydium$freeVertexData();
+                draw.freeVertexData();
             }
         }
     }
@@ -140,12 +138,10 @@ public abstract class MixinStagedVertexDirectCopy implements VertexCopy.Owner {
                 if (draw.isEmpty())
                     continue;
 
-                MixinStagedDrawAccessor accessor = (MixinStagedDrawAccessor) draw;
-
                 this.polydium$copiedDraws.add(draw);
-                vertices.position(accessor.polydium$vertexOffset());
+                vertices.position(draw.vertexOffset);
 
-                for (ByteBufferBuilder.Result slice : accessor.polydium$vertexBufferSlices())
+                for (ByteBufferBuilder.Result slice : draw.vertexBufferSlices)
                     this.polydium$queueCopy(slice, vertices);
             }
 
@@ -158,15 +154,14 @@ public abstract class MixinStagedVertexDirectCopy implements VertexCopy.Owner {
                 ByteBuffer buffer = view.data();
 
                 for (StagedVertexBuffer.Draw draw : draws) {
-                    MixinStagedDrawAccessor accessor = (MixinStagedDrawAccessor) draw;
 
-                    if (draw.isEmpty() || accessor.polydium$quadSorting() == null)
+                    if (draw.isEmpty() || draw.quadSorting == null)
                         continue;
 
-                    MeshData.SortState sortState = new MeshData.SortState(decodeSortingPoints(draw), accessor.polydium$indexType());
+                    MeshData.SortState sortState = new MeshData.SortState(decodeSortingPoints(draw), draw.indexType());
 
-                    buffer.position(accessor.polydium$indexOffset());
-                    sortState.writeSortedIndexBuffer(buffer, accessor.polydium$quadSorting());
+                    buffer.position(draw.indexOffset);
+                    sortState.writeSortedIndexBuffer(buffer, draw.quadSorting);
                 }
             }
         } catch (Throwable thrown) {
@@ -225,7 +220,7 @@ public abstract class MixinStagedVertexDirectCopy implements VertexCopy.Owner {
                 view.close();
             } finally {
                 for (StagedVertexBuffer.Draw draw : this.polydium$copiedDraws)
-                    ((MixinStagedDrawAccessor) draw).polydium$freeVertexData();
+                    draw.freeVertexData();
 
                 this.polydium$copiedDraws.clear();
             }

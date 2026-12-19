@@ -88,11 +88,11 @@ public class MixinOitlessRenderTypeFallback {
     private static boolean polydium$lacksOitPipeline(RenderType renderType) {
         //? if >= 26.4 {
         // Modded providers often ignore the stage and return their plain pipeline, which cannot run in an OIT subpass.
-        Function<OitStage, RenderPipeline> provider = ((RenderSetupOitAccessor) (Object) ((RenderTypeSetupAccessor) renderType).polydium$state()).polydium$pipelineProvider();
+        Function<OitStage, RenderPipeline> provider = renderType.state.pipelineProvider;
         RenderPipeline oit = provider.apply(OitStage.ACCUMULATE);
         return oit == null || oit == provider.apply(null);
         //?} else {
-        /*return ((RenderSetupOitAccessor) (Object) ((RenderTypeSetupAccessor) renderType).polydium$state()).polydium$oitPipelineSet() == null;
+        /*return renderType.state.oitPipelineSet == null;
         *///?}
     }
 }

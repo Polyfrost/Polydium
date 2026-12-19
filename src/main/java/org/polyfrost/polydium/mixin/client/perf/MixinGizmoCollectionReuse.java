@@ -45,7 +45,7 @@ public class MixinGizmoCollectionReuse {
         //? if >= 26.3 || < 26.2 {
         return primitives.isEmpty();
         //?} else {
-        /*return ((DrawableGizmoPrimitivesAccessor) primitives).polydium$isEmpty();
+        /*return primitives.isEmpty;
         *///?}
     }
 }

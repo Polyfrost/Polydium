@@ -76,7 +76,7 @@ public abstract class MixinVulkanClosedTextureSkip {
         for (int index = 0; index < entries.size(); index++) {
             VulkanBindGroupLayout.Entry entry = entries.get(index);
             if (entry.type() == VulkanBindGroupLayout.VulkanBindGroupEntryType.SAMPLED_IMAGE
-                && this.textures.get(entry.name()) instanceof VulkanTextureBindingAccessor texture && VulkanDescriptorWrites.closed(texture.polydium$view())) {
+                && this.textures.get(entry.name()) instanceof VulkanRenderPass.TextureViewAndSampler texture && VulkanDescriptorWrites.closed(texture.view)) {
                 return true;
             }
         }

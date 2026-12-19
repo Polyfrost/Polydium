@@ -50,10 +50,9 @@ public abstract class MixinSinglePassTextShadowOutput {
     private void polydium$renderShadowWithEffect(BakedGlyph white, BakedGlyph.Effect effect, Matrix4f pose, VertexConsumer buffer, int light, Operation<Void> original) {
         Matrix4f shadowPose = this.polydium$shadowPose;
         if (shadowPose != null) {
-            BakedGlyphEffectAccessor main = (BakedGlyphEffectAccessor) (Object) effect;
             float offset = this.polydium$shadowOffset;
-            original.call(white, new BakedGlyph.Effect(main.polydium$x0() + offset, main.polydium$y0() + offset, main.polydium$x1() + offset, main.polydium$y1() + offset, main.polydium$depth(),
-                    main.polydium$r() * 0.25F, main.polydium$g() * 0.25F, main.polydium$b() * 0.25F, main.polydium$a()), shadowPose, buffer, light);
+            original.call(white, new BakedGlyph.Effect(effect.x0 + offset, effect.y0 + offset, effect.x1 + offset, effect.y1 + offset, effect.depth,
+                    effect.r * 0.25F, effect.g * 0.25F, effect.b * 0.25F, effect.a), shadowPose, buffer, light);
         }
         original.call(white, effect, pose, buffer, light);
     }

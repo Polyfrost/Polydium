@@ -43,7 +43,7 @@ public abstract class MixinBlockDisplaySharedModel {
             original.call(resolver, shared, blockState, context);
             polydium$models.put(blockState, shared);
         }
-        ((BlockDisplayRenderStateAccessor) state).polydium$setBlockModel(shared);
+        state.blockModel = shared;
     }
 }
 //?}

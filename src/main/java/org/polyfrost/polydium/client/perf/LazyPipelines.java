@@ -3,9 +3,8 @@ package org.polyfrost.polydium.client.perf;
 //? if >= 1.21.5 {
 //? if >= 26.4 {
 import com.mojang.blaze3d.pipeline.PipelineCache;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline;
-import org.polyfrost.polydium.mixin.client.perf.PipelineCacheAccessor;
-import org.polyfrost.polydium.mixin.client.perf.RenderSystemPipelineCacheAccessor;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -21,8 +20,8 @@ public final class LazyPipelines {
 
     public static void remember() {
         discardCompiled();
-        PipelineCache cache = RenderSystemPipelineCacheAccessor.polydium$currentPipelineCache();
-        remembered = cache == null ? List.of() : List.copyOf(((PipelineCacheAccessor) cache).polydium$cache().keySet());
+        PipelineCache cache = RenderSystem.currentPipelineCache;
+        remembered = cache == null ? List.of() : List.copyOf(cache.cache.keySet());
     }
 
     public static List<PipelineCache.Key> takeRemembered(List<PipelineCache.Key> required) {
@@ -52,7 +51,7 @@ public final class LazyPipelines {
         if (done == null) {
             return;
         }
-        PipelineCache cache = RenderSystemPipelineCacheAccessor.polydium$currentPipelineCache();
+        PipelineCache cache = RenderSystem.currentPipelineCache;
         if (cache == null) {
             done.close();
             return;
@@ -87,13 +86,11 @@ public final class LazyPipelines {
 /*//? if >= 26.3 {
 import com.mojang.blaze3d.pipeline.PipelineCache;
 //?} else {
-/^import com.mojang.blaze3d.systems.RenderSystem;
+/^import com.mojang.renderpearl.backend.opengl.GlDevice;
 ^///?}
 import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.renderer.pipeline.RenderPipelines;
-import org.polyfrost.polydium.mixin.client.perf.PipelineCacheAccessor;
-//? if >= 26.1
-import org.polyfrost.polydium.mixin.client.perf.RenderSystemPipelineCacheAccessor;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -109,12 +106,12 @@ public final class LazyPipelines {
 
     public static void remember() {
         //? if >= 26.3 {
-        PipelineCache cache = RenderSystemPipelineCacheAccessor.polydium$currentPipelineCache();
+        PipelineCache cache = RenderSystem.currentPipelineCache;
         if (cache == null) {
         //?} else if >= 26.1 {
-        /^if (!(((RenderSystemPipelineCacheAccessor) RenderSystem.getDevice()).polydium$backend() instanceof PipelineCacheAccessor cache)) {
+        /^if (!(RenderSystem.getDevice().backend instanceof GlDevice cache)) {
         ^///?} else {
-        /^if (!(RenderSystem.getDevice() instanceof PipelineCacheAccessor cache)) {
+        /^if (!(RenderSystem.getDevice() instanceof GlDevice cache)) {
         ^///?}
             remembered = List.of();
             return;
@@ -127,7 +124,7 @@ public final class LazyPipelines {
         /^registered.addAll(RenderPipelines.getStaticPipelines());
         ^///?}
         List<RenderPipeline> lazy = new ArrayList<>();
-        for (RenderPipeline pipeline : ((PipelineCacheAccessor) cache).polydium$cache().keySet()) {
+        for (RenderPipeline pipeline : cache./^? if >= 26.3 {^/cache/^?} else {^//^pipelineCache^//^?}^/.keySet()) {
             if (!registered.contains(pipeline)) {
                 lazy.add(pipeline);
             }

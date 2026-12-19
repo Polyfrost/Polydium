@@ -6,6 +6,7 @@ import com.mojang.renderpearl.api.commands.CommandEncoder;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.device.GpuDevice;
 import com.mojang.renderpearl.backend.vulkan.VulkanDevice;
+import com.mojang.renderpearl.backend.vulkan.VulkanQueryPool;
 //? if >= 26.3 {
 import com.mojang.renderpearl.api.commands.GpuQueryPool;
 //?} else
@@ -14,7 +15,6 @@ import org.jetbrains.annotations.Nullable;
 import org.lwjgl.vulkan.VK12;
 import org.lwjgl.vulkan.VkCommandBuffer;
 import org.polyfrost.polydium.client.perf.VulkanSync;
-import org.polyfrost.polydium.mixin.client.perf.gpuprofile.VulkanQueryPoolAccessor;
 
 final class PoolStamps implements GpuStamps {
     private static final long ALL_COMMANDS = 0x10000L;
@@ -35,8 +35,8 @@ final class PoolStamps implements GpuStamps {
             for (int i = 0; i < pools.length; i++)
                 pools[i] = device.createTimestampQueryPool(Math.min(POOL_SIZE, size - i * POOL_SIZE));
 
-            if (pools[0] instanceof VulkanQueryPoolAccessor vulkan) {
-                VulkanDevice backend = vulkan.polydium$device();
+            if (pools[0] instanceof VulkanQueryPool vulkan) {
+                VulkanDevice backend = vulkan.device;
 
                 validBits = GpuStamps.vulkanTimestampBits(backend.vkDevice(), backend.graphicsQueue().queueFamilyIndex());
             } else {
@@ -73,7 +73,7 @@ final class PoolStamps implements GpuStamps {
         long vkPool = vkPools[index];
 
         if (vkPool == 0L)
-            vkPool = vkPools[index] = ((VulkanQueryPoolAccessor) pools[index]).polydium$vkQueryPool();
+            vkPool = vkPools[index] = ((VulkanQueryPool) pools[index]).vkQueryPool();
 
         VK12.vkResetQueryPool(buffer.getDevice(), vkPool, query, 1);
         VulkanSync.writeTimestamp(buffer, ALL_COMMANDS, vkPool, query);

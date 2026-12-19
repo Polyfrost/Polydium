@@ -31,7 +31,6 @@ import net.minecraft.client.resources.model.geometry.QuadCollection;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.RandomSource;
 import org.joml.Matrix4f;
-import org.polyfrost.polydium.mixin.client.perf.BlockStateModelWrapperAccessor;
 
 public final class FrameModels {
     private static final int VARIANTS = 4;
@@ -102,9 +101,9 @@ public final class FrameModels {
             return false;
         }
 
-        BlockStateModelWrapperAccessor wrapper = (BlockStateModelWrapperAccessor) model;
-        BlockStateModel inner = wrapper.polydium$model();
-        if (!wrapper.polydium$tints().isEmpty() || inner.getClass() != SingleVariant.class) {
+        BlockStateModelWrapper wrapper = (BlockStateModelWrapper) model;
+        BlockStateModel inner = wrapper.model;
+        if (!wrapper.tints.isEmpty() || inner.getClass() != SingleVariant.class) {
             return false;
         }
 
@@ -121,8 +120,8 @@ public final class FrameModels {
         /*return lightCoords;*/
     }
 
-    //? if >= 26.4 {
     @SuppressWarnings("ArrayRecordComponent") // the record only carries the array; nothing compares it by content
+    //? if >= 26.4 {
     public record Submission(RenderType renderType, List<BlockStateModelPart> parts, int[] tints, BlockModelRenderState state) {
         private static final int SUBMIT_ARGUMENTS = 7;
     //?} else {
@@ -180,8 +179,8 @@ public final class FrameModels {
         }
     }
 
+    @SuppressWarnings("ArrayRecordComponent") // calls are only compared with sameAs, which checks the array by content
     //? if >= 26.4 {
-    @SuppressWarnings({"ReferenceEquality", "ArrayRecordComponent"}) // identity comparison on purpose
     private record Call(RenderType renderType, List<BlockStateModelPart> parts, int[] tints, int lightCoords, int overlayCoords, int outlineColor) {
         @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
         private boolean sameAs(Call other) {
@@ -189,6 +188,7 @@ public final class FrameModels {
         }
     //?} else {
     /*private record Call(Function<ChunkSectionLayer, RenderType> renderTypes, boolean translucent, List<BlockStateModelPart> parts, Mesh mesh, int[] tints, int lightCoords, int overlayCoords, int outlineColor) {
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     private boolean sameAs(Call other) {
     if (this.translucent != other.translucent || !this.parts.equals(other.parts) || !Arrays.equals(this.tints, other.tints)) {
     return false;

@@ -2,7 +2,6 @@ package org.polyfrost.polydium.client.perf;
 
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import org.polyfrost.polydium.mixin.client.perf.ParticleBufferBuilderAccessor;
 import org.slf4j.LoggerFactory;
 import org.spongepowered.asm.mixin.transformer.ClassInfo;
 import org.spongepowered.asm.mixin.transformer.meta.MixinMerged;
@@ -33,20 +32,20 @@ public final class DirectVertexBuffers {
         if (writer.getClass() != BufferBuilder.class || !supported()) {
             return 0L;
         }
-        ParticleBufferBuilderAccessor target = (ParticleBufferBuilderAccessor) writer;
-        if (target.polydium$format() != format || target.polydium$vertexSize() != stride) {
+        BufferBuilder target = (BufferBuilder) writer;
+        if (target.format != format || target.vertexSize != stride) {
             return 0L;
         }
         int bytes = vertices * stride;
-        long pointer = target.polydium$buffer().reserve(bytes);
-        target.polydium$setVertices(target.polydium$vertices() + vertices);
-        target.polydium$setVertexPointer(pointer + bytes - stride);
-        target.polydium$setElementsToFill(0);
+        long pointer = target.buffer.reserve(bytes);
+        target.vertices += vertices;
+        target.vertexPointer = pointer + bytes - stride;
+        target.elementsToFill = 0;
         return pointer;
     }
 
     public static VertexFormat formatOf(Object writer) {
-        return writer instanceof BufferBuilder ? ((ParticleBufferBuilderAccessor) writer).polydium$format() : null;
+        return writer instanceof BufferBuilder builder ? builder.format : null;
     }
 
     public static boolean harmless(String mixin, Method method) {

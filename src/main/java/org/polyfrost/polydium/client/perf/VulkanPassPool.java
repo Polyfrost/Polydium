@@ -7,7 +7,7 @@ import com.mojang.renderpearl.api.textures.GpuTextureView;
 import com.mojang.renderpearl.util.TextureViewAndSampler;
 import it.unimi.dsi.fastutil.objects.ReferenceArrayList;
 //?} else {
-/*import org.polyfrost.polydium.mixin.client.perf.vulkan.VulkanTextureBindingAccessor;
+/*import com.mojang.renderpearl.backend.vulkan.VulkanRenderPass;
 *///?}
 import org.jspecify.annotations.Nullable;
 
@@ -45,7 +45,7 @@ public final class VulkanPassPool {
     }
 
     //? if >= 26.3 {
-    @SuppressWarnings("unchecked")
+    @SuppressWarnings("unchecked") // pooled lists are empty, so any element type is safe
     public static <T> @Nullable ReferenceArrayList<T> pollList() {
         return RenderSystem.isOnRenderThread() ? (ReferenceArrayList<T>) LISTS.pollFirst() : null;
     }
@@ -100,7 +100,7 @@ public final class VulkanPassPool {
         //? if >= 26.3 {
         return ((TextureViewAndSampler) binding).view();
         //?} else {
-        /*return ((VulkanTextureBindingAccessor) binding).polydium$view();
+        /*return ((VulkanRenderPass.TextureViewAndSampler) binding).view;
         *///?}
     }
 
@@ -108,7 +108,7 @@ public final class VulkanPassPool {
         //? if >= 26.3 {
         return ((TextureViewAndSampler) binding).sampler();
         //?} else {
-        /*return ((VulkanTextureBindingAccessor) binding).polydium$sampler();
+        /*return ((VulkanRenderPass.TextureViewAndSampler) binding).sampler;
         *///?}
     }
 }

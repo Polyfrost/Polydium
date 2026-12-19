@@ -48,11 +48,8 @@ import net.minecraft.world.level.dimension.DimensionType;
 //? if >= 26.4
 import org.joml.Vector4f;
 import org.polyfrost.polydium.mixin.PolydiumMixinPlugin;
-//? if >= 1.21.11 && < 26.2
-/*import org.polyfrost.polydium.mixin.client.perf.RenderTypeInvoker;*/
 //? if >= 26.3 && < 26.4 {
-/*import org.polyfrost.polydium.mixin.client.perf.SkyRendererAccessor;
-import org.slf4j.LoggerFactory;
+/*import org.slf4j.LoggerFactory;
 *///?}
 
 import java.lang.invoke.MethodHandle;
@@ -412,7 +409,7 @@ public final class SkyFarPlane {
     //? if >= 1.21.11 && < 26.2 {
     /*public static RenderType farDebugQuads() {
         if (farDebugQuads == null) {
-            farDebugQuads = RenderTypeInvoker.polydium$create("polydium_far_debug_quads", RenderSetup.builder(far(RenderPipelines.DEBUG_QUADS)).sortOnUpload().createRenderSetup());
+            farDebugQuads = RenderType.create("polydium_far_debug_quads", RenderSetup.builder(far(RenderPipelines.DEBUG_QUADS)).sortOnUpload().createRenderSetup());
         }
         return farDebugQuads;
     }
@@ -693,7 +690,7 @@ public final class SkyFarPlane {
     }
 
     public static boolean drawsIntoMain(SkyRenderer renderer) {
-        RenderTarget sky = ((SkyRendererAccessor) renderer).polydium$renderTarget();
+        RenderTarget sky = renderer.renderTarget;
         RenderTarget main = Minecraft.getInstance().gameRenderer.mainRenderTarget();
         if (sky == main || (sky.getColorTextureView() == main.getColorTextureView() && sky.getDepthTextureView() == main.getDepthTextureView())) {
             return true;

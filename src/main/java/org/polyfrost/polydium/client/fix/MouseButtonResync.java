@@ -8,7 +8,6 @@ import org.lwjgl.sdl.SDLMouse;
 /*import net.minecraft.client.Minecraft;
 import org.lwjgl.glfw.GLFW;
 *///?}
-import org.polyfrost.polydium.mixin.client.fix.KeyMappingAccessor;
 
 public final class MouseButtonResync {
     private MouseButtonResync() {
@@ -21,8 +20,8 @@ public final class MouseButtonResync {
         /*long window = Minecraft.getInstance().getWindow().handle();
         *///?} else
         /*long window = Minecraft.getInstance().getWindow().getWindow();*/
-        for (KeyMapping mapping : KeyMappingAccessor.polydium$all().values()) {
-            InputConstants.Key key = ((KeyMappingAccessor) mapping).polydium$key();
+        for (KeyMapping mapping : KeyMapping.ALL.values()) {
+            InputConstants.Key key = mapping.key;
             if (key.getType() != InputConstants.Type.MOUSE)
                 continue;
             //? if >= 26.3 {

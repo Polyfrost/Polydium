@@ -285,41 +285,30 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             Map.entry("BlockEntityRenderDistance", new String[]{"BlockEntityRenderDistanceCenter"}),
             Map.entry("EntityCullingBlockEntityBox", new String[]{"MixinBlockEntityCullBox"}),
             Map.entry("EntityCullingPrefetch", new String[]{"EntityCullingBlockEntityBox", "MixinBlockEntityCullBox", "EntityCullingPrefetchChunk"}),
-            Map.entry("ParticleLightBatch", new String[]{"ParticleLightDrain", "ParticleLightSourceInvoker", "ParticleLevelAccessor"}),
+            Map.entry("ParticleLightBatch", new String[]{"ParticleLightDrain", "ParticleLightSourceInvoker"}),
             Map.entry("ParticleCoreAsyncThreshold", new String[]{"ParticleSoundClientThread"}),
-            Map.entry("PreparedFrameRecover", new String[]{"PreparedFrameAccessor", "StagedVertexBufferAccessor"}),
-            Map.entry("IrisShadowOutlineDrop", new String[]{"BufferSourceAccessor", "OutlineBufferSourceAccessor"}),
-            Map.entry("SpriteMipUpscale", new String[]{"SpriteContentsAccessor", "SpriteContentsUpscale"}),
+            Map.entry("SpriteMipUpscale", new String[]{"SpriteContentsUpscale"}),
             Map.entry("ItemModelUpscale", new String[]{"SpriteContentsUpscale"}),
             Map.entry("BobbySkyFog", new String[]{"BobbySkyFogUpdate"}),
             // Without the delete hook a deleted framebuffer's id could be cleared in after reuse.
             Map.entry("MixinGlPassDepthClear", new String[]{"MixinGlPassDepthClearDelete"}),
             // The present framebuffer is made through the invoker.
             Map.entry("MixinGlPresentCachedFbo", new String[]{"DirectStateAccessFboInvoker"}),
-            //? if >= 26.3 && < 26.4
-            //Map.entry("DeferredSky", new String[]{"SkyRendererAccessor"}),
             //? if < 1.21.10 {
             /*Map.entry("OpaqueSpriteParticle", new String[]{"SpriteContentsTransparency", "OpaqueParticleRenderOrder"}),
             *///?} else {
             Map.entry("OpaqueSpriteParticle", new String[]{"SpriteContentsTransparency"}),
             //?}
-            Map.entry("OpaqueItemCutout", new String[]{"SpriteContentsTransparency", "ItemTintLayerAccessor"}),
+            Map.entry("OpaqueItemCutout", new String[]{"SpriteContentsTransparency"}),
             Map.entry("GlIndirectTerrainBatch", new String[]{"GlRenderPassIrisTessellation"}),
             Map.entry("GlIndirectTerrainPrepare", new String[]{"GlIndirectTerrainBatch"}),
             Map.entry("GlIndirectTerrainQueue", new String[]{"GlIndirectTerrainPrepare", "GlIndirectTerrainBatch", "GlRenderPassIrisTessellation"}),
             Map.entry("CullTreeRelease", new String[]{"CullTaskTreePool"}),
             Map.entry("VignetteSkip", new String[]{"VignetteSkipReload"}),
-            Map.entry("OitlessRenderTypeFallback", new String[]{"RenderTypeSetupAccessor", "RenderSetupOitAccessor"}),
-            Map.entry("VulkanDeferral", new String[]{"VulkanSampledAttachment", "VulkanBlitLayout", "VulkanTextureViewsAccessor"}),
-            Map.entry("VulkanInitCommandBuffer", new String[]{"VulkanInitCommandBufferSubmission", "VulkanLazyTransientStageAccessor"}),
+            Map.entry("VulkanDeferral", new String[]{"VulkanSampledAttachment", "VulkanBlitLayout"}),
             Map.entry("FrozenSpriteAtlas", new String[]{"FrozenSpriteState"}),
             Map.entry("GuiItemBake", new String[]{"GuiItemBakeState", "GuiItemBakeTick", "GuiItemBakeSlot", "GuiItemBakeAtlas", "GuiItemAtlasReuse", "GuiItemBakeSpecialModel"}),
-            Map.entry("ParticleAirCollision", new String[]{"ParticleCollisionReach", "ParticleCollisionReachSection", "ParticleCollisionReachChunk", "ParticleCollisionReachViewRadius"}),
-            //? if >= 1.21.4 {
-            Map.entry("SkinTextureNoPackProbe", new String[]{"TextureManagerAccessor"})
-            //?} else {
-            /*Map.entry("SkinTextureNoPackProbe", new String[]{"TextureManagerAccessor", "HttpTextureAccessor"})
-            *///?}
+            Map.entry("ParticleAirCollision", new String[]{"ParticleCollisionReach", "ParticleCollisionReachSection", "ParticleCollisionReachChunk", "ParticleCollisionReachViewRadius"})
     );
 
     private static final String SODIUM_ENTITY_CULL = SODIUM_PERF_PACKAGE + "MixinSodiumEntityCull";
@@ -368,28 +357,31 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
     }
 
     // What these mixins shadow: a missing @Shadow member would crash the game, whatever require says
-    public static final String[] ETF_IDLE_MOUNT_MEMBERS = {"static stateStack Ljava/util/Deque;", "static renderLayerModifyStack Ljava/util/Deque;", "static currentModelPartDepth I"};
-    public static final String[] EMPTY_LOOKUP_MEMBERS = {"getLastEntryCount ()I"};
+    public static final List<String> ETF_IDLE_MOUNT_MEMBERS = List.of("static stateStack Ljava/util/Deque;", "static renderLayerModifyStack Ljava/util/Deque;", "static currentModelPartDepth I");
+    public static final List<String> EMPTY_LOOKUP_MEMBERS = List.of("getLastEntryCount ()I");
 
-    private static boolean targetHas(String targetClassName, String mixinClassName, String[] members) {
+    private static boolean targetHas(String targetClassName, String mixinClassName, List<String> members) {
         try {
             if (hasMembers(xaeroNode(targetClassName), members))
                 return true;
         } catch (Exception ignored) {
+            // a class that can't be read counts as changed
         }
 
         LoggerFactory.getLogger("polydium/perf").debug("{} stands down: {} has changed", mixinClassName, targetClassName);
         return false;
     }
 
-    /** Whether the class itself declares every one of these, each written as "[static ]name descriptor". */
-    public static boolean hasMembers(ClassNode target, String... members) {
+    /**
+     * Whether the class itself declares every one of these, each written as "[static ]name descriptor".
+     */
+    public static boolean hasMembers(ClassNode target, List<String> members) {
         Set<String> declared = new HashSet<>();
         for (FieldNode field : target.fields)
             declared.add(((field.access & Opcodes.ACC_STATIC) != 0 ? "static " : "") + field.name + " " + field.desc);
         for (MethodNode method : target.methods)
             declared.add(((method.access & Opcodes.ACC_STATIC) != 0 ? "static " : "") + method.name + " " + method.desc);
-        return declared.containsAll(Arrays.asList(members));
+        return declared.containsAll(members);
     }
 
     private static boolean xaeroCompatible(String targetClassName, String mixinClassName) {
@@ -453,7 +445,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         try {
             ClassNode target = xaeroNode(targetClassName);
             compatible = target.methods.stream().anyMatch(m -> m.name.equals("getReplaceableTextures") && m.desc.equals("()Ljava/util/Set;"))
-                && target.methods.stream().anyMatch(m -> m.name.equals("getRawSelectorData") && m.desc.equals("()Ljava/lang/Iterable;"));
+                    && target.methods.stream().anyMatch(m -> m.name.equals("getRawSelectorData") && m.desc.equals("()Ljava/lang/Iterable;"));
         } catch (Exception e) {
             compatible = false;
         }
@@ -625,7 +617,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.endsWith(".MixinParticleCoreAsyncThreshold") && (Mods.loaded("eg_particle_interactions") || Mods.loaded("particular") || Mods.loaded("ripple") || Mods.loaded("smart_particles")))
             return false;
 
-        if ((mixinClassName.endsWith(".MixinParticleLightBatch") || mixinClassName.endsWith(".MixinParticleLightDrain") || mixinClassName.endsWith(".ParticleLightSourceInvoker") || mixinClassName.endsWith(".ParticleLevelAccessor"))
+        if ((mixinClassName.endsWith(".MixinParticleLightBatch") || mixinClassName.endsWith(".MixinParticleLightDrain") || mixinClassName.endsWith(".ParticleLightSourceInvoker"))
                 && !(Mods.loaded("lambdynlights") && Mods.loaded("particle_core")))
             return false;
 
@@ -841,7 +833,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public List<String> getMixins() {
-        return /*? if >= 26.1 && < 26.2 {*//*List.of("client.perf.MixinParticleExtractJoinAllChanged")*//*?} else {*/null/*?}*/;
+        return null;
     }
 
     @Override
@@ -1086,7 +1078,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
                         call.owner = MELINOE_VULKAN;
 
                 if ((method.access & (Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC)) != Opcodes.ACC_PUBLIC || method.name.equals("<init>")
-                    || (companion ? !method.name.equals("draw") : MELINOE_KEEP.contains(method.name)))
+                        || (companion ? !method.name.equals("draw") : MELINOE_KEEP.contains(method.name)))
                     continue;
                 method.instructions.insert(vulkanReturn(melinoeVulkan(targetClass.name, method)));
                 method.maxStack = Math.max(method.maxStack, (Type.getArgumentsAndReturnSizes(method.desc) >> 2) + 1);

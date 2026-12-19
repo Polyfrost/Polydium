@@ -67,8 +67,7 @@ public abstract class MixinVulkanInitCommandBuffer implements VulkanInitCommandB
         VulkanUtils.crashIfFailure(this.device, VK12.vkEndCommandBuffer(init), "Failed to end VkCommandBuffer");
 
         if (this.currentCommandBuffer != null) {
-            Object top = ((MixinVulkanInitCommandBufferSubmission) this.submissionBuilder).polydium$stages().top();
-            List<VkCommandBuffer> buffers = ((MixinVulkanLazyTransientStageAccessor) top).polydium$commandBuffers();
+            List<VkCommandBuffer> buffers = this.submissionBuilder.stages.top().commandBuffers();
             int index = buffers.indexOf(this.currentCommandBuffer);
             if (index >= 0) {
                 buffers.add(index, init);

@@ -116,7 +116,7 @@ public abstract class MixinGuiItemAtlasReuse {
         }
 
         Object slot = free.poll();
-        ((GuiAtlasPositionAccessor) slot).polydium$setLastAnimatedOnFrame(this.frameNumber - 1);
+        ((GuiRenderer.AtlasPosition) slot).lastAnimatedOnFrame = this.frameNumber - 1;
         this.atlasPositions.put(item.itemStackRenderState().getModelIdentity(), slot);
         this.polydium$reusedSlot = slot;
         return slot;

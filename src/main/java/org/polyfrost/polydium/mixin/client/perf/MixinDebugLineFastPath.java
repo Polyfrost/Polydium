@@ -9,10 +9,10 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 //? if >= 26.2 {
 import net.minecraft.client.renderer.feature.GizmoFeatureRenderer;
 import net.minecraft.client.renderer.feature.RenderTypeFeatureRenderer;
-import net.minecraft.client.renderer.gizmos.DrawableGizmoPrimitives;
 //?} else {
 /*import net.minecraft.client.renderer.MultiBufferSource;
 *///?}
+import net.minecraft.client.renderer.gizmos.DrawableGizmoPrimitives;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 //? if >= 26.1 {
 import net.minecraft.client.renderer.state.level.CameraRenderState;
@@ -98,11 +98,11 @@ public abstract class MixinDebugLineFastPath {
             float width = line.width();
         //?} else {
         /*for (Object element : this.lines) {
-        GizmoLineAccessor line = (GizmoLineAccessor) element;
-        Vec3 start = line.polydium$start();
-        Vec3 end = line.polydium$end();
-        int color = line.polydium$color();
-        float width = line.polydium$width();
+        DrawableGizmoPrimitives.Line line = (DrawableGizmoPrimitives.Line) element;
+        Vec3 start = line.start;
+        Vec3 end = line.end;
+        int color = line.color;
+        float width = line.width;
         *///?}
             p[0] = (float) (start.x() - camX);
             p[1] = (float) (start.y() - camY);

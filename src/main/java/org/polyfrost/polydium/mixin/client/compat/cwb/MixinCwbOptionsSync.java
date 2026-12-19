@@ -60,14 +60,13 @@ public abstract class MixinCwbOptionsSync {
     @Unique
     private static Object polydium$swap(OptionInstance<Boolean> option, Boolean value) {
         if (value == null) return null;
-        OptionInstanceValueAccessor accessor = (OptionInstanceValueAccessor) (Object) option;
-        Object live = accessor.polydium$getValue();
-        accessor.polydium$setValue(value);
+        Object live = option.value;
+        option.value = value;
         return live;
     }
 
     @Unique
     private static void polydium$restore(OptionInstance<Boolean> option, Object live) {
-        if (live != null) ((OptionInstanceValueAccessor) (Object) option).polydium$setValue(live);
+        if (live != null) option.value = (Boolean) live;
     }
 }

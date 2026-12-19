@@ -28,6 +28,7 @@ import net.minecraft.client.renderer.StagedVertexBuffer;
 import net.minecraft.client.renderer.SubmitNodeCollection;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.feature.FeatureFrameContext;
+import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.renderer.feature.FeatureRenderer;
 import net.minecraft.client.renderer.feature.FeatureRendererMap;
 import net.minecraft.client.renderer.feature.RenderTypeFeatureRenderer;
@@ -35,8 +36,6 @@ import net.minecraft.client.renderer.feature.phase.FeatureRenderPhase;
 //? if >= 26.3
 import net.minecraft.client.renderer.oit.OitStage;
 import net.minecraft.client.renderer.rendertype.PreparedRenderType;
-import org.polyfrost.polydium.mixin.client.perf.OutlineScissorGroupAccessor;
-import org.polyfrost.polydium.mixin.client.perf.OutlineScissorRendererAccessor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.Arrays;
@@ -220,7 +219,7 @@ public final class OutlineScissor {
             if (groups == null)
                 continue;
             for (Object group : groups) {
-                if (!includeGroup((OutlineScissorGroupAccessor) group, renderers))
+                if (!includeGroup((FeatureRenderDispatcher.PreparedGroup<?>) group, renderers))
                     return;
             }
         }
@@ -382,12 +381,12 @@ public final class OutlineScissor {
         return false;
     }
 
-    private static boolean includeGroup(OutlineScissorGroupAccessor group, FeatureRendererMap renderers) {
-        FeatureRenderer<?> renderer = renderers.getOrThrow(group.polydium$featureType());
+    private static boolean includeGroup(FeatureRenderDispatcher.PreparedGroup<?> group, FeatureRendererMap renderers) {
+        FeatureRenderer<?> renderer = renderers.getOrThrow(group.featureType);
         if (!(renderer instanceof RenderTypeFeatureRenderer<?> typed) || !PLAIN_EXECUTION.get(renderer.getClass()))
             return false;
 
-        DrawGroup drawGroup = (DrawGroup) ((OutlineScissorRendererAccessor) typed).polydium$groups().get(group.polydium$featureGroupIndex());
+        DrawGroup drawGroup = (DrawGroup) typed.groups.get(group.featureGroupIndex);
         List<StagedVertexBuffer.Draw> draws = drawGroup.polydium$draws();
         List<PreparedRenderType> types = drawGroup.polydium$drawRenderTypes();
         for (int index = 0; index < draws.size(); index++) {

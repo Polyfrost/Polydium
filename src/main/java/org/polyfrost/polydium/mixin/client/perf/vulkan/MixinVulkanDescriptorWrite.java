@@ -115,8 +115,8 @@ public abstract class MixinVulkanDescriptorWrite {
                 if (type == VulkanBindGroupLayout.VulkanBindGroupEntryType.UNIFORM_BUFFER) {
                     VulkanDescriptorWrites.uniformBuffer(stack, write, (GpuBufferSlice) value);
                 } else if (type == VulkanBindGroupLayout.VulkanBindGroupEntryType.SAMPLED_IMAGE) {
-                    VulkanTextureBindingAccessor texture = (VulkanTextureBindingAccessor) value;
-                    VulkanDescriptorWrites.imageSampler(stack, write, texture.polydium$sampler().vkSampler(), texture.polydium$view().vkImageView());
+                    VulkanRenderPass.TextureViewAndSampler texture = (VulkanRenderPass.TextureViewAndSampler) value;
+                    VulkanDescriptorWrites.imageSampler(stack, write, texture.sampler.vkSampler(), texture.view.vkImageView());
                 } else if (type == VulkanBindGroupLayout.VulkanBindGroupEntryType.TEXEL_BUFFER) {
                     VulkanDescriptorWrites.texelBuffer(stack, write, (GpuBufferSlice) value, VulkanConst.toVk(entry.texelBufferFormat()), this.device, this.encoder);
                 }

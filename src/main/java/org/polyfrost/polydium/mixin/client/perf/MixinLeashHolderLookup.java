@@ -20,7 +20,7 @@ public abstract class MixinLeashHolderLookup {
         if (!(leashable instanceof Entity entity) || (leashData = leashable.getLeashData()) == null) {
             return original.call(leashable);
         }
-        int delayedHolderId = ((LeashDataAccessor) (Object) leashData).polydium$delayedLeashHolderId();
+        int delayedHolderId = leashData.delayedLeashHolderId;
         if (delayedHolderId != 0) {
             Entity holder = entity.level().getEntity(delayedHolderId);
             if (entity.level().isClientSide() && holder != null) {

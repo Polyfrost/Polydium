@@ -9,9 +9,9 @@ import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import java.util.HashMap;
 import java.util.Map;
+import net.minecraft.client.gui.render.GuiRenderer;
 import net.minecraft.client.gui.render.TextureSetup;
 import org.lwjgl.glfw.GLFW;
-import org.polyfrost.polydium.mixin.client.perf.vulkan.backport.GuiRendererDrawAccessor;
 import org.polyfrost.polydium.vulkan.compat.GpuSurface;
 import org.polyfrost.polydium.vulkan.compat.SurfaceException;
 import org.slf4j.Logger;
@@ -37,7 +37,7 @@ public final class OwoVulkan {
 
     public static boolean isBlur(Object draw) {
         try {
-            return BLUR_SETUP_OF.invokeExact(((GuiRendererDrawAccessor) draw).polydium$textureSetup()) != null;
+            return BLUR_SETUP_OF.invokeExact(((GuiRenderer.Draw) draw).textureSetup) != null;
         } catch (Throwable t) {
             throw new IllegalStateException(t);
         }

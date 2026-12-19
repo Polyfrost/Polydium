@@ -20,9 +20,8 @@ import org.joml.Matrix4f;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import net.minecraft.client.gui.GuiPipeline;
+//?}
 import net.minecraft.client.renderer.pipeline.RenderPipelines;
-//?} else
-//import org.polyfrost.polydium.mixin.client.perf.GuiItemGlintPipelinesAccessor;
 import net.minecraft.client.renderer.rendertype.TextureTransform;
 //? if >= 26.1 {
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
@@ -128,7 +127,7 @@ public final class GuiItemGlint {
                 .withColorTargetState(new ColorTargetState(BlendFunction.GLINT))
                 .build());
         //?} else {
-        /*static final RenderPipeline GLINT = RenderPipeline.builder(GuiItemGlintPipelinesAccessor.polydium$guiTexturedSnippet())
+        /*static final RenderPipeline GLINT = RenderPipeline.builder(RenderPipelines.GUI_TEXTURED_SNIPPET)
             .withLocation(Identifier.fromNamespaceAndPath("polydium", "pipeline/gui_item_glint"))
             //~ if < 26.3 '"core/gui_item_glint"' -> '"core/gui_item_glint_legacy"' {
             .withVertexShader(Identifier.fromNamespaceAndPath("polydium", "core/gui_item_glint"))

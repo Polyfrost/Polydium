@@ -87,16 +87,16 @@ public abstract class MixinTextEffectMerge {
     @WrapMethod(method = "addEffect")
     private void polydium$inline$extendPreviousEffect(BakedGlyph.Effect effect, Operation<Void> original) {
         List<BakedGlyph.Effect> effects = this.effects;
-        BakedGlyphEffectAccessor next = (BakedGlyphEffectAccessor) (Object) effect;
-        if (effects != null && PolydiumToggles.textEffectMerge && next.polydium$a() == 1.0F) {
+        BakedGlyph.Effect next = effect;
+        if (effects != null && PolydiumToggles.textEffectMerge && next.a == 1.0F) {
             int size = effects.size();
             for (int index = size - 1; index >= 0 && index >= size - 2; index--) {
-                BakedGlyphEffectAccessor previous = (BakedGlyphEffectAccessor) (Object) effects.get(index);
-                if (previous.polydium$x1() - 1.0F == next.polydium$x0() && previous.polydium$y0() == next.polydium$y0() && previous.polydium$y1() == next.polydium$y1()
-                        && previous.polydium$depth() == next.polydium$depth() && previous.polydium$r() == next.polydium$r() && previous.polydium$g() == next.polydium$g()
-                        && previous.polydium$b() == next.polydium$b() && previous.polydium$a() == 1.0F) {
-                    effects.set(index, new BakedGlyph.Effect(previous.polydium$x0(), next.polydium$y0(), next.polydium$x1(), next.polydium$y1(), next.polydium$depth(),
-                            next.polydium$r(), next.polydium$g(), next.polydium$b(), 1.0F));
+                BakedGlyph.Effect previous = effects.get(index);
+                if (previous.x1 - 1.0F == next.x0 && previous.y0 == next.y0 && previous.y1 == next.y1
+                        && previous.depth == next.depth && previous.r == next.r && previous.g == next.g
+                        && previous.b == next.b && previous.a == 1.0F) {
+                    effects.set(index, new BakedGlyph.Effect(previous.x0, next.y0, next.x1, next.y1, next.depth,
+                            next.r, next.g, next.b, 1.0F));
                     return;
                 }
             }

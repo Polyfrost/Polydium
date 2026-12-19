@@ -4,8 +4,6 @@ package org.polyfrost.polydium.client.perf;
 /*import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.backend.opengl.GlBuffer;
-import org.polyfrost.polydium.mixin.client.perf.DirectStateAccessInvoker;
-import org.polyfrost.polydium.mixin.client.perf.GlBufferAccessor;
 import org.polyfrost.polydium.mixin.PolydiumMixinPlugin;
 
 import java.nio.ByteBuffer;
@@ -37,8 +35,7 @@ public final class PersistentUniformView implements GpuBuffer.MappedView {
         if (!FLUSH_EXPLICIT || !(this.buffer instanceof GlBuffer glBuffer)) {
             return;
         }
-        GlBufferAccessor accessor = (GlBufferAccessor) glBuffer;
-        ((DirectStateAccessInvoker) accessor.polydium$dsa()).polydium$flushMappedBufferRange(accessor.polydium$handle(), this.offset, this.length, glBuffer.usage());
+        glBuffer.dsa.flushMappedBufferRange(glBuffer.handle, this.offset, this.length, glBuffer.usage());
     }
 }
 *///?}

@@ -9,7 +9,6 @@ import com.mojang.renderpearl.backend.vulkan.VulkanDevice;
 import com.mojang.renderpearl.backend.vulkan.VulkanTransientMemory;
 import org.lwjgl.vulkan.VK10;
 import org.lwjgl.vulkan.VkCommandBuffer;
-import org.polyfrost.polydium.client.perf.VulkanFrontSubmission;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -53,7 +52,7 @@ public abstract class MixinVulkanLazyTransient {
         }
 
         this.commandBuffer = this.encoder.allocateAndBeginTransientCommandBuffer();
-        ((VulkanFrontSubmission) ((MixinVulkanLazyTransientEncoderAccessor) this.encoder).polydium$submissionBuilder()).polydium$executeFirst(this.commandBuffer, this.device.graphicsQueue());
+        this.encoder.submissionBuilder.polydium$executeFirst(this.commandBuffer, this.device.graphicsQueue());
     }
 
     @WrapOperation(method = "endSubmit", at = @At(value = "INVOKE", target = "Lorg/lwjgl/vulkan/VK12;vkEndCommandBuffer(Lorg/lwjgl/vulkan/VkCommandBuffer;)I"))

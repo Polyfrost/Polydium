@@ -14,7 +14,6 @@ import com.mojang.renderpearl.backend.opengl.GlBuffer;
 import net.minecraft.client.renderer.MappableRingBuffer;
 import org.polyfrost.polydium.client.perf.PersistentRingBuffer;
 import org.polyfrost.polydium.mixin.PolydiumMixinPlugin;
-import org.polyfrost.polydium.mixin.client.perf.GlBufferAccessor;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -56,13 +55,13 @@ public abstract class MixinMappableRingBufferPersistentMap implements Persistent
         if (view == null) {
             //? if >= 26.2 {
             if ((buffer.usage() & GpuBuffer.USAGE_MAP_WRITE) == 0 || buffer.size() > Integer.MAX_VALUE
-                    || (buffer instanceof GlBuffer && (POLYDIUM$GL_NEEDS_FLUSH || !((GlBufferAccessor) buffer).polydium$canPersistentMap()))) {
+                    || (buffer instanceof GlBuffer gl && (POLYDIUM$GL_NEEDS_FLUSH || !gl.canPersistentMap))) {
                 return null;
             }
             view = views[index] = buffer.map(false, true);
             //?} else {
             /*if ((buffer.usage() & GpuBuffer.USAGE_MAP_WRITE) == 0 || buffer.size() > Integer.MAX_VALUE
-                || (buffer instanceof GlBuffer && (POLYDIUM$GL_NEEDS_FLUSH || ((GlBufferAccessor) buffer).polydium$persistentBuffer() == null))) {
+                || (buffer instanceof GlBuffer gl && (POLYDIUM$GL_NEEDS_FLUSH || gl.persistentBuffer == null))) {
                 return null;
             }
             view = views[index] = RenderSystem.getDevice().createCommandEncoder().mapBuffer(buffer, false, true);

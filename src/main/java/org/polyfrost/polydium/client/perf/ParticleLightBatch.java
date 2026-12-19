@@ -3,7 +3,6 @@ package org.polyfrost.polydium.client.perf;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
-import org.polyfrost.polydium.mixin.client.perf.lambdynlights.ParticleLevelAccessor;
 import org.polyfrost.polydium.mixin.client.perf.lambdynlights.ParticleLightSourceInvoker;
 
 import java.util.ArrayList;
@@ -98,7 +97,7 @@ public final class ParticleLightBatch {
 
     @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     private static void tick(Particle particle, ClientLevel level) {
-        if (((ParticleLevelAccessor) particle).polydium$level() == level)
+        if (particle.level == level)
             ParticleLightSourceInvoker.polydium$doTickParticle(particle);
     }
 }

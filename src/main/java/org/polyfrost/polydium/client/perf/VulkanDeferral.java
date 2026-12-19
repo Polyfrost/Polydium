@@ -35,8 +35,6 @@ import org.joml.Vector4f;
 import org.joml.Vector4fc;
 import org.polyfrost.polydium.client.perf.gpuprofile.GpuProfileFlag;
 import org.polyfrost.polydium.client.perf.gpuprofile.GpuProfiler;
-//? if >= 26.2
-import org.polyfrost.polydium.mixin.client.perf.vulkan.MixinVulkanTextureViewsAccessor;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.vulkan.KHRDynamicRendering;
 import org.lwjgl.vulkan.KHRSynchronization2;
@@ -759,7 +757,7 @@ public final class VulkanDeferral {
     @SuppressWarnings("UnusedMethod") // only called on some Minecraft versions
     private static boolean released(GpuTexture texture) {
         //? if >= 26.2 {
-        return texture.isClosed() && ((MixinVulkanTextureViewsAccessor) texture).polydium$views() == 0;
+        return texture.isClosed() && ((VulkanGpuTexture) texture).views == 0;
         //?} else {
         /*return texture.isClosed() && ((VulkanGpuTexture) texture).views() == 0;
         *///?}

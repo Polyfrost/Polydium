@@ -22,7 +22,6 @@ import net.minecraft.client.renderer.MappableRingBuffer;
 import org.polyfrost.polydium.client.perf.PersistentRingBuffer;
 //? if < 26.2 {
 /*import org.polyfrost.polydium.client.perf.PersistentUniformView;
-import org.polyfrost.polydium.mixin.client.perf.GlBufferAccessor;
 *///?}
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -171,7 +170,7 @@ public abstract class MixinDynamicGpuDataPersistentWrite {
             }
         }
         if (slice.buffer() instanceof GlBuffer buffer && !buffer.isClosed() && (buffer.usage() & GpuBuffer.USAGE_MAP_WRITE) != 0) {
-            ByteBuffer data = ((GlBufferAccessor) buffer).polydium$persistentBuffer();
+            ByteBuffer data = buffer.persistentBuffer;
             if (data != null) {
                 return this.polydium$view.over(buffer, data, slice);
             }

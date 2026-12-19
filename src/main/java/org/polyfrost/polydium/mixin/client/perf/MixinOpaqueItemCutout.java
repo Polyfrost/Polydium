@@ -40,7 +40,7 @@ public abstract class MixinOpaqueItemCutout {
         if (!PolydiumToggles.opaqueItemCutout || type != Sheets.translucentItemSheet()) {
             return type;
         }
-        for (int tint : ((ItemTintLayerAccessor) layer).polydium$tintLayers()) {
+        for (int tint : layer.tintLayers) {
             if (ARGB.alpha(tint) != 255) {
                 return type;
             }

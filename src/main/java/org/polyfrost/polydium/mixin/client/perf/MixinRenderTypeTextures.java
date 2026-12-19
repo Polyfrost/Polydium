@@ -55,7 +55,7 @@ public abstract class MixinRenderTypeTextures {
     private String[] polydium$names;
 
     @Unique
-    private RenderSetupBindingAccessor[] polydium$bindings;
+    private RenderSetup.TextureBinding[] polydium$bindings;
 
     //? if < 26.4 {
     /*@Unique
@@ -94,12 +94,12 @@ public abstract class MixinRenderTypeTextures {
     @Unique
     private void polydium$readBindings() {
         String[] names = new String[this.textures.size()];
-        RenderSetupBindingAccessor[] bindings = new RenderSetupBindingAccessor[names.length];
+        RenderSetup.TextureBinding[] bindings = new RenderSetup.TextureBinding[names.length];
         int index = 0;
 
         for (Map.Entry<String, Object> entry : this.textures.entrySet()) {
             names[index] = entry.getKey();
-            bindings[index] = (RenderSetupBindingAccessor) entry.getValue();
+            bindings[index] = (RenderSetup.TextureBinding) entry.getValue();
             index++;
         }
 
@@ -119,7 +119,7 @@ public abstract class MixinRenderTypeTextures {
         textures = new AbstractTexture[this.polydium$names.length];
 
         for (int binding = 0; binding < textures.length; binding++)
-            textures[binding] = textureManager.getTexture(this.polydium$bindings[binding].polydium$location());
+            textures[binding] = textureManager.getTexture(this.polydium$bindings[binding].location());
 
         this.polydium$textures = textures;
         this.polydium$texturesOwner = textureManager;
@@ -146,8 +146,8 @@ public abstract class MixinRenderTypeTextures {
         //? if >= 26.4 {
         // Handles are replaced on every resource reload, so they are looked up each time instead of cached.
         for (int binding = 0; binding < this.polydium$names.length; binding++) {
-            TextureHandle texture = textureManager.getTexture(this.polydium$bindings[binding].polydium$location());
-            GpuSampler samplerOverride = this.polydium$bindings[binding].polydium$sampler().get();
+            TextureHandle texture = textureManager.getTexture(this.polydium$bindings[binding].location());
+            GpuSampler samplerOverride = this.polydium$bindings[binding].sampler().get();
 
             if (!polydium$same(prepared.get(index++), this.polydium$names[binding], texture.textureView(), samplerOverride != null ? samplerOverride : texture.sampler()))
                 return false;
@@ -157,7 +157,7 @@ public abstract class MixinRenderTypeTextures {
 
         for (int binding = 0; binding < this.polydium$names.length; binding++) {
             AbstractTexture texture = textures[binding];
-            GpuSampler samplerOverride = this.polydium$bindings[binding].polydium$sampler().get();
+            GpuSampler samplerOverride = this.polydium$bindings[binding].sampler().get();
 
             if (!polydium$same(prepared.get(index++), this.polydium$names[binding], texture.getTextureView(), samplerOverride != null ? samplerOverride : texture.getSampler()))
                 return false;
@@ -207,7 +207,7 @@ public abstract class MixinRenderTypeTextures {
 
         for (int binding = 0; binding < this.polydium$names.length; binding++) {
             AbstractTexture texture = textures[binding];
-            GpuSampler samplerOverride = this.polydium$bindings[binding].polydium$sampler().get();
+            GpuSampler samplerOverride = this.polydium$bindings[binding].sampler().get();
 
             if (!polydium$same(prepared.get(this.polydium$names[binding]), texture.getTextureView(), samplerOverride != null ? samplerOverride : texture.getSampler()))
                 return false;

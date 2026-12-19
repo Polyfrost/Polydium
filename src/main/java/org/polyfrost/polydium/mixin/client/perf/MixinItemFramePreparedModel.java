@@ -24,7 +24,7 @@ public abstract class MixinItemFramePreparedModel {
     private void polydium$sharePreparedFrameModel(BlockModelResolver resolver, BlockModelRenderState renderState, boolean glowing, boolean map, Operation<Void> original, ItemFrame frame, ItemFrameRenderState state) {
         BlockModelRenderState prepared = FrameModels.prepared(resolver, glowing, map);
         if (prepared != null) {
-            ((ItemFrameRenderStateAccessor) state).polydium$setFrameModel(prepared);
+            state.frameModel = prepared;
         } else {
             original.call(resolver, polydium$own(state, renderState), glowing, map);
         }
@@ -55,7 +55,7 @@ public abstract class MixinItemFramePreparedModel {
             return renderState;
         }
         BlockModelRenderState own = new BlockModelRenderState();
-        ((ItemFrameRenderStateAccessor) state).polydium$setFrameModel(own);
+        state.frameModel = own;
         return own;
     }
 }
