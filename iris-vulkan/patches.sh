@@ -59,7 +59,7 @@ base_tree() {
     fi
     sha=$(tr -d '[:space:]' < "$1/iris-commit")
     src=$1/build/iris-src-$sha
-    out=$1/build/iris-upstream-$sha
+    out=$1/build/iris-upstream-$sha-$(shasum "$here/sync.sh" | cut -c1-8)
     if [[ ! -d $out ]]; then
         if [[ ! -d $src ]]; then
             rm -rf "$src.tmp" && mkdir -p "$src.tmp"

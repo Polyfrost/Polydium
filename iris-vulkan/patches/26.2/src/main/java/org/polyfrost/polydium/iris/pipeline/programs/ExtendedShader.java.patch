@@ -51,19 +51,19 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/programs/Extende
  
  	public ExtendedShader(IrisRenderingPipeline parent, String name, Map<PatchShaderType, String> sources, ProgramDirectives directives,
  		int[] drawBuffers, BlendModeOverride blendOverride, AlphaTest alpha, ShaderAttributeInputs inputs, VertexFormat vertexFormat,
-@@ -140,6 +139,12 @@ public class ExtendedShader implements AutoCloseable {
+@@ -136,6 +135,12 @@ public class ExtendedShader implements AutoCloseable {
+ 
+ 				samplers.finish();
+ 			}
++
++			// Pipelines can be prepared inside a render pass, where the upload isn't allowed
++			try (var stack = MemoryStack.stackPush()) {
++				this.zeroVertices = RenderSystem.getDevice()
++					.createBuffer(() -> "Iris zero vertex attributes", GpuBuffer.USAGE_VERTEX, stack.calloc(32));
++			}
+ 		} catch (RuntimeException | Error failure) {
  			this.variants.values().forEach(variant -> variant.uniforms.close());
  			throw failure;
- 		}
-+
-+		// Pipelines can be prepared inside a render pass, where the upload isn't allowed
-+		try (var stack = MemoryStack.stackPush()) {
-+			this.zeroVertices = RenderSystem.getDevice()
-+				.createBuffer(() -> "Iris zero vertex attributes", GpuBuffer.USAGE_VERTEX, stack.calloc(32));
-+		}
- 	}
- 
- 	private TextureViewAndSampler texture(int unit) {
 @@ -171,20 +176,13 @@ public class ExtendedShader implements AutoCloseable {
  		return this.closed;
  	}

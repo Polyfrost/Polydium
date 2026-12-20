@@ -1,6 +1,7 @@
 package org.polyfrost.polydium.vulkan.sodium;
 
 import com.mojang.renderpearl.api.textures.GpuTextureView;
+import org.polyfrost.polydium.client.perf.IrisShaders;
 import org.polyfrost.polydium.vulkan.ShineVulkan;
 import org.polyfrost.polydium.vulkan.VulkanActive;
 import org.polyfrost.polydium.vulkan.VulkanConst;
@@ -234,7 +235,9 @@ public final class SodiumVulkan {
 
         GpuBufferSlice saturation = SssVulkan.LOADED ? SssVulkan.slice() : null;
 
-        if (ShineVulkan.LOADED) {
+        // A shader pack replaces the terrain shader and its targets, and only hooks the plain pass below
+        boolean shine = ShineVulkan.LOADED && !IrisShaders.packInUse();
+        if (shine) {
             ShineVulkan.beginPass();
             Iterator<ChunkRenderList> regions = renderLists.iterator(renderPass.isTranslucent());
             while (regions.hasNext()) {
@@ -245,7 +248,7 @@ public final class SodiumVulkan {
             }
         }
 
-        RenderPassBackend pass = ShineVulkan.LOADED ? ShineVulkan.createRenderPass(device, target)
+        RenderPassBackend pass = shine ? ShineVulkan.createRenderPass(device, target)
                 : device.createCommandEncoder().createRenderPass(() -> "Terrain",
                 target.getColorTextureView(), OptionalInt.empty(), target.getDepthTextureView(), OptionalDouble.empty());
         VulkanRenderPass vk = pass instanceof VulkanRenderPass v ? v : null;
@@ -274,7 +277,7 @@ public final class SodiumVulkan {
             *///?}
             pass.bindTexture("u_LightTex", lightmap, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
             pass.bindTexture("u_BlockTex", renderPass.getAtlas(), terrainSampler);
-            if (ShineVulkan.LOADED && vk != null) {
+            if (shine && vk != null) {
                 ShineVulkan.bindPass(vk, renderPass.getAtlas(), terrainSampler);
             }
 
@@ -319,7 +322,7 @@ public final class SodiumVulkan {
                     //?}
                 }
                 pushConstants(pass, pushConstants, VulkanRenderPipeline.SODIUM_PUSH_CONSTANT_RANGE);
-                if (ShineVulkan.LOADED && vk != null) {
+                if (shine && vk != null) {
                     ShineVulkan.bindRegion(vk);
                 }
 
@@ -331,7 +334,7 @@ public final class SodiumVulkan {
             }
         } finally {
             pass.close();
-            if (ShineVulkan.LOADED) {
+            if (shine) {
                 ShineVulkan.endPass();
             }
         }
