@@ -1,6 +1,5 @@
 package org.polyfrost.polydium.mixin.client.compat.essential;
 
-//? if >= 26.3 {
 import com.bawnorton.mixinsquared.TargetHandler;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -27,4 +26,3 @@ public abstract class MixinEssentialServerListBackup {
         return pending != null ? pending.copy() : original.call(path);
     }
 }
-//?}
