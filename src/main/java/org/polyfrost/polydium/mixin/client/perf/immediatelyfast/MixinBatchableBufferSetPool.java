@@ -10,13 +10,13 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 *///?}
-   //? if < 26.2 && != 1.21.5 {
-   /*import com.llamalad7.mixinextras.sugar.Local;
+//? if < 26.2 && != 1.21.5 {
+/*import com.llamalad7.mixinextras.sugar.Local;
 
-   import java.util.Map;
-   import java.util.Set;
-   import java.util.function.Function;
-   *///?}
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Function;
+*///?}
 
 @Pseudo
 @Mixin(targets = "net.raphimc.immediatelyfast.feature.core.BatchableBufferSource", remap = false)

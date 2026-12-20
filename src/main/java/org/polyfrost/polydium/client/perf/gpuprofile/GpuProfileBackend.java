@@ -14,10 +14,10 @@ import com.mojang.blaze3d.systems.RenderSystem;
 *///?} else {
 /*import com.mojang.blaze3d.platform.GlUtil;
 *///?}
-   //? if >= 1.21.11 && < 26.2 {
-   /*import org.polyfrost.polydium.vulkan.VulkanActive;
-   import org.polyfrost.polydium.vulkan.VulkanProfilerStamps;
-   *///?}
+//? if >= 1.21.11 && < 26.2 {
+/*import org.polyfrost.polydium.vulkan.VulkanActive;
+import org.polyfrost.polydium.vulkan.VulkanProfilerStamps;
+*///?}
 
 import org.jetbrains.annotations.Nullable;
 

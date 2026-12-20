@@ -30,9 +30,9 @@ import net.minecraft.util.profiling.Profiler;
 import com.mojang.math.Axis;
 import org.joml.Quaternionf;
 *///?}
-   //? if = 26.1 {
-   /*import net.irisshaders.iris.mixin.LevelRendererAccessor;
-   *///?}
+//? if = 26.1 {
+/*import net.irisshaders.iris.mixin.LevelRendererAccessor;
+*///?}
 import org.polyfrost.lint.annotations.AllowInjector;
 
 @Mixin(value = LevelRenderer.class, priority = 1500)

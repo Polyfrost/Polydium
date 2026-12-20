@@ -16,10 +16,10 @@ import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
 //?} else {
 /*import net.minecraft.client.renderer.state.QuadParticleRenderState;
 *///?}
-   //? if < 26.2 {
-   /*import com.llamalad7.mixinextras.sugar.Local;
-   import org.spongepowered.asm.mixin.injection.Coerce;
-   *///?}
+//? if < 26.2 {
+/*import com.llamalad7.mixinextras.sugar.Local;
+import org.spongepowered.asm.mixin.injection.Coerce;
+*///?}
 import org.joml.Quaternionfc;
 import org.joml.Vector3f;
 import org.lwjgl.system.MemoryStack;
