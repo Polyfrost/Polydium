@@ -1,7 +1,7 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/vertices/IrisVertexFormats.java b/src/main/java/org/polyfrost/polydium/iris/vertices/IrisVertexFormats.java
 --- a/src/main/java/org/polyfrost/polydium/iris/vertices/IrisVertexFormats.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/vertices/IrisVertexFormats.java
-@@ -28,11 +28,20 @@ public class IrisVertexFormats {
+@@ -27,11 +27,20 @@ public class IrisVertexFormats {
  	public static final VertexFormat CLOUDS;
  
  	static {
@@ -27,7 +27,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/vertices/IrisVertexFormat
  
  		TERRAIN = VertexFormat.builder()
  			.add("Position", VertexFormatElement.POSITION)
-@@ -45,6 +54,7 @@ public class IrisVertexFormats {
+@@ -44,6 +53,7 @@ public class IrisVertexFormats {
  			.add("mc_midTexCoord", MID_TEXTURE_ELEMENT)
  			.add("at_tangent", TANGENT_ELEMENT)
  			.add("at_midBlock", MID_BLOCK_ELEMENT)
@@ -35,7 +35,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/vertices/IrisVertexFormat
  			.build();
  
  		ENTITY = VertexFormat.builder()
-@@ -70,6 +80,7 @@ public class IrisVertexFormats {
+@@ -69,6 +79,7 @@ public class IrisVertexFormats {
  			.add("iris_Entity", ENTITY_ID_ELEMENT)
  			.add("mc_midTexCoord", MID_TEXTURE_ELEMENT)
  			.add("at_tangent", TANGENT_ELEMENT)
@@ -43,16 +43,21 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/vertices/IrisVertexFormat
  			.build();
  
  		CLOUDS = VertexFormat.builder()
-@@ -85,7 +96,7 @@ public class IrisVertexFormats {
+@@ -80,12 +91,11 @@ public class IrisVertexFormats {
+ 	}
+ 
+ 	public static VertexFormat extend(RenderPipeline pipeline, VertexFormat format) {
+-		// BLOCK and POSITION_COLOR_TEX_LIGHTMAP have the same elements, so equals() would treat text as terrain.
+ 		if (format == DefaultVertexFormat.BLOCK) {
  			return TERRAIN;
- 		} else if (Objects.equals(format, DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP)) {
+ 		} else if (format == DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP) {
  			return GLYPH;
--		} else if (Objects.equals(format, DefaultVertexFormat.ENTITY)) {
-+		} else if (Objects.equals(format, DefaultVertexFormat.NEW_ENTITY)) {
+-		} else if (format == DefaultVertexFormat.ENTITY) {
++		} else if (format == DefaultVertexFormat.NEW_ENTITY) {
  			return ENTITY;
  		} else if (format == SodiumVulkan.VERTEX_FORMAT && pipeline.getLocation().getNamespace().equals("sodium")) {
  			return sodiumTerrain();
-@@ -99,10 +110,11 @@ public class IrisVertexFormats {
+@@ -99,10 +109,11 @@ public class IrisVertexFormats {
  	}
  
  	public static GpuFormat gpuFormat(VertexFormatElement element) {
@@ -66,7 +71,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/vertices/IrisVertexFormat
  			case UINT -> "UINT";
  			case INT -> "SINT";
  		};
-@@ -127,7 +139,7 @@ public class IrisVertexFormats {
+@@ -127,7 +138,7 @@ public class IrisVertexFormats {
  		Iris.logger.info("Vertex format: " + format + " with byte size " + format.getVertexSize());
  		int byteIndex = 0;
  		for (VertexFormatElement element : format.getElements()) {
