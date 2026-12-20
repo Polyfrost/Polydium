@@ -1,19 +1,18 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanBackend.java b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanBackend.java
 --- a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanBackend.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanBackend.java
-@@ -1,21 +1,84 @@
+@@ -1,21 +1,76 @@
  package org.polyfrost.polydium.iris.mixin;
  
  import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
- import com.llamalad7.mixinextras.sugar.Local;
+-import com.llamalad7.mixinextras.sugar.Local;
 -import com.mojang.renderpearl.api.device.BackendCreationException;
 -import com.mojang.renderpearl.backend.vulkan.VulkanBackend;
 -import com.mojang.renderpearl.backend.vulkan.VulkanPhysicalDevice;
 -import com.mojang.renderpearl.backend.vulkan.init.FeatureSet;
 -import org.polyfrost.polydium.iris.Iris;
++import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
++import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 +import com.llamalad7.mixinextras.sugar.Share;
 +import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 +import com.mojang.blaze3d.vulkan.VulkanBackend;
@@ -45,25 +44,19 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanBackend.
 +	@Unique
 +	private static final Logger IRIS_LOGGER = LogUtils.getLogger();
 +
-+	@ModifyReturnValue(method = "isDeviceSuitable", at = @At("RETURN"))
-+	private static boolean iris$requireRenderingFeatures(boolean suitable, @Local(argsOnly = true) VkPhysicalDevice device) {
-+		if (!suitable) {
-+			return false;
-+		}
-+		Set<VulkanFeature> missing = VulkanShaderFeatures.REQUIRED.unsupportedFeatures(device);
-+		if (!missing.isEmpty()) {
-+			IRIS_LOGGER.warn("Device does not have features Iris requires: {}", missing.stream().map(VulkanFeature::name).toList());
-+			return false;
-+		}
-+		return true;
-+	}
-+
 +	@WrapOperation(method = "createDevice(JLcom/mojang/blaze3d/shaders/ShaderSource;Lcom/mojang/blaze3d/shaders/GpuDebugOptions;Ljava/lang/Runnable;)Lcom/mojang/blaze3d/systems/GpuDevice;", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vulkan/VulkanBackend;createDevice(Ljava/util/Collection;Lcom/mojang/blaze3d/vulkan/VulkanPhysicalDevice;Ljava/util/Set;)Lorg/lwjgl/vulkan/VkDevice;"))
 +	private static VkDevice iris$enableShaderFeatures(Collection<String> extensions, VulkanPhysicalDevice physicalDevice, Set<VulkanFeature> features,
 +		Operation<VkDevice> original, @Share("irisEnabledFeatures") LocalRef<FeatureSet> enabled) {
 +		VkPhysicalDevice device = physicalDevice.vkPhysicalDevice();
 +		Set<String> deviceExtensions = FeatureSet.enumerateExtensions(device);
 +
++		// Polydium also runs on devices without these, so only shaders are unavailable there
++		if (Boolean.getBoolean("polydium.vulkan.legacyRenderPasses") || !VulkanShaderFeatures.REQUIRED.isSupported(device, deviceExtensions)) {
++			enabled.set(new FeatureSet("Enabled", Set.copyOf(extensions), features));
++			return original.call(extensions, physicalDevice, features);
++		}
++
++		extensions.addAll(VulkanShaderFeatures.REQUIRED.extensions());
 +		features.addAll(VulkanShaderFeatures.REQUIRED.features());
 +
 +		if (deviceExtensions.containsAll(VulkanShaderFeatures.PORTABILITY_SUBSET.extensions())) {

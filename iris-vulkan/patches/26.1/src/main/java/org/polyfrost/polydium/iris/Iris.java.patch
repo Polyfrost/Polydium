@@ -1,7 +1,7 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/Iris.java b/src/main/java/org/polyfrost/polydium/iris/Iris.java
 --- a/src/main/java/org/polyfrost/polydium/iris/Iris.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/Iris.java
-@@ -44,7 +44,6 @@ import net.minecraft.ChatFormatting;
+@@ -45,7 +45,6 @@ import net.minecraft.ChatFormatting;
  import net.minecraft.SharedConstants;
  import net.minecraft.client.KeyMapping;
  import net.minecraft.client.Minecraft;
@@ -9,7 +9,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/Iris.java b/src/main/java
  import net.minecraft.client.multiplayer.ClientLevel;
  import net.minecraft.network.chat.ClickEvent;
  import net.minecraft.network.chat.Component;
-@@ -125,14 +124,10 @@ public class Iris {
+@@ -126,14 +125,10 @@ public class Iris {
  
  		PBRTextureManager.INSTANCE.init();
  
@@ -28,7 +28,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/Iris.java b/src/main/java
  
  		if (!IrisPlatformHelpers.getInstance().isModLoaded("distanthorizons")) {
  			loadShaderpack();
-@@ -166,27 +161,22 @@ public class Iris {
+@@ -167,27 +162,22 @@ public class Iris {
  			Iris.loadShaderpack();
  		}
  
@@ -67,7 +67,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/Iris.java b/src/main/java
  			try {
  				toggleShaders(minecraft, !irisConfig.areShadersEnabled());
  			} catch (Exception e) {
-@@ -201,7 +191,7 @@ public class Iris {
+@@ -202,7 +192,7 @@ public class Iris {
  				fallback = true;
  			}
  		} else if (shaderpackScreenKeybind.consumeClick()) {
@@ -76,7 +76,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/Iris.java b/src/main/java
  		} else if (wireframeKeybind.consumeClick()) {
  			if (irisConfig.areDebugOptionsEnabled() && minecraft.player != null && !Minecraft.getInstance().isLocalServer()) {
  				minecraft.player.sendSystemMessage(Component.literal("No cheating; wireframe only in singleplayer!"));
-@@ -383,8 +373,7 @@ public class Iris {
+@@ -386,8 +376,7 @@ public class Iris {
  
  	private static void handleException(Exception e) {
  		if (irisConfig.areDebugOptionsEnabled()) {
@@ -86,7 +86,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/Iris.java b/src/main/java
  		} else {
  			if (Minecraft.getInstance().player != null) {
  				Minecraft.getInstance().player.sendSystemMessage(
-@@ -443,7 +432,7 @@ public class Iris {
+@@ -446,7 +435,7 @@ public class Iris {
  			} else {
  				GLDebug.reloadDebugState();
  				GlDebug.enableDebugCallback(Minecraft.getInstance().options.glDebugVerbosity, false,
@@ -95,7 +95,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/Iris.java b/src/main/java
  				success = 1;
  			}
  		}
-@@ -800,30 +789,7 @@ public class Iris {
+@@ -807,30 +796,7 @@ public class Iris {
  		return getVersion().split("\\+")[0];
  	}
  
@@ -127,7 +127,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/Iris.java b/src/main/java
  	 * Called very early on in Minecraft initialization. At this point we *cannot* safely access OpenGL, but we can do
  	 * some very basic setup, config loading, and environment checks.
  	 *
-@@ -842,7 +808,7 @@ public class Iris {
+@@ -849,7 +815,7 @@ public class Iris {
  		toggleShadersKeybind = IrisPlatformHelpers.getInstance().registerKeyBinding(
  			new KeyMapping("polydium_iris.keybind.toggleShaders", InputConstants.Type.KEYSYM, InputConstants.KEY_K, irisKeybindCategory));
  		shaderpackScreenKeybind = IrisPlatformHelpers.getInstance().registerKeyBinding(

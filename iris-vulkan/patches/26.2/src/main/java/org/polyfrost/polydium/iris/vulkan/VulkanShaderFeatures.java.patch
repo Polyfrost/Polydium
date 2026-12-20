@@ -1,7 +1,7 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanShaderFeatures.java b/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanShaderFeatures.java
 --- a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanShaderFeatures.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanShaderFeatures.java
-@@ -1,61 +1,79 @@
+@@ -1,61 +1,85 @@
  package org.polyfrost.polydium.iris.vulkan;
  
 -import com.mojang.renderpearl.api.device.BackendCreationException;
@@ -20,9 +20,11 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanShaderFeatur
  import org.lwjgl.vulkan.NVComputeShaderDerivatives;
  import org.lwjgl.vulkan.VkPhysicalDevice;
  import org.lwjgl.vulkan.VkPhysicalDeviceComputeShaderDerivativesFeaturesKHR;
++import org.lwjgl.vulkan.VkPhysicalDeviceDynamicRenderingFeatures;
 +import org.lwjgl.vulkan.VkPhysicalDeviceFeatures2;
 +import org.lwjgl.vulkan.VkPhysicalDevicePortabilitySubsetFeaturesKHR;
  import org.lwjgl.vulkan.VkPhysicalDeviceShaderSubgroupPartitionedFeaturesEXT;
++import org.lwjgl.vulkan.VkPhysicalDeviceSynchronization2Features;
 +import org.lwjgl.vulkan.VkPhysicalDeviceVulkan11Features;
 +import org.lwjgl.vulkan.VkPhysicalDeviceVulkan12Features;
  
@@ -67,7 +69,11 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanShaderFeatur
  	public static final FeatureSet TESSELLATION = new FeatureSet("Iris tessellation shaders", Set.of(),
 -		Set.of(new VulkanFeature(VulkanFeatureSets.VK10_FEATURES_STRUCT, "tessellationShader")));
 +		Set.of(feature(VK10, "tessellationShader")));
-+	public static final FeatureSet REQUIRED = new FeatureSet("Iris Vulkan requirements", Set.of(RENDERING, DESCRIPTOR_HEAP));
++	private static final FeatureSet COMMANDS = new FeatureSet("Iris render passes and barriers",
++		Set.of("VK_KHR_dynamic_rendering", "VK_KHR_push_descriptor", "VK_KHR_synchronization2"),
++		Set.of(feature(VkPhysicalDeviceDynamicRenderingFeatures.class, "dynamicRendering"),
++			feature(VkPhysicalDeviceSynchronization2Features.class, "synchronization2")));
++	public static final FeatureSet REQUIRED = new FeatureSet("Iris Vulkan requirements", Set.of(RENDERING, DESCRIPTOR_HEAP, COMMANDS));
  	private static final Set<VulkanFeature> OPTIONAL_FEATURES = Set.of(
 -		new VulkanFeature(VulkanFeatureSets.VK10_FEATURES_STRUCT, "shaderStorageImageExtendedFormats"),
 -		new VulkanFeature(VulkanFeatureSets.VK10_FEATURES_STRUCT, "shaderInt64"),
@@ -114,7 +120,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanShaderFeatur
  		}
  
  		var optional = new FeatureSet("Iris optional shader features", extensions, features);
-@@ -63,6 +81,6 @@ public class VulkanShaderFeatures {
+@@ -63,6 +87,6 @@ public class VulkanShaderFeatures {
  	}
  
  	public static boolean isSupported(FeatureSet feature) {

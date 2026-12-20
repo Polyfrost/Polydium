@@ -4,12 +4,12 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/programs/Extende
 @@ -37,6 +37,7 @@ import org.polyfrost.polydium.iris.uniforms.CommonUniforms;
  import org.polyfrost.polydium.iris.uniforms.buffer.DrawUniforms;
  import org.polyfrost.polydium.iris.vertices.IrisVertexFormats;
- import org.lwjgl.system.MemoryUtil;
+ import org.lwjgl.system.MemoryStack;
 +import org.polyfrost.polydium.vulkan.VulkanRenderPipeline;
  import org.polyfrost.polydium.vulkan.compat.GpuFormat;
  
  import java.nio.ByteBuffer;
-@@ -259,10 +260,10 @@ public class ExtendedShader implements AutoCloseable {
+@@ -265,10 +266,10 @@ public class ExtendedShader implements AutoCloseable {
  			var depth = this.parent.getWorldTargets().getFramebuffer(phase, this.name).getDepthView();
  			GpuFormat depthFormat = depth == null ? null : IrisGpuFormats.of(depth.texture());
  			variant.pipelines.computeIfAbsent(new PipelineKey(pipeline, formats, depthFormat),
@@ -22,7 +22,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/programs/Extende
  			}
  		});
  	}
-@@ -323,8 +324,8 @@ public class ExtendedShader implements AutoCloseable {
+@@ -318,8 +319,8 @@ public class ExtendedShader implements AutoCloseable {
  
  		if (this.blendOverride != null) {
  			blend = this.blendOverride.blendMode();

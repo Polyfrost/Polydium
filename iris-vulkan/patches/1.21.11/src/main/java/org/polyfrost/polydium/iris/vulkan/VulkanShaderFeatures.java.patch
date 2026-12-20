@@ -1,7 +1,7 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanShaderFeatures.java b/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanShaderFeatures.java
 --- a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanShaderFeatures.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanShaderFeatures.java
-@@ -3,15 +3,12 @@ package org.polyfrost.polydium.iris.vulkan;
+@@ -3,16 +3,13 @@ package org.polyfrost.polydium.iris.vulkan;
  import org.polyfrost.polydium.vulkan.init.VulkanFeature;
  import org.polyfrost.polydium.iris.vulkan.compat.FeatureSet;
  import org.polyfrost.polydium.iris.vulkan.compat.VulkanEnabledFeatures;
@@ -12,13 +12,14 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanShaderFeatur
  import org.lwjgl.vulkan.VkPhysicalDevice;
 -import org.lwjgl.vulkan.VkPhysicalDeviceComputeShaderDerivativesFeaturesKHR;
 +import org.lwjgl.vulkan.VkPhysicalDeviceComputeShaderDerivativesFeaturesNV;
+ import org.lwjgl.vulkan.VkPhysicalDeviceDynamicRenderingFeatures;
  import org.lwjgl.vulkan.VkPhysicalDeviceFeatures2;
  import org.lwjgl.vulkan.VkPhysicalDevicePortabilitySubsetFeaturesKHR;
 -import org.lwjgl.vulkan.VkPhysicalDeviceShaderSubgroupPartitionedFeaturesEXT;
+ import org.lwjgl.vulkan.VkPhysicalDeviceSynchronization2Features;
  import org.lwjgl.vulkan.VkPhysicalDeviceVulkan11Features;
  import org.lwjgl.vulkan.VkPhysicalDeviceVulkan12Features;
- 
-@@ -62,18 +59,16 @@ public class VulkanShaderFeatures {
+@@ -68,18 +65,16 @@ public class VulkanShaderFeatures {
  		feature(VK12, "shaderSubgroupExtendedTypes"),
  		feature(VK12, "shaderInt8"));
  	private static final Set<String> DERIVATIVE_EXTENSIONS = Set.of(

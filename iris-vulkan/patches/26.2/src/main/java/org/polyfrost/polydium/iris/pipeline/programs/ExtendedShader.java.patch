@@ -27,7 +27,16 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/programs/Extende
  import org.polyfrost.polydium.iris.gl.blending.AlphaTest;
  import org.polyfrost.polydium.iris.gl.blending.BlendMode;
  import org.polyfrost.polydium.iris.gl.blending.BlendModeOverride;
-@@ -59,7 +58,7 @@ public class ExtendedShader implements AutoCloseable {
+@@ -37,7 +36,7 @@ import org.polyfrost.polydium.iris.uniforms.CapturedRenderingState;
+ import org.polyfrost.polydium.iris.uniforms.CommonUniforms;
+ import org.polyfrost.polydium.iris.uniforms.buffer.DrawUniforms;
+ import org.polyfrost.polydium.iris.vertices.IrisVertexFormats;
+-import org.lwjgl.system.MemoryUtil;
++import org.lwjgl.system.MemoryStack;
+ 
+ import java.nio.ByteBuffer;
+ import java.util.ArrayList;
+@@ -59,12 +58,12 @@ public class ExtendedShader implements AutoCloseable {
  	private final AlphaTest alpha;
  	private final VertexFormat vertexFormat;
  	private final Map<List<VertexFormat>, Map<PatchShaderType, String>> inputSources = new HashMap<>();
@@ -36,7 +45,26 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/programs/Extende
  	private final Map<WorldRenderTargets.Phase, Variant> variants = new EnumMap<>(WorldRenderTargets.Phase.class);
  	private Map<String, Object> drawResources = Map.of();
  	private Map<String, List<GpuBufferSlice>> uniformBuffers = Map.of();
-@@ -171,20 +170,13 @@ public class ExtendedShader implements AutoCloseable {
+ 	private boolean closed;
+-	private GpuBuffer zeroVertices;
++	private final GpuBuffer zeroVertices;
+ 
+ 	public ExtendedShader(IrisRenderingPipeline parent, String name, Map<PatchShaderType, String> sources, ProgramDirectives directives,
+ 		int[] drawBuffers, BlendModeOverride blendOverride, AlphaTest alpha, ShaderAttributeInputs inputs, VertexFormat vertexFormat,
+@@ -140,6 +139,12 @@ public class ExtendedShader implements AutoCloseable {
+ 			this.variants.values().forEach(variant -> variant.uniforms.close());
+ 			throw failure;
+ 		}
++
++		// Pipelines can be prepared inside a render pass, where the upload isn't allowed
++		try (var stack = MemoryStack.stackPush()) {
++			this.zeroVertices = RenderSystem.getDevice()
++				.createBuffer(() -> "Iris zero vertex attributes", GpuBuffer.USAGE_VERTEX, stack.calloc(32));
++		}
+ 	}
+ 
+ 	private TextureViewAndSampler texture(int unit) {
+@@ -171,20 +176,13 @@ public class ExtendedShader implements AutoCloseable {
  		return this.closed;
  	}
  
@@ -59,7 +87,25 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/programs/Extende
  	}
  
  	public void apply(IrisRenderPass context, IrisRenderPipeline override, WorldRenderTargets.Phase phase, GpuFormat depthFormat,
-@@ -330,8 +322,8 @@ public class ExtendedShader implements AutoCloseable {
+@@ -302,17 +300,6 @@ public class ExtendedShader implements AutoCloseable {
+ 		int fallbackBinding = WorldShaderTransformer.fallbackVertexBinding(formats);
+ 		boolean needsFallback = attributes.stream().anyMatch(attribute -> attribute.binding() == fallbackBinding);
+ 
+-		if (needsFallback && this.zeroVertices == null) {
+-			var data = MemoryUtil.memAlloc(32);
+-			try {
+-				MemoryUtil.memSet(data, 0);
+-				this.zeroVertices = RenderSystem.getDevice()
+-					.createBuffer(() -> "Iris zero vertex attributes", GpuBuffer.USAGE_VERTEX, data);
+-			} finally {
+-				MemoryUtil.memFree(data);
+-			}
+-		}
+-
+ 		var outputs = this.parent.getWorldTargets().getAttachmentPlan(phase, this.name).program(this.name);
+ 		BlendMode blend = this.blend(vanilla);
+ 		var blends = this.directives == null ? outputs.remapBlends(Collections.nCopies(this.drawBuffers.length, blend)) : outputs.blends(
+@@ -330,8 +317,8 @@ public class ExtendedShader implements AutoCloseable {
  
  		if (this.blendOverride != null) {
  			blend = this.blendOverride.blendMode();
@@ -70,7 +116,18 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/programs/Extende
  
  			if (state != null && state.blendFunction().isPresent()) {
  				var function = state.blendFunction().get();
-@@ -366,7 +358,7 @@ public class ExtendedShader implements AutoCloseable {
+@@ -352,9 +339,7 @@ public class ExtendedShader implements AutoCloseable {
+ 		this.closed = true;
+ 		this.overrides.clear();
+ 
+-		if (this.zeroVertices != null) {
+-			this.zeroVertices.close();
+-		}
++		this.zeroVertices.close();
+ 
+ 		var backend = Iris.getRenderBackend();
+ 
+@@ -366,7 +351,7 @@ public class ExtendedShader implements AutoCloseable {
  		}
  	}
  

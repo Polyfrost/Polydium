@@ -18,12 +18,22 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/Iris.java b/src/main/java
  import org.polyfrost.polydium.iris.pbr.texture.PBRTextureManager;
  import org.polyfrost.polydium.iris.pipeline.GraphicsBackend;
  import org.polyfrost.polydium.iris.pipeline.IrisRenderingPipeline;
-@@ -236,6 +235,14 @@ public class Iris {
+@@ -41,6 +40,7 @@ import org.polyfrost.polydium.iris.vertices.sodium.GlyphExtVertexSerializer;
+ import org.polyfrost.polydium.iris.vertices.sodium.IrisEntityToTerrainVertexSerializer;
+ import org.polyfrost.polydium.iris.vertices.sodium.ModelToEntityVertexSerializer;
+ import org.polyfrost.polydium.iris.vulkan.VulkanRenderBackend;
++import org.polyfrost.polydium.iris.vulkan.VulkanShaderFeatures;
+ import net.minecraft.ChatFormatting;
+ import net.minecraft.SharedConstants;
+ import net.minecraft.client.KeyMapping;
+@@ -236,6 +236,16 @@ public class Iris {
  			}
  		}
  
 +		if (renderBackend == null) {
-+			logger.warn("Shaders are disabled because the game fell back to OpenGL. Restart the game to use them");
++			logger.warn(GraphicsBackend.isVulkan()
++				? "Shaders are disabled because the GPU or its driver can't run them on Vulkan. Update the driver or switch to OpenGL to use them"
++				: "Shaders are disabled because the game fell back to OpenGL. Restart the game to use them");
 +
 +			setShadersDisabled();
 +
@@ -33,17 +43,21 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/Iris.java b/src/main/java
  		if (!irisConfig.areShadersEnabled()) {
  			logger.info("Shaders are disabled because enableShaders is set to false in iris.properties");
  
-@@ -677,7 +684,8 @@ public class Iris {
+@@ -677,7 +687,12 @@ public class Iris {
  
  	public static void initializeRenderBackend() {
  		GraphicsBackend.initialize(RenderSystem.getDevice());
 -		renderBackend = GraphicsBackend.isOpenGL() ? new GlRenderBackend() : new VulkanRenderBackend();
 +		// Minecraft falls back to OpenGL when Vulkan fails to start
-+		if (GraphicsBackend.isVulkan()) renderBackend = new VulkanRenderBackend();
++		if (GraphicsBackend.isVulkan() && VulkanShaderFeatures.isSupported(VulkanShaderFeatures.REQUIRED)) renderBackend = new VulkanRenderBackend();
++	}
++
++	public static boolean hasRenderBackend() {
++		return renderBackend != null;
  	}
  
  	public static RenderBackend getRenderBackend() {
-@@ -830,13 +838,13 @@ public class Iris {
+@@ -830,13 +845,13 @@ public class Iris {
  		updateChecker = new UpdateChecker(IRIS_VERSION);
  
  		reloadKeybind = IrisPlatformHelpers.getInstance().registerKeyBinding(

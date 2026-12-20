@@ -1,16 +1,16 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanBackend.java b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanBackend.java
 --- a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanBackend.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanBackend.java
-@@ -45,7 +45,7 @@ public class MixinVulkanBackend {
- 		return true;
- 	}
+@@ -30,7 +30,7 @@ public class MixinVulkanBackend {
+ 	@Unique
+ 	private static final Logger IRIS_LOGGER = LogUtils.getLogger();
  
 -	@WrapOperation(method = "createDeviceChecked(JLcom/mojang/blaze3d/shaders/ShaderSource;Lcom/mojang/blaze3d/shaders/GpuDebugOptions;)Lcom/mojang/blaze3d/systems/GpuDevice;", at = @At(value = "INVOKE", target = "Lorg/polyfrost/polydium/vulkan/VulkanBackend;createDevice(Ljava/util/Collection;Lorg/polyfrost/polydium/vulkan/VulkanPhysicalDevice;Ljava/util/Set;)Lorg/lwjgl/vulkan/VkDevice;"))
 +	@WrapOperation(method = "createDeviceChecked(JLcom/mojang/blaze3d/shaders/ShaderSource;Lorg/polyfrost/polydium/vulkan/compat/GpuDebugOptions;)Lcom/mojang/blaze3d/systems/GpuDevice;", at = @At(value = "INVOKE", target = "Lorg/polyfrost/polydium/vulkan/VulkanBackend;createDevice(Ljava/util/Collection;Lorg/polyfrost/polydium/vulkan/VulkanPhysicalDevice;Ljava/util/Set;)Lorg/lwjgl/vulkan/VkDevice;"))
  	private static VkDevice iris$enableShaderFeatures(Collection<String> extensions, VulkanPhysicalDevice physicalDevice, Set<VulkanFeature> features,
  		Operation<VkDevice> original, @Share("irisEnabledFeatures") LocalRef<FeatureSet> enabled) {
  		VkPhysicalDevice device = physicalDevice.vkPhysicalDevice();
-@@ -76,7 +76,7 @@ public class MixinVulkanBackend {
+@@ -68,7 +68,7 @@ public class MixinVulkanBackend {
  		return original.call(extensions, physicalDevice, features);
  	}
  
