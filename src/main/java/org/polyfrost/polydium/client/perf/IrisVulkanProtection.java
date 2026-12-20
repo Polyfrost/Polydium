@@ -88,7 +88,7 @@ public final class IrisVulkanProtection {
     }
 
     // One lost device fails every later Vulkan call too
-    public static void deviceLost() {
+    public static synchronized void deviceLost() {
         if (counted)
             return;
         counted = true;

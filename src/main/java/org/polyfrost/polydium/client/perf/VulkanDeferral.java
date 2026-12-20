@@ -110,6 +110,8 @@ public final class VulkanDeferral {
 
         void polydium$sampled(GpuTextureView view);
 
+        void polydium$forgetOpenPass();
+
         void polydium$submitRenderPass();
 
         //? if < 26.4 {
@@ -341,6 +343,11 @@ public final class VulkanDeferral {
         if (RenderPassStats.ENABLED) {
             RenderPassStats.submit();
         }
+    }
+
+    // Iris can swap a pass's attachments behind our back, so its pass must not be resumed later
+    public void forgetOpenPass() {
+        this.openDescriptor = null;
     }
 
     public boolean suspendPass() {

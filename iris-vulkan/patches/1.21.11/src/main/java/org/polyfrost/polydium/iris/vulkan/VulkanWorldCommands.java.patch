@@ -1,7 +1,7 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanWorldCommands.java b/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanWorldCommands.java
 --- a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanWorldCommands.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanWorldCommands.java
-@@ -9,7 +9,7 @@ import org.polyfrost.polydium.vulkan.compat.RenderPassDescriptor;
+@@ -10,7 +10,7 @@ import org.polyfrost.polydium.vulkan.compat.RenderPassDescriptor;
  import org.polyfrost.polydium.vulkan.compat.IndexType;
  import com.mojang.blaze3d.textures.GpuSampler;
  import com.mojang.blaze3d.textures.GpuTextureView;

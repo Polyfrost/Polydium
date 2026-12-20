@@ -1,9 +1,10 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanWorldCommands.java b/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanWorldCommands.java
 --- a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanWorldCommands.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanWorldCommands.java
-@@ -1,17 +1,20 @@
+@@ -1,18 +1,21 @@
  package org.polyfrost.polydium.iris.vulkan;
  
+ import org.polyfrost.polydium.client.perf.VulkanDeferral;
 -import com.mojang.blaze3d.GpuFormat;
 +import org.polyfrost.polydium.vulkan.compat.GpuFormat;
  import com.mojang.blaze3d.buffers.GpuBuffer;
@@ -28,7 +29,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanWorldCommand
  import it.unimi.dsi.fastutil.objects.Object2LongMap;
  import it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap;
  import org.polyfrost.polydium.iris.Iris;
-@@ -43,7 +46,6 @@ public class VulkanWorldCommands extends ForwardingRenderPass implements WorldPa
+@@ -44,7 +47,6 @@ public class VulkanWorldCommands extends ForwardingRenderPass implements WorldPa
  	private final boolean owned;
  	private final VulkanBindingState bindings;
  	private final Object2LongMap<TexelBufferKey> texels = new Object2LongOpenHashMap<>();
@@ -36,7 +37,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanWorldCommand
  	private RenderPassDescriptor descriptor;
  	private VulkanGraphicsShader.Pipeline pipeline;
  	private int indexSize = 4;
-@@ -79,9 +81,8 @@ public class VulkanWorldCommands extends ForwardingRenderPass implements WorldPa
+@@ -80,9 +82,8 @@ public class VulkanWorldCommands extends ForwardingRenderPass implements WorldPa
  
  	@Override
  	public void close() {
@@ -48,7 +49,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanWorldCommand
  			this.end();
  		}
  	}
-@@ -95,11 +96,40 @@ public class VulkanWorldCommands extends ForwardingRenderPass implements WorldPa
+@@ -96,11 +97,40 @@ public class VulkanWorldCommands extends ForwardingRenderPass implements WorldPa
  	}
  
  	@Override

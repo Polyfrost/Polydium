@@ -130,6 +130,11 @@ public abstract class MixinVulkanDeferral implements VulkanDeferral.Host {
     }
 
     @Override
+    public void polydium$forgetOpenPass() {
+        this.polydium$deferral.forgetOpenPass();
+    }
+
+    @Override
     public void polydium$submitRenderPass() {
         ((VulkanCommandEncoder) (Object) this).submitRenderPass();
     }
