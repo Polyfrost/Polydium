@@ -1,5 +1,9 @@
 ## Unreleased changes
-- Fixed low FPS on discrete GPUs with Vulkan on Minecraft 26.2 and newer when many dropped items or entities are in view
+- Fixed some Flashback replays failing to open or getting stuck on the loading screen
+- Fixed low FPS on Vulkan with some discrete GPUs on Minecraft 26.2 and newer when many dropped items are in view
+
+## 1.4.48
+- Fixed a crash on startup with Cubes Without Borders on Vulkan on Minecraft 26.4.1
 
 ## 1.4.47
 - Added support for Minecraft 26.4.1
