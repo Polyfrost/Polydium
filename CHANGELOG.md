@@ -1,5 +1,5 @@
 ## Unreleased changes
-- Fixed a "Network Protocol Error" when joining servers such as Hypixel with the F3 TPS line on, on Minecraft 26.4
+- Fixed a "Network Protocol Error" when joining servers such as Hypixel with the F3 TPS line on, on Minecraft 26.4 (MC-313899)
 
 ## 1.4.47
 - Added support for Minecraft 26.4.1
