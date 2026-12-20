@@ -543,7 +543,7 @@ public final class SkyFarPlane {
         return true;
     }
 
-    public static String patch(Identifier location, String source) {
+    public static String patch(Identifier location, String source, boolean mark) {
         String id = location.toString();
         String position = position(id);
         if (position == null) {
@@ -556,7 +556,9 @@ public final class SkyFarPlane {
             PATCHED.remove(id);
             return source;
         }
-        PATCHED.add(id);
+        if (mark) {
+            PATCHED.add(id);
+        }
         boolean mask = CIRRUS_MASK_SHADER.equals(id);
         //? if >= 26.3 {
         return source.replace(position, position

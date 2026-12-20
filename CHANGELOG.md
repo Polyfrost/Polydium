@@ -1,4 +1,5 @@
 ## Unreleased changes
+- Fixed working resource pack core shaders being replaced with vanilla on Minecraft 26.3 and newer, such as misplaced menus on Wynncraft
 - Fixed some Flashback replays failing to open or getting stuck on the loading screen
 
 ## 1.4.48
