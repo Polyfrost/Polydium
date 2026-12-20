@@ -15,7 +15,29 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowRenderer.ja
  import net.caffeinemc.mods.sodium.client.render.SodiumWorldRenderer;
  import net.caffeinemc.mods.sodium.client.render.chunk.ChunkRenderMatrices;
  import net.caffeinemc.mods.sodium.client.render.viewport.ViewportProvider;
-@@ -55,7 +54,6 @@ import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
+@@ -17,7 +16,6 @@ import org.polyfrost.polydium.iris.Iris;
+ import org.polyfrost.polydium.iris.compat.dh.DHCompat;
+ import org.polyfrost.polydium.iris.gl.GLDebug;
+ import org.polyfrost.polydium.iris.gl.IrisRenderSystem;
+-import org.polyfrost.polydium.iris.gui.debug.IrisDebugEntry;
+ import org.polyfrost.polydium.iris.gui.option.IrisVideoSettings;
+ import org.polyfrost.polydium.iris.mixin.LevelRendererAccessor;
+ import org.polyfrost.polydium.iris.mixinterface.ShadowRenderListAccess;
+@@ -41,13 +39,10 @@ import org.polyfrost.polydium.iris.uniforms.custom.CustomUniforms;
+ import net.minecraft.client.Camera;
+ import net.minecraft.client.DeltaTracker;
+ import net.minecraft.client.Minecraft;
+-import net.minecraft.client.gui.components.debug.DebugFact;
+-import net.minecraft.client.gui.components.debug.DebugGroup;
+ import net.minecraft.client.gui.components.debug.DebugScreenDisplayer;
+ import net.minecraft.client.multiplayer.ClientLevel;
+ import net.minecraft.client.player.AbstractClientPlayer;
+ import net.minecraft.client.renderer.RenderBuffers;
+-import net.minecraft.client.renderer.RenderPassLayouts;
+ import net.minecraft.client.renderer.SubmitNodeStorage;
+ import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+ import net.minecraft.client.renderer.chunk.ChunkSectionLayerGroup;
+@@ -59,7 +54,6 @@ import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
  import net.minecraft.client.renderer.state.level.CameraRenderState;
  import net.minecraft.client.renderer.state.level.LevelRenderState;
  import net.minecraft.core.BlockPos;
@@ -23,16 +45,20 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowRenderer.ja
  import net.minecraft.util.Mth;
  import net.minecraft.util.profiling.Profiler;
  import net.minecraft.util.profiling.ProfilerFiller;
-@@ -74,8 +72,6 @@ import java.util.ArrayList;
+@@ -78,12 +72,8 @@ import java.util.ArrayList;
  import java.util.Iterator;
  import java.util.List;
  import java.util.Objects;
 -import java.util.Optional;
 -import java.util.OptionalDouble;
+-import java.util.StringJoiner;
  
  public class ShadowRenderer {
+-	public static final DebugGroup DEBUG_GROUP = DebugGroup.Builder.titled("Shadow Debug").build();
  	public static int RESOLUTION;
-@@ -340,7 +336,7 @@ public class ShadowRenderer {
+ 	public static boolean ACTIVE = false;
+ 	public static List<BlockEntity> visibleBlockEntities;
+@@ -346,7 +336,7 @@ public class ShadowRenderer {
  
  		GpuSampler theSampler = RenderSystem.getSamplerCache()
  			.getSampler(AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE, FilterMode.NEAREST, FilterMode.NEAREST, true);
@@ -41,7 +67,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowRenderer.ja
  		Minecraft client = Minecraft.getInstance();
  
  		ProfilerFiller profiler = Profiler.get();
-@@ -451,27 +447,18 @@ public class ShadowRenderer {
+@@ -457,29 +447,19 @@ public class ShadowRenderer {
  			//
  			// TODO: Better way of preventing light from leaking into places where it shouldn't
  
@@ -53,7 +79,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowRenderer.ja
 -				this.levelRenderState.cameraRenderState.pos.x, this.levelRenderState.cameraRenderState.pos.y,
 -				this.levelRenderState.cameraRenderState.pos.z);
  
--			var atlas = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS).getTextureView();
+-			var atlas = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS).getTexture().textureView();
  			if (this.shouldRenderDH) {
  				DHCompat.renderLodPass(false);
  			}
@@ -61,24 +87,27 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowRenderer.ja
  			if (shouldRenderTerrain) {
  				pipeline.setPhase(WorldRenderingPhase.TERRAIN_SOLID);
 -				try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder()
--					.createRenderPass(() -> "Terrain", Minecraft.getInstance().gameRenderer.mainRenderTarget().getColorTextureView(),
+-					.createRenderPass(() -> "Terrain", RenderPassLayouts.COLOR_DEPTH,
+-						Minecraft.getInstance().gameRenderer.mainRenderTarget().getColorTextureView(),
 -						Optional.empty(), Minecraft.getInstance().gameRenderer.mainRenderTarget().getDepthTextureView(),
 -						OptionalDouble.empty())) {
--					sections.renderGroup(ChunkSectionLayerGroup.OPAQUE, renderPass, theSampler, atlas, false);
+-					sections.renderGroup(ChunkSectionLayerGroup.OPAQUE, renderPass, theSampler, atlas, null, false, false);
 -				}
 +				sections.renderGroup(ChunkSectionLayerGroup.OPAQUE, theSampler);
  				pipeline.setPhase(WorldRenderingPhase.NONE);
--
  			}
+-
  			if (!ShadowRenderCallbacks.isEmpty()) {
  				profiler.popPush("iris_shadow_callbacks");
-@@ -547,14 +534,8 @@ public class ShadowRenderer {
+ 				pipeline.setPhase(WorldRenderingPhase.TERRAIN_CUTOUT);
+@@ -554,15 +534,8 @@ public class ShadowRenderer {
  
  			profiler.popPush("draw entities");
  
 -			var frame = featureRenderDispatcher.prepareFrame(submitNodeStorage);
 -			try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder()
--				.createRenderPass(() -> "Terrain", Minecraft.getInstance().gameRenderer.mainRenderTarget().getColorTextureView(),
+-				.createRenderPass(() -> "Terrain", RenderPassLayouts.COLOR_DEPTH,
+-					Minecraft.getInstance().gameRenderer.mainRenderTarget().getColorTextureView(),
 -					Optional.empty(), Minecraft.getInstance().gameRenderer.mainRenderTarget().getDepthTextureView(),
 -					OptionalDouble.empty())) {
 -				FeatureRenderDispatcher.renderAllFeatures(renderPass, frame);
@@ -89,21 +118,37 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowRenderer.ja
  			buffers.endFrame();
  
  			copyPreTranslucentDepth(levelRenderer);
-@@ -572,12 +553,7 @@ public class ShadowRenderer {
+@@ -580,13 +553,7 @@ public class ShadowRenderer {
  				if (this.shouldRenderDH) {
  					DHCompat.renderLodPass(true);
  				}
 -				try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder()
--					.createRenderPass(() -> "Terrain", Minecraft.getInstance().gameRenderer.mainRenderTarget().getColorTextureView(),
+-					.createRenderPass(() -> "Terrain", RenderPassLayouts.COLOR_DEPTH,
+-						Minecraft.getInstance().gameRenderer.mainRenderTarget().getColorTextureView(),
 -						Optional.empty(), Minecraft.getInstance().gameRenderer.mainRenderTarget().getDepthTextureView(),
 -						OptionalDouble.empty())) {
--					sections.renderGroup(ChunkSectionLayerGroup.TRANSLUCENT, renderPass, theSampler, atlas, false);
+-					sections.renderGroup(ChunkSectionLayerGroup.TRANSLUCENT, renderPass, theSampler, atlas, null, false, false);
 -				}
 +				sections.renderGroup(ChunkSectionLayerGroup.TRANSLUCENT, theSampler);
  				pipeline.setPhase(WorldRenderingPhase.NONE);
  			}
  		} finally {
-@@ -605,6 +581,10 @@ public class ShadowRenderer {
+@@ -597,13 +564,7 @@ public class ShadowRenderer {
+ 
+ 		IrisRenderSystem.restorePlayerProjection();
+ 
+-		var stats = new StringJoiner(", ").setEmptyValue("(unavailable)");
+-		Minecraft.getInstance().levelExtractor.sectionStatistics((name, builder) -> {
+-			var fact = new DebugFact();
+-			builder.accept(fact);
+-			stats.add(name + ": " + fact.result().getString());
+-		});
+-		debugStringTerrain = stats.toString();
++		debugStringTerrain = Minecraft.getInstance().levelExtractor.sectionStatistics();
+ 
+ 		profiler.popPush("generate mipmaps");
+ 
+@@ -620,6 +581,10 @@ public class ShadowRenderer {
  			((CullingDataCache) levelRenderer).restoreState();
  		}
  
@@ -114,7 +159,16 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowRenderer.ja
  		pipeline.removePhaseIfNeeded();
  
  		GLDebug.pushGroup(901, "shadowcomp");
-@@ -695,11 +675,11 @@ public class ShadowRenderer {
+@@ -700,7 +665,7 @@ public class ShadowRenderer {
+ 		double e = vec3.y();
+ 		double f = vec3.z();
+ 		TickRateManager tickRateManager = Minecraft.getInstance().level.tickRateManager();
+-		Entity.setViewScale(Math.clamp((double) Minecraft.getInstance().options.getEffectiveRenderDistance() / (double) 8.0F, 1.0F,
++		Entity.setViewScale(Mth.clamp((double) Minecraft.getInstance().options.getEffectiveRenderDistance() / (double) 8.0F, 1.0F,
+ 			2.5F) * Minecraft.getInstance().options.entityDistanceScaling().get());
+ 
+ 		for (Entity entity : Minecraft.getInstance().level.entitiesForRendering()) {
+@@ -710,11 +675,11 @@ public class ShadowRenderer {
  
  			float partialTicks = deltaTracker.getGameTimeDeltaPartialTick(!tickRateManager.isEntityFrozen(entity));
  			if (Minecraft.getInstance().getEntityRenderDispatcher()
@@ -128,7 +182,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowRenderer.ja
  					if (entity.tickCount == 0) {
  						entity.xOld = entity.getX();
  						entity.yOld = entity.getY();
-@@ -722,7 +702,7 @@ public class ShadowRenderer {
+@@ -737,7 +702,7 @@ public class ShadowRenderer {
  
  		int shadowEntities = 0;
  
@@ -137,3 +191,43 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowRenderer.ja
  			Profiler.get().pop();
  			return 0;
  		}
+@@ -780,25 +745,25 @@ public class ShadowRenderer {
+ 
+ 	public void addDebugText(DebugScreenDisplayer messages) {
+ 		if (IrisVideoSettings.getOverriddenShadowDistance(IrisVideoSettings.shadowDistance) == 0) {
+-			messages.addToGroup(DEBUG_GROUP, "[" + Iris.MODNAME + "] Shadow Maps: off, shadow distance 0");
++			messages.addLine("[" + Iris.MODNAME + "] Shadow Maps: off, shadow distance 0");
+ 			return;
+ 		}
+ 
+-		messages.addFactToGroup(IrisDebugEntry.GROUP_SHADOW, "Rendered Entities", f -> f.value(renderedShadowEntities));
+-		messages.addFactToGroup(IrisDebugEntry.GROUP_SHADOW, "Rendered Block Entities", f -> f.value(renderedShadowBlockEntities));
+ 		if (Iris.getIrisConfig().areDebugOptionsEnabled()) {
+-			//messages.addToGroup(DEBUG_GROUP, "[" + Iris.MODNAME + "] Shadow Maps: " + debugStringOverall);
+-			//messages.addToGroup(DEBUG_GROUP,
+-			//	"[" + Iris.MODNAME + "] Shadow Distance Terrain: " + terrainFrustumHolder.getDistanceInfo() + " Entity: " + entityFrustumHolder.getDistanceInfo());
+-			//messages.addToGroup(DEBUG_GROUP,
+-			//	"[" + Iris.MODNAME + "] Shadow Culling Terrain: " + terrainFrustumHolder.getCullingInfo() + " Entity: " + entityFrustumHolder.getCullingInfo());
+-			//messages.addToGroup(DEBUG_GROUP, "[" + Iris.MODNAME + "] Shadow Projection: " + getProjectionInfo());
+-			//messages.addToGroup(DEBUG_GROUP,
+-			//	"[" + Iris.MODNAME + "] Shadow Terrain: " + debugStringTerrain + (shouldRenderTerrain ? "" : " (no terrain) ") + (shouldRenderTranslucent ? "" : "(no translucent)"));
+-			//messages.addToGroup(DEBUG_GROUP, "[" + Iris.MODNAME + "] Shadow Entities: " + getEntitiesDebugString());
+-			//messages.addToGroup(DEBUG_GROUP, "[" + Iris.MODNAME + "] Shadow Block Entities: " + getBlockEntitiesDebugString());
++			messages.addLine("[" + Iris.MODNAME + "] Shadow Maps: " + debugStringOverall);
++			messages.addLine(
++				"[" + Iris.MODNAME + "] Shadow Distance Terrain: " + terrainFrustumHolder.getDistanceInfo() + " Entity: " + entityFrustumHolder.getDistanceInfo());
++			messages.addLine(
++				"[" + Iris.MODNAME + "] Shadow Culling Terrain: " + terrainFrustumHolder.getCullingInfo() + " Entity: " + entityFrustumHolder.getCullingInfo());
++			messages.addLine("[" + Iris.MODNAME + "] Shadow Projection: " + getProjectionInfo());
++			messages.addLine(
++				"[" + Iris.MODNAME + "] Shadow Terrain: " + debugStringTerrain + (shouldRenderTerrain ? "" : " (no terrain) ") + (shouldRenderTranslucent ? "" : "(no translucent)"));
++			messages.addLine("[" + Iris.MODNAME + "] Shadow Entities: " + getEntitiesDebugString());
++			messages.addLine("[" + Iris.MODNAME + "] Shadow Block Entities: " + getBlockEntitiesDebugString());
+ 		} else {
+-			//messages.addToGroup(IrisDebugEntry.GROUP_SHADOW, "Shadow info: " + debugStringTerrain);
++			messages.addLine("[" + Iris.MODNAME + "] Shadow info: " + debugStringTerrain);
++			messages.addLine("[" + Iris.MODNAME + "] E: " + renderedShadowEntities);
++			messages.addLine("[" + Iris.MODNAME + "] BE: " + renderedShadowBlockEntities);
+ 		}
+ 	}
+ 

@@ -9,6 +9,15 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/element/widget/Slider
  
  public class SliderElementWidget extends StringElementWidget {
  	private static final int PREVIEW_SLIDER_WIDTH = 4;
+@@ -91,7 +92,7 @@ public class SliderElementWidget extends StringElementWidget {
+ 	}
+ 
+ 	private void whileDragging(int mouseX) {
+-		float mousePositionAcrossWidget = Math.clamp((float) (mouseX - (bounds.position().x() + 4)) / (bounds.width() - 8), 0, 1);
++		float mousePositionAcrossWidget = Mth.clamp((float) (mouseX - (bounds.position().x() + 4)) / (bounds.width() - 8), 0, 1);
+ 
+ 		int newValueIndex = Math.min(valueCount - 1, (int) (mousePositionAcrossWidget * valueCount));
+ 
 @@ -114,7 +115,7 @@ public class SliderElementWidget extends StringElementWidget {
  
  	@Override

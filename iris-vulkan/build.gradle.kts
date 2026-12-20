@@ -16,7 +16,7 @@ val minecraftVersion = "26.2"
 val fabricApiVersion = "0.157.0+26.2"
 
 group = "org.polyfrost"
-version = "1.12.3+mc$minecraftVersion"
+version = "1.12.5+mc$minecraftVersion"
 base.archivesName = "polydium-iris-vulkan"
 
 repositories {

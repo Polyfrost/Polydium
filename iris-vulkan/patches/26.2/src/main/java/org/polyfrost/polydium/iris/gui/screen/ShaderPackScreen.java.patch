@@ -26,7 +26,12 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/screen/ShaderPackScre
  import java.nio.file.FileAlreadyExistsException;
  import java.nio.file.Files;
  import java.nio.file.Path;
-@@ -145,7 +147,7 @@ public class ShaderPackScreen extends Screen implements HudHideable {
+@@ -141,11 +143,11 @@ public class ShaderPackScreen extends Screen implements HudHideable {
+ 	}
+ 
+ 	@Override
+-	public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
++	public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
  		notifier.onNewFrame();
  		backgroundInit = 1.0f;
  
@@ -44,7 +49,35 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/screen/ShaderPackScre
  			Minecraft.getInstance().gui.setScreen(new ConfirmScreen((option) -> {
  				try {
  					Iris.getIrisConfig().setUnknown(option);
-@@ -242,10 +244,10 @@ public class ShaderPackScreen extends Screen implements HudHideable {
+@@ -168,12 +170,11 @@ public class ShaderPackScreen extends Screen implements HudHideable {
+ 
+ 		if (this.draggedButton != null) {
+ 			// only render dragged button from realtime settings, everything else is hidden
+-			this.draggedButton.render(guiGraphics, guiGraphics.mouseX(), guiGraphics.mouseY(),
+-				guiGraphics.deltaTracker().getGameTimeDeltaPartialTick(false), false);
++			this.draggedButton.render(guiGraphics, mouseX, mouseY, delta, false);
+ 		} else if (!this.guiHidden) {
+-			super.extractRenderState(guiGraphics);
++			super.extractRenderState(guiGraphics, mouseX, mouseY, delta);
+ 		} else {
+-			this.showHideButton.extractRenderState(guiGraphics);
++			this.showHideButton.extractRenderState(guiGraphics, mouseX, mouseY, delta);
+ 		}
+ 
+ 		float previousHoverTimer = this.guiButtonHoverTimer;
+@@ -229,9 +230,9 @@ public class ShaderPackScreen extends Screen implements HudHideable {
+ 
+ 
+ 	@Override // remove the darkening background
+-	public void extractBackground(GuiGraphicsExtractor guiGraphics) {
++	public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
+ 		if (this.draggedButton == null) {
+-			super.extractBackground(guiGraphics);
++			super.extractBackground(guiGraphics, mouseX, mouseY, delta);
+ 		}
+ 	}
+ 
+@@ -243,10 +244,10 @@ public class ShaderPackScreen extends Screen implements HudHideable {
  		if (this.updateComponent != null && x < widthValue && y > (this.height - 10) && y < this.height) {
  			this.minecraft.gui.setScreen(new ConfirmLinkScreen(bl -> {
  				if (bl) {
@@ -57,16 +90,16 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/screen/ShaderPackScre
  		}
  		return super.mouseClicked(event, bl2);
  	}
-@@ -437,7 +439,7 @@ public class ShaderPackScreen extends Screen implements HudHideable {
+@@ -438,7 +439,7 @@ public class ShaderPackScreen extends Screen implements HudHideable {
  			}
  		} else if (event.isCycleFocus()) {
  			if (!optionMenuOpen) {
--				shaderPackList.keyPressed(new KeyEvent(InputConstants.KEY_RETURN, 0, 0));
+-				shaderPackList.keyPressed(new KeyEvent(InputConstants.KEY_RETURN, 0, 0, false));
 +				shaderPackList.keyPressed(new KeyEvent(GLFW.GLFW_KEY_ENTER, 0, 0));
  			}
  
  			this.optionMenuOpen = !this.optionMenuOpen;
-@@ -452,7 +454,7 @@ public class ShaderPackScreen extends Screen implements HudHideable {
+@@ -453,7 +454,7 @@ public class ShaderPackScreen extends Screen implements HudHideable {
  			this.init();
  
  			this.setFocused(null);
@@ -75,7 +108,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/screen/ShaderPackScre
  			this.guiHidden = !guiHidden;
  			this.init();
  		}
-@@ -611,7 +613,7 @@ public class ShaderPackScreen extends Screen implements HudHideable {
+@@ -612,7 +613,7 @@ public class ShaderPackScreen extends Screen implements HudHideable {
  		boolean previousShadersEnabled = Iris.getIrisConfig().areShadersEnabled();
  
  		if (enabled != previousShadersEnabled) {
@@ -84,7 +117,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/screen/ShaderPackScre
  		}
  
  		if (!(base instanceof ShaderPackSelectionList.ShaderPackEntry entry)) {
-@@ -635,7 +637,7 @@ public class ShaderPackScreen extends Screen implements HudHideable {
+@@ -636,7 +637,7 @@ public class ShaderPackScreen extends Screen implements HudHideable {
  		if (!name.equals(previousPackName) || !Iris.getShaderPackOptionQueue()
  			.isEmpty() || Iris.shouldResetShaderPackOptionsOnNextReload()) {
  			Iris.getIrisConfig().setShaderPackName(name);
@@ -93,7 +126,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/screen/ShaderPackScre
  		}
  
  		refreshForChangedPack();
-@@ -646,7 +648,7 @@ public class ShaderPackScreen extends Screen implements HudHideable {
+@@ -647,7 +648,7 @@ public class ShaderPackScreen extends Screen implements HudHideable {
  	}
  
  	private void openShaderPackFolder() {

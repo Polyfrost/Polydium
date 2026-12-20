@@ -14,7 +14,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/sky/MixinDimensionS
  import org.spongepowered.asm.mixin.Mixin;
  import org.spongepowered.asm.mixin.injection.At;
  import org.spongepowered.asm.mixin.injection.Inject;
-@@ -22,8 +20,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+@@ -22,15 +20,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  @Mixin(SkyRenderer.class)
  public class MixinDimensionSpecialEffects {
  	@Inject(method = "renderSunriseAndSunset", at = @At("HEAD"), cancellable = true)
@@ -24,3 +24,11 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/sky/MixinDimensionS
  		boolean blockSky = ((LevelRendererAccessor) Minecraft.getInstance().levelRenderer).getLevelRenderState().cameraRenderState.entityRenderState.doesMobEffectBlockSky;
  
  		if (blockSky) {
+ 			ci.cancel();
+ 		}
+ 
+-		FogType fogType = Minecraft.getInstance().gameRenderer.mainCamera().getFogType();
++		FogType fogType = Minecraft.getInstance().gameRenderer.mainCamera().getFluidInCamera();
+ 
+ 		if (fogType != FogType.NONE) {
+ 			ci.cancel();

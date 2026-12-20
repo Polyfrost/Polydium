@@ -1,7 +1,7 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/GlStateManagerAccessor.java b/src/main/java/org/polyfrost/polydium/iris/mixin/GlStateManagerAccessor.java
 --- a/src/main/java/org/polyfrost/polydium/iris/mixin/GlStateManagerAccessor.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/mixin/GlStateManagerAccessor.java
-@@ -1,18 +1,13 @@
+@@ -1,26 +1,33 @@
  package org.polyfrost.polydium.iris.mixin;
  
 -import com.mojang.renderpearl.backend.opengl.GlStateManager;
@@ -11,14 +11,38 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/GlStateManagerAcces
  
  @Mixin(value = GlStateManager.class, remap = false)
  public interface GlStateManagerAccessor {
- 	@Accessor("BLEND")
--	static GlStateManager.BlendState getBLEND() {
--		throw new UnsupportedOperationException("Not accessed");
--	}
+-	@Accessor("blend")
+-	GlStateManager.BlendState getBLEND();
 -
--	@Accessor("BLEND_ENABLE")
--	static boolean[] getBLEND_ENABLE() {
+-	@Accessor("blendEnable")
+-	boolean[] getBLEND_ENABLE();
++	@Accessor("BLEND")
 +	static GlStateManager.BlendState[] getBLEND() {
- 		throw new UnsupportedOperationException("Not accessed");
- 	}
++		throw new UnsupportedOperationException("Not accessed");
++	}
  
+ 	@Accessor("COLOR_MASK")
+-	int[] getCOLOR_MASK();
++	static int[] getCOLOR_MASK() {
++		throw new UnsupportedOperationException("Not accessed");
++	}
+ 
+-	@Accessor("depth")
+-	GlStateManager.DepthState getDEPTH();
++	@Accessor("DEPTH")
++	static GlStateManager.DepthState getDEPTH() {
++		throw new UnsupportedOperationException("Not accessed");
++	}
+ 
+ 	@Accessor("activeTexture")
+-	int getActiveTexture();
++	static int getActiveTexture() {
++		throw new UnsupportedOperationException("Not accessed");
++	}
+ 
+ 	@Accessor("TEXTURES")
+-	GlStateManager.TextureState[] getTEXTURES();
++	static GlStateManager.TextureState[] getTEXTURES() {
++		throw new UnsupportedOperationException("Not accessed");
++	}
+ }

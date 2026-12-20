@@ -1,16 +1,7 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanBackend.java b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanBackend.java
 --- a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanBackend.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanBackend.java
-@@ -33,7 +33,7 @@ public class MixinVulkanBackend {
- 	@Unique
- 	private static final Logger IRIS_LOGGER = LogUtils.getLogger();
- 
--	@ModifyExpressionValue(method = "createDeviceChecked(JLcom/mojang/blaze3d/shaders/ShaderSource;Lcom/mojang/blaze3d/shaders/GpuDebugOptions;)Lcom/mojang/blaze3d/systems/GpuDevice;", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/shaders/GpuDebugOptions;useLabels()Z"))
-+	@ModifyExpressionValue(method = "createDeviceChecked(JLcom/mojang/blaze3d/shaders/ShaderSource;Lorg/polyfrost/polydium/vulkan/compat/GpuDebugOptions;)Lcom/mojang/blaze3d/systems/GpuDevice;", at = @At(value = "INVOKE", target = "Lorg/polyfrost/polydium/vulkan/compat/GpuDebugOptions;useLabels()Z"))
- 	private boolean iris$enableDebugLabels(boolean enabled) {
- 		return enabled || Iris.getIrisConfig().areDebugOptionsEnabled();
- 	}
-@@ -51,7 +51,7 @@ public class MixinVulkanBackend {
+@@ -45,7 +45,7 @@ public class MixinVulkanBackend {
  		return true;
  	}
  
@@ -19,7 +10,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanBackend.
  	private static VkDevice iris$enableShaderFeatures(Collection<String> extensions, VulkanPhysicalDevice physicalDevice, Set<VulkanFeature> features,
  		Operation<VkDevice> original, @Share("irisEnabledFeatures") LocalRef<FeatureSet> enabled) {
  		VkPhysicalDevice device = physicalDevice.vkPhysicalDevice();
-@@ -82,7 +82,7 @@ public class MixinVulkanBackend {
+@@ -76,7 +76,7 @@ public class MixinVulkanBackend {
  		return original.call(extensions, physicalDevice, features);
  	}
  

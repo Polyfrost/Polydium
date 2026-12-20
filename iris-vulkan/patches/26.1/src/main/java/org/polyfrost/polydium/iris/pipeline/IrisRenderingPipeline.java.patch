@@ -48,7 +48,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/IrisRenderingPip
  			initializedBlockIds = true;
  		}
  
-@@ -983,10 +984,10 @@ public class IrisRenderingPipeline implements WorldRenderingPipeline, ShaderRend
+@@ -985,10 +986,10 @@ public class IrisRenderingPipeline implements WorldRenderingPipeline, ShaderRend
  			}
  		}
  
@@ -61,7 +61,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/IrisRenderingPip
  
  		boolean changed = renderTargets.resizeIfNeeded(((Blaze3dRenderTargetExt) main).iris$getDepthBufferVersion(), depthTexture,
  			main.width, main.height, depthBufferFormat, packDirectives);
-@@ -1104,7 +1105,7 @@ public class IrisRenderingPipeline implements WorldRenderingPipeline, ShaderRend
+@@ -1106,7 +1107,7 @@ public class IrisRenderingPipeline implements WorldRenderingPipeline, ShaderRend
  
  	@Override
  	public void finalizeGameRendering() {

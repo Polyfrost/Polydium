@@ -41,18 +41,15 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/Transf
  					CompatibilityTransformer.transformEach(transformer, tree, root, parameters);
  				});
  			}
-@@ -319,9 +316,9 @@ public class TransformPatcher {
+@@ -319,7 +316,7 @@ public class TransformPatcher {
  				inputs.put(stage, source);
  			}
  		});
--		var samplers = vulkan ? ((org.polyfrost.polydium.iris.vulkan.VulkanPackResources) resources.getPackSamplers().getResources())
-+		var samplers = vulkan ? ((VulkanPackResources) resources.getPackSamplers().getResources())
- 			.assign(resources) : null;
--		var buffers = vulkan ? ((org.polyfrost.polydium.iris.vulkan.VulkanPackResources) resources.getPackSamplers().getResources())
-+		var buffers = vulkan ? ((VulkanPackResources) resources.getPackSamplers().getResources())
- 			.assignStorageBuffers(resources) : Int2IntMaps.EMPTY_MAP;
- 		var key = new ProgramCacheKey(Map.copyOf(inputs), samplers, buffers,
- 			outputs == null ? null : outputs.outputLocations(), outputs == null ? 0 : outputs.attachmentCount(),
+-		var pack = vulkan ? (org.polyfrost.polydium.iris.vulkan.VulkanPackResources) resources.getPackSamplers().getResources() : null;
++		var pack = vulkan ? (VulkanPackResources) resources.getPackSamplers().getResources() : null;
+ 		var samplers = pack == null ? null : pack.assign(resources);
+ 		var buffers = pack == null ? Int2IntMaps.EMPTY_MAP : pack.assignStorageBuffers(resources);
+ 		var storageImages = pack == null ? Map.<String, Integer>of() : pack.assignStorageImages(resources);
 @@ -334,30 +331,6 @@ public class TransformPatcher {
  		return result;
  	}
@@ -84,7 +81,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/Transf
  	public static Map<PatchShaderType, String> patchVanilla(String name, String vertex, String geometry, String tessControl,
  		String tessEval, String fragment, AlphaTest alpha, boolean isLines, boolean isClouds, boolean hasChunkOffset,
  		ShaderAttributeInputs inputs, Object2ObjectMap<Tri<String, TextureType, TextureStage>, String> textureMap,
-@@ -405,7 +378,7 @@ public class TransformPatcher {
+@@ -406,7 +379,7 @@ public class TransformPatcher {
  	}
  
  	private static class CacheKey {

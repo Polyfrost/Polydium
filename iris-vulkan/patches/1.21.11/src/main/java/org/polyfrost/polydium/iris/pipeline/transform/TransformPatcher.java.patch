@@ -16,7 +16,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/Transf
  
  import java.util.EnumMap;
  import java.util.List;
-@@ -378,7 +378,7 @@ public class TransformPatcher {
+@@ -379,7 +379,7 @@ public class TransformPatcher {
  	}
  
  	private static class CacheKey {

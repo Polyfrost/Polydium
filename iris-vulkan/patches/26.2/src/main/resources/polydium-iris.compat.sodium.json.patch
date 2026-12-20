@@ -14,9 +14,10 @@ diff --git a/src/main/resources/polydium-iris.compat.sodium.json b/src/main/reso
      "MixinRenderSectionManager",
      "MixinRenderSectionManagerShadow",
 +    "MixinRenderSectionManagerSphericalFog",
-     "MixinShaderChunkRenderer",
++    "MixinShaderChunkRenderer",
      "MixinSodiumGameOptions",
      "MixinSodiumOptions",
+-    "MixinSodiumTerrainPipelines",
      "MixinSodiumWorldRenderer",
 -    "MixinUniformData"
 +    "MixinUniformData",

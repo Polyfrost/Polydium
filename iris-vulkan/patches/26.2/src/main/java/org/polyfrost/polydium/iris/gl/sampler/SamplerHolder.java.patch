@@ -13,6 +13,15 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/gl/sampler/SamplerHolder.
  import org.polyfrost.polydium.iris.backend.IrisImage;
  import org.polyfrost.polydium.iris.samplers.SamplerHeapLayout;
  
+@@ -48,7 +48,7 @@ public interface SamplerHolder {
+ 			var view = this.image == null ? this.texture.get() : null;
+ 
+ 			if (this.image == null) {
+-				if (view == null || view.isClosed() || (view.texture()
++				if (view == null || view.isClosed() || view.texture().isClosed() || (view.texture()
+ 					.usage() & GpuTexture.USAGE_TEXTURE_BINDING) == 0) {
+ 					throw new IllegalStateException("missing or closed sampler texture: " + this.key);
+ 				}
 @@ -60,10 +60,6 @@ public interface SamplerHolder {
  
  			var external = this.nativeSampler == null ? null : this.nativeSampler.get();

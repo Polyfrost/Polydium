@@ -1,7 +1,7 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinWorldUniforms.java b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinWorldUniforms.java
 --- a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinWorldUniforms.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinWorldUniforms.java
-@@ -1,21 +1,13 @@
+@@ -1,23 +1,13 @@
  package org.polyfrost.polydium.iris.mixin;
  
 -import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
@@ -20,16 +20,18 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinWorldUniforms.
  import org.polyfrost.polydium.iris.Iris;
 -import org.polyfrost.polydium.iris.backend.IrisRenderPass;
 -import org.polyfrost.polydium.iris.backend.WorldPassCommands;
+-import org.polyfrost.polydium.iris.mixinterface.FrontendRenderPipelineAccess;
 -import org.polyfrost.polydium.iris.mixinterface.RenderPassInterface;
 -import org.polyfrost.polydium.iris.pipeline.IrisRenderPipeline;
 +import org.polyfrost.polydium.iris.pipeline.IrisPipelines;
 +import org.polyfrost.polydium.iris.pipeline.IrisRenderingPipeline;
  import org.polyfrost.polydium.iris.pipeline.WorldRenderPass;
+-import net.minecraft.client.renderer.pipeline.RenderPipelines;
 +import org.polyfrost.polydium.iris.vertices.ImmediateState;
  import org.spongepowered.asm.mixin.Final;
  import org.spongepowered.asm.mixin.Mixin;
  import org.spongepowered.asm.mixin.Shadow;
-@@ -24,123 +16,44 @@ import org.spongepowered.asm.mixin.injection.At;
+@@ -26,126 +16,44 @@ import org.spongepowered.asm.mixin.injection.At;
  import org.spongepowered.asm.mixin.injection.Inject;
  import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  
@@ -76,6 +78,9 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinWorldUniforms.
 -		if (this.backend instanceof WorldRenderPass pass && pipeline instanceof FrontendRenderPipeline frontend) {
 -			var resolved = pass.overridePipeline(frontend);
 -			if (resolved == null) {
+-				var backend = frontend.backendRenderPipeline();
+-				var source = backend instanceof IrisRenderPipeline override ? override.source()
+-					: ((FrontendRenderPipelineAccess) (Object) pipeline).iris$getSource();
 -				this.iris$skipDraw = true;
 -				if (iris$unmappedPipelines.add(pass.getPhase() + "/" + frontend.name())) {
 -					Iris.logger.warn("Skipping {} draw: no Iris shader mapping for pipeline {}", pass.getPhase(), frontend.name());

@@ -1,18 +1,14 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/gl/state/ShaderAttributeInputs.java b/src/main/java/org/polyfrost/polydium/iris/gl/state/ShaderAttributeInputs.java
 --- a/src/main/java/org/polyfrost/polydium/iris/gl/state/ShaderAttributeInputs.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/gl/state/ShaderAttributeInputs.java
-@@ -1,8 +1,8 @@
+@@ -1,6 +1,6 @@
  package org.polyfrost.polydium.iris.gl.state;
  
 -import com.mojang.renderpearl.api.GpuFormat;
--import com.mojang.renderpearl.api.vertex.VertexFormat;
--import com.mojang.renderpearl.api.vertex.VertexFormatElement;
 +import com.mojang.blaze3d.GpuFormat;
-+import com.mojang.blaze3d.vertex.VertexFormat;
-+import com.mojang.blaze3d.vertex.VertexFormatElement;
+ import com.mojang.blaze3d.vertex.VertexFormat;
+ import com.mojang.blaze3d.vertex.VertexFormatElement;
  import org.polyfrost.polydium.iris.shaderpack.materialmap.WorldRenderingSettings;
- 
- import java.util.List;
 @@ -16,7 +16,6 @@ public class ShaderAttributeInputs {
  	private boolean normal;
  	private boolean newLines;

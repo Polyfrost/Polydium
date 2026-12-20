@@ -32,7 +32,17 @@ diff --git a/src/main/resources/polydium-iris.json b/src/main/resources/polydium
      "MixinQuickPlayDev",
      "MixinRenderPass3",
      "MixinRenderPass_Stub",
-@@ -81,7 +75,6 @@
+@@ -72,9 +66,7 @@
+     "MixinRenderSystem",
+     "MixinRenderTarget",
+     "MixinRenderType",
+-    "MixinRenderTypeEquality",
+     "MixinScreenEffectRenderer",
+-    "MixinSharedConstants",
+     "MixinSkyRenderer",
+     "MixinSystemReport",
+     "MixinTextureUtil",
+@@ -83,7 +75,6 @@
      "MixinTitleScreen",
      "MixinVulkanBackend",
      "MixinVulkanCommandEncoder",
@@ -40,7 +50,12 @@ diff --git a/src/main/resources/polydium-iris.json b/src/main/resources/polydium
      "MixinVulkanDebug",
      "MixinVulkanDevice",
      "MixinVulkanQueryPool",
-@@ -93,16 +86,11 @@
+@@ -91,21 +82,15 @@
+     "MixinVulkanStorageImages",
+     "MixinVulkanTextureLifecycle",
+     "MixinVulkanTextureViewLifecycle",
+-    "MixinVulkanUtils",
+     "MixinWeatherRenderer",
      "MixinWindow",
      "MixinWorldCommandEncoder",
      "MixinWorldUniforms",
@@ -58,7 +73,7 @@ diff --git a/src/main/resources/polydium-iris.json b/src/main/resources/polydium
      "entity_render_context.MixinCapeLayer",
      "entity_render_context.MixinCustomFeatureRenderer",
      "entity_render_context.MixinCustomGeometrySubmit",
-@@ -118,13 +106,14 @@
+@@ -121,13 +106,14 @@
      "entity_render_context.MixinItemRenderer",
      "entity_render_context.MixinItemSubmit",
      "entity_render_context.MixinModelFeatureRenderer",
@@ -74,7 +89,7 @@ diff --git a/src/main/resources/polydium-iris.json b/src/main/resources/polydium
      "gui.MixinVideoSettingsScreen",
      "rendertype.RenderTypeAccessor",
      "shadows.MixinBeaconRenderer",
-@@ -144,6 +133,10 @@
+@@ -147,6 +133,10 @@
      "texture.MixinIdentifier",
      "texture.MixinSpriteContents",
      "texture.MixinTextureManager",
@@ -85,7 +100,7 @@ diff --git a/src/main/resources/polydium-iris.json b/src/main/resources/polydium
      "texture.ReloadableTextureAccessor",
      "texture.SpriteContentsAccessor",
      "texture.SpriteContentsAnimatedTextureAccessor",
-@@ -151,11 +144,7 @@
+@@ -154,11 +144,7 @@
      "texture.SpriteContentsTickerAccessor",
      "texture.TextureAtlasAccessor",
      "texture.TextureAtlasSpriteAccessor",
