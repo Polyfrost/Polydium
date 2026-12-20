@@ -23,33 +23,18 @@ public final class IrisShaders {
     }
 
     private static final class Api {
-        //? if iris
-        private static final IrisApi VULKAN = vulkanPort();
-
         static boolean packInUse() {
             //? if iris {
-            return IrisApi.getInstance().isShaderPackInUse() || VULKAN != null && VULKAN.isShaderPackInUse();
+            return IrisApi.getInstance().isShaderPackInUse();
             //?} else
             //return false;
         }
 
         static boolean shadowPass() {
             //? if iris {
-            return IrisApi.getInstance().isRenderingShadowPass() || VULKAN != null && VULKAN.isRenderingShadowPass();
+            return IrisApi.getInstance().isRenderingShadowPass();
             //?} else
             //return false;
         }
-
-        //? if iris {
-        private static IrisApi vulkanPort() {
-            if (!FabricLoader.getInstance().isModLoaded("polydium-iris-vulkan"))
-                return null;
-            try {
-                return (IrisApi) Class.forName("org.polyfrost.polydium.iris.apiimpl.IrisApiV0Impl").getField("INSTANCE").get(null);
-            } catch (ReflectiveOperationException e) {
-                return null;
-            }
-        }
-        //?}
     }
 }
