@@ -67,7 +67,16 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/Iris.java b/src/main/java
  			}
  		}
  	}
-@@ -210,9 +210,7 @@ public class Iris {
+@@ -207,7 +207,7 @@ public class Iris {
+ 	public static void toggleShaders(Minecraft minecraft, boolean enabled) throws IOException {
+ 		if (!hasRenderBackend()) {
+ 			if (minecraft.player != null) {
+-				minecraft.player.sendSystemMessage(Component.translatable("options.iris.shaderPackSelection.noBackend").withStyle(ChatFormatting.RED));
++				minecraft.player.displayClientMessage(Component.translatable("options.iris.shaderPackSelection.noBackend").withStyle(ChatFormatting.RED), false);
+ 			}
+ 			return;
+ 		}
+@@ -217,9 +217,7 @@ public class Iris {
  
  		reload();
  		if (minecraft.player != null) {
@@ -78,7 +87,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/Iris.java b/src/main/java
  		}
  	}
  
-@@ -379,11 +377,8 @@ public class Iris {
+@@ -386,11 +384,8 @@ public class Iris {
  			Minecraft.getInstance().setScreen(new DebugLoadFailedGridScreen(Minecraft.getInstance().screen, Component.literal(e instanceof ShaderCompileException ? "Failed to compile shaders" : "Exception"), e));
  		} else {
  			if (Minecraft.getInstance().player != null) {
@@ -92,7 +101,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/Iris.java b/src/main/java
  			} else {
  				storedError = Optional.of(e);
  			}
-@@ -443,14 +438,13 @@ public class Iris {
+@@ -450,14 +445,13 @@ public class Iris {
  		logger.info("Debug functionality is " + (enable ? "enabled, logging will be more verbose!" : "disabled."));
  		if (Minecraft.getInstance().player != null) {
  			if (IrisPlatformHelpers.getInstance().useELS()) {
@@ -110,7 +119,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/Iris.java b/src/main/java
  			}
  		}
  	}
-@@ -513,7 +507,7 @@ public class Iris {
+@@ -520,7 +514,7 @@ public class Iris {
  				try (Stream<Path> stream = Files.walk(root)) {
  					return stream.filter(Files::isDirectory).anyMatch(path -> path.endsWith("shaders"));
  				}
@@ -119,7 +128,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/Iris.java b/src/main/java
  				// Java 8 seems to throw a ZipError instead of a subclass of IOException
  				Iris.logger.warn("The ZIP at " + pack + " is corrupt");
  			} catch (IOException ignored) {
-@@ -759,9 +753,13 @@ public class Iris {
+@@ -766,9 +760,13 @@ public class Iris {
  	 * @return Release target
  	 */
  	public static String getReleaseTarget() {

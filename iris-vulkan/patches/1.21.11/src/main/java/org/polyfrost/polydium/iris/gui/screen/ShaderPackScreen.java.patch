@@ -1,9 +1,9 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/screen/ShaderPackScreen.java b/src/main/java/org/polyfrost/polydium/iris/gui/screen/ShaderPackScreen.java
 --- a/src/main/java/org/polyfrost/polydium/iris/gui/screen/ShaderPackScreen.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/gui/screen/ShaderPackScreen.java
-@@ -17,8 +17,9 @@ import org.polyfrost.polydium.iris.uniforms.FrameUpdateNotifier;
+@@ -16,8 +16,9 @@ import org.polyfrost.polydium.iris.shaderpack.ShaderPack;
+ import org.polyfrost.polydium.iris.uniforms.FrameUpdateNotifier;
  import org.polyfrost.polydium.iris.uniforms.transforms.SmoothedFloat;
- import org.polyfrost.polydium.iris.pipeline.GraphicsBackend;
  import net.minecraft.ChatFormatting;
 +import net.minecraft.util.Util;
  import net.minecraft.client.Minecraft;
@@ -12,7 +12,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/screen/ShaderPackScre
  import net.minecraft.client.gui.components.Button;
  import net.minecraft.client.gui.components.Tooltip;
  import net.minecraft.client.gui.screens.ConfirmLinkScreen;
-@@ -136,15 +137,7 @@ public class ShaderPackScreen extends Screen implements HudHideable {
+@@ -138,15 +139,7 @@ public class ShaderPackScreen extends Screen implements HudHideable {
  	}
  
  	@Override
@@ -29,7 +29,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/screen/ShaderPackScre
  		notifier.onNewFrame();
  		backgroundInit = 1.0f;
  
-@@ -175,9 +168,9 @@ public class ShaderPackScreen extends Screen implements HudHideable {
+@@ -177,9 +170,9 @@ public class ShaderPackScreen extends Screen implements HudHideable {
  			// only render dragged button from realtime settings, everything else is hidden
  			this.draggedButton.render(guiGraphics, mouseX, mouseY, delta, false);
  		} else if (!this.guiHidden) {
@@ -41,7 +41,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/screen/ShaderPackScre
  		}
  
  		float previousHoverTimer = this.guiButtonHoverTimer;
-@@ -185,16 +178,16 @@ public class ShaderPackScreen extends Screen implements HudHideable {
+@@ -187,18 +180,18 @@ public class ShaderPackScreen extends Screen implements HudHideable {
  			this.guiButtonHoverTimer = 0.0f;
  		}
  
@@ -53,6 +53,9 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/screen/ShaderPackScre
  			if (notificationDialog != null && notificationDialogTimer > 0) {
 -				guiGraphics.centeredText(this.font, notificationDialog, (int) (this.width * 0.5), 21, 0xFFFFFFFF);
 +				guiGraphics.drawCenteredString(this.font, notificationDialog, (int) (this.width * 0.5), 21, 0xFFFFFFFF);
+ 			} else if (!Iris.hasRenderBackend()) {
+-				guiGraphics.centeredText(this.font, NO_BACKEND, (int) (this.width * 0.5), 21, 0xFFFFFFFF);
++				guiGraphics.drawCenteredString(this.font, NO_BACKEND, (int) (this.width * 0.5), 21, 0xFFFFFFFF);
  			} else {
  				if (optionMenuOpen) {
 -					guiGraphics.centeredText(this.font, CONFIGURE_TITLE, (int) (this.width * 0.5), 21, 0xFFFFFFFF);
@@ -63,7 +66,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/screen/ShaderPackScre
  				}
  			}
  
-@@ -207,9 +200,9 @@ public class ShaderPackScreen extends Screen implements HudHideable {
+@@ -211,9 +204,9 @@ public class ShaderPackScreen extends Screen implements HudHideable {
  				// Draw panel
  				GuiUtil.drawPanel(guiGraphics, x, y, COMMENT_PANEL_WIDTH, panelHeight);
  				// Draw text
@@ -75,7 +78,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/screen/ShaderPackScre
  				}
  			}
  		}
-@@ -221,21 +214,21 @@ public class ShaderPackScreen extends Screen implements HudHideable {
+@@ -225,21 +218,21 @@ public class ShaderPackScreen extends Screen implements HudHideable {
  		TOP_LAYER_RENDER_QUEUE.clear();
  
  		if (this.developmentComponent != null) {

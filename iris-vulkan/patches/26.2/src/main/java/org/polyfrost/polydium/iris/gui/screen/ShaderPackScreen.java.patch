@@ -12,15 +12,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/screen/ShaderPackScre
  import org.polyfrost.polydium.iris.gui.GuiUtil;
  import org.polyfrost.polydium.iris.gui.NavigationController;
  import org.polyfrost.polydium.iris.gui.OldImageButton;
-@@ -16,6 +15,7 @@ import org.polyfrost.polydium.iris.platform.IrisPlatformHelpers;
- import org.polyfrost.polydium.iris.shaderpack.ShaderPack;
- import org.polyfrost.polydium.iris.uniforms.FrameUpdateNotifier;
- import org.polyfrost.polydium.iris.uniforms.transforms.SmoothedFloat;
-+import org.polyfrost.polydium.iris.pipeline.GraphicsBackend;
- import net.minecraft.ChatFormatting;
- import net.minecraft.client.Minecraft;
- import net.minecraft.client.gui.GuiGraphicsExtractor;
-@@ -31,10 +31,13 @@ import net.minecraft.network.chat.Component;
+@@ -31,10 +30,13 @@ import net.minecraft.network.chat.Component;
  import net.minecraft.network.chat.MutableComponent;
  import net.minecraft.resources.Identifier;
  import net.minecraft.util.FormattedCharSequence;
@@ -34,7 +26,17 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/screen/ShaderPackScre
  import java.nio.file.FileAlreadyExistsException;
  import java.nio.file.Files;
  import java.nio.file.Path;
-@@ -141,11 +144,11 @@ public class ShaderPackScreen extends Screen implements HudHideable {
+@@ -56,6 +58,9 @@ public class ShaderPackScreen extends Screen implements HudHideable {
+ 
+ 	private static final Component SELECT_TITLE = Component.translatable("pack.iris.select.title")
+ 		.withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
++	// Iris skips loading packs without a backend, so say why instead of applying nothing
++	private static final Component NO_BACKEND = Component.translatable("options.iris.shaderPackSelection.noBackend")
++		.withStyle(ChatFormatting.RED);
+ 	private static final Component CONFIGURE_TITLE = Component.translatable("pack.iris.configure.title")
+ 		.withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
+ 	private static final int COMMENT_PANEL_WIDTH = 314;
+@@ -141,11 +146,11 @@ public class ShaderPackScreen extends Screen implements HudHideable {
  	}
  
  	@Override
@@ -48,7 +50,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/screen/ShaderPackScre
  			Minecraft.getInstance().gui.setScreen(new ConfirmScreen((option) -> {
  				Iris.setDebug(option);
  				Minecraft.getInstance().gui.setScreen(this);
-@@ -154,7 +157,7 @@ public class ShaderPackScreen extends Screen implements HudHideable {
+@@ -154,7 +159,7 @@ public class ShaderPackScreen extends Screen implements HudHideable {
  				Component.literal("Yes"), Component.literal("No")));
  		}
  
@@ -57,7 +59,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/screen/ShaderPackScre
  			Minecraft.getInstance().gui.setScreen(new ConfirmScreen((option) -> {
  				try {
  					Iris.getIrisConfig().setUnknown(option);
-@@ -168,12 +171,11 @@ public class ShaderPackScreen extends Screen implements HudHideable {
+@@ -168,12 +173,11 @@ public class ShaderPackScreen extends Screen implements HudHideable {
  
  		if (this.draggedButton != null) {
  			// only render dragged button from realtime settings, everything else is hidden
@@ -73,7 +75,16 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/screen/ShaderPackScre
  		}
  
  		float previousHoverTimer = this.guiButtonHoverTimer;
-@@ -229,9 +231,9 @@ public class ShaderPackScreen extends Screen implements HudHideable {
+@@ -186,6 +190,8 @@ public class ShaderPackScreen extends Screen implements HudHideable {
+ 
+ 			if (notificationDialog != null && notificationDialogTimer > 0) {
+ 				guiGraphics.centeredText(this.font, notificationDialog, (int) (this.width * 0.5), 21, 0xFFFFFFFF);
++			} else if (!Iris.hasRenderBackend()) {
++				guiGraphics.centeredText(this.font, NO_BACKEND, (int) (this.width * 0.5), 21, 0xFFFFFFFF);
+ 			} else {
+ 				if (optionMenuOpen) {
+ 					guiGraphics.centeredText(this.font, CONFIGURE_TITLE, (int) (this.width * 0.5), 21, 0xFFFFFFFF);
+@@ -229,9 +235,9 @@ public class ShaderPackScreen extends Screen implements HudHideable {
  
  
  	@Override // remove the darkening background
@@ -85,7 +96,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/screen/ShaderPackScre
  		}
  	}
  
-@@ -243,10 +245,10 @@ public class ShaderPackScreen extends Screen implements HudHideable {
+@@ -243,10 +249,10 @@ public class ShaderPackScreen extends Screen implements HudHideable {
  		if (this.updateComponent != null && x < widthValue && y > (this.height - 10) && y < this.height) {
  			this.minecraft.gui.setScreen(new ConfirmLinkScreen(bl -> {
  				if (bl) {
@@ -98,21 +109,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/screen/ShaderPackScre
  		}
  		return super.mouseClicked(event, bl2);
  	}
-@@ -277,6 +279,13 @@ public class ShaderPackScreen extends Screen implements HudHideable {
- 	@Override
- 	protected void init() {
- 		super.init();
-+		// Iris skips loading packs without a backend, so say why instead of applying nothing
-+		if (!Iris.hasRenderBackend()) {
-+			this.notificationDialog = Component.translatable(GraphicsBackend.isVulkan()
-+				? "options.iris.shaderPackSelection.vulkanUnsupported" : "options.iris.shaderPackSelection.openGlFallback")
-+				.withStyle(ChatFormatting.RED);
-+			this.notificationDialogTimer = Integer.MAX_VALUE;
-+		}
- 		int bottomCenter = this.width / 2 - 50;
- 		int topCenter = this.width / 2 - 76;
- 		boolean inWorld = this.minecraft.level != null;
-@@ -438,7 +447,7 @@ public class ShaderPackScreen extends Screen implements HudHideable {
+@@ -438,7 +444,7 @@ public class ShaderPackScreen extends Screen implements HudHideable {
  			}
  		} else if (event.isCycleFocus()) {
  			if (!optionMenuOpen) {
@@ -121,7 +118,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/screen/ShaderPackScre
  			}
  
  			this.optionMenuOpen = !this.optionMenuOpen;
-@@ -453,7 +462,7 @@ public class ShaderPackScreen extends Screen implements HudHideable {
+@@ -453,7 +459,7 @@ public class ShaderPackScreen extends Screen implements HudHideable {
  			this.init();
  
  			this.setFocused(null);
@@ -130,7 +127,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/screen/ShaderPackScre
  			this.guiHidden = !guiHidden;
  			this.init();
  		}
-@@ -607,12 +616,14 @@ public class ShaderPackScreen extends Screen implements HudHideable {
+@@ -607,12 +613,14 @@ public class ShaderPackScreen extends Screen implements HudHideable {
  	}
  
  	public void applyChanges() {
@@ -146,7 +143,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/screen/ShaderPackScre
  		}
  
  		if (!(base instanceof ShaderPackSelectionList.ShaderPackEntry entry)) {
-@@ -636,7 +647,7 @@ public class ShaderPackScreen extends Screen implements HudHideable {
+@@ -636,7 +644,7 @@ public class ShaderPackScreen extends Screen implements HudHideable {
  		if (!name.equals(previousPackName) || !Iris.getShaderPackOptionQueue()
  			.isEmpty() || Iris.shouldResetShaderPackOptionsOnNextReload()) {
  			Iris.getIrisConfig().setShaderPackName(name);
@@ -155,7 +152,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/screen/ShaderPackScre
  		}
  
  		refreshForChangedPack();
-@@ -647,7 +658,7 @@ public class ShaderPackScreen extends Screen implements HudHideable {
+@@ -647,7 +655,7 @@ public class ShaderPackScreen extends Screen implements HudHideable {
  	}
  
  	private void openShaderPackFolder() {

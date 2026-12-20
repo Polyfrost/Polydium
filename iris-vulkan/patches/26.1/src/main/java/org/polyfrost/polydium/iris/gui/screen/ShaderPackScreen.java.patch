@@ -1,7 +1,7 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/screen/ShaderPackScreen.java b/src/main/java/org/polyfrost/polydium/iris/gui/screen/ShaderPackScreen.java
 --- a/src/main/java/org/polyfrost/polydium/iris/gui/screen/ShaderPackScreen.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/gui/screen/ShaderPackScreen.java
-@@ -149,24 +149,26 @@ public class ShaderPackScreen extends Screen implements HudHideable {
+@@ -151,24 +151,26 @@ public class ShaderPackScreen extends Screen implements HudHideable {
  		backgroundInit = 1.0f;
  
  		if (Minecraft.getInstance().hasControlDown() && InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), GLFW.GLFW_KEY_D)) {
@@ -34,7 +34,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/screen/ShaderPackScre
  		}
  
  		if (this.draggedButton != null) {
-@@ -243,11 +245,11 @@ public class ShaderPackScreen extends Screen implements HudHideable {
+@@ -247,11 +249,11 @@ public class ShaderPackScreen extends Screen implements HudHideable {
  		double x = event.x();
  		double y = event.y();
  		if (this.updateComponent != null && x < widthValue && y > (this.height - 10) && y < this.height) {
@@ -48,7 +48,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/screen/ShaderPackScre
  			}, Iris.getUpdateChecker().getUpdateLink().map(URI::toString).orElse(""), true));
  		}
  		return super.mouseClicked(event, bl2);
-@@ -607,7 +609,7 @@ public class ShaderPackScreen extends Screen implements HudHideable {
+@@ -604,7 +606,7 @@ public class ShaderPackScreen extends Screen implements HudHideable {
  			Iris.logger.error("Failed to safely close shaderpack selection!", e);
  		}
  
