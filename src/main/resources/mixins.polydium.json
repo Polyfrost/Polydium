@@ -1060,6 +1060,8 @@
     "client.compat.flashback.MixinReplayUI",
     //? if >= 26.2 && < 26.4
     //"client.compat.flashback.MixinFlashbackEmptyScissor",
+    //? if >= 1.21.11 && < 26.4
+    //"client.compat.nomiss.MixinNoMissLunge",
     "client.compat.cwb.MixinCwbWindowedName",
     //? if >= 26.2
     "client.compat.cwb.MixinCwbVulkanBorderlessInstance",
