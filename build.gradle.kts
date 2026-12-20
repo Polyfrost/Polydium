@@ -114,8 +114,8 @@ if (stonecutter.current.parsed < "26.3") {
 }
 
 val vulkanBackport = stonecutter.current.parsed >= "1.21.11" && stonecutter.current.parsed < "26.2"
-if (stonecutter.current.parsed < "1.21.11") sourceSets.test { kotlin.exclude("**/RawGlTest.kt") }
-if (!vulkanBackport) sourceSets.test { kotlin.exclude("**/GlslRelaxerTest.kt") }
+if (stonecutter.current.parsed < "1.21.11") sourceSets.test { kotlin.exclude("**/RawGlTest.kt", "**/ReservedWordRetryTest.kt") }
+if (!vulkanBackport) sourceSets.test { kotlin.exclude("**/GlslRelaxerTest.kt", "**/IrisMixinTweaksTest.kt", "**/VulkanBlendOpTest.kt") }
 if (!vulkanBackport) sourceSets.main {
     java.exclude(
         "org/polyfrost/polydium/vulkan/**",
