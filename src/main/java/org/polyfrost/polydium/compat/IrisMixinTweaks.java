@@ -10,12 +10,21 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 *///?}
 import net.fabricmc.loader.api.FabricLoader;
 import org.objectweb.asm.tree.MethodNode;
+//? if >= 1.21.11 && < 26.2 {
+/*import com.bawnorton.mixinsquared.TargetHandler;
+import org.objectweb.asm.Type;
+import org.objectweb.asm.tree.AnnotationNode;
+import org.polyfrost.polydium.vulkan.IrisVulkanGate;
+import org.spongepowered.asm.util.Annotations;
+*///?}
 
 import java.util.List;
 
 public final class IrisMixinTweaks implements MixinCanceller, MixinAnnotationAdjuster {
     private static final String COMPAT_PACKAGE = "org.polyfrost.polydium.mixin.client.perf.iris.";
     private static final boolean IRIS = FabricLoader.getInstance().isModLoaded("iris");
+    //? if >= 1.21.11 && < 26.2
+    /*private static final String TARGET_HANDLER = Type.getDescriptor(TargetHandler.class);*/
 
     @Override
     public boolean shouldCancel(List<String> targetClassNames, String mixinClassName) {
@@ -31,6 +40,15 @@ public final class IrisMixinTweaks implements MixinCanceller, MixinAnnotationAdj
             return null;
         }
         //?}
+        //? if >= 1.21.11 && < 26.2 {
+        /*// the gate strips Iris's mixins, so other mods' handlers targeting them would fail to apply
+        if (IrisVulkanGate.applied && handlerNode.visibleAnnotations != null) {
+            for (AnnotationNode annotation : handlerNode.visibleAnnotations) {
+                if (annotation.desc.equals(TARGET_HANDLER) && Annotations.<String>getValue(annotation, "mixin").startsWith("net.irisshaders.iris."))
+                    return null;
+            }
+        }
+        *///?}
         return annotationNode;
     }
 }

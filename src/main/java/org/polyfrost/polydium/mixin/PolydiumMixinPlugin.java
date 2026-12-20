@@ -41,6 +41,12 @@ import org.polyfrost.polydium.early.OperationInliner;
 //? if >= 1.21.11 && < 26.2
 /*import org.polyfrost.polydium.vulkan.IrisVulkanGate;*/
 import org.slf4j.LoggerFactory;
+//? if sodium && >= 26.3 {
+import net.caffeinemc.mods.sodium.client.data.config.MixinConfig;
+import net.caffeinemc.mods.sodium.mixin.MixinOption;
+
+import java.io.File;
+//?}
 
 //? if = 26.2 {
 /*import java.nio.file.Files;
@@ -304,6 +310,18 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             *///?}
     );
 
+    private static final String SODIUM_ENTITY_CULL = SODIUM_PERF_PACKAGE + "MixinSodiumEntityCull";
+    //? if sodium && >= 26.3 {
+    public static final boolean SODIUM_ENTITY_CULL_SWAP = SODIUM_PERF && !isDisabled(SODIUM_ENTITY_CULL) && sodiumMixinEnabled("features.render.entity.cull.EntityRendererMixin");
+
+    // Honours sodium-mixins.properties and other mods' sodium:options, so a cull the user turned off stays off.
+    private static boolean sodiumMixinEnabled(String mixin) {
+        MixinOption option = MixinConfig.load(new File("./config/sodium-mixins.properties")).getEffectiveOptionForMixin(mixin);
+        return option != null && option.isEnabled();
+    }
+    //?} else
+    /*public static final boolean SODIUM_ENTITY_CULL_SWAP = false;*/
+
     public static boolean isDisabled(String mixinClassName) {
         if (contains(DISABLED, mixinClassName))
             return true;
@@ -546,6 +564,9 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.contains(".compat.krypton.") && !kryptonE4mcConflict())
             return false;
 
+        if (mixinClassName.endsWith(".MixinFlashbackEmptyScissor") && !Mods.loadedBefore("flashback", "0.43.7"))
+            return false;
+
         if (mixinClassName.endsWith(".MixinReplayEntityTickets") && !Mods.loaded("flashback"))
             return false;
 
@@ -603,6 +624,9 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.endsWith(".MixinSodiumVisibleChunkCount"))
             return Mods.loaded("sodium");
 
+        if (mixinClassName.equals(SODIUM_ENTITY_CULL))
+            return SODIUM_ENTITY_CULL_SWAP;
+
         if (!mixinClassName.startsWith(SODIUM_PERF_PACKAGE))
             return true;
 
@@ -622,9 +646,13 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
     @Override
     public void onLoad(String mixinPackage) {
         LunarGuard.check();
-        //? if = 26.3 {
+        //? if < 26.4 {
         /*if (kryptonE4mcConflict())
-            MixinCancellerRegistrar.register((targets, mixin) -> mixin.replace('/', '.').equals("me.steinborn.krypton.mixin.shared.network.pipeline.encryption.ServerLoginPacketListenerImplMixin"));
+            MixinCancellerRegistrar.register((targets, mixin) -> {
+                String name = mixin.replace('/', '.');
+                return name.equals("me.steinborn.krypton.mixin.shared.network.pipeline.encryption.ServerLoginPacketListenerImplMixin")
+                    || name.equals("me.steinborn.krypton.mixin.shared.network.pipeline.encryption.ServerLoginNetworkHandlerMixin");
+            });
         *///?}
         MixinInternals.registerExtension(new StartupProtection());
         //? if >= 1.21.11 {
