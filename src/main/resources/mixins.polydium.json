@@ -1072,6 +1072,8 @@
     "client.compat.flashback.MixinReplayUI",
     //? if >= 26.2 && < 26.4
     //"client.compat.flashback.MixinFlashbackEmptyScissor",
+    //? if >= 26.2
+    "client.compat.gnetum.MixinGnetumHandDepth",
     "client.compat.cwb.MixinCwbWindowedName",
     //? if >= 26.2
     "client.compat.cwb.MixinCwbVulkanBorderlessInstance",
