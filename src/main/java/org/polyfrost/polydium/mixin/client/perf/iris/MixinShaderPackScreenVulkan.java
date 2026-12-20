@@ -18,6 +18,9 @@ public abstract class MixinShaderPackScreenVulkan extends Screen {
     @Shadow(remap = false)
     private boolean guiHidden;
 
+    @Shadow(remap = false)
+    public abstract void applyChanges();
+
     protected MixinShaderPackScreenVulkan(Component title) {
         super(title);
     }
@@ -26,7 +29,11 @@ public abstract class MixinShaderPackScreenVulkan extends Screen {
     private void polydium$offerVulkan(CallbackInfo ci) {
         if (this.guiHidden || !VulkanPrompt.canOfferShaders())
             return;
-        this.addRenderableWidget(Button.builder(Component.translatable("polydium.shadersPrompt.button"), button -> VulkanPrompt.openShadersPrompt(this.minecraft, this))
+        this.addRenderableWidget(Button.builder(Component.translatable("polydium.shadersPrompt.button"), button -> {
+                    // Opening another screen would drop the pack picked in this one
+                    this.applyChanges();
+                    VulkanPrompt.openShadersPrompt(this.minecraft, this);
+                })
                 // Left side, because Resourcify puts its buttons at the top right
                 .bounds(4, 6, 80, 20).build());
     }

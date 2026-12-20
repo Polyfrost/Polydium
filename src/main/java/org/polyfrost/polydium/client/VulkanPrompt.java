@@ -17,17 +17,19 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
+import org.polyfrost.polydium.client.perf.IrisShaders;
 import org.polyfrost.polydium.compat.Mods;
 import org.polyfrost.polydium.early.EarlyVulkan;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 //?}
+//? if >= 1.21.11 && < 26.3
+/*import org.polyfrost.polydium.vulkan.IrisVulkanGate;*/
 //? if >= 26.2 {
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.PreferredGraphicsApi;
@@ -89,14 +91,12 @@ public final class VulkanPrompt {
             String key = "polydium.backendSwitch." + switchedTo;
             Identifier image = Identifier.fromNamespaceAndPath("polydium", "textures/gui/graphics_api_" + (switchedTo.equals("vulkan") ? "opengl" : "vulkan") + ".png");
             boolean wayBack = confirmShaders;
+            boolean shadersWork = !EarlyVulkan.irisShadersOn() || IrisShaders.packInUse();
+            String message = !wayBack ? key : shadersWork ? "polydium.shadersPrompt.switched" : "polydium.shadersPrompt.failed";
             switchedTo = null;
             recordBackend(backend);
-            mc/*? if >= 26.2 {*/.gui/*?}*/.setScreen(new ConfirmScreen(ok -> {
-                        if (!ok)
-                            pick(mc, false);
-                        mc/*? if >= 26.2 {*/.gui/*?}*/.setScreen(null);
-                    },
-                    Component.translatable(key + ".title"), Component.translatable(wayBack ? "polydium.shadersPrompt.switched" : key), CommonComponents.GUI_OK, CommonComponents.GUI_OK) {
+            mc/*? if >= 26.2 {*/.gui/*?}*/.setScreen(new ConfirmScreen(ok -> mc/*? if >= 26.2 {*/.gui/*?}*/.setScreen(null),
+                    Component.translatable(key + ".title"), Component.translatable(message), CommonComponents.GUI_OK, CommonComponents.GUI_OK) {
                 @Override
                 protected void addAdditionalText() {
                     this.layout.visitWidgets(widget -> {
@@ -113,7 +113,10 @@ public final class VulkanPrompt {
                 protected void addButtons(LinearLayout buttons) {
                     buttons.addChild(Button.builder(CommonComponents.GUI_OK, button -> this.callback.accept(true)).width(150).build());
                     if (wayBack)
-                        buttons.addChild(Button.builder(Component.translatable("polydium.shadersPrompt.back"), button -> this.callback.accept(false)).width(150).build());
+                        buttons.addChild(Button.builder(Component.translatable("polydium.shadersPrompt.back"), button -> {
+                            pick(mc, false);
+                            this.callback.accept(true);
+                        }).width(150).build());
                 }
             });
             return;
@@ -124,7 +127,7 @@ public final class VulkanPrompt {
         boolean active = active();
         if (!active && !VulkanAvailability.available())
             return;
-        writeMarker(markers("vulkan-prompt"));
+        writeMarker("vulkan-prompt");
         if (active)
             return;
         String key = /*? if >= 26.2 {*/"polydium.vulkanPrompt.message"/*?} else {*//*"polydium.vulkanPrompt.message.backport"*//*?}*/;
@@ -179,19 +182,21 @@ public final class VulkanPrompt {
         shadersPending = false;
         if (!canOfferShaders())
             return false;
-        pending = false;
-        writeMarker(markers("vulkan-prompt"));
         openShadersPrompt(mc, screen);
         return true;
     }
 
     public static boolean canOfferShaders() {
-        return shadersRunOnVulkan() && Boolean.TRUE.equals(EarlyVulkan.vulkanEligible()) && !EarlyVulkan.failed()
-                && VulkanAvailability.unavailableLine() == null && !active();
+        // The marker is only written after a probe found Vulkan, so later launches don't have to probe again
+        return shadersRunOnVulkan() && Boolean.TRUE.equals(EarlyVulkan.vulkanEligible()) && !EarlyVulkan.failed() && !active()
+                && (VulkanAvailability.available() || VulkanAvailability.unavailableLine() == null && exists("vulkan-shaders-prompt"));
     }
 
     public static void openShadersPrompt(Minecraft mc, Screen parent) {
-        writeMarker(markers("vulkan-shaders-prompt"));
+        pending = false;
+        shadersPending = false;
+        writeMarker("vulkan-prompt");
+        writeMarker("vulkan-shaders-prompt");
         mc/*? if >= 26.2 {*/.gui/*?}*/.setScreen(prompt(mc, parent, "polydium.shadersPrompt.title", "polydium.shadersPrompt.message", true));
     }
 
@@ -200,11 +205,11 @@ public final class VulkanPrompt {
         if (!Mods.loaded("iris") || Mods.loaded("streamproof"))
             return false;
         //? if < 26.3 {
-        /*if (!Mods.loaded("polydium-iris-vulkan"))
+        /*if (!IrisVulkanGate.PORT)
             return false;
         *///?}
         //? if < 26.2 {
-        /*if (Mods.VULKANMOD || PolydiumMixinPlugin.SODIUM_BLOCKS_VULKAN || PolydiumMixinPlugin.standsDown("VulkanBackendList"))
+        /*if (Mods.VULKANMOD || PolydiumMixinPlugin.SODIUM_BLOCKS_VULKAN || PolydiumMixinPlugin.standsDown("VulkanBackendList") || PolydiumMixinPlugin.isDisabled("VulkanBackendList"))
             return false;
         *///?}
         return true;
@@ -280,35 +285,31 @@ public final class VulkanPrompt {
         /*if (Mods.VULKANMOD) return;*/
         if (!Boolean.TRUE.equals(EarlyVulkan.vulkanEligible()))
             return;
-        List<Path> markers = markers("vulkan-prompt");
-        List<Path> shaderMarkers = markers("vulkan-shaders-prompt");
-        boolean general = !EarlyVulkan.switched() && markers.stream().noneMatch(Files::exists);
+        boolean general = !EarlyVulkan.switched() && !exists("vulkan-prompt");
         boolean shaders = shadersRunOnVulkan() && !EarlyVulkan.failed() && !"vulkan".equals(requestedBackend(preference))
-                && EarlyVulkan.irisPackPicked() && shaderMarkers.stream().noneMatch(Files::exists);
-        if (!general && !shaders)
+                && EarlyVulkan.irisPackPicked() && !exists("vulkan-shaders-prompt");
+        if (!general && !shaders || exists("vulkan-probe"))
             return;
-        // Java can't catch a native crash in the probe; the markers left behind keep it from repeating every launch
-        List<Path> guards = new ArrayList<>();
-        if (general)
-            guards.add(writeMarker(markers));
-        if (shaders)
-            guards.add(writeMarker(shaderMarkers));
+        // Java can't catch a native crash in the probe; the marker left behind keeps it from repeating every launch
+        Path guard = writeMarker("vulkan-probe");
         VulkanAvailability.probe();
         pending = general;
         shadersPending = shaders && VulkanAvailability.available();
         shadersOn = EarlyVulkan.irisShadersOn();
-        for (Path guard : guards) {
-            if (guard == null)
-                continue;
-            try {
-                Files.delete(guard);
-            } catch (IOException ignored) {
-            }
+        if (guard == null)
+            return;
+        try {
+            Files.delete(guard);
+        } catch (IOException ignored) {
         }
     }
 
-    private static @Nullable Path writeMarker(List<Path> markers) {
-        for (Path marker : markers) {
+    private static boolean exists(String marker) {
+        return markers(marker).stream().anyMatch(Files::exists);
+    }
+
+    private static @Nullable Path writeMarker(String name) {
+        for (Path marker : markers(name)) {
             try {
                 Files.createDirectories(marker.getParent());
                 Files.writeString(marker, "");
