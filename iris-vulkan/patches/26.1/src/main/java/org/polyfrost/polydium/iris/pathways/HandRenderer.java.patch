@@ -32,14 +32,12 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/pathways/HandRenderer.jav
  		instance.cachedProjectionMatrixBuffer.close();
  		instance = null;
  	}
-@@ -69,9 +66,8 @@ public class HandRenderer {
- 		final PoseStack poseStack = new PoseStack();
+@@ -70,8 +67,7 @@ public class HandRenderer {
  
  		// We need to scale the matrix by 0.125 so the hand doesn't clip through blocks.
--		Matrix4f scaleMatrix = new Matrix4f().m22(DEPTH).m32((1.0F - DEPTH) * 0.5F);
+ 		Matrix4f scaleMatrix = new Matrix4f().m22(DEPTH).m32((1.0F - DEPTH) * 0.5F);
 -		this.projection.setupPerspective(0.05F, camera.depthFar, camera.hudFov, Minecraft.getInstance().getWindow().getWidth(),
 -			Minecraft.getInstance().getWindow().getHeight());
-+		Matrix4f scaleMatrix = new Matrix4f().scale(1F, 1F, DEPTH);
 +		this.projection.setupPerspective(0.05F, camera.depthFar, camera.hudFov, Minecraft.getInstance().getWindow().getWidth(), Minecraft.getInstance().getWindow().getHeight());
  		scaleMatrix.mul(this.projection.getMatrix(new Matrix4f()));
  

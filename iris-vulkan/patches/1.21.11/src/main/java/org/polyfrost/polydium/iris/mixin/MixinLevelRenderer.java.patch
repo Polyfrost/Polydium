@@ -64,7 +64,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinLevelRenderer.
  import org.lwjgl.opengl.GL43C;
  import org.spongepowered.asm.mixin.Final;
  import org.spongepowered.asm.mixin.Mixin;
-@@ -54,11 +64,13 @@ import org.spongepowered.asm.mixin.Unique;
+@@ -54,12 +64,13 @@ import org.spongepowered.asm.mixin.Unique;
  import org.spongepowered.asm.mixin.injection.At;
  import org.spongepowered.asm.mixin.injection.Inject;
  import org.spongepowered.asm.mixin.injection.ModifyArg;
@@ -72,6 +72,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinLevelRenderer.
 +import org.spongepowered.asm.mixin.injection.Slice;
  import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 -import org.polyfrost.polydium.iris.pipeline.IrisRenderingPipeline;
+-import org.polyfrost.polydium.iris.shadows.ShadowMatrices;
 +import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  
  @Mixin(LevelRenderer.class)
@@ -80,7 +81,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinLevelRenderer.
  	private static final String CLEAR = "Lcom/mojang/blaze3d/systems/RenderSystem;clear(IZ)V";
  	private static final String RENDER_SKY = "Lnet/minecraft/client/renderer/LevelRenderer;renderSky(Lcom/mojang/blaze3d/vertex/PoseStack;Lorg/joml/Matrix4f;FLnet/minecraft/client/Camera;ZLjava/lang/Runnable;)V";
  	private static final String RENDER_CLOUDS = "Lnet/minecraft/client/renderer/LevelRenderer;renderClouds(Lcom/mojang/blaze3d/vertex/PoseStack;Lorg/joml/Matrix4f;FDDD)V";
-@@ -70,8 +82,10 @@ public abstract class MixinLevelRenderer {
+@@ -71,8 +82,10 @@ public abstract class MixinLevelRenderer {
  
  	@Unique
  	private WorldRenderingPipeline pipeline;
@@ -91,7 +92,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinLevelRenderer.
  	@Shadow
  	@Final
  	private LevelTargetBundle targets;
-@@ -79,49 +93,36 @@ public abstract class MixinLevelRenderer {
+@@ -80,49 +93,36 @@ public abstract class MixinLevelRenderer {
  	@Final
  	private LevelRenderState levelRenderState;
  	@Shadow
@@ -147,13 +148,13 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinLevelRenderer.
  
  		IrisTimeUniforms.updateTime();
 -		CapturedRenderingState.INSTANCE.setGbufferModelView(modelViewMatrix);
--		CapturedRenderingState.INSTANCE.setGbufferProjection(new Matrix4f(((GameRendererStorage) Minecraft.getInstance().gameRenderer).sodium$getProjectionMatrix()));
+-		CapturedRenderingState.INSTANCE.setGbufferProjection(ShadowMatrices.toMinusOneToOne(new Matrix4f(((GameRendererStorage) Minecraft.getInstance().gameRenderer).sodium$getProjectionMatrix())));
 +		CapturedRenderingState.INSTANCE.setGbufferModelView(modelView);
 +		CapturedRenderingState.INSTANCE.setGbufferProjection(projection);
  		float fakeTickDelta = deltaTracker.getGameTimeDeltaPartialTick(false);
  		CapturedRenderingState.INSTANCE.setTickDelta(fakeTickDelta);
  		if (((CloudRendererAccessor) this.cloudRenderer).getTexture() != null) {
-@@ -134,7 +135,7 @@ public abstract class MixinLevelRenderer {
+@@ -135,7 +135,7 @@ public abstract class MixinLevelRenderer {
  
  		this.disableFrustumCulling = pipeline.shouldDisableFrustumCulling();
  
@@ -162,7 +163,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinLevelRenderer.
  		pipeline.setPhase(WorldRenderingPhase.NONE);
  		IrisRenderSystem.backupAndDisableCullingState(pipeline.shouldDisableOcclusionCulling());
  
-@@ -148,7 +149,7 @@ public abstract class MixinLevelRenderer {
+@@ -149,7 +149,7 @@ public abstract class MixinLevelRenderer {
  	// This is important or else very odd issues will happen with shaders that have a final pass that doesn't write to
  	// all pixels.
  	@Inject(method = "renderLevel", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/framegraph/FramePass;executes(Ljava/lang/Runnable;)V", ordinal = 0, shift = At.Shift.AFTER))
@@ -171,7 +172,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinLevelRenderer.
  		if (!(pipeline instanceof IrisRenderingPipeline)) {
  			return;
  		}
-@@ -167,8 +168,8 @@ public abstract class MixinLevelRenderer {
+@@ -168,8 +168,8 @@ public abstract class MixinLevelRenderer {
  	// Inject a bit early so that we can end our rendering before mods like VoxelMap (which inject at RETURN)
  	// render their waypoint beams.
  	@Inject(method = "renderLevel", at = @At(value = "INVOKE", target = "Lorg/joml/Matrix4fStack;popMatrix()Lorg/joml/Matrix4fStack;"))
@@ -182,7 +183,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinLevelRenderer.
  		Profiler.get().popPush("iris_final");
  
  		if (Iris.shouldActivateWireframe() && this.minecraft.isLocalServer()) {
-@@ -180,7 +181,7 @@ public abstract class MixinLevelRenderer {
+@@ -181,7 +181,7 @@ public abstract class MixinLevelRenderer {
  		if (!warned) {
  			warned = true;
  			Iris.getUpdateChecker().getBetaInfo().ifPresent(info ->
@@ -191,7 +192,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinLevelRenderer.
  		}
  
  		IrisRenderSystem.restoreCullingState();
-@@ -190,17 +191,11 @@ public abstract class MixinLevelRenderer {
+@@ -191,17 +191,11 @@ public abstract class MixinLevelRenderer {
  	// Setup shadow terrain & render shadows before the main terrain setup. We need to do things in this order to
  	// avoid breaking other mods such as Light Overlay: https://github.com/IrisShaders/Iris/issues/1356
  
@@ -213,7 +214,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinLevelRenderer.
  	}
  
  	// TODO IMS 1.21.2
-@@ -209,62 +204,73 @@ public abstract class MixinLevelRenderer {
+@@ -210,62 +204,73 @@ public abstract class MixinLevelRenderer {
  		return false;
  	}
  
@@ -301,7 +302,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinLevelRenderer.
  	private void iris$resetDebugRenderStage(CallbackInfo ci) {
  		pipeline.setPhase(WorldRenderingPhase.NONE);
  	}
-@@ -276,14 +282,14 @@ public abstract class MixinLevelRenderer {
+@@ -277,14 +282,14 @@ public abstract class MixinLevelRenderer {
  	}
  
  	// TODO this needs to be more consistent.
