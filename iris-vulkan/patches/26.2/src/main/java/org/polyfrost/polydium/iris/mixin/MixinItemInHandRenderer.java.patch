@@ -1,7 +1,7 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinItemInHandRenderer.java b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinItemInHandRenderer.java
 --- a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinItemInHandRenderer.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinItemInHandRenderer.java
-@@ -2,30 +2,29 @@ package org.polyfrost.polydium.iris.mixin;
+@@ -2,30 +2,28 @@ package org.polyfrost.polydium.iris.mixin;
  
  import com.mojang.blaze3d.vertex.PoseStack;
  import org.polyfrost.polydium.iris.Iris;
@@ -20,7 +20,6 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinItemInHandRend
 +import org.jspecify.annotations.Nullable;
  import org.spongepowered.asm.mixin.Mixin;
  import org.spongepowered.asm.mixin.Shadow;
-+import org.spongepowered.asm.mixin.Unique;
  import org.spongepowered.asm.mixin.injection.At;
  import org.spongepowered.asm.mixin.injection.Inject;
  import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -43,26 +42,13 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinItemInHandRend
  		if (Iris.isPackInUseQuick()) {
  			if (HandRenderer.getInstance().isRenderingSolid() == HandRenderer.getInstance().isHandTranslucent(itemStack)) {
  				ci.cancel();
-@@ -33,4 +32,39 @@ public abstract class MixinItemInHandRenderer {
+@@ -33,4 +31,26 @@ public abstract class MixinItemInHandRenderer {
  		}
  	}
  
-+	@Unique
-+	private HandRenderer customRenderer;
-+
 +	@Override
 +	public void iris$renderHandsWithCustomRenderer(HandRenderer handRenderer, float tickDelta, PoseStack poseStack, SubmitNodeStorage submitNodeCollector, @Nullable LocalPlayer player, int packedLightCoords) {
-+		customRenderer = handRenderer;
 +		this.submitHandsWithItems(tickDelta, poseStack, submitNodeCollector, player, packedLightCoords);
-+		customRenderer = null;
-+	}
-+
-+
-+	@Inject(method = "submitHandsWithItems", at = @At(value = "RETURN"))
-+	private void iris$wrapHand2(float frameInterp, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, LocalPlayer player, int lightCoords, CallbackInfo ci) {
-+		if (customRenderer != null) {
-+			customRenderer.endRender();
-+		}
 +	}
 +
 +	@Shadow

@@ -9,7 +9,11 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinItemInHandRend
  import net.minecraft.client.renderer.SubmitNodeCollector;
  import net.minecraft.client.renderer.SubmitNodeStorage;
  import net.minecraft.world.InteractionHand;
-@@ -18,13 +19,18 @@ import org.spongepowered.asm.mixin.Unique;
+@@ -14,16 +15,22 @@ import net.minecraft.world.item.ItemStack;
+ import org.jspecify.annotations.Nullable;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.Shadow;
++import org.spongepowered.asm.mixin.Unique;
  import org.spongepowered.asm.mixin.injection.At;
  import org.spongepowered.asm.mixin.injection.Inject;
  import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -31,32 +35,37 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinItemInHandRend
  		if (Iris.isPackInUseQuick()) {
  			if (HandRenderer.getInstance().isRenderingSolid() == HandRenderer.getInstance().isHandTranslucent(itemStack)) {
  				ci.cancel();
-@@ -38,14 +44,20 @@ public abstract class MixinItemInHandRenderer implements ItemInHandInterface {
- 	@Override
- 	public void iris$renderHandsWithCustomRenderer(HandRenderer handRenderer, float tickDelta, PoseStack poseStack, SubmitNodeStorage submitNodeCollector, @Nullable LocalPlayer player, int packedLightCoords) {
- 		customRenderer = handRenderer;
--		this.submitHandsWithItems(tickDelta, poseStack, submitNodeCollector, player, packedLightCoords);
-+		this.renderHandsWithItems(tickDelta, poseStack, submitNodeCollector, player, packedLightCoords);
- 		customRenderer = null;
+@@ -31,9 +38,28 @@ public abstract class MixinItemInHandRenderer implements ItemInHandInterface {
+ 		}
  	}
  
++	@Unique
++	private HandRenderer customRenderer;
++
+ 	@Override
+ 	public void iris$renderHandsWithCustomRenderer(HandRenderer handRenderer, float tickDelta, PoseStack poseStack, SubmitNodeStorage submitNodeCollector, @Nullable LocalPlayer player, int packedLightCoords) {
+-		this.submitHandsWithItems(tickDelta, poseStack, submitNodeCollector, player, packedLightCoords);
++		customRenderer = handRenderer;
++		this.renderHandsWithItems(tickDelta, poseStack, submitNodeCollector, player, packedLightCoords);
++		customRenderer = null;
++	}
++
 +	@WrapWithCondition(method = "renderHandsWithItems", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/feature/FeatureRenderDispatcher;renderAllFeatures()V"))
 +	private boolean iris$wrapHand(FeatureRenderDispatcher instance) {
 +		return customRenderer == null;
 +	}
- 
--	@Inject(method = "submitHandsWithItems", at = @At(value = "RETURN"))
--	private void iris$wrapHand2(float frameInterp, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, LocalPlayer player, int lightCoords, CallbackInfo ci) {
--		if (customRenderer != null) {
++
 +	@WrapOperation(method = "renderHandsWithItems", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;endBatch()V"))
 +	private void iris$wrapHand2(MultiBufferSource.BufferSource instance, Operation<Void> original) {
 +		if (customRenderer == null) {
 +			original.call(instance);
 +		} else {
- 			customRenderer.endRender();
- 		}
++			customRenderer.endRender();
++		}
  	}
-@@ -55,9 +67,6 @@ public abstract class MixinItemInHandRenderer implements ItemInHandInterface {
+ 
+ 	@Shadow
+@@ -41,9 +67,6 @@ public abstract class MixinItemInHandRenderer implements ItemInHandInterface {
  	@Shadow
  	private ItemStack offHandItem;
  

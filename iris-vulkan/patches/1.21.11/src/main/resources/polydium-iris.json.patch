@@ -36,8 +36,8 @@ diff --git a/src/main/resources/polydium-iris.json b/src/main/resources/polydium
 +    "MixinItemBlockRenderTypes",
      "MixinItemInHandRenderer",
      "MixinLevelRenderer",
-     "MixinLevelRenderer_SkipRendering",
-@@ -59,13 +54,13 @@
+     "MixinSharedConstants",
+@@ -61,13 +56,13 @@
      "MixinPipelineBuilder",
      "MixinPlayerModel",
      "MixinQuickPlayDev",

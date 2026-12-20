@@ -105,11 +105,13 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/pathways/HandRenderer.jav
  		ACTIVE = false;
  	}
  
-@@ -190,5 +189,7 @@ public class HandRenderer {
- 	}
+@@ -188,4 +187,9 @@ public class HandRenderer {
+ 	public void destroy() {
  
- 	public void endRender() {
+ 	}
++
++	public void endRender() {
 +		featureRenderDispatcher.renderAllFeatures();
 +		bufferSource.bufferSource().endBatch();
- 	}
++	}
  }

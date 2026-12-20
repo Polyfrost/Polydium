@@ -11,7 +11,7 @@ diff --git a/src/main/resources/polydium-iris.json b/src/main/resources/polydium
    "package": "org.polyfrost.polydium.iris.mixin",
    "refmap": "polydium-iris.refmap.json",
    "compatibilityLevel": "JAVA_8",
-@@ -43,12 +40,10 @@
+@@ -43,13 +40,13 @@
      "MixinGlRenderPass",
      "MixinGlStateManager",
      "MixinGlStateManager_FramebufferBinding",
@@ -22,9 +22,12 @@ diff --git a/src/main/resources/polydium-iris.json b/src/main/resources/polydium
      "MixinItemInHandRenderer",
 -    "MixinKeyboardHandler",
      "MixinLevelRenderer",
++    "MixinSharedConstants",
++    "MixinVulkanUtils",
      "MixinLevelRenderer_SkipRendering",
      "MixinLevelRenderer_Sky",
-@@ -63,7 +58,6 @@
+     "MixinLightningBoltRenderer",
+@@ -63,7 +60,6 @@
      "MixinParticleEngine",
      "MixinPipelineBuilder",
      "MixinPlayerModel",
@@ -32,7 +35,7 @@ diff --git a/src/main/resources/polydium-iris.json b/src/main/resources/polydium
      "MixinQuickPlayDev",
      "MixinRenderPass3",
      "MixinRenderPass_Stub",
-@@ -72,9 +66,7 @@
+@@ -72,9 +68,7 @@
      "MixinRenderSystem",
      "MixinRenderTarget",
      "MixinRenderType",
@@ -42,7 +45,7 @@ diff --git a/src/main/resources/polydium-iris.json b/src/main/resources/polydium
      "MixinSkyRenderer",
      "MixinSystemReport",
      "MixinTextureUtil",
-@@ -83,7 +75,6 @@
+@@ -83,7 +77,6 @@
      "MixinTitleScreen",
      "MixinVulkanBackend",
      "MixinVulkanCommandEncoder",
@@ -50,7 +53,7 @@ diff --git a/src/main/resources/polydium-iris.json b/src/main/resources/polydium
      "MixinVulkanDebug",
      "MixinVulkanDevice",
      "MixinVulkanQueryPool",
-@@ -91,21 +82,15 @@
+@@ -91,21 +84,15 @@
      "MixinVulkanStorageImages",
      "MixinVulkanTextureLifecycle",
      "MixinVulkanTextureViewLifecycle",
@@ -73,7 +76,7 @@ diff --git a/src/main/resources/polydium-iris.json b/src/main/resources/polydium
      "entity_render_context.MixinCapeLayer",
      "entity_render_context.MixinCustomFeatureRenderer",
      "entity_render_context.MixinCustomGeometrySubmit",
-@@ -121,13 +106,14 @@
+@@ -121,13 +108,14 @@
      "entity_render_context.MixinItemRenderer",
      "entity_render_context.MixinItemSubmit",
      "entity_render_context.MixinModelFeatureRenderer",
@@ -89,7 +92,7 @@ diff --git a/src/main/resources/polydium-iris.json b/src/main/resources/polydium
      "gui.MixinVideoSettingsScreen",
      "rendertype.RenderTypeAccessor",
      "shadows.MixinBeaconRenderer",
-@@ -147,6 +133,10 @@
+@@ -147,6 +135,10 @@
      "texture.MixinIdentifier",
      "texture.MixinSpriteContents",
      "texture.MixinTextureManager",
@@ -100,7 +103,7 @@ diff --git a/src/main/resources/polydium-iris.json b/src/main/resources/polydium
      "texture.ReloadableTextureAccessor",
      "texture.SpriteContentsAccessor",
      "texture.SpriteContentsAnimatedTextureAccessor",
-@@ -154,11 +144,7 @@
+@@ -154,11 +146,7 @@
      "texture.SpriteContentsTickerAccessor",
      "texture.TextureAtlasAccessor",
      "texture.TextureAtlasSpriteAccessor",

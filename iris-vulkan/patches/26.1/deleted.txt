@@ -8,9 +8,7 @@ src/main/java/org/polyfrost/polydium/iris/mixin/MixinGpuFormat.java
 src/main/java/org/polyfrost/polydium/iris/mixin/MixinKeyboardHandler.java
 src/main/java/org/polyfrost/polydium/iris/mixin/MixinPreparedRenderType.java
 src/main/java/org/polyfrost/polydium/iris/mixin/MixinRenderTypeEquality.java
-src/main/java/org/polyfrost/polydium/iris/mixin/MixinSharedConstants.java
 src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanConst.java
-src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanUtils.java
 src/main/java/org/polyfrost/polydium/iris/mixin/UndoReverseZFour.java
 src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_context/BlockModelRenderStateMixin.java
 src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_context/BlockModelResolverMixin.java
@@ -22,4 +20,3 @@ src/main/java/org/polyfrost/polydium/iris/mixin/fabric/MixinExtendedBlockModelSu
 src/main/java/org/polyfrost/polydium/iris/mixin/gui/MixinHud.java
 src/main/java/org/polyfrost/polydium/iris/mixin/vertices/immediate/MixinRenderType.java
 src/main/java/org/polyfrost/polydium/iris/mixinterface/BlockModelRenderStateExtension.java
-src/main/java/org/polyfrost/polydium/iris/vulkan/IrisVKProtection.java
