@@ -557,6 +557,9 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.contains(".compat.flashback.") && !Mods.loaded("flashback"))
             return false;
 
+        if (mixinClassName.contains(".compat.malilib.") && !Mods.loaded("malilib"))
+            return false;
+
         if (mixinClassName.contains(".compat.cwb.") && !Mods.loaded("cwb"))
             return false;
 
