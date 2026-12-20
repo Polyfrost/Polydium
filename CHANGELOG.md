@@ -1,3 +1,6 @@
+## Unreleased changes
+- Fixed a "Network Protocol Error" when joining servers such as Hypixel with the F3 TPS line on, on Minecraft 26.4
+
 ## 1.4.47
 - Added support for Minecraft 26.4.1
 - Fixed a crash with Iris 1.12.5 when many particles are on screen, and particles showing as the wrong type to shader packs
