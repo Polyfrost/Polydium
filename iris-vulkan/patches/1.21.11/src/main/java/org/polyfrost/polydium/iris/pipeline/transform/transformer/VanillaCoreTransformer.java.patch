@@ -1,7 +1,7 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/transformer/VanillaCoreTransformer.java b/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/transformer/VanillaCoreTransformer.java
 --- a/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/transformer/VanillaCoreTransformer.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/transformer/VanillaCoreTransformer.java
-@@ -84,8 +84,6 @@ public class VanillaCoreTransformer {
+@@ -85,8 +85,6 @@ public class VanillaCoreTransformer {
  		CommonTransformer.upgradeStorageQualifiers(t, tree, root, parameters);
  
  		if (parameters.type == PatchShaderType.VERTEX) {
