@@ -112,10 +112,17 @@ public abstract class MixinHideReloadOverlay implements HiddenReloadOverlay {
         int barY = (int) (height * 0.8325);
         //? if >= 1.21.8
         graphics.nextStratum();
+        //? if < 1.21.8 {
+        /*graphics.pose().pushPose();
+        graphics.pose().translate(0.0F, 0.0F, 600.0F);
+        *///?}
         //? if >= 26.1 {
         this.extractProgressBar(graphics, width / 2 - halfWidth, barY - 5, width / 2 + halfWidth, barY + 5, 1.0F);
         //?} else {
         /*this.drawProgressBar(graphics, width / 2 - halfWidth, barY - 5, width / 2 + halfWidth, barY + 5, 1.0F);
+        *///?}
+        //? if < 1.21.8 {
+        /*graphics.pose().popPose();
         *///?}
     }
 
