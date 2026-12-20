@@ -5,6 +5,7 @@ import java.util.regex.Pattern;
 
 //? if >= 26.3 {
 import com.google.common.collect.MapMaker;
+import com.mojang.datafixers.util.Pair;
 //? if >= 26.4 {
 import com.mojang.blaze3d.pipeline.ShaderSource;
 //?} else
@@ -63,7 +64,7 @@ public final class LegacyCoreShaders {
         private final Replacement replacement;
         private final ResourceManager manager;
         private final Function<ResourceManager, ShaderManager.Configs> loader;
-        private final Set<Identifier> failed = ConcurrentHashMap.newKeySet();
+        private final Set<Pair<Identifier, Object>> failed = ConcurrentHashMap.newKeySet();
         private ShaderManager.Configs configs;
         private boolean closed;
 
@@ -116,8 +117,9 @@ public final class LegacyCoreShaders {
         return FALLBACKS.containsKey(source);
     }
 
-    public static <R> Supplier<@Nullable R> retry(Identifier pipeline, ShaderSource source, Supplier<@Nullable R> first, Function<ShaderSource, @Nullable R> again) {
+    public static <R> Supplier<@Nullable R> retry(Identifier pipeline, Object variant, ShaderSource source, Supplier<@Nullable R> first, Function<ShaderSource, @Nullable R> again) {
         Fallback fallback = FALLBACKS.get(source);
+        Pair<Identifier, Object> key = Pair.of(pipeline, variant);
         return () -> {
             R result = null;
             RuntimeException error = null;
@@ -126,19 +128,21 @@ public final class LegacyCoreShaders {
             } catch (RuntimeException e) {
                 error = e;
             }
-            if (result != null || fallback == null || fallback.failed.contains(pipeline)) {
+            if (result != null || fallback == null || fallback.failed.contains(key)) {
                 if (error != null) throw error;
                 return result;
             }
-            ShaderManager.Configs configs = fallback.get();
-            if (configs != null) {
-                result = again.apply(configs);
-                if (result != null) {
-                    LOGGER.warn("Shaders from resource pack(s) {} don't compile for pipeline {}, using the ones from the packs below them instead", fallback.replacement.packs(), pipeline);
-                    return result;
-                }
+            try {
+                ShaderManager.Configs configs = fallback.get();
+                if (configs != null) result = again.apply(configs);
+            } catch (RuntimeException e) {
+                LOGGER.error("Fallback shaders for pipeline {} failed too", pipeline, e);
             }
-            fallback.failed.add(pipeline);
+            if (result != null) {
+                LOGGER.warn("Shaders from resource pack(s) {} don't compile for pipeline {}, using the ones from the packs below them instead", fallback.replacement.packs(), pipeline);
+                return result;
+            }
+            fallback.failed.add(key);
             if (error != null) throw error;
             return null;
         };

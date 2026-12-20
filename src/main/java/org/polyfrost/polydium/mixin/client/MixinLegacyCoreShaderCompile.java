@@ -36,7 +36,7 @@ public abstract class MixinLegacyCoreShaderCompile {
                 throw e;
             };
         }
-        Supplier<CompiledRenderPipeline> result = LegacyCoreShaders.retry(pipeline.getLocation(), source, first,
+        Supplier<CompiledRenderPipeline> result = LegacyCoreShaders.retry(pipeline.getLocation(), subpass, source, first,
                 src -> original.call(pipeline, subpass, src).finishCompile());
         return result::get;
     }
@@ -46,7 +46,7 @@ public abstract class MixinLegacyCoreShaderCompile {
         CompletableFuture<CompiledRenderPipeline.Pending> first = original.call(pipeline, source, executor);
         if (!LegacyCoreShaders.hasFallback(source)) return first;
         return first.handle((pending, error) -> {
-            Supplier<CompiledRenderPipeline> result = LegacyCoreShaders.retry(pipeline.getLocation(), source, () -> {
+            Supplier<CompiledRenderPipeline> result = LegacyCoreShaders.retry(pipeline.getLocation(), null, source, () -> {
                 if (error != null) throw error instanceof RuntimeException e ? e : new CompletionException(error);
                 return pending.finishCompile();
             }, src -> original.call(pipeline, src, executor).join().finishCompile());
