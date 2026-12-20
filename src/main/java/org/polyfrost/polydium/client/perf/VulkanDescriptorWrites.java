@@ -75,10 +75,14 @@ public final class VulkanDescriptorWrites {
     }
 
     public static void imageSampler(MemoryStack stack, long write, long sampler, long imageView) {
+        imageSampler(stack, write, sampler, imageView, IMAGE_LAYOUT);
+    }
+
+    public static void imageSampler(MemoryStack stack, long write, long sampler, long imageView, int imageLayout) {
         long info = stack.ncalloc(VkDescriptorImageInfo.ALIGNOF, 1, VkDescriptorImageInfo.SIZEOF);
         VkDescriptorImageInfo.nsampler(info, sampler);
         VkDescriptorImageInfo.nimageView(info, imageView);
-        VkDescriptorImageInfo.nimageLayout(info, IMAGE_LAYOUT);
+        VkDescriptorImageInfo.nimageLayout(info, imageLayout);
         VkWriteDescriptorSet.ndescriptorType(write, VK10.VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER);
         MemoryUtil.memPutAddress(write + VkWriteDescriptorSet.PIMAGEINFO, info);
     }

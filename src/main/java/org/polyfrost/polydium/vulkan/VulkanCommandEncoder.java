@@ -2,6 +2,7 @@ package org.polyfrost.polydium.vulkan;
 
 import java.util.function.Supplier;
 import org.polyfrost.polydium.client.PolydiumToggles;
+import org.polyfrost.polydium.client.perf.VulkanDeferral;
 import org.polyfrost.polydium.client.perf.VulkanSync;
 import org.polyfrost.polydium.client.perf.gpuprofile.GpuProfileFlag;
 import org.polyfrost.polydium.client.perf.gpuprofile.GpuProfiler;
@@ -473,7 +474,7 @@ public class VulkanCommandEncoder implements CommandEncoderBackend, Destroyable 
       MemoryStack stack = MemoryStack.stackPush();
 
       try {
-        this.memoryBarrier(stack);
+        VulkanDeferral.passEndBarrier(this.commandBuffer(), stack);
       } catch (Throwable var5) {
         if (stack != null) {
           try {
