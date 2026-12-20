@@ -16,7 +16,6 @@ import net.minecraft.network.chat.Component;
 import org.polyfrost.polydium.compat.Mods;
 
 import java.lang.reflect.Field;
-import java.lang.reflect.Proxy;
 
 public final class IrisVulkan {
     private static KeyMapping shaderpackScreenKeybind;
@@ -59,17 +58,6 @@ public final class IrisVulkan {
             mc.stop();
         }, Component.literal("Iris"), Component.literal("Iris cannot run when using Vulkan. Would you like to switch to OpenGL?\nThis will close your game."),
                 Component.literal("Switch"), Component.literal("Return"));
-    }
-
-    public static Object modMenuFactory(ClassLoader loader) throws ClassNotFoundException {
-        Class<?> factory = Class.forName("com.terraformersmc.modmenu.api.ConfigScreenFactory", false, loader);
-        return Proxy.newProxyInstance(loader, new Class<?>[]{factory}, (proxy, method, args) -> switch (method.getName()) {
-            case "create" -> placeholder((Screen) args[0]);
-            case "hashCode" -> System.identityHashCode(proxy);
-            case "equals" -> proxy == args[0];
-            case "toString" -> "IrisVulkan placeholder factory";
-            default -> throw new UnsupportedOperationException(method.getName());
-        });
     }
 
     public static void selectGraphicsApi(GraphicsApi value) {

@@ -7,7 +7,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 //? if >= 26.3 {
 import com.mojang.renderpearl.backend.util.TransientBlockAllocator;
 //?} else {
-/*import com.mojang.blaze3d.util.TransientBlockAllocator;
+/*import com.mojang.renderpearl.backend.util.TransientBlockAllocator;
 *///?}
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;

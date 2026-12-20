@@ -50,10 +50,15 @@ public final class VulkanAvailability {
         return checked && unavailableReason == null;
     }
 
+    public static @Nullable Component unavailableLine() {
+        return unavailableReason == null ? null
+                : Component.translatable("options.graphicsApi.tooltip.vulkanUnavailable", unavailableReason).withStyle(ChatFormatting.RED);
+    }
+
     public static Component vulkanTooltip() {
         Component tooltip = Component.translatable("options.graphicsApi.tooltip.vulkan");
-        return unavailableReason == null ? tooltip : CommonComponents.joinLines(tooltip, CommonComponents.EMPTY,
-                Component.translatable("options.graphicsApi.tooltip.vulkanUnavailable", unavailableReason).withStyle(ChatFormatting.RED));
+        Component unavailable = unavailableLine();
+        return unavailable == null ? tooltip : CommonComponents.joinLines(tooltip, CommonComponents.EMPTY, unavailable);
     }
 }
 //?}

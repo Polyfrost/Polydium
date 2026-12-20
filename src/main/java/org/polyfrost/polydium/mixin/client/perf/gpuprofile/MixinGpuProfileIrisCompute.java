@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Pseudo
-@Mixin(targets = "net.irisshaders.iris.gl.program.ComputeProgram", remap = false)
+@Mixin(targets = {"net.irisshaders.iris.gl.program.ComputeProgram", "net.irisshaders.iris.pipeline.programs.ComputeProgram"}, remap = false)
 public abstract class MixinGpuProfileIrisCompute {
     @Inject(method = "dispatch(FF)V", at = @At("HEAD"), require = 0)
     private void polydium$profileDispatch(CallbackInfo ci) {

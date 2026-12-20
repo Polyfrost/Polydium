@@ -2,7 +2,11 @@ package org.polyfrost.polydium.client.perf;
 
 //? if >= 1.21.8 {
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+//? if >= 26.4 {
+import net.minecraft.client.gui.GuiPipeline;
+//?} else {
+/*import com.mojang.blaze3d.pipeline.RenderPipeline;
+*///?}
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 //? if >= 26.1 {
@@ -110,7 +114,7 @@ public final class DebugChartMerge {
         }
 
         @Override
-        public RenderPipeline pipeline() {
+        public /*? if >= 26.4 {*/GuiPipeline/*?} else {*//*RenderPipeline*//*?}*/ pipeline() {
             return this.rectangles.get(0).pipeline();
         }
 

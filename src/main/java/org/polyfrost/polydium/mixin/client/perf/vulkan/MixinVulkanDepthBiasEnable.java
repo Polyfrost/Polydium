@@ -2,7 +2,7 @@ package org.polyfrost.polydium.mixin.client.perf.vulkan;
 
 //? if >= 26.2 && < 26.3 {
 /*import com.llamalad7.mixinextras.sugar.Local;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.renderpearl.backend.vulkan.VulkanRenderPipeline;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

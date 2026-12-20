@@ -111,7 +111,7 @@ public abstract class MixinDynamicGpuDataPersistentWrite {
         *///?}
         at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;map(ZZ)Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice$MappedView;")
     )
-    private GpuBufferSlice.MappedView polydium$writeThroughPersistentView(GpuBufferSlice slice, boolean read, boolean write, Operation<GpuBufferSlice.MappedView> original) {
+    private GpuBufferSlice.MappedView polydium$inline$writeThroughPersistentView(GpuBufferSlice slice, boolean read, boolean write, Operation<GpuBufferSlice.MappedView> original) {
         if ((slice.buffer() instanceof VulkanGpuBuffer.Direct || slice.buffer() instanceof GlBuffer.Direct) && !slice.buffer().isClosed()) {
             ByteBuffer data = PersistentRingBuffer.persistentData(this.ringBuffer, slice.buffer());
             if (data != null) {
@@ -153,7 +153,7 @@ public abstract class MixinDynamicGpuDataPersistentWrite {
         method = {POLYDIUM$WRITE_DATA, POLYDIUM$WRITE_DATA_ARRAY},
         at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/commands/CommandEncoder;mapBuffer(Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;ZZ)Lcom/mojang/renderpearl/api/buffers/GpuBuffer$MappedView;")
     )
-    private GpuBuffer.MappedView polydium$writeThroughPersistentView(CommandEncoder encoder, GpuBufferSlice slice, boolean read, boolean write, Operation<GpuBuffer.MappedView> original) {
+    private GpuBuffer.MappedView polydium$inline$writeThroughPersistentView(CommandEncoder encoder, GpuBufferSlice slice, boolean read, boolean write, Operation<GpuBuffer.MappedView> original) {
         if (slice.buffer() instanceof VulkanGpuBuffer.Direct buffer && !buffer.isClosed()) {
             ByteBuffer data = PersistentRingBuffer.persistentData(this.ringBuffer, buffer);
             if (data != null) {

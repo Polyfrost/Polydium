@@ -67,7 +67,10 @@ public abstract class MixinLevelProjectionRing implements LevelProjectionRing {
             this.polydium$ring = new MappableRingBuffer(() -> "Level Projection UBO", GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_MAP_WRITE, RenderSystem.PROJECTION_MATRIX_UBO_SIZE);
         }
         try (MemoryStack stack = MemoryStack.stackPush()) {
-            cir.setReturnValue(UniformRing.write(this.polydium$ring, Std140Builder.onStack(stack, RenderSystem.PROJECTION_MATRIX_UBO_SIZE).putMat4f(projectionMatrix).get()).slice());
+            GpuBuffer written = UniformRing.write(this.polydium$ring, Std140Builder.onStack(stack, RenderSystem.PROJECTION_MATRIX_UBO_SIZE).putMat4f(projectionMatrix).get());
+            if (written != null) {
+                cir.setReturnValue(written.slice());
+            }
         }
     }
 
