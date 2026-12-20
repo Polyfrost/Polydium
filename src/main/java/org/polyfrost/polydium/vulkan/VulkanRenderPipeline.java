@@ -182,7 +182,7 @@ public record VulkanRenderPipeline(
         vertexAttributeDescriptions.get(attribLocation)
           .location(attribLocation)
           .binding(0)
-          .offset(vertexFormat.getOffset(element))
+          .offset(VulkanConst.vertexOffset(vertexFormat, attribLocation))
           .format(VulkanConst.toVk(element, inputTypes.getOrDefault(attribNames.get(attribLocation), 0)));
         attribLocation++;
       }

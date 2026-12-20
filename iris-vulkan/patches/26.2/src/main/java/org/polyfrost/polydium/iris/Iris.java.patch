@@ -61,17 +61,17 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/Iris.java b/src/main/java
  		updateChecker = new UpdateChecker(IRIS_VERSION);
  
  		reloadKeybind = IrisPlatformHelpers.getInstance().registerKeyBinding(
--			new KeyMapping("polydium_iris.keybind.reload", InputConstants.Type.KEYBOARD, InputConstants.KEY_R, irisKeybindCategory));
-+			new KeyMapping("polydium_iris.keybind.reload", InputConstants.Type.KEYSYM, InputConstants.KEY_R, irisKeybindCategory));
+-			new KeyMapping("iris.keybind.reload", InputConstants.Type.KEYBOARD, InputConstants.KEY_R, irisKeybindCategory));
++			new KeyMapping("iris.keybind.reload", InputConstants.Type.KEYSYM, InputConstants.KEY_R, irisKeybindCategory));
  		toggleShadersKeybind = IrisPlatformHelpers.getInstance().registerKeyBinding(
--			new KeyMapping("polydium_iris.keybind.toggleShaders", InputConstants.Type.KEYBOARD, InputConstants.KEY_K, irisKeybindCategory));
-+			new KeyMapping("polydium_iris.keybind.toggleShaders", InputConstants.Type.KEYSYM, InputConstants.KEY_K, irisKeybindCategory));
+-			new KeyMapping("iris.keybind.toggleShaders", InputConstants.Type.KEYBOARD, InputConstants.KEY_K, irisKeybindCategory));
++			new KeyMapping("iris.keybind.toggleShaders", InputConstants.Type.KEYSYM, InputConstants.KEY_K, irisKeybindCategory));
  		shaderpackScreenKeybind = IrisPlatformHelpers.getInstance().registerKeyBinding(
--			new KeyMapping("polydium_iris.keybind.shaderPackSelection", InputConstants.Type.KEYBOARD, InputConstants.KEY_I, irisKeybindCategory));
-+			new KeyMapping("polydium_iris.keybind.shaderPackSelection", InputConstants.Type.KEYSYM, InputConstants.KEY_I, irisKeybindCategory));
+-			new KeyMapping("iris.keybind.shaderPackSelection", InputConstants.Type.KEYBOARD, InputConstants.KEY_I, irisKeybindCategory));
++			new KeyMapping("iris.keybind.shaderPackSelection", InputConstants.Type.KEYSYM, InputConstants.KEY_I, irisKeybindCategory));
  		wireframeKeybind = IrisPlatformHelpers.getInstance().registerKeyBinding(
--			new KeyMapping("polydium_iris.keybind.wireframe", InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), irisKeybindCategory));
-+			new KeyMapping("polydium_iris.keybind.wireframe", InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), irisKeybindCategory));
+-			new KeyMapping("iris.keybind.wireframe", InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), irisKeybindCategory));
++			new KeyMapping("iris.keybind.wireframe", InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), irisKeybindCategory));
  
  		DHCompat.run();
  

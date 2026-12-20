@@ -34,7 +34,6 @@ RESOURCE_RULES = [
     (re.compile(r'getNamespace\(\)\.equals\("iris"\)'), f'getNamespace().equals("{NS}")'),
     (re.compile(r'"iris:'), f'"{NS}:'),
     (re.compile(r'getModContainer\("iris"\)'), f'getModContainer("{MOD_ID}")'),
-    (re.compile(r'"iris\.keybind\.'), f'"{NS}.keybind.'),
     (re.compile(r'"key\.category\.iris\.keybinds"'), f'"key.category.{NS}.keybinds"'),
     (re.compile(r'"(iris(?:-fabric)?)\.refmap\.json"'), r'"polydium-\1.refmap.json"'),
 ]
