@@ -291,12 +291,12 @@ public final class VulkanPrompt {
             return;
         // Java can't catch a native crash in the probe; the marker left behind keeps it from repeating every launch
         Path guard = writeMarker("vulkan-probe");
+        if (guard == null)
+            return;
         VulkanAvailability.probe();
         pending = general;
         shadersPending = shaders && VulkanAvailability.available();
         shadersOn = EarlyVulkan.irisShadersOn();
-        if (guard == null)
-            return;
         try {
             Files.delete(guard);
         } catch (IOException ignored) {
