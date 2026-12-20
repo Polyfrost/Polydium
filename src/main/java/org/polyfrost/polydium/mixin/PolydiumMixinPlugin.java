@@ -480,7 +480,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.endsWith(".MixinGammaOptionGate") && !Mods.loaded("gammautils"))
             return false;
 
-        if (mixinClassName.contains(".perf.immediatelyfast.") && !Mods.loaded("immediatelyfast"))
+        if ((mixinClassName.contains(".perf.immediatelyfast.") || mixinClassName.contains(".compat.immediatelyfast.")) && !Mods.loaded("immediatelyfast"))
             return false;
 
         if (mixinClassName.contains(".perf.polytone.") && !Mods.loaded("polytone"))
