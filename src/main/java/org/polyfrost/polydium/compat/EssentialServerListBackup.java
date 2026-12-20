@@ -9,11 +9,6 @@ import net.minecraft.nbt.CompoundTag;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/**
- * Essential copies servers.dat to servers.essential.dat on every server list save. Running that write on the
- * render thread freezes the game on slow disks, so it is queued here, in order, and flushed on exit. A
- * load that comes before the write is done gets the queued tag.
- */
 public final class EssentialServerListBackup {
     private static final Logger LOGGER = LoggerFactory.getLogger("polydium/essential");
     private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor(task -> {
