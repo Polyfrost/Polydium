@@ -26,6 +26,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Function;
+import java.util.function.Supplier;
 //?}
 
 public final class LegacyCoreShaders {
@@ -109,17 +110,40 @@ public final class LegacyCoreShaders {
         if (fallback != null) fallback.close();
     }
 
-    public static <T> @Nullable T compile(Identifier pipeline, ShaderSource source, Function<ShaderSource, @Nullable T> build) {
-        T result = build.apply(source);
-        if (result != null) return result;
+    public static <R> Supplier<@Nullable R> compile(Identifier pipeline, ShaderSource source, Function<ShaderSource, Supplier<@Nullable R>> start) {
         Fallback fallback = FALLBACKS.get(source);
-        ShaderManager.Configs configs = fallback == null ? null : fallback.get();
-        if (configs == null) return null;
-        result = build.apply(configs);
-        if (result != null) {
-            LOGGER.warn("Shaders from resource pack(s) {} don't compile for pipeline {}, using the ones from the packs below them instead", fallback.replacement.packs(), pipeline);
+        if (fallback == null) return start.apply(source);
+        Supplier<R> first = null;
+        RuntimeException failure = null;
+        try {
+            first = start.apply(source);
+        } catch (RuntimeException e) {
+            failure = e;
         }
-        return result;
+        Supplier<R> started = first;
+        RuntimeException startFailure = failure;
+        return () -> {
+            R result = null;
+            RuntimeException error = startFailure;
+            if (started != null) {
+                try {
+                    result = started.get();
+                } catch (RuntimeException e) {
+                    error = e;
+                }
+            }
+            if (result != null) return result;
+            ShaderManager.Configs configs = fallback.get();
+            if (configs != null) {
+                result = start.apply(configs).get();
+                if (result != null) {
+                    LOGGER.warn("Shaders from resource pack(s) {} don't compile for pipeline {}, using the ones from the packs below them instead", fallback.replacement.packs(), pipeline);
+                    return result;
+                }
+            }
+            if (error != null) throw error;
+            return null;
+        };
     }
 
     // The pack files may be closed by the time a pipeline first fails, so the fallback keeps its own copy.
@@ -143,7 +167,7 @@ public final class LegacyCoreShaders {
             Identifier location = entry.getKey();
             Resource top = entry.getValue();
             if ("vanilla".equals(top.sourcePackId())) continue;
-            Resource fallback = fallback(location, top, manager.getResourceStack(location));
+            Resource fallback = fallback(location, top, manager);
             if (fallback == null) continue;
             packs.add(top.sourcePackId());
             if (result == null) result = new HashMap<>(files);
@@ -152,10 +176,11 @@ public final class LegacyCoreShaders {
         return result == null ? files : result;
     }
 
-    private static @Nullable Resource fallback(Identifier location, Resource top, List<Resource> stack) {
+    private static @Nullable Resource fallback(Identifier location, Resource top, ResourceManager manager) {
         String path = location.getPath();
         try {
             if (!isLegacy(path, top.readAllAsString())) return null;
+            List<Resource> stack = manager.getResourceStack(location);
             List<String> sources = new ArrayList<>(stack.size());
             for (Resource resource : stack) sources.add(resource.readAllAsString());
             int index = fallbackIndex(path, sources);
