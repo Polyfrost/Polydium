@@ -26,7 +26,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/vertices/IrisVertexFormat
  import java.util.Collections;
  import java.util.List;
 -import java.util.Map;
- import java.util.Objects;
+-import java.util.Objects;
 -import java.util.concurrent.ConcurrentHashMap;
  
  public class IrisVertexFormats {
@@ -125,14 +125,17 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/vertices/IrisVertexFormat
  	}
  
  	public static VertexFormat extend(RenderPipeline pipeline, VertexFormat format) {
- 		if (Objects.equals(format, DefaultVertexFormat.BLOCK)) {
+-		if (Objects.equals(format, DefaultVertexFormat.BLOCK)) {
++		// BLOCK and POSITION_COLOR_TEX_LIGHTMAP have the same elements, so equals() would treat text as terrain.
++		if (format == DefaultVertexFormat.BLOCK) {
  			return TERRAIN;
 -		} else if (Objects.equals(format, DefaultVertexFormat.POSITION_TEX_LIGHTMAP_COLOR)) {
 -			return GLYPH;
 -		} else if (Objects.equals(format, DefaultVertexFormat.POSITION_TEX_COLOR) && pipeline.equals(RenderPipelines.TEXT_SEE_THROUGH)) {
-+		} else if (Objects.equals(format, DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP)) {
++		} else if (format == DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP) {
  			return GLYPH;
- 		} else if (Objects.equals(format, DefaultVertexFormat.ENTITY)) {
+-		} else if (Objects.equals(format, DefaultVertexFormat.ENTITY)) {
++		} else if (format == DefaultVertexFormat.ENTITY) {
  			return ENTITY;
 -		} else if (Objects.equals(format, ChunkMeshFormats.COMPACT.getVertexFormat())) {
 -			return WorldRenderingSettings.INSTANCE.getVertexFormat().getVertexFormat();
