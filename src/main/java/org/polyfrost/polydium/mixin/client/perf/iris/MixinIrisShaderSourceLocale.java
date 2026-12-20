@@ -13,9 +13,9 @@ import org.spongepowered.asm.mixin.injection.At;
 public class MixinIrisShaderSourceLocale {
     @AllowInjector.OriginalCall(reason = "Formats the same string with Locale.ROOT, which the original call cannot do")
     @WrapOperation(
-        method = {"sourceSampler2D", "sources"},
-        at = @At(value = "INVOKE", target = "Ljava/lang/String;formatted([Ljava/lang/Object;)Ljava/lang/String;"),
-        require = 0
+            method = {"sourceSampler2D", "sources"},
+            at = @At(value = "INVOKE", target = "Ljava/lang/String;formatted([Ljava/lang/Object;)Ljava/lang/String;"),
+            require = 0
     )
     private static String polydium$formatWithRootLocale(String format, Object[] args, Operation<String> original) {
         return String.format(Locale.ROOT, format, args);
