@@ -1,3 +1,6 @@
+## Unreleased changes
+- Fixed not being able to join singleplayer worlds with Krypton and e4mc installed together
+
 ## 1.4.48
 - Fixed a crash on startup with Cubes Without Borders on Vulkan on Minecraft 26.4.1
 

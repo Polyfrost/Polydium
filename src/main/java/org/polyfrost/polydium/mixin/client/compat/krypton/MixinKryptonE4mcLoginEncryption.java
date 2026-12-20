@@ -13,12 +13,6 @@ import net.minecraft.server.network.ServerLoginPacketListenerImpl;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-/**
- * Krypton and e4mc both {@code @Redirect} the {@code Crypt.getCipher} call in {@code handleKey}, which makes Krypton's
- * mixin fail and kills every integrated server login. Krypton's mixin is cancelled while e4mc is loaded, and this
- * hands the session key to Krypton's native cipher pipeline at {@code setEncryptionKey} instead. e4mc returns null
- * ciphers for its own tunnel connections, which keep the original call so e4mc can skip encryption.
- */
 @Mixin(ServerLoginPacketListenerImpl.class)
 public abstract class MixinKryptonE4mcLoginEncryption {
     @WrapOperation(method = "handleKey", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/Connection;setEncryptionKey(Ljavax/crypto/Cipher;Ljavax/crypto/Cipher;)V"))
