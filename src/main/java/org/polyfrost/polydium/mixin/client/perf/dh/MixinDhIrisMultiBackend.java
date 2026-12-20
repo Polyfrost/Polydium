@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class MixinDhIrisMultiBackend {
     @Inject(method = "supportsMultiBackend()Z", at = @At("HEAD"), cancellable = true, require = 0)
     private void polydium$nestedIrisVulkan(CallbackInfoReturnable<Boolean> cir) {
-        if (IrisVulkanGate.applied && !IrisVulkanGate.placeholder())
+        if (IrisVulkanGate.portRuns())
             cir.setReturnValue(true);
     }
 }

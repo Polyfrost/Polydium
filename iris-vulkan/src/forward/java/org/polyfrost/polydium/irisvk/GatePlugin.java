@@ -1,37 +1,19 @@
 package org.polyfrost.polydium.irisvk;
 
-import net.fabricmc.loader.api.FabricLoader;
 import org.objectweb.asm.tree.ClassNode;
 import org.polyfrost.polydium.iris.compat.sodium.SodiumMixinPlugin;
+import org.polyfrost.polydium.vulkan.IrisVulkanGate;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
-import java.io.IOException;
-import java.nio.file.Files;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
 
 public class GatePlugin implements IMixinConfigPlugin {
     private static final SodiumMixinPlugin SODIUM = new SodiumMixinPlugin();
-    private static Boolean active;
 
     public static boolean active() {
-        if (active == null)
-            active = FabricLoader.getInstance().isModLoaded("iris") && vulkanSelected();
-        return active;
-    }
-
-    private static boolean vulkanSelected() {
-        try {
-            for (String line : Files.readAllLines(FabricLoader.getInstance().getGameDir().resolve("options.txt"))) {
-                int colon = line.indexOf(':');
-                if (colon >= 0 && line.substring(0, colon).equals("preferredGraphicsBackend"))
-                    return line.substring(colon + 1).toLowerCase(Locale.ROOT).contains("vulkan");
-            }
-        } catch (IOException ignored) {
-        }
-        return false;
+        return IrisVulkanGate.portRuns();
     }
 
     @Override

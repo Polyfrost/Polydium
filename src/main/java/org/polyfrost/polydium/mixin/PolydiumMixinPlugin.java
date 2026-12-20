@@ -670,7 +670,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             MixinService.getService().getClassProvider().findClass("net.irisshaders.iris.mixin.IrisMixinPlugin", true)
                 .getField("usingVulkan").setBoolean(null, vulkan);
             // the nested polydium-iris-vulkan mod takes over, so stock Iris's Vulkan placeholders must not apply
-            if (vulkan && Mods.loaded("polydium-iris-vulkan"))
+            if (vulkan && IrisVulkanGate.PORT)
                 IrisVulkanGate.apply();
         } catch (ClassNotFoundException ignored) {
         } catch (Throwable t) {

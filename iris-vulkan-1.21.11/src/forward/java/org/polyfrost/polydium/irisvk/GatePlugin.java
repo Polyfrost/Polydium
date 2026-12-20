@@ -13,7 +13,7 @@ public class GatePlugin implements IMixinConfigPlugin {
     private static final SodiumMixinPlugin SODIUM = new SodiumMixinPlugin();
 
     public static boolean active() {
-        return IrisVulkanGate.applied;
+        return IrisVulkanGate.portRuns();
     }
 
     @Override

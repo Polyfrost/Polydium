@@ -7,7 +7,7 @@ proj=$(cd "${2:?usage: patches.sh apply|rebuild <project-dir>}" && pwd)
 here=$(cd "$(dirname "$0")" && pwd)
 dirs=(src/main src/headers libs)
 work=$proj/build/iris-work
-marker=$proj/build/iris-applied
+marker=$proj/.iris-applied
 
 version() {
     local b v
@@ -139,5 +139,4 @@ rebuild)
     ;;
 esac
 
-mkdir -p "$(dirname "$marker")"
 printf '%s\n%s\n' "$(inputs_hash "$proj")" "$(tree_hash)" > "$marker"

@@ -56,6 +56,7 @@ dependencies {
     )) compileOnly(fabricApi.module(module, fabricApiVersion))
 
     compileOnly("net.caffeinemc:sodium-fabric:0.9.4-beta.1+mc26.2") { isTransitive = false }
+    compileOnly(files(rootDir.resolve("versions/26.2-fabric/build/classes/java/main")).builtBy(":26.2-fabric:compileJava"))
     compileOnly("maven.modrinth:iris:1.11.4+26.2-fabric") { isTransitive = false }
     compileOnly("org.antlr:antlr4-runtime:4.13.1")
     compileOnly("io.github.douira:glsl-transformer:3.0.0-pre3")

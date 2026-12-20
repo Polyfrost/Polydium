@@ -8,7 +8,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinLevelRenderer.
  import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
  import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
  import com.llamalad7.mixinextras.sugar.Local;
-@@ -19,27 +18,26 @@ import org.polyfrost.polydium.iris.NeoLambdas;
+@@ -19,26 +18,26 @@ import org.polyfrost.polydium.iris.NeoLambdas;
  import org.polyfrost.polydium.iris.apiimpl.IrisApiV0Impl;
  import org.polyfrost.polydium.iris.compat.dh.DHCompat;
  import org.polyfrost.polydium.iris.gl.IrisRenderSystem;
@@ -21,7 +21,6 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinLevelRenderer.
  import org.polyfrost.polydium.iris.pipeline.WorldRenderingPipeline;
  import org.polyfrost.polydium.iris.uniforms.CapturedRenderingState;
  import org.polyfrost.polydium.iris.uniforms.IrisTimeUniforms;
--import org.polyfrost.polydium.iris.uniforms.SystemTimeUniforms;
 -import org.polyfrost.polydium.iris.vulkan.IrisVKProtection;
  import net.minecraft.ChatFormatting;
 +import net.minecraft.client.Camera;
@@ -40,7 +39,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinLevelRenderer.
  import net.minecraft.client.renderer.state.level.CameraRenderState;
  import net.minecraft.client.renderer.state.level.LevelRenderState;
  import net.minecraft.network.chat.Component;
-@@ -47,25 +45,29 @@ import net.minecraft.util.profiling.Profiler;
+@@ -46,28 +45,29 @@ import net.minecraft.util.profiling.Profiler;
  import org.joml.Matrix4f;
  import org.joml.Matrix4fc;
  import org.joml.Vector4f;
@@ -64,7 +63,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinLevelRenderer.
 -	private static final String RENDER_CLOUDS = "Lnet/minecraft/client/renderer/LevelRenderer;renderClouds" + "(Lcom/mojang/blaze3d/vertex/PoseStack;Lorg/joml/Matrix4f;FDDD)V";
 -	private static final String RENDER_WEATHER = "Lnet/minecraft/client/renderer/LevelRenderer;renderSnowAndRain" + "(Lnet/minecraft/client/renderer/LightTexture;FDDD)V";
 -	@Unique
--	private final Matrix4f iris$modelMatrix = new Matrix4f();
+-	private static int iris$worldFrames;
 +	private static final String RENDER_SKY = "Lnet/minecraft/client/renderer/LevelRenderer;renderSky(Lcom/mojang/blaze3d/vertex/PoseStack;Lorg/joml/Matrix4f;FLnet/minecraft/client/Camera;ZLjava/lang/Runnable;)V";
 +	private static final String RENDER_CLOUDS = "Lnet/minecraft/client/renderer/LevelRenderer;renderClouds(Lcom/mojang/blaze3d/vertex/PoseStack;Lorg/joml/Matrix4f;FDDD)V";
 +	private static final String RENDER_WEATHER = "Lnet/minecraft/client/renderer/LevelRenderer;renderSnowAndRain(Lnet/minecraft/client/renderer/LightTexture;FDDD)V";
@@ -72,11 +71,13 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinLevelRenderer.
 +	@Shadow
 +	@Final
 +	private Minecraft minecraft;
-+
+ 
+-	@Unique
+-	private final Matrix4f iris$modelMatrix = new Matrix4f();
  	@Unique
  	private WorldRenderingPipeline pipeline;
  	@Shadow
-@@ -76,10 +78,14 @@ public abstract class MixinLevelRenderer {
+@@ -78,10 +78,14 @@ public abstract class MixinLevelRenderer {
  	@Shadow
  	@Final
  	private LevelRenderState levelRenderState;
@@ -92,7 +93,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinLevelRenderer.
  	private boolean warned;
  	@Unique
  	private boolean disableFrustumCulling;
-@@ -99,7 +105,7 @@ public abstract class MixinLevelRenderer {
+@@ -101,7 +105,7 @@ public abstract class MixinLevelRenderer {
  		Iris.getPipelineManager().getPipeline().ifPresent(p -> p.setPhase(WorldRenderingPhase.NONE));
  	}
  
@@ -101,7 +102,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinLevelRenderer.
  	private void skip(CommandEncoder instance, GpuTexture texture, double v, Operation<Void> original) {
  		if (!IrisApiV0Impl.INSTANCE.isShaderPackInUse()) {
  			original.call(instance, texture, v);
-@@ -109,24 +115,17 @@ public abstract class MixinLevelRenderer {
+@@ -111,24 +115,17 @@ public abstract class MixinLevelRenderer {
  	// At this point we've ensured that Minecraft's main framebuffer is cleared.
  	// This is important or else very odd issues will happen with shaders that have a final pass that doesn't write to
  	// all pixels.
@@ -130,7 +131,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinLevelRenderer.
  		} else {
  			CapturedRenderingState.INSTANCE.setCloudTime(0);
  		}
-@@ -139,7 +138,7 @@ public abstract class MixinLevelRenderer {
+@@ -141,7 +138,7 @@ public abstract class MixinLevelRenderer {
  		pipeline.setPhase(WorldRenderingPhase.NONE);
  		IrisRenderSystem.backupAndDisableCullingState(pipeline.shouldDisableOcclusionCulling());
  
@@ -139,7 +140,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinLevelRenderer.
  			IrisRenderSystem.setPolygonMode(GL43C.GL_LINE);
  		}
  	}
-@@ -148,10 +147,8 @@ public abstract class MixinLevelRenderer {
+@@ -150,10 +147,8 @@ public abstract class MixinLevelRenderer {
  	// At this point we've ensured that Minecraft's main framebuffer is cleared.
  	// This is important or else very odd issues will happen with shaders that have a final pass that doesn't write to
  	// all pixels.
@@ -152,7 +153,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinLevelRenderer.
  		if (!(pipeline instanceof IrisRenderingPipeline)) {
  			return;
  		}
-@@ -166,27 +163,15 @@ public abstract class MixinLevelRenderer {
+@@ -168,27 +163,15 @@ public abstract class MixinLevelRenderer {
  		});
  	}
  
@@ -184,7 +185,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinLevelRenderer.
  			IrisRenderSystem.setPolygonMode(GL43C.GL_FILL);
  		}
  		pipeline.finalizeLevelRendering();
-@@ -194,39 +179,29 @@ public abstract class MixinLevelRenderer {
+@@ -196,39 +179,29 @@ public abstract class MixinLevelRenderer {
  
  		if (!warned) {
  			warned = true;
@@ -197,7 +198,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinLevelRenderer.
  
  		IrisRenderSystem.restoreCullingState();
  
--		if (SystemTimeUniforms.COUNTER.getAsInt() == 3) IrisVKProtection.weAreSafeNow();
+-		if (iris$worldFrames < 3 && ++iris$worldFrames == 3) IrisVKProtection.weAreSafeNow();
 -
  	}
  
@@ -238,7 +239,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinLevelRenderer.
  
  	// TODO IMS 1.21.2
  	//@ModifyVariable(method = "renderSky", at = @At(value = "HEAD"), index = 5, argsOnly = true)
-@@ -294,22 +269,21 @@ public abstract class MixinLevelRenderer {
+@@ -296,22 +269,21 @@ public abstract class MixinLevelRenderer {
  		pipeline.setPhase(WorldRenderingPhase.NONE);
  	}
  

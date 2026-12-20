@@ -18,16 +18,32 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/Iris.java b/src/main/java
  import org.polyfrost.polydium.iris.pbr.texture.PBRTextureManager;
  import org.polyfrost.polydium.iris.pipeline.GraphicsBackend;
  import org.polyfrost.polydium.iris.pipeline.IrisRenderingPipeline;
-@@ -677,7 +676,7 @@ public class Iris {
+@@ -236,6 +235,14 @@ public class Iris {
+ 			}
+ 		}
+ 
++		if (renderBackend == null) {
++			logger.warn("Shaders are disabled because the game fell back to OpenGL. Restart the game to use them");
++
++			setShadersDisabled();
++
++			return;
++		}
++
+ 		if (!irisConfig.areShadersEnabled()) {
+ 			logger.info("Shaders are disabled because enableShaders is set to false in iris.properties");
+ 
+@@ -677,7 +684,8 @@ public class Iris {
  
  	public static void initializeRenderBackend() {
  		GraphicsBackend.initialize(RenderSystem.getDevice());
 -		renderBackend = GraphicsBackend.isOpenGL() ? new GlRenderBackend() : new VulkanRenderBackend();
-+		renderBackend = new VulkanRenderBackend();
++		// Minecraft falls back to OpenGL when Vulkan fails to start
++		if (GraphicsBackend.isVulkan()) renderBackend = new VulkanRenderBackend();
  	}
  
  	public static RenderBackend getRenderBackend() {
-@@ -830,13 +829,13 @@ public class Iris {
+@@ -830,13 +838,13 @@ public class Iris {
  		updateChecker = new UpdateChecker(IRIS_VERSION);
  
  		reloadKeybind = IrisPlatformHelpers.getInstance().registerKeyBinding(

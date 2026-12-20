@@ -13,7 +13,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import org.polyfrost.polydium.compat.Mods;
 
 import java.lang.reflect.Field;
 
@@ -62,7 +61,7 @@ public final class IrisVulkan {
 
     public static void selectGraphicsApi(GraphicsApi value) {
         Minecraft mc = Minecraft.getInstance();
-        if (IrisVulkanGate.applied || VulkanActive.active || Mods.loaded("polydium-iris-vulkan") || value != GraphicsApi.VULKAN || !FabricLoader.getInstance().isModLoaded("iris")) {
+        if (IrisVulkanGate.applied || VulkanActive.active || IrisVulkanGate.PORT || value != GraphicsApi.VULKAN || !FabricLoader.getInstance().isModLoaded("iris")) {
             GraphicsApi.OPTION.set(value);
             return;
         }

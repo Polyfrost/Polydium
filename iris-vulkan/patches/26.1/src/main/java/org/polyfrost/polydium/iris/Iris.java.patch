@@ -76,7 +76,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/Iris.java b/src/main/java
  		} else if (wireframeKeybind.consumeClick()) {
  			if (irisConfig.areDebugOptionsEnabled() && minecraft.player != null && !Minecraft.getInstance().isLocalServer()) {
  				minecraft.player.sendSystemMessage(Component.literal("No cheating; wireframe only in singleplayer!"));
-@@ -375,8 +365,7 @@ public class Iris {
+@@ -383,8 +373,7 @@ public class Iris {
  
  	private static void handleException(Exception e) {
  		if (irisConfig.areDebugOptionsEnabled()) {
@@ -86,7 +86,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/Iris.java b/src/main/java
  		} else {
  			if (Minecraft.getInstance().player != null) {
  				Minecraft.getInstance().player.sendSystemMessage(
-@@ -435,7 +424,7 @@ public class Iris {
+@@ -443,7 +432,7 @@ public class Iris {
  			} else {
  				GLDebug.reloadDebugState();
  				GlDebug.enableDebugCallback(Minecraft.getInstance().options.glDebugVerbosity, false,
@@ -95,7 +95,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/Iris.java b/src/main/java
  				success = 1;
  			}
  		}
-@@ -791,30 +780,7 @@ public class Iris {
+@@ -800,30 +789,7 @@ public class Iris {
  		return getVersion().split("\\+")[0];
  	}
  
@@ -127,7 +127,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/Iris.java b/src/main/java
  	 * Called very early on in Minecraft initialization. At this point we *cannot* safely access OpenGL, but we can do
  	 * some very basic setup, config loading, and environment checks.
  	 *
-@@ -833,7 +799,7 @@ public class Iris {
+@@ -842,7 +808,7 @@ public class Iris {
  		toggleShadersKeybind = IrisPlatformHelpers.getInstance().registerKeyBinding(
  			new KeyMapping("polydium_iris.keybind.toggleShaders", InputConstants.Type.KEYSYM, InputConstants.KEY_K, irisKeybindCategory));
  		shaderpackScreenKeybind = IrisPlatformHelpers.getInstance().registerKeyBinding(

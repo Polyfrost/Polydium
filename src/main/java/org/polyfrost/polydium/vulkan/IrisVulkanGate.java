@@ -13,13 +13,19 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class IrisVulkanGate {
+  // The 26.x ports hook Sodium code that 0.9.1 and older don't have
+  public static final boolean PORT = Mods.loaded("polydium-iris-vulkan")/*? if >= 26.1 {*/ && !Mods.loadedBefore("sodium", "0.9.2-alpha")/*?}*/;
   public static boolean applied;
 
   private IrisVulkanGate() {
   }
 
   public static boolean placeholder() {
-    return applied && !Mods.loaded("polydium-iris-vulkan");
+    return applied && !PORT;
+  }
+
+  public static boolean portRuns() {
+    return applied && PORT;
   }
 
   public static void apply() {
