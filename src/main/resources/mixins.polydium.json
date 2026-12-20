@@ -644,6 +644,8 @@
     "client.perf.nuit.MixinNuitSkyDisc",
     //? if >= 1.21.10
     "client.perf.voxy.MixinVoxyShaderLoader",
+    //? if >= 26.2
+    "client.perf.voxy.MixinVoxySectionRenderer",
     //? if >= 1.21.10
     "client.perf.dh.MixinDhBlazeMetaRenderer",
     //? if >= 1.21.10

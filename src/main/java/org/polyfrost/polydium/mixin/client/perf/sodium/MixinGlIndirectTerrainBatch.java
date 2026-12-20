@@ -91,7 +91,6 @@ public abstract class MixinGlIndirectTerrainBatch implements SodiumGlIndirect.Ba
             prepared = SodiumGlIndirect.upload(commands, count * COMMAND_SIZE);
         }
 
-        SodiumGlIndirect.unbindParameterBuffer();
         context.getPass().drawIndexedIndirect(prepared, count);
         ci.cancel();
     }

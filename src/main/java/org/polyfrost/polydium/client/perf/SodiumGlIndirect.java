@@ -1,11 +1,8 @@
 package org.polyfrost.polydium.client.perf;
 
 import java.util.Locale;
-import org.lwjgl.opengl.GL;
 import org.lwjgl.opengl.GL15C;
 import org.lwjgl.opengl.GL40C;
-import org.lwjgl.opengl.GL46C;
-import org.lwjgl.opengl.GLCapabilities;
 import org.lwjgl.system.MemoryUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,8 +16,10 @@ import com.mojang.renderpearl.backend.opengl.GlStateManager;
 import it.unimi.dsi.fastutil.objects.ReferenceArrayList;
 //?} else {
 /*import java.util.Objects;
+import org.lwjgl.opengl.GL;
 import org.lwjgl.opengl.GL11C;
 import org.lwjgl.opengl.GL43C;
+import org.lwjgl.opengl.GLCapabilities;
 *///?}
 
 public final class SodiumGlIndirect {
@@ -29,7 +28,6 @@ public final class SodiumGlIndirect {
     private static final Logger LOGGER = LoggerFactory.getLogger("polydium/perf");
 
     private static int supported = -1;
-    private static int parameterBuffer = -1;
     private static long offset;
     private static long scratch;
     private static long scratchSize;
@@ -39,17 +37,6 @@ public final class SodiumGlIndirect {
 
     public static boolean allowsMultiDrawIndirect(boolean multiDrawIndirect, boolean nonZeroFirstInstance, String vendor) {
         return multiDrawIndirect && nonZeroFirstInstance && !isIntel(vendor);
-    }
-
-    public static void unbindParameterBuffer() {
-        if (parameterBuffer < 0) {
-            GLCapabilities caps = GL.getCapabilities();
-            parameterBuffer = caps.OpenGL46 || caps.GL_ARB_indirect_parameters ? 1 : 0;
-        }
-
-        if (parameterBuffer == 1) {
-            GL15C.glBindBuffer(GL46C.GL_PARAMETER_BUFFER, 0);
-        }
     }
 
     // Batched multidraw beat MDI on every Intel GPU tested (iGPUs and Arc A770) on both backends.
@@ -334,7 +321,6 @@ public final class SodiumGlIndirect {
         }
 
         GL15C.nglBufferSubData(GL40C.GL_DRAW_INDIRECT_BUFFER, offset, bytes, scratch);
-        unbindParameterBuffer();
         GL43C.nglMultiDrawElementsIndirect(mode, indexType, offset, size, 0);
         GL15C.glBindBuffer(GL40C.GL_DRAW_INDIRECT_BUFFER, 0);
         offset += bytes;
