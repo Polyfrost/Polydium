@@ -1058,6 +1058,8 @@
     //? if < 26.3
     //"client.compat.polytone.MixinPolytoneFluidExtraModifiers",
     "client.compat.flashback.MixinReplayUI",
+    //? if >= 1.21.11
+    "client.compat.flashback.MixinReplayMissingTags",
     //? if >= 26.2 && < 26.4
     //"client.compat.flashback.MixinFlashbackEmptyScissor",
     "client.compat.cwb.MixinCwbWindowedName",
