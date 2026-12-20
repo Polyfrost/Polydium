@@ -1,7 +1,7 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanCommandEncoder.java b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanCommandEncoder.java
 --- a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanCommandEncoder.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanCommandEncoder.java
-@@ -7,7 +7,7 @@ import com.mojang.blaze3d.buffers.GpuBuffer;
+@@ -8,7 +8,7 @@ import com.mojang.blaze3d.buffers.GpuBuffer;
  import org.polyfrost.polydium.vulkan.compat.GpuQueryPool;
  import org.polyfrost.polydium.vulkan.compat.RenderPassDescriptor;
  import com.mojang.blaze3d.textures.GpuTexture;
@@ -10,7 +10,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanCommandE
  import org.polyfrost.polydium.vulkan.VulkanCommandEncoder;
  import org.polyfrost.polydium.vulkan.VulkanDevice;
  import org.polyfrost.polydium.vulkan.VulkanGpuTextureView;
-@@ -61,7 +61,7 @@ public abstract class MixinVulkanCommandEncoder implements VulkanWorldPassAccess
+@@ -66,7 +66,7 @@ public abstract class MixinVulkanCommandEncoder implements VulkanWorldPassAccess
  		}
  	}
  
@@ -19,7 +19,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanCommandE
  	private void iris$beginRenderPass(VkCommandBuffer command, VkRenderingInfo rendering, Operation<Void> original) {
  		if (this.iris$creatingPass == null) {
  			original.call(command, rendering);
-@@ -70,7 +70,7 @@ public abstract class MixinVulkanCommandEncoder implements VulkanWorldPassAccess
+@@ -75,7 +75,7 @@ public abstract class MixinVulkanCommandEncoder implements VulkanWorldPassAccess
  		}
  	}
  
@@ -28,7 +28,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanCommandE
  	private void iris$beginLegacyRenderPass(VulkanCommandEncoder encoder, MemoryStack stack, RenderPassDescriptor descriptor,
  		VulkanGpuTextureView[] colors, RenderPassDescriptor.Attachment<OptionalDouble> depth, VkRect2D area, int width, int height,
  		Operation<Void> original) {
-@@ -88,7 +88,7 @@ public abstract class MixinVulkanCommandEncoder implements VulkanWorldPassAccess
+@@ -93,7 +93,7 @@ public abstract class MixinVulkanCommandEncoder implements VulkanWorldPassAccess
  		}
  	}
  

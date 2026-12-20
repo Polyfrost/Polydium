@@ -84,7 +84,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/IrisVKProtection.j
 +		System.exit(0);
  	}
  
- 	public static void onVKCrash() {
+-	public static void onVKCrash() {
 -		if (!Files.exists(IrisPlatformHelpers.getInstance().getGameDir().resolve("iris_vkcrash"))) {
 -			try {
 -				Files.writeString(IrisPlatformHelpers.getInstance().getGameDir().resolve("iris_vkcrash"), "1");
@@ -97,6 +97,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/IrisVKProtection.j
 -			} catch (IOException e) {
 -				throw new RuntimeException(e);
 -			}
++	public static synchronized void onVKCrash() {
 +		// Every Vulkan call after the first loss fails too.
 +		if (counted) return;
 +		counted = true;

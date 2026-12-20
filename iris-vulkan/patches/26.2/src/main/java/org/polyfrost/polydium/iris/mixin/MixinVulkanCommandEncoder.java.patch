@@ -1,7 +1,10 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanCommandEncoder.java b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanCommandEncoder.java
 --- a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanCommandEncoder.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanCommandEncoder.java
-@@ -3,15 +3,12 @@ package org.polyfrost.polydium.iris.mixin;
+@@ -1,17 +1,15 @@
+ package org.polyfrost.polydium.iris.mixin;
+ 
++import org.polyfrost.polydium.client.perf.VulkanDeferral;
  import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
  import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
  import com.llamalad7.mixinextras.sugar.Local;
@@ -23,7 +26,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanCommandE
  import org.polyfrost.polydium.iris.Iris;
  import org.polyfrost.polydium.iris.mixinterface.VulkanQueryPoolAccess;
  import org.polyfrost.polydium.iris.mixinterface.VulkanWorldPassAccess;
-@@ -23,10 +20,8 @@ import org.lwjgl.system.MemoryStack;
+@@ -23,10 +21,8 @@ import org.lwjgl.system.MemoryStack;
  import org.lwjgl.vulkan.VK10;
  import org.lwjgl.vulkan.VkCommandBuffer;
  import org.lwjgl.vulkan.VkDevice;
@@ -35,7 +38,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanCommandE
  import org.spongepowered.asm.mixin.Unique;
  import org.spongepowered.asm.mixin.injection.At;
  import org.spongepowered.asm.mixin.injection.Inject;
-@@ -39,13 +34,6 @@ import static org.lwjgl.vulkan.KHRSynchronization2.*;
+@@ -39,13 +35,6 @@ import static org.lwjgl.vulkan.KHRSynchronization2.*;
  // Minecraft owns command and pass lifetime; Iris only substitutes native begin/end for its own passes.
  @Mixin(VulkanCommandEncoder.class)
  public abstract class MixinVulkanCommandEncoder implements VulkanWorldPassAccess {
@@ -49,7 +52,20 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanCommandE
  	@Unique
  	private VulkanWorldCommands iris$worldPass;
  
-@@ -69,24 +57,15 @@ public abstract class MixinVulkanCommandEncoder implements VulkanWorldPassAccess
+@@ -61,32 +50,27 @@ public abstract class MixinVulkanCommandEncoder implements VulkanWorldPassAccess
+ 
+ 	@Override
+ 	public RenderPassBackend iris$createRenderPass(RenderPassDescriptor descriptor) {
++		VulkanDeferral.Host deferral = (Object) this instanceof VulkanDeferral.Host host ? host : null;
++		if (deferral != null) deferral.polydium$endSuspendedPass();
+ 		this.iris$creatingPass = descriptor;
+ 		try {
+-			return ((VulkanCommandEncoder) (Object) this).createRenderPass(descriptor);
++			RenderPassBackend pass = ((VulkanCommandEncoder) (Object) this).createRenderPass(descriptor);
++			if (deferral != null) deferral.polydium$forgetOpenPass();
++			return pass;
+ 		} finally {
+ 			this.iris$creatingPass = null;
  		}
  	}
  
@@ -82,7 +98,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanCommandE
  	}
  
  	@Inject(method = "createRenderPass", at = @At("HEAD"))
-@@ -111,7 +90,7 @@ public abstract class MixinVulkanCommandEncoder implements VulkanWorldPassAccess
+@@ -111,7 +95,7 @@ public abstract class MixinVulkanCommandEncoder implements VulkanWorldPassAccess
  		@Local(argsOnly = true) GpuQueryPool queries) {
  		var encoder = (VulkanCommandEncoder) (Object) this;
  		// not allowed in render pass?
@@ -91,7 +107,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanCommandE
  		((VulkanQueryPoolAccess) queries).iris$markWrite(first, ((VulkanCommandEncoderAccessor) encoder).iris$getCurrentSubmitIndex());
  	}
  
-@@ -132,7 +111,7 @@ public abstract class MixinVulkanCommandEncoder implements VulkanWorldPassAccess
+@@ -132,7 +116,7 @@ public abstract class MixinVulkanCommandEncoder implements VulkanWorldPassAccess
  	}
  
  	@Inject(method = {"writeToTexture", "copyBufferToTexture",
@@ -100,7 +116,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanCommandE
  		at = @At("HEAD"))
  	private void iris$syncImageTransfer(CallbackInfo ci, @Local(argsOnly = true) GpuTexture texture) {
  		if (this.iris$textures != null) {
-@@ -167,16 +146,16 @@ public abstract class MixinVulkanCommandEncoder implements VulkanWorldPassAccess
+@@ -167,16 +151,16 @@ public abstract class MixinVulkanCommandEncoder implements VulkanWorldPassAccess
  		this.iris$worldPass = pass;
  	}
  

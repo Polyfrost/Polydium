@@ -110,6 +110,8 @@ public final class VulkanDeferral {
 
         void polydium$sampled(GpuTextureView view);
 
+        void polydium$endSuspendedPass();
+
         void polydium$forgetOpenPass();
 
         void polydium$submitRenderPass();
@@ -345,7 +347,7 @@ public final class VulkanDeferral {
         }
     }
 
-    // Iris can swap a pass's attachments behind our back, so its pass must not be resumed later
+    // Iris passes do their own barriers and can swap attachments behind our back, so they never take part in suspend/resume
     public void forgetOpenPass() {
         this.openDescriptor = null;
     }
@@ -745,7 +747,7 @@ public final class VulkanDeferral {
         *///?}
     }
 
-    private void endSuspendedPass() {
+    public void endSuspendedPass() {
         VulkanRenderPass pass = this.suspendedPass;
         if (pass == null) {
             return;

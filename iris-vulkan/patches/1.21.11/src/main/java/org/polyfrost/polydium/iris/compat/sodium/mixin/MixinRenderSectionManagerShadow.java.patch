@@ -31,7 +31,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/Mixin
  import org.jetbrains.annotations.NotNull;
  import org.spongepowered.asm.mixin.Final;
  import org.spongepowered.asm.mixin.Mixin;
-@@ -28,193 +28,143 @@ import org.spongepowered.asm.mixin.injection.At;
+@@ -28,193 +28,140 @@ import org.spongepowered.asm.mixin.injection.At;
  import org.spongepowered.asm.mixin.injection.Inject;
  import org.spongepowered.asm.mixin.injection.Redirect;
  import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -52,13 +52,11 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/Mixin
 -
  	@Shadow(remap = false)
 -	private boolean needsRenderListUpdate;
--
++	private @NotNull Map<TaskQueueType, ArrayDeque<RenderSection>> taskLists;
+ 
 -	@Shadow(remap = false)
 -	private boolean needsGraphUpdate;
-+	private @NotNull Map<TaskQueueType, ArrayDeque<RenderSection>> taskLists;
-+	@Shadow
-+	private int lastUpdatedFrame;
- 
+-
 -	@Shadow(remap = false)
 -	private boolean cameraChanged;
 +	@Shadow
@@ -100,7 +98,6 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/Mixin
 -		throw new AssertionError();
 -	}
 +	private @NotNull Map<TaskQueueType, ArrayDeque<RenderSection>> shadowTaskLists = new EnumMap<>(TaskQueueType.class);
-+	private int lastUpdatedFrameShadow;
  
  	@Unique
 -	private void iris$swapToShadowRenderLists() {

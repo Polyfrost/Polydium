@@ -139,6 +139,11 @@ public abstract class MixinVulkanDeferralBackport implements VulkanDeferral.Host
     }
 
     @Override
+    public void polydium$endSuspendedPass() {
+        this.polydium$deferral.endSuspendedPass();
+    }
+
+    @Override
     public void polydium$forgetOpenPass() {
         this.polydium$deferral.forgetOpenPass();
     }

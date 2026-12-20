@@ -1,7 +1,7 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanWorldCommands.java b/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanWorldCommands.java
 --- a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanWorldCommands.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanWorldCommands.java
-@@ -1,22 +1,23 @@
+@@ -1,22 +1,22 @@
  package org.polyfrost.polydium.iris.vulkan;
  
 -import com.mojang.renderpearl.api.GpuFormat;
@@ -15,7 +15,6 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanWorldCommand
 -import com.mojang.renderpearl.backend.api.RenderPassBackend;
 -import com.mojang.renderpearl.backend.vulkan.VulkanConst;
 -import com.mojang.renderpearl.backend.vulkan.VulkanGpuBuffer;
-+import org.polyfrost.polydium.client.perf.VulkanDeferral;
 +import com.mojang.blaze3d.GpuFormat;
 +import com.mojang.blaze3d.buffers.GpuBuffer;
 +import com.mojang.blaze3d.buffers.GpuBufferSlice;
@@ -37,7 +36,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanWorldCommand
  import org.polyfrost.polydium.iris.backend.WorldPassCommands;
  import org.polyfrost.polydium.iris.mixinterface.VulkanWorldPassAccess;
  import org.lwjgl.PointerBuffer;
-@@ -34,6 +35,8 @@ import org.lwjgl.vulkan.VkViewport;
+@@ -34,6 +34,8 @@ import org.lwjgl.vulkan.VkViewport;
  import java.nio.ByteBuffer;
  import java.nio.IntBuffer;
  import java.util.List;
@@ -46,7 +45,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanWorldCommand
  
  import static org.polyfrost.polydium.iris.vulkan.VulkanChecks.check;
  
-@@ -85,7 +88,11 @@ public class VulkanWorldCommands extends ForwardingRenderPass implements WorldPa
+@@ -85,7 +87,11 @@ public class VulkanWorldCommands extends ForwardingRenderPass implements WorldPa
  	}
  
  	@Override
@@ -59,7 +58,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanWorldCommand
  	}
  
  	@Override
-@@ -95,7 +102,11 @@ public class VulkanWorldCommands extends ForwardingRenderPass implements WorldPa
+@@ -95,7 +101,11 @@ public class VulkanWorldCommands extends ForwardingRenderPass implements WorldPa
  	}
  
  	@Override
@@ -72,14 +71,13 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanWorldCommand
  	}
  
  	@Override
-@@ -106,11 +117,19 @@ public class VulkanWorldCommands extends ForwardingRenderPass implements WorldPa
+@@ -106,11 +116,18 @@ public class VulkanWorldCommands extends ForwardingRenderPass implements WorldPa
  
  	@Override
  	public void setAttachments(List<GpuTextureView> colors, GpuTextureView depth, RenderArea area) {
 -		var descriptor = RenderBackend.describeRenderPass(this.descriptor.label(), colors, depth, area);
 +
  		try (var stack = MemoryStack.stackPush()) {
-+			if ((Object) VulkanCommandBridge.encoder() instanceof VulkanDeferral.Host host) host.polydium$forgetOpenPass();
  			VK10.vkCmdEndRenderPass(VulkanCommandBridge.commandBuffer());
 +			var builder = RenderPassDescriptor.create(this.descriptor.label()).withRenderArea(area);
 +			for (var color : colors) {
