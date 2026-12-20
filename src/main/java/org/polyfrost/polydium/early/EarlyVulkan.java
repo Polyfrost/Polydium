@@ -633,7 +633,7 @@ public final class EarlyVulkan implements LanguageAdapter {
         Properties iris = new Properties();
         try (InputStream in = Files.newInputStream(FabricLoader.getInstance().getConfigDir().resolve("iris.properties"))) {
             iris.load(in);
-        } catch (IOException ignored) {
+        } catch (IOException | IllegalArgumentException ignored) {
         }
         return iris;
     }

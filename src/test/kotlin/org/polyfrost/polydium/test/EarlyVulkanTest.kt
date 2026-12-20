@@ -648,6 +648,10 @@ class EarlyVulkanTest {
 
         assertTrue(EarlyVulkan.irisPackPicked())
         assertFalse(EarlyVulkan.irisShadersOn())
+
+        Files.writeString(irisConfig, "shaderPack=\\u12\n")
+
+        assertFalse(EarlyVulkan.irisPackPicked())
     }
 
     @Test

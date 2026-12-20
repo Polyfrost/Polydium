@@ -91,8 +91,7 @@ public final class VulkanPrompt {
             String key = "polydium.backendSwitch." + switchedTo;
             Identifier image = Identifier.fromNamespaceAndPath("polydium", "textures/gui/graphics_api_" + (switchedTo.equals("vulkan") ? "opengl" : "vulkan") + ".png");
             boolean wayBack = confirmShaders;
-            boolean shadersWork = !EarlyVulkan.irisShadersOn() || IrisShaders.packInUse();
-            String message = !wayBack ? key : shadersWork ? "polydium.shadersPrompt.switched" : "polydium.shadersPrompt.failed";
+            String message = !wayBack || !EarlyVulkan.irisShadersOn() ? key : IrisShaders.packInUse() ? "polydium.shadersPrompt.switched" : "polydium.shadersPrompt.failed";
             switchedTo = null;
             recordBackend(backend);
             mc/*? if >= 26.2 {*/.gui/*?}*/.setScreen(new ConfirmScreen(ok -> mc/*? if >= 26.2 {*/.gui/*?}*/.setScreen(null),
