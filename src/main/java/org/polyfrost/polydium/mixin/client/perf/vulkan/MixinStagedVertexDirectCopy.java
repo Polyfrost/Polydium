@@ -19,6 +19,7 @@ import org.lwjgl.system.MemoryUtil;
 import org.polyfrost.polydium.client.PolydiumToggles;
 import org.polyfrost.polydium.client.perf.GlSubData;
 import org.polyfrost.polydium.client.perf.VertexCopy;
+import org.slf4j.LoggerFactory;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -35,6 +36,10 @@ import java.util.List;
 
 @Mixin(StagedVertexBuffer.class)
 public abstract class MixinStagedVertexDirectCopy implements VertexCopy.Owner {
+    // Declared before the instance fields: a static initialiser after them makes Mixin drop their initialisers.
+    @Unique
+    private static final String POLYDIUM$STAGING_MODE = System.getProperty("polydium.stagedUploads", "auto");
+
     @Unique
     private final VertexCopy polydium$vertexCopy = new VertexCopy();
 
@@ -45,17 +50,26 @@ public abstract class MixinStagedVertexDirectCopy implements VertexCopy.Owner {
     private static final int POLYDIUM$SUBDATA_MAX_BYTES = 16 * 1024;
 
     @Unique
-    private static final int POLYDIUM$STAGED_MIN_BYTES = 256 * 1024;
-
-    @Shadow
-    @Final
-    private StagedVertexBuffer.GpuBufferPool stagingGpuBufferPool;
-
-    @Unique
     private GpuBufferSlice.MappedView polydium$vertexView;
 
     @Unique
     private ByteBuffer polydium$subDataStaging;
+
+    @Unique
+    private static final int POLYDIUM$STAGED_MIN_BYTES = 256 * 1024;
+
+    @Unique
+    private static final int POLYDIUM$PROBE_MAX_BYTES = 256 * 1024;
+
+    @Unique
+    private static final int POLYDIUM$PROBE_MIN_BYTES = 64 * 1024;
+
+    @Unique
+    private static Boolean polydium$directSlow;
+
+    @Shadow
+    @Final
+    private StagedVertexBuffer.GpuBufferPool stagingGpuBufferPool;
 
     @Shadow
     private static CompactVectorArray decodeSortingPoints(StagedVertexBuffer.Draw draw) {
@@ -71,7 +85,8 @@ public abstract class MixinStagedVertexDirectCopy implements VertexCopy.Owner {
         }
         boolean staged = vertexGpuBuffer instanceof VulkanGpuBuffer.Direct
             && vertexBufferSize + indexBufferSize > POLYDIUM$STAGED_MIN_BYTES
-            && device.getDeviceInfo().type() == DeviceType.DISCRETE;
+            && device.getDeviceInfo().type() == DeviceType.DISCRETE
+            && polydium$directWritesSlow(vertexGpuBuffer, vertexBufferSize);
         if (PolydiumToggles.backgroundVertexCopy && VertexCopy.isLevelPrepare() && vertexGpuBuffer instanceof VulkanGpuBuffer.Direct) {
             this.polydium$queueCopies(device, draws, vertexGpuBuffer, indexGpuBuffer, vertexBufferSize, indexBufferSize, staged);
             return;
@@ -91,6 +106,44 @@ public abstract class MixinStagedVertexDirectCopy implements VertexCopy.Owner {
         try (GpuBufferSlice.MappedView view = indexGpuBuffer == null ? null : indexGpuBuffer.slice(0L, indexBufferSize).map(false, true)) {
             polydium$writeIndices(draws, view == null ? null : view.data());
         }
+    }
+
+    @Unique
+    private static boolean polydium$directWritesSlow(GpuBuffer vertexGpuBuffer, int vertexBufferSize) {
+        if ("on".equals(POLYDIUM$STAGING_MODE))
+            return true;
+
+        if ("off".equals(POLYDIUM$STAGING_MODE))
+            return false;
+
+        Boolean slow = polydium$directSlow;
+
+        if (slow != null)
+            return slow;
+
+        int length = Math.min(vertexBufferSize, POLYDIUM$PROBE_MAX_BYTES);
+
+        if (length < POLYDIUM$PROBE_MIN_BYTES)
+            return false;
+
+        long best = Long.MAX_VALUE;
+
+        try (GpuBufferSlice.MappedView view = vertexGpuBuffer.slice(0L, length).map(false, true)) {
+            long address = MemoryUtil.memAddress(view.data());
+
+            for (int pass = 0; pass < 3; pass++) {
+                long start = System.nanoTime();
+
+                MemoryUtil.memSet(address, 0, length);
+                best = Math.min(best, System.nanoTime() - start);
+            }
+        }
+
+        // Writes under 1 GB/s (1 byte per ns) are slow enough that a system memory copy plus a GPU copy wins.
+        polydium$directSlow = slow = best > length;
+        LoggerFactory.getLogger("polydium/vulkan").info("Direct vertex writes ran at {} GB/s, staging large uploads: {}", String.format("%.2f", (double) length / best), slow);
+
+        return slow;
     }
 
     @Unique
@@ -145,13 +198,13 @@ public abstract class MixinStagedVertexDirectCopy implements VertexCopy.Owner {
         if (this.polydium$vertexView != null)
             throw new IllegalStateException("The previous vertex upload has not finished");
 
-        VertexCopy.track(this);
-
         GpuBuffer stagingBuffer = staged ? this.stagingGpuBufferPool.acquire(device, vertexBufferSize + indexBufferSize) : null;
 
         this.polydium$vertexView = (staged ? stagingBuffer : vertexGpuBuffer).slice(0L, vertexBufferSize).map(false, true);
 
         try {
+            VertexCopy.track(this);
+
             ByteBuffer vertices = this.polydium$vertexView.data();
 
             this.polydium$vertexCopy.begin();
@@ -171,13 +224,12 @@ public abstract class MixinStagedVertexDirectCopy implements VertexCopy.Owner {
 
             this.polydium$vertexCopy.seal();
 
-            CommandEncoder encoder = staged ? device.createCommandEncoder() : null;
+            if (indexGpuBuffer == null) {
+                if (staged)
+                    device.createCommandEncoder().copyToBuffer(stagingBuffer.slice(0L, vertexBufferSize), vertexGpuBuffer.slice(0L, vertexBufferSize));
 
-            if (staged)
-                encoder.copyToBuffer(stagingBuffer.slice(0L, vertexBufferSize), vertexGpuBuffer.slice(0L, vertexBufferSize));
-
-            if (indexGpuBuffer == null)
                 return;
+            }
 
             GpuBufferSlice indexTarget = staged ? stagingBuffer.slice(vertexBufferSize, indexBufferSize) : indexGpuBuffer.slice(0L, indexBufferSize);
 
@@ -197,8 +249,12 @@ public abstract class MixinStagedVertexDirectCopy implements VertexCopy.Owner {
                 }
             }
 
-            if (staged)
+            if (staged) {
+                CommandEncoder encoder = device.createCommandEncoder();
+
+                encoder.copyToBuffer(stagingBuffer.slice(0L, vertexBufferSize), vertexGpuBuffer.slice(0L, vertexBufferSize));
                 encoder.copyToBuffer(indexTarget, indexGpuBuffer.slice(0L, indexBufferSize));
+            }
         } catch (Throwable thrown) {
             try {
                 this.polydium$finishVertexCopy();
