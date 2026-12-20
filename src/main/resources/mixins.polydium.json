@@ -252,6 +252,15 @@
     "client.perf.iris.MixinIrisVulkanRawCommands",
     //? if iris && >= 26.3
     "client.perf.iris.MixinIrisShaderSourceLocale",
+    //? if iris && >= 26.3 && < 26.4 {
+    /*"client.perf.iris.MixinIrisAmdPipelineLibraries",
+    "client.perf.iris.MixinIrisTerrainShaderPhases",
+    "client.perf.iris.MixinIrisVkProtectionCrash",
+    "client.perf.iris.MixinIrisVkProtectionReset",
+    "client.perf.iris.MixinIrisVkProtectionStart",
+    "client.perf.iris.MixinIrisWrappedTypeBatching",
+    "client.perf.iris.PreparedRenderTypeNameAccessor",
+    *///?}
     //? if iris && = 26.2 {
     /*"client.perf.iris.MixinIrisVkOnlyApi",
     "client.perf.iris.MixinIrisVkOnlyApiConfig",

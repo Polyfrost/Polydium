@@ -595,6 +595,12 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         if ((mixinClassName.endsWith("MixinIrisUppercasePaths") || mixinClassName.endsWith("MixinIrisForeignProgramBind") || mixinClassName.contains(".MixinIrisVkOnly")) && !Mods.loaded("iris"))
             return false;
 
+        //? if >= 26.3 && < 26.4 {
+        /*if (mixinClassName.contains(".MixinIrisVkProtection") && (!Mods.loaded("iris")
+                || PolydiumMixinPlugin.class.getClassLoader().getResource("net/irisshaders/iris/vulkan/IrisVKProtection.class") != null))
+            return false;
+        *///?}
+
         if (mixinClassName.endsWith("MixinBlocksParallelCache") && Mods.loaded("modernfix")
                 && PolydiumMixinPlugin.class.getClassLoader().getResource("org/embeddedt/modernfix/common/mixin/perf/reduce_blockstate_cache_rebuilds/BlocksMixin.class") != null)
             return false;
