@@ -4,6 +4,9 @@ package org.polyfrost.polydium.mixin.client.perf.opengl;
 /*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.renderpearl.backend.opengl.GlTransientMemory;
+import net.minecraft.client.Minecraft;
+import org.lwjgl.opengl.GL33C;
+import org.lwjgl.sdl.SDLVideo;
 import org.polyfrost.polydium.client.perf.GlMinimized;
 import org.polyfrost.polydium.client.perf.GlStalledSubmit;
 import org.slf4j.Logger;
@@ -28,9 +31,19 @@ public abstract class MixinGlStalledSubmit implements GlStalledSubmit.Encoder {
     @Unique
     private static final long polydium$RESTORE_GRACE = 2_000_000_000L;
 
+    @Unique
+    private static final long polydium$SLOW_WAIT_LOG = 5_000_000_000L;
+
     @Shadow
     @Final
     private GlTransientMemory transientMemory;
+
+    @Shadow
+    @Final
+    private long[] fences;
+
+    @Unique
+    private int polydium$restoreSwaps;
 
     @Unique
     private long polydium$stalledIndex = -1L;
@@ -52,10 +65,8 @@ public abstract class MixinGlStalledSubmit implements GlStalledSubmit.Encoder {
         if (this.polydium$stalledIndex < 0L)
             return;
 
-        while (!this.awaitSubmit(this.polydium$stalledIndex, polydium$WAIT_SLICE)) {
-        }
-
-        this.polydium$completeStalledSubmit();
+        while (!this.polydium$finishStalledSubmit())
+            this.awaitSubmit(this.polydium$stalledIndex, polydium$WAIT_SLICE);
     }
 
     @WrapOperation(method = "submit", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/opengl/GlCommandEncoder;awaitSubmit(JJ)Z"))
@@ -64,10 +75,17 @@ public abstract class MixinGlStalledSubmit implements GlStalledSubmit.Encoder {
             return original.call(encoder, index, timeout);
 
         long start = System.nanoTime();
+        long nextLog = start + polydium$SLOW_WAIT_LOG;
 
         while (!original.call(encoder, index, polydium$WAIT_SLICE)) {
-            if (!GlMinimized.isMinimized())
+            if (!GlMinimized.isMinimized()) {
+                long now = System.nanoTime();
+                if (now >= nextLog) {
+                    nextLog = now + polydium$SLOW_WAIT_LOG;
+                    polydium$LOGGER.warn("GPU has not finished frame {} for {} ms, window is not minimized", index, (now - start) / 1_000_000L);
+                }
                 continue;
+            }
 
             this.polydium$stalledIndex = index;
             this.polydium$stalledAt = start;
@@ -88,37 +106,45 @@ public abstract class MixinGlStalledSubmit implements GlStalledSubmit.Encoder {
 
     @Override
     public boolean polydium$finishStalledSubmit() {
-        if (!this.awaitSubmit(this.polydium$stalledIndex, 0L)) {
-            if (GlMinimized.isMinimized()) {
-                this.polydium$restored = false;
-                return false;
-            }
-
-            long now = System.nanoTime();
-            if (!this.polydium$restored) {
-                this.polydium$restored = true;
-                this.polydium$restoredAt = now;
-                polydium$LOGGER.warn("Window restored, GPU still has not finished frame {}", this.polydium$stalledIndex);
-            }
-
-            if (now - this.polydium$restoredAt < polydium$RESTORE_GRACE)
-                return false;
-
-            while (!this.awaitSubmit(this.polydium$stalledIndex, polydium$WAIT_SLICE)) {
-                if (GlMinimized.isMinimized()) {
-                    this.polydium$restored = false;
-                    return false;
-                }
-            }
+        if (this.awaitSubmit(this.polydium$stalledIndex, 0L)) {
+            this.polydium$completeStalledSubmit(this.polydium$restored
+                ? "GPU finished frame {} after {} ms and " + this.polydium$restoreSwaps + " swaps since restore, rendering resumes"
+                : "GPU finished frame {} after {} ms, rendering resumes");
+            return true;
         }
 
-        this.polydium$completeStalledSubmit();
+        if (GlMinimized.isMinimized()) {
+            this.polydium$restored = false;
+            return false;
+        }
+
+        long now = System.nanoTime();
+        if (!this.polydium$restored) {
+            this.polydium$restored = true;
+            this.polydium$restoredAt = now;
+            this.polydium$restoreSwaps = 0;
+            polydium$LOGGER.warn("Window restored, GPU still has not finished frame {}, swapping buffers to wake the driver", this.polydium$stalledIndex);
+        }
+
+        if (now - this.polydium$restoredAt < polydium$RESTORE_GRACE) {
+            this.polydium$restoreSwaps++;
+            SDLVideo.SDL_GL_SwapWindow(Minecraft.getInstance().getWindow().handle());
+            return false;
+        }
+
+        int slot = (int) (this.polydium$stalledIndex % 2L);
+        if (this.fences[slot] != 0L) {
+            GL33C.glDeleteSync(this.fences[slot]);
+            this.fences[slot] = 0L;
+        }
+
+        this.polydium$completeStalledSubmit("GPU still has not finished frame {} after {} ms and " + this.polydium$restoreSwaps + " swaps since restore, dropping its fence and resuming");
         return true;
     }
 
     @Unique
-    private void polydium$completeStalledSubmit() {
-        polydium$LOGGER.info("GPU finished frame {} after {} ms, rendering resumes", this.polydium$stalledIndex, (System.nanoTime() - this.polydium$stalledAt) / 1_000_000L);
+    private void polydium$completeStalledSubmit(String message) {
+        polydium$LOGGER.warn(message, this.polydium$stalledIndex, (System.nanoTime() - this.polydium$stalledAt) / 1_000_000L);
         this.polydium$stalledIndex = -1L;
         GlStalledSubmit.clear();
         this.transientMemory.rotate();
