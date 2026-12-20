@@ -1,5 +1,6 @@
 package org.polyfrost.polydium.test
 
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -28,5 +29,16 @@ class LegacyCoreShadersTest {
     @Test
     fun `ignores non-shader files`() {
         assertFalse(LegacyCoreShaders.isLegacy("shaders/post/blur.json", "{}"))
+    }
+
+    @Test
+    fun `falls back to the nearest pack below the top that is not legacy`() {
+        val legacy = "#version 330\nin vec3 Position;\n"
+        val modern = "layout(location = 0) in vec3 Position;\n"
+        val path = "shaders/core/gui.vsh"
+        assertEquals(1, LegacyCoreShaders.fallbackIndex(path, listOf(modern, modern, legacy)))
+        assertEquals(0, LegacyCoreShaders.fallbackIndex(path, listOf(modern, legacy, legacy)))
+        assertEquals(-1, LegacyCoreShaders.fallbackIndex(path, listOf(legacy, legacy)))
+        assertEquals(-1, LegacyCoreShaders.fallbackIndex(path, listOf(legacy)))
     }
 }
