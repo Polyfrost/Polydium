@@ -110,32 +110,27 @@ public final class LegacyCoreShaders {
         if (fallback != null) fallback.close();
     }
 
-    public static <R> Supplier<@Nullable R> compile(Identifier pipeline, ShaderSource source, Function<ShaderSource, Supplier<@Nullable R>> start) {
+    public static boolean hasFallback(ShaderSource source) {
+        return FALLBACKS.containsKey(source);
+    }
+
+    public static <R> Supplier<@Nullable R> retry(Identifier pipeline, ShaderSource source, Supplier<@Nullable R> first, Function<ShaderSource, @Nullable R> again) {
         Fallback fallback = FALLBACKS.get(source);
-        if (fallback == null) return start.apply(source);
-        Supplier<R> first = null;
-        RuntimeException failure = null;
-        try {
-            first = start.apply(source);
-        } catch (RuntimeException e) {
-            failure = e;
-        }
-        Supplier<R> started = first;
-        RuntimeException startFailure = failure;
         return () -> {
             R result = null;
-            RuntimeException error = startFailure;
-            if (started != null) {
-                try {
-                    result = started.get();
-                } catch (RuntimeException e) {
-                    error = e;
-                }
+            RuntimeException error = null;
+            try {
+                result = first.get();
+            } catch (RuntimeException e) {
+                error = e;
             }
-            if (result != null) return result;
+            if (result != null || fallback == null) {
+                if (error != null) throw error;
+                return result;
+            }
             ShaderManager.Configs configs = fallback.get();
             if (configs != null) {
-                result = start.apply(configs).get();
+                result = again.apply(configs);
                 if (result != null) {
                     LOGGER.warn("Shaders from resource pack(s) {} don't compile for pipeline {}, using the ones from the packs below them instead", fallback.replacement.packs(), pipeline);
                     return result;

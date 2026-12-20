@@ -13,6 +13,7 @@ import com.mojang.renderpearl.api.pipeline.RenderPassLayout;
 import com.mojang.renderpearl.api.pipeline.ShaderSource;
 import com.mojang.renderpearl.frontend.shaders.PipelineBuilder;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import java.util.concurrent.Executor;
 *///?}
 import com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline;
@@ -26,20 +27,24 @@ public abstract class MixinLegacyCoreShaderCompile {
     //? if >= 26.4 {
     @WrapMethod(method = "compilePipeline(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lcom/mojang/renderpearl/api/pipeline/RenderPassLayout$Subpass;Lcom/mojang/blaze3d/pipeline/ShaderSource;)Lcom/mojang/renderpearl/api/pipeline/CompiledRenderPipeline$Pending;")
     private CompiledRenderPipeline.Pending polydium$fallBackOnFailure(RenderPipeline pipeline, RenderPassLayout.Subpass subpass, ShaderSource source, Operation<CompiledRenderPipeline.Pending> original) {
-        Supplier<CompiledRenderPipeline> result = LegacyCoreShaders.compile(pipeline.getLocation(), source, src -> {
-            CompiledRenderPipeline.Pending pending = original.call(pipeline, subpass, src);
-            return pending::finishCompile;
-        });
+        CompiledRenderPipeline.Pending first = original.call(pipeline, subpass, source);
+        if (!LegacyCoreShaders.hasFallback(source)) return first;
+        Supplier<CompiledRenderPipeline> result = LegacyCoreShaders.retry(pipeline.getLocation(), source, first::finishCompile,
+                src -> original.call(pipeline, subpass, src).finishCompile());
         return result::get;
     }
     //?} else {
     /*@WrapMethod(method = "compilePipeline(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lcom/mojang/renderpearl/api/pipeline/ShaderSource;Ljava/util/concurrent/Executor;)Ljava/util/concurrent/CompletableFuture;")
     private CompletableFuture<CompiledRenderPipeline.Pending> polydium$fallBackOnFailure(RenderPipeline pipeline, ShaderSource source, Executor executor, Operation<CompletableFuture<CompiledRenderPipeline.Pending>> original) {
-        Supplier<CompiledRenderPipeline> result = LegacyCoreShaders.compile(pipeline.getLocation(), source, src -> {
-            CompletableFuture<CompiledRenderPipeline.Pending> pending = original.call(pipeline, src, executor);
-            return () -> pending.join().finishCompile();
+        CompletableFuture<CompiledRenderPipeline.Pending> first = original.call(pipeline, source, executor);
+        if (!LegacyCoreShaders.hasFallback(source)) return first;
+        return first.handle((pending, error) -> {
+            Supplier<CompiledRenderPipeline> result = LegacyCoreShaders.retry(pipeline.getLocation(), source, () -> {
+                if (error != null) throw error instanceof RuntimeException e ? e : new CompletionException(error);
+                return pending.finishCompile();
+            }, src -> original.call(pipeline, src, executor).join().finishCompile());
+            return result::get;
         });
-        return CompletableFuture.completedFuture(result::get);
     }
     *///?}
 }
