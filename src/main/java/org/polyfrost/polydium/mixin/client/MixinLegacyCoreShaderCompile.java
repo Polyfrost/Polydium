@@ -27,9 +27,16 @@ public abstract class MixinLegacyCoreShaderCompile {
     //? if >= 26.4 {
     @WrapMethod(method = "compilePipeline(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lcom/mojang/renderpearl/api/pipeline/RenderPassLayout$Subpass;Lcom/mojang/blaze3d/pipeline/ShaderSource;)Lcom/mojang/renderpearl/api/pipeline/CompiledRenderPipeline$Pending;")
     private CompiledRenderPipeline.Pending polydium$fallBackOnFailure(RenderPipeline pipeline, RenderPassLayout.Subpass subpass, ShaderSource source, Operation<CompiledRenderPipeline.Pending> original) {
-        CompiledRenderPipeline.Pending first = original.call(pipeline, subpass, source);
-        if (!LegacyCoreShaders.hasFallback(source)) return first;
-        Supplier<CompiledRenderPipeline> result = LegacyCoreShaders.retry(pipeline.getLocation(), source, first::finishCompile,
+        if (!LegacyCoreShaders.hasFallback(source)) return original.call(pipeline, subpass, source);
+        Supplier<CompiledRenderPipeline> first;
+        try {
+            first = original.call(pipeline, subpass, source)::finishCompile;
+        } catch (RuntimeException e) {
+            first = () -> {
+                throw e;
+            };
+        }
+        Supplier<CompiledRenderPipeline> result = LegacyCoreShaders.retry(pipeline.getLocation(), source, first,
                 src -> original.call(pipeline, subpass, src).finishCompile());
         return result::get;
     }

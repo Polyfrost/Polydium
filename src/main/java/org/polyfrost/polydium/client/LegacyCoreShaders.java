@@ -25,6 +25,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import java.util.function.Supplier;
 //?}
@@ -62,6 +63,7 @@ public final class LegacyCoreShaders {
         private final Replacement replacement;
         private final ResourceManager manager;
         private final Function<ResourceManager, ShaderManager.Configs> loader;
+        private final Set<Identifier> failed = ConcurrentHashMap.newKeySet();
         private ShaderManager.Configs configs;
         private boolean closed;
 
@@ -124,7 +126,7 @@ public final class LegacyCoreShaders {
             } catch (RuntimeException e) {
                 error = e;
             }
-            if (result != null || fallback == null) {
+            if (result != null || fallback == null || fallback.failed.contains(pipeline)) {
                 if (error != null) throw error;
                 return result;
             }
@@ -136,6 +138,7 @@ public final class LegacyCoreShaders {
                     return result;
                 }
             }
+            fallback.failed.add(pipeline);
             if (error != null) throw error;
             return null;
         };
