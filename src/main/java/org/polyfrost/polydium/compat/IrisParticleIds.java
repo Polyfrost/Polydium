@@ -27,6 +27,7 @@ public final class IrisParticleIds {
                     try {
                         ids = MethodHandles.privateLookupIn(storage, MethodHandles.lookup()).findVarHandle(storage, "iris$particleIds", int[].class);
                     } catch (ReflectiveOperationException ignored) {
+                        // an Iris version without per-particle ids: nothing to copy
                     }
                     resolved = true;
                 }

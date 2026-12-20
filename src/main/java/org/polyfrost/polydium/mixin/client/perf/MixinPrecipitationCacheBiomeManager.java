@@ -20,6 +20,7 @@ public class MixinPrecipitationCacheBiomeManager {
     @Final
     private BiomeManager.NoiseBiomeSource noiseBiomeSource;
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @WrapMethod(method = "getBiome")
     private Holder<Biome> polydium$cachedBiome(BlockPos pos, Operation<Holder<Biome>> original) {
         ClientLevel level = PrecipitationCache.activeLevel();
