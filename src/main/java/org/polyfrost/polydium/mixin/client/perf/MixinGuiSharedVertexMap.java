@@ -3,9 +3,9 @@ package org.polyfrost.polydium.mixin.client.perf;
 //? if >= 1.21.8 && < 26.2 {
 /*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.systems.CommandEncoder;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
+import com.mojang.renderpearl.api.commands.CommandEncoder;
 import net.minecraft.client.gui.render.GuiRenderer;
 import org.lwjgl.system.MemoryUtil;
 import org.polyfrost.polydium.client.perf.MappedSliceView;
@@ -25,7 +25,7 @@ public class MixinGuiSharedVertexMap {
     @Unique
     private final MappedSliceView polydium$slice = new MappedSliceView();
 
-    @WrapOperation(method = "recordDraws", require = 0, at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/CommandEncoder;mapBuffer(Lcom/mojang/blaze3d/buffers/GpuBufferSlice;ZZ)Lcom/mojang/blaze3d/buffers/GpuBuffer$MappedView;"))
+    @WrapOperation(method = "recordDraws", require = 0, at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/commands/CommandEncoder;mapBuffer(Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;ZZ)Lcom/mojang/renderpearl/api/buffers/GpuBuffer$MappedView;"))
     private GpuBuffer.MappedView polydium$sliceSharedMapping(CommandEncoder encoder, GpuBufferSlice slice, boolean read, boolean write, Operation<GpuBuffer.MappedView> original) {
         GpuBuffer buffer = slice.buffer();
         GpuBuffer.MappedView whole = this.polydium$mappings.get(buffer);

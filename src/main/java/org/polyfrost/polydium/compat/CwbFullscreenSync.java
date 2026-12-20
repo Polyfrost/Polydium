@@ -14,12 +14,13 @@ import java.nio.file.Path;
 
 public final class CwbFullscreenSync {
     public static final String EXCLUSIVE_KEY = "exclusiveFullscreen:";
+    public static final String SYNCED_KEY = "polydiumCwbSync:";
     private static final Logger LOGGER = LogUtils.getLogger();
 
     private static boolean broken;
     private static Object config;
     private static Method getMode, setMode, getPreferred, setPreferred;
-    private static Field windowPreferred;
+    private static Field windowPreferred, configFile;
     private static Object off, exclusive, borderless;
     private static Boolean startupExclusive;
     private static Boolean pendingFullscreen;
@@ -40,6 +41,8 @@ public final class CwbFullscreenSync {
             setPreferred = configClass.getMethod("setPreferredFullscreenMode", modeClass);
             windowPreferred = Window.class.getDeclaredField("preferredFullscreenMode");
             windowPreferred.setAccessible(true);
+            configFile = configClass.getDeclaredField("filePath");
+            configFile.setAccessible(true);
             off = Enum.valueOf((Class) modeClass, "OFF");
             exclusive = Enum.valueOf((Class) modeClass, "EXCLUSIVE");
             borderless = Enum.valueOf((Class) modeClass, "BORDERLESS");
@@ -57,15 +60,17 @@ public final class CwbFullscreenSync {
     }
 
     public static void applyOptions(Path optionsFile, boolean fullscreen) {
-        if (!Files.isRegularFile(optionsFile) || !init()) return;
+        if (!init()) return;
         try {
-            startupExclusive = readExclusive(optionsFile);
             Object preferred = getPreferred.invoke(config);
-            if (startupExclusive != null) {
-                if (startupExclusive) preferred = exclusive;
+            Boolean optionsExclusive = readExclusive(optionsFile);
+            if (optionsExclusive != null) {
+                if (optionsExclusive) preferred = exclusive;
                 else if (preferred == exclusive) preferred = borderless;
                 setPreferred.invoke(config, preferred);
             }
+            startupExclusive = preferred == exclusive;
+            if (!Files.isRegularFile(optionsFile)) return;
             Object mode = fullscreen ? preferred : off;
             if (getMode.invoke(config) != mode) setMode.invoke(config, mode);
             pendingFullscreen = fullscreen;
@@ -96,10 +101,19 @@ public final class CwbFullscreenSync {
         }
     }
 
-    private static Boolean readExclusive(Path optionsFile) throws IOException {
+    private static boolean cwbConfigSaved() throws IllegalAccessException {
+        String path = (String) configFile.get(config);
+        return path != null && Files.isRegularFile(Path.of(path));
+    }
+
+    private static Boolean readExclusive(Path optionsFile) throws IOException, IllegalAccessException {
+        if (!Files.isRegularFile(optionsFile)) return null;
+        Boolean value = null;
+        boolean synced = false;
         for (String line : Files.readAllLines(optionsFile, StandardCharsets.UTF_8)) {
-            if (line.startsWith(EXCLUSIVE_KEY)) return "true".equals(line.substring(EXCLUSIVE_KEY.length()).trim());
+            if (line.startsWith(EXCLUSIVE_KEY)) value = "true".equals(line.substring(EXCLUSIVE_KEY.length()).trim());
+            else if (line.startsWith(SYNCED_KEY)) synced = true;
         }
-        return null;
+        return synced || !cwbConfigSaved() ? value : null;
     }
 }

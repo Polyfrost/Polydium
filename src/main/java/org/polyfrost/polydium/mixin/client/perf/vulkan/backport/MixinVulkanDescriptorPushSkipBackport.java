@@ -33,10 +33,10 @@ public abstract class MixinVulkanDescriptorPushSkipBackport {
         method = {
             "drawIndexed(IIIII)V",
             "multiDrawIndexed(Ljava/nio/IntBuffer;III)V",
-            "drawIndexedIndirect(Lcom/mojang/blaze3d/buffers/GpuBufferSlice;I)V",
+            "drawIndexedIndirect(Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;I)V",
             "draw(IIII)V",
             "multiDraw(Ljava/nio/IntBuffer;III)V",
-            "drawIndirect(Lcom/mojang/blaze3d/buffers/GpuBufferSlice;I)V"
+            "drawIndirect(Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;I)V"
         },
         at = @At(value = "INVOKE", target = "Lorg/polyfrost/polydium/vulkan/VulkanRenderPass;pushDescriptors()V")
     )

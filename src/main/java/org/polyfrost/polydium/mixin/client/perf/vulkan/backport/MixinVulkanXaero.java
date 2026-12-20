@@ -1,6 +1,6 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan.backport;
 
-import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.renderpearl.api.textures.GpuTexture;
 import org.polyfrost.polydium.vulkan.VulkanActive;
 import org.polyfrost.polydium.vulkan.VulkanRenderPass;
 import org.polyfrost.polydium.vulkan.XaeroVulkan;

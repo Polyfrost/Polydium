@@ -23,8 +23,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 *///?}
 //? if >= 1.21.11 && < 26.2 {
-/*import com.mojang.renderpearl.api.pipeline.RenderPipeline;
-import net.minecraft.client.renderer.RenderPipelines;
+/*import com.mojang.blaze3d.pipeline.RenderPipeline;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderType;
 *///?} else if < 1.21.4 {
 /*import net.minecraft.client.renderer.GameRenderer;
@@ -69,7 +69,7 @@ public abstract class MixinOutlineScissorRenderType {
     @Shadow
     public abstract RenderPipeline pipeline();
 
-    @Inject(method = "draw", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/vertex/VertexFormat;uploadImmediateVertexBuffer(Ljava/nio/ByteBuffer;)Lcom/mojang/renderpearl/api/buffers/GpuBuffer;"))
+    @Inject(method = "draw", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/VertexFormat;uploadImmediateVertexBuffer(Ljava/nio/ByteBuffer;)Lcom/mojang/renderpearl/api/buffers/GpuBuffer;"))
     private void polydium$measureOutline(MeshData mesh, CallbackInfo ci) {
         if (PolydiumToggles.outlineScissor && this.isOutline()) {
             RenderPipeline pipeline = this.pipeline();

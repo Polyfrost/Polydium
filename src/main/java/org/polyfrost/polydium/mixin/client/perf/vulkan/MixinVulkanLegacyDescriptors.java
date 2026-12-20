@@ -1,7 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan;
 
-//? if >= 26.2 {
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+//? if >= 26.2 && < 26.4 {
+/*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.renderpearl.backend.vulkan.VulkanCommandEncoder;
 import com.mojang.renderpearl.backend.vulkan.VulkanDevice;
@@ -35,7 +35,7 @@ public abstract class MixinVulkanLegacyDescriptors {
         method = "pushDescriptors()V",
         at = @At(value = "INVOKE", target = "Lorg/lwjgl/vulkan/KHRPushDescriptor;vkCmdPushDescriptorSetKHR(Lorg/lwjgl/vulkan/VkCommandBuffer;IJILorg/lwjgl/vulkan/VkWriteDescriptorSet$Buffer;)V")
     )
-    private void polydium$bindDescriptorSet(VkCommandBuffer commandBuffer, int bindPoint, long layout, int set, VkWriteDescriptorSet.Buffer writes, Operation<Void> original) {
+    private void polydium$inline$bindDescriptorSet(VkCommandBuffer commandBuffer, int bindPoint, long layout, int set, VkWriteDescriptorSet.Buffer writes, Operation<Void> original) {
         if (((VulkanLegacyRendering.Device) this.device).polydium$pushDescriptors()) {
             original.call(commandBuffer, bindPoint, layout, set, writes);
             return;
@@ -51,4 +51,4 @@ public abstract class MixinVulkanLegacyDescriptors {
         }
     }
 }
-//?}
+*///?}

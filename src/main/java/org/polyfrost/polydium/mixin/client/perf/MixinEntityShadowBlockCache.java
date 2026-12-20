@@ -31,7 +31,7 @@ import org.spongepowered.asm.mixin.Mixin;
 public class MixinEntityShadowBlockCache {
     //? if >= 1.21.10 {
     @WrapMethod(method = "extractShadowPiece")
-    private void polydium$cachedShadowPiece(EntityRenderState state, Level level, float pow, BlockPos.MutableBlockPos pos, ChunkAccess chunk, Operation<Void> original) {
+    private void polydium$inline$cachedShadowPiece(EntityRenderState state, Level level, float pow, BlockPos.MutableBlockPos pos, ChunkAccess chunk, Operation<Void> original) {
         if (!RenderSystem.isOnRenderThread()) {
             original.call(state, level, pow, pos, chunk);
             return;
@@ -42,7 +42,7 @@ public class MixinEntityShadowBlockCache {
         }
         float powerAtDepth = pow - (float) (state.y - pos.getY()) * 0.5F;
         //? if >= 26.1 {
-        float alpha = Mth.clamp(powerAtDepth * 0.5F * Lightmap.getBrightness(level.dimensionType(), entry.brightness()), 0.0F, 1.0F);
+        float alpha = Math.clamp(powerAtDepth * 0.5F * Lightmap.getBrightness(level.dimensionType(), entry.brightness()), 0.0F, 1.0F);
         //?} else {
         /*float alpha = Mth.clamp(powerAtDepth * 0.5F * LightTexture.getBrightness(level.dimensionType(), entry.brightness()), 0.0F, 1.0F);
         *///?}
@@ -58,7 +58,7 @@ public class MixinEntityShadowBlockCache {
     }
 
     @WrapMethod(method = "renderBlockShadow")
-    private static void polydium$cachedBlockShadow(PoseStack.Pose pose, VertexConsumer buffer, ChunkAccess chunk, LevelReader level, BlockPos pos, double x, double y, double z, float radius, float pow, Operation<Void> original) {
+    private static void polydium$inline$cachedBlockShadow(PoseStack.Pose pose, VertexConsumer buffer, ChunkAccess chunk, LevelReader level, BlockPos pos, double x, double y, double z, float radius, float pow, Operation<Void> original) {
         if (!RenderSystem.isOnRenderThread()) {
             original.call(pose, buffer, chunk, level, pos, x, y, z, radius, pow);
             return;

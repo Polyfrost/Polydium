@@ -1,6 +1,6 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan.backport;
 
-import com.mojang.blaze3d.systems.GpuBackend;
+import com.mojang.renderpearl.api.device.GpuBackend;
 import net.minecraft.client.Minecraft;
 import org.polyfrost.polydium.client.VulkanAvailability;
 import org.polyfrost.polydium.vulkan.EssentialVulkan;

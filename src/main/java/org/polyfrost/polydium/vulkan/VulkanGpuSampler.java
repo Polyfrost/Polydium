@@ -1,8 +1,8 @@
 package org.polyfrost.polydium.vulkan;
 
 import com.mojang.blaze3d.textures.AddressMode;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuSampler;
+import com.mojang.renderpearl.api.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.GpuSampler;
 import java.nio.LongBuffer;
 import java.util.OptionalDouble;
 import org.lwjgl.system.MemoryStack;
