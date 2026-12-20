@@ -50,50 +50,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/element/ShaderPackSel
  		float transition = screen.listTransition.getAsFloat();
  		if (transition < 0.02f)
  			return;
-@@ -187,30 +188,28 @@ public class ShaderPackSelectionList extends IrisObjectSelectionList<ShaderPackS
- 		topButtonRow.allowEnableShadersButton = !names.isEmpty();
- 
- 		int index = 0;
--		String selectedName = Iris.getIrisConfig().getShaderPackName().orElse(null);
--		ShaderPackEntry selectedPack = null;
- 
- 		for (String name : names) {
- 			index++;
--			ShaderPackEntry entry = addPackEntry(index, name);
--			if (name.equals(selectedName)) {
--				selectedPack = entry;
--			}
--		}
--		if (selectedPack != null) {
--			setSelected(selectedPack);
--			setFocused(selectedPack);
--			centerScrollOn(selectedPack);
--			setApplied(selectedPack);
-+			addPackEntry(index, name);
- 		}
- 
- 		this.addLabelEntries(PACK_LIST_LABEL);
- 	}
- 
--	public ShaderPackEntry addPackEntry(int index, String name) {
-+	public void addPackEntry(int index, String name) {
- 		ShaderPackEntry entry = new ShaderPackEntry(index, this, name);
-+
-+		Iris.getIrisConfig().getShaderPackName().ifPresent(currentPackName -> {
-+			if (name.equals(currentPackName)) {
-+				setSelected(entry);
-+				setFocused(entry);
-+				centerScrollOn(entry);
-+				setApplied(entry);
-+			}
-+		});
-+
- 		this.addEntry(entry);
--		return entry;
- 	}
- 
- 	public void addLabelEntries(Component... lines) {
-@@ -256,14 +255,14 @@ public class ShaderPackSelectionList extends IrisObjectSelectionList<ShaderPackS
+@@ -256,14 +257,14 @@ public class ShaderPackSelectionList extends IrisObjectSelectionList<ShaderPackS
  		}
  
  		@Override
@@ -110,7 +67,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/element/ShaderPackSel
  		}
  	}
  
-@@ -289,7 +288,7 @@ public class ShaderPackSelectionList extends IrisObjectSelectionList<ShaderPackS
+@@ -289,7 +290,7 @@ public class ShaderPackSelectionList extends IrisObjectSelectionList<ShaderPackS
  		}
  
  		@Override
@@ -119,7 +76,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/element/ShaderPackSel
  			// Draw dividing line
  			int x = getContentX();
  			int y = getContentY();
-@@ -298,8 +297,7 @@ public class ShaderPackSelectionList extends IrisObjectSelectionList<ShaderPackS
+@@ -298,8 +299,7 @@ public class ShaderPackSelectionList extends IrisObjectSelectionList<ShaderPackS
  
  			GuiUtil.bindIrisWidgetsTexture();
  			GuiUtil.drawButton(guiGraphics, x - 2, y - 2, entryWidth, entryHeight + 2, isHovered, !allowEnableShadersButton);
@@ -129,7 +86,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/element/ShaderPackSel
  		}
  
  		private Component getEnableDisableLabel() {
-@@ -350,12 +348,11 @@ public class ShaderPackSelectionList extends IrisObjectSelectionList<ShaderPackS
+@@ -350,12 +350,11 @@ public class ShaderPackSelectionList extends IrisObjectSelectionList<ShaderPackS
  			}
  
  			@Override
@@ -144,7 +101,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/element/ShaderPackSel
  			}
  		}
  	}
-@@ -371,7 +368,7 @@ public class ShaderPackSelectionList extends IrisObjectSelectionList<ShaderPackS
+@@ -371,7 +370,7 @@ public class ShaderPackSelectionList extends IrisObjectSelectionList<ShaderPackS
  		}
  
  		@Override
@@ -153,7 +110,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/element/ShaderPackSel
  			// Draw dividing line
  			int x = getContentX();
  			int y = getContentY();
-@@ -380,7 +377,7 @@ public class ShaderPackSelectionList extends IrisObjectSelectionList<ShaderPackS
+@@ -380,7 +379,7 @@ public class ShaderPackSelectionList extends IrisObjectSelectionList<ShaderPackS
  
  			GuiUtil.bindIrisWidgetsTexture();
  			GuiUtil.drawButton(guiGraphics, x - 2, y - 2, entryWidth, entryHeight + 2, isHovered, !allowPressButton);
@@ -162,7 +119,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/element/ShaderPackSel
  		}
  
  		@Override
-@@ -440,7 +437,7 @@ public class ShaderPackSelectionList extends IrisObjectSelectionList<ShaderPackS
+@@ -440,7 +439,7 @@ public class ShaderPackSelectionList extends IrisObjectSelectionList<ShaderPackS
  		}
  
  		@Override
@@ -171,7 +128,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/element/ShaderPackSel
  			// Draw dividing line
  			int x = getContentX();
  			int y = getContentY();
-@@ -477,7 +474,7 @@ public class ShaderPackSelectionList extends IrisObjectSelectionList<ShaderPackS
+@@ -477,7 +476,7 @@ public class ShaderPackSelectionList extends IrisObjectSelectionList<ShaderPackS
  				color = 0xFFA2A2A2;
  			}
  

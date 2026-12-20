@@ -58,7 +58,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanWorldCommand
  	}
  
  	@Override
-@@ -95,22 +101,33 @@ public class VulkanWorldCommands extends ForwardingRenderPass implements WorldPa
+@@ -95,7 +101,11 @@ public class VulkanWorldCommands extends ForwardingRenderPass implements WorldPa
  	}
  
  	@Override
@@ -71,11 +71,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanWorldCommand
  	}
  
  	@Override
- 	public void bindPipeline(GraphicsPipeline pipeline) {
- 		this.pipeline = (VulkanGraphicsShader.Pipeline) pipeline;
--		this.pipeline.bind(VulkanCommandBridge.commandBuffer(), this.bindings);
-+		this.pipeline.bind(VulkanCommandBridge.commandBuffer(), !this.owned, this.bindings);
- 	}
+@@ -106,11 +116,18 @@ public class VulkanWorldCommands extends ForwardingRenderPass implements WorldPa
  
  	@Override
  	public void setAttachments(List<GpuTextureView> colors, GpuTextureView depth, RenderArea area) {
