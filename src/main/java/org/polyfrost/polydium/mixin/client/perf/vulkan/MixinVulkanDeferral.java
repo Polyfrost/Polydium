@@ -143,6 +143,26 @@ public abstract class MixinVulkanDeferral implements VulkanDeferral.Host {
     public void polydium$beginLegacyRenderPass(MemoryStack stack, RenderPassDescriptor descriptor, VkRect2D renderArea) {
         VulkanLegacyRendering.beginRenderPass(this.device, (VulkanCommandEncoder) (Object) this, this.currentCommandBuffer, descriptor, renderArea);
     }
+
+    @Override
+    public int polydium$transferSource(GpuTexture texture) {
+        return this.polydium$deferral.toTransferSource(texture);
+    }
+
+    @Override
+    public boolean polydium$readOnlySampling() {
+        return true;
+    }
+
+    @Override
+    public int polydium$sampledLayout(GpuTexture texture) {
+        return this.polydium$deferral.sampledLayout(texture);
+    }
+
+    @WrapOperation(method = "submitRenderPass", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/vulkan/VulkanCommandEncoder;memoryBarrier(Lorg/lwjgl/system/MemoryStack;)V"))
+    private void polydium$passEndBarrier(VulkanCommandEncoder encoder, MemoryStack stack, Operation<Void> original) {
+        VulkanDeferral.passEndBarrier(this.commandBuffer(), stack);
+    }
     *///?}
 
     @Inject(method = "commandBuffer", at = @At("HEAD"))
