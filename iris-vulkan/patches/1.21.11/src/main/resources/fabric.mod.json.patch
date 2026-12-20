@@ -1,7 +1,7 @@
 diff --git a/src/main/resources/fabric.mod.json b/src/main/resources/fabric.mod.json
 --- a/src/main/resources/fabric.mod.json
 +++ b/src/main/resources/fabric.mod.json
-@@ -29,6 +29,7 @@
+@@ -26,6 +26,7 @@
    "mixins": [
      "polydium-iris.json",
      "polydium-iris.fabric.json",
@@ -9,7 +9,7 @@ diff --git a/src/main/resources/fabric.mod.json b/src/main/resources/fabric.mod.
      "polydium-iris.vertexformat.json",
      "polydium-iris.bettermipmaps.json",
      "polydium-iris.compat.sodium.json",
-@@ -38,26 +39,23 @@
+@@ -35,26 +36,23 @@
    ],
    "accessWidener": "polydium-iris.accesswidener",
    "depends": {
@@ -39,4 +39,4 @@ diff --git a/src/main/resources/fabric.mod.json b/src/main/resources/fabric.mod.
 +      "net/minecraft/class_759": [
          "org/polyfrost/polydium/iris/mixinterface/ItemInHandInterface"
        ]
-     }
+     },

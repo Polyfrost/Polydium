@@ -29,25 +29,19 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/screen/ShaderPackScre
  		notifier.onNewFrame();
  		backgroundInit = 1.0f;
  
-@@ -174,9 +167,15 @@ public class ShaderPackScreen extends Screen implements HudHideable {
+@@ -174,9 +167,9 @@ public class ShaderPackScreen extends Screen implements HudHideable {
  			// only render dragged button from realtime settings, everything else is hidden
  			this.draggedButton.render(guiGraphics, mouseX, mouseY, delta, false);
  		} else if (!this.guiHidden) {
 -			super.extractRenderState(guiGraphics, mouseX, mouseY, delta);
 +			super.render(guiGraphics, mouseX, mouseY, delta);
-+
-+			if (optionMenuOpen && this.shaderOptionList != null) {
-+				this.shaderOptionList.render(guiGraphics, mouseX, mouseY, delta);
-+			} else {
-+				this.shaderPackList.render(guiGraphics, mouseX, mouseY, delta);
-+			}
  		} else {
 -			this.showHideButton.extractRenderState(guiGraphics, mouseX, mouseY, delta);
 +			this.showHideButton.render(guiGraphics, mouseX, mouseY, delta);
  		}
  
  		float previousHoverTimer = this.guiButtonHoverTimer;
-@@ -184,16 +183,16 @@ public class ShaderPackScreen extends Screen implements HudHideable {
+@@ -184,16 +177,16 @@ public class ShaderPackScreen extends Screen implements HudHideable {
  			this.guiButtonHoverTimer = 0.0f;
  		}
  
@@ -69,7 +63,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/screen/ShaderPackScre
  				}
  			}
  
-@@ -206,9 +205,9 @@ public class ShaderPackScreen extends Screen implements HudHideable {
+@@ -206,9 +199,9 @@ public class ShaderPackScreen extends Screen implements HudHideable {
  				// Draw panel
  				GuiUtil.drawPanel(guiGraphics, x, y, COMMENT_PANEL_WIDTH, panelHeight);
  				// Draw text
@@ -81,7 +75,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/screen/ShaderPackScre
  				}
  			}
  		}
-@@ -220,21 +219,21 @@ public class ShaderPackScreen extends Screen implements HudHideable {
+@@ -220,21 +213,21 @@ public class ShaderPackScreen extends Screen implements HudHideable {
  		TOP_LAYER_RENDER_QUEUE.clear();
  
  		if (this.developmentComponent != null) {

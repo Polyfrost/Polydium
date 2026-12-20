@@ -1,7 +1,7 @@
 diff --git a/src/main/resources/fabric.mod.json b/src/main/resources/fabric.mod.json
 --- a/src/main/resources/fabric.mod.json
 +++ b/src/main/resources/fabric.mod.json
-@@ -45,13 +45,13 @@
+@@ -42,13 +42,13 @@
        "com/mojang/blaze3d/pipeline/RenderTarget": [
          "org/polyfrost/polydium/iris/mixinterface/RenderTargetInterface"
        ],

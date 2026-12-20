@@ -117,7 +117,6 @@ meta["id"] = MOD_ID
 meta["name"] = "Polydium Iris Vulkan"
 meta["description"] = "Iris's Vulkan shader renderer, relocated for Polydium. Active only on Vulkan with Iris installed."
 meta["entrypoints"] = {
-    "modmenu": [GATE + ".ModMenuEntry"],
     "sodium:config_api_user": [GATE + ".SodiumConfigEntry"],
 }
 meta["mixins"] = [relocate_path(m) for m in meta["mixins"]] + ["polydium-iris.forward.json"]
@@ -126,6 +125,7 @@ meta["depends"] = {"fabricloader": meta["depends"]["fabricloader"]}
 meta.pop("breaks", None)
 meta["custom"].pop("mc-publish", None)
 meta["custom"].pop("sodium:options", None)
+meta["custom"]["modmenu"] = {"badges": ["library"], "parent": "polydium"}
 missing = [m for m in meta["mixins"][:-1] if m not in mixin_configs]
 if missing:
     sys.exit(f"fabric.mod.json lists missing mixin configs: {missing}")
