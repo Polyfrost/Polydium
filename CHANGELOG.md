@@ -1,5 +1,6 @@
 ## Unreleased changes
 - Fixed a "Network Protocol Error" when joining servers such as Hypixel with the F3 TPS line on, on Minecraft 26.4 (MC-313899)
+- Fixed some Flashback replays failing to open or getting stuck on the loading screen
 
 ## 1.4.48
 - Fixed a crash on startup with Cubes Without Borders on Vulkan on Minecraft 26.4.1
