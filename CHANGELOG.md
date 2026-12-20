@@ -1,4 +1,5 @@
 ## Unreleased changes
+- Fixed open screens being drawn twice after an in-game resource reload with Resource Pack Optimizer, which hid tooltips behind inventories and left OneConfig's menu blank
 - Fixed some Flashback replays failing to open or getting stuck on the loading screen
 
 ## 1.4.48
