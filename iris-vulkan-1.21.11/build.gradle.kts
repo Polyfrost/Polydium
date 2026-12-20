@@ -39,8 +39,8 @@ java {
 
 val headers = sourceSets.create("headers")
 sourceSets.main {
-    java.srcDir("src/forward/java")
-    resources.srcDir("src/forward/resources")
+    java.srcDir("../iris-vulkan/src/forward/java")
+    resources.srcDir("../iris-vulkan/src/forward/resources")
 }
 headers.compileClasspath += sourceSets.main.get().compileClasspath
 sourceSets.main { compileClasspath = headers.output + compileClasspath }

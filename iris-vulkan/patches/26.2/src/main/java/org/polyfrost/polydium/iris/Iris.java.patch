@@ -26,6 +26,15 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/Iris.java b/src/main/java
  import net.minecraft.ChatFormatting;
  import net.minecraft.SharedConstants;
  import net.minecraft.client.KeyMapping;
+@@ -211,7 +211,7 @@ public class Iris {
+ 	}
+ 
+ 	public static boolean shouldActivateWireframe() {
+-		return irisConfig.areDebugOptionsEnabled() && wireframeKeybind.isDown();
++		return GraphicsBackend.isOpenGL() && irisConfig.areDebugOptionsEnabled() && wireframeKeybind.isDown();
+ 	}
+ 
+ 	public static void toggleShaders(Minecraft minecraft, boolean enabled) throws IOException {
 @@ -236,6 +236,16 @@ public class Iris {
  			}
  		}
