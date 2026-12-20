@@ -17,7 +17,9 @@ import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
@@ -92,7 +94,7 @@ public final class LegacyCoreShaders {
         if (reloading != null) return reloading;
         Set<String> packs = new TreeSet<>();
         Map<Identifier, Resource> replaced = replaceLegacy(files, manager, packs);
-        PENDING.set(packs.isEmpty() ? null : new Replacement(replaced, packs));
+        PENDING.set(packs.isEmpty() ? null : new Replacement(inMemory(replaced), packs));
         return files;
     }
 
@@ -118,6 +120,21 @@ public final class LegacyCoreShaders {
             LOGGER.warn("Shaders from resource pack(s) {} don't compile for pipeline {}, using the ones from the packs below them instead", fallback.replacement.packs(), pipeline);
         }
         return result;
+    }
+
+    // The pack files may be closed by the time a pipeline first fails, so the fallback keeps its own copy.
+    private static Map<Identifier, Resource> inMemory(Map<Identifier, Resource> files) {
+        Map<Identifier, Resource> copy = new HashMap<>();
+        for (Map.Entry<Identifier, Resource> entry : files.entrySet()) {
+            Resource resource = entry.getValue();
+            try (InputStream in = resource.open()) {
+                byte[] bytes = in.readAllBytes();
+                copy.put(entry.getKey(), new Resource(resource.source(), () -> new ByteArrayInputStream(bytes)));
+            } catch (IOException e) {
+                LOGGER.error("Failed to read shader source at {}", entry.getKey(), e);
+            }
+        }
+        return copy;
     }
 
     private static Map<Identifier, Resource> replaceLegacy(Map<Identifier, Resource> files, ResourceManager manager, Set<String> packs) {
