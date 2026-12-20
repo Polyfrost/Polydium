@@ -246,6 +246,8 @@
     "client.perf.iris.MixinHandRenderer",
     //? if iris
     "client.perf.iris.MixinIrisReloadWithoutPack",
+    //? if iris && >= 1.21.11
+    "client.perf.iris.MixinShaderPackScreenVulkan",
     //? if iris
     "client.perf.iris.MixinIrisTimeUniforms",
     //? if iris && >= 1.21.11

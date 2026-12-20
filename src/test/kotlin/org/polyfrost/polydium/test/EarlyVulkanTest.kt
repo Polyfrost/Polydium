@@ -636,6 +636,21 @@ class EarlyVulkanTest {
     }
 
     @Test
+    fun pickedShaderPackCountsWhileShadersAreOff() {
+        Files.createDirectories(irisConfig.parent)
+        assertFalse(EarlyVulkan.irisPackPicked())
+        for (none in listOf("", "(internal)")) {
+            Files.writeString(irisConfig, "enableShaders=true\nshaderPack=$none\n")
+            assertFalse(EarlyVulkan.irisPackPicked(), none)
+        }
+
+        Files.writeString(irisConfig, "enableShaders=false\nshaderPack=BSL.zip\n")
+
+        assertTrue(EarlyVulkan.irisPackPicked())
+        assertFalse(EarlyVulkan.irisShadersOn())
+    }
+
+    @Test
     fun nonRenderStartupCrashRetriesVulkanOnce() {
         failAfterCrash(inputCrash)
 
