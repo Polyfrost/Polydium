@@ -1,0 +1,55 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/programs/ExtendedShader.java b/src/main/java/org/polyfrost/polydium/iris/pipeline/programs/ExtendedShader.java
+--- a/src/main/java/org/polyfrost/polydium/iris/pipeline/programs/ExtendedShader.java
++++ b/src/main/java/org/polyfrost/polydium/iris/pipeline/programs/ExtendedShader.java
+@@ -2,7 +2,6 @@ package org.polyfrost.polydium.iris.pipeline.programs;
+ 
+ import com.google.common.collect.ImmutableSet;
+ import com.mojang.blaze3d.systems.RenderSystem;
+-import com.mojang.blaze3d.GpuFormat;
+ import com.mojang.blaze3d.buffers.GpuBuffer;
+ import com.mojang.blaze3d.buffers.GpuBufferSlice;
+ import com.mojang.blaze3d.pipeline.RenderPipeline;
+@@ -12,6 +11,7 @@ import org.polyfrost.polydium.iris.Iris;
+ import org.polyfrost.polydium.iris.backend.FramebufferDescription;
+ import org.polyfrost.polydium.iris.backend.GraphicsPipeline;
+ import org.polyfrost.polydium.iris.backend.GraphicsShader;
++import org.polyfrost.polydium.iris.backend.IrisGpuFormats;
+ import org.polyfrost.polydium.iris.backend.IrisRenderPass;
+ import org.polyfrost.polydium.iris.backend.PipelineState;
+ import org.polyfrost.polydium.iris.backend.TextureViewAndSampler;
+@@ -37,6 +37,7 @@ import org.polyfrost.polydium.iris.uniforms.CommonUniforms;
+ import org.polyfrost.polydium.iris.uniforms.buffer.DrawUniforms;
+ import org.polyfrost.polydium.iris.vertices.IrisVertexFormats;
+ import org.lwjgl.system.MemoryStack;
++import org.polyfrost.polydium.vulkan.compat.GpuFormat;
+ 
+ import java.nio.ByteBuffer;
+ import java.util.ArrayList;
+@@ -262,7 +263,7 @@ public class ExtendedShader implements AutoCloseable {
+ 		var formats = Collections.unmodifiableList(new ArrayList<>(IrisVertexFormats.getExtendedFormats(pipeline)));
+ 		this.variants.forEach((phase, variant) -> {
+ 			var depth = this.parent.getWorldTargets().getFramebuffer(phase, this.name).getDepthView();
+-			GpuFormat depthFormat = depth == null ? null : depth.texture().getFormat();
++			GpuFormat depthFormat = depth == null ? null : IrisGpuFormats.of(depth.texture());
+ 			variant.pipelines.computeIfAbsent(new PipelineKey(pipeline, formats, depthFormat),
+ 				_ -> this.prepare(variant, pipeline, formats, phase, depthFormat, true));
+ 			if (depthFormat != null && phase != WorldRenderTargets.Phase.SHADOW) {
+@@ -317,14 +318,10 @@ public class ExtendedShader implements AutoCloseable {
+ 
+ 		if (this.blendOverride != null) {
+ 			blend = this.blendOverride.blendMode();
+-		} else if (vanilla.getColorTargetStates().length > 0) {
+-			var state = vanilla.getColorTargetStates()[0];
+-
+-			if (state != null && state.blendFunction().isPresent()) {
+-				var function = state.blendFunction().get();
+-				blend = new BlendMode(GlConst.toGl(function.color().sourceFactor()), GlConst.toGl(function.color().destFactor()),
+-					GlConst.toGl(function.alpha().sourceFactor()), GlConst.toGl(function.alpha().destFactor()));
+-			}
++		} else if (vanilla.getColorTargetState().blendFunction().isPresent()) {
++			var function = vanilla.getColorTargetState().blendFunction().get();
++			blend = new BlendMode(GlConst.toGl(function.sourceColor()), GlConst.toGl(function.destColor()),
++				GlConst.toGl(function.sourceAlpha()), GlConst.toGl(function.destAlpha()));
+ 		}
+ 
+ 		return blend;

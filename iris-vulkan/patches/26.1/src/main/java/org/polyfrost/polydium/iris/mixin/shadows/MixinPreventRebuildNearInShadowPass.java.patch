@@ -1,0 +1,30 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/shadows/MixinPreventRebuildNearInShadowPass.java b/src/main/java/org/polyfrost/polydium/iris/mixin/shadows/MixinPreventRebuildNearInShadowPass.java
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/shadows/MixinPreventRebuildNearInShadowPass.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/shadows/MixinPreventRebuildNearInShadowPass.java
+@@ -1,11 +1,16 @@
+ package org.polyfrost.polydium.iris.mixin.shadows;
+ 
+ import it.unimi.dsi.fastutil.objects.ObjectArrayList;
++import net.minecraft.client.Camera;
+ import net.minecraft.client.renderer.LevelRenderer;
+ import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;
++import net.minecraft.client.renderer.culling.Frustum;
+ import org.spongepowered.asm.mixin.Final;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.Shadow;
++import org.spongepowered.asm.mixin.injection.At;
++import org.spongepowered.asm.mixin.injection.Inject;
++import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+ 
+ /**
+  * Prevent nearby chunks from being rebuilt on the main thread in the shadow pass. Aside from causing FPS to tank,
+@@ -24,4 +29,9 @@ public abstract class MixinPreventRebuildNearInShadowPass {
+ 	@Final
+ 	private ObjectArrayList<SectionRenderDispatcher.RenderSection> visibleSections;
+ 
++	@Inject(method = "cullTerrain",
++		at = @At(value = "TAIL"))
++	private void iris$preventRebuildNearInShadowPass(Camera camera, Frustum frustum, boolean bl, CallbackInfo ci) {
++
++	}
+ }
