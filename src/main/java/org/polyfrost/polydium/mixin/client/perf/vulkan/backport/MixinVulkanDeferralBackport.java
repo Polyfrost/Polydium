@@ -98,6 +98,13 @@ public abstract class MixinVulkanDeferralBackport implements VulkanDeferral.Host
         return this.polydium$deferral.sampledLayout(texture);
     }
 
+    @WrapOperation(method = "submitRenderPass", at = @At(value = "INVOKE", target = "Lorg/polyfrost/polydium/vulkan/VulkanCommandEncoder;memoryBarrier(Lorg/lwjgl/system/MemoryStack;)V"))
+    private void polydium$passEndBarrier(VulkanCommandEncoder encoder, MemoryStack stack, Operation<Void> original) {
+        if (!VulkanDeferral.narrowPassEndBarrier(this.commandBuffer(), stack)) {
+            original.call(encoder, stack);
+        }
+    }
+
     @Shadow
     private void beginLegacyRenderPass(MemoryStack stack, RenderPassDescriptor descriptor, VulkanGpuTextureView[] colorTextures, RenderPassDescriptor.Attachment<OptionalDouble> depthAttachment, VkRect2D renderArea, int width, int height) {
         throw new AssertionError();

@@ -31,6 +31,7 @@ import org.polyfrost.polydium.vulkan.compat.RenderArea;
 import org.polyfrost.polydium.vulkan.compat.RenderPassDescriptor;
 *///?}
 import it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap;
+import net.fabricmc.loader.api.FabricLoader;
 import org.joml.Vector4f;
 import org.joml.Vector4fc;
 import org.polyfrost.polydium.client.perf.gpuprofile.GpuProfileFlag;
@@ -73,6 +74,8 @@ public final class VulkanDeferral {
     private static final long COLOR_ACCESS = KHRSynchronization2.VK_ACCESS_2_COLOR_ATTACHMENT_READ_BIT_KHR | KHRSynchronization2.VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT_KHR;
     private static final long DEPTH_STAGES = KHRSynchronization2.VK_PIPELINE_STAGE_2_EARLY_FRAGMENT_TESTS_BIT_KHR | KHRSynchronization2.VK_PIPELINE_STAGE_2_LATE_FRAGMENT_TESTS_BIT_KHR;
     private static final long DEPTH_ACCESS = KHRSynchronization2.VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_READ_BIT_KHR | KHRSynchronization2.VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT_KHR;
+
+    private static final boolean VITRAIL = FabricLoader.getInstance().isModLoaded("vitrail");
 
     private final Host host;
     private static int nvidia;
@@ -780,14 +783,15 @@ public final class VulkanDeferral {
     }
 
     /**
-     * Makes a finished pass's attachment writes visible to every later use. Nothing else is written inside a pass: there
-     * are no storage resources, and copies carry their own barrier. The source stages also wait for the pass's
-     * vertex and fragment reads, so a later upload cannot overtake them.
+     * Makes a finished pass's attachment writes visible to every later use. Nothing else is written inside a pass, since
+     * copies carry their own barrier and only Iris and Vitrail bind storage resources. The source stages also wait for
+     * the pass's vertex and fragment reads, so a later upload cannot overtake them.
+     *
+     * @return false if the pass needs the full barrier
      */
-    public static void passEndBarrier(VkCommandBuffer commandBuffer, MemoryStack stack) {
-        if (!notNvidia()) {
-            memoryBarrier(commandBuffer, stack);
-            return;
+    public static boolean narrowPassEndBarrier(VkCommandBuffer commandBuffer, MemoryStack stack) {
+        if (VITRAIL || !notNvidia()) {
+            return false;
         }
         boolean timed = GpuProfileFlag.ENABLED && GpuProfiler.beginFlush(commandBuffer, GpuProfiler.OP_BARRIER);
         VkMemoryBarrier2.Buffer memory = VkMemoryBarrier2.calloc(1, stack);
@@ -795,14 +799,15 @@ public final class VulkanDeferral {
         VulkanSync.pipelineBarrier(commandBuffer, VkDependencyInfo.calloc(stack).sType$Default().pMemoryBarriers(memory));
         if (timed)
             GpuProfiler.endFlush(commandBuffer);
+        return true;
     }
 
     private static void attachmentWrites(VkMemoryBarrier2 barrier) {
         barrier.sType$Default()
-            .srcStageMask(COLOR_STAGE | DEPTH_STAGES)
-            .srcAccessMask(KHRSynchronization2.VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT_KHR | KHRSynchronization2.VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT_KHR)
+            .srcStageMask(VITRAIL ? KHRSynchronization2.VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT_KHR : COLOR_STAGE | DEPTH_STAGES)
+            .srcAccessMask(VITRAIL ? KHRSynchronization2.VK_ACCESS_2_MEMORY_WRITE_BIT_KHR : KHRSynchronization2.VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT_KHR | KHRSynchronization2.VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT_KHR)
             .dstStageMask(KHRSynchronization2.VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT_KHR)
-            .dstAccessMask(COLOR_ACCESS | DEPTH_ACCESS | KHRSynchronization2.VK_ACCESS_2_SHADER_READ_BIT_KHR
+            .dstAccessMask(VITRAIL ? KHRSynchronization2.VK_ACCESS_2_MEMORY_READ_BIT_KHR | KHRSynchronization2.VK_ACCESS_2_MEMORY_WRITE_BIT_KHR : COLOR_ACCESS | DEPTH_ACCESS | KHRSynchronization2.VK_ACCESS_2_SHADER_READ_BIT_KHR
                 | KHRSynchronization2.VK_ACCESS_2_TRANSFER_READ_BIT_KHR | KHRSynchronization2.VK_ACCESS_2_TRANSFER_WRITE_BIT_KHR);
     }
 

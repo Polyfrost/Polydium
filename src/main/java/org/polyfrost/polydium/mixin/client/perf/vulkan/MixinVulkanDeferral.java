@@ -174,7 +174,9 @@ public abstract class MixinVulkanDeferral implements VulkanDeferral.Host {
 
     @WrapOperation(method = "submitRenderPass", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/vulkan/VulkanCommandEncoder;memoryBarrier(Lorg/lwjgl/system/MemoryStack;)V"))
     private void polydium$passEndBarrier(VulkanCommandEncoder encoder, MemoryStack stack, Operation<Void> original) {
-        VulkanDeferral.passEndBarrier(this.commandBuffer(), stack);
+        if (!VulkanDeferral.narrowPassEndBarrier(this.commandBuffer(), stack)) {
+            original.call(encoder, stack);
+        }
     }
 
     @Inject(method = "commandBuffer", at = @At("HEAD"))
