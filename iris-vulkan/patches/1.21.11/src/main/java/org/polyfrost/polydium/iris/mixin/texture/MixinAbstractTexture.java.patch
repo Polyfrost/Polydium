@@ -7,5 +7,5 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/texture/MixinAbstra
 -import com.mojang.blaze3d.platform.Transparency;
 +import org.polyfrost.polydium.iris.pathways.SkinRenderType.Transparency;
  import com.mojang.blaze3d.textures.GpuTexture;
- import org.polyfrost.polydium.iris.Iris;
  import org.polyfrost.polydium.iris.mixinterface.AbstractTextureExtended;
+ import org.polyfrost.polydium.iris.pbr.TextureTracker;
