@@ -22,7 +22,7 @@ import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.TryCatchBlockNode;
 import org.objectweb.asm.tree.TypeInsnNode;
 import org.objectweb.asm.tree.VarInsnNode;
-import com.bawnorton.mixinsquared.canceller.MixinCancellerRegistrar;
+import com.bawnorton.mixinsquared.adjuster.MixinAnnotationAdjusterRegistrar;
 import com.llamalad7.mixinextras.utils.MixinInternals;
 import org.spongepowered.asm.mixin.MixinEnvironment;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
@@ -640,19 +640,18 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
     }
 
     private static boolean kryptonE4mcConflict() {
-        return Mods.loaded("krypton") && Mods.loaded("e4mc");
+        return Mods.loaded("e4mc") && Mods.loadedBefore("krypton", "0.3.3");
     }
 
     @Override
     public void onLoad(String mixinPackage) {
         LunarGuard.check();
+        // e4mc and Krypton before 0.3.3 both redirect Crypt.getCipher in handleKey, so the second fails to apply and
+        // every login crashes. Krypton's redirect covers e4mc's case once it skips null keys (MixinKryptonNullSessionKey).
         //? if < 26.4 {
         /*if (kryptonE4mcConflict())
-            MixinCancellerRegistrar.register((targets, mixin) -> {
-                String name = mixin.replace('/', '.');
-                return name.equals("me.steinborn.krypton.mixin.shared.network.pipeline.encryption.ServerLoginPacketListenerImplMixin")
-                    || name.equals("me.steinborn.krypton.mixin.shared.network.pipeline.encryption.ServerLoginNetworkHandlerMixin");
-            });
+            MixinAnnotationAdjusterRegistrar.register((targets, mixin, handler, annotation) ->
+                mixin.replace('/', '.').equals("link.e4mc.mixin.ServerLoginPacketListenerImplMixin") && handler.name.equals("getCipher") ? null : annotation);
         *///?}
         MixinInternals.registerExtension(new StartupProtection());
         //? if >= 1.21.11 {

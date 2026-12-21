@@ -1063,7 +1063,7 @@
     //? if >= 26.2 && < 26.4
     //"client.compat.flashback.MixinFlashbackEmptyScissor",
     //? if < 26.4
-    //"client.compat.krypton.MixinKryptonE4mcLoginEncryption",
+    //"client.compat.krypton.MixinKryptonNullSessionKey",
     "client.compat.cwb.MixinCwbWindowedName",
     //? if >= 26.2
     "client.compat.cwb.MixinCwbVulkanBorderlessInstance",
