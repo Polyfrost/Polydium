@@ -592,6 +592,10 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.endsWith("MixinVulkanOwoBlur") && !Mods.loaded("owo"))
         return false;
 
+        if (mixinClassName.contains(".MixinIrisPaddedDrawBuffers") && (!Mods.loaded("iris")
+                || PolydiumMixinPlugin.class.getClassLoader().getResource("net/irisshaders/iris/opengl/GlGraphicsShader$Pipeline.class") == null))
+            return false;
+
         if ((mixinClassName.endsWith("MixinIrisUppercasePaths") || mixinClassName.endsWith("MixinIrisForeignProgramBind") || mixinClassName.contains(".MixinIrisVkOnly")) && !Mods.loaded("iris"))
             return false;
 
