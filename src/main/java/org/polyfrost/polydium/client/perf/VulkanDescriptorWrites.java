@@ -91,6 +91,9 @@ public final class VulkanDescriptorWrites {
     }
 
     public static void push(VkCommandBuffer commandBuffer, long pipelineLayout, int count, long writes) {
+        if (count == 0) {
+            return;
+        }
         KHRPushDescriptor.nvkCmdPushDescriptorSetKHR(commandBuffer, VK10.VK_PIPELINE_BIND_POINT_GRAPHICS, pipelineLayout, 0, count, writes);
     }
 

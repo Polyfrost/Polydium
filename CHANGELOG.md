@@ -1,4 +1,5 @@
 ## Unreleased changes
+- Fixed Polydium making an invalid Vulkan call with resource packs whose shaders use no uniforms, such as Fullbright UB's lightmap, which some drivers may crash on
 - Fixed some Flashback replays failing to open or getting stuck on the loading screen
 - Fixed a freeze when leaving a Flashback replay
 - Fixed the Subtract, Darken and Lighten blend modes of PolyCrosshair, PolyHitbox and OverflowParticles looking additive on Vulkan on Minecraft 1.21.11 and 26.1
