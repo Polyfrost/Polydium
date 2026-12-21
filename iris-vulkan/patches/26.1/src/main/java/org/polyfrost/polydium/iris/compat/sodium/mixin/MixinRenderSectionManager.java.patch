@@ -1,0 +1,14 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/MixinRenderSectionManager.java b/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/MixinRenderSectionManager.java
+--- a/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/MixinRenderSectionManager.java
++++ b/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/MixinRenderSectionManager.java
+@@ -12,7 +12,9 @@ import org.spongepowered.asm.mixin.injection.Redirect;
+ 
+ @Mixin(RenderSectionManager.class)
+ public class MixinRenderSectionManager {
+-	@ModifyArg(method = "<init>", remap = false, at = @At(value = "INVOKE", target = "Lnet/caffeinemc/mods/sodium/client/render/chunk/DefaultChunkRenderer;<init>(Lnet/caffeinemc/mods/sodium/client/render/chunk/vertex/format/ChunkVertexType;)V"))
++	@ModifyArg(method = "<init>", remap = false,
++		at = @At(value = "INVOKE",
++			target = "Lnet/caffeinemc/mods/sodium/client/render/chunk/DefaultChunkRenderer;<init>(Lnet/caffeinemc/mods/sodium/client/gl/device/RenderDevice;Lnet/caffeinemc/mods/sodium/client/render/chunk/vertex/format/ChunkVertexType;)V"))
+ 	private ChunkVertexType iris$useExtendedVertexFormat$1(ChunkVertexType vertexType) {
+ 		return WorldRenderingSettings.INSTANCE.getVertexFormat();
+ 	}

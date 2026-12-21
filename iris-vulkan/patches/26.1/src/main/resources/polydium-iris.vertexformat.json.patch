@@ -1,0 +1,16 @@
+diff --git a/src/main/resources/polydium-iris.vertexformat.json b/src/main/resources/polydium-iris.vertexformat.json
+--- a/src/main/resources/polydium-iris.vertexformat.json
++++ b/src/main/resources/polydium-iris.vertexformat.json
+@@ -8,10 +8,10 @@
+     "MixinBufferBuilder",
+     "MixinVertexFormat",
+     "block_rendering.MixinBufferBuilder_SeparateAo",
++    "block_rendering.MixinChunkRebuildTask",
+     "block_rendering.MixinClientLevel",
+     "immediate.MixinBufferSource",
+-    "immediate.MixinLevelRenderer",
+-    "immediate.MixinRenderType"
++    "immediate.MixinLevelRenderer"
+   ],
+   "injectors": {
+     "defaultRequire": 1

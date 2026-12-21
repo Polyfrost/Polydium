@@ -1,4 +1,5 @@
 ## Unreleased changes
+- Fixed resource packs that replace the cloud shader (such as Faithless) failing to load on Vulkan on Minecraft 1.21.11
 - Fixed some Flashback replays failing to open or getting stuck on the loading screen
 - Fixed a large stall on the first sun draw each frame on macOS OpenGL on Minecraft 26.2 and newer
 - Fixed a freeze when leaving a Flashback replay
