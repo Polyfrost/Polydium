@@ -1,12 +1,15 @@
 package org.polyfrost.polydium.mixin.client.perf.opengl;
 
-//? if >= 26.3 && < 26.4 {
-/*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+//? if >= 26.2 {
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.mojang.renderpearl.backend.opengl.GlTransientMemory;
 import net.minecraft.client.Minecraft;
 import org.lwjgl.opengl.GL33C;
+//? if >= 26.3 {
 import org.lwjgl.sdl.SDLVideo;
+//?} else {
+/*import org.lwjgl.glfw.GLFW;
+*///?}
 import org.polyfrost.polydium.client.perf.GlMinimized;
 import org.polyfrost.polydium.client.perf.GlStalledSubmit;
 import org.slf4j.Logger;
@@ -34,9 +37,11 @@ public abstract class MixinGlStalledSubmit implements GlStalledSubmit.Encoder {
     @Unique
     private static final long polydium$SLOW_WAIT_LOG = 5_000_000_000L;
 
-    @Shadow
-    @Final
-    private GlTransientMemory transientMemory;
+    @Unique
+    private Operation<Void> polydium$rotate;
+
+    @Unique
+    private Object polydium$rotateTarget;
 
     @Shadow
     @Final
@@ -71,7 +76,11 @@ public abstract class MixinGlStalledSubmit implements GlStalledSubmit.Encoder {
 
     @WrapOperation(method = "submit", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/opengl/GlCommandEncoder;awaitSubmit(JJ)Z"))
     private boolean polydium$stopWaitingWhenMinimized(@Coerce Object encoder, long index, long timeout, Operation<Boolean> original) {
+        //? if >= 26.3 {
         if (!GlMinimized.WINDOWS || timeout != -1L)
+        //?} else {
+        /*if (!GlMinimized.WINDOWS || timeout != Long.MAX_VALUE)
+        *///?}
             return original.call(encoder, index, timeout);
 
         long start = System.nanoTime();
@@ -99,7 +108,9 @@ public abstract class MixinGlStalledSubmit implements GlStalledSubmit.Encoder {
     }
 
     @WrapOperation(method = "submit", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/opengl/GlTransientMemory;rotate()V"))
-    private void polydium$keepMemoryWhileStalled(GlTransientMemory memory, Operation<Void> original) {
+    private void polydium$keepMemoryWhileStalled(@Coerce Object memory, Operation<Void> original) {
+        this.polydium$rotate = original;
+        this.polydium$rotateTarget = memory;
         if (this.polydium$stalledIndex < 0L)
             original.call(memory);
     }
@@ -128,7 +139,11 @@ public abstract class MixinGlStalledSubmit implements GlStalledSubmit.Encoder {
 
         if (now - this.polydium$restoredAt < polydium$RESTORE_GRACE) {
             this.polydium$restoreSwaps++;
+            //? if >= 26.3 {
             SDLVideo.SDL_GL_SwapWindow(Minecraft.getInstance().getWindow().handle());
+            //?} else {
+            /*GLFW.glfwSwapBuffers(Minecraft.getInstance().getWindow().handle());
+            *///?}
             return false;
         }
 
@@ -147,7 +162,7 @@ public abstract class MixinGlStalledSubmit implements GlStalledSubmit.Encoder {
         polydium$LOGGER.warn(message, this.polydium$stalledIndex, (System.nanoTime() - this.polydium$stalledAt) / 1_000_000L);
         this.polydium$stalledIndex = -1L;
         GlStalledSubmit.clear();
-        this.transientMemory.rotate();
+        this.polydium$rotate.call(this.polydium$rotateTarget);
     }
 }
-*///?}
+//?}

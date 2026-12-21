@@ -1,7 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.opengl;
 
-//? if >= 26.3 && < 26.4 {
-/*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+//? if >= 26.2 {
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -11,10 +11,17 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.screens.LevelLoadingScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.texture.TextureManager;
+//? if >= 26.4 {
+import net.minecraft.client.resources.model.sprite.AtlasManager;
+//?} else {
+/*import net.minecraft.client.renderer.texture.TextureManager;
+*///?}
 import net.minecraft.util.Util;
 import org.polyfrost.polydium.client.perf.GlMinimized;
 import org.polyfrost.polydium.client.perf.GlStalledSubmit;
+//? if < 26.3 {
+/*import org.polyfrost.polydium.mixin.client.perf.WindowExclusiveFullscreenAccessor;
+*///?}
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.spongepowered.asm.mixin.Final;
@@ -75,15 +82,24 @@ public abstract class MixinGlMinimizedFrame {
         ci.cancel();
         this.deltaTracker.advanceRealTime(Util.getMillis());
         this.pauseIfInactive();
-        this.gui.update();
+        //? if >= 26.4 {
+        this.gui.update(this.deltaTracker);
+        //?} else {
+        /*this.gui.update();
+        *///?}
         if (advanceGameTime && this.level != null && this.isGameLoadFinished())
             this.level.update();
 
         FramerateLimiter.limitDisplayFPS(polydium$MINIMIZED_FPS);
     }
 
-    @WrapOperation(method = "runTick", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/texture/TextureManager;tick()V"))
+    //? if >= 26.4 {
+    @WrapOperation(method = "runTick", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/resources/model/sprite/AtlasManager;tick()V"))
+    private void polydium$skipTextureTickWhileMinimized(AtlasManager manager, Operation<Void> original) {
+    //?} else {
+    /*@WrapOperation(method = "runTick", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/texture/TextureManager;tick()V"))
     private void polydium$skipTextureTickWhileMinimized(TextureManager manager, Operation<Void> original) {
+    *///?}
         if (!this.polydium$frameSkipped)
             original.call(manager);
     }
@@ -94,8 +110,13 @@ public abstract class MixinGlMinimizedFrame {
             && this.gui.overlay() == null
             && !(this.gui.screen() instanceof LevelLoadingScreen)
             && GlMinimized.isMinimized()
+            //? if >= 26.3 {
             && this.window.isExclusiveFullscreen()
+            //?} else {
+            /*&& this.window.isFullscreen()
+            && ((WindowExclusiveFullscreenAccessor) (Object) this.window).polydium$exclusiveFullscreen()
+            *///?}
             && "OpenGL".equals(RenderSystem.getDevice().getDeviceInfo().backendName());
     }
 }
-*///?}
+//?}

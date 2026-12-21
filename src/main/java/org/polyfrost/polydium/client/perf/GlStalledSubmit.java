@@ -1,7 +1,7 @@
 package org.polyfrost.polydium.client.perf;
 
-//? if >= 26.3 && < 26.4 {
-/*public final class GlStalledSubmit {
+//? if >= 26.2 {
+public final class GlStalledSubmit {
     private static Encoder stalled;
 
     private GlStalledSubmit() {
@@ -23,4 +23,4 @@ package org.polyfrost.polydium.client.perf;
         boolean polydium$finishStalledSubmit();
     }
 }
-*///?}
+//?}

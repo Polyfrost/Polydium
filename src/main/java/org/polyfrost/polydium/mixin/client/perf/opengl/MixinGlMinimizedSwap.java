@@ -1,7 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.opengl;
 
-//? if >= 26.3 && < 26.4 {
-/*import com.mojang.renderpearl.backend.opengl.GlSurface;
+//? if >= 26.2 {
+import com.mojang.renderpearl.backend.opengl.GlSurface;
 import org.polyfrost.polydium.client.perf.GlMinimized;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -16,4 +16,4 @@ public abstract class MixinGlMinimizedSwap {
             ci.cancel();
     }
 }
-*///?}
+//?}

@@ -832,12 +832,12 @@
     //"client.perf.opengl.MixinVertexArrayLookup",
     //? if >= 1.21.11
     "client.perf.opengl.MixinGlMinimizedPresent",
-    //? if >= 26.3 && < 26.4
-    //"client.perf.opengl.MixinGlMinimizedFrame",
-    //? if >= 26.3 && < 26.4
-    //"client.perf.opengl.MixinGlMinimizedSwap",
-    //? if >= 26.3 && < 26.4
-    //"client.perf.opengl.MixinGlStalledSubmit",
+    //? if >= 26.2
+    "client.perf.opengl.MixinGlMinimizedFrame",
+    //? if >= 26.2
+    "client.perf.opengl.MixinGlMinimizedSwap",
+    //? if >= 26.2
+    "client.perf.opengl.MixinGlStalledSubmit",
     //? if >= 26.2
     "client.perf.vulkan.MixinVulkanCommandEncoderPresentThread",
     //? if >= 26.2
