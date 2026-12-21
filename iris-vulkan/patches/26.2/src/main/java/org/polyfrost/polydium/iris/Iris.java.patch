@@ -26,6 +26,15 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/Iris.java b/src/main/java
  import net.minecraft.ChatFormatting;
  import net.minecraft.SharedConstants;
  import net.minecraft.client.KeyMapping;
+@@ -135,7 +135,7 @@ public class Iris {
+ 		VertexSerializerRegistry.instance()
+ 			.registerSerializer(DefaultVertexFormat.ENTITY, IrisVertexFormats.ENTITY, new ModelToEntityVertexSerializer());
+ 
+-		if (!IrisPlatformHelpers.getInstance().isModLoaded("distanthorizons")) {
++		if (!DHCompat.usable()) {
+ 			loadShaderpack();
+ 		}
+ 	}
 @@ -211,10 +211,17 @@ public class Iris {
  	}
  

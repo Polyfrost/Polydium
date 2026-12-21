@@ -52,3 +52,15 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/WorldS
  							found = true;
  						}
  					}
+@@ -317,10 +327,9 @@ public class WorldShaderTransformer {
+ 
+ 			boolean sodium = root.identifierIndex.has("u_Globals");
+ 			String model = sodium ? "u_ModelViewMatrix" : "iris_transforms.ModelViewMat";
+-			String projectionFunction = root.identifierIndex.has("iris_toMinusOneToOne") ? "iris_toMinusOneToOne" : "iris_undoRevZ";
+ 			String projection = sodium ? "u_ProjectionMatrix" : "iris_ProjMat";
+ 			var replacements = Map.of("iris_NormalMat", "transpose(inverse(mat3(" + model + ")))", "iris_ModelViewMatInverse",
+-				"inverse(" + model + ")", "iris_ProjMatInverse", "inverse(" + projectionFunction + "(" + projection + "))");
++				"inverse(" + model + ")", "iris_ProjMatInverse", "inverse(iris_undoRevZ(" + projection + "))");
+ 
+ 			for (var declaration : root.nodeIndex.getStream(TypeAndInitDeclaration.class).toList()) {
+ 				if (!Glsl.hasStorage(declaration.getType().getTypeQualifier(), StorageType.UNIFORM)) {

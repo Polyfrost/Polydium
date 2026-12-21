@@ -16,7 +16,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/transf
  
  import java.util.ArrayList;
  import java.util.List;
-@@ -100,12 +100,11 @@ public class CommonTransformer {
+@@ -100,11 +100,11 @@ public class CommonTransformer {
  	}
  
  	static void injectForwardZProjection(ASTParser t, TranslationUnit tree) {
@@ -25,9 +25,8 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/transf
  	}
  
  	public static void transformDepthPosition(ASTParser t, Map<PatchShaderType, TranslationUnit> trees, Parameters parameters) {
--		DepthTransformer.transformPosition(t, trees, RenderSystem.getDevice().isZZeroToOne(),
--			isShadowPass(parameters, parameters.name));
-+		DepthTransformer.transformPosition(t, trees, true, isShadowPass(parameters, parameters.name));
+-		DepthTransformer.transformPosition(t, trees, RenderSystem.getDevice().isZZeroToOne());
++		DepthTransformer.transformPosition(t, trees, true);
  	}
  
  	public static boolean isShadowPass(Parameters parameters, String name) {

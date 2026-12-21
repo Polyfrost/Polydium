@@ -26,7 +26,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/Iris.java b/src/main/java
 +		VertexSerializerRegistry.instance().registerSerializer(DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP, IrisVertexFormats.GLYPH, new GlyphExtVertexSerializer());
 +		VertexSerializerRegistry.instance().registerSerializer(DefaultVertexFormat.ENTITY, IrisVertexFormats.ENTITY, new ModelToEntityVertexSerializer());
  
- 		if (!IrisPlatformHelpers.getInstance().isModLoaded("distanthorizons")) {
+ 		if (!DHCompat.usable()) {
  			loadShaderpack();
 @@ -167,27 +162,22 @@ public class Iris {
  			Iris.loadShaderpack();

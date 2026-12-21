@@ -68,8 +68,9 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/transf
 -		}
 -	}
 -
- 	public static void transformPosition(ASTParser t, Map<PatchShaderType, TranslationUnit> trees, boolean zZeroToOne, boolean shadow) {
+-	public static void transformPosition(ASTParser t, Map<PatchShaderType, TranslationUnit> trees, boolean zZeroToOne, boolean shadow) {
 -		if (shadow && !zZeroToOne) {
++	public static void transformPosition(ASTParser t, Map<PatchShaderType, TranslationUnit> trees, boolean zZeroToOne) {
 +		if (!zZeroToOne) {
  			return;
  		}
