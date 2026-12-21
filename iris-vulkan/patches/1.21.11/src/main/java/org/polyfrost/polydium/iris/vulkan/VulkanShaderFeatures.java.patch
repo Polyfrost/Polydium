@@ -1,0 +1,44 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanShaderFeatures.java b/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanShaderFeatures.java
+--- a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanShaderFeatures.java
++++ b/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanShaderFeatures.java
+@@ -3,16 +3,13 @@ package org.polyfrost.polydium.iris.vulkan;
+ import org.polyfrost.polydium.vulkan.init.VulkanFeature;
+ import org.polyfrost.polydium.iris.vulkan.compat.FeatureSet;
+ import org.polyfrost.polydium.iris.vulkan.compat.VulkanEnabledFeatures;
+-import org.lwjgl.vulkan.EXTShaderSubgroupPartitioned;
+-import org.lwjgl.vulkan.KHRComputeShaderDerivatives;
+ import org.lwjgl.vulkan.KHRPortabilitySubset;
+ import org.lwjgl.vulkan.NVComputeShaderDerivatives;
+ import org.lwjgl.vulkan.VkPhysicalDevice;
+-import org.lwjgl.vulkan.VkPhysicalDeviceComputeShaderDerivativesFeaturesKHR;
++import org.lwjgl.vulkan.VkPhysicalDeviceComputeShaderDerivativesFeaturesNV;
+ import org.lwjgl.vulkan.VkPhysicalDeviceDynamicRenderingFeatures;
+ import org.lwjgl.vulkan.VkPhysicalDeviceFeatures2;
+ import org.lwjgl.vulkan.VkPhysicalDevicePortabilitySubsetFeaturesKHR;
+-import org.lwjgl.vulkan.VkPhysicalDeviceShaderSubgroupPartitionedFeaturesEXT;
+ import org.lwjgl.vulkan.VkPhysicalDeviceSynchronization2Features;
+ import org.lwjgl.vulkan.VkPhysicalDeviceVulkan11Features;
+ import org.lwjgl.vulkan.VkPhysicalDeviceVulkan12Features;
+@@ -68,18 +65,16 @@ public class VulkanShaderFeatures {
+ 		feature(VK12, "shaderSubgroupExtendedTypes"),
+ 		feature(VK12, "shaderInt8"));
+ 	private static final Set<String> DERIVATIVE_EXTENSIONS = Set.of(
+-		KHRComputeShaderDerivatives.VK_KHR_COMPUTE_SHADER_DERIVATIVES_EXTENSION_NAME,
+-		NVComputeShaderDerivatives.VK_NV_COMPUTE_SHADER_DERIVATIVES_EXTENSION_NAME,
+-		EXTShaderSubgroupPartitioned.VK_EXT_SHADER_SUBGROUP_PARTITIONED_EXTENSION_NAME);
++		"VK_KHR_compute_shader_derivatives",
++		NVComputeShaderDerivatives.VK_NV_COMPUTE_SHADER_DERIVATIVES_EXTENSION_NAME);
+ 
+ 	public static FeatureSet getOptionalFeatures(VkPhysicalDevice device) {
+ 		var extensions = new HashSet<>(FeatureSet.enumerateExtensions(device));
+ 		extensions.retainAll(DERIVATIVE_EXTENSIONS);
+ 		var features = new HashSet<>(OPTIONAL_FEATURES);
+ 		if (!extensions.isEmpty()) {
+-			features.add(feature(VkPhysicalDeviceComputeShaderDerivativesFeaturesKHR.class, "computeDerivativeGroupQuads"));
+-			features.add(feature(VkPhysicalDeviceComputeShaderDerivativesFeaturesKHR.class, "computeDerivativeGroupLinear"));
+-			features.add(feature(VkPhysicalDeviceShaderSubgroupPartitionedFeaturesEXT.class, "shaderSubgroupPartitioned"));
++			features.add(feature(VkPhysicalDeviceComputeShaderDerivativesFeaturesNV.class, "computeDerivativeGroupQuads"));
++			features.add(feature(VkPhysicalDeviceComputeShaderDerivativesFeaturesNV.class, "computeDerivativeGroupLinear"));
+ 		}
+ 
+ 		var optional = new FeatureSet("Iris optional shader features", extensions, features);

@@ -1,0 +1,60 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/compat/dh/DHCompatInternal.java b/src/main/java/org/polyfrost/polydium/iris/compat/dh/DHCompatInternal.java
+--- a/src/main/java/org/polyfrost/polydium/iris/compat/dh/DHCompatInternal.java
++++ b/src/main/java/org/polyfrost/polydium/iris/compat/dh/DHCompatInternal.java
+@@ -1,9 +1,9 @@
+ package org.polyfrost.polydium.iris.compat.dh;
+ 
+ import com.mojang.blaze3d.systems.RenderSystem;
+-import com.mojang.blaze3d.GpuFormat;
+ import com.mojang.blaze3d.textures.GpuTexture;
+ import com.mojang.blaze3d.textures.GpuTextureView;
++import com.mojang.blaze3d.textures.TextureFormat;
+ import com.seibel.distanthorizons.api.DhApi;
+ import com.seibel.distanthorizons.api.enums.rendering.EDhApiTerrainRenderPass;
+ import com.seibel.distanthorizons.api.interfaces.render.IDhApiRenderableBoxGroup;
+@@ -118,15 +118,15 @@ public class DHCompatInternal implements AutoCloseable {
+ 	}
+ 
+ 	private void resizeDepth() {
+-		var main = Minecraft.getInstance().gameRenderer.mainRenderTarget();
++		var main = Minecraft.getInstance().getMainRenderTarget();
+ 		if (this.depth != null && this.depthView.getWidth(0) == main.width && this.depthView.getHeight(0) == main.height) {
+ 			return;
+ 		}
+ 		this.closeDepth();
+ 		var device = RenderSystem.getDevice();
+ 		int usage = GpuTexture.USAGE_RENDER_ATTACHMENT | GpuTexture.USAGE_TEXTURE_BINDING | GpuTexture.USAGE_COPY_SRC | GpuTexture.USAGE_COPY_DST;
+-		this.depth = device.createTexture("DH depth", usage, GpuFormat.D32_FLOAT, main.width, main.height, 1, 1);
+-		this.opaqueDepth = device.createTexture("DH depth / Opaque", usage, GpuFormat.D32_FLOAT, main.width, main.height, 1, 1);
++		this.depth = device.createTexture("DH depth", usage, TextureFormat.DEPTH32, main.width, main.height, 1, 1);
++		this.opaqueDepth = device.createTexture("DH depth / Opaque", usage, TextureFormat.DEPTH32, main.width, main.height, 1, 1);
+ 		this.depthView = device.createTextureView(this.depth);
+ 		this.opaqueDepthView = device.createTextureView(this.opaqueDepth);
+ 		for (var program : this.programs) {
+@@ -142,7 +142,7 @@ public class DHCompatInternal implements AutoCloseable {
+ 			return;
+ 		}
+ 		var encoder = RenderSystem.getDevice().createCommandEncoder();
+-		encoder.clearDepthTexture(this.depth, 0);
++		encoder.clearDepthTexture(this.depth, 1.0);
+ 	}
+ 
+ 	public void renderTerrain(DhApiRenderParam params, EDhApiTerrainRenderPass pass, IDhApiReadOnlyList<? extends IDhApiTerrainBufferContainer> buffers) {
+@@ -168,7 +168,7 @@ public class DHCompatInternal implements AutoCloseable {
+ 				}
+ 			}
+ 		}
+-		var camera = Minecraft.getInstance().gameRenderer.mainCamera().position();
++		var camera = Minecraft.getInstance().gameRenderer.getMainCamera().position();
+ 		try (var batch = program.beginBatch()) {
+ 			for (int i = 0; i < buffers.size(); i++) {
+ 				var container = buffers.get(i);
+@@ -202,7 +202,7 @@ public class DHCompatInternal implements AutoCloseable {
+ 		if (buffer.getVertexCount() == 0) {
+ 			return;
+ 		}
+-		var camera = Minecraft.getInstance().gameRenderer.mainCamera().position();
++		var camera = Minecraft.getInstance().gameRenderer.getMainCamera().position();
+ 		var origin = group.getOriginBlockPos();
+ 		this.modelOffset.set((float) (origin.x - camera.x), (float) (origin.y - camera.y), (float) (origin.z - camera.z));
+ 		this.skyLight = group.getSkyLight();

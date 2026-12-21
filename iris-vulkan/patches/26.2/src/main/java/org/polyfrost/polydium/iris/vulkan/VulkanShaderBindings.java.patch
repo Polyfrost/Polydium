@@ -1,0 +1,27 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanShaderBindings.java b/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanShaderBindings.java
+--- a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanShaderBindings.java
++++ b/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanShaderBindings.java
+@@ -1,12 +1,13 @@
+ package org.polyfrost.polydium.iris.vulkan;
+ 
+-import com.mojang.renderpearl.backend.vulkan.VulkanGpuBuffer;
++import com.mojang.blaze3d.vulkan.VulkanGpuBuffer;
+ import org.polyfrost.polydium.iris.pipeline.transform.ShaderResourceLayout;
+ import org.polyfrost.polydium.iris.samplers.ProgramSamplers;
+ import org.polyfrost.polydium.iris.samplers.SamplerHeapLayout;
+ import org.polyfrost.polydium.iris.samplers.VulkanHeapLayout;
+ import org.polyfrost.polydium.iris.uniforms.buffer.DrawUniforms;
+ import org.lwjgl.system.MemoryStack;
++import org.lwjgl.vulkan.KHRPushDescriptor;
+ import org.lwjgl.vulkan.VK10;
+ import org.lwjgl.vulkan.VkCommandBuffer;
+ import org.lwjgl.vulkan.VkDescriptorBufferInfo;
+@@ -89,7 +90,7 @@ public class VulkanShaderBindings {
+ 				}
+ 				write.descriptorCount(slices.size()).pBufferInfo(info);
+ 			}
+-			VulkanCommandBridge.bindDrawDescriptors(command, bindPoint, layout, this.drawLayout, writes, stack);
++			KHRPushDescriptor.vkCmdPushDescriptorSetKHR(command, bindPoint, layout, SamplerHeapLayout.DRAW_DESCRIPTOR_SET, writes);
+ 		}
+ 	}
+ 
