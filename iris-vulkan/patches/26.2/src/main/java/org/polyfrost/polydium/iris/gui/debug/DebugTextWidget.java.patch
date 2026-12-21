@@ -1,0 +1,18 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/debug/DebugTextWidget.java b/src/main/java/org/polyfrost/polydium/iris/gui/debug/DebugTextWidget.java
+--- a/src/main/java/org/polyfrost/polydium/iris/gui/debug/DebugTextWidget.java
++++ b/src/main/java/org/polyfrost/polydium/iris/gui/debug/DebugTextWidget.java
+@@ -71,12 +71,12 @@ public class DebugTextWidget extends AbstractTextAreaWidget {
+ 	}
+ 
+ 	@Override
+-	protected void extractContents(GuiGraphicsExtractor arg) {
++	protected void extractContents(GuiGraphicsExtractor arg, int i, int j, float f) {
+ 		int k = this.getY() + this.innerPadding();
+ 		int l = this.getX() + this.innerPadding();
+ 		arg.pose().pushMatrix();
+ 		arg.pose().translate(l, k);
+-		this.content.container().visitWidgets(element -> element.extractRenderState(arg));
++		this.content.container().visitWidgets(element -> element.extractRenderState(arg, i, j, f));
+ 		arg.pose().popMatrix();
+ 	}
+ 

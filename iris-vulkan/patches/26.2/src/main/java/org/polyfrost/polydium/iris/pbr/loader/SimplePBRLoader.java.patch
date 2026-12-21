@@ -1,0 +1,72 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/pbr/loader/SimplePBRLoader.java b/src/main/java/org/polyfrost/polydium/iris/pbr/loader/SimplePBRLoader.java
+--- a/src/main/java/org/polyfrost/polydium/iris/pbr/loader/SimplePBRLoader.java
++++ b/src/main/java/org/polyfrost/polydium/iris/pbr/loader/SimplePBRLoader.java
+@@ -1,35 +1,55 @@
+ package org.polyfrost.polydium.iris.pbr.loader;
+ 
++import org.polyfrost.polydium.iris.mixin.texture.ReloadableTextureAccessor;
+ import org.polyfrost.polydium.iris.pbr.texture.PBRType;
++import org.polyfrost.polydium.iris.vertices.ImmediateState;
++import net.minecraft.client.renderer.texture.AbstractTexture;
++import net.minecraft.client.renderer.texture.ReloadableTexture;
++import net.minecraft.client.renderer.texture.SimpleTexture;
+ import net.minecraft.client.renderer.texture.TextureContents;
+-import net.minecraft.client.renderer.texture.TextureProvider2d;
+-import net.minecraft.client.renderer.texture.TextureResources;
+ import net.minecraft.resources.Identifier;
+ import net.minecraft.server.packs.resources.ResourceManager;
+ import org.jetbrains.annotations.Nullable;
+ 
+-import java.io.IOException;
+-
+-public class SimplePBRLoader implements PBRTextureLoader<Identifier> {
++public class SimplePBRLoader implements PBRTextureLoader<SimpleTexture> {
+ 	@Override
+-	public void load(Identifier location, ResourceManager resourceManager, PBRTextureConsumer pbrTextureConsumer) {
+-		TextureResources normalTexture = createPBRTexture(location, resourceManager, PBRType.NORMAL);
++	public void load(SimpleTexture texture, ResourceManager resourceManager, PBRTextureConsumer pbrTextureConsumer) {
++		Identifier location = ((ReloadableTextureAccessor) texture).getLocation();
++
++		AbstractTexture normalTexture = createPBRTexture(location, resourceManager, PBRType.NORMAL);
++		AbstractTexture specularTexture = createPBRTexture(location, resourceManager, PBRType.SPECULAR);
++
+ 		if (normalTexture != null) {
+ 			pbrTextureConsumer.acceptNormalTexture(normalTexture);
+ 		}
+-		TextureResources specularTexture = createPBRTexture(location, resourceManager, PBRType.SPECULAR);
+ 		if (specularTexture != null) {
+ 			pbrTextureConsumer.acceptSpecularTexture(specularTexture);
+ 		}
+ 	}
+ 
+ 	@Nullable
+-	protected TextureResources createPBRTexture(Identifier imageLocation, ResourceManager resourceManager, PBRType pbrType) {
++	protected AbstractTexture createPBRTexture(Identifier imageLocation, ResourceManager resourceManager, PBRType pbrType) {
+ 		Identifier pbrImageLocation = imageLocation.withPath(pbrType::appendSuffix);
+-		TextureProvider2d provider = TextureProvider2d.INSTANCE;
+-		try (TextureContents contents = provider.prepareState(resourceManager, pbrImageLocation)) {
+-			return provider.createTexture(contents, pbrImageLocation);
+-		} catch (IOException e) {
++
++		ImmediateState.temporarilyIgnorePass = true;
++		SimpleTexture pbrTexture = new SimpleTexture(pbrImageLocation);
++		TextureContents contents = loadContentsSafe(pbrTexture, resourceManager);
++
++		if (contents == null) {
++			pbrTexture.close();
++			ImmediateState.temporarilyIgnorePass = false;
++			return null;
++		}
++		pbrTexture.apply(contents);
++		ImmediateState.temporarilyIgnorePass = false;
++
++		return pbrTexture;
++	}
++
++	private TextureContents loadContentsSafe(ReloadableTexture texture, ResourceManager manager) {
++		try {
++			return texture.loadContents(manager);
++		} catch (Exception var4) {
+ 			return null;
+ 		}
+ 	}
