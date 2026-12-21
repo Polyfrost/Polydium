@@ -2,6 +2,7 @@ package org.polyfrost.polydium.vulkan;
 
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import org.polyfrost.polydium.vulkan.compat.BlendFactor;
+import org.polyfrost.polydium.vulkan.compat.BlendOp;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
@@ -218,7 +219,7 @@ public record VulkanRenderPipeline(
         blendAttachments.position(i);
         blendAttachments.colorWriteMask(VulkanConst.toVk(colorTargetStates[i]));
         if (colorTargetStates[i].blendFunction().isPresent()) {
-          applyBlendInformation(blendAttachments, colorTargetStates[i].blendFunction().get());
+          applyBlendInformation(blendAttachments, colorTargetStates[i].blendFunction().get(), colorBlendOp(pipeline.getLocation().getPath()));
         }
         colorFormats[i] = VulkanConst.toVk(MoulberryVulkan.colorFormat(pipeline));
         colorAttachmentFormats.put(i, colorFormats[i]);
@@ -302,12 +303,20 @@ public record VulkanRenderPipeline(
     }
   }
 
+  // BlendFunction has no op before 26.2, so PolyCrosshair, PolyHitbox and OverflowParticles name it in the pipeline location
+  static BlendOp colorBlendOp(final String path) {
+    if (path.endsWith("_op_reverse_subtract")) return BlendOp.REVERSE_SUBTRACT;
+    if (path.endsWith("_op_min")) return BlendOp.MIN;
+    if (path.endsWith("_op_max")) return BlendOp.MAX;
+    return BlendOp.ADD;
+  }
+
   private static void applyBlendInformation(
-    final VkPipelineColorBlendAttachmentState.Buffer blendAttachments, final BlendFunction blendFunction
+    final VkPipelineColorBlendAttachmentState.Buffer blendAttachments, final BlendFunction blendFunction, final BlendOp colorOp
   ) {
     blendAttachments.blendEnable(true)
-      .colorBlendOp(0)
-      .alphaBlendOp(0)
+      .colorBlendOp(VulkanConst.toVk(colorOp))
+      .alphaBlendOp(VulkanConst.toVk(BlendOp.ADD))
       .dstAlphaBlendFactor(VulkanConst.toVk(BlendFactor.valueOf(blendFunction.destAlpha().name())))
       .dstColorBlendFactor(VulkanConst.toVk(BlendFactor.valueOf(blendFunction.destColor().name())))
       .srcAlphaBlendFactor(VulkanConst.toVk(BlendFactor.valueOf(blendFunction.sourceAlpha().name())))
