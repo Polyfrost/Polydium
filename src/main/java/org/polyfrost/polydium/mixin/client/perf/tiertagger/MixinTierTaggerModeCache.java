@@ -60,6 +60,7 @@ public class MixinTierTaggerModeCache {
     private static Object polydium$landLater(CompletableFuture<?> fetch, Operation<Object> original, @Cancellable CallbackInfo ci) {
         if (fetch.isDone()) return original.call(fetch);
         polydium$modes = new ConcurrentHashMap<>();
+        TierTaggerNametagCache.invalidate();
         fetch.whenComplete((modes, error) -> Minecraft.getInstance().execute(() -> polydium$land(fetch)));
         ci.cancel();
         return null;
