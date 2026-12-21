@@ -1,0 +1,42 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanSamplerHeap.java b/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanSamplerHeap.java
+--- a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanSamplerHeap.java
++++ b/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanSamplerHeap.java
+@@ -1,8 +1,8 @@
+ package org.polyfrost.polydium.iris.vulkan;
+ 
+-import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
+-import com.mojang.renderpearl.backend.vulkan.VulkanDevice;
+-import com.mojang.renderpearl.backend.vulkan.VulkanGpuBuffer;
++import com.mojang.blaze3d.buffers.GpuBufferSlice;
++import com.mojang.blaze3d.vulkan.VulkanDevice;
++import com.mojang.blaze3d.vulkan.VulkanGpuBuffer;
+ import it.unimi.dsi.fastutil.longs.Long2IntMap;
+ import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
+ import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
+@@ -227,19 +227,19 @@ public class VulkanSamplerHeap implements AutoCloseable {
+ 		if (key.isEmpty()) return 0;
+ 		return this.drawLayouts.computeLongIfAbsent(key, unused -> {
+ 			try (var stack = MemoryStack.stackPush()) {
++				var push = VkPhysicalDevicePushDescriptorPropertiesKHR.calloc(stack).sType$Default();
++				VK11.vkGetPhysicalDeviceProperties2(this.device.getPhysicalDevice(), VkPhysicalDeviceProperties2.calloc(stack).sType$Default().pNext(push));
++				if (key.stream().mapToInt(VulkanShaderBindings.LayoutBinding::count).sum() > push.maxPushDescriptors()) {
++					throw new IllegalArgumentException("draw descriptors exceed maxPushDescriptors: " + key);
++				}
+ 				var bindings = VkDescriptorSetLayoutBinding.calloc(key.size(), stack);
+ 				for (int i = 0; i < key.size(); i++) {
+ 					var binding = key.get(i);
+ 					bindings.get(i).binding(binding.binding()).descriptorType(binding.type()).descriptorCount(binding.count()).stageFlags(binding.stages());
+ 				}
+-				var info = VkDescriptorSetLayoutCreateInfo.calloc(stack).sType$Default().pBindings(bindings);
+-				var support = VkDescriptorSetLayoutSupport.calloc(stack).sType$Default();
+-				VK11.vkGetDescriptorSetLayoutSupport(this.device, info, support);
+-				if (!support.supported()) {
+-					throw new IllegalArgumentException("device cannot support Iris's draw descriptor layout: " + key);
+-				}
+ 				var handle = stack.mallocLong(1);
+-				check(VK10.vkCreateDescriptorSetLayout(this.device, info, null, handle), "create draw descriptor layout");
++				check(VK10.vkCreateDescriptorSetLayout(this.device, VkDescriptorSetLayoutCreateInfo.calloc(stack).sType$Default()
++					.flags(KHRPushDescriptor.VK_DESCRIPTOR_SET_LAYOUT_CREATE_PUSH_DESCRIPTOR_BIT_KHR).pBindings(bindings), null, handle), "create draw push-descriptor layout");
+ 				return handle.get(0);
+ 			}
+ 		});

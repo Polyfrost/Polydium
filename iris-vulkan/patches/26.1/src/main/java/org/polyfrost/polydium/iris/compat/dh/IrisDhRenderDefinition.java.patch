@@ -1,0 +1,19 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/compat/dh/IrisDhRenderDefinition.java b/src/main/java/org/polyfrost/polydium/iris/compat/dh/IrisDhRenderDefinition.java
+--- a/src/main/java/org/polyfrost/polydium/iris/compat/dh/IrisDhRenderDefinition.java
++++ b/src/main/java/org/polyfrost/polydium/iris/compat/dh/IrisDhRenderDefinition.java
+@@ -129,13 +129,12 @@ public class IrisDhRenderDefinition extends AbstractDhApiRenderDefinition {
+ 
+ 	@Override
+ 	public EDhApiDepthDirection getDepthDirection() {
+-		return EDhApiDepthDirection.REVERSE_Z;
++		return EDhApiDepthDirection.FORWARD_Z;
+ 	}
+ 
+ 	@Override
+ 	public EDhApiDepthRange getDepthRange() {
+-		return RenderSystem.getDevice().getDeviceInfo()
+-			.isZZeroToOne() ? EDhApiDepthRange.ZERO_TO_POS_ONE : EDhApiDepthRange.NEG_ONE_TO_POS_ONE;
++		return RenderSystem.getDevice().isZZeroToOne() ? EDhApiDepthRange.ZERO_TO_POS_ONE : EDhApiDepthRange.NEG_ONE_TO_POS_ONE;
+ 	}
+ 
+ 	@Override

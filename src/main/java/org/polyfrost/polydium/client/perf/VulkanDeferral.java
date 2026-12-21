@@ -110,6 +110,10 @@ public final class VulkanDeferral {
 
         void polydium$sampled(GpuTextureView view);
 
+        void polydium$endSuspendedPass();
+
+        void polydium$forgetOpenPass();
+
         void polydium$submitRenderPass();
 
         //? if < 26.4 {
@@ -341,6 +345,11 @@ public final class VulkanDeferral {
         if (RenderPassStats.ENABLED) {
             RenderPassStats.submit();
         }
+    }
+
+    // Iris passes do their own barriers and can swap attachments behind our back, so they never take part in suspend/resume
+    public void forgetOpenPass() {
+        this.openDescriptor = null;
     }
 
     public boolean suspendPass() {
@@ -621,7 +630,6 @@ public final class VulkanDeferral {
         *///?}
     }
 
-    // Attachment-optimal layouts and held clears stay off NVIDIA, which keeps every image in GENERAL.
     private static boolean persistLayouts() {
         //? if >= 26.4 {
         return false;
@@ -631,7 +639,7 @@ public final class VulkanDeferral {
             if (vendor == null) {
                 return false;
             }
-            nvidia = vendor.toLowerCase(Locale.ROOT).contains("nvidia") ? 1 : -1;
+            nvidia = IrisShaders.loaded() || vendor.toLowerCase(Locale.ROOT).contains("nvidia") ? 1 : -1;
         }
         return nvidia < 0;
         *///?}
@@ -739,7 +747,7 @@ public final class VulkanDeferral {
         *///?}
     }
 
-    private void endSuspendedPass() {
+    public void endSuspendedPass() {
         VulkanRenderPass pass = this.suspendedPass;
         if (pass == null) {
             return;
