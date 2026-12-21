@@ -838,6 +838,10 @@
     //"client.perf.opengl.MixinGlColorReadBuffer",
     //? if >= 26.3
     "client.perf.opengl.MixinGlNvidiaBufferStorage",
+    //? if >= 26.3
+    "client.perf.opengl.MixinGlIntelMutableBuffers",
+    //? if >= 26.2 && < 26.3
+    //"client.perf.opengl.MixinGlIntelMutableBuffersLegacy",
     //? if >= 1.21.11
     "client.perf.opengl.MixinGlLazyFramebufferUnbind",
     //? if >= 26.2 && < 26.3
