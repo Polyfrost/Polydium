@@ -10,13 +10,13 @@ class GlslDepthRemapTest {
     private fun remap(source: String) = GlslDepthRemap.glToVulkanDepth(GlslRelaxer.relax(source))
 
     private fun assertRemapped(out: String) {
-        assertTrue(out.startsWith("#version 150\n#define main polydium_glMain\n"), out)
-        assertTrue(out.endsWith("#undef main\nvoid main() {\n  polydium_glMain();\n  gl_Position.z = (gl_Position.z + gl_Position.w) * 0.5;\n}\n"), out)
+        assertTrue(out.startsWith("#version 150\n"), out)
+        assertTrue(out.endsWith("\nvoid main() {\n  polydium_glMain();\n  gl_Position.z = (gl_Position.z + gl_Position.w) * 0.5;\n}\n"), out)
         assertEquals(1, Regex("#version").findAll(out).count(), out)
     }
 
     @Test
-    fun `renames every main through the preprocessor`() {
+    fun `renames every main`() {
         val out = remap(
             """
             #version 150
@@ -32,7 +32,8 @@ class GlslDepthRemapTest {
             """.trimIndent()
         )
         assertRemapped(out)
-        assertEquals(1, Regex("void main\\(\\) \\{\n  polydium_glMain").findAll(out).count())
+        assertEquals(1, Regex("void main\\(").findAll(out).count(), out)
+        assertEquals(2, Regex("void polydium_glMain\\(\\)").findAll(out).count(), out)
     }
 
     @Test
@@ -54,7 +55,7 @@ class GlslDepthRemapTest {
     fun `main prototype is renamed too`() {
         val out = remap("#version 150\nvoid main();\nvoid main() { gl_Position = vec4(0.0); }\n")
         assertRemapped(out)
-        assertTrue(out.contains("#define main polydium_glMain\n"))
+        assertEquals(2, Regex("void polydium_glMain\\(\\)").findAll(out).count(), out)
     }
 
     @Test

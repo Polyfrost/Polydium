@@ -1,5 +1,6 @@
 package org.polyfrost.polydium.vulkan.glsl;
 
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public final class GlslDepthRemap {
@@ -9,11 +10,11 @@ public final class GlslDepthRemap {
     }
 
     public static String glToVulkanDepth(final String relaxed) {
-        if (!VERTEX_MAIN.matcher(relaxed).find()) {
+        Matcher main = VERTEX_MAIN.matcher(relaxed);
+        if (!main.find()) {
             return relaxed;
         }
-        int at = relaxed.indexOf('\n') + 1;
-        return relaxed.substring(0, at) + "#define main polydium_glMain\n" + relaxed.substring(at)
-            + "\n#undef main\nvoid main() {\n  polydium_glMain();\n  gl_Position.z = (gl_Position.z + gl_Position.w) * 0.5;\n}\n";
+        return main.replaceAll("void polydium_glMain()")
+            + "\nvoid main() {\n  polydium_glMain();\n  gl_Position.z = (gl_Position.z + gl_Position.w) * 0.5;\n}\n";
     }
 }
