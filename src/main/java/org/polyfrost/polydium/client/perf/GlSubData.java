@@ -17,6 +17,7 @@ public final class GlSubData {
         return buffer instanceof GlBuffer.Direct && !buffer.isClosed() && !((GlBufferAccessor) buffer).polydium$canPersistentMap();
     }
 
+    // Apple's driver stalls glBufferSubData until queued draws that read the buffer finish; vanilla's map there is unsynchronized
     public static boolean appliesWhileInUse(GpuBuffer buffer) {
         return Platform.get() != Platform.MACOSX && applies(buffer);
     }
