@@ -975,6 +975,8 @@
     "client.compat.rendertweaks.MixinRenderTweaksNoShadingInclude",
     //? if >= 1.21.11 && < 26.1
     //"client.compat.rendertweaks.MixinRenderTweaksNoShadingImport",
+    //? if >= 1.21.11
+    "client.compat.rendertweaks.MixinRenderTweaksNoShadingIris",
     "client.compat.bobby.MixinBobbyLightTaintStarlight",
     "client.compat.bobby.MixinBobbyLightTaintVanilla",
     "client.compat.bobby.MixinBobbyMergePin",
