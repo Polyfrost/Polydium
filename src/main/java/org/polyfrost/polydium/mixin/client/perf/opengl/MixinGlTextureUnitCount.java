@@ -1,11 +1,12 @@
 package org.polyfrost.polydium.mixin.client.perf.opengl;
 
-//? if >= 1.21.11 {
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 //? if >= 26.3
 import com.mojang.renderpearl.backend.opengl.GlStateManager;
-//? if < 26.3
+//? if >= 1.21.11 && < 26.3
 /*import com.mojang.blaze3d.opengl.GlStateManager;*/
+//? if < 1.21.11
+/*import com.mojang.blaze3d.platform.GlStateManager;*/
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -27,4 +28,3 @@ public abstract class MixinGlTextureUnitCount {
     }
     *///?}
 }
-//?}

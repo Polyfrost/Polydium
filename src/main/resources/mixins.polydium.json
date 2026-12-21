@@ -824,7 +824,6 @@
     "client.perf.opengl.MixinGlFallbackBlockReuse",
     //? if >= 26.3 && < 26.4
     //"client.perf.opengl.MixinGlColorReadBuffer",
-    //? if >= 1.21.11
     "client.perf.opengl.MixinGlTextureUnitCount",
     //? if >= 26.3
     "client.perf.opengl.MixinGlNvidiaBufferStorage",
