@@ -16,11 +16,7 @@ import org.polyfrost.polydium.vulkan.VulkanGpuTextureView;
 *///?}
 import com.mojang.renderpearl.api.device.GpuDevice;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.platform.Window;
-import net.minecraft.client.Minecraft;
 import org.lwjgl.system.Platform;
-//? if < 26.3
-/*import org.lwjgl.glfw.GLFW;*/
 
 import java.util.ArrayList;
 import java.util.List;
@@ -33,10 +29,10 @@ import java.util.concurrent.Executors;
  * configure.
  * <p>
  * A configure (window resize, F11, video mode change) queues the old render targets for destruction, and Polydium
- * presents a frame before its destruction queue rotates. On Intel on Windows in exclusive fullscreen, freeing those
- * images on the background thread around a configure or mode change can hang inside the driver (vmaDestroyImage never
- * returns). So for configures in or right after leaving exclusive fullscreen there, the frees are drained first and
- * the next frames run in vanilla order: frees inline on the render thread, then the present.
+ * presents a frame before its destruction queue rotates. On Intel on Windows, freeing images on the background thread
+ * while the window style or size changes can deadlock inside the driver (vmaDestroyImage and SetWindowLong never
+ * return). So there, every window mode change and configure drains the frees first and the next frames run in vanilla
+ * order: frees inline on the render thread, then the present.
  */
 public final class BackgroundDestroyer implements DestructionQueue.Destroyer<Destroyable> {
     private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor(task -> {
@@ -48,7 +44,6 @@ public final class BackgroundDestroyer implements DestructionQueue.Destroyer<Des
     private static final int VANILLA_FRAMES_AFTER_CONFIGURE = 5;
     private static int vanillaFrames;
     private static Boolean vanillaOrderAfterConfigure;
-    private static boolean leftExclusiveFullscreen;
 
     private final DestructionQueue.Destroyer<Destroyable> vanilla;
     private List<Destroyable> batch;
@@ -99,29 +94,19 @@ public final class BackgroundDestroyer implements DestructionQueue.Destroyer<Des
 
     /** Render thread, before a swapchain configure. */
     public static void swapchainConfiguring() {
-        if (!vanillaOrderAfterConfigure())
-            return;
-        Window window = Minecraft.getInstance().getWindow();
-        if (!leftExclusiveFullscreen && (window == null || !exclusiveFullscreen(window)))
-            return;
-        leftExclusiveFullscreen = false;
-        drain();
-        vanillaFrames = VANILLA_FRAMES_AFTER_CONFIGURE;
+        holdUntilSettled();
     }
 
     /** Render thread, before a window mode change. */
-    public static void modeChanging(Window window) {
-        if (!vanillaOrderAfterConfigure() || !exclusiveFullscreen(window))
-            return;
-        drain();
-        leftExclusiveFullscreen = true;
+    public static void modeChanging() {
+        holdUntilSettled();
     }
 
-    private static boolean exclusiveFullscreen(Window window) {
-        //? if >= 26.3 {
-        return window.isExclusiveFullscreen();
-        //?} else
-        /*return GLFW.glfwGetWindowMonitor(window.handle()) != 0L;*/
+    private static void holdUntilSettled() {
+        if (!vanillaOrderAfterConfigure())
+            return;
+        drain();
+        vanillaFrames = VANILLA_FRAMES_AFTER_CONFIGURE;
     }
 
     private static boolean vanillaOrderAfterConfigure() {
