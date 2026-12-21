@@ -24,7 +24,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/transf
 +		DepthTransformer.injectForwardZProjection(t, tree, VulkanActive.zZeroToOne());
  	}
  
- 	public static void transformDepthPosition(ASTParser t, Map<PatchShaderType, TranslationUnit> trees, Parameters parameters) {
+ 	public static void transformDepthPosition(ASTParser t, Map<PatchShaderType, TranslationUnit> trees) {
 -		DepthTransformer.transformPosition(t, trees, RenderSystem.getDevice().isZZeroToOne());
 +		DepthTransformer.transformPosition(t, trees, true);
  	}

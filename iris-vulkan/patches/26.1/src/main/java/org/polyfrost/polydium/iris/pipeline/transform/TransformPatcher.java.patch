@@ -41,6 +41,15 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/Transf
  					CompatibilityTransformer.transformEach(transformer, tree, root, parameters);
  				});
  			}
+@@ -228,7 +225,7 @@ public class TransformPatcher {
+ 				LayoutTransformer.transformGrouped(transformer, trees, true);
+ 				VulkanResourceTransformer.transform(transformer, trees);
+ 			}
+-			CommonTransformer.transformDepthPosition(transformer, trees, parameters);
++			CommonTransformer.transformDepthPosition(transformer, trees);
+ 		});
+ 		transformer.setTokenFilter(parseTokenFilter);
+ 	}
 @@ -319,7 +316,7 @@ public class TransformPatcher {
  				inputs.put(stage, source);
  			}

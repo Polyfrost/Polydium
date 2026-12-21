@@ -17,8 +17,9 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/transf
  
  	static void injectForwardZProjection(ASTParser t, TranslationUnit tree) {
 -		DepthTransformer.injectForwardZProjection(t, tree, RenderSystem.getDevice().getDeviceInfo().isZZeroToOne());
--	}
--
++		DepthTransformer.injectForwardZProjection(t, tree, RenderSystem.getDevice().isZZeroToOne());
+ 	}
+ 
 -	public static void transformDepth(ASTParser t, TranslationUnit tree, Root root, Parameters parameters) {
 -		Set<String> textureOverrides = new HashSet<>(parameters.getTextureOverrides());
 -		if (parameters.getTextureStage() != TextureStage.GBUFFERS_AND_SHADOW && (textureOverrides.contains(
@@ -28,12 +29,12 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/transf
 -		}
 -		DepthTransformer.transform(t, tree, root, parameters.type, isShadowPass(parameters, parameters.name),
 -			RenderSystem.getDevice().getDeviceInfo().isZZeroToOne(), textureOverrides);
-+		DepthTransformer.injectForwardZProjection(t, tree, RenderSystem.getDevice().isZZeroToOne());
- 	}
- 
- 	public static void transformDepthPosition(ASTParser t, Map<PatchShaderType, TranslationUnit> trees, Parameters parameters) {
+-	}
+-
+-	public static void transformDepthPosition(ASTParser t, Map<PatchShaderType, TranslationUnit> trees, Parameters parameters) {
 -		DepthTransformer.transformPosition(t, trees, RenderSystem.getDevice().getDeviceInfo().isZZeroToOne(),
 -			isShadowPass(parameters, parameters.name));
++	public static void transformDepthPosition(ASTParser t, Map<PatchShaderType, TranslationUnit> trees) {
 +		DepthTransformer.transformPosition(t, trees, RenderSystem.getDevice().isZZeroToOne());
  	}
  
