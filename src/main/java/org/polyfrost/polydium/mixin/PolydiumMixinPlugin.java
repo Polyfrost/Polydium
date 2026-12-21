@@ -236,7 +236,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         return false;
     }
 
-    private static boolean standsDown(String mixinClassName) {
+    public static boolean standsDown(String mixinClassName) {
         if ((mixinClassName.contains("VulkanBackendList") || mixinClassName.contains("GraphicsApiOption")) && FabricLoader.getInstance().getModContainer("distanthorizons")
                 .map(mod -> mod.getMetadata().getVersion().getFriendlyString().startsWith("2.")).orElse(false))
             return true;

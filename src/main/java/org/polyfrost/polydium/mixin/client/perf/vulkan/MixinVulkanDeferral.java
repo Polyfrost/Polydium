@@ -24,6 +24,7 @@ import org.lwjgl.vulkan.VkRenderingInfo;
 import org.polyfrost.polydium.client.perf.VulkanLegacyRendering;
 *///?}
 import org.polyfrost.polydium.client.perf.VulkanDeferral;
+import org.polyfrost.polydium.mixin.PolydiumMixinPlugin;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -38,6 +39,11 @@ import java.nio.ByteBuffer;
 
 @Mixin(VulkanCommandEncoder.class)
 public abstract class MixinVulkanDeferral implements VulkanDeferral.Host {
+    @Unique
+    private static final String polydium$DESCRIPTOR_WRITE = "org.polyfrost.polydium.mixin.client.perf.vulkan.MixinVulkanDescriptorWrite";
+    @Unique
+    private static final boolean polydium$READ_ONLY_SAMPLING = !PolydiumMixinPlugin.isDisabled(polydium$DESCRIPTOR_WRITE) && !PolydiumMixinPlugin.standsDown(polydium$DESCRIPTOR_WRITE);
+
     @Shadow
     private VkCommandBuffer currentCommandBuffer;
 
@@ -151,7 +157,7 @@ public abstract class MixinVulkanDeferral implements VulkanDeferral.Host {
 
     @Override
     public boolean polydium$readOnlySampling() {
-        return true;
+        return polydium$READ_ONLY_SAMPLING;
     }
 
     @Override
