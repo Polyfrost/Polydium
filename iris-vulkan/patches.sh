@@ -88,6 +88,13 @@ result_tree() {
     echo "$out"
 }
 
+# Copy aside and rename, so an interrupted copy never leaves a directory that looks complete
+copy_in() {
+    rm -rf "$proj/$2.tmp"
+    mkdir -p "$(dirname "$proj/$2")"
+    cp -R "$1/$2" "$proj/$2.tmp" && mv "$proj/$2.tmp" "$proj/$2"
+}
+
 case $cmd in
 apply)
     # A deleted generated directory is never an edit: put back whatever is missing
@@ -97,9 +104,7 @@ apply)
         (( ${#present[@]} == ${#dirs[@]} )) && exit 0
         result=$(result_tree "$proj") || exit 1
         for d in "${dirs[@]}"; do
-            [[ -e $proj/$d ]] && continue
-            mkdir -p "$(dirname "$proj/$d")"
-            cp -R "$result/$d" "$proj/$d"
+            [[ -e $proj/$d ]] || copy_in "$result" "$d" || exit 1
         done
         exit 0
     fi
@@ -110,8 +115,7 @@ apply)
     result=$(result_tree "$proj")
     for d in "${dirs[@]}"; do
         rm -rf "${proj:?}/$d"
-        mkdir -p "$(dirname "$proj/$d")"
-        cp -R "$result/$d" "$proj/$d"
+        copy_in "$result" "$d" || exit 1
     done
     ;;
 rebuild)

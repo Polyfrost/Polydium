@@ -465,7 +465,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowRenderer.ja
  
  		profiler.popPush("generate mipmaps");
  
-@@ -575,8 +551,6 @@ public class ShadowRenderer {
+@@ -575,12 +551,14 @@ public class ShadowRenderer {
  		// Restore backface culling
  		((LevelRendererExtension) levelRenderer).sodium$setMatrices(playerMatrices);
  
@@ -474,7 +474,15 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowRenderer.ja
  		if (levelRenderer instanceof CullingDataCache) {
  			((CullingDataCache) levelRenderer).restoreState();
  		}
-@@ -596,17 +570,13 @@ public class ShadowRenderer {
+ 
++		if (sodiumWorldRenderer instanceof ShadowRenderListAccess shadowRenderListAccess) {
++			shadowRenderListAccess.iris$endShadowRenderListScope();
++		}
++
+ 		pipeline.removePhaseIfNeeded();
+ 
+ 		GLDebug.pushGroup(901, "shadowcomp");
+@@ -592,17 +570,13 @@ public class ShadowRenderer {
  		visibleBlockEntities = null;
  		ACTIVE = wasRenderingShadows;
  
@@ -493,7 +501,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowRenderer.ja
  		Vec3 vec3 = camera.position();
  		PoseStack poseStack = modelView;
  		double d = vec3.x();
-@@ -619,8 +589,7 @@ public class ShadowRenderer {
+@@ -615,8 +589,7 @@ public class ShadowRenderer {
  			BlockPos blockPos = blockEntityRenderState.blockPos;
  			poseStack.pushPose();
  			poseStack.translate(blockPos.getX() - d, blockPos.getY() - e, blockPos.getZ() - f);
@@ -503,7 +511,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowRenderer.ja
  			poseStack.popPose();
  			i++;
  		}
-@@ -628,30 +597,24 @@ public class ShadowRenderer {
+@@ -624,30 +597,24 @@ public class ShadowRenderer {
  		return i;
  	}
  
@@ -540,7 +548,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowRenderer.ja
  		}
  
  		Profiler.get().pop();
-@@ -665,37 +628,29 @@ public class ShadowRenderer {
+@@ -661,37 +628,29 @@ public class ShadowRenderer {
  		double e = vec3.y();
  		double f = vec3.z();
  		TickRateManager tickRateManager = Minecraft.getInstance().level.tickRateManager();
@@ -586,7 +594,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowRenderer.ja
  		Profiler.get().push("cull");
  
  		Entity player = Minecraft.getInstance().player;
-@@ -711,23 +666,19 @@ public class ShadowRenderer {
+@@ -707,23 +666,19 @@ public class ShadowRenderer {
  
  		if (!player.getPassengers().isEmpty()) {
  			for (int i = 0; i < player.getPassengers().size(); i++) {
@@ -614,7 +622,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowRenderer.ja
  		//levelRenderer.invokeRenderEntity(player, cameraX, cameraY, cameraZ, realTickDelta, modelView, bufferSource);
  
  		shadowEntities++;
-@@ -751,13 +702,11 @@ public class ShadowRenderer {
+@@ -747,13 +702,11 @@ public class ShadowRenderer {
  
  		if (Iris.getIrisConfig().areDebugOptionsEnabled()) {
  			messages.addLine("[" + Iris.MODNAME + "] Shadow Maps: " + debugStringOverall);
@@ -632,7 +640,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowRenderer.ja
  			messages.addLine("[" + Iris.MODNAME + "] Shadow Entities: " + getEntitiesDebugString());
  			messages.addLine("[" + Iris.MODNAME + "] Shadow Block Entities: " + getBlockEntitiesDebugString());
  		} else {
-@@ -781,11 +730,6 @@ public class ShadowRenderer {
+@@ -777,11 +730,6 @@ public class ShadowRenderer {
  
  	public void destroy() {
  		this.featureRenderDispatcher.close();

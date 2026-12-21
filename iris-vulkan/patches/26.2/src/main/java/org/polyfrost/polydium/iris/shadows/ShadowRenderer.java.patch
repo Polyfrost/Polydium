@@ -148,18 +148,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowRenderer.ja
  
  		profiler.popPush("generate mipmaps");
  
-@@ -620,6 +581,10 @@ public class ShadowRenderer {
- 			((CullingDataCache) levelRenderer).restoreState();
- 		}
- 
-+		if (sodiumWorldRenderer instanceof ShadowRenderListAccess shadowRenderListAccess) {
-+			shadowRenderListAccess.iris$endShadowRenderListScope();
-+		}
-+
- 		pipeline.removePhaseIfNeeded();
- 
- 		GLDebug.pushGroup(901, "shadowcomp");
-@@ -700,7 +665,7 @@ public class ShadowRenderer {
+@@ -700,7 +661,7 @@ public class ShadowRenderer {
  		double e = vec3.y();
  		double f = vec3.z();
  		TickRateManager tickRateManager = Minecraft.getInstance().level.tickRateManager();
@@ -168,7 +157,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowRenderer.ja
  			2.5F) * Minecraft.getInstance().options.entityDistanceScaling().get());
  
  		for (Entity entity : Minecraft.getInstance().level.entitiesForRendering()) {
-@@ -710,11 +675,11 @@ public class ShadowRenderer {
+@@ -710,11 +671,11 @@ public class ShadowRenderer {
  
  			float partialTicks = deltaTracker.getGameTimeDeltaPartialTick(!tickRateManager.isEntityFrozen(entity));
  			if (Minecraft.getInstance().getEntityRenderDispatcher()
@@ -182,7 +171,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowRenderer.ja
  					if (entity.tickCount == 0) {
  						entity.xOld = entity.getX();
  						entity.yOld = entity.getY();
-@@ -737,7 +702,7 @@ public class ShadowRenderer {
+@@ -737,7 +698,7 @@ public class ShadowRenderer {
  
  		int shadowEntities = 0;
  
@@ -191,7 +180,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowRenderer.ja
  			Profiler.get().pop();
  			return 0;
  		}
-@@ -780,25 +745,25 @@ public class ShadowRenderer {
+@@ -780,25 +741,25 @@ public class ShadowRenderer {
  
  	public void addDebugText(DebugScreenDisplayer messages) {
  		if (IrisVideoSettings.getOverriddenShadowDistance(IrisVideoSettings.shadowDistance) == 0) {
