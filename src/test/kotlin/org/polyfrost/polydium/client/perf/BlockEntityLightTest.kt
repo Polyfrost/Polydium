@@ -31,7 +31,7 @@ class BlockEntityLightTest {
         for (y in -60 downTo -100) BlockEntityLight.invalidateAround(5, y, 5)
         assertEquals(low, gen(5, -1, 5))
         assertNotEquals(gen(5, -1, 5), gen(5, 41, 5))
-        assertNotEquals(0, gen(5, -101, 5))
+        assertEquals(gen(5, -100, 5), gen(5, -101, 5))
         assertEquals(gen(5, -200, 5), gen(5, 200, 5))
     }
 

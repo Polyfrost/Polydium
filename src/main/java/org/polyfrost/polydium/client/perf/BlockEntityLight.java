@@ -41,6 +41,9 @@ public final class BlockEntityLight {
         if (sections > LIMIT) {
             clear();
         }
+        if (minY > maxY) {
+            return;
+        }
         int generation = ++counter;
         for (int x = minX; x <= maxX; x++) {
             for (int z = minZ; z <= maxZ; z++) {
