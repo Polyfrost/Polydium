@@ -23,6 +23,7 @@ import static org.lwjgl.system.MemoryUtil.memUTF16;
 public final class EarlyVulkanPreLaunch implements PreLaunchEntrypoint {
     @Override
     public void onPreLaunch() {
+        LunarGuard.check();
         //? if >= 1.21.11
         showSwitchableGpus();
         detect(/*? if >= 26.2 {*/true/*?} else {*//*false*//*?}*/);

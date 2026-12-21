@@ -6,6 +6,7 @@ import com.mojang.renderpearl.api.pipeline.ShaderType;
 import net.minecraft.client.renderer.ShaderDefines;
 import org.lwjgl.system.MemoryUtil;
 import org.lwjgl.util.shaderc.Shaderc;
+import org.polyfrost.polydium.client.ReservedWordRetry;
 import org.polyfrost.polydium.client.perf.SpirvCache;
 import org.polyfrost.polydium.vulkan.VulkanBindGroupLayout;
 import org.polyfrost.polydium.vulkan.VulkanConst;
@@ -89,7 +90,7 @@ public class GlslCompiler implements AutoCloseable {
         ByteBuffer sourceBuffer = MemoryUtil.memUTF8(source, false);
         ByteBuffer filenameBuffer = MemoryUtil.memUTF8(filename);
         ByteBuffer entrypointBuffer = MemoryUtil.memUTF8("main");
-        long result = Shaderc.shaderc_compile_into_spv(this.shaderCompiler, sourceBuffer, shaderType, filenameBuffer, entrypointBuffer, this.shaderOptions);
+        long result = ReservedWordRetry.compile(this.shaderOptions, options -> Shaderc.shaderc_compile_into_spv(this.shaderCompiler, sourceBuffer, shaderType, filenameBuffer, entrypointBuffer, options));
 
         IntermediaryShaderModule var13;
         try {
