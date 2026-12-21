@@ -90,6 +90,9 @@ result_tree() {
 
 case $cmd in
 apply)
+    # Deleting every generated directory, as the message below suggests, means "regenerate"
+    generated=0; for d in "${dirs[@]}"; do [[ -e $proj/$d ]] && generated=1; done
+    (( generated )) || rm -f "$marker"
     [[ -f $marker && "$(sed -n 1p "$marker")" == "$(inputs_hash "$proj")" ]] && exit 0
     if [[ -f $marker && "$(sed -n 2p "$marker")" != "$(tree_hash)" ]] || [[ ! -f $marker && -d $proj/src/main ]]; then
         echo "$proj has edits in ${dirs[*]} that are not in $(patches_of "$proj"). Run 'patches.sh rebuild $proj' to keep them, or delete those directories." >&2

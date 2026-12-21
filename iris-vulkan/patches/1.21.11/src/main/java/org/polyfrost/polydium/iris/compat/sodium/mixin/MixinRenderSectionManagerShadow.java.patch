@@ -1,7 +1,7 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/MixinRenderSectionManagerShadow.java b/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/MixinRenderSectionManagerShadow.java
 --- a/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/MixinRenderSectionManagerShadow.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/MixinRenderSectionManagerShadow.java
-@@ -2,23 +2,23 @@ package org.polyfrost.polydium.iris.compat.sodium.mixin;
+@@ -2,23 +2,22 @@ package org.polyfrost.polydium.iris.compat.sodium.mixin;
  
  import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
  import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -12,7 +12,6 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/Mixin
 -import net.caffeinemc.mods.sodium.client.render.chunk.UniformBufferManager;
 -import net.caffeinemc.mods.sodium.client.render.chunk.lists.DeferredTaskList;
 +import net.caffeinemc.mods.sodium.client.render.chunk.TaskQueueType;
-+import net.caffeinemc.mods.sodium.client.render.chunk.data.BuiltSectionInfo;
  import net.caffeinemc.mods.sodium.client.render.chunk.lists.SortedRenderLists;
 -import net.caffeinemc.mods.sodium.client.render.chunk.occlusion.SectionTree;
 -import net.caffeinemc.mods.sodium.client.render.chunk.region.RenderRegion;
@@ -31,16 +30,14 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/Mixin
  import org.jetbrains.annotations.NotNull;
  import org.spongepowered.asm.mixin.Final;
  import org.spongepowered.asm.mixin.Mixin;
-@@ -28,193 +28,140 @@ import org.spongepowered.asm.mixin.injection.At;
- import org.spongepowered.asm.mixin.injection.Inject;
+@@ -29,192 +28,118 @@ import org.spongepowered.asm.mixin.injection.Inject;
  import org.spongepowered.asm.mixin.injection.Redirect;
  import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-+
+ 
 +import java.util.ArrayDeque;
 +import java.util.EnumMap;
 +import java.util.Map;
- 
++
  @Mixin(RenderSectionManager.class)
 -public abstract class MixinRenderSectionManagerShadow implements ShadowRenderListAccess {
 +public abstract class MixinRenderSectionManagerShadow {
@@ -111,9 +108,8 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/Mixin
 -
 -		this.renderListStateIsShadow = true;
 -	}
-+	private boolean shadowNeedsRenderListUpdate = true;
- 
- 	@Unique
+-
+-	@Unique
 -	private void iris$swapToRegularRenderLists() {
 -		if (!this.renderListStateIsShadow) {
 -			return;
@@ -122,14 +118,10 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/Mixin
 -		for (var region : this.regions.getLoadedRegions()) {
 -			((ShadowRenderRegion) region).swapToRegularRenderList();
 -		}
-+	private boolean renderListStateIsShadow = false;
- 
+-
 -		this.renderListStateIsShadow = false;
-+	@Inject(method = "needsUpdate", at = @At(value = "HEAD"))
-+	private void notifyChangedCamera(CallbackInfoReturnable<Boolean> cir) {
-+		this.shadowNeedsRenderListUpdate = true;
- 	}
- 
+-	}
+-
 -	@Override
 -	public void iris$beginShadowRenderListScope() {
 -		if (!this.shadowScopeActive) {
@@ -141,18 +133,13 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/Mixin
 -			this.shadowScopeActive = true;
 -			this.regularTree = this.renderTree;
 -			this.renderTree = this.shadowTree;
-+	@Inject(method = "<init>", at = @At("TAIL"))
-+	private void create(ClientLevel level, int renderDistance, SortBehavior sortBehavior, CommandList commandList, CallbackInfo ci) {
-+		for (int var6 = 0; var6 < TaskQueueType.values().length; ++var6) {
-+			TaskQueueType type = TaskQueueType.values()[var6];
-+			shadowTaskLists.put(type, new ArrayDeque<>());
- 		}
+-		}
 -
 -		this.iris$swapToShadowRenderLists();
 -		this.renderLists = this.shadowRenderLists;
 -		this.taskLists = this.shadowTaskLists;
- 	}
- 
+-	}
+-
 -	@Override
 -	public void iris$endShadowRenderListScope() {
 -		if (this.shadowScopeActive) {
@@ -167,17 +154,12 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/Mixin
 -			this.needsGraphUpdate = this.regularNeedsGraphUpdate;
 -			this.cameraChanged = this.regularCameraChanged;
 -			this.shadowScopeActive = false;
-+	@Redirect(remap = false, method = "finalizeRenderLists", at = @At(value = "FIELD", target = "Lnet/caffeinemc/mods/sodium/client/render/chunk/RenderSectionManager;renderLists:Lnet/caffeinemc/mods/sodium/client/render/chunk/lists/SortedRenderLists;"))
-+	private void useShadowRenderList(RenderSectionManager instance, SortedRenderLists value) {
-+		if (ShadowRenderingState.areShadowsCurrentlyBeingRendered()) {
-+			shadowRenderLists = value;
-+		} else {
-+			renderLists = value;
- 		}
- 	}
+-		}
+-	}
++	private boolean renderListStateIsShadow = false;
  
--	@Inject(method = "<init>", at = @At("TAIL"))
--	private void create(ClientLevel level, int renderDistance, SortBehavior sortBehavior, CommandList commandList, CallbackInfo ci) {
+ 	@Inject(method = "<init>", at = @At("TAIL"))
+ 	private void create(ClientLevel level, int renderDistance, SortBehavior sortBehavior, CommandList commandList, CallbackInfo ci) {
 -		this.shadowTaskLists = null;
 -	}
 -
@@ -187,6 +169,30 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/Mixin
 -
 -		if (this.renderListStateIsShadow) {
 -			((ShadowRenderRegion) region).swapToShadowRenderList();
++		for (int var6 = 0; var6 < TaskQueueType.values().length; ++var6) {
++			TaskQueueType type = TaskQueueType.values()[var6];
++			shadowTaskLists.put(type, new ArrayDeque<>());
+ 		}
+-
+-		return region;
+ 	}
+ 
+-	@Inject(method = "prepareRenderTrees", at = @At("HEAD"), cancellable = true, remap = false)
+-	private void skipAsyncCullDuringShadow(Camera camera, Viewport viewport, FogParameters fogParameters, boolean spectator, CallbackInfo ci) {
++	@Redirect(remap = false, method = "finalizeRenderLists", at = @At(value = "FIELD", target = "Lnet/caffeinemc/mods/sodium/client/render/chunk/RenderSectionManager;renderLists:Lnet/caffeinemc/mods/sodium/client/render/chunk/lists/SortedRenderLists;"))
++	private void useShadowRenderList(RenderSectionManager instance, SortedRenderLists value) {
+ 		if (ShadowRenderingState.areShadowsCurrentlyBeingRendered()) {
+-			ci.cancel();
++			shadowRenderLists = value;
++		} else {
++			renderLists = value;
+ 		}
+ 	}
+ 
+-	@Inject(method = "updateChunks", at = @At("HEAD"), cancellable = true, remap = false)
+-	private void skipAsyncCullDuringShadow2(Viewport viewport, boolean updateImmediately, CallbackInfo ci) {
+-		if (ShadowRenderingState.areShadowsCurrentlyBeingRendered()) {
+-			ci.cancel();
 +	@WrapMethod(method = "createTerrainRenderList")
 +	private boolean updateShadowRenderLists(Camera camera, Viewport viewport, FogParameters fogParameters, int frame, boolean spectator, Operation<Boolean> original) {
 +		if (!ShadowRenderingState.areShadowsCurrentlyBeingRendered()) {
@@ -197,42 +203,25 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/Mixin
 +				this.renderListStateIsShadow = false;
 +			}
 +		} else {
-+			if (this.shadowNeedsRenderListUpdate) {
-+				if (!this.renderListStateIsShadow) {
-+					for (var region : this.regions.getLoadedRegions()) {
-+						((ShadowRenderRegion) region).swapToShadowRenderList();
-+					}
-+					this.renderListStateIsShadow = true;
++			if (!this.renderListStateIsShadow) {
++				for (var region : this.regions.getLoadedRegions()) {
++					((ShadowRenderRegion) region).swapToShadowRenderList();
 +				}
++				this.renderListStateIsShadow = true;
 +			}
  		}
- 
--		return region;
-+		return original.call(camera, viewport, fogParameters, frame, spectator);
- 	}
- 
--	@Inject(method = "prepareRenderTrees", at = @At("HEAD"), cancellable = true, remap = false)
--	private void skipAsyncCullDuringShadow(Camera camera, Viewport viewport, FogParameters fogParameters, boolean spectator, CallbackInfo ci) {
--		if (ShadowRenderingState.areShadowsCurrentlyBeingRendered()) {
--			ci.cancel();
--		}
-+	@Inject(method = "updateSectionInfo", at = @At("HEAD"))
-+	private void updateSectionInfo(RenderSection render, BuiltSectionInfo info, CallbackInfoReturnable<Boolean> cir) {
-+		this.shadowNeedsRenderListUpdate = true;
- 	}
- 
--	@Inject(method = "updateChunks", at = @At("HEAD"), cancellable = true, remap = false)
--	private void skipAsyncCullDuringShadow2(Viewport viewport, boolean updateImmediately, CallbackInfo ci) {
--		if (ShadowRenderingState.areShadowsCurrentlyBeingRendered()) {
--			ci.cancel();
--		}
-+	@Inject(method = "onSectionRemoved", at = @At("HEAD"))
-+	private void onSectionRemoved(int x, int y, int z, CallbackInfo ci) {
-+		this.shadowNeedsRenderListUpdate = true;
- 	}
+-	}
  
 -	@Inject(method = "cleanupAndFlip", at = @At("HEAD"), cancellable = true, remap = false)
 -	private void skipCleanupAndFlipDuringShadow(CallbackInfo ci) {
+-		if (ShadowRenderingState.areShadowsCurrentlyBeingRendered()) {
+-			ci.cancel();
+-		}
++		return original.call(camera, viewport, fogParameters, frame, spectator);
+ 	}
+ 
+-	@Inject(method = "processChunkBuilds", at = @At("HEAD"), cancellable = true, remap = false)
+-	private void skipChunkBuildProcessingDuringShadow(Viewport viewport, UniformBufferManager uniforms, CallbackInfo ci) {
 +	@Redirect(remap = false, method = "createTerrainRenderList", at = @At(value = "FIELD", target = "Lnet/caffeinemc/mods/sodium/client/render/chunk/RenderSectionManager;taskLists:Ljava/util/Map;"))
 +	private void useShadowTaskrList(RenderSectionManager instance, @NotNull Map<TaskQueueType, ArrayDeque<RenderSection>> value) {
  		if (ShadowRenderingState.areShadowsCurrentlyBeingRendered()) {
@@ -243,8 +232,8 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/Mixin
  		}
  	}
  
--	@Inject(method = "processChunkBuilds", at = @At("HEAD"), cancellable = true, remap = false)
--	private void skipChunkBuildProcessingDuringShadow(Viewport viewport, UniformBufferManager uniforms, CallbackInfo ci) {
+-	@Inject(method = "processGFNIMovement", at = @At("HEAD"), cancellable = true, remap = false)
+-	private void skipTranslucentSortingDuringShadow(CameraMovement movement, CallbackInfo ci) {
 -		if (ShadowRenderingState.areShadowsCurrentlyBeingRendered()) {
 -			ci.cancel();
 -		}
@@ -256,10 +245,12 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/Mixin
 +		return ShadowRenderingState.areShadowsCurrentlyBeingRendered() || this.isOutOfGraph(pos);
  	}
  
--	@Inject(method = "processGFNIMovement", at = @At("HEAD"), cancellable = true, remap = false)
--	private void skipTranslucentSortingDuringShadow(CameraMovement movement, CallbackInfo ci) {
--		if (ShadowRenderingState.areShadowsCurrentlyBeingRendered()) {
--			ci.cancel();
+-	@WrapMethod(method = "finalizeRenderLists", remap = false)
+-	private void finalizeShadowRenderLists(Camera camera, Viewport viewport, FogParameters fogParameters, boolean updateChunksImmediately,
+-		Operation<Void> original) {
+-		if (!ShadowRenderingState.areShadowsCurrentlyBeingRendered()) {
+-			original.call(camera, viewport, fogParameters, updateChunksImmediately);
+-			return;
 -		}
 +	@Redirect(method = {
 +		"getRenderLists",
@@ -268,16 +259,8 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/Mixin
 +	}, at = @At(value = "FIELD", target = "Lnet/caffeinemc/mods/sodium/client/render/chunk/RenderSectionManager;renderLists:Lnet/caffeinemc/mods/sodium/client/render/chunk/lists/SortedRenderLists;"), remap = false)
 +	private SortedRenderLists useShadowRenderList2(RenderSectionManager instance) {
 +		return ShadowRenderingState.areShadowsCurrentlyBeingRendered() ? shadowRenderLists : renderLists;
- 	}
++	}
  
--	@WrapMethod(method = "finalizeRenderLists", remap = false)
--	private void finalizeShadowRenderLists(Camera camera, Viewport viewport, FogParameters fogParameters, boolean updateChunksImmediately,
--		Operation<Void> original) {
--		if (!ShadowRenderingState.areShadowsCurrentlyBeingRendered()) {
--			original.call(camera, viewport, fogParameters, updateChunksImmediately);
--			return;
--		}
--
 -		this.iris$swapToShadowRenderLists();
 +	@Inject(method = "updateChunks", at = @At("HEAD"), cancellable = true, remap = false)
 +	private void doNotUpdateDuringShadow(boolean updateImmediately, CallbackInfo ci) {
