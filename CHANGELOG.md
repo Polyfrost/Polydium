@@ -1,5 +1,39 @@
 ## Unreleased changes
 - Fixed Polydium making an invalid Vulkan call with resource packs whose shaders use no uniforms, such as Fullbright UB's lightmap, which some drivers may crash on
+- Fixed some Flashback replays failing to open or getting stuck on the loading screen
+- Fixed a freeze when leaving a Flashback replay
+- Fixed the Subtract, Darken and Lighten blend modes of PolyCrosshair, PolyHitbox and OverflowParticles looking additive on Vulkan on Minecraft 1.21.11 and 26.1
+
+## 1.4.48
+- Fixed a crash on startup with Cubes Without Borders on Vulkan on Minecraft 26.4.1
+
+## 1.4.47
+- Added support for Minecraft 26.4.1
+- Fixed a crash with Iris 1.12.5 when many particles are on screen, and particles showing as the wrong type to shader packs
+- Fixed a crash on startup with AsyncParticles and Iris on Vulkan on Minecraft 1.21.11 and 26.1
+- Fixed nearby terrain, the hand and the HUD disappearing with Distant Horizons and no shaderpack on Minecraft 1.21.1
+- Fixed resource packs being removed on Vulkan when a shader uses a reserved GLSL word such as `active`, `filter` or `input` as a variable name
+- Fixed a possible crash when scrolling on Minecraft 26.4
+- Fixed a crash when it rains with Serene Seasons on Minecraft 1.21.1
+- Fixed Iris shaders crashing on Vulkan when the system language uses non-Latin digits
+- Fixed a crash with Bobby's Dynamic Multi World when several worlds merge into each other
+- Fixed a Flashback crash from zero-size UI areas on Minecraft 26.2 and 26.3
+- Faster entity culling with Sodium on Minecraft 26.3 and newer
+
+## 1.4.46
+- Fixed fog, stars and comets from Atmospherics drawing over terrain
+- Fixed obfuscated text shaking (MC-302569)
+- Improved compatibility with other mods by replacing conflict-prone mixins with safer alternatives
+- Fixed some optimizations sometimes not applying depending on mod load order
+- Reduced the overhead of Polydium's hooks in hot rendering paths such as entities, text, particles, and chunks
+- Faster particle rendering for plain particles
+- Smoother frames on ticks with animated textures, which now update in the frame after the tick
+- Occlusion culling now turns itself off when it does not make frames faster
+- Less render thread waiting when occlusion culling rebuilds while flying
+
+## 1.4.45
+- Fixed a crash when minimizing the game on older Intel GPUs with OpenGL on Windows
+- Fixed crashes and errors in mods that use the Iris API, such as Wakes, on Vulkan with Iris installed
 
 ## 1.4.44
 - Fixed Entity Texture Features random and dyed textures (such as Fresh Animations sheep) all showing as one variant
