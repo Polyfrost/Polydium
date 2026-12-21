@@ -31,7 +31,6 @@ import org.polyfrost.polydium.vulkan.compat.RenderArea;
 import org.polyfrost.polydium.vulkan.compat.RenderPassDescriptor;
 *///?}
 import it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap;
-import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 import org.joml.Vector4f;
 import org.joml.Vector4fc;
 import org.polyfrost.polydium.client.perf.gpuprofile.GpuProfileFlag;
@@ -67,7 +66,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.OptionalDouble;
-import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 public final class VulkanDeferral {
@@ -80,7 +78,10 @@ public final class VulkanDeferral {
     private static int nvidia;
     private final PendingRanges pendingRanges = new PendingRanges();
     private int deferDepth;
-    private final Reference2ObjectOpenHashMap<GpuTexture, Clear> clears = new Reference2ObjectOpenHashMap<>();
+    private GpuTexture clearColorTexture;
+    private Vector4fc clearColor;
+    private GpuTexture clearDepthTexture;
+    private double clearDepth;
     private boolean barrierPending;
     private long uploadBuffer;
     private long uploadStart;
@@ -95,9 +96,6 @@ public final class VulkanDeferral {
     private boolean openPassSampledAttachment;
     private boolean endingSuspendedPass;
     private final Reference2IntOpenHashMap<GpuTexture> layouts = new Reference2IntOpenHashMap<>();
-
-    private record Clear(Vector4fc color, double depth) {
-    }
 
     public interface Host {
         VkCommandBuffer polydium$currentCommandBuffer();
@@ -133,11 +131,6 @@ public final class VulkanDeferral {
         default void polydium$general(GpuTexture texture) {
         }
 
-        default int polydium$transferSource(GpuTexture texture) {
-            this.polydium$general(texture);
-            return VK10.VK_IMAGE_LAYOUT_GENERAL;
-        }
-
         /**
          * Whether descriptor writes take image layouts from {@link #polydium$sampledLayout}. Otherwise they all say GENERAL.
          */
@@ -169,30 +162,29 @@ public final class VulkanDeferral {
     }
 
     public void touched(GpuTexture texture) {
-        if (texture != null && this.clears.containsKey(texture)) {
-            this.flushClears(pending -> pending == texture);
+        if (texture != null && (texture == this.clearColorTexture || texture == this.clearDepthTexture)) {
+            this.flushClears();
         }
     }
 
     public void flushBeforeEnd() {
         this.endSuspendedPass();
-        // Later command buffers run after this one on the same queue, so a held clear can still fold into
-        // the next frame's pass. Gnetum clears its back buffer after the last use in a frame.
-        if (persistLayouts()) {
-            this.clears.keySet().removeIf(VulkanDeferral::released);
-        } else {
-            this.flushClears();
-        }
+        this.flushClears();
         this.flushBarrier();
     }
 
     public void deferDepthClear(GpuTexture depthTexture, double clearDepth) {
         if (GpuProfileFlag.ENABLED)
             GpuProfiler.discard();
-        if (!persistLayouts()) {
+        if (persistLayouts()) {
+            if (this.clearDepthTexture != depthTexture) {
+                this.flush(false, true);
+            }
+        } else if (this.clearColorTexture != null || this.clearDepthTexture != null) {
             this.flushClears();
         }
-        this.clears.put(depthTexture, new Clear(null, clearDepth));
+        this.clearDepthTexture = depthTexture;
+        this.clearDepth = clearDepth;
     }
 
     public void deferColorClear(GpuTexture colorTexture, Vector4fc clearColor) {
@@ -200,18 +192,25 @@ public final class VulkanDeferral {
             GpuProfiler.discard();
         if (!persistLayouts()) {
             this.flushClears();
+        } else if (this.clearColorTexture != colorTexture) {
+            this.flush(true, false);
         }
-        this.clears.put(colorTexture, new Clear(new Vector4f(clearColor), 0.0));
+        this.clearColorTexture = colorTexture;
+        this.clearColor = new Vector4f(clearColor);
     }
 
     public void deferPairedDepthClear(GpuTexture depthTexture, double clearDepth) {
         if (GpuProfileFlag.ENABLED)
             GpuProfiler.discard();
-        this.clears.put(depthTexture, new Clear(null, clearDepth));
+        if (persistLayouts() && this.clearDepthTexture != depthTexture) {
+            this.flush(false, true);
+        }
+        this.clearDepthTexture = depthTexture;
+        this.clearDepth = clearDepth;
     }
 
     public RenderPassDescriptor clearOnLoad(RenderPassDescriptor descriptor) {
-        if (this.clears.isEmpty()) {
+        if (this.clearColorTexture == null && this.clearDepthTexture == null) {
             return descriptor;
         }
         if (this.canContinue(descriptor)) {
@@ -224,45 +223,47 @@ public final class VulkanDeferral {
         for (int index = 0; index < attachments.size(); index++) {
             RenderPassDescriptor.Attachment attachment = attachments.get(index);
             GpuTextureView view = attachment.textureView();
-            GpuTexture texture = view.texture();
-            Clear pending = this.clears.get(texture);
-            if (pending == null || !coversTexture(view, texture, area) || hasStencil(texture)) {
+            boolean color = view.texture().getFormat().hasColorAspect();
+            GpuTexture pending = color ? this.clearColorTexture : this.clearDepthTexture;
+            if (pending == null || !coversTexture(view, pending, area) || hasStencil(pending)) {
                 continue;
             }
             if (attachment.load() && attachment.clearValue() == null) {
-                RenderPassDescriptor.Attachment.ClearValue clear = pending.color() != null
-                    ? new RenderPassDescriptor.Attachment.ClearValue(pending.color(), 0.0F, (byte) 0)
-                    : new RenderPassDescriptor.Attachment.ClearValue(new Vector4f(), (float) pending.depth(), (byte) 0);
+                RenderPassDescriptor.Attachment.ClearValue clear = color
+                    ? new RenderPassDescriptor.Attachment.ClearValue(this.clearColor, 0.0F, (byte) 0)
+                    : new RenderPassDescriptor.Attachment.ClearValue(new Vector4f(), (float) this.clearDepth, (byte) 0);
                 attachments.set(index, new RenderPassDescriptor.Attachment(view, true, attachment.store(), clear));
             }
-            this.clears.remove(texture);
+            if (color) {
+                this.clearColorTexture = null;
+            } else {
+                this.clearDepthTexture = null;
+            }
         }
         //?} else {
         /*List<RenderPassDescriptor.Attachment<Optional<Vector4fc>>> colors = new ArrayList<>(descriptor.colorAttachments());
         RenderPassDescriptor.Attachment<OptionalDouble> depth = descriptor.depthAttachment();
         for (int index = 0; index < colors.size(); index++) {
             RenderPassDescriptor.Attachment<Optional<Vector4fc>> color = colors.get(index);
-            Clear pending = color == null ? null : this.clears.get(color.textureView().texture());
-            if (pending == null || !coversTexture(color.textureView(), color.textureView().texture(), area)) {
+            if (color == null || this.clearColorTexture == null || !coversTexture(color.textureView(), this.clearColorTexture, area)) {
                 continue;
             }
             if (color.clearValue().isEmpty()) {
-                colors.set(index, new RenderPassDescriptor.Attachment<>(color.textureView(), Optional.of(pending.color())));
+                colors.set(index, new RenderPassDescriptor.Attachment<>(color.textureView(), Optional.of(this.clearColor)));
             }
-            this.clears.remove(color.textureView().texture());
+            this.clearColorTexture = null;
         }
-        Clear pendingDepth = depth == null ? null : this.clears.get(depth.textureView().texture());
-        if (pendingDepth != null && coversTexture(depth.textureView(), depth.textureView().texture(), area)) {
+        if (depth != null && this.clearDepthTexture != null && coversTexture(depth.textureView(), this.clearDepthTexture, area)) {
             if (depth.clearValue().isEmpty()) {
-                depth = new RenderPassDescriptor.Attachment<>(depth.textureView(), OptionalDouble.of(pendingDepth.depth()));
+                depth = new RenderPassDescriptor.Attachment<>(depth.textureView(), OptionalDouble.of(this.clearDepth));
             }
-            this.clears.remove(depth.textureView().texture());
+            this.clearDepthTexture = null;
         }
         *///?}
         if (!persistLayouts()) {
             this.flushClears();
         } else {
-            this.flushClears(texture -> attaches(descriptor, texture));
+            this.flush(attaches(descriptor, this.clearColorTexture), attaches(descriptor, this.clearDepthTexture));
         }
         //? if >= 26.4 {
         return new RenderPassDescriptor(descriptor.label(), descriptor.layout(), attachments, area);
@@ -304,9 +305,11 @@ public final class VulkanDeferral {
         /*OptionalDouble depthClear = descriptor.depthAttachment() == null ? OptionalDouble.empty() : descriptor.depthAttachment().clearValue();
         GpuTextureView depthView = descriptor.depthAttachment() == null ? null : descriptor.depthAttachment().textureView();
         *///?}
-        Clear pendingDepth = depthView == null ? null : this.clears.remove(depthView.texture());
-        if (pendingDepth != null && depthClear.isEmpty()) {
-            depthClear = OptionalDouble.of(pendingDepth.depth());
+        if (this.clearDepthTexture != null && depthView != null && depthView.texture() == this.clearDepthTexture) {
+            if (depthClear.isEmpty()) {
+                depthClear = OptionalDouble.of(this.clearDepth);
+            }
+            this.clearDepthTexture = null;
         }
 
         VkCommandBuffer commandBuffer = this.host.polydium$currentCommandBuffer();
@@ -382,7 +385,7 @@ public final class VulkanDeferral {
             return;
         }
         GpuTexture texture = view.texture();
-        boolean pendingClear = this.clears.containsKey(texture);
+        boolean pendingClear = texture == this.clearColorTexture || texture == this.clearDepthTexture;
         boolean attached = attaches(descriptor, texture);
         int current = this.layouts.getInt(texture);
         boolean readable = current == VK10.VK_IMAGE_LAYOUT_GENERAL || !attached && readOnly(current);
@@ -446,18 +449,10 @@ public final class VulkanDeferral {
         if (this.suspendedPass == null || this.barrierPending) {
             return false;
         }
-        boolean depthClearElsewhere = true;
-        if (!this.clears.isEmpty()) {
-            for (var entry : this.clears.reference2ObjectEntrySet()) {
-                if (persistLayouts() && !attaches(descriptor, entry.getKey())) {
-                    continue;
-                }
-                if (entry.getValue().color() != null) {
-                    return false;
-                }
-                depthClearElsewhere = false;
-            }
+        if (this.clearColorTexture != null && (!persistLayouts() || attaches(descriptor, this.clearColorTexture))) {
+            return false;
         }
+        boolean depthClearElsewhere = this.clearDepthTexture == null || persistLayouts() && !attaches(descriptor, this.clearDepthTexture);
         //? if >= 26.4 {
         if (!area(descriptor).equals(area(previous)) || descriptor.layout().subpasses().size() != 1 || !descriptor.layout().equals(previous.layout())) {
             return false;
@@ -477,7 +472,7 @@ public final class VulkanDeferral {
         if (depth == null) {
             return depthClearElsewhere;
         }
-        return depthClearElsewhere || this.clears.containsKey(depth.textureView().texture()) && coversTexture(depth.textureView(), depth.textureView().texture(), area(descriptor));
+        return depthClearElsewhere || coversTexture(depth.textureView(), this.clearDepthTexture, area(descriptor));
         //?} else {
         /*if (!area(descriptor).equals(area(previous)) || descriptor.colorAttachments().size() != previous.colorAttachments().size()) {
             return false;
@@ -503,7 +498,7 @@ public final class VulkanDeferral {
         if (depth.textureView() != previousDepth.textureView()) {
             return false;
         }
-        return depthClearElsewhere || this.clears.containsKey(depth.textureView().texture()) && coversTexture(depth.textureView(), depth.textureView().texture(), area(descriptor));
+        return depthClearElsewhere || coversTexture(depth.textureView(), this.clearDepthTexture, area(descriptor));
         *///?}
     }
 
@@ -552,7 +547,7 @@ public final class VulkanDeferral {
         RenderPassDescriptor loaded = replaced(descriptor, colors, depth, area);
         *///?}
         this.endRendering(commandBuffer);
-        this.touched(sampled);
+        this.flushClears();
         int current = this.layouts.getInt(sampled);
         int target = attached || !this.host.polydium$readOnlySampling() ? VK10.VK_IMAGE_LAYOUT_GENERAL : readOnlyLayout(sampled);
         if (current == VK10.VK_IMAGE_LAYOUT_GENERAL) {
@@ -652,12 +647,18 @@ public final class VulkanDeferral {
         *///?}
     }
 
-    // Attachment-optimal layouts and held clears stay off NVIDIA, which keeps every image in GENERAL.
+    // Attachment-optimal layouts and held clears stay off NVIDIA, which keeps every image in GENERAL. 26.4 begins
+    // every pass through vanilla's RenderPassCache, whose attachment, initial and final layouts are all GENERAL.
     private static boolean persistLayouts() {
         //? if >= 26.4 {
         return false;
         //?} else {
-        /*if (nvidia == 0) {
+        /*return notNvidia();
+        *///?}
+    }
+
+    private static boolean notNvidia() {
+        if (nvidia == 0) {
             String vendor = RawGl.vendor();
             if (vendor == null) {
                 return false;
@@ -665,7 +666,6 @@ public final class VulkanDeferral {
             nvidia = vendor.toLowerCase(Locale.ROOT).contains("nvidia") ? 1 : -1;
         }
         return nvidia < 0;
-        *///?}
     }
 
     //? if < 26.4 {
@@ -698,7 +698,7 @@ public final class VulkanDeferral {
     private void attach(VkImageMemoryBarrier2.Buffer barriers, VkRenderingAttachmentInfo info, GpuTextureView view, RenderArea area, int layout) {
         GpuTexture texture = view.texture();
         int current = this.layouts.getInt(texture);
-        if (current == VK10.VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL || readOnly(current)) {
+        if (readOnly(current)) {
             boolean discard = info.loadOp() == VK10.VK_ATTACHMENT_LOAD_OP_CLEAR && texture.getDepthOrLayers() == 1 && coversTexture(view, texture, area) && !hasStencil(texture);
             this.layouts.put(texture, layout);
             layoutBarrier(barriers.get(), texture, current, discard, layout);
@@ -706,7 +706,7 @@ public final class VulkanDeferral {
             if (this.layouts.containsKey(texture) || info.loadOp() != VK10.VK_ATTACHMENT_LOAD_OP_CLEAR || texture.getDepthOrLayers() != 1 || !coversTexture(view, texture, area) || hasStencil(texture)) {
                 return;
             }
-            this.layouts.keySet().removeIf(tracked -> !this.clears.containsKey(tracked) && released(tracked));
+            this.layouts.keySet().removeIf(tracked -> tracked != this.clearColorTexture && tracked != this.clearDepthTexture && released(tracked));
             this.layouts.put(texture, layout);
             layoutBarrier(barriers.get(), texture, current, true, layout);
         }
@@ -715,24 +715,12 @@ public final class VulkanDeferral {
     *///?}
 
     public void toGeneral(GpuTexture texture, boolean discard) {
-        this.touched(texture);
         int current = this.layouts.getInt(texture);
         if (current == VK10.VK_IMAGE_LAYOUT_GENERAL) {
             return;
         }
         this.layouts.removeInt(texture);
         transition(this.host.polydium$commandBuffer(), texture, current, discard && !hasStencil(texture), VK10.VK_IMAGE_LAYOUT_GENERAL);
-    }
-
-    public int toTransferSource(GpuTexture texture) {
-        this.touched(texture);
-        int current = this.layouts.getInt(texture);
-        if (current == VK10.VK_IMAGE_LAYOUT_GENERAL || current == VK10.VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL) {
-            return current;
-        }
-        this.layouts.put(texture, VK10.VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
-        transition(this.host.polydium$commandBuffer(), texture, current, false, VK10.VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
-        return VK10.VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL;
     }
 
     public int sampledLayout(GpuTexture texture) {
@@ -788,7 +776,7 @@ public final class VulkanDeferral {
      * vertex and fragment reads, so a later upload cannot overtake them.
      */
     public static void passEndBarrier(VkCommandBuffer commandBuffer, MemoryStack stack) {
-        if (!persistLayouts()) {
+        if (!notNvidia()) {
             memoryBarrier(commandBuffer, stack);
             return;
         }
@@ -815,7 +803,6 @@ public final class VulkanDeferral {
             case VK10.VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL -> DEPTH_STAGES;
             case VK10.VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, VK10.VK_IMAGE_LAYOUT_DEPTH_STENCIL_READ_ONLY_OPTIMAL ->
                 KHRSynchronization2.VK_PIPELINE_STAGE_2_VERTEX_SHADER_BIT_KHR | KHRSynchronization2.VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT_KHR;
-            case VK10.VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL -> KHRSynchronization2.VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT_KHR;
             default -> KHRSynchronization2.VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT_KHR;
         };
     }
@@ -826,7 +813,6 @@ public final class VulkanDeferral {
             case VK10.VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL -> DEPTH_ACCESS;
             case VK10.VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, VK10.VK_IMAGE_LAYOUT_DEPTH_STENCIL_READ_ONLY_OPTIMAL ->
                 KHRSynchronization2.VK_ACCESS_2_SHADER_READ_BIT_KHR;
-            case VK10.VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL -> KHRSynchronization2.VK_ACCESS_2_TRANSFER_READ_BIT_KHR;
             default -> KHRSynchronization2.VK_ACCESS_2_MEMORY_READ_BIT_KHR | KHRSynchronization2.VK_ACCESS_2_MEMORY_WRITE_BIT_KHR;
         };
     }
@@ -902,48 +888,36 @@ public final class VulkanDeferral {
     }
 
     private void flushClears() {
-        this.flushClears(texture -> true);
+        this.flush(true, true);
     }
 
-    private void flushClears(Predicate<GpuTexture> which) {
-        if (this.clears.isEmpty()) {
-            return;
-        }
-        // Taken out of the map before clearing: the host clear calls back into touched() and flushBeforeCommand().
-        List<GpuTexture> textures = new ArrayList<>();
-        List<Clear> values = new ArrayList<>();
-        for (var iterator = this.clears.reference2ObjectEntrySet().fastIterator(); iterator.hasNext(); ) {
-            var entry = iterator.next();
-            if (which.test(entry.getKey())) {
-                textures.add(entry.getKey());
-                values.add(entry.getValue());
-                iterator.remove();
-            }
-        }
-        if (textures.isEmpty()) {
+    private void flush(boolean colorSlot, boolean depthSlot) {
+        GpuTexture color = colorSlot ? this.clearColorTexture : null;
+        GpuTexture depth = depthSlot ? this.clearDepthTexture : null;
+        if (color == null && depth == null) {
             return;
         }
         this.endSuspendedPass();
+        if (color != null) {
+            this.clearColorTexture = null;
+        }
+        if (depth != null) {
+            this.clearDepthTexture = null;
+        }
         VkCommandBuffer commandBuffer = this.host.polydium$currentCommandBuffer();
+        if (GpuProfileFlag.ENABLED)
+            GpuProfiler.beginFlush(commandBuffer, clearLabel(color, depth));
         try (MemoryStack stack = MemoryStack.stackPush()) {
-            for (int index = 0; index < textures.size(); index++) {
-                GpuTexture texture = textures.get(index);
-                Clear clear = values.get(index);
-                if (released(texture)) {
-                    continue;
-                }
-                if (GpuProfileFlag.ENABLED)
-                    GpuProfiler.beginFlush(commandBuffer, clear.color() != null ? clearLabel(texture, null) : clearLabel(null, texture));
-                if (clear.color() != null) {
-                    this.host.polydium$clearColorUnsynced(stack, texture, clear.color());
-                } else {
-                    this.host.polydium$clearDepthUnsynced(stack, texture, clear.depth());
-                }
-                if (GpuProfileFlag.ENABLED)
-                    GpuProfiler.endFlush(commandBuffer);
+            if (color != null) {
+                this.host.polydium$clearColorUnsynced(stack, color, this.clearColor);
+            }
+            if (depth != null) {
+                this.host.polydium$clearDepthUnsynced(stack, depth, this.clearDepth);
             }
             this.host.polydium$memoryBarrier(stack);
         }
+        if (GpuProfileFlag.ENABLED)
+            GpuProfiler.endFlush(commandBuffer);
     }
 
     private void flushBarrier() {

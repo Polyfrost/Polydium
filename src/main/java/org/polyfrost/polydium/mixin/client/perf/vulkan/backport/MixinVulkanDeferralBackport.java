@@ -88,11 +88,6 @@ public abstract class MixinVulkanDeferralBackport implements VulkanDeferral.Host
     }
 
     @Override
-    public int polydium$transferSource(GpuTexture texture) {
-        return this.polydium$deferral.toTransferSource(texture);
-    }
-
-    @Override
     public boolean polydium$readOnlySampling() {
         return true;
     }

@@ -419,7 +419,9 @@ public class VulkanGpuSurface implements GpuSurfaceBackend {
 
   @Override
   public void blitFromTexture(final CommandEncoderBackend commandEncoder, final GpuTextureView textureView) {
-    int srcLayout = commandEncoder instanceof VulkanDeferral.Host host ? host.polydium$transferSource(textureView.texture()) : 1;
+    if (commandEncoder instanceof VulkanDeferral.Host host) {
+      host.polydium$general(textureView.texture());
+    }
     if (this.swapchainOutOfDate) {
       throw new IllegalStateException("Attempt to use out of date swapchain");
     } else {
@@ -513,7 +515,7 @@ public class VulkanGpuSurface implements GpuSurfaceBackend {
         blitRegion.srcOffsets(srcOffsets);
         blitRegion.dstSubresource(dstSubresource);
         blitRegion.dstOffsets(dstOffsets);
-        VK12.vkCmdBlitImage(blitCommandBuffer, ((VulkanGpuTexture)textureView.texture()).vkImage(), srcLayout, swapchainImage, 7, blitRegion, 0);
+        VK12.vkCmdBlitImage(blitCommandBuffer, ((VulkanGpuTexture)textureView.texture()).vkImage(), 1, swapchainImage, 7, blitRegion, 0);
       } catch (Throwable var20) {
         if (var8 != null) {
           try {

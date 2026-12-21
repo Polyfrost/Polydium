@@ -151,11 +151,6 @@ public abstract class MixinVulkanDeferral implements VulkanDeferral.Host {
     }
 
     @Override
-    public int polydium$transferSource(GpuTexture texture) {
-        return this.polydium$deferral.toTransferSource(texture);
-    }
-
-    @Override
     public boolean polydium$readOnlySampling() {
         return polydium$READ_ONLY_SAMPLING;
     }
@@ -164,12 +159,12 @@ public abstract class MixinVulkanDeferral implements VulkanDeferral.Host {
     public int polydium$sampledLayout(GpuTexture texture) {
         return this.polydium$deferral.sampledLayout(texture);
     }
+    *///?}
 
     @WrapOperation(method = "submitRenderPass", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/vulkan/VulkanCommandEncoder;memoryBarrier(Lorg/lwjgl/system/MemoryStack;)V"))
     private void polydium$passEndBarrier(VulkanCommandEncoder encoder, MemoryStack stack, Operation<Void> original) {
         VulkanDeferral.passEndBarrier(this.commandBuffer(), stack);
     }
-    *///?}
 
     @Inject(method = "commandBuffer", at = @At("HEAD"))
     private void polydium$flushBeforeCommand(CallbackInfoReturnable<VkCommandBuffer> cir) {
