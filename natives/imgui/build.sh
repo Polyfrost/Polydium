@@ -83,6 +83,7 @@ find "$work/java" "$work/native" -type f -exec perl -pi -e '
 
 mkdir -p "$work/classes" "$work/jni"
 javac -nowarn -encoding UTF-8 -d "$work/classes" $(find "$work/java" -name '*.java')
+unzip -qo "$work/libs/jnigen.jar" 'com/badlogic/gdx/jnigen/resources/headers/*' -d "$work"
 java -cp "$work/libs/*" "$here/GenerateJni.java" "$work/java" "$work/classes" "$work/jni" > "$work/jnigen.log"
 
 jni=$work/jni
@@ -111,10 +112,11 @@ jobs=$(getconf _NPROCESSORS_ONLN)
     make -j"$jobs"
 } > "$work/freetype.log" 2>&1
 
+headers=../com/badlogic/gdx/jnigen/resources/headers
 cd "$jni"
 # libstdc++ pulls in <exception> for crude_json.cpp, libc++ does not
 find . -name '*.cpp' | sort | xargs -P "$jobs" -I{} "${prefix}clang++" -c $flags -w -include exception \
-    -Ijni-headers -Ijni-headers/$jni_os -I. -I../freetype/include {} -o {}.o
+    -I"$headers" -I"$headers/$jni_os" -I. -I../freetype/include {} -o {}.o
 "${prefix}clang++" $link -o "$out/$library" $(find . -name '*.o' | sort) ../freetype/objs/.libs/libfreetype.a
 [ "$target" != windows-arm64 ] || llvm-strip --strip-unneeded "$out/$library"
 
