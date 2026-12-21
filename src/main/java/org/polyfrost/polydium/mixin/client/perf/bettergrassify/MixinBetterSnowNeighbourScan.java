@@ -20,10 +20,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Pseudo
 @Mixin(targets = "dev.ultimatchamp.bettergrass.util.BetterSnowUtils", remap = false)
 public abstract class MixinBetterSnowNeighbourScan {
-    //? if >= 26.1 {
-    @ModifyExpressionValue(method = "getLayerNeighbour(Lnet/minecraft/client/renderer/block/BlockAndTintGetter;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;", at = @At(value = "FIELD", target = "Ldev/ultimatchamp/bettergrass/util/BetterGrassifyCacheUtils;BETTER_SNOW_CACHE:Ljava/util/List;"), require = 0)
-    //?} else
-    /*@ModifyExpressionValue(method = "getLayerNeighbour(Lnet/minecraft/class_1920;Lnet/minecraft/class_2338;)Lnet/minecraft/class_2680;", at = @At(value = "FIELD", target = "Ldev/ultimatchamp/bettergrass/util/BetterGrassifyCacheUtils;BETTER_SNOW_CACHE:Ljava/util/List;"), require = 0)*/
+    @ModifyExpressionValue(method = "getLayerNeighbour", at = @At(value = "FIELD", target = "Ldev/ultimatchamp/bettergrass/util/BetterGrassifyCacheUtils;BETTER_SNOW_CACHE:Ljava/util/List;"), require = 0)
     private static List<Block> polydium$skipWithoutLayerBeside(List<Block> layers, @Local(argsOnly = true) BlockAndTintGetter level, @Local(argsOnly = true) BlockPos pos) {
         BlockPos.MutableBlockPos neighbour = new BlockPos.MutableBlockPos();
         BlockState previous = null;
