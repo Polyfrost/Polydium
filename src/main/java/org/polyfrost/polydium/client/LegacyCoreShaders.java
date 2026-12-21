@@ -148,7 +148,6 @@ public final class LegacyCoreShaders {
         };
     }
 
-    // The pack files may be closed by the time a pipeline first fails, so the fallback keeps its own copy.
     private static Map<Identifier, Resource> inMemory(Map<Identifier, Resource> files) {
         Map<Identifier, Resource> copy = new HashMap<>();
         for (Map.Entry<Identifier, Resource> entry : files.entrySet()) {
