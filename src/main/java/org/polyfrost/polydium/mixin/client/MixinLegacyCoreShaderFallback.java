@@ -26,8 +26,8 @@ public abstract class MixinLegacyCoreShaderFallback {
     }
 
     @ModifyReturnValue(method = "loadConfigs", at = @At("RETURN"))
-    private static ShaderManager.Configs polydium$attachFallbacks(ShaderManager.Configs configs, @Local(argsOnly = true) ResourceManager manager) {
-        LegacyCoreShaders.attach(configs, manager, m -> loadConfigs(m));
+    private static ShaderManager.Configs polydium$attachFallbacks(ShaderManager.Configs configs) {
+        LegacyCoreShaders.attach(configs, () -> loadConfigs(ResourceManager.Empty.INSTANCE));
         return configs;
     }
 

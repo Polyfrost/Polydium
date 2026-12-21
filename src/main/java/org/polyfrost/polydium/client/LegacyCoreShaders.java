@@ -5,13 +5,15 @@ import java.util.regex.Pattern;
 
 //? if >= 26.3 {
 import com.google.common.collect.MapMaker;
-import com.mojang.datafixers.util.Pair;
 //? if >= 26.4 {
 import com.mojang.blaze3d.pipeline.ShaderSource;
 //?} else
 //import com.mojang.renderpearl.api.pipeline.ShaderSource;
 import net.minecraft.client.renderer.ShaderManager;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.PackResources;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.resources.MultiPackResourceManager;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.jspecify.annotations.Nullable;
@@ -21,7 +23,6 @@ import org.slf4j.LoggerFactory;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
@@ -44,13 +45,6 @@ public final class LegacyCoreShaders {
         return false;
     }
 
-    public static int fallbackIndex(String path, List<String> sources) {
-        for (int i = sources.size() - 2; i >= 0; i--) {
-            if (!isLegacy(path, sources.get(i))) return i;
-        }
-        return -1;
-    }
-
     //? if >= 26.3 {
     private static final Logger LOGGER = LoggerFactory.getLogger("Polydium");
     private static final ThreadLocal<Replacement> PENDING = new ThreadLocal<>();
@@ -62,15 +56,14 @@ public final class LegacyCoreShaders {
 
     private static final class Fallback {
         private final Replacement replacement;
-        private final ResourceManager manager;
-        private final Function<ResourceManager, ShaderManager.Configs> loader;
-        private final Set<Pair<Identifier, Object>> failed = ConcurrentHashMap.newKeySet();
+        private final Supplier<ShaderManager.Configs> loader;
+        private final Set<Object> failed = ConcurrentHashMap.newKeySet();
+        private final Set<Object> compiled = ConcurrentHashMap.newKeySet();
         private ShaderManager.Configs configs;
         private boolean closed;
 
-        private Fallback(Replacement replacement, ResourceManager manager, Function<ResourceManager, ShaderManager.Configs> loader) {
+        private Fallback(Replacement replacement, Supplier<ShaderManager.Configs> loader) {
             this.replacement = replacement;
-            this.manager = manager;
             this.loader = loader;
         }
 
@@ -78,7 +71,7 @@ public final class LegacyCoreShaders {
             if (this.configs == null && !this.closed) {
                 RELOADING.set(this.replacement.files());
                 try {
-                    this.configs = this.loader.apply(this.manager);
+                    this.configs = this.loader.get();
                 } finally {
                     RELOADING.remove();
                 }
@@ -102,10 +95,10 @@ public final class LegacyCoreShaders {
         return files;
     }
 
-    public static void attach(ShaderManager.Configs configs, ResourceManager manager, Function<ResourceManager, ShaderManager.Configs> loader) {
+    public static void attach(ShaderManager.Configs configs, Supplier<ShaderManager.Configs> loader) {
         Replacement replacement = PENDING.get();
         PENDING.remove();
-        if (replacement != null) FALLBACKS.put(configs, new Fallback(replacement, manager, loader));
+        if (replacement != null) FALLBACKS.put(configs, new Fallback(replacement, loader));
     }
 
     public static void close(ShaderSource configs) {
@@ -113,13 +106,30 @@ public final class LegacyCoreShaders {
         if (fallback != null) fallback.close();
     }
 
+    public static boolean isLoadingFallback() {
+        return RELOADING.get() != null;
+    }
+
     public static boolean hasFallback(ShaderSource source) {
         return FALLBACKS.containsKey(source);
     }
 
-    public static <R> Supplier<@Nullable R> retry(Identifier pipeline, Object variant, ShaderSource source, Supplier<@Nullable R> first, Function<ShaderSource, @Nullable R> again) {
+    public static <R> @Nullable R retryFrontend(Identifier pipeline, Object key, ShaderSource source, @Nullable R first, Function<ShaderSource, @Nullable R> again) {
+        Fallback fallback = first == null ? FALLBACKS.get(source) : null;
+        if (fallback == null || fallback.failed.contains(key)) return first;
+        ShaderManager.Configs configs = fallback.get();
+        R result = configs == null ? null : again.apply(configs);
+        if (result == null) {
+            fallback.failed.add(key);
+        } else {
+            fallback.compiled.add(key);
+            LOGGER.warn("Shaders from resource pack(s) {} don't compile for pipeline {}, using the ones from the packs below them instead", fallback.replacement.packs(), pipeline);
+        }
+        return result;
+    }
+
+    public static <R> Supplier<@Nullable R> retry(Identifier pipeline, Object key, ShaderSource source, Supplier<@Nullable R> first, Function<ShaderSource, @Nullable R> again) {
         Fallback fallback = FALLBACKS.get(source);
-        Pair<Identifier, Object> key = Pair.of(pipeline, variant);
         return () -> {
             R result = null;
             RuntimeException error = null;
@@ -128,7 +138,7 @@ public final class LegacyCoreShaders {
             } catch (RuntimeException e) {
                 error = e;
             }
-            if (result != null || fallback == null || fallback.failed.contains(key)) {
+            if (result != null || fallback == null || fallback.failed.contains(key) || fallback.compiled.contains(key)) {
                 if (error != null) throw error;
                 return result;
             }
@@ -162,32 +172,36 @@ public final class LegacyCoreShaders {
         return copy;
     }
 
-    private static Map<Identifier, Resource> replaceLegacy(Map<Identifier, Resource> files, ResourceManager manager, Set<String> packs) {
-        Map<Identifier, Resource> result = null;
-        for (Map.Entry<Identifier, Resource> entry : files.entrySet()) {
-            Identifier location = entry.getKey();
-            Resource top = entry.getValue();
-            if ("vanilla".equals(top.sourcePackId())) continue;
-            Resource fallback = fallback(location, top, manager);
-            if (fallback == null) continue;
-            packs.add(top.sourcePackId());
-            if (result == null) result = new HashMap<>(files);
-            result.put(location, fallback);
+    public static Map<Identifier, Resource> replaceLegacy(Map<Identifier, Resource> files, ResourceManager manager, Set<String> packs) {
+        Set<String> skipped = new TreeSet<>();
+        Map<Identifier, Resource> usable = files;
+        while (true) {
+            Set<String> legacy = legacyOverrides(usable, manager, skipped);
+            if (legacy.isEmpty()) return usable;
+            if (packs.isEmpty()) packs.addAll(legacy);
+            skipped.addAll(legacy);
+            List<PackResources> below = manager.listPacks().filter(pack -> !skipped.contains(pack.packId())).toList();
+            usable = new MultiPackResourceManager(PackType.CLIENT_RESOURCES, below).listResources("shaders", location -> true);
         }
-        return result == null ? files : result;
     }
 
-    private static @Nullable Resource fallback(Identifier location, Resource top, ResourceManager manager) {
-        String path = location.getPath();
+    private static Set<String> legacyOverrides(Map<Identifier, Resource> files, ResourceManager manager, Set<String> skipped) {
+        Set<String> packs = new TreeSet<>();
+        files.forEach((location, resource) -> {
+            String id = resource.sourcePackId();
+            if ("vanilla".equals(id) || packs.contains(id) || !isLegacy(location, resource)) return;
+            boolean overrides = manager.listPacks().anyMatch(pack -> !pack.packId().equals(id) && !skipped.contains(pack.packId())
+                && pack.getResource(PackType.CLIENT_RESOURCES, location) != null);
+            if (overrides) packs.add(id);
+        });
+        return packs;
+    }
+
+    private static boolean isLegacy(Identifier location, Resource resource) {
         try {
-            if (!isLegacy(path, top.readAllAsString())) return null;
-            List<Resource> stack = manager.getResourceStack(location);
-            List<String> sources = new ArrayList<>(stack.size());
-            for (Resource resource : stack) sources.add(resource.readAllAsString());
-            int index = fallbackIndex(path, sources);
-            return index < 0 ? null : stack.get(index);
+            return isLegacy(location.getPath(), resource.readAllAsString());
         } catch (IOException e) {
-            return null;
+            return true;
         }
     }
     //?}

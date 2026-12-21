@@ -7,11 +7,15 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.mojang.blaze3d.pipeline.PipelineBuilder;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.ShaderSource;
+import com.mojang.datafixers.util.Pair;
 import com.mojang.renderpearl.api.pipeline.RenderPassLayout;
 //?} else {
 /*import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.pipeline.ShaderSource;
+import com.mojang.renderpearl.backend.api.BackendRenderPipeline;
 import com.mojang.renderpearl.frontend.shaders.PipelineBuilder;
+import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ReferenceArrayList;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.Executor;
@@ -36,9 +40,15 @@ public abstract class MixinLegacyCoreShaderCompile {
                 throw e;
             };
         }
-        Supplier<CompiledRenderPipeline> result = LegacyCoreShaders.retry(pipeline.getLocation(), subpass, source, first,
+        Supplier<CompiledRenderPipeline> result = LegacyCoreShaders.retry(pipeline.getLocation(), Pair.of(pipeline, subpass), source, first,
                 src -> original.call(pipeline, subpass, src).finishCompile());
         return result::get;
+    }
+
+    @WrapMethod(method = "generateBackendCreateInfo")
+    private CompiledRenderPipeline.CreateInfo polydium$fallBackOnCompileError(RenderPipeline pipeline, RenderPassLayout.Subpass subpass, ShaderSource source, Operation<CompiledRenderPipeline.CreateInfo> original) {
+        return LegacyCoreShaders.retryFrontend(pipeline.getLocation(), Pair.of(pipeline, subpass), source, original.call(pipeline, subpass, source),
+                src -> original.call(pipeline, subpass, src));
     }
     //?} else {
     /*@WrapMethod(method = "compilePipeline(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lcom/mojang/renderpearl/api/pipeline/ShaderSource;Ljava/util/concurrent/Executor;)Ljava/util/concurrent/CompletableFuture;")
@@ -46,11 +56,20 @@ public abstract class MixinLegacyCoreShaderCompile {
         CompletableFuture<CompiledRenderPipeline.Pending> first = original.call(pipeline, source, executor);
         if (!LegacyCoreShaders.hasFallback(source)) return first;
         return first.handle((pending, error) -> {
-            Supplier<CompiledRenderPipeline> result = LegacyCoreShaders.retry(pipeline.getLocation(), null, source, () -> {
+            Supplier<CompiledRenderPipeline> result = LegacyCoreShaders.retry(pipeline.getLocation(), pipeline, source, () -> {
                 if (error != null) throw error instanceof RuntimeException e ? e : new CompletionException(error);
                 return pending.finishCompile();
             }, src -> original.call(pipeline, src, executor).join().finishCompile());
             return result::get;
+        });
+    }
+
+    @WrapMethod(method = "generateBackendCreateInfo")
+    private BackendRenderPipeline.CreateInfo polydium$fallBackOnCompileError(RenderPipeline pipeline, ShaderSource source, ReferenceArrayList<BackendRenderPipeline.CreateInfo.Shader> shaders, Object2IntOpenHashMap<String> bindings, Operation<BackendRenderPipeline.CreateInfo> original) {
+        return LegacyCoreShaders.retryFrontend(pipeline.getLocation(), pipeline, source, original.call(pipeline, source, shaders, bindings), src -> {
+            shaders.clear();
+            bindings.clear();
+            return original.call(pipeline, src, shaders, bindings);
         });
     }
     *///?}
