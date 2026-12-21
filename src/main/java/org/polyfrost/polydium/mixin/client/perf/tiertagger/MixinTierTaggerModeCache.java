@@ -2,16 +2,22 @@ package org.polyfrost.polydium.mixin.client.perf.tiertagger;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Cancellable;
+import net.minecraft.client.Minecraft;
 import org.polyfrost.polydium.compat.TierTaggerNametagCache;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import java.net.http.HttpClient;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Pseudo
@@ -19,6 +25,17 @@ import java.util.concurrent.ConcurrentHashMap;
 public class MixinTierTaggerModeCache {
     @Unique
     private static volatile Map<String, Optional<?>> polydium$modes = new ConcurrentHashMap<>();
+
+    @Unique
+    private static CompletableFuture<?> polydium$latestFetch;
+
+    @Unique
+    private static boolean polydium$landing;
+
+    @Shadow(remap = false)
+    public static void init() {
+        throw new AssertionError();
+    }
 
     @SuppressWarnings({"rawtypes", "unchecked"})
     @WrapMethod(method = "findMode", remap = false, require = 0)
@@ -31,6 +48,32 @@ public class MixinTierTaggerModeCache {
             modes.put(id, mode);
         }
         return mode;
+    }
+
+    @WrapOperation(method = "init", at = @At(value = "INVOKE", target = "fetchGamemodes(Ljava/net/http/HttpClient;)Ljava/util/concurrent/CompletableFuture;", remap = false), remap = false, require = 0)
+    private static CompletableFuture<?> polydium$reuseLandedFetch(HttpClient client, Operation<CompletableFuture<?>> original) {
+        if (!polydium$landing) polydium$latestFetch = original.call(client);
+        return polydium$latestFetch;
+    }
+
+    @WrapOperation(method = "init", at = @At(value = "INVOKE", target = "Ljava/util/concurrent/CompletableFuture;get()Ljava/lang/Object;", remap = false), remap = false, require = 0)
+    private static Object polydium$landLater(CompletableFuture<?> fetch, Operation<Object> original, @Cancellable CallbackInfo ci) {
+        if (fetch.isDone()) return original.call(fetch);
+        polydium$modes = new ConcurrentHashMap<>();
+        fetch.whenComplete((modes, error) -> Minecraft.getInstance().execute(() -> polydium$land(fetch)));
+        ci.cancel();
+        return null;
+    }
+
+    @Unique
+    private static void polydium$land(CompletableFuture<?> fetch) {
+        if (fetch != polydium$latestFetch) return;
+        polydium$landing = true;
+        try {
+            init();
+        } finally {
+            polydium$landing = false;
+        }
     }
 
     @Inject(method = "init", at = @At("RETURN"), remap = false, require = 0)

@@ -1,0 +1,18 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/uniforms/WorldTimeUniforms.java b/src/main/java/org/polyfrost/polydium/iris/uniforms/WorldTimeUniforms.java
+--- a/src/main/java/org/polyfrost/polydium/iris/uniforms/WorldTimeUniforms.java
++++ b/src/main/java/org/polyfrost/polydium/iris/uniforms/WorldTimeUniforms.java
+@@ -18,10 +18,10 @@ public final class WorldTimeUniforms {
+ 	 * @param uniforms the program to make the uniforms available to
+ 	 */
+ 	public static void addWorldTimeUniforms(UniformHolder uniforms) {
+-		uniforms.uniform1i(PER_TICK, "worldTime", WorldTimeUniforms::getWorldDayTime)
+-			.uniform1i(PER_TICK, "worldDay", WorldTimeUniforms::getWorldDay).uniform1i(PER_TICK, "moonPhase",
+-				() -> Minecraft.getInstance().gameRenderer.mainCamera().attributeProbe()
+-					.getValue(EnvironmentAttributes.MOON_PHASE, CapturedRenderingState.INSTANCE.getTickDelta()).index());
++		uniforms
++			.uniform1i(PER_TICK, "worldTime", WorldTimeUniforms::getWorldDayTime)
++			.uniform1i(PER_TICK, "worldDay", WorldTimeUniforms::getWorldDay)
++			.uniform1i(PER_TICK, "moonPhase", () -> Minecraft.getInstance().gameRenderer.getMainCamera().attributeProbe().getValue(EnvironmentAttributes.MOON_PHASE, CapturedRenderingState.INSTANCE.getTickDelta()).index());
+ 	}
+ 
+ 	static int getWorldDayTime() {
