@@ -217,7 +217,8 @@ public final class SodiumVulkan {
         RenderTarget target = renderPass.getTarget();
         VulkanDevice device = VulkanDevice.active;
         DeviceInfo info = device.getDeviceInfo();
-        boolean indirect = SodiumGlIndirect.allowsMultiDrawIndirect(info.features().multiDrawIndirect(), info.features().nonZeroFirstInstance(),
+        // A shader pack wraps the pass below and draws without indirect commands
+        boolean indirect = !IrisShaders.packInUse() && SodiumGlIndirect.allowsMultiDrawIndirect(info.features().multiDrawIndirect(), info.features().nonZeroFirstInstance(),
                 info.vendorName());
         boolean multiDraw = !indirect && info.features().multiDrawDirectInterleaved();
 
