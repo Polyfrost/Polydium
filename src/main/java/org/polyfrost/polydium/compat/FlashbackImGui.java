@@ -3,7 +3,7 @@ package org.polyfrost.polydium.compat;
 import org.slf4j.LoggerFactory;
 
 public final class FlashbackImGui {
-    // Flashback has no ImGui native for Windows or Linux on ARM64
+    // Flashback has no ImGui native for ARM64, and Polydium only adds one for Windows
     public static final boolean AVAILABLE = load();
 
     private FlashbackImGui() {

@@ -30,6 +30,7 @@ import org.spongepowered.asm.mixin.transformer.ext.ITargetClassContext;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 import org.spongepowered.asm.service.MixinService;
 
+import org.polyfrost.polydium.compat.ImGuiArm64Natives;
 import org.polyfrost.polydium.compat.Mods;
 import org.polyfrost.polydium.early.EarlyVulkan;
 //? if >= 1.21.11
@@ -555,6 +556,9 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             return false;
 
         if (mixinClassName.contains(".compat.flashback.") && !Mods.loaded("flashback"))
+            return false;
+
+        if (mixinClassName.contains(".compat.imgui.") && !(Mods.loaded("flashback") && ImGuiArm64Natives.applies()))
             return false;
 
         if (mixinClassName.contains(".compat.cwb.") && !Mods.loaded("cwb"))

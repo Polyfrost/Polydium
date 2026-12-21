@@ -1071,6 +1071,7 @@
     //? if < 26.3
     //"client.compat.polytone.MixinPolytoneFluidExtraModifiers",
     "client.compat.flashback.MixinReplayUI",
+    "client.compat.imgui.MixinImGuiArm64Native",
     "client.compat.flashback.BlockableEventLoopAccessor",
     "client.compat.flashback.MixinReplayServerDrainTasks",
     //? if >= 1.21.11
