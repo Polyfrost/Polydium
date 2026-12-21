@@ -46,7 +46,6 @@ case $target in
         prefix=aarch64-w64-mingw32-
         flags="-O2 -fmessage-length=0"
         jni_os=win32
-        freetype_host=--host=aarch64-w64-mingw32
         library=imgui-$binding-java64.dll
         link="-Wl,--no-insert-timestamp -shared -static"
         ;;
@@ -54,7 +53,6 @@ case $target in
         prefix=
         flags="-O2 -fmessage-length=0 -fPIC -arch arm64 -mmacosx-version-min=11.0 -std=c++14"
         jni_os=mac
-        freetype_host=
         library=libimgui-$binding-java64.dylib
         link="-shared -arch arm64 -mmacosx-version-min=11.0"
         ;;
@@ -91,39 +89,20 @@ for dir in imgui imnodes imgui-node-editor imguizmo implot imgui_club/imgui_memo
     find "include/$dir" -maxdepth 1 \( -name '*.h' -o -name '*.cpp' -o -name '*.inl' \) -exec cp {} "$jni" \;
 done
 cp -R "$work/native/." "$jni"
-mkdir -p "$jni/misc/freetype"
-cp include/imgui/misc/freetype/*.{h,cpp} "$jni/misc/freetype"
 
-# Same source edits as imgui-java's GenerateLibs: FreeType is compiled in, but stb_truetype stays the default.
-replace() {
-    grep -qF "$2" "$jni/$1"
-    FROM=$2 TO=$3 perl -pi -e 's/\Q$ENV{FROM}\E/$ENV{TO}/g' "$jni/$1"
-}
-replace imconfig.h '//#define IMGUI_ENABLE_FREETYPE' '#define IMGUI_ENABLE_FREETYPE'
-replace imgui_draw.cpp 'ImGuiFreeType::GetBuilderForFreeType()' 'ImFontAtlasGetBuilderForStbTruetype()'
-
-mkdir "$work/freetype"
-tar xzf vendor/freetype-2.13.3.tar.gz -C "$work/freetype" --strip-components=1
-cd "$work/freetype"
-jobs=$(getconf _NPROCESSORS_ONLN)
-{
-    CC=${prefix}clang ./configure $freetype_host --enable-static --disable-shared \
-        --without-zlib --without-bzip2 --without-png --without-harfbuzz --without-brotli
-    make -j"$jobs"
-} > "$work/freetype.log" 2>&1
-
+# FreeType is left out because the libraries Flashback ships are built without it
 headers=../com/badlogic/gdx/jnigen/resources/headers
 cd "$jni"
 # libstdc++ pulls in <exception> for crude_json.cpp, libc++ does not
-find . -name '*.cpp' | sort | xargs -P "$jobs" -I{} "${prefix}clang++" -c $flags -w -include exception \
-    -I"$headers" -I"$headers/$jni_os" -I. -I../freetype/include {} -o {}.o
-"${prefix}clang++" $link -o "$out/$library" $(find . -name '*.o' | sort) ../freetype/objs/.libs/libfreetype.a
+find . -name '*.cpp' | sort | xargs -P "$(getconf _NPROCESSORS_ONLN)" -I{} "${prefix}clang++" -c $flags -w -include exception \
+    -I"$headers" -I"$headers/$jni_os" -I. {} -o {}.o
+"${prefix}clang++" $link -o "$out/$library" $(find . -name '*.o' | sort)
 [ "$target" != windows-arm64 ] || llvm-strip --strip-unneeded "$out/$library"
 
 cd "$work"
 {
     echo "$library is built from https://github.com/SpaiR/imgui-java at $commit and contains the code below."
-    for license in src/LICENSE src/include/*/LICENSE* freetype/docs/FTL.TXT; do
+    for license in src/LICENSE src/include/{imgui,imnodes,imgui-node-editor,imguizmo,implot,imgui_club,imgui-knobs}/LICENSE*; do
         printf '\n==== %s ====\n\n' "$license"
         cat "$license"
     done
