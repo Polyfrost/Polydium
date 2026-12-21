@@ -58,11 +58,12 @@ public final class IrisVulkanProtection {
             if (crashes() < CRASHES_BEFORE_PROMPT)
                 return;
             Path options = FabricLoader.getInstance().getGameDir().resolve("options.txt");
-            List<String> lines = Files.readAllLines(options);
+            List<String> lines = Files.exists(options) ? Files.readAllLines(options) : List.of();
             if (lines.stream().noneMatch(line -> line.startsWith(BACKEND_KEY) && line.contains("opengl")) && openGlChosen()) {
-                Files.write(options, withOpenGl(lines));
                 EarlyVulkan.playerPickedGraphicsApi();
                 EarlyVulkan.setGraphicsApi("opengl");
+                if (!lines.isEmpty())
+                    Files.write(options, withOpenGl(lines));
             }
             clear();
         } catch (Throwable t) {

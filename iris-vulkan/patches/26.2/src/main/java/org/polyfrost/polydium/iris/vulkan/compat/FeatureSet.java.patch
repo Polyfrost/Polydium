@@ -2,7 +2,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/compat/FeatureSet.
 new file mode 100644
 --- /dev/null
 +++ b/src/main/java/org/polyfrost/polydium/iris/vulkan/compat/FeatureSet.java
-@@ -0,0 +1,118 @@
+@@ -0,0 +1,97 @@
 +package org.polyfrost.polydium.iris.vulkan.compat;
 +
 +import com.mojang.blaze3d.vulkan.init.VulkanFeature;
@@ -16,7 +16,6 @@ new file mode 100644
 +import java.nio.IntBuffer;
 +import java.util.Collection;
 +import java.util.Collections;
-+import java.util.List;
 +import java.util.Set;
 +
 +public record FeatureSet(String name, Set<String> extensions, Set<VulkanFeature> features) {
@@ -46,16 +45,8 @@ new file mode 100644
 +		return features;
 +	}
 +
-+	public FeatureSet composite(FeatureSet other) {
-+		return new FeatureSet(this.name, List.of(this, other));
-+	}
-+
 +	public boolean contains(FeatureSet other) {
 +		return this.extensions.containsAll(other.extensions) && this.features.containsAll(other.features);
-+	}
-+
-+	public boolean isSupported(VkPhysicalDevice device) {
-+		return this.isSupported(device, enumerateExtensions(device));
 +	}
 +
 +	public boolean isSupported(VkPhysicalDevice device, Set<String> deviceSupportedExtensions) {
@@ -64,18 +55,6 @@ new file mode 100644
 +
 +	public boolean allFeaturesSupported(VkPhysicalDevice device) {
 +		return this.unsupportedFeatures(device).isEmpty();
-+	}
-+
-+	public Set<String> unsupportedExtensions(Set<String> deviceSupportedExtensions) {
-+		Set<String> unsupported = new ObjectOpenHashSet<>(this.extensions);
-+		unsupported.removeAll(deviceSupportedExtensions);
-+		return Collections.unmodifiableSet(unsupported);
-+	}
-+
-+	public Set<String> supportedExtensions(Set<String> deviceSupportedExtensions) {
-+		Set<String> supported = new ObjectOpenHashSet<>(this.extensions);
-+		supported.retainAll(deviceSupportedExtensions);
-+		return Collections.unmodifiableSet(supported);
 +	}
 +
 +	public Set<VulkanFeature> unsupportedFeatures(VkPhysicalDevice device) {
