@@ -20,4 +20,4 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/IrisVKProtection.j
 +			boolean useOpenGl = TinyFileDialogs.tinyfd_messageBox("Vulkan crashed!", "Iris has detected multiple crashes caused by your GPU on Vulkan. Would you like to switch to OpenGL, to attempt to solve this? The game will close, start it again afterwards.", "yesno", "error", true);
  			weAreSafeNow();
  			if (!useOpenGl) return;
- 			var lines = Files.readAllLines(gameFile("options.txt"));
+ 			EarlyVulkan.playerPickedGraphicsApi();
