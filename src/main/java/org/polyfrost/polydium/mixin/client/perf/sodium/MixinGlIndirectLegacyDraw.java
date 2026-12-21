@@ -3,7 +3,7 @@ package org.polyfrost.polydium.mixin.client.perf.sodium;
 //? if < 26.2 {
 /*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.llamalad7.mixinextras.sugar.Local;
+import net.caffeinemc.mods.sodium.client.gl.device.CommandList;
 import net.caffeinemc.mods.sodium.client.gl.device.DrawCommandList;
 import net.caffeinemc.mods.sodium.client.gl.device.MultiDrawBatch;
 import net.caffeinemc.mods.sodium.client.gl.tessellation.GlIndexType;
@@ -20,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class MixinGlIndirectLegacyDraw {
     @WrapOperation(method = "executeDrawBatch", at = @At(value = "INVOKE", target = "Lnet/caffeinemc/mods/sodium/client/gl/device/DrawCommandList;multiDrawElementsBaseVertex(Lnet/caffeinemc/mods/sodium/client/gl/device/MultiDrawBatch;Lnet/caffeinemc/mods/sodium/client/gl/tessellation/GlIndexType;)V"))
     private static void polydium$drawIndirect(DrawCommandList drawCommandList, MultiDrawBatch batch, GlIndexType indexType, Operation<Void> original,
-                                              @Local(argsOnly = true) GlTessellation tessellation) {
+                                              CommandList commandList, GlTessellation tessellation) {
         GlPrimitiveType primitive = tessellation.getPrimitiveType();
         if (!PolydiumToggles.glIndirectTerrain || primitive == GlPrimitiveType.PATCHES || batch.size == 0 || !SodiumGlIndirect.supported()) {
             original.call(drawCommandList, batch, indexType);

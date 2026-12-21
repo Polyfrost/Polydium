@@ -64,6 +64,7 @@ public final class EarlyVulkan implements LanguageAdapter {
     //?}
 
     public EarlyVulkan() {
+        LunarGuard.check();
         //? if >= 1.21.11 {
         try {
             preferVulkan();
@@ -613,15 +614,28 @@ public final class EarlyVulkan implements LanguageAdapter {
         return System.getProperty("os.name", "").startsWith("Mac") && "aarch64".equals(System.getProperty("os.arch"));
     }
 
-    private static boolean irisShadersOn() {
+    public static boolean irisShadersOn() {
+        Properties iris = irisConfig();
+        return !"false".equals(iris.getProperty("enableShaders")) && irisPackPicked(iris);
+    }
+
+    // Iris keeps the pack's name while shaders are off, so this also finds people who only use them sometimes
+    public static boolean irisPackPicked() {
+        return irisPackPicked(irisConfig());
+    }
+
+    private static boolean irisPackPicked(Properties iris) {
+        String pack = iris.getProperty("shaderPack", "");
+        return !pack.isEmpty() && !"(internal)".equals(pack);
+    }
+
+    private static Properties irisConfig() {
         Properties iris = new Properties();
         try (InputStream in = Files.newInputStream(FabricLoader.getInstance().getConfigDir().resolve("iris.properties"))) {
             iris.load(in);
-        } catch (IOException e) {
-            return false;
+        } catch (IOException | IllegalArgumentException ignored) {
         }
-        String pack = iris.getProperty("shaderPack", "");
-        return !"false".equals(iris.getProperty("enableShaders")) && !pack.isEmpty() && !"(internal)".equals(pack);
+        return iris;
     }
 
     private static void cleanNonRenderStartupCrash() throws IOException {

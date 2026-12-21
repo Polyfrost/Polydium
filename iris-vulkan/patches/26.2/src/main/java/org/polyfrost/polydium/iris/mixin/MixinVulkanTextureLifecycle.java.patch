@@ -1,0 +1,24 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanTextureLifecycle.java b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanTextureLifecycle.java
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanTextureLifecycle.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanTextureLifecycle.java
+@@ -1,10 +1,9 @@
+ package org.polyfrost.polydium.iris.mixin;
+ 
+-import com.mojang.renderpearl.backend.vulkan.VulkanGpuTexture;
++import com.mojang.blaze3d.vulkan.VulkanGpuTexture;
+ import org.polyfrost.polydium.iris.Iris;
+ import org.polyfrost.polydium.iris.pbr.TextureTracker;
+ import org.polyfrost.polydium.iris.pbr.texture.PBRTextureManager;
+-import org.polyfrost.polydium.iris.pipeline.GraphicsBackend;
+ import org.polyfrost.polydium.iris.vulkan.VulkanRenderBackend;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.injection.At;
+@@ -16,7 +15,7 @@ public class MixinVulkanTextureLifecycle {
+ 	@Inject(method = "close", at = @At("HEAD"))
+ 	private void iris$releaseTrackedTexture(CallbackInfo ci) {
+ 		var texture = (VulkanGpuTexture) (Object) this;
+-		if (GraphicsBackend.isVulkan()) {
++		if (Iris.hasRenderBackend()) {
+ 			((VulkanRenderBackend) Iris.getRenderBackend()).onDeleteTexture(texture);
+ 		}
+ 

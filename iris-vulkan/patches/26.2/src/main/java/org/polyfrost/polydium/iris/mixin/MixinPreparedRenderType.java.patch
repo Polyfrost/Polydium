@@ -1,0 +1,69 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinPreparedRenderType.java b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinPreparedRenderType.java
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinPreparedRenderType.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinPreparedRenderType.java
+@@ -3,16 +3,12 @@ package org.polyfrost.polydium.iris.mixin;
+ import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+-import com.mojang.renderpearl.api.commands.RenderPass;
+-import com.mojang.blaze3d.pipeline.RenderPipeline;
++import com.mojang.blaze3d.IndexType;
++import com.mojang.blaze3d.buffers.GpuBuffer;
+ import org.polyfrost.polydium.iris.layer.RenderingWrapper;
+ import org.polyfrost.polydium.iris.layer.WrappedPreparedRenderType;
+-import org.polyfrost.polydium.iris.vertices.ImmediateState;
+-import net.minecraft.client.renderer.StagedVertexBuffer;
+ import net.minecraft.client.renderer.rendertype.PreparedRenderType;
+-import org.spongepowered.asm.mixin.Final;
+ import org.spongepowered.asm.mixin.Mixin;
+-import org.spongepowered.asm.mixin.Shadow;
+ import org.spongepowered.asm.mixin.Unique;
+ import org.spongepowered.asm.mixin.injection.At;
+ 
+@@ -20,10 +16,6 @@ import java.util.Objects;
+ 
+ @Mixin(PreparedRenderType.class)
+ public class MixinPreparedRenderType implements WrappedPreparedRenderType {
+-	@Shadow
+-	@Final
+-	private String name;
+-
+ 	@Unique
+ 	private RenderingWrapper wrapper;
+ 
+@@ -33,24 +25,23 @@ public class MixinPreparedRenderType implements WrappedPreparedRenderType {
+ 		return original && Objects.equals(this.wrapper, ((MixinPreparedRenderType) other).wrapper);
+ 	}
+ 
+-	@WrapMethod(method = "draw")
+-	private void iris$wrapBuffer(StagedVertexBuffer.ExecuteInfo info, RenderPass renderPass, RenderPipeline renderPipeline,
+-		Operation<Void> original) {
++	@WrapMethod(method = "drawFromBuffer(Lcom/mojang/blaze3d/buffers/GpuBuffer;Lcom/mojang/blaze3d/buffers/GpuBuffer;Lcom/mojang/blaze3d/IndexType;III)V")
++	private void iris$wrapBuffer(GpuBuffer vertexBuffer, GpuBuffer indexBuffer, IndexType indexType, int baseVertex, int firstIndex,
++		int indexCount, Operation<Void> original) {
+ 		if (wrapper != null)
+ 			wrapper.setup();
+-		boolean previous = ImmediateState.entityCutoutZOffset.get();
+-		ImmediateState.entityCutoutZOffset.set("entity_cutout_z_offset".equals(this.name));
+-		try {
+-			original.call(info, renderPass, renderPipeline);
+-		} finally {
+-			ImmediateState.entityCutoutZOffset.set(previous);
+-			if (wrapper != null)
+-				wrapper.clear();
+-		}
++		original.call(vertexBuffer, indexBuffer, indexType, baseVertex, firstIndex, indexCount);
++		if (wrapper != null)
++			wrapper.clear();
+ 	}
+ 
+ 	@Override
+ 	public void setRenderWrapper(RenderingWrapper wrapper) {
+ 		this.wrapper = wrapper;
+ 	}
++
++	@Override
++	public RenderingWrapper getRenderWrapper() {
++		return wrapper;
++	}
+ }

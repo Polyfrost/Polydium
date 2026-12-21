@@ -1,0 +1,43 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinDebugScreenEntriesList.java b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinDebugScreenEntriesList.java
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinDebugScreenEntriesList.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinDebugScreenEntriesList.java
+@@ -1,13 +1,9 @@
+ package org.polyfrost.polydium.iris.mixin;
+ 
+ import net.caffeinemc.mods.sodium.client.services.PlatformRuntimeInformation;
+-import net.minecraft.client.core.registries.ClientRegistries;
+-import net.minecraft.client.gui.components.debug.DebugScreenEntry;
+ import net.minecraft.client.gui.components.debug.DebugScreenEntryList;
+ import net.minecraft.client.gui.components.debug.DebugScreenEntryStatus;
+ import net.minecraft.resources.Identifier;
+-import net.minecraft.resources.ResourceKey;
+-import org.spongepowered.asm.mixin.Final;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.Shadow;
+ import org.spongepowered.asm.mixin.injection.At;
+@@ -19,18 +15,18 @@ import java.util.Map;
+ @Mixin(DebugScreenEntryList.class)
+ public class MixinDebugScreenEntriesList {
+ 	@Shadow
+-	@Final
+-	private Map<ResourceKey<DebugScreenEntry>, DebugScreenEntryStatus> allStatuses;
++	private Map<Identifier, DebugScreenEntryStatus> allStatuses;
+ 
+ 
+ 	@Inject(method = "rebuildCurrentList", at = @At("HEAD"))
+ 	private void injectSodiumSettings(CallbackInfo ci) {
+-		this.allStatuses.putIfAbsent(ResourceKey.create(ClientRegistries.DEBUG_SCREEN_ENTRY, Identifier.fromNamespaceAndPath("polydium_iris", "iris")),
+-			DebugScreenEntryStatus.IN_OVERLAY);
++		if (!this.allStatuses.containsKey(Identifier.fromNamespaceAndPath("polydium_iris", "iris"))) {
++			this.allStatuses.put(Identifier.fromNamespaceAndPath("polydium_iris", "iris"), DebugScreenEntryStatus.IN_OVERLAY);
++		}
+ 
+-		if (PlatformRuntimeInformation.getInstance().isDevelopmentEnvironment()) {
+-			this.allStatuses.putIfAbsent(ResourceKey.create(ClientRegistries.DEBUG_SCREEN_ENTRY, Identifier.fromNamespaceAndPath("polydium_iris", "debug")),
+-				DebugScreenEntryStatus.IN_OVERLAY);
++		if (PlatformRuntimeInformation.getInstance().isDevelopmentEnvironment() && !this.allStatuses.containsKey(
++			Identifier.fromNamespaceAndPath("polydium_iris", "debug"))) {
++			this.allStatuses.put(Identifier.fromNamespaceAndPath("polydium_iris", "debug"), DebugScreenEntryStatus.IN_OVERLAY);
+ 		}
+ 	}
+ }
