@@ -2,6 +2,12 @@ package org.polyfrost.polydium.mixin.client;
 
 //? if >= 1.21.11 {
 import net.minecraft.client.Minecraft;
+//? if >= 26.2 {
+import net.minecraft.client.Options;
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Shadow;
+//?} else
+/*import org.polyfrost.polydium.early.EarlyVulkan;*/
 import org.polyfrost.polydium.client.VulkanPrompt;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -25,10 +31,19 @@ import org.polyfrost.polydium.client.VulkanAvailability;
 
 @Mixin(Minecraft.class)
 public abstract class MixinVulkanStartupProbe {
+    //? if >= 26.2 {
+    @Shadow
+    @Final
+    public Options options;
+    //?}
+
     // Right before the window is created, after vanilla 26.2+ has run its own probe for the Default graphics API
     @Inject(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;createTitle()Ljava/lang/String;"))
     private void polydium$probeVulkan(CallbackInfo ci) {
-        VulkanPrompt.probeAtStartup();
+        //? if >= 26.2 {
+        VulkanPrompt.probeAtStartup(this.options.preferredGraphicsBackend().get().toString());
+        //?} else
+        /*VulkanPrompt.probeAtStartup(EarlyVulkan.graphicsApi());*/
     }
 
     //? if >= 26.4 {
