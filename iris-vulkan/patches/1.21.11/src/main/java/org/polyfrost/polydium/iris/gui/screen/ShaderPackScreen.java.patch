@@ -41,13 +41,11 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/screen/ShaderPackScre
  		}
  
  		float previousHoverTimer = this.guiButtonHoverTimer;
-@@ -187,18 +180,18 @@ public class ShaderPackScreen extends Screen implements HudHideable {
- 			this.guiButtonHoverTimer = 0.0f;
+@@ -188,17 +181,17 @@ public class ShaderPackScreen extends Screen implements HudHideable {
  		}
  
--		if (!this.guiHidden && this.draggedButton == null) {
+ 		if (!this.guiHidden && this.draggedButton == null) {
 -			guiGraphics.centeredText(this.font, this.title, (int) (this.width * 0.5), 8, 0xFFFFFFFF);
-+		if (!this.guiHidden) {
 +			guiGraphics.drawCenteredString(this.font, this.title, (int) (this.width * 0.5), 8, 0xFFFFFFFF);
  
  			if (notificationDialog != null && notificationDialogTimer > 0) {
