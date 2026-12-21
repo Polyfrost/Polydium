@@ -1,0 +1,21 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/backend/ForwardingRenderPass.java b/src/main/java/org/polyfrost/polydium/iris/backend/ForwardingRenderPass.java
+--- a/src/main/java/org/polyfrost/polydium/iris/backend/ForwardingRenderPass.java
++++ b/src/main/java/org/polyfrost/polydium/iris/backend/ForwardingRenderPass.java
+@@ -6,7 +6,7 @@ import com.mojang.blaze3d.buffers.GpuBufferSlice;
+ import com.mojang.blaze3d.pipeline.RenderPipeline;
+ import org.polyfrost.polydium.vulkan.compat.GpuQueryPool;
+ import com.mojang.blaze3d.systems.RenderPass;
+-import com.mojang.blaze3d.systems.RenderPassBackend;
++import org.polyfrost.polydium.vulkan.compat.RenderPassBackend;
+ import com.mojang.blaze3d.textures.GpuSampler;
+ import com.mojang.blaze3d.textures.GpuTextureView;
+ import com.mojang.blaze3d.vertex.VertexFormat;
+@@ -137,7 +137,7 @@ public abstract class ForwardingRenderPass implements RenderPassBackend {
+ 			this.setIndexBuffer(draw.indexBuffer() == null ? defaultIndexBuffer : draw.indexBuffer(),
+ 				draw.indexType() == null ? defaultIndexType : draw.indexType());
+ 			this.setVertexBuffer(draw.slot(), draw.vertexBuffer());
+-			this.drawIndexed(draw.indexCount(), 1, draw.firstIndex(), draw.baseVertex(), 0);
++			this.drawIndexed(draw.indexCount(), 1, draw.firstIndex(), 0, 0);
+ 		}
+ 	}
+ 

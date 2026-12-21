@@ -1,0 +1,14 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/targets/backed/NativeImageBackedSingleColorTexture.java b/src/main/java/org/polyfrost/polydium/iris/targets/backed/NativeImageBackedSingleColorTexture.java
+--- a/src/main/java/org/polyfrost/polydium/iris/targets/backed/NativeImageBackedSingleColorTexture.java
++++ b/src/main/java/org/polyfrost/polydium/iris/targets/backed/NativeImageBackedSingleColorTexture.java
+@@ -2,8 +2,9 @@ package org.polyfrost.polydium.iris.targets.backed;
+ 
+ import com.mojang.blaze3d.platform.NativeImage;
+ import net.caffeinemc.mods.sodium.api.util.ColorARGB;
++import net.minecraft.client.renderer.texture.DynamicTexture;
+ 
+-public class NativeImageBackedSingleColorTexture extends NativeImageBackedTexture {
++public class NativeImageBackedSingleColorTexture extends DynamicTexture {
+ 	public NativeImageBackedSingleColorTexture(int red, int green, int blue, int alpha) {
+ 		super(() -> "Single color texture", create(1, 1, ColorARGB.pack(red, green, blue, alpha)));
+ 	}

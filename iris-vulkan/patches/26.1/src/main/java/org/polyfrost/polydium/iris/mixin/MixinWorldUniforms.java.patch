@@ -1,0 +1,15 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinWorldUniforms.java b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinWorldUniforms.java
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinWorldUniforms.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinWorldUniforms.java
+@@ -49,11 +49,4 @@ public abstract class MixinWorldUniforms {
+ 			ci.cancel();
+ 		}
+ 	}
+-
+-	@Inject(method = "close", at = @At("TAIL"))
+-	private void iris$endWorldPass(CallbackInfo ci) {
+-		if (this.backend instanceof WorldRenderPass pass) {
+-			pass.end();
+-		}
+-	}
+ }

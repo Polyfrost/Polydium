@@ -1,5 +1,8 @@
 ## Unreleased changes
+- Fixed resource packs that replace the cloud shader (such as Faithless) failing to load on Vulkan on Minecraft 1.21.11
 - Fixed some Flashback replays failing to open or getting stuck on the loading screen
+- Fixed a freeze when leaving a Flashback replay
+- Fixed the Subtract, Darken and Lighten blend modes of PolyCrosshair, PolyHitbox and OverflowParticles looking additive on Vulkan on Minecraft 1.21.11 and 26.1
 
 ## 1.4.48
 - Fixed a crash on startup with Cubes Without Borders on Vulkan on Minecraft 26.4.1

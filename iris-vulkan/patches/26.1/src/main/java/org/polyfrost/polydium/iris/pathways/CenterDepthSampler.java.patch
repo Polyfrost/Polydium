@@ -1,0 +1,44 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/pathways/CenterDepthSampler.java b/src/main/java/org/polyfrost/polydium/iris/pathways/CenterDepthSampler.java
+--- a/src/main/java/org/polyfrost/polydium/iris/pathways/CenterDepthSampler.java
++++ b/src/main/java/org/polyfrost/polydium/iris/pathways/CenterDepthSampler.java
+@@ -1,9 +1,9 @@
+ package org.polyfrost.polydium.iris.pathways;
+ 
+ import com.mojang.blaze3d.systems.RenderSystem;
+-import com.mojang.blaze3d.GpuFormat;
+ import com.mojang.blaze3d.textures.GpuTexture;
+ import com.mojang.blaze3d.textures.GpuTextureView;
++import org.polyfrost.polydium.iris.backend.IrisGpuFormats;
+ import org.polyfrost.polydium.iris.gl.framebuffer.ViewportData;
+ import org.polyfrost.polydium.iris.gl.sampler.GlSampler;
+ import org.polyfrost.polydium.iris.gl.sampler.SamplerHolder.TextureBinding;
+@@ -13,7 +13,7 @@ import org.polyfrost.polydium.iris.pipeline.transform.PatchShaderType;
+ import org.polyfrost.polydium.iris.samplers.PackSamplers;
+ import org.polyfrost.polydium.iris.targets.ColorAttachmentPlan;
+ import org.polyfrost.polydium.iris.uniforms.SystemTimeUniforms;
+-import org.joml.Vector4f;
++import org.polyfrost.polydium.vulkan.compat.GpuFormat;
+ 
+ import java.io.IOException;
+ import java.io.UncheckedIOException;
+@@ -51,9 +51,9 @@ public class CenterDepthSampler {
+ 		var cleanup = new ArrayList<Runnable>();
+ 
+ 		try {
+-			this.texture = RenderSystem.getDevice().createTexture("Center depth", usage, GpuFormat.R32_FLOAT, 1, 1, 1, 1);
++			this.texture = IrisGpuFormats.createTexture("Center depth", usage, GpuFormat.R32_FLOAT, 1, 1, 1, 1);
+ 			cleanup.add(this.texture::close);
+-			this.history = RenderSystem.getDevice().createTexture("Center depth history", usage, GpuFormat.R32_FLOAT, 1, 1, 1, 1);
++			this.history = IrisGpuFormats.createTexture("Center depth history", usage, GpuFormat.R32_FLOAT, 1, 1, 1, 1);
+ 			cleanup.add(this.history::close);
+ 			this.outputView = RenderSystem.getDevice().createTextureView(this.texture);
+ 			cleanup.add(this.outputView::close);
+@@ -61,7 +61,7 @@ public class CenterDepthSampler {
+ 			cleanup.add(this.historyView::close);
+ 			this.depthView = RenderSystem.getDevice().createTextureView(this.depthSupplier.get(), 0, 1);
+ 			cleanup.add(this.depthView::close);
+-			RenderSystem.getDevice().createCommandEncoder().clearColorTexture(this.history, new Vector4f());
++			RenderSystem.getDevice().createCommandEncoder().clearColorTexture(this.history, 0);
+ 			this.samplers = samplers;
+ 			var outputs = new ColorAttachmentPlan.Builder().program("centerDepth", new int[]{0}, Set.of()).build(1).program("centerDepth");
+ 			this.program = new CompositeProgram(this.samplers, "centerDepth", Map.of(PatchShaderType.VERTEX,
