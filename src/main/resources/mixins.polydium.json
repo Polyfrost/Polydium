@@ -1062,6 +1062,8 @@
     "client.perf.punchy.MixinPunchyBlacklistCache",
     "client.perf.tiertagger.MixinTierTaggerModeCache",
     "client.perf.tiertagger.MixinTierTaggerKeepMode",
+    //? if modmenu
+    "client.perf.modmenu.MixinModMenuUpdateBadge",
     //? if >= 1.21.8
     "client.perf.shieldstatus.MixinShieldStatusIdentityCheck",
     //? if >= 1.21.8
