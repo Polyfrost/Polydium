@@ -73,6 +73,11 @@ jobs:
           path: ${{ steps.mod-jar.outputs.path }}
           archive: false
 
+      # the normal test run has no Sodium, which leaves every mixin into Sodium unapplied
+      - name: Test mixins with Sodium
+        run: |
+          ./gradlew ":${{ matrix.version }}-fabric:test" -Ppolydium.runtimeSodium=true
+
   # also upload a zip with all jars (for nightly.link)
   bundle:
     name: "Bundle built jars"
