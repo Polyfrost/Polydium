@@ -31,7 +31,7 @@
 - Less work with Polytone packs that use voxel lighting on Minecraft 1.21.1, 26.1 and 26.2
 - Fixed a slow memory leak with Entity Model Features
 - Added Small Terrain Vertices on Minecraft 26.3 and newer and Grouped Terrain Transform, both off by default
-- Added Hide Far Plants, off by default: with Sodium, grass, flowers and similar plants more than 16 chunks away are not drawn
+- Added Hide Far Plants, off by default: with a recent Sodium version, grass, flowers and similar plants more than 16 chunks away are not drawn
 
 ## 1.5.0
 - Added support for Iris shader packs on Vulkan on Minecraft 1.21.11, 26.1 and 26.2 (needs Iris installed)

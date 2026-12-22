@@ -27,10 +27,12 @@ public final class TerrainSampling {
     // The sampler adds its own LOD bias to an explicit LOD as well, so the bias must not be added here
     private static final String LOD_SAMPLE = "#ifdef " + ISOTROPIC + """
 
-                vec2 texelDx = du / pixelSize;
-                vec2 texelDy = dv / pixelSize;
-                float footprint = max(dot(texelDx, texelDx), dot(texelDy, texelDy));
-                return textureLod($1, uv, 0.5 * log2(max(footprint, 1e-8)));
+                {
+                    vec2 texelDx = du / pixelSize;
+                    vec2 texelDy = dv / pixelSize;
+                    float footprint = max(dot(texelDx, texelDx), dot(texelDy, texelDy));
+                    return textureLod($1, uv, 0.5 * log2(max(footprint, 1e-8)));
+                }
             #else
             $0#endif
             """;

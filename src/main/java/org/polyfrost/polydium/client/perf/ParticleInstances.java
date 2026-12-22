@@ -33,14 +33,11 @@ import java.util.regex.Pattern;
  */
 public final class ParticleInstances {
     public static final int STRIDE = 56;
-    public static final VertexFormat FORMAT = VertexFormat.builder(1)
-        .addAttribute("Position", GpuFormat.RGB32_FLOAT)
-        .addAttribute("polydium_ParticleRotation", GpuFormat.RGBA32_FLOAT)
-        .addAttribute("polydium_ParticleSize", GpuFormat.R32_FLOAT)
-        .addAttribute("polydium_ParticleUv", GpuFormat.RGBA32_FLOAT)
-        .addAttribute("Color", DefaultVertexFormat.PARTICLE.getElement("Color").format())
-        .addAttribute("UV2", DefaultVertexFormat.PARTICLE.getElement("UV2").format())
-        .build();
+    /** BufferBuilder only accepts a format with a "Position", so the format it gets differs from the pipeline's in that name. */
+    public static final VertexFormat FORMAT = format("Position");
+    // Under its own name, so the shader can have a Position variable that holds the corner
+    private static final String CENTER = "polydium_ParticlePosition";
+    private static final VertexFormat PIPELINE_FORMAT = format(CENTER);
 
     private static final String DEFINE = "POLYDIUM_PARTICLE_INSTANCES";
     private static final String SHADER = "minecraft:shaders/core/particle.vsh";
@@ -53,15 +50,14 @@ public final class ParticleInstances {
             + LOCATION + "in vec4 Color;\\R"
             + LOCATION + "in ivec2 UV2;$", Pattern.MULTILINE);
     private static final String[] INSTANCE_INPUTS = {
-        "vec3 Position", "vec4 polydium_ParticleRotation", "float polydium_ParticleSize", "vec4 polydium_ParticleUv", "vec4 Color", "ivec2 UV2"
+        "vec3 " + CENTER, "vec4 polydium_ParticleRotation", "float polydium_ParticleSize", "vec4 polydium_ParticleUv", "vec4 Color", "ivec2 UV2"
     };
     //? if >= 26.3 {
     private static final String VERTEX_ID = "gl_VertexIndex";
     //?} else
     /*private static final String VERTEX_ID = "gl_VertexID";*/
-    // Position is renamed only after the function reads the attribute, so the rest of the shader sees the corner
     private static final String PLACE_CORNER = """
-        vec3 polydium_position;
+        vec3 Position;
         vec2 UV0;
 
         void polydium_placeCorner() {
@@ -73,10 +69,9 @@ public final class ParticleInstances {
             float k = 1.0 / (s.x + s.y + s.z + s.w);
             vec3 right = vec3((s.x - s.y - s.z + s.w) * k, 2.0 * (q.x * q.y + q.z * q.w) * k, 2.0 * (q.x * q.z - q.y * q.w) * k);
             vec3 up = vec3(2.0 * (q.x * q.y - q.z * q.w) * k, (s.y - s.x - s.z + s.w) * k, 2.0 * (q.y * q.z + q.x * q.w) * k);
-            polydium_position = (right * x + up * y) * polydium_ParticleSize + Position;
+            Position = (right * x + up * y) * polydium_ParticleSize + polydium_ParticlePosition;
             UV0 = vec2(corner < 2 ? polydium_ParticleUv.y : polydium_ParticleUv.x, y > 0.0 ? polydium_ParticleUv.z : polydium_ParticleUv.w);
         }
-        #define Position polydium_position
         """.replace("VERTEX_ID", VERTEX_ID);
 
     private static final Map<RenderPipeline, RenderPipeline> PIPELINES = new IdentityHashMap<>();
@@ -88,6 +83,17 @@ public final class ParticleInstances {
     }
 
     private ParticleInstances() {
+    }
+
+    private static VertexFormat format(String position) {
+        return VertexFormat.builder(1)
+            .addAttribute(position, GpuFormat.RGB32_FLOAT)
+            .addAttribute("polydium_ParticleRotation", GpuFormat.RGBA32_FLOAT)
+            .addAttribute("polydium_ParticleSize", GpuFormat.R32_FLOAT)
+            .addAttribute("polydium_ParticleUv", GpuFormat.RGBA32_FLOAT)
+            .addAttribute("Color", DefaultVertexFormat.PARTICLE.getElement("Color").format())
+            .addAttribute("UV2", DefaultVertexFormat.PARTICLE.getElement("UV2").format())
+            .build();
     }
 
     public static String patchSource(Identifier location, String source) {
@@ -185,7 +191,7 @@ public final class ParticleInstances {
         RenderPipeline.Builder builder = RenderPipeline.builder()
             .withLocation(source.getLocation().withSuffix("_polydium_instances"))
             .withShaderDefine(DEFINE)
-            .withVertexBinding(0, FORMAT)
+            .withVertexBinding(0, PIPELINE_FORMAT)
             .withPrimitiveTopology(source.getPrimitiveTopology())
             .withPolygonMode(source.getPolygonMode())
             .withCull(source.isCull())

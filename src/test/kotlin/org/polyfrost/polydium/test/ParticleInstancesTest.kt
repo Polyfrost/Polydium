@@ -37,6 +37,13 @@ class ParticleInstancesTest {
     }
 
     @Test
+    fun `a struct member named Position keeps its name`() {
+        val patched = ParticleInstances.patch("#version 330\nstruct Vert { vec3 Position; };\n$inputs$main")
+        assertTrue(patched!!.contains("in vec3 polydium_ParticlePosition;"))
+        assertTrue(!patched.contains("#define"))
+    }
+
+    @Test
     fun `code on the same line as main stays outside the directive`() {
         val patched = ParticleInstances.patch("#version 330\n$inputs\nout vec4 tint;\nvoid main() { tint = Color; }\n")
         assertTrue(patched!!.contains("#endif\n tint = Color; }"))
