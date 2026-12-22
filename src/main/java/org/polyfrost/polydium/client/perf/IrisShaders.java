@@ -6,6 +6,8 @@ import net.irisshaders.iris.api.v0.IrisApi;
 
 public final class IrisShaders {
     private static final boolean IRIS = FabricLoader.getInstance().isModLoaded("iris");
+    // A pack already records commands while its pipeline is built, before packInUse() reports it
+    public static boolean buildingPipeline;
 
     private IrisShaders() {
     }
