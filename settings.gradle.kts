@@ -48,4 +48,11 @@ polyfrost {
     loaders("fabric")
 }
 
-include("iris-vulkan", "iris-vulkan-26.1", "iris-vulkan-1.21.11")
+// each project builds on the patched tree of the one before it, so they are patched here in order instead of by the build scripts, which run in parallel
+for (irisProject in listOf("iris-vulkan", "iris-vulkan-26.1", "iris-vulkan-1.21.11")) {
+    include(irisProject)
+    providers.exec {
+        commandLine("bash", rootDir.resolve("iris-vulkan/patches.sh").path, "apply", rootDir.resolve(irisProject).path)
+        isIgnoreExitValue = true
+    }.let { if (it.result.get().exitValue != 0) error(it.standardError.asText.get()) }
+}
