@@ -12,6 +12,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import xaero.map.MapLimiter;
 import xaero.map.region.LeveledRegion;
 
 @Pseudo
@@ -19,6 +20,9 @@ import xaero.map.region.LeveledRegion;
 public class MixinMapProcessor {
     @Unique
     private final XaeroRegionScanGate polydium$gate = new XaeroRegionScanGate();
+
+    @Unique
+    private long polydium$vramQueried;
 
     @WrapOperation(method = "onRenderProcess", at = @At(value = "INVOKE", target = "Lxaero/map/region/LeveledRegion;shouldBeProcessed()Z"), remap = false)
     private boolean polydium$skipIdleRegion(LeveledRegion<?> region, Operation<Boolean> original) {
@@ -34,6 +38,16 @@ public class MixinMapProcessor {
     @Inject(method = "onRenderProcess", at = @At(value = "INVOKE", target = "Lxaero/map/graphics/TextureUploader;uploadTextures()V"), remap = false)
     private void polydium$endPass(CallbackInfo ci) {
         polydium$gate.endPass();
+    }
+
+    // The driver query can stall the render thread. World map builds for 26.2 and newer do not make it here.
+    @WrapOperation(method = "onRenderProcess", at = @At(value = "INVOKE", target = "Lxaero/map/MapLimiter;updateAvailableVRAM()V"), remap = false, require = 0, expect = 0)
+    private void polydium$queryVramOncePerSecond(MapLimiter limiter, Operation<Void> original) {
+        long now = System.nanoTime();
+        if (polydium$vramQueried == 0 || now - polydium$vramQueried >= 1_000_000_000L) {
+            polydium$vramQueried = now;
+            original.call(limiter);
+        }
     }
 }
 *///?}
