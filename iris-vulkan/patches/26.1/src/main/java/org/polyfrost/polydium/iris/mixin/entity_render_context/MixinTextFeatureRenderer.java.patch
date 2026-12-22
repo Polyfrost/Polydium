@@ -1,11 +1,7 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_context/MixinTextFeatureRenderer.java b/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_context/MixinTextFeatureRenderer.java
 --- a/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_context/MixinTextFeatureRenderer.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_context/MixinTextFeatureRenderer.java
-@@ -1,40 +1,38 @@
- package org.polyfrost.polydium.iris.mixin.entity_render_context;
- 
- import com.llamalad7.mixinextras.sugar.Local;
--import org.polyfrost.polydium.iris.Iris;
+@@ -5,24 +5,23 @@ import org.polyfrost.polydium.iris.Iris;
  import org.polyfrost.polydium.iris.mixinterface.ModelStorage;
  import org.polyfrost.polydium.iris.uniforms.CapturedRenderingState;
  import org.polyfrost.polydium.iris.vertices.ImmediateState;
@@ -35,11 +31,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_conte
  		((ModelStorage) (Object) modelSubmit).iris$set();
  		if (((ModelStorage) (Object) modelSubmit).iris$wasBE()) {
  			hasBE = true;
--			ImmediateState.isRenderingBEs = Iris.isPackInUseQuick();
-+			ImmediateState.isRenderingBEs = true;
- 		} else if (hasBE) {
- 			hasBE = false;
- 			ImmediateState.isRenderingBEs = false;
+@@ -33,8 +32,8 @@ public class MixinTextFeatureRenderer {
  		}
  	}
  

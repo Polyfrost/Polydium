@@ -40,3 +40,16 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/Mixin
  	}
  
  	@Inject(method = "delete", at = @At("HEAD"))
+@@ -51,8 +48,10 @@ public class MixinUniformData implements ShadowRenderListAccess {
+ 
+ 	@Inject(method = "endFrame", at = @At("HEAD"))
+ 	private void iris$endFrame(CallbackInfo ci) {
+-		this.shadowUboSlice = null;
+-		this.shadowUbo.endFrame();
++		if (this.shadowUboSlice != null) {
++			this.shadowUboSlice = null;
++			this.shadowUbo.endFrame();
++		}
+ 	}
+ 
+ 	@Override
