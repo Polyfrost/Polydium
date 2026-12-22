@@ -5,7 +5,12 @@ plugins {
     id("dev.kikugie.loom-back-compat")
 }
 
-tasks.register<Exec>("rebuildIrisPatches") { commandLine("bash", rootDir.resolve("iris-vulkan/patches.sh").path, "rebuild", projectDir.path) }
+val irisPatches = rootDir.resolve("iris-vulkan/patches.sh").path
+providers.exec {
+    commandLine("bash", irisPatches, "apply", projectDir.path)
+    isIgnoreExitValue = true
+}.let { if (it.result.get().exitValue != 0) error(it.standardError.asText.get()) }
+tasks.register<Exec>("rebuildIrisPatches") { commandLine("bash", irisPatches, "rebuild", projectDir.path) }
 
 val minecraftVersion = "26.2"
 val fabricApiVersion = "0.157.0+26.2"

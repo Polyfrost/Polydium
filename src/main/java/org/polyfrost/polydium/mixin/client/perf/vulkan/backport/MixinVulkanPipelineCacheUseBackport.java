@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.At;
 
 import java.nio.LongBuffer;
 
-@Mixin(VulkanRenderPipeline.class)
+@Mixin(VulkanRenderPipeline.Companion.class)
 public abstract class MixinVulkanPipelineCacheUseBackport {
     @WrapOperation(
             method = "compile",
@@ -21,7 +21,7 @@ public abstract class MixinVulkanPipelineCacheUseBackport {
             require = 2,
             allow = 2
     )
-    private static int polydium$usePipelineCache(VkDevice vkDevice, long pipelineCache, VkGraphicsPipelineCreateInfo.Buffer createInfos, VkAllocationCallbacks allocator, LongBuffer pipelines, Operation<Integer> original, VulkanDevice device) {
+    private int polydium$usePipelineCache(VkDevice vkDevice, long pipelineCache, VkGraphicsPipelineCreateInfo.Buffer createInfos, VkAllocationCallbacks allocator, LongBuffer pipelines, Operation<Integer> original, VulkanDevice device) {
         return ((VulkanPipelineCache.Holder) device).polydium$pipelineCache().createPipelines(vkDevice, createInfos, allocator, pipelines, original);
     }
 }

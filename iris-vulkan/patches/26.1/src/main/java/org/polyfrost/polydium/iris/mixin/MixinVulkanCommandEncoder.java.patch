@@ -80,7 +80,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanCommandE
  
 -	@WrapOperation(method = "submitRenderPass", at = @At(value = "INVOKE", target = "Lorg/lwjgl/vulkan/KHRDynamicRendering;vkCmdEndRenderingKHR(Lorg/lwjgl/vulkan/VkCommandBuffer;)V"))
 -	private void iris$endRenderPass(VkCommandBuffer command, Operation<Void> original) {
-+	@WrapOperation(method = "submitRenderPass", at = @At(value = "INVOKE", target = "Lorg/polyfrost/polydium/vulkan/VulkanCommandEncoder;endRendering(Lorg/polyfrost/polydium/vulkan/VulkanDevice;Lorg/lwjgl/vulkan/VkCommandBuffer;)V"))
++	@WrapOperation(method = "submitRenderPass", at = @At(value = "INVOKE", target = "Lorg/polyfrost/polydium/vulkan/VulkanRendering;endRendering(Lorg/polyfrost/polydium/vulkan/VulkanDevice;Lorg/lwjgl/vulkan/VkCommandBuffer;)V"))
 +	private void iris$endRenderPass(VulkanDevice device, VkCommandBuffer command, Operation<Void> original) {
  		if (this.iris$worldPass != null && this.iris$worldPass.isOwned()) {
  			VK10.vkCmdEndRenderPass(command);

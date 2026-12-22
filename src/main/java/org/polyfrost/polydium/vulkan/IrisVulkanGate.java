@@ -12,6 +12,7 @@ import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.List;
 
+@SuppressWarnings("PreferKotlin") // decides from a mixin config plugin which Iris mixins are applied
 public final class IrisVulkanGate {
     // The 26.x ports hook Sodium code that 0.9.1 and older don't have
   public static final boolean PORT = Mods.loaded("polydium-iris-vulkan")/*? if >= 26.1 {*/ && !Mods.loadedBefore("sodium", "0.9.2-alpha")/*?}*/;

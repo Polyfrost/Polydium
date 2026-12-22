@@ -68,10 +68,10 @@ public abstract class MixinVulkanDescriptorWriteBackport {
                 if (type == VulkanBindGroupLayout.VulkanBindGroupEntryType.SAMPLED_IMAGE) {
                     VulkanRenderPass.TextureViewAndSampler texture = this.textures.get(entry.name());
                     // the regular path resolves missing samplers and refuses closed views
-                    if (texture == null || texture.view().isClosed()) {
+                    if (texture == null || texture.view.isClosed()) {
                         return false;
                     }
-                    VulkanDescriptorWrites.imageSampler(stack, VulkanDescriptorWrites.write(writes, index), texture.sampler().vkSampler(), texture.view().vkImageView());
+                    VulkanDescriptorWrites.imageSampler(stack, VulkanDescriptorWrites.write(writes, index), texture.sampler.vkSampler(), texture.view.vkImageView());
                     continue;
                 }
                 GpuBufferSlice value = this.uniforms.get(entry.name());
