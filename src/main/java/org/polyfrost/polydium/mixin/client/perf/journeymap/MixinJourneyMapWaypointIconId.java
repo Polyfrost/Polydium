@@ -1,3 +1,4 @@
+//~ identifier
 package org.polyfrost.polydium.mixin.client.perf.journeymap;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
