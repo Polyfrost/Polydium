@@ -3,6 +3,21 @@ package org.polyfrost.polydium.test
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+//? if >= 26.3 {
+import net.minecraft.network.chat.Component
+import net.minecraft.server.packs.PackLocationInfo
+import net.minecraft.server.packs.PackResources
+import net.minecraft.server.packs.PackType
+import net.minecraft.server.packs.PathPackResources
+import net.minecraft.server.packs.repository.PackSource
+import net.minecraft.server.packs.resources.MultiPackResourceManager
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.io.TempDir
+import java.nio.file.Path
+import java.util.Optional
+import kotlin.io.path.createDirectories
+import kotlin.io.path.writeText
+//?}
 import org.polyfrost.polydium.client.LegacyCoreShaders
 
 class LegacyCoreShadersTest {
@@ -29,4 +44,35 @@ class LegacyCoreShadersTest {
     fun `ignores non-shader files`() {
         assertFalse(LegacyCoreShaders.isLegacy("shaders/post/blur.json", "{}"))
     }
+
+    //? if >= 26.3 {
+    @Test
+    fun `skips every pack with a legacy shader, along with its filter`(@TempDir dir: Path) {
+        val modern = "layout(location = 0) in vec3 Position;"
+        val legacy = "in vec3 Position;"
+        fun pack(id: String, vararg files: Pair<String, String>): PackResources {
+            for ((name, text) in files) {
+                val file = dir.resolve(id).resolve(name)
+                file.parent.createDirectories()
+                file.writeText(text)
+            }
+            return PathPackResources(PackLocationInfo(id, Component.literal(id), PackSource.DEFAULT, Optional.empty()), dir.resolve(id))
+        }
+
+        val vsh = "assets/minecraft/shaders/core/gui.vsh"
+        val fsh = "assets/minecraft/shaders/core/gui.fsh"
+        val filter = """{"pack": {"description": "", "min_format": 1, "max_format": 9999}, "filter": {"block": [{"path": "shaders/.*"}]}}"""
+        val manager = MultiPackResourceManager(PackType.CLIENT_RESOURCES, listOf(
+            pack("vanilla", vsh to modern, fsh to modern),
+            pack("mod", "assets/mod/shaders/core/glint.vsh" to legacy),
+            pack("below", vsh to legacy, fsh to modern),
+            pack("top", vsh to legacy, "assets/minecraft/shaders/core/own.fsh" to modern, "pack.mcmeta" to filter)
+        ))
+        val packs = sortedSetOf<String>()
+        val files = LegacyCoreShaders.replaceLegacy(manager.listResources("shaders") { true }, manager, packs)
+        assertEquals(setOf("top"), packs)
+        assertEquals(mapOf("shaders/core/gui.vsh" to "vanilla", "shaders/core/gui.fsh" to "vanilla", "shaders/core/glint.vsh" to "mod"),
+            files.entries.associate { it.key.path to it.value.sourcePackId() })
+    }
+    //?}
 }

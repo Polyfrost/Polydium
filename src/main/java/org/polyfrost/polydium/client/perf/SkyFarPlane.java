@@ -47,6 +47,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.dimension.DimensionType;
 //? if >= 26.4
 import org.joml.Vector4f;
+import org.polyfrost.polydium.client.LegacyCoreShaders;
 import org.polyfrost.polydium.mixin.PolydiumMixinPlugin;
 //? if >= 1.21.11 && < 26.2
 /*import org.polyfrost.polydium.mixin.client.perf.RenderTypeInvoker;*/
@@ -556,7 +557,9 @@ public final class SkyFarPlane {
             PATCHED.remove(id);
             return source;
         }
-        PATCHED.add(id);
+        //? if >= 26.3
+        if (!LegacyCoreShaders.isLoadingFallback())
+            PATCHED.add(id);
         boolean mask = CIRRUS_MASK_SHADER.equals(id);
         //? if >= 26.3 {
         return source.replace(position, position
