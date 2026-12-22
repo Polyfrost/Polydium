@@ -114,7 +114,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/vertices/MixinBuffe
 +		boolean iris$isTerrain = false;
  		injectNormalAndUV1 = false;
  
- 		if (ImmediateState.skipExtension.get() || !ImmediateState.isRenderingLevel || !Iris.isPackInUseQuick()) {
+ 		if (!ImmediateState.isRenderingLevel || !Iris.isPackInUseQuick() || ImmediateState.skipExtension.get()) {
  			return format;
  		}
  

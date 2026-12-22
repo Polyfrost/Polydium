@@ -156,7 +156,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinLevelRenderer.
  		if (!(pipeline instanceof IrisRenderingPipeline)) {
  			return;
  		}
-@@ -168,27 +168,15 @@ public abstract class MixinLevelRenderer {
+@@ -168,29 +168,17 @@ public abstract class MixinLevelRenderer {
  		});
  	}
  
@@ -175,12 +175,14 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinLevelRenderer.
 -	private void iris$endLevelRender(GraphicsResourceAllocator resourceAllocator, DeltaTracker deltaTracker, boolean renderOutline,
 -		CameraRenderState cameraState, Matrix4fc modelViewMatrix, GpuBufferSlice terrainFog, Vector4f fogColor, boolean shouldRenderSky,
 -		CallbackInfo ci) {
--		HandRenderer.getInstance().renderTranslucent(modelViewMatrix, deltaTracker.getGameTimeDeltaPartialTick(true),
--			Minecraft.getInstance().gameRenderer.mainCamera(), this.levelRenderState.cameraRenderState,
--			Minecraft.getInstance().gameRenderer, this.pipeline);
 +	@Inject(method = "renderLevel", at = @At(value = "INVOKE", target = "Lorg/joml/Matrix4fStack;popMatrix()Lorg/joml/Matrix4fStack;"))
 +	private void iris$endLevelRender(GraphicsResourceAllocator resourceAllocator, DeltaTracker deltaTracker, boolean renderOutline, CameraRenderState cameraState, Matrix4fc modelViewMatrix, GpuBufferSlice terrainFog, Vector4f fogColor, boolean shouldRenderSky, ChunkSectionsToRender chunkSectionsToRender, CallbackInfo ci) {
-+		HandRenderer.getInstance().renderTranslucent(modelViewMatrix, deltaTracker.getGameTimeDeltaPartialTick(true), this.minecraft.gameRenderer.getMainCamera(), levelRenderState.cameraRenderState, this.minecraft.gameRenderer, pipeline);
+ 		if (pipeline instanceof IrisRenderingPipeline) {
+-			HandRenderer.getInstance().renderTranslucent(modelViewMatrix, deltaTracker.getGameTimeDeltaPartialTick(true),
+-				Minecraft.getInstance().gameRenderer.mainCamera(), this.levelRenderState.cameraRenderState,
+-				Minecraft.getInstance().gameRenderer, this.pipeline);
++			HandRenderer.getInstance().renderTranslucent(modelViewMatrix, deltaTracker.getGameTimeDeltaPartialTick(true), this.minecraft.gameRenderer.getMainCamera(), levelRenderState.cameraRenderState, this.minecraft.gameRenderer, pipeline);
+ 		}
  		Profiler.get().popPush("iris_final");
  
 -		if (Iris.shouldActivateWireframe() && Minecraft.getInstance().isLocalServer()) {
@@ -188,7 +190,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinLevelRenderer.
  			IrisRenderSystem.setPolygonMode(GL43C.GL_FILL);
  		}
  		pipeline.finalizeLevelRendering();
-@@ -196,39 +184,30 @@ public abstract class MixinLevelRenderer {
+@@ -198,39 +186,30 @@ public abstract class MixinLevelRenderer {
  
  		if (!warned) {
  			warned = true;
@@ -242,7 +244,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinLevelRenderer.
  
  	// TODO IMS 1.21.2
  	//@ModifyVariable(method = "renderSky", at = @At(value = "HEAD"), index = 5, argsOnly = true)
-@@ -296,22 +275,21 @@ public abstract class MixinLevelRenderer {
+@@ -298,7 +277,8 @@ public abstract class MixinLevelRenderer {
  		pipeline.setPhase(WorldRenderingPhase.NONE);
  	}
  
@@ -250,6 +252,9 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinLevelRenderer.
 +	@ModifyArg(method = "renderBlockOutline",
 +		at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;getBuffer(Lnet/minecraft/client/renderer/rendertype/RenderType;)Lcom/mojang/blaze3d/vertex/VertexConsumer;"))
  	private RenderType iris$beginBlockOutline(RenderType type) {
+ 		if (!(pipeline instanceof IrisRenderingPipeline)) {
+ 			return type;
+@@ -307,17 +287,15 @@ public abstract class MixinLevelRenderer {
  		return new OuterWrappedRenderType("polydium_iris:is_outline", type, IsOutlineRenderStateShard.INSTANCE);
  	}
  
