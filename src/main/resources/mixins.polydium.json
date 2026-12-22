@@ -1051,6 +1051,10 @@
     "client.perf.MixinAnimatedSpriteOrderState",
     //? if >= 1.21.11
     "client.perf.MixinAnimatedSpriteOrderTexture",
+    //? if >= 1.21.11
+    "client.perf.MixinSettledSpriteAtlas",
+    //? if >= 1.21.11
+    "client.perf.MixinSettledSpriteState",
     //? if < 1.21.4
     //"client.perf.BakedGlyphEffectAccessor",
     //? if < 1.21.4
