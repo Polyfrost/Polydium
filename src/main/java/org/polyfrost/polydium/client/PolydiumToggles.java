@@ -89,6 +89,8 @@ public class PolydiumToggles {
     public static boolean animatedSpriteOrder = true;
     @Switch(title = "Nearest Plane Quad Order", description = "With Sodium, draws each terrain face direction's quads nearest plane first so the GPU shades fewer hidden faces. Applies to sections built after the change.")
     public static boolean nearestPlaneQuadOrder = true;
+    @Switch(title = "Hide Far Plants", description = "With Sodium, stops drawing grass, flowers and other cross-shaped plants more than 16 chunks away. Applies to chunks built after the change; press F3 + A to rebuild them.")
+    public static boolean hideFarPlants = false;
     //? if >= 26.3
     @Switch(title = "Small Terrain Vertices", description = "With Sodium, stores terrain in 16 bytes per vertex instead of 20. Off with a shader pack. Reload resources after turning it on.")
     public static boolean smallTerrainVertices = false;
