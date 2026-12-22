@@ -1,5 +1,6 @@
 ## Unreleased changes
 - Fixed some Flashback replays failing to open or getting stuck on the loading screen
+- Fixed the game freezing when adding, deleting or moving servers with Essential installed
 
 ## 1.4.48
 - Fixed a crash on startup with Cubes Without Borders on Vulkan on Minecraft 26.4.1
