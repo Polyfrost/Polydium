@@ -289,6 +289,8 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             Map.entry("WorldText", new String[]{"WorldTextHolder", "WorldTextReset"}),
             Map.entry("ParticleInstance", new String[]{"ParticleInstanceDraw", "ParticleInstanceShader"}),
             Map.entry("NoChatReportsStartupWait", new String[]{"NoChatReportsSigningKeys"}),
+            Map.entry("FarPlantsDraw", new String[]{"FarPlantsStorage", "FarPlantsList"}),
+            Map.entry("FarPlantsBlocks", new String[]{"FarPlantsBuffers"}),
             Map.entry("BobbySkyFog", new String[]{"BobbySkyFogUpdate"}),
             //? if >= 26.3 && < 26.4
             //Map.entry("DeferredSky", new String[]{"SkyRendererAccessor"}),
@@ -367,6 +369,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             case "MixinLitematicaToolHud" -> "hasEnabledTool";
             case "MixinEtfSubmitRecycle" -> "poolNext";
             case "MixinMeshBufferKeep" -> "vertexCapacity";
+            case "MixinPolytoneVoxelScan" -> "originSection";
             case "MixinIxerisTextInputWake" -> "requestedSetTextInputArea";
             default -> null;
         };
@@ -606,6 +609,21 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             return false;
 
         if (mixinClassName.contains(".perf.journeymap.") && !Mods.loaded("journeymap"))
+            return false;
+
+        if (mixinClassName.contains(".perf.lootbeams.") && !Mods.loaded("lootbeams"))
+            return false;
+
+        if (mixinClassName.contains(".perf.cosmetica.") && !Mods.loaded("cosmetica"))
+            return false;
+
+        if (mixinClassName.contains(".perf.visuality.") && !Mods.loaded("visuality"))
+            return false;
+
+        if (mixinClassName.contains(".perf.smoothswapping.") && !Mods.loaded("smoothswapping"))
+            return false;
+
+        if (mixinClassName.contains(".perf.particlerain.") && !Mods.loaded("particlerain"))
             return false;
 
         if (mixinClassName.contains(".perf.orbital.") && !Mods.loaded("orbital"))

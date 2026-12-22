@@ -1263,6 +1263,16 @@
     "client.perf.sodium.MixinMeshBufferSize",
     //? if sodium
     "client.perf.sodium.MixinMeshBufferKeep",
+    //? if sodium
+    "client.perf.sodium.MixinFarPlantsBlocks",
+    //? if sodium
+    "client.perf.sodium.MixinFarPlantsBuffers",
+    //? if sodium
+    "client.perf.sodium.MixinFarPlantsStorage",
+    //? if sodium
+    "client.perf.sodium.MixinFarPlantsList",
+    //? if sodium
+    "client.perf.sodium.MixinFarPlantsDraw",
     //? if sodium && >= 26.3
     "client.perf.sodium.MixinSmallVertexFormats",
     //? if sodium && >= 26.3
@@ -1300,6 +1310,16 @@
     "client.perf.xaero.MixinXaeroMapWriterCleanFlag",
     "client.perf.litematica.MixinLitematicaChunkEntities",
     "client.perf.journeymap.MixinJourneyMapWaypointIconId",
+    "client.perf.lootbeams.MixinLootBeamsFingerprint",
+    "client.perf.polytone.MixinPolytoneGlobalUniforms",
+    "client.perf.polytone.MixinPolytoneVoxelScan",
+    //? if >= 1.21.11
+    "client.perf.etf.MixinEtfHandSkinLookup",
+    "client.perf.cosmetica.MixinCosmeticaSniperOnDemand",
+    "client.perf.visuality.MixinVisualityShinyBlockMemo",
+    "client.perf.smoothswapping.MixinSmoothSwappingSwaps",
+    "client.perf.smoothswapping.MixinSmoothSwappingSlotIndex",
+    "client.perf.particlerain.MixinParticleRainBiomeOnce",
     "client.perf.punchy.MixinPunchyAnimationMergeCache",
     "client.perf.punchy.MixinPunchyArmorArmCloneCache",
     "client.perf.punchy.MixinPunchyIrisHandRendererCache",

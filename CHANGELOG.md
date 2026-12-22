@@ -30,7 +30,11 @@
 - Fixed PacketFixer leaking a small memory buffer for every packet
 - Less work with HealthIndicators, GeckoLib, ViaFabricPlus, Locator Heads, Not Enough Animations and JourneyMap
 - Faster map writing with Xaero's World Map and schematic entity lookup with Litematica
+- Faster FancyMenu on Minecraft 1.21.11 and newer, by no longer tracking every transform in the world
+- Less work with Loot Beams, Polytone, Cosmetica, Visuality, Smooth Swapping, Particle Rain and Entity Texture Features
+- Fixed a slow memory leak with Entity Model Features
 - Added Small Terrain Vertices on Minecraft 26.3 and newer and Grouped Terrain Transform, both off by default
+- Added Hide Far Plants, off by default: with Sodium, grass, flowers and similar plants more than 16 chunks away are not drawn
 
 ## 1.4.48
 - Fixed a crash on startup with Cubes Without Borders on Vulkan on Minecraft 26.4.1
