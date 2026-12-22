@@ -1,0 +1,319 @@
+//~ identifier
+package org.polyfrost.polydium.client.perf
+
+//? if >= 26.2 {
+import com.mojang.blaze3d.vertex.PoseStack
+import com.mojang.math.Axis
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology
+import net.minecraft.SharedConstants
+import net.minecraft.client.model.Model
+import net.minecraft.client.model.animal.cow.CowModel
+import net.minecraft.client.model.geom.ModelPart
+import net.minecraft.client.renderer.entity.state.EntityRenderState
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer
+import net.minecraft.client.renderer.rendertype.RenderType
+import net.minecraft.client.renderer.rendertype.RenderTypes
+import net.minecraft.resources.Identifier
+import net.minecraft.server.Bootstrap
+import org.joml.Matrix3f
+import org.joml.Matrix4f
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertSame
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.BeforeAll
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.polyfrost.polydium.client.PolydiumToggles
+import java.nio.ByteOrder
+
+// Every vanilla render type made from just a texture
+internal fun texturedTypes(): Map<String, RenderType> = RenderTypes::class.java.methods
+    .filter { it.returnType == RenderType::class.java && it.parameterTypes.contentEquals(arrayOf(Identifier::class.java)) }
+    .associate { it.name to it.invoke(null, Identifier.withDefaultNamespace("textures/entity/test.png")) as RenderType }
+
+internal fun supportedPipelines() = texturedTypes().values.map { InstancedPipelines.pipelineOf(it) }.filter { InstancedPipelines.supports(it) }.distinct()
+
+class ModelInstancingTest {
+    companion object {
+        private val TEXTURE = Identifier.withDefaultNamespace("textures/entity/test.png")
+
+        @JvmStatic
+        @BeforeAll
+        fun bootstrap() {
+            SharedConstants.tryDetectVersion()
+            Bootstrap.bootStrap()
+        }
+    }
+
+    private val cow = cow()
+    private val solid = RenderTypes.entityCutout(TEXTURE)
+    private val armor = RenderTypes.armorCutoutNoCull(TEXTURE)
+    private val eyes = RenderTypes.eyes(TEXTURE)
+    private val uploads = ArrayList<InstancedModel>()
+
+    private fun cow() = CowModel(CowModel.createBodyLayer().bakeRoot())
+
+    @BeforeEach
+    fun switchOn() {
+        ModelInstancing.compiler = { true }
+        ModelInstancing.uploader = { uploads.add(it) }
+        ModelInstancing.modelMixin = ""
+        ModelInstancing.checkedEpoch = ModelInstancing.epoch
+        PolydiumToggles.modelInstancing = true
+        repeat(5) { frame { mob(solid) } }
+    }
+
+    @AfterEach
+    fun reset() {
+        PolydiumToggles.modelInstancing = true
+        ModelInstancing.beginFrame()
+        ModelInstancing.beginPrepare()
+        ModelInstancing.endPrepare()
+    }
+
+    private fun submit(type: RenderType, model: Model<*> = cow, pose: PoseStack = PoseStack(), decal: PoseStack.Pose? = null): ModelInstancing.Layer {
+        @Suppress("UNCHECKED_CAST")
+        val submit = ModelFeatureRenderer.Submit(type, pose.last(), model as Model<Any>, Any(), 0, 0, -1, null, decal)
+        return submit as Any as ModelInstancing.Layer
+    }
+
+    private fun entity(state: EntityRenderState, submits: () -> List<ModelInstancing.Layer>): List<ModelInstancing.Layer> {
+        ModelInstancing.beginEntity(state)
+        return submits().also { ModelInstancing.endEntity(state) }
+    }
+
+    private fun mob(vararg types: RenderType, model: Model<*> = cow) = entity(LivingEntityRenderState()) { types.map { submit(it, model) } }
+
+    private fun <T> frame(submits: () -> T): T {
+        ModelInstancing.beginFrame()
+        return submits()
+    }
+
+    private fun crowd() = repeat(ModelInstancing.MIN_MOBS) { mob(solid) }
+
+    // The answer while features are prepared, with a crowd around so that the number of mobs is no reason
+    private fun drawn(submits: () -> List<ModelInstancing.Layer>): List<Boolean> {
+        val layers = frame {
+            crowd()
+            submits()
+        }
+        return answers(layers)
+    }
+
+    private fun answers(layers: List<ModelInstancing.Layer>): List<Boolean> {
+        ModelInstancing.beginPrepare()
+        return layers.map { it.`polydium$isInstanced`() }.also { ModelInstancing.endPrepare() }
+    }
+
+    @Test
+    fun `only the opaque entity render types qualify`() {
+        val expected = setOf("armorCutoutNoCull", "entitySolid", "entitySolidZOffsetForward", "entityCutout", "entityCutoutCull", "entityCutoutZOffset", "endCrystalBeam")
+        assertEquals(expected, texturedTypes().filterValues { ModelInstancing.reason(it) == null }.keys)
+    }
+
+    @Test
+    fun `copied pipelines keep the state of the original`() {
+        val supported = supportedPipelines()
+        assertTrue(supported.size >= 4)
+        for (pipeline in supported) {
+            val copy = InstancedPipelines.instanced(pipeline)
+            assertSame(copy, InstancedPipelines.instanced(pipeline))
+            assertEquals(pipeline.isCull, copy.isCull)
+            assertEquals(pipeline.depthStencilState, copy.depthStencilState)
+            assertEquals(pipeline.colorTargetStates.toList(), copy.colorTargetStates.toList())
+            assertEquals(pipeline.shaderDefines.flags(), copy.shaderDefines.flags())
+            assertEquals(pipeline.shaderDefines.values(), copy.shaderDefines.values())
+            assertEquals(PrimitiveTopology.QUADS, copy.primitiveTopology)
+            assertTrue(copy.bindGroupLayouts.containsAll(pipeline.bindGroupLayouts))
+        }
+    }
+
+    @Test
+    fun `a mob whose every layer qualifies is instanced`() {
+        assertEquals(listOf(true, true), drawn { mob(solid, armor) })
+    }
+
+    @Test
+    fun `one unsupported layer keeps the whole mob, whichever comes first`() {
+        assertEquals(listOf(false, false), drawn { mob(solid, eyes) })
+        assertEquals(listOf(false, false), drawn { mob(eyes, solid) })
+    }
+
+    @Test
+    fun `a decal keeps the mob`() {
+        assertEquals(listOf(false, false), drawn { entity(LivingEntityRenderState()) { listOf(submit(solid), submit(solid, decal = PoseStack().last())) } })
+    }
+
+    @Test
+    fun `mobs do not affect each other, nor one drawn inside another`() {
+        lateinit var inner: List<ModelInstancing.Layer>
+        val outer = frame {
+            crowd()
+            entity(LivingEntityRenderState()) {
+                val body = submit(solid)
+                inner = mob(eyes)
+                listOf(body, submit(solid))
+            }
+        }
+        assertEquals(listOf(true, true, false), answers(outer + inner))
+    }
+
+    @Test
+    fun `other entities and models outside an entity are left alone`() {
+        assertEquals(listOf(false, false), drawn { entity(EntityRenderState()) { listOf(submit(solid)) } + submit(solid) })
+    }
+
+    @Test
+    fun `a few mobs are left alone`() {
+        val layers = frame { (1 until ModelInstancing.MIN_MOBS).flatMap { mob(solid) } }
+        assertTrue(answers(layers).none { it })
+    }
+
+    @Test
+    fun `a mob that no longer fits the buffer takes the old path`() {
+        val layers = frame { (0..ModelInstancing.MAX_PARTS / 6).flatMap { mob(solid) } }
+        val answers = answers(layers)
+        assertEquals(ModelInstancing.MAX_PARTS / 6, answers.count { it })
+        assertFalse(answers.last())
+    }
+
+    @Test
+    fun `submits from an earlier frame are not mistaken for new ones`() {
+        val old = frame { mob(solid) }
+        assertEquals(listOf(false), drawn { old })
+    }
+
+    @Test
+    fun `a second prepare in the same frame starts from nothing`() {
+        val first = frame {
+            crowd()
+            mob(solid)
+        }
+        assertEquals(listOf(true), answers(first))
+        val preview = mob(solid)
+        assertEquals(listOf(false), answers(preview))
+        crowd()
+        assertEquals(listOf(true), answers(mob(solid)))
+    }
+
+    @Test
+    fun `the switch takes effect with the next frame`() {
+        val layers = frame {
+            crowd()
+            val body = mob(solid)
+            PolydiumToggles.modelInstancing = false
+            crowd()
+            body + mob(solid)
+        }
+        assertEquals(listOf(true, true), answers(layers))
+        assertEquals(listOf(false), drawn { mob(solid) })
+        PolydiumToggles.modelInstancing = true
+        assertEquals(listOf(true), drawn { mob(solid) })
+    }
+
+    @Test
+    fun `a model is uploaded once, after a few frames`() {
+        uploads.clear()
+        val fresh = cow()
+        assertEquals(listOf(false), drawn { mob(solid, model = fresh) })
+        assertEquals(listOf(false), drawn { mob(solid, model = fresh) })
+        val before = uploads.size
+        assertEquals(listOf(true), drawn { mob(solid, model = fresh) })
+        assertEquals(before + 1, uploads.distinct().size + before - uploads.take(before).distinct().size)
+    }
+
+    @Test
+    fun `a model that changes shape falls back, then gets a new mesh`() {
+        val children = HashMap<String, ModelPart>()
+        val body = CowModel.createBodyLayer().bakeRoot().getChild("body")
+        children["body"] = body
+        val model = Model.Simple(ModelPart(listOf(), children)) { solid }
+        repeat(3) { drawn { mob(solid, model = model) } }
+        assertEquals(listOf(true), drawn { mob(solid, model = model) })
+        children["hat"] = CowModel.createBodyLayer().bakeRoot().getChild("head")
+        assertEquals(listOf(false), drawn { mob(solid, model = model) })
+        repeat(3) { drawn { mob(solid, model = model) } }
+        assertEquals(listOf(true), drawn { mob(solid, model = model) })
+    }
+
+    @Test
+    fun `poses with normals the shader could not derive are refused`() {
+        val pose = PoseStack().apply {
+            translate(3F, 4F, 5F)
+            rotateAround(Axis.YP.rotationDegrees(33F), 0F, 0F, 0F)
+            scale(-1F, -1F, 1F)
+            scale(0.9F, 1.4F, 0.9F)
+            rotateAround(Axis.XP.rotationDegrees(71F), 0F, 0F, 0F)
+        }
+        assertTrue(ModelInstancing.isPlain(pose.last().pose(), pose.last().normal()))
+        // Items in inventories and end crystals do this
+        assertFalse(ModelInstancing.isPlain(pose.last().pose(), Matrix3f()))
+        assertFalse(ModelInstancing.isPlain(pose.last().pose(), Matrix3f(pose.last().normal()).scale(-1F)))
+        assertFalse(ModelInstancing.isPlain(Matrix4f().perspective(1F, 1F, 0.1F, 10F), Matrix3f()))
+        assertFalse(ModelInstancing.isPlain(Matrix4f().scale(1F, 0F, 1F), Matrix3f()))
+    }
+
+    @Test
+    fun `the changes Polydium makes to model parts do not turn it off`() {
+        assertEquals("", ModelInstancing.modelMixin())
+    }
+
+    private class Draw : InstancedFrame.Draw {
+        private var first: InstancedFrame.Batch? = null
+        override fun `polydium$instanced`() = first
+        override fun `polydium$setInstanced`(first: InstancedFrame.Batch?) {
+            this.first = first
+        }
+    }
+
+    @Test
+    fun `mobs are grouped by draw and model, each with its own light, overlay, colour and parts`() {
+        val frame = InstancedFrame()
+        val pipeline = InstancedPipelines.instanced(InstancedPipelines.pipelineOf(solid))
+        val models = List(2) { InstancedModel.of(cow().root()) }
+        val draws = List(2) { Draw() }
+        repeat(3) {
+            // Enough to outgrow the first buffers
+            repeat(400) { i -> frame.add(draws[i % 2], models[i / 2 % 2], pipeline, Matrix4f().translation(i.toFloat(), 0F, 0F), 1000 + i, 2000 + i, 0x01020300 + (i and 0xFF)) }
+            val instances = frame.packInstances().order(ByteOrder.nativeOrder())
+            val matrices = frame.matrixBytes().order(ByteOrder.nativeOrder())
+            assertEquals(400 * InstancedPipelines.INSTANCE_BYTES, instances.remaining())
+            assertEquals(400 * 6 * InstancedModel.MATRIX_BYTES, matrices.remaining())
+            val seen = HashSet<Int>()
+            for (d in 0..1) {
+                val batches = generateSequence(draws[d].`polydium$instanced`()) { it.next }.toList()
+                assertEquals(2, batches.size)
+                for (batch in batches) repeat(batch.count) { n ->
+                    val at = batch.firstByte + n * InstancedPipelines.INSTANCE_BYTES
+                    val i = instances.getInt(at + 8) - 1000
+                    assertTrue(seen.add(i))
+                    assertEquals(d, i % 2)
+                    assertSame(models[i / 2 % 2], batch.model)
+                    assertEquals(listOf<Byte>(2, 3, i.toByte(), 1), List(4) { instances.get(at + it) })
+                    assertEquals(2000 + i, instances.getInt(at + 4))
+                    assertEquals(i * 6, instances.getInt(at + 12))
+                    val translated = matrices.getFloat(i * 6 * InstancedModel.MATRIX_BYTES + 12)
+                    assertTrue(translated in i - 1F..i + 1F)
+                }
+            }
+            assertEquals(400, seen.size)
+            frame.clear()
+            assertTrue(frame.isEmpty)
+            draws.forEach { it.`polydium$setInstanced`(null) }
+        }
+    }
+
+    @Test
+    fun `buffer sizes are powers of two`() {
+        assertEquals(1 shl 16, InstancedFrame.bufferSize(0))
+        assertEquals(1 shl 16, InstancedFrame.bufferSize(1 shl 16))
+        assertEquals(1 shl 17, InstancedFrame.bufferSize((1 shl 16) + 1))
+        assertEquals(1 shl 20, InstancedFrame.bufferSize(ModelInstancing.MAX_PARTS * InstancedModel.MATRIX_BYTES))
+    }
+}
+//?}
