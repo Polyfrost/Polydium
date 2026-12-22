@@ -16,7 +16,88 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanShaderBindin
  import org.lwjgl.vulkan.VK10;
  import org.lwjgl.vulkan.VkCommandBuffer;
  import org.lwjgl.vulkan.VkDescriptorBufferInfo;
-@@ -89,7 +90,7 @@ public class VulkanShaderBindings {
+@@ -17,15 +18,14 @@ import org.lwjgl.vulkan.VkWriteDescriptorSet;
+ import java.util.List;
+ 
+ public class VulkanShaderBindings {
+-	private final ProgramSamplers resources;
+ 	private final VulkanPackResources pack;
+-	private final List<SamplerHeapLayout.Slot> drawSlots;
++	private final VulkanPackResources.HeapSampler[] heapSamplers;
++	private final List<ProgramSamplers.SamplerBinding> drawSamplers;
+ 	private final List<ShaderResourceLayout.Descriptor> drawResources;
+ 	private final int[] storageImages;
+ 	private final long drawLayout;
+ 
+ 	public VulkanShaderBindings(ProgramSamplers resources, org.polyfrost.polydium.iris.pipeline.transform.PatchedShader shader) {
+-		this.resources = resources;
+ 		this.pack = (VulkanPackResources) resources.getPackSamplers().getResources();
+ 		var types = shader.layout().descriptors().stream().filter(d -> d.set() == SamplerHeapLayout.DRAW_DESCRIPTOR_SET
+ 			&& d.kind() == ShaderResourceLayout.Kind.SAMPLER)
+@@ -44,43 +44,47 @@ public class VulkanShaderBindings {
+ 			}
+ 		}
+ 		var plan = resources.getBindingPlan();
+-		this.drawSlots = plan.slots().stream().filter(slot -> plan.heap().isDraw(slot) && types.contains(slot.type())).toList();
+ 		this.drawLayout = this.pack.getSamplerHeap().drawLayout(shader.layout().descriptors());
++		var samplers = this.pack.samplersBySlot(resources);
++		this.heapSamplers = this.pack.heapSamplers(samplers);
++		this.drawSamplers = plan.slots().stream().filter(slot -> plan.heap().isDraw(slot) && types.contains(slot.type()))
++			.map(samplers::get).toList();
+ 	}
+ 
+ 	public long drawLayout() { return this.drawLayout; }
+ 
+-	public void bind(VkCommandBuffer command, long layout, int bindPoint, DrawUniforms uniforms) {
+-		var entries = this.pack.resolve(this.resources);
+-		this.pack.update(entries);
++	public void bind(VkCommandBuffer command, long layout, int bindPoint, DrawUniforms uniforms, VulkanBindingState state) {
++		this.pack.update(this.heapSamplers);
+ 		var heap = this.pack.getSamplerHeap();
+ 		heap.updateStorageImages(this.storageImages);
+-		heap.bind(command, bindPoint);
+-		int count = this.drawSlots.size() + this.drawResources.size();
++		heap.bind(command, bindPoint, state);
++		int count = this.drawSamplers.size() + this.drawResources.size();
+ 		if (count == 0) return;
+ 		try (var stack = MemoryStack.stackPush()) {
+ 			var writes = VkWriteDescriptorSet.calloc(count, stack);
+ 			int element = 0;
+ 			SamplerHeapLayout.Type previous = null;
+-			for (int i = 0; i < this.drawSlots.size(); i++) {
+-				var slot = this.drawSlots.get(i);
+-				if (slot.type() != previous) {
+-					previous = slot.type();
++			for (int i = 0; i < this.drawSamplers.size(); i++) {
++				var sampler = this.drawSamplers.get(i);
++				var type = sampler.reference().type();
++				if (type != previous) {
++					previous = type;
+ 					element = 0;
+ 				}
+-				var write = writes.get(i).sType$Default().dstBinding(slot.type().binding()).dstArrayElement(element++).descriptorCount(1);
+-				if (entries.get(slot) instanceof VulkanSamplerHeap.ImageSampler(long imageView, long sampler, int imageLayout)) {
++				var write = writes.get(i).sType$Default().dstBinding(type.binding()).dstArrayElement(element++).descriptorCount(1);
++				if (sampler.texture() != null) {
++					var resolved = this.pack.resolve(sampler.texture(), type);
+ 					var info = VkDescriptorImageInfo.calloc(1, stack);
+-					info.get(0).imageView(imageView).sampler(sampler).imageLayout(imageLayout);
++					info.get(0).imageView(resolved.imageView()).sampler(resolved.sampler()).imageLayout(resolved.imageLayout());
+ 					write.descriptorType(VK10.VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER).pImageInfo(info);
+ 				} else {
+ 					write.descriptorType(VK10.VK_DESCRIPTOR_TYPE_UNIFORM_TEXEL_BUFFER)
+-						.pTexelBufferView(stack.longs(((VulkanSamplerHeap.TexelBuffer) entries.get(slot)).bufferView()));
++						.pTexelBufferView(stack.longs(sampler.texelBuffer().getAsLong()));
+ 				}
+ 			}
+ 			for (int i = 0; i < this.drawResources.size(); i++) {
+ 				var descriptor = this.drawResources.get(i);
+-				var write = writes.get(this.drawSlots.size() + i).sType$Default().dstBinding(descriptor.binding()).descriptorType(descriptorType(descriptor));
++				var write = writes.get(this.drawSamplers.size() + i).sType$Default().dstBinding(descriptor.binding()).descriptorType(descriptorType(descriptor));
+ 				var slices = uniforms.uniformBuffers().get(descriptor.name());
+ 				var info = VkDescriptorBufferInfo.calloc(slices.size(), stack);
+ 				for (int j = 0; j < slices.size(); j++) {
+@@ -89,7 +93,7 @@ public class VulkanShaderBindings {
  				}
  				write.descriptorCount(slices.size()).pBufferInfo(info);
  			}

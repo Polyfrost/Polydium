@@ -100,7 +100,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinLevelRenderer.
  	@Unique
  	private boolean warned;
  	@Unique
-@@ -118,60 +101,29 @@ public abstract class MixinLevelRenderer {
+@@ -118,60 +101,28 @@ public abstract class MixinLevelRenderer {
  		Iris.getPipelineManager().getPipeline().ifPresent(p -> p.setPhase(WorldRenderingPhase.NONE));
  	}
  
@@ -161,7 +161,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinLevelRenderer.
 -		iris$modelMatrix.set(cameraState.viewRotationMatrix);
 +		iris$modelMatrix.set(modelViewMatrix);
  
- 		IrisTimeUniforms.updateTime();
+-		IrisTimeUniforms.updateTime();
 -		CapturedRenderingState.INSTANCE.setGbufferModelView(cameraState.viewRotationMatrix);
 +		CapturedRenderingState.INSTANCE.setGbufferModelView(modelViewMatrix);
  		CapturedRenderingState.INSTANCE.setGbufferProjection(
@@ -171,17 +171,16 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinLevelRenderer.
  		CapturedRenderingState.INSTANCE.setTickDelta(fakeTickDelta);
  		if (((CloudRendererAccessor) this.cloudRenderer).getTexture() != null) {
  			CapturedRenderingState.INSTANCE.setCloudTime(
-@@ -182,9 +134,6 @@ public abstract class MixinLevelRenderer {
- 		}
+@@ -183,7 +134,7 @@ public abstract class MixinLevelRenderer {
  
  		pipeline = Iris.getPipelineManager().preparePipeline(Iris.getCurrentDimension());
--		if (pipeline instanceof IrisRenderingPipeline) {
+ 		if (pipeline instanceof IrisRenderingPipeline) {
 -			this.optionsRenderState.improvedFog = false;
--		}
++			IrisTimeUniforms.updateTime();
+ 		}
  
  		this.disableFrustumCulling = pipeline.shouldDisableFrustumCulling();
- 
-@@ -197,43 +146,30 @@ public abstract class MixinLevelRenderer {
+@@ -197,43 +148,30 @@ public abstract class MixinLevelRenderer {
  		}
  	}
  
@@ -236,7 +235,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinLevelRenderer.
  		if (Iris.getPipelineManager().getPipelineNullable() instanceof IrisRenderingPipeline pipeline) {
  			return !pipeline.skipAllRendering();
  		} else {
-@@ -244,9 +180,10 @@ public abstract class MixinLevelRenderer {
+@@ -244,9 +182,10 @@ public abstract class MixinLevelRenderer {
  	// Inject a bit early so that we can end our rendering before mods like VoxelMap (which inject at RETURN)
  	// render their waypoint beams.
  	@Inject(method = "render", at = @At(value = "INVOKE", target = "Lorg/joml/Matrix4fStack;popMatrix()Lorg/joml/Matrix4fStack;"))
@@ -250,7 +249,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinLevelRenderer.
  			Minecraft.getInstance().gameRenderer.mainCamera(), this.levelRenderState.cameraRenderState,
  			Minecraft.getInstance().gameRenderer, this.pipeline);
  		Profiler.get().popPush("iris_final");
-@@ -266,14 +203,27 @@ public abstract class MixinLevelRenderer {
+@@ -266,14 +205,27 @@ public abstract class MixinLevelRenderer {
  
  		IrisRenderSystem.restoreCullingState();
  
@@ -282,7 +281,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinLevelRenderer.
  		if (Iris.isPackInUseQuick()) {
  			pipeline.renderShadows((LevelRendererAccessor) this, Minecraft.getInstance().gameRenderer.mainCamera(),
  				this.levelRenderState.cameraRenderState);
-@@ -286,57 +236,48 @@ public abstract class MixinLevelRenderer {
+@@ -286,57 +238,48 @@ public abstract class MixinLevelRenderer {
  		return false;
  	}
  
@@ -360,7 +359,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinLevelRenderer.
  	private void iris$endWeather(CallbackInfo ci) {
  		pipeline.setPhase(WorldRenderingPhase.NONE);
  	}
-@@ -360,17 +301,12 @@ public abstract class MixinLevelRenderer {
+@@ -360,17 +303,12 @@ public abstract class MixinLevelRenderer {
  		return new OuterWrappedRenderType("polydium_iris:is_outline", type, IsOutlineRenderStateShard.INSTANCE);
  	}
  
@@ -380,7 +379,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinLevelRenderer.
  		pipeline.beginHand();
  		HandRenderer.getInstance()
  			.renderSolid(this.iris$modelMatrix, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true),
-@@ -378,12 +314,5 @@ public abstract class MixinLevelRenderer {
+@@ -378,12 +316,5 @@ public abstract class MixinLevelRenderer {
  				Minecraft.getInstance().gameRenderer, this.pipeline);
  		Profiler.get().popPush("iris_pre_translucent");
  		pipeline.beginTranslucents();

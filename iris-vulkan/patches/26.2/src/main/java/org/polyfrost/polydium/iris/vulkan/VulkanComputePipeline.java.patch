@@ -10,3 +10,12 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanComputePipel
  import org.polyfrost.polydium.iris.backend.CompileTask;
  import org.polyfrost.polydium.iris.backend.ComputePipeline;
  import org.polyfrost.polydium.iris.pipeline.transform.PatchShaderType;
+@@ -164,7 +164,7 @@ public class VulkanComputePipeline implements ComputePipeline {
+ 					| (indirect == null ? 0 : VK_ACCESS_2_INDIRECT_COMMAND_READ_BIT_KHR), VK_ACCESS_2_SHADER_WRITE_BIT_KHR);
+ 
+ 			VK10.vkCmdBindPipeline(command, VK10.VK_PIPELINE_BIND_POINT_COMPUTE, this.pipeline);
+-			this.bindings.bind(command, this.layout, VK10.VK_PIPELINE_BIND_POINT_COMPUTE, this.uniforms);
++			this.bindings.bind(command, this.layout, VK10.VK_PIPELINE_BIND_POINT_COMPUTE, this.uniforms, null);
+ 			var drawConstants = this.uniforms.pushConstants();
+ 			if (drawConstants.hasRemaining()) {
+ 				VK10.vkCmdPushConstants(command, this.layout, VK10.VK_SHADER_STAGE_COMPUTE_BIT, 0, drawConstants);
