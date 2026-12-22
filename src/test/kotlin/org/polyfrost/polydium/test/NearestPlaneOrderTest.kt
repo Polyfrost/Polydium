@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.lwjgl.system.MemoryUtil
 import org.polyfrost.polydium.client.perf.NearestPlaneOrder
+import org.polyfrost.polydium.client.perf.SmallTerrainVertex
 import java.util.Random
 
 class NearestPlaneOrderTest {
@@ -42,12 +43,32 @@ class NearestPlaneOrderTest {
             }
             val before = (0 until quads).map { bytes(base + it.toLong() * quadSize) }
 
-            NearestPlaneOrder.sort(base, quads, facing)
+            NearestPlaneOrder.sort(base, quads, facing, false)
 
             val after = (0 until quads).map { bytes(base + it.toLong() * quadSize) }
             val expected = (0 until quads).sortedWith(compareBy({ keys[it] }, { it })).map { before[it] }
             assertEquals(before.sorted(), after.sorted())
             assertEquals(expected, after)
+            MemoryUtil.nmemFree(base)
+        }
+    }
+
+    @Test
+    fun `orders the small vertex format by plane`() {
+        val size = SmallTerrainVertex.STRIDE * 4
+        val planes = floatArrayOf(3f, 16f, 0f, 3f, -0.5f)
+        for (facing in 0 until 6) {
+            val base = MemoryUtil.nmemAlloc(planes.size.toLong() * size)
+            for (quad in planes.indices) for (vertex in 0 until 4) {
+                val c = FloatArray(3) { vertex.toFloat() }
+                c[facing % 3] = planes[quad]
+                SmallTerrainVertex.write(base + quad.toLong() * size + vertex * 16L, c[0], c[1], c[2], -1, quad, 0, 0, 0)
+            }
+
+            NearestPlaneOrder.sort(base, planes.size, facing, true)
+
+            val order = planes.indices.map { MemoryUtil.memGetByte(base + it.toLong() * size + 11).toInt() }
+            assertEquals(if (facing < 3) listOf(1, 0, 3, 2, 4) else listOf(4, 2, 0, 3, 1), order)
             MemoryUtil.nmemFree(base)
         }
     }

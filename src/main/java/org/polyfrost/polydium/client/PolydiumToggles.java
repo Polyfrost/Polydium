@@ -89,6 +89,11 @@ public class PolydiumToggles {
     public static boolean animatedSpriteOrder = true;
     @Switch(title = "Nearest Plane Quad Order", description = "With Sodium, draws each terrain face direction's quads nearest plane first so the GPU shades fewer hidden faces. Applies to sections built after the change.")
     public static boolean nearestPlaneQuadOrder = true;
+    //? if >= 26.3
+    @Switch(title = "Small Terrain Vertices", description = "With Sodium, stores terrain in 16 bytes per vertex instead of 20. Off with a shader pack. Reload resources after turning it on.")
+    public static boolean smallTerrainVertices = false;
+    @Switch(title = "Grouped Terrain Transform", description = "With Sodium, does less matrix work per terrain vertex. Applies after restarting the game.")
+    public static boolean groupedTerrainTransform = false;
     @Switch(title = "Indirect Terrain Draws", description = "With Sodium on OpenGL, has the GPU read terrain draw commands from a buffer instead of passing each one through the driver.")
     public static boolean glIndirectTerrain = true;
     //? if >= 26.3
