@@ -223,7 +223,7 @@ object FrameModels {
                 return null
             }
 
-            this.call = Call(args[1] as Function<ChunkSectionLayer, RenderType>, args[2] as Boolean, args[3] as List<BlockStateModelPart>, args[4] as Mesh, args[5] as IntArray, args[6] as Int, args[7] as Int, args[8] as Int)
+            this.call = Call(args[1] as Function<ChunkSectionLayer, RenderType>, args[2] as Boolean, args[3] as List<BlockStateModelPart>, args[4].uncheckedCast<Mesh>(), args[5] as IntArray, args[6] as Int, args[7] as Int, args[8] as Int)
             *///?}
 
             return null

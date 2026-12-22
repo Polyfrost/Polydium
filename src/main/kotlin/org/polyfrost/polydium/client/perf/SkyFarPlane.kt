@@ -419,11 +419,11 @@ object SkyFarPlane {
             .withColorTargetState(source.colorTargetState ?: ColorTargetState.DEFAULT)
             *///?}
             .withShaderDefine(define)
-            .withVertexBinding(0, source.getVertexFormatBinding(0) ?: error("${source.location} has no vertex format"))
             .withPrimitiveTopology(source.primitiveTopology)
             .withPolygonMode(source.polygonMode)
             .withCull(source.isCull)
             .withDepthStencilState(source.depthStencilState.takeIf { keepDepth } ?: Pipelines.BEHIND_TERRAIN)
+        source.getVertexFormatBinding(0)?.let { builder.withVertexBinding(0, it) }
         source.bindGroupLayouts.forEach(builder::withBindGroupLayout)
         source.shaderDefines.flags().forEach(builder::withShaderDefine)
         return builder.build()

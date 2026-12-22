@@ -735,7 +735,8 @@ class VulkanDeferral(private val host: Host) {
         if (depth != null) {
             this.clearDepthTexture = null
         }
-        val commandBuffer = this.recordingBuffer()
+        // null when nothing has been recorded yet; the clears below then start one
+        val commandBuffer = this.host.`polydium$currentCommandBuffer`()
         if (GpuProfileFlag.ENABLED)
             GpuProfiler.beginFlush(commandBuffer, clearLabel(color, depth))
         val stack = MemoryStack.stackPush()
