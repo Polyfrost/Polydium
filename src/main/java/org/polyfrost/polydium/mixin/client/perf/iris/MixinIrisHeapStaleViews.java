@@ -1,6 +1,6 @@
 package org.polyfrost.polydium.mixin.client.perf.iris;
 
-//? if >= 1.21.11 {
+//? if >= 26.3 {
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -10,8 +10,9 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+// Iris skips writes that match the cached handles, but drivers reuse the handle values of destroyed views
 @Pseudo
-@Mixin(targets = {"net.irisshaders.iris.vulkan.VulkanSamplerHeap$Frame", "org.polyfrost.polydium.iris.vulkan.VulkanSamplerHeap$Frame"}, remap = false)
+@Mixin(targets = "net.irisshaders.iris.vulkan.VulkanSamplerHeap$Frame", remap = false)
 public class MixinIrisHeapStaleViews {
     @Shadow
     @Final

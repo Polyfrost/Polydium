@@ -80,3 +80,11 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanSamplerHeap.
  		this.setLayout = 0;
  	}
  
+@@ -378,6 +380,7 @@ public class VulkanSamplerHeap implements AutoCloseable {
+ 		private void begin(long submission) {
+ 			if (this.submission == submission) return;
+ 			this.submission = submission;
++			this.written.clear();
+ 			this.pending.clear();
+ 			for (int i = 0; i < buffers.size(); i++) {
+ 				this.writeBuffer(i, buffers.get(i).get());

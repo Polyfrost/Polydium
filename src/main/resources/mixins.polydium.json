@@ -254,7 +254,7 @@
     //"client.perf.iris.MixinIrisPipelineLayouts",
     //? if iris && >= 1.21.11
     "client.perf.iris.MixinIrisVulkanRawCommands",
-    //? if iris && >= 1.21.11
+    //? if iris && >= 26.3
     "client.perf.iris.MixinIrisHeapStaleViews",
     //? if iris && >= 26.3
     "client.perf.iris.MixinIrisShaderSourceLocale",
