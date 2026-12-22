@@ -22,8 +22,8 @@ public final class TerrainSampling {
     private static final String RGSS_UNIFORM = "uniform bool u_UseRGSS;";
     private static final String RGSS_SELECT = "    vec4 color = u_UseRGSS ? sampleRGSS(u_BlockTex, v_TexCoord, u_TexelSize) : sampleNearest(u_BlockTex, v_TexCoord, u_TexelSize);\n";
     private static final String NEAREST_SELECT = "    vec4 color = sampleNearest(u_BlockTex, v_TexCoord, u_TexelSize);\n";
-    private static final String GRADIENT_PARAMETERS = "vec2 uv, vec2 pixelSize, vec2 du, vec2 dv";
-    private static final Pattern GRADIENT_SAMPLE = Pattern.compile("^    return textureGrad\\((\\w+), uv, du, dv\\);\n", Pattern.MULTILINE);
+    // The line before it is part of the match, because a resource pack can have the same return where pixelSize is not in scope
+    private static final Pattern GRADIENT_SAMPLE = Pattern.compile("(?<=\n    uv = \\(texelCenter \\+ texelOffset\\) \\* pixelSize;\n)    return textureGrad\\((\\w+), uv, du, dv\\);\n");
     // The sampler adds its own LOD bias to an explicit LOD as well, so the bias must not be added here
     private static final String LOD_SAMPLE = "#ifdef " + ISOTROPIC + """
 
@@ -56,9 +56,7 @@ public final class TerrainSampling {
 
     public static String patch(String source) {
         String shader = source.replace("\r\n", "\n").replace(RGSS_BLEND, RGSS_BLEND + RGSS_SKIP);
-        if (shader.contains(GRADIENT_PARAMETERS)) {
-            shader = GRADIENT_SAMPLE.matcher(shader).replaceFirst(LOD_SAMPLE);
-        }
+        shader = GRADIENT_SAMPLE.matcher(shader).replaceFirst(LOD_SAMPLE);
         // Sodium throws when a plain uniform is optimized out of the program, so there the branch has to stay
         if (!shader.contains(RGSS_UNIFORM)) {
             shader = shader.replace(RGSS_SELECT, "#ifdef " + NO_RGSS + "\n" + NEAREST_SELECT + "#else\n" + RGSS_SELECT + "#endif\n");

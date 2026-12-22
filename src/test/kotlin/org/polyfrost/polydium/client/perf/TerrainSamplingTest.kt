@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test
 
 class TerrainSamplingTest {
     private val sample = "vec4 sampleNearest(sampler2D source, vec2 uv, vec2 pixelSize, vec2 du, vec2 dv, vec2 texelScreenSize) {\n" +
-        "    return textureGrad(source, uv, du, dv);\n}\n"
+        "    uv = (texelCenter + texelOffset) * pixelSize;\n    return textureGrad(source, uv, du, dv);\n}\n"
     private val main = "void main() {\n" +
         "    vec4 color = u_UseRGSS ? sampleRGSS(u_BlockTex, v_TexCoord, u_TexelSize) : sampleNearest(u_BlockTex, v_TexCoord, u_TexelSize);\n}\n"
 
@@ -40,6 +40,12 @@ class TerrainSamplingTest {
         val patched = TerrainSampling.patch("uniform bool u_UseRGSS;\n" + sample.replace("source", "sampler") + main)
         assertTrue(patched.contains("return textureLod(sampler, uv, "))
         assertFalse(patched.contains(TerrainSampling.NO_RGSS))
+    }
+
+    @Test
+    fun `a helper with the same return is left alone`() {
+        val helper = "vec4 helper(sampler2D source, vec2 uv, vec2 du, vec2 dv) {\n    return textureGrad(source, uv, du, dv);\n}\n"
+        assertEquals(helper + TerrainSampling.patch(sample + main), TerrainSampling.patch(helper + sample + main))
     }
 
     @Test

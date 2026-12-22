@@ -36,7 +36,7 @@ public abstract class MixinWaterMaskClear {
 
     @WrapOperation(method = "executeWaterMask", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/commands/CommandEncoder;createRenderPass(Ljava/util/function/Supplier;Lcom/mojang/renderpearl/api/pipeline/RenderPassLayout;Lcom/mojang/renderpearl/api/textures/GpuTextureView;[Lcom/mojang/renderpearl/api/textures/GpuTextureView;)Lcom/mojang/renderpearl/api/commands/RenderPass;"))
     private RenderPass polydium$clearMaskInPass(CommandEncoder encoder, Supplier<String> label, RenderPassLayout layout, GpuTextureView mask, GpuTextureView[] others, Operation<RenderPass> original) {
-        return encoder.createRenderPass(label, layout, mask, polydium$EMPTY_MASK);
+        return IrisShaders.packInUse() ? original.call(encoder, label, layout, mask, others) : encoder.createRenderPass(label, layout, mask, polydium$EMPTY_MASK);
     }
 }
 //?}

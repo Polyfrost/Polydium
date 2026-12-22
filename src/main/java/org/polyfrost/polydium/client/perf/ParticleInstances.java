@@ -35,9 +35,9 @@ public final class ParticleInstances {
     public static final int STRIDE = 56;
     public static final VertexFormat FORMAT = VertexFormat.builder(1)
         .addAttribute("Position", GpuFormat.RGB32_FLOAT)
-        .addAttribute("ParticleRotation", GpuFormat.RGBA32_FLOAT)
-        .addAttribute("ParticleSize", GpuFormat.R32_FLOAT)
-        .addAttribute("ParticleUv", GpuFormat.RGBA32_FLOAT)
+        .addAttribute("polydium_ParticleRotation", GpuFormat.RGBA32_FLOAT)
+        .addAttribute("polydium_ParticleSize", GpuFormat.R32_FLOAT)
+        .addAttribute("polydium_ParticleUv", GpuFormat.RGBA32_FLOAT)
         .addAttribute("Color", DefaultVertexFormat.PARTICLE.getElement("Color").format())
         .addAttribute("UV2", DefaultVertexFormat.PARTICLE.getElement("UV2").format())
         .build();
@@ -53,7 +53,7 @@ public final class ParticleInstances {
             + LOCATION + "in vec4 Color;\\R"
             + LOCATION + "in ivec2 UV2;$", Pattern.MULTILINE);
     private static final String[] INSTANCE_INPUTS = {
-        "vec3 Position", "vec4 ParticleRotation", "float ParticleSize", "vec4 ParticleUv", "vec4 Color", "ivec2 UV2"
+        "vec3 Position", "vec4 polydium_ParticleRotation", "float polydium_ParticleSize", "vec4 polydium_ParticleUv", "vec4 Color", "ivec2 UV2"
     };
     //? if >= 26.3 {
     private static final String VERTEX_ID = "gl_VertexIndex";
@@ -68,13 +68,13 @@ public final class ParticleInstances {
             int corner = VERTEX_ID & 3;
             float x = corner < 2 ? 1.0 : -1.0;
             float y = corner == 1 || corner == 2 ? 1.0 : -1.0;
-            vec4 q = ParticleRotation;
+            vec4 q = polydium_ParticleRotation;
             vec4 s = q * q;
             float k = 1.0 / (s.x + s.y + s.z + s.w);
             vec3 right = vec3((s.x - s.y - s.z + s.w) * k, 2.0 * (q.x * q.y + q.z * q.w) * k, 2.0 * (q.x * q.z - q.y * q.w) * k);
             vec3 up = vec3(2.0 * (q.x * q.y - q.z * q.w) * k, (s.y - s.x - s.z + s.w) * k, 2.0 * (q.y * q.z + q.x * q.w) * k);
-            polydium_position = (right * x + up * y) * ParticleSize + Position;
-            UV0 = vec2(corner < 2 ? ParticleUv.y : ParticleUv.x, y > 0.0 ? ParticleUv.z : ParticleUv.w);
+            polydium_position = (right * x + up * y) * polydium_ParticleSize + Position;
+            UV0 = vec2(corner < 2 ? polydium_ParticleUv.y : polydium_ParticleUv.x, y > 0.0 ? polydium_ParticleUv.z : polydium_ParticleUv.w);
         }
         #define Position polydium_position
         """.replace("VERTEX_ID", VERTEX_ID);

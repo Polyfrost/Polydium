@@ -31,6 +31,12 @@ class ParticleInstancesTest {
     }
 
     @Test
+    fun `added names do not clash with the shader's own`() {
+        val patched = ParticleInstances.patch("#version 330\n$inputs\nconst float ParticleSize = 1.0;$main")
+        assertEquals(1, Regex("\\bParticleSize\\b").findAll(patched!!).count())
+    }
+
+    @Test
     fun `code on the same line as main stays outside the directive`() {
         val patched = ParticleInstances.patch("#version 330\n$inputs\nout vec4 tint;\nvoid main() { tint = Color; }\n")
         assertTrue(patched!!.contains("#endif\n tint = Color; }"))
