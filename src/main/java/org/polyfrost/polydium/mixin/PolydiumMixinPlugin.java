@@ -284,6 +284,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             Map.entry("IrisShadowOutlineDrop", new String[]{"BufferSourceAccessor", "OutlineBufferSourceAccessor"}),
             Map.entry("SpriteMipUpscale", new String[]{"SpriteContentsAccessor", "SpriteContentsUpscale"}),
             Map.entry("ItemModelUpscale", new String[]{"SpriteContentsUpscale"}),
+            Map.entry("ItemMeshes", new String[]{"MixinItemMeshes", "MixinModelInstancingFrame", "MixinModelInstancingDispatcher", "MixinModelInstancingEntity", "ModelInstancingGroupAccessor"}),
             Map.entry("BobbySkyFog", new String[]{"BobbySkyFogUpdate"}),
             //? if >= 26.3 && < 26.4
             //Map.entry("DeferredSky", new String[]{"SkyRendererAccessor"}),

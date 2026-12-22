@@ -113,6 +113,16 @@
     "client.perf.MixinSamplerContextCacheRelease",
     "client.perf.XoroshiroPositionalFactoryAccessor",
     //? if >= 26.2
+    "client.perf.MixinItemMeshesDraw",
+    //? if >= 26.2
+    "client.perf.MixinItemMeshesPart",
+    //? if >= 26.2
+    "client.perf.MixinItemMeshesPrepare",
+    //? if >= 26.2
+    "client.perf.MixinItemMeshesRenderer",
+    //? if >= 26.2
+    "client.perf.MixinItemMeshesStack",
+    //? if >= 26.2
     "client.perf.MixinModelInstancingDispatcher",
     //? if >= 26.2
     "client.perf.MixinModelInstancingDraw",

@@ -81,6 +81,9 @@ public class PolydiumToggles {
     //? if >= 26.2
     @Switch(title = "Mob Model Instancing", description = "Keeps mob models on the GPU and sends one small matrix per body part each frame instead of every vertex. Mobs with translucent, glinting or custom layers are drawn as before.")
     public static boolean modelInstancing = true;
+    //? if >= 26.2
+    @Switch(title = "Item Meshes", description = "Keeps the models of held, dropped, framed and displayed items on the GPU and sends one small record per item each frame instead of every vertex. Translucent, glowing and custom items are drawn as before.")
+    public static boolean itemMeshes = true;
     @Switch(title = "Synced Data Copies", description = "Reads entity flags, custom names and display view ranges from plain copies instead of the synced entity data table.")
     public static boolean syncedDataCopies = true;
     @Switch(title = "Parallel Block State Caches", description = "Builds the shape and light caches of all block states on all cores at startup.")

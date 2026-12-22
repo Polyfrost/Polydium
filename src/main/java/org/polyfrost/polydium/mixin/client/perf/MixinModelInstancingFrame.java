@@ -2,6 +2,7 @@ package org.polyfrost.polydium.mixin.client.perf;
 
 //? if >= 26.2 {
 import net.minecraft.client.renderer.GameRenderer;
+import org.polyfrost.polydium.client.perf.ItemMeshes;
 import org.polyfrost.polydium.client.perf.ModelInstancing;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -14,10 +15,12 @@ public abstract class MixinModelInstancingFrame {
     @Inject(method = "extract", at = @At("HEAD"))
     private void polydium$beginInstancingFrame(CallbackInfo ci) {
         ModelInstancing.beginFrame();
+        ItemMeshes.beginFrame();
     }
 
     @Inject(method = "close", at = @At("HEAD"))
     private void polydium$closeInstancing(CallbackInfo ci) {
+        ItemMeshes.close();
         ModelInstancing.close();
     }
 }
