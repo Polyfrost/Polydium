@@ -16,6 +16,8 @@ public abstract class MixinEssentialFirstPersonCosmetics {
     @TargetHandler(mixin = "gg.essential.mixins.transformers.client.renderer.entity.Mixin_RenderExtraClientCosmeticGeometryInFirstPerson", name = "renderExtraClientCosmeticGeometry")
     @Inject(method = "@MixinSquared:Handler", at = @At("HEAD"), cancellable = true, require = 0, expect = 0)
     private void polydium$skipEmptyRootPass(CallbackInfo ci) {
+        // In third person, Essential already leaves on its own once the player was drawn
+        if (!Minecraft.getInstance().options.getCameraType().isFirstPerson()) return;
         //? if >= 26.2 {
         Entity viewEntity = Minecraft.getInstance().gameRenderer.mainCamera().entity();
         //?} else if >= 1.21.11 {

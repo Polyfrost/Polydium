@@ -25,6 +25,9 @@ public abstract class MixinLitematicaHoverTrace {
     @Unique
     private WeakReference<Object> polydium$trace = new WeakReference<>(null);
 
+    @Unique
+    private long polydium$traceTime;
+
     @ModifyExpressionValue(method = "renderHoverInfo", at = @At(value = "INVOKE", target = "Lfi/dy/masa/malilib/hotkeys/IKeybind;isKeybindHeld()Z"), remap = false, require = 0, expect = 0)
     private boolean polydium$noteOverlayKey(boolean held, @Share("overlay") LocalBooleanRef overlay) {
         overlay.set(held);
@@ -35,7 +38,8 @@ public abstract class MixinLitematicaHoverTrace {
     @Coerce
     @WrapOperation(method = "renderHoverInfo", at = @At(value = "INVOKE", target = "Lfi/dy/masa/litematica/util/RayTraceUtils;getGenericTrace"), remap = false, require = 0, expect = 0)
     private Object polydium$reuseTrace(Level level, Entity entity, double range, boolean respectLayers, boolean fluids, boolean blocksOnly, Operation<Object> original, @Share("overlay") LocalBooleanRef overlay) {
-        if (!overlay.get() && System.currentTimeMillis() - this.infoUpdateTime < 50L) {
+        this.polydium$traceTime = System.currentTimeMillis();
+        if (!overlay.get() && this.polydium$traceTime - this.infoUpdateTime < 50L) {
             Object trace = this.polydium$trace.get();
             if (trace != null) {
                 return trace;
@@ -44,5 +48,11 @@ public abstract class MixinLitematicaHoverTrace {
         Object trace = original.call(level, entity, range, respectLayers, fluids, blocksOnly);
         this.polydium$trace = new WeakReference<>(trace);
         return trace;
+    }
+
+    // With its own clock reading, the text could refresh from a trace that was just reused
+    @ModifyExpressionValue(method = "renderBlockInfoLines", at = @At(value = "INVOKE", target = "Ljava/lang/System;currentTimeMillis()J"), remap = false, require = 0, expect = 0)
+    private long polydium$useTraceTime(long now) {
+        return this.polydium$traceTime != 0L ? this.polydium$traceTime : now;
     }
 }

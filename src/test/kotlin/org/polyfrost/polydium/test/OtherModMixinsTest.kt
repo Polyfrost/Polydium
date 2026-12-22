@@ -76,8 +76,7 @@ class OtherModMixinsTest {
             "MixinPunchyIrisHandRendererCache.skipWithoutIris",
             "MixinCirrusSkyRenderer.keepCirrusDepth",
             "MixinSamplerContextCacheRelease.track",
-            "MixinSamplerContextCacheRelease.release",
-            "MixinMapProcessor.queryVramOncePerSecond"
+            "MixinSamplerContextCacheRelease.release"
         )
 
         // Mixin and MixinExtras rename an injector's handler to type$id$name
