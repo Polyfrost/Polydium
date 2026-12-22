@@ -35,7 +35,6 @@ import org.lwjgl.glfw.GLFW;
 import org.lwjgl.glfw.GLFWVulkan;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.util.shaderc.Shaderc;
-import org.lwjgl.util.spvc.Spvc;
 import org.lwjgl.util.vma.Vma;
 import org.lwjgl.util.vma.VmaAllocatorCreateInfo;
 import org.lwjgl.util.vma.VmaVulkanFunctions;
@@ -146,12 +145,6 @@ public class VulkanBackend implements GpuBackend {
       Objects.requireNonNull(Shaderc.getLibrary());
     } catch (Throwable t) {
       return new BackendCreationException("Failed to load shaderc: " + t);
-    }
-
-    try {
-      Objects.requireNonNull(Spvc.getLibrary());
-    } catch (Throwable t) {
-      return new BackendCreationException("Failed to load spirv-cross: " + t);
     }
 
     try {
