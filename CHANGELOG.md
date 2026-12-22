@@ -1,5 +1,5 @@
 ## Unreleased changes
-- Fixed memory filling up during Flashback exports with No GUI on, on Minecraft 26.2 and newer
+- Fixed memory filling up during Flashback exports with No GUI on
 
 ## 1.5.0
 - Added support for Iris shader packs on Vulkan on Minecraft 1.21.11, 26.1 and 26.2 (needs Iris installed)
