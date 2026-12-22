@@ -29,7 +29,7 @@ public abstract class MixinModelInstancingRenderer implements ModelInstancing.Re
     @Override
     public InstancedFrame polydium$instancedFrame() {
         if (this.polydium$instanced == null) {
-            this.polydium$instanced = new InstancedFrame();
+            this.polydium$instanced = ModelInstancing.newFrame();
         }
         return this.polydium$instanced;
     }

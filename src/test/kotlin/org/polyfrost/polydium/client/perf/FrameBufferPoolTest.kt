@@ -80,5 +80,28 @@ class FrameBufferPoolTest {
         repeat(FrameBufferPool.MAX_IDLE_FRAMES + 5) { pool.endFrame() }
         assertEquals(1, made.single().closed)
     }
+
+    @Test
+    fun `closing frees buffers in use, in flight and at rest, and every fence, once`() {
+        pool.acquire(64)
+        pool.endFrame()
+        fences[0].signaled = true
+        pool.endFrame()
+        pool.acquire(128)
+        pool.endFrame()
+        pool.acquire(256)
+        repeat(2) { pool.close() }
+        assertEquals(listOf(64, 128, 256), made.map { it.size })
+        assertTrue(made.all { it.closed == 1 })
+        assertEquals(2, fences.size)
+        assertTrue(fences.all { it.closed == 1 })
+    }
+
+    @Test
+    fun `closing an unused pool makes nothing`() {
+        pool.close()
+        assertTrue(made.isEmpty())
+        assertTrue(fences.isEmpty())
+    }
 }
 //?}

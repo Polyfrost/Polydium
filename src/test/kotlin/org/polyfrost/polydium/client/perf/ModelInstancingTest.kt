@@ -4,6 +4,8 @@ package org.polyfrost.polydium.client.perf
 //? if >= 26.2 {
 import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.math.Axis
+import com.mojang.renderpearl.api.buffers.GpuBuffer
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology
 import net.minecraft.SharedConstants
 import net.minecraft.client.model.Model
@@ -30,6 +32,7 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertSame
+import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.BeforeEach
@@ -76,6 +79,7 @@ class ModelInstancingTest {
 
     @AfterEach
     fun reset() {
+        ModelInstancing.closed = false
         PolydiumToggles.modelInstancing = true
         ModelInstancing.beginFrame()
         ModelInstancing.beginPrepare()
@@ -308,6 +312,94 @@ class ModelInstancingTest {
             ModelInstancing.clock = { System.nanoTime() }
             logger.level = level
             logger.removeAppender(appender)
+        }
+    }
+
+    private class MeshBuffer : GpuBuffer/*? if < 26.3 {*//*(GpuBuffer.USAGE_VERTEX, 1L)*//*?}*/ {
+        var closed = 0
+        override fun size() = 1L
+        override fun usage() = GpuBuffer.USAGE_VERTEX
+        override fun isClosed() = closed > 0
+        override fun close() {
+            closed++
+        }
+
+        override fun map(offset: Long, length: Long, read: Boolean, write: Boolean): GpuBufferSlice.MappedView = throw UnsupportedOperationException()
+    }
+
+    // Uploads a model of its own into a buffer that counts how often it is closed
+    private fun uploaded(): Pair<CowModel, MeshBuffer> {
+        val buffer = MeshBuffer()
+        val model = cow()
+        ModelInstancing.uploader = { it.vertexBuffer = buffer }
+        repeat(3) { frame { mob(solid, model = model) } }
+        ModelInstancing.uploader = { uploads.add(it) }
+        assertEquals(0, buffer.closed)
+        return model to buffer
+    }
+
+    @Test
+    fun `closing the renderer frees meshes and staging memory once, and nothing is made again`() {
+        val (model, buffer) = uploaded()
+        val staging = ModelInstancing.newFrame()
+        val layers = frame {
+            crowd()
+            mob(solid)
+        }
+        ModelInstancing.beginPrepare()
+        repeat(2) { ModelInstancing.close() }
+        assertEquals(1, buffer.closed)
+        assertThrows(NullPointerException::class.java) { staging.matrixBytes() }
+        assertTrue(layers.none { it.`polydium$isInstanced`() })
+        ModelInstancing.endPrepare()
+
+        ModelInstancing.uploader = { throw AssertionError("uploaded after the renderer was closed") }
+        ModelInstancing.resourcesReloaded()
+        repeat(5) { assertEquals(listOf(false), drawn { mob(solid, model = model) }) }
+        ModelInstancing.checkedEpoch = ModelInstancing.epoch
+    }
+
+    @Test
+    fun `closing works after the feature switched itself off`() {
+        val (_, buffer) = uploaded()
+        val failed = ModelInstancing::class.java.getDeclaredField("failed").apply { isAccessible = true }
+        try {
+            failed.setBoolean(null, true)
+            ModelInstancing.beginFrame()
+            assertEquals(0, buffer.closed)
+            ModelInstancing.close()
+            assertEquals(1, buffer.closed)
+        } finally {
+            failed.setBoolean(null, false)
+        }
+    }
+
+    @Test
+    fun `a mesh whose upload fails halfway is closed`() {
+        val failed = ModelInstancing::class.java.getDeclaredField("failed").apply { isAccessible = true }
+        val buffer = MeshBuffer()
+        ModelInstancing.uploader = {
+            it.vertexBuffer = buffer
+            throw IllegalStateException("test")
+        }
+        try {
+            val model = cow()
+            repeat(3) { frame { mob(solid, model = model) } }
+            assertEquals(1, buffer.closed)
+            assertTrue(failed.getBoolean(null))
+        } finally {
+            failed.setBoolean(null, false)
+        }
+    }
+
+    @Test
+    fun `meshes nobody draws are closed after a while, switched on or off`() {
+        for (on in listOf(true, false)) {
+            val (_, buffer) = uploaded()
+            PolydiumToggles.modelInstancing = on
+            repeat(4300) { ModelInstancing.beginFrame() }
+            assertEquals(1, buffer.closed)
+            PolydiumToggles.modelInstancing = true
         }
     }
 

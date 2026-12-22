@@ -129,6 +129,7 @@ public final class ModelInstancing {
 
     private static final List<Mob> MOBS = new ArrayList<>();
     private static final List<InstancedModel> UPLOADED = new ArrayList<>();
+    private static final List<InstancedFrame> FRAMES = new ArrayList<>();
     private static final FrameBufferPool<GpuBuffer> BUFFERS = new FrameBufferPool<>(
         size -> RenderSystem.getDevice().createBuffer(() -> "Polydium model instances", GpuBuffer.USAGE_COPY_DST | GpuBuffer.USAGE_VERTEX | GpuBuffer.USAGE_UNIFORM_TEXEL_BUFFER, size),
         () -> RenderSystem.getDevice().createCommandEncoder().createFence());
@@ -140,6 +141,7 @@ public final class ModelInstancing {
 
     private static boolean on;
     private static boolean failed;
+    static boolean closed;
     private static boolean announced;
     private static boolean drawing;
     // Why no mob at all qualifies, or null
@@ -171,6 +173,9 @@ public final class ModelInstancing {
 
     // The toggle is read here only, so a live switch never splits a frame
     public static void beginFrame() {
+        if (closed) {
+            return;
+        }
         if (on) {
             report();
         }
@@ -204,6 +209,25 @@ public final class ModelInstancing {
 
     public static void resourcesReloaded() {
         epoch++;
+    }
+
+    public static InstancedFrame newFrame() {
+        InstancedFrame instanced = new InstancedFrame();
+        FRAMES.add(instanced);
+        return instanced;
+    }
+
+    // With the renderer, while the device is still there. Without a frame or a mob begun, nothing is created again.
+    public static void close() {
+        closed = true;
+        on = false;
+        drawing = false;
+        current = null;
+        preparing = null;
+        FRAMES.forEach(InstancedFrame::close);
+        FRAMES.clear();
+        closeMeshes(Long.MAX_VALUE);
+        BUFFERS.close();
     }
 
     private static void closeMeshes(long unusedSince) {
@@ -427,6 +451,7 @@ public final class ModelInstancing {
             uploader.accept(mesh.model);
             UPLOADED.add(mesh.model);
         } catch (RuntimeException e) {
+            mesh.model.close();
             mesh.model = null;
             mesh.reason = "mesh failed to upload";
             fail("could not upload a model", e);

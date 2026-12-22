@@ -142,5 +142,14 @@ public final class InstancedFrame {
         this.matrixBuffer = null;
         this.instanceBuffer = null;
     }
+
+    // Not usable afterwards. The GPU buffers belong to the pool.
+    void close() {
+        this.clear();
+        MemoryUtil.memFree(this.matrices);
+        MemoryUtil.memFree(this.instances);
+        this.matrices = null;
+        this.instances = null;
+    }
 }
 //?}

@@ -39,7 +39,7 @@ public final class InstancedModel {
     private final int slotCount;
     private final int vertexCount;
 
-    private GpuBuffer vertexBuffer;
+    GpuBuffer vertexBuffer;
     long lastSeen;
 
     @SuppressWarnings("unchecked")

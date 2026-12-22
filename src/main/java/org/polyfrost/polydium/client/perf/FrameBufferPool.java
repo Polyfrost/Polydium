@@ -70,6 +70,20 @@ public final class FrameBufferPool<B extends AutoCloseable> {
         }
     }
 
+    // The game is closing: whatever the GPU still reads, the device destroys only once it is done
+    public void close() {
+        while (!this.pending.isEmpty()) {
+            Pending<B> last = this.pending.remove();
+            last.fence.close();
+            this.free.addAll(last.buffers);
+        }
+        this.free.addAll(this.used);
+        this.used.clear();
+        while (!this.free.isEmpty()) {
+            close(this.free.remove(this.free.size() - 1).buffer);
+        }
+    }
+
     private static void close(AutoCloseable buffer) {
         try {
             buffer.close();

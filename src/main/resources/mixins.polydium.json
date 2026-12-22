@@ -113,6 +113,8 @@
     "client.perf.MixinSamplerContextCacheRelease",
     "client.perf.XoroshiroPositionalFactoryAccessor",
     //? if >= 26.2
+    "client.perf.MixinModelInstancingClose",
+    //? if >= 26.2
     "client.perf.MixinModelInstancingDispatcher",
     //? if >= 26.2
     "client.perf.MixinModelInstancingDraw",
