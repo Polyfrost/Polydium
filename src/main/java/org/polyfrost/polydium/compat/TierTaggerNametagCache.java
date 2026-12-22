@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.compat;
 
+import org.polyfrost.polydium.client.perf.FontGeneration;
+
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
@@ -40,12 +42,13 @@ public final class TierTaggerNametagCache {
             Object config = handles.config.invoke();
             Object rankings = handles.tiers.get(uuid);
             int generation = GENERATION.get();
+            int fontGeneration = FontGeneration.get();
             Entry entry = display.polydium$tierEntry();
             if (entry != null && entry.output != null && entry.input == info && entry.player == player && entry.rankings == rankings
-                && entry.generation == generation && entry.sameSettings(handles.settings, config)) {
+                && entry.generation == generation && entry.fontGeneration == fontGeneration && entry.sameSettings(handles.settings, config)) {
                 return entry.output;
             }
-            display.polydium$setTierEntry(new Entry(info, player, rankings, generation, snapshot(handles.settings, config)));
+            display.polydium$setTierEntry(new Entry(info, player, rankings, generation, fontGeneration, snapshot(handles.settings, config)));
         } catch (Throwable ignored) {
             display.polydium$setTierEntry(null);
         }
@@ -123,14 +126,16 @@ public final class TierTaggerNametagCache {
         private final Object player;
         private final Object rankings;
         private final int generation;
+        private final int fontGeneration;
         private final Object[] settings;
         private Object output;
 
-        private Entry(Object input, Object player, Object rankings, int generation, Object[] settings) {
+        private Entry(Object input, Object player, Object rankings, int generation, int fontGeneration, Object[] settings) {
             this.input = input;
             this.player = player;
             this.rankings = rankings;
             this.generation = generation;
+            this.fontGeneration = fontGeneration;
             this.settings = settings;
         }
 

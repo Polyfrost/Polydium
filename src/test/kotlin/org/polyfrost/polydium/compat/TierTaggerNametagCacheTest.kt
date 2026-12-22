@@ -3,6 +3,7 @@ package org.polyfrost.polydium.compat
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Test
+import org.polyfrost.polydium.client.perf.FontGeneration
 import java.lang.invoke.MethodHandles
 import java.lang.invoke.MethodType
 import java.lang.ref.WeakReference
@@ -64,6 +65,8 @@ class TierTaggerNametagCacheTest {
         config.color = "blue"
         recomputes(player, info)
         TierTaggerNametagCache.invalidate()
+        recomputes(player, info)
+        FontGeneration.bump()
         recomputes(player, info)
     }
 
