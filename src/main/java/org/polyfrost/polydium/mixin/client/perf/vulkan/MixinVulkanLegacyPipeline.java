@@ -13,7 +13,8 @@ import org.lwjgl.vulkan.VkDescriptorSetLayoutCreateInfo;
 import org.lwjgl.vulkan.VkDevice;
 import org.lwjgl.vulkan.VkGraphicsPipelineCreateInfo;
 import org.lwjgl.vulkan.VkPipelineRenderingCreateInfoKHR;
-import org.polyfrost.polydium.client.perf.VulkanLegacyRendering;
+import org.polyfrost.polydium.client.perf.VulkanLegacyPipeline;
+import org.polyfrost.polydium.client.perf.VulkanLegacyDevice;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -22,7 +23,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import java.nio.LongBuffer;
 
 @Mixin(VulkanRenderPipeline.class)
-public abstract class MixinVulkanLegacyPipeline implements VulkanLegacyRendering.Pipeline {
+public abstract class MixinVulkanLegacyPipeline implements VulkanLegacyPipeline {
     //? if >= 26.3 {
     @Shadow
     @Final
@@ -35,7 +36,7 @@ public abstract class MixinVulkanLegacyPipeline implements VulkanLegacyRendering
 
     @WrapOperation(method = "compile", at = @At(value = "INVOKE", target = "Lorg/lwjgl/vulkan/VkDescriptorSetLayoutCreateInfo;flags(I)Lorg/lwjgl/vulkan/VkDescriptorSetLayoutCreateInfo;"))
     private static VkDescriptorSetLayoutCreateInfo polydium$plainSetLayout(VkDescriptorSetLayoutCreateInfo createInfo, int flags, Operation<VkDescriptorSetLayoutCreateInfo> original, VulkanDevice device) {
-        return original.call(createInfo, ((VulkanLegacyRendering.Device) device).polydium$pushDescriptors() ? flags : 0);
+        return original.call(createInfo, ((VulkanLegacyDevice) device).polydium$pushDescriptors() ? flags : 0);
     }
     //?} else {
     /^@Shadow
@@ -55,7 +56,7 @@ public abstract class MixinVulkanLegacyPipeline implements VulkanLegacyRendering
         allow = 2
     )
     private static int polydium$useRenderPass(VkDevice vkDevice, long pipelineCache, VkGraphicsPipelineCreateInfo.Buffer createInfos, VkAllocationCallbacks allocator, LongBuffer pipelines, Operation<Integer> original, VulkanDevice device) {
-        VulkanLegacyRendering.Device legacy = (VulkanLegacyRendering.Device) device;
+        VulkanLegacyDevice legacy = (VulkanLegacyDevice) device;
         if (legacy.polydium$dynamicRendering()) {
             return original.call(vkDevice, pipelineCache, createInfos, allocator, pipelines);
         }

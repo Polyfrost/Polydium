@@ -24,6 +24,7 @@ import org.lwjgl.vulkan.VkCommandBuffer;
 /*import org.lwjgl.vulkan.VkRect2D;
 import org.lwjgl.vulkan.VkRenderingInfo;
 import org.polyfrost.polydium.client.perf.VulkanLegacyRendering;
+import org.polyfrost.polydium.client.perf.VulkanLegacyDevice;
 *///?}
 import org.polyfrost.polydium.client.perf.IrisShaders;
 import org.polyfrost.polydium.client.perf.VulkanDeferral;
@@ -151,7 +152,7 @@ public abstract class MixinVulkanDeferral implements VulkanDeferral.Host {
     //? if < 26.4 {
     /*@Override
     public boolean polydium$dynamicRendering() {
-        return ((VulkanLegacyRendering.Device) this.device).polydium$dynamicRendering();
+        return ((VulkanLegacyDevice) this.device).polydium$dynamicRendering();
     }
 
     @Override

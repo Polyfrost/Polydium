@@ -3,12 +3,12 @@ package org.polyfrost.polydium.mixin.client.perf;
 //? if >= 1.21.10 {
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.world.entity.Entity;
-import org.polyfrost.polydium.client.perf.EntityStateReuse;
+import org.polyfrost.polydium.client.perf.EntityStateHolder;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 
 @Mixin(Entity.class)
-public class MixinEntityStateHolder implements EntityStateReuse.Holder {
+public class MixinEntityStateHolder implements EntityStateHolder {
     @Unique
     private EntityRenderState polydium$reusedState;
     @Unique

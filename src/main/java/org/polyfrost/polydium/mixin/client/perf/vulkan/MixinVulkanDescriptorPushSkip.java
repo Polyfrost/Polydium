@@ -16,6 +16,7 @@ import it.unimi.dsi.fastutil.objects.ReferenceArrayList;
 import com.mojang.blaze3d.vulkan.VulkanGpuSampler;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.backend.vulkan.VulkanGpuTextureView;
+import org.polyfrost.polydium.client.perf.VulkanLayoutSlots;
 import org.spongepowered.asm.mixin.injection.Coerce;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -178,7 +179,7 @@ public abstract class MixinVulkanDescriptorPushSkip implements VulkanPassPool.Re
             //?} else {
             /*VulkanBindGroupLayout layout = pipeline.layout();
             boolean changed = VulkanDynamicState.changesDescriptors(this.commandBuffer.address(), pipeline.pipelineLayout(), layout.entries(),
-                ((VulkanDynamicState.LayoutSlots) (Object) layout).polydium$slots(), this.polydium$textureSlots, this.polydium$uniformSlots);
+                ((VulkanLayoutSlots) (Object) layout).polydium$slots(), this.polydium$textureSlots, this.polydium$uniformSlots);
             *///?}
             if (changed) {
                 return true;

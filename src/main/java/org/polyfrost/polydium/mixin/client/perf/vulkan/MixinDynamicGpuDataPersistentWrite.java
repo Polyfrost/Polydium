@@ -19,7 +19,7 @@ import net.minecraft.client.renderer.DynamicGpuDataStorageMapped;
 /*import net.minecraft.client.renderer.DynamicUniformStorage;
 *///?}
 import net.minecraft.client.renderer.MappableRingBuffer;
-import org.polyfrost.polydium.client.perf.PersistentRingBuffer;
+import org.polyfrost.polydium.client.perf.PersistentRingBuffers;
 //? if < 26.2 {
 /*import org.polyfrost.polydium.client.perf.PersistentUniformView;
 *///?}
@@ -122,7 +122,7 @@ public abstract class MixinDynamicGpuDataPersistentWrite {
     )
     private GpuBufferSlice.MappedView polydium$inline$writeThroughPersistentView(GpuBufferSlice slice, boolean read, boolean write, Operation<GpuBufferSlice.MappedView> original) {
         if ((slice.buffer() instanceof VulkanGpuBuffer.Direct || slice.buffer() instanceof GlBuffer.Direct) && !slice.buffer().isClosed()) {
-            ByteBuffer data = PersistentRingBuffer.persistentData(this.ringBuffer, slice.buffer());
+            ByteBuffer data = PersistentRingBuffers.persistentData(this.ringBuffer, slice.buffer());
             if (data != null) {
                 ByteBuffer block = data.slice((int) slice.offset(), (int) slice.length()).order(ByteOrder.nativeOrder());
                 return new GpuBufferSlice.MappedView(slice, block, POLYDIUM$KEEP_MAPPED);
@@ -164,7 +164,7 @@ public abstract class MixinDynamicGpuDataPersistentWrite {
     )
     private GpuBuffer.MappedView polydium$inline$writeThroughPersistentView(CommandEncoder encoder, GpuBufferSlice slice, boolean read, boolean write, Operation<GpuBuffer.MappedView> original) {
         if (slice.buffer() instanceof VulkanGpuBuffer.Direct buffer && !buffer.isClosed()) {
-            ByteBuffer data = PersistentRingBuffer.persistentData(this.ringBuffer, buffer);
+            ByteBuffer data = PersistentRingBuffers.persistentData(this.ringBuffer, buffer);
             if (data != null) {
                 return this.polydium$view.over(buffer, data, slice);
             }

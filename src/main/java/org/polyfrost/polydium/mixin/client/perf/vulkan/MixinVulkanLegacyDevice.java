@@ -37,6 +37,7 @@ import com.mojang.renderpearl.backend.vulkan.VulkanDevice;
 //? if >= 26.3
 import com.mojang.renderpearl.backend.vulkan.init.FeatureSet;
 import org.polyfrost.polydium.client.perf.VulkanLegacyRendering;
+import org.polyfrost.polydium.client.perf.VulkanLegacyDevice;
 import org.polyfrost.polydium.client.perf.VulkanSync;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -47,7 +48,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.Set;
 
 @Mixin(VulkanDevice.class)
-public abstract class MixinVulkanLegacyDevice implements VulkanLegacyRendering.Device {
+public abstract class MixinVulkanLegacyDevice implements VulkanLegacyDevice {
     @Unique
     private boolean polydium$dynamicRendering;
 

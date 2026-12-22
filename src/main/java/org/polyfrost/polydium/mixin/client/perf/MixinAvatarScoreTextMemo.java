@@ -5,7 +5,7 @@ package org.polyfrost.polydium.mixin.client.perf;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Avatar;
-import org.polyfrost.polydium.client.perf.NameTagReuse;
+import org.polyfrost.polydium.client.perf.NameTagMemo;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class MixinAvatarScoreTextMemo {
     @ModifyExpressionValue(method = "extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/entity/ClientAvatarEntity;belowNameDisplay()Lnet/minecraft/network/chat/Component;"))
     private Component polydium$reuseScoreText(Component scoreText, Avatar avatar) {
-        return ((NameTagReuse.Memo) avatar).polydium$reuseScoreText(scoreText);
+        return ((NameTagMemo) avatar).polydium$reuseScoreText(scoreText);
     }
 }
 *///?}

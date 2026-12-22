@@ -6,6 +6,7 @@ import net.minecraft.client.renderer.rendertype.PreparedRenderType;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import org.joml.Matrix4f;
 import org.polyfrost.polydium.client.perf.OutlineScissor;
+import org.polyfrost.polydium.client.perf.OutlineScissorModelView;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -54,7 +55,7 @@ public abstract class MixinOutlineScissorRenderType {
     @ModifyReturnValue(method = "prepare", at = @At("RETURN"))
     private PreparedRenderType polydium$attachOutlineModelView(PreparedRenderType prepared) {
         if (this.isOutline()) {
-            ((OutlineScissor.ModelView) (Object) prepared).polydium$setModelView(polydium$outlineModelView);
+            ((OutlineScissorModelView) (Object) prepared).polydium$setModelView(polydium$outlineModelView);
             polydium$outlineModelView = null;
         }
         return prepared;

@@ -8,6 +8,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.entity.EntityType;
 import org.polyfrost.polydium.client.perf.EntityRendererCacheHolder;
+import org.polyfrost.polydium.client.perf.EntityRendererCache;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -31,7 +32,7 @@ public class MixinEntityRendererCache {
         if (map != this.renderers || !(type instanceof EntityType<?>)) {
             return original.call(map, type);
         }
-        return EntityRendererCacheHolder.lookup(type, map, type, original);
+        return EntityRendererCache.lookup(type, map, type, original);
     }
 
     //? if >= 1.21.5 {
@@ -45,7 +46,7 @@ public class MixinEntityRendererCache {
         if (map != this.renderers || !(type instanceof EntityType<?>)) {
             return original.call(map, type);
         }
-        return EntityRendererCacheHolder.lookup(type, map, type, original);
+        return EntityRendererCache.lookup(type, map, type, original);
     }
     //?}
 

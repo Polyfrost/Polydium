@@ -4,6 +4,7 @@ package org.polyfrost.polydium.mixin.client.perf;
 import com.mojang.blaze3d.vertex.MeshData;
 import net.minecraft.client.renderer.StagedVertexBuffer;
 import org.polyfrost.polydium.client.perf.OutlineScissor;
+import org.polyfrost.polydium.client.perf.OutlineScissorDraw;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -13,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.Arrays;
 
 @Mixin(StagedVertexBuffer.Draw.class)
-public abstract class MixinOutlineScissorDraw implements OutlineScissor.Draw {
+public abstract class MixinOutlineScissorDraw implements OutlineScissorDraw {
     @Unique
     private float[] polydium$outlineBoxes;
 

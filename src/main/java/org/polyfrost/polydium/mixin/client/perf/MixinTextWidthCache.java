@@ -8,12 +8,13 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.util.Mth;
 import org.polyfrost.polydium.client.perf.FontGeneration;
 import org.polyfrost.polydium.client.perf.TextWidthCache;
+import org.polyfrost.polydium.client.perf.TextWidthCacheAccess;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(Font.class)
-public abstract class MixinTextWidthCache implements TextWidthCache.Access {
+public abstract class MixinTextWidthCache implements TextWidthCacheAccess {
     @Unique
     private TextWidthCache polydium$widthCache;
 

@@ -4,7 +4,7 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
-import org.polyfrost.polydium.client.perf.NameTagReuse;
+import org.polyfrost.polydium.client.perf.NameTagMemo;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
@@ -18,7 +18,7 @@ public abstract class MixinEntityRendererNameTagMemo {
     /*@ModifyExpressionValue(method = "render(Lnet/minecraft/world/entity/Entity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;getDisplayName()Lnet/minecraft/network/chat/Component;"))
     *///?}
     private Component polydium$reuseNameTag(Component nameTag, Entity entity) {
-        return ((NameTagReuse.Memo) entity).polydium$reuseNameTag(nameTag);
+        return ((NameTagMemo) entity).polydium$reuseNameTag(nameTag);
     }
 
     //? if >= 26.2 {
@@ -28,7 +28,7 @@ public abstract class MixinEntityRendererNameTagMemo {
     *///?}
     //? if >= 26.1 {
     private Component polydium$reuseScoreText(Component scoreText, Entity entity) {
-        return ((NameTagReuse.Memo) entity).polydium$reuseScoreText(scoreText);
+        return ((NameTagMemo) entity).polydium$reuseScoreText(scoreText);
     }
     //?}
 }

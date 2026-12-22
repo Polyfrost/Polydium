@@ -18,6 +18,8 @@ import org.lwjgl.vulkan.VkSubpassBeginInfo;
 //?} else {
 /*import org.lwjgl.vulkan.VkRenderingInfo;
 import org.polyfrost.polydium.client.perf.VulkanLegacyRendering;
+import org.polyfrost.polydium.client.perf.VulkanLegacyDevice;
+import org.polyfrost.polydium.client.perf.VulkanLegacyEncoder;
 *///?}
 import org.polyfrost.polydium.client.perf.VulkanSync;
 import org.polyfrost.polydium.client.perf.gpuprofile.GpuProfileFlag;
@@ -35,7 +37,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 //? if >= 26.4 {
 public abstract class MixinVulkanLegacyEncoder {
 //?} else {
-/*public abstract class MixinVulkanLegacyEncoder implements VulkanLegacyRendering.Encoder {
+/*public abstract class MixinVulkanLegacyEncoder implements VulkanLegacyEncoder {
 *///?}
     @Unique
     private static final Logger polydium$LOGGER = LogUtils.getLogger();
@@ -97,7 +99,7 @@ public abstract class MixinVulkanLegacyEncoder {
         if (profiled) {
             GpuProfiler.beginPass(commandBuffer);
         }
-        if (((VulkanLegacyRendering.Device) this.device).polydium$dynamicRendering()) {
+        if (((VulkanLegacyDevice) this.device).polydium$dynamicRendering()) {
             original.call(commandBuffer, renderingInfo);
         } else {
             VulkanLegacyRendering.beginRenderPass(this.device, (VulkanCommandEncoder) (Object) this, commandBuffer, descriptor, renderingInfo.renderArea());
@@ -109,7 +111,7 @@ public abstract class MixinVulkanLegacyEncoder {
 
     @WrapOperation(method = "submitRenderPass", at = @At(value = "INVOKE", target = "Lorg/lwjgl/vulkan/KHRDynamicRendering;vkCmdEndRenderingKHR(Lorg/lwjgl/vulkan/VkCommandBuffer;)V"))
     private void polydium$endRenderPass(VkCommandBuffer commandBuffer, Operation<Void> original) {
-        if (((VulkanLegacyRendering.Device) this.device).polydium$dynamicRendering()) {
+        if (((VulkanLegacyDevice) this.device).polydium$dynamicRendering()) {
             original.call(commandBuffer);
         } else {
             VulkanLegacyRendering.endRenderPass(commandBuffer);

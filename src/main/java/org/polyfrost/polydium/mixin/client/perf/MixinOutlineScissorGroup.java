@@ -11,6 +11,8 @@ import net.minecraft.client.renderer.rendertype.PreparedRenderType;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import org.jspecify.annotations.Nullable;
 import org.polyfrost.polydium.client.perf.OutlineScissor;
+import org.polyfrost.polydium.client.perf.OutlineScissorDraw;
+import org.polyfrost.polydium.client.perf.OutlineScissorDrawGroup;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -20,7 +22,7 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 import java.util.List;
 
 @Mixin(targets = "net.minecraft.client.renderer.feature.RenderTypeFeatureRenderer$Group")
-public abstract class MixinOutlineScissorGroup implements OutlineScissor.DrawGroup {
+public abstract class MixinOutlineScissorGroup implements OutlineScissorDrawGroup {
     @Shadow
     @Final
     private List<StagedVertexBuffer.Draw> draws;
@@ -48,7 +50,7 @@ public abstract class MixinOutlineScissorGroup implements OutlineScissor.DrawGro
     @ModifyExpressionValue(method = "getOrAddDraw", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/StagedVertexBuffer;appendDraw(Lcom/mojang/blaze3d/vertex/VertexFormat;Lcom/mojang/renderpearl/api/pipeline/PrimitiveTopology;Lcom/mojang/blaze3d/vertex/VertexSorting;)Lnet/minecraft/client/renderer/StagedVertexBuffer$Draw;"))
     private StagedVertexBuffer.Draw polydium$trackOutlineDraw(StagedVertexBuffer.Draw draw, RenderType renderType) {
         if (OutlineScissor.active() && renderType.isOutline() && renderType.format() == DefaultVertexFormat.POSITION_TEX_COLOR)
-            ((OutlineScissor.Draw) draw).polydium$trackOutline();
+            ((OutlineScissorDraw) draw).polydium$trackOutline();
         return draw;
     }
 }

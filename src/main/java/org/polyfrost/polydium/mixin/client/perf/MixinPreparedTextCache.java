@@ -12,12 +12,14 @@ import net.minecraft.util.FormattedCharSink;
 import net.minecraft.util.StringDecomposer;
 import org.polyfrost.polydium.client.perf.FontGeneration;
 import org.polyfrost.polydium.client.perf.PreparedTextCache;
+import org.polyfrost.polydium.client.perf.PreparedTextStyles;
+import org.polyfrost.polydium.client.perf.PreparedTextCacheAccess;
 import org.polyfrost.polydium.compat.CosmeticaCompat;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 
 @Mixin(Font.class)
-public abstract class MixinPreparedTextCache implements PreparedTextCache.Access {
+public abstract class MixinPreparedTextCache implements PreparedTextCacheAccess {
     @Unique
     private static final int POLYDIUM_SHADOW = 1;
     @Unique
@@ -38,7 +40,7 @@ public abstract class MixinPreparedTextCache implements PreparedTextCache.Access
     public void polydium$enablePreparedTextCache() {
         PreparedTextCache<Font.PreparedText> cache = new PreparedTextCache<>(PreparedTextCache.LIMIT);
         this.polydium$preparedTextCache = cache;
-        this.polydium$preparedTextCapture = (position, style, codePoint) -> PreparedTextCache.cacheable(style) && cache.add(position, style, codePoint);
+        this.polydium$preparedTextCapture = (position, style, codePoint) -> PreparedTextStyles.cacheable(style) && cache.add(position, style, codePoint);
     }
 
     @WrapMethod(method = "prepareText(Lnet/minecraft/util/FormattedCharSequence;FFIZZI)Lnet/minecraft/client/gui/Font$PreparedText;")

@@ -33,7 +33,7 @@ class MainPassSwapTest {
     @AfterEach
     fun clear() {
         MainPassSwap.take()
-        MainPassSwap.reclaim(null)
+        MainPassSwap.reclaim(Pass().proxy)
     }
 
     @Test

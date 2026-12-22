@@ -201,22 +201,22 @@ accessible method com/mojang/renderpearl/backend/vulkan/VulkanQueryPool vkQueryP
 accessible method net/minecraft/client/renderer/StagedVertexBuffer$Draw indexType ()Lcom/mojang/renderpearl/api/pipeline/IndexType;
 #?}
 
-inject-interface net/minecraft/client/gui/Font org/polyfrost/polydium/client/perf/TextWidthCache$Access
-inject-interface net/minecraft/client/multiplayer/ClientLevel org/polyfrost/polydium/client/perf/PrecipitationCache$Access
-inject-interface net/minecraft/client/renderer/PostChain org/polyfrost/polydium/client/perf/OutlineScissor$Passes
+inject-interface net/minecraft/client/gui/Font org/polyfrost/polydium/client/perf/TextWidthCacheAccess
+inject-interface net/minecraft/client/multiplayer/ClientLevel org/polyfrost/polydium/client/perf/PrecipitationCacheAccess
+inject-interface net/minecraft/client/renderer/PostChain org/polyfrost/polydium/client/perf/OutlineScissorPasses
 inject-interface net/minecraft/client/renderer/texture/SpriteContents org/polyfrost/polydium/client/perf/UpscaledSprite
 inject-interface net/minecraft/world/entity/Entity org/polyfrost/polydium/client/perf/CullBoxMemo
-inject-interface net/minecraft/world/entity/Entity org/polyfrost/polydium/client/perf/NameTagReuse$Memo
+inject-interface net/minecraft/world/entity/Entity org/polyfrost/polydium/client/perf/NameTagMemo
 inject-interface net/minecraft/world/entity/EntityType org/polyfrost/polydium/client/perf/EntityRendererCacheHolder
 inject-interface net/minecraft/world/level/block/entity/BlockEntity org/polyfrost/polydium/client/perf/BlockEntityCenter
 inject-interface net/minecraft/world/level/block/entity/BlockEntityType org/polyfrost/polydium/client/perf/EntityRendererCacheHolder
 inject-interface net/minecraft/world/level/chunk/LevelChunk org/polyfrost/polydium/client/perf/ChunkPrefetchCache
-inject-interface net/minecraft/world/level/chunk/PalettedContainer org/polyfrost/polydium/client/perf/ParticleAirCollision$Reach
+inject-interface net/minecraft/world/level/chunk/PalettedContainer org/polyfrost/polydium/client/perf/ParticleCollisionReach
 #? if < 26.1 {
-#inject-interface net/minecraft/client/renderer/texture/SpriteContents org/polyfrost/polydium/client/perf/SpriteTransparency$Holder
+#inject-interface net/minecraft/client/renderer/texture/SpriteContents org/polyfrost/polydium/client/perf/SpriteTransparencyHolder
 #?}
 #? if = 26.2 {
-#inject-interface com/mojang/blaze3d/vulkan/VulkanBindGroupLayout org/polyfrost/polydium/client/perf/VulkanDynamicState$LayoutSlots
+#inject-interface com/mojang/blaze3d/vulkan/VulkanBindGroupLayout org/polyfrost/polydium/client/perf/VulkanLayoutSlots
 #inject-interface com/mojang/renderpearl/backend/vulkan/VulkanCommandEncoder org/polyfrost/polydium/client/perf/VulkanInitCommandBuffer
 #?}
 #? if = 1.21.11 {
@@ -224,10 +224,12 @@ inject-interface net/minecraft/world/level/chunk/PalettedContainer org/polyfrost
 #?}
 #? if >= 1.21.11 {
 inject-interface com/mojang/blaze3d/vertex/VertexFormat org/polyfrost/polydium/client/perf/BufferBuilderElements
-inject-interface net/minecraft/client/gui/Font org/polyfrost/polydium/client/perf/PreparedTextCache$Access
+inject-interface net/minecraft/client/gui/Font org/polyfrost/polydium/client/perf/PreparedTextCacheAccess
 inject-interface net/minecraft/client/renderer/ShaderManager$Configs org/polyfrost/polydium/client/perf/ShaderIncludesDigest
-inject-interface net/minecraft/client/renderer/texture/SpriteContents$AnimationState org/polyfrost/polydium/client/perf/AnimatedSpriteOrder$Interpolated
-inject-interface net/minecraft/world/entity/Entity org/polyfrost/polydium/client/perf/EntityStateReuse$Holder
+inject-interface net/minecraft/client/renderer/texture/SpriteContents$AnimationState org/polyfrost/polydium/client/perf/FreezableSprite
+inject-interface net/minecraft/client/renderer/texture/SpriteContents$AnimationState org/polyfrost/polydium/client/perf/InterpolatedSprite
+inject-interface net/minecraft/world/entity/Display$TextDisplay org/polyfrost/polydium/compat/TierTaggerNametagHolder
+inject-interface net/minecraft/world/entity/Entity org/polyfrost/polydium/client/perf/EntityStateHolder
 inject-interface net/minecraft/world/level/block/entity/BlockEntity org/polyfrost/polydium/client/perf/BlockEntityCullBox
 #?}
 #? if >= 1.21.11 && < 26.3 {
@@ -242,15 +244,15 @@ inject-interface net/minecraft/client/renderer/ProjectionMatrixBuffer org/polyfr
 #? if >= 26.2 {
 inject-interface com/mojang/renderpearl/backend/vulkan/VulkanGpuBuffer$Direct org/polyfrost/polydium/client/perf/VulkanBufferMapping
 inject-interface com/mojang/renderpearl/backend/vulkan/VulkanQueue$Submission org/polyfrost/polydium/client/perf/VulkanFrontSubmission
-inject-interface net/minecraft/client/renderer/StagedVertexBuffer org/polyfrost/polydium/client/perf/VertexCopy$Owner
-inject-interface net/minecraft/client/renderer/StagedVertexBuffer$Draw org/polyfrost/polydium/client/perf/OutlineScissor$Draw
-inject-interface net/minecraft/client/renderer/feature/RenderTypeFeatureRenderer$Group org/polyfrost/polydium/client/perf/OutlineScissor$DrawGroup
-inject-interface net/minecraft/client/renderer/rendertype/PreparedRenderType org/polyfrost/polydium/client/perf/OutlineScissor$ModelView
+inject-interface net/minecraft/client/renderer/StagedVertexBuffer org/polyfrost/polydium/client/perf/VertexCopyOwner
+inject-interface net/minecraft/client/renderer/StagedVertexBuffer$Draw org/polyfrost/polydium/client/perf/OutlineScissorDraw
+inject-interface net/minecraft/client/renderer/feature/RenderTypeFeatureRenderer$Group org/polyfrost/polydium/client/perf/OutlineScissorDrawGroup
+inject-interface net/minecraft/client/renderer/rendertype/PreparedRenderType org/polyfrost/polydium/client/perf/OutlineScissorModelView
 #?}
 #? if >= 26.2 && < 26.4 {
-#inject-interface com/mojang/renderpearl/backend/vulkan/VulkanCommandEncoder org/polyfrost/polydium/client/perf/VulkanLegacyRendering$Encoder
-#inject-interface com/mojang/renderpearl/backend/vulkan/VulkanDevice org/polyfrost/polydium/client/perf/VulkanLegacyRendering$Device
-#inject-interface com/mojang/renderpearl/backend/vulkan/VulkanRenderPipeline org/polyfrost/polydium/client/perf/VulkanLegacyRendering$Pipeline
+#inject-interface com/mojang/renderpearl/backend/vulkan/VulkanCommandEncoder org/polyfrost/polydium/client/perf/VulkanLegacyEncoder
+#inject-interface com/mojang/renderpearl/backend/vulkan/VulkanDevice org/polyfrost/polydium/client/perf/VulkanLegacyDevice
+#inject-interface com/mojang/renderpearl/backend/vulkan/VulkanRenderPipeline org/polyfrost/polydium/client/perf/VulkanLegacyPipeline
 #?}
 #? if >= 26.3 {
 inject-interface com/mojang/renderpearl/frontend/FrontendRenderPipeline org/polyfrost/polydium/client/perf/PipelineUniforms

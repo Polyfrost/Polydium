@@ -201,17 +201,21 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
 
     public static boolean farSkyHooked(String... handlers) {
         for (String handler : handlers) {
-            Boolean hooked = FAR_SKY_HOOKED.get(handler);
-            if (hooked == null) {
-                hooked = farSkyHandlerCalled(handler);
-                if (hooked == null)
-                    return false;
-                FAR_SKY_HOOKED.put(handler, hooked);
-            }
-            if (!hooked)
+            if (!farSkyHooked(handler))
                 return false;
         }
         return true;
+    }
+
+    public static boolean farSkyHooked(String handler) {
+        Boolean hooked = FAR_SKY_HOOKED.get(handler);
+        if (hooked == null) {
+            hooked = farSkyHandlerCalled(handler);
+            if (hooked == null)
+                return false;
+            FAR_SKY_HOOKED.put(handler, hooked);
+        }
+        return hooked;
     }
 
     private static Boolean farSkyHandlerCalled(String handler) {

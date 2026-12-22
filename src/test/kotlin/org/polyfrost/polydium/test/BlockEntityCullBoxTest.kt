@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.polyfrost.polydium.client.perf.BlockEntityCullBox
+import org.polyfrost.polydium.client.perf.BlockEntityCullBoxes
 
 class BlockEntityCullBoxTest {
     private class DefaultBounds
@@ -19,8 +20,8 @@ class BlockEntityCullBoxTest {
 
     @Test
     fun `only the default box is fixed`() {
-        assertTrue(BlockEntityCullBox.fixedBounds(DefaultBounds::class.java))
-        assertFalse(BlockEntityCullBox.fixedBounds(OwnBounds::class.java))
+        assertTrue(BlockEntityCullBoxes.fixedBounds(DefaultBounds::class.java))
+        assertFalse(BlockEntityCullBoxes.fixedBounds(OwnBounds::class.java))
     }
 
     @Test

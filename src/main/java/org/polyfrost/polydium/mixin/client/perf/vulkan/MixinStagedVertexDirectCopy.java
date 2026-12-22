@@ -17,6 +17,8 @@ import org.lwjgl.system.MemoryUtil;
 import org.polyfrost.polydium.client.PolydiumToggles;
 import org.polyfrost.polydium.client.perf.GlSubData;
 import org.polyfrost.polydium.client.perf.VertexCopy;
+import org.polyfrost.polydium.client.perf.VertexCopies;
+import org.polyfrost.polydium.client.perf.VertexCopyOwner;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -31,7 +33,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Mixin(StagedVertexBuffer.class)
-public abstract class MixinStagedVertexDirectCopy implements VertexCopy.Owner {
+public abstract class MixinStagedVertexDirectCopy implements VertexCopyOwner {
     @Unique
     private final VertexCopy polydium$vertexCopy = new VertexCopy();
 
@@ -59,7 +61,7 @@ public abstract class MixinStagedVertexDirectCopy implements VertexCopy.Owner {
             original.call(device, draws, vertexGpuBuffer, indexGpuBuffer, vertexBufferSize, indexBufferSize);
             return;
         }
-        if (PolydiumToggles.backgroundVertexCopy && VertexCopy.isLevelPrepare() && vertexGpuBuffer instanceof VulkanGpuBuffer.Direct) {
+        if (PolydiumToggles.backgroundVertexCopy && VertexCopies.isLevelPrepare() && vertexGpuBuffer instanceof VulkanGpuBuffer.Direct) {
             this.polydium$queueCopies(draws, vertexGpuBuffer, indexGpuBuffer, vertexBufferSize, indexBufferSize);
             return;
         }
@@ -126,7 +128,7 @@ public abstract class MixinStagedVertexDirectCopy implements VertexCopy.Owner {
         if (this.polydium$vertexView != null)
             throw new IllegalStateException("The previous vertex upload has not finished");
 
-        VertexCopy.track(this);
+        VertexCopies.track(this);
         this.polydium$vertexView = vertexGpuBuffer.slice(0L, vertexBufferSize).map(false, true);
 
         try {
@@ -214,7 +216,7 @@ public abstract class MixinStagedVertexDirectCopy implements VertexCopy.Owner {
             GpuBufferSlice.MappedView view = this.polydium$vertexView;
 
             this.polydium$vertexView = null;
-            VertexCopy.untrack(this);
+            VertexCopies.untrack(this);
 
             try {
                 view.close();

@@ -2,6 +2,7 @@ package org.polyfrost.polydium.mixin.client.perf;
 
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import org.polyfrost.polydium.client.perf.BlockEntityCullBox;
+import org.polyfrost.polydium.client.perf.BlockEntityCullBoxes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -26,7 +27,7 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 public abstract class MixinEntityCullingBlockEntityBox {
     @Inject(method = "onResourceManagerReload", at = @At("RETURN"))
     private void polydium$invalidateCullBoxes(CallbackInfo ci) {
-        BlockEntityCullBox.RENDERER_EPOCH.incrementAndGet();
+        BlockEntityCullBoxes.RENDERER_EPOCH.incrementAndGet();
     }
 
     //? if >= 1.21.10 {
@@ -42,7 +43,7 @@ public abstract class MixinEntityCullingBlockEntityBox {
     @TargetHandler(mixin = POLYDIUM$MIXIN, name = "tryExtractRenderState")
     @WrapOperation(method = "@MixinSquared:Handler", at = @At(value = "INVOKE", target = "Ldev/tr7zw/entityculling/EntityCullingModBase;setupAABB(Lnet/minecraft/world/level/block/entity/BlockEntity;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/phys/AABB;"), require = 0, expect = 0)
     private AABB polydium$inline$cachedBox(@Coerce Object mod, BlockEntity blockEntity, BlockPos pos, Operation<AABB> original) {
-        AABB cached = ((BlockEntityCullBox) blockEntity).polydium$cullBox(BlockEntityCullBox.RENDERER_EPOCH.get());
+        AABB cached = ((BlockEntityCullBox) blockEntity).polydium$cullBox(BlockEntityCullBoxes.RENDERER_EPOCH.get());
         this.polydium$cullTarget = cached == null ? blockEntity : null;
         return cached != null ? cached : original.call(mod, blockEntity, pos);
     }
@@ -61,9 +62,9 @@ public abstract class MixinEntityCullingBlockEntityBox {
         if (blockEntity != null) {
             this.polydium$cullTarget = null;
             BlockEntityCullBox holder = (BlockEntityCullBox) blockEntity;
-            int epoch = BlockEntityCullBox.RENDERER_EPOCH.get();
+            int epoch = BlockEntityCullBoxes.RENDERER_EPOCH.get();
             if (holder.polydium$cullBoxEpoch() != epoch) {
-                boolean fixed = BlockEntityCullBox.fixedBounds(this.getRenderer(blockEntity).getClass());
+                boolean fixed = BlockEntityCullBoxes.fixedBounds(this.getRenderer(blockEntity).getClass());
                 holder.polydium$setCullBox(fixed ? box : null, epoch);
             }
         }

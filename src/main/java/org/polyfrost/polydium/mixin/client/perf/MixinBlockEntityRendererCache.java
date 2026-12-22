@@ -8,6 +8,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import org.polyfrost.polydium.client.perf.EntityRendererCacheHolder;
+import org.polyfrost.polydium.client.perf.EntityRendererCache;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -31,7 +32,7 @@ public class MixinBlockEntityRendererCache {
         if (map != this.renderers || !(type instanceof BlockEntityType<?>)) {
             return original.call(map, type);
         }
-        return EntityRendererCacheHolder.lookup(type, map, type, original);
+        return EntityRendererCache.lookup(type, map, type, original);
     }
 
     @Inject(method = "onResourceManagerReload", at = @At("TAIL"))

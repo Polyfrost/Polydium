@@ -12,7 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.chunk.LevelChunk;
-import org.polyfrost.polydium.client.perf.BlockEntityCullBox;
+import org.polyfrost.polydium.client.perf.BlockEntityCullBoxes;
 import org.polyfrost.polydium.client.perf.ChunkPrefetchCache;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
@@ -40,7 +40,7 @@ public abstract class MixinEntityCullingPrefetch {
     private void polydium$checkPrefetchInputs(CallbackInfo ci) {
         if (!Minecraft.getInstance().isSameThread())
             return;
-        int epoch = BlockEntityCullBox.RENDERER_EPOCH.get();
+        int epoch = BlockEntityCullBoxes.RENDERER_EPOCH.get();
         if (epoch != this.polydium$rendererEpoch || !this.polydium$whitelist.equals(this.blockEntityWhitelist)) {
             this.polydium$rendererEpoch = epoch;
             this.polydium$whitelist = Set.copyOf(this.blockEntityWhitelist);
@@ -67,7 +67,7 @@ public abstract class MixinEntityCullingPrefetch {
         List<Object> added = out.subList(start, out.size());
         BlockEntityRenderDispatcher dispatcher = client.getBlockEntityRenderDispatcher();
         for (Object cullable : added) {
-            if (!BlockEntityCullBox.fixedBounds(dispatcher.getRenderer((BlockEntity) cullable).getClass()))
+            if (!BlockEntityCullBoxes.fixedBounds(dispatcher.getRenderer((BlockEntity) cullable).getClass()))
                 return;
         }
         cache.polydium$setPrefetch(added.toArray(), this.polydium$generation);
