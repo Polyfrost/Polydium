@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -16,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(Font.class)
 public abstract class MixinTextWidthCache implements TextWidthCacheAccess {
     @Unique
-    private TextWidthCache polydium$widthCache;
+    private @Nullable TextWidthCache polydium$widthCache;
 
     @Override
     public void polydium$enableWidthCache() {

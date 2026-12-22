@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 1.21.11 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -12,9 +14,9 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(LevelRenderer.class)
 public class MixinGizmoCollectionReuse {
     @Unique
-    private DrawableGizmoPrimitives polydium$standard;
+    private @Nullable DrawableGizmoPrimitives polydium$standard;
     @Unique
-    private DrawableGizmoPrimitives polydium$alwaysOnTop;
+    private @Nullable DrawableGizmoPrimitives polydium$alwaysOnTop;
 
     @WrapOperation(
             method = "finalizeGizmoCollection",

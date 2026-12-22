@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.iris;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 1.21.5 && < 26.3 {
 /*import com.bawnorton.mixinsquared.TargetHandler;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -37,7 +39,7 @@ public class MixinGlCommandEncoder {
     ^///?}
 
     @Unique
-    private CustomPass polydium$customPass;
+    private @Nullable CustomPass polydium$customPass;
 
     @TargetHandler(mixin = POLYDIUM$IRIS_MIXIN, name = "iris$bypassSetup")
     @Inject(method = "@MixinSquared:Handler", at = @At("HEAD"), require = 0, expect = 0)
@@ -56,7 +58,7 @@ public class MixinGlCommandEncoder {
     @AllowInjector.OriginalCall(reason = "Returns the cached Iris pass; the lookup it replaces runs every draw")
     @TargetHandler(mixin = POLYDIUM$IRIS_MIXIN, name = "iris$bypassSetup")
     @WrapOperation(method = "@MixinSquared:Handler", at = @At(value = "INVOKE", target = POLYDIUM$GET_CUSTOM_PASS, remap = false), require = 0, expect = 0)
-    private CustomPass polydium$cachedCustomPass(@Coerce Object pass, Operation<CustomPass> original) {
+    private @Nullable CustomPass polydium$cachedCustomPass(@Coerce Object pass, Operation<CustomPass> original) {
         return polydium$customPass;
     }
 

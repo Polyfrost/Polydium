@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan.backport;
 
+import org.jspecify.annotations.Nullable;
+
 import org.polyfrost.polydium.client.perf.gpuprofile.GpuProfiler;
 import org.polyfrost.polydium.vulkan.VulkanCommandEncoder;
 import org.lwjgl.vulkan.VkCommandBuffer;
@@ -16,7 +18,7 @@ public abstract class MixinGpuProfileVulkanEncoderBackport {
     private VkCommandBuffer currentCommandBuffer;
 
     @Unique
-    private VkCommandBuffer polydium$profiledBuffer;
+    private @Nullable VkCommandBuffer polydium$profiledBuffer;
 
     @Inject(method = {"clearColorTexture", "clearColorAndDepthTextures", "clearDepthTexture"}, at = @At("HEAD"), require = 0)
     private void polydium$profileClear(CallbackInfo ci) {

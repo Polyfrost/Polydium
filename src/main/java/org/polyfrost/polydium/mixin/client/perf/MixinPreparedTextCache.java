@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 1.21.8 {
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -31,10 +33,10 @@ public abstract class MixinPreparedTextCache implements PreparedTextCacheAccess 
     private static final int POLYDIUM_OUTLINE = 8;
 
     @Unique
-    private PreparedTextCache<Font.PreparedText> polydium$preparedTextCache;
+    private @Nullable PreparedTextCache<Font.PreparedText> polydium$preparedTextCache;
 
     @Unique
-    private FormattedCharSink polydium$preparedTextCapture;
+    private @Nullable FormattedCharSink polydium$preparedTextCapture;
 
     @Override
     public void polydium$enablePreparedTextCache() {
@@ -46,15 +48,16 @@ public abstract class MixinPreparedTextCache implements PreparedTextCacheAccess 
     @WrapMethod(method = "prepareText(Lnet/minecraft/util/FormattedCharSequence;FFIZZI)Lnet/minecraft/client/gui/Font$PreparedText;")
     private Font.PreparedText polydium$inline$cachedSequence(FormattedCharSequence text, float x, float y, int color, boolean shadow, boolean includeEmpty, int background, Operation<Font.PreparedText> original) {
         PreparedTextCache<Font.PreparedText> cache = this.polydium$preparedTextCache;
+        FormattedCharSink capture = this.polydium$preparedTextCapture;
         PreparedTextCache.Key key = null;
-        if (cache != null && RenderSystem.isOnRenderThread() && !CosmeticaCompat.iconPending()) {
+        if (cache != null && capture != null && RenderSystem.isOnRenderThread() && !CosmeticaCompat.iconPending()) {
             cache.begin(FontGeneration.get());
             int flags = (shadow ? POLYDIUM_SHADOW : 0) | (includeEmpty ? POLYDIUM_INCLUDE_EMPTY : 0);
             Font.PreparedText seen = cache.seen(text, x, y, color, background, flags);
             if (seen != null) {
                 return seen;
             }
-            if (text.accept(this.polydium$preparedTextCapture)) {
+            if (text.accept(capture)) {
                 Font.PreparedText cached = cache.get(x, y, color, background, flags);
                 if (cached != null) {
                     return cache.remember(cached);
@@ -64,7 +67,7 @@ public abstract class MixinPreparedTextCache implements PreparedTextCacheAccess 
             }
         }
         Font.PreparedText prepared = original.call(text, x, y, color, shadow, includeEmpty, background);
-        if (key != null) {
+        if (cache != null && key != null) {
             cache.put(key, cache.remember(prepared));
         }
         return prepared;
@@ -73,10 +76,11 @@ public abstract class MixinPreparedTextCache implements PreparedTextCacheAccess 
     @WrapMethod(method = "prepareText(Ljava/lang/String;FFIZI)Lnet/minecraft/client/gui/Font$PreparedText;")
     private Font.PreparedText polydium$inline$cachedString(String text, float x, float y, int color, boolean shadow, int background, Operation<Font.PreparedText> original) {
         PreparedTextCache<Font.PreparedText> cache = this.polydium$preparedTextCache;
+        FormattedCharSink capture = this.polydium$preparedTextCapture;
         PreparedTextCache.Key key = null;
-        if (cache != null && text != null && RenderSystem.isOnRenderThread() && !Language.getInstance().isDefaultRightToLeft() && !CosmeticaCompat.iconPending()) {
+        if (cache != null && capture != null && text != null && RenderSystem.isOnRenderThread() && !Language.getInstance().isDefaultRightToLeft() && !CosmeticaCompat.iconPending()) {
             cache.begin(FontGeneration.get());
-            if (StringDecomposer.iterateFormatted(text, Style.EMPTY, this.polydium$preparedTextCapture)) {
+            if (StringDecomposer.iterateFormatted(text, Style.EMPTY, capture)) {
                 Font.PreparedText cached = cache.get(x, y, color, background, (shadow ? POLYDIUM_SHADOW : 0) | POLYDIUM_STRING);
                 if (cached != null) {
                     return cached;
@@ -85,7 +89,7 @@ public abstract class MixinPreparedTextCache implements PreparedTextCacheAccess 
             }
         }
         Font.PreparedText prepared = original.call(text, x, y, color, shadow, background);
-        if (key != null) {
+        if (cache != null && key != null) {
             cache.put(key, prepared);
         }
         return prepared;
@@ -95,14 +99,15 @@ public abstract class MixinPreparedTextCache implements PreparedTextCacheAccess 
     @WrapMethod(method = "prepare8xTextOutline")
     private Font.PreparedText polydium$inline$cachedOutline(FormattedCharSequence text, float x, float y, int outlineColor, Operation<Font.PreparedText> original) {
         PreparedTextCache<Font.PreparedText> cache = this.polydium$preparedTextCache;
+        FormattedCharSink capture = this.polydium$preparedTextCapture;
         PreparedTextCache.Key key = null;
-        if (cache != null && RenderSystem.isOnRenderThread() && !CosmeticaCompat.iconPending()) {
+        if (cache != null && capture != null && RenderSystem.isOnRenderThread() && !CosmeticaCompat.iconPending()) {
             cache.begin(FontGeneration.get());
             Font.PreparedText seen = cache.seen(text, x, y, outlineColor, 0, POLYDIUM_OUTLINE);
             if (seen != null) {
                 return seen;
             }
-            if (text.accept(this.polydium$preparedTextCapture)) {
+            if (text.accept(capture)) {
                 Font.PreparedText cached = cache.get(x, y, outlineColor, 0, POLYDIUM_OUTLINE);
                 if (cached != null) {
                     return cache.remember(cached);
@@ -112,7 +117,7 @@ public abstract class MixinPreparedTextCache implements PreparedTextCacheAccess 
             }
         }
         Font.PreparedText prepared = original.call(text, x, y, outlineColor);
-        if (key != null) {
+        if (cache != null && key != null) {
             cache.put(key, cache.remember(prepared));
         }
         return prepared;

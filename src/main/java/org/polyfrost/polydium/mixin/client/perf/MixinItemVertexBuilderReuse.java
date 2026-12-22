@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 26.1 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -22,11 +24,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(ItemFeatureRenderer.class)
 public abstract class MixinItemVertexBuilderReuse {
     @Unique
-    private /*? if >= 26.2 {*/ItemFeatureRenderer.Submit/*?} else {*//*SubmitNodeStorage.ItemSubmit*//*?}*/ polydium$lastSubmit;
+    private /*? if >= 26.2 {*/ItemFeatureRenderer.@Nullable Submit/*?} else {*//*SubmitNodeStorage.@Nullable ItemSubmit*//*?}*/ polydium$lastSubmit;
     @Unique
-    private RenderType polydium$lastRenderType;
+    private @Nullable RenderType polydium$lastRenderType;
     @Unique
-    private VertexConsumer polydium$lastVertexBuilder;
+    private @Nullable VertexConsumer polydium$lastVertexBuilder;
 
     //? if >= 26.2 {
     @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
@@ -36,8 +38,9 @@ public abstract class MixinItemVertexBuilderReuse {
     )
     private VertexConsumer polydium$inline$reuseVertexBuilder(ItemFeatureRenderer renderer, RenderType renderType, Operation<VertexConsumer> original,
             ItemFeatureRenderer.Submit submit) {
-        if (submit == this.polydium$lastSubmit && renderType == this.polydium$lastRenderType && renderType.canConsolidateConsecutiveGeometry()) {
-            return this.polydium$lastVertexBuilder;
+        VertexConsumer last = this.polydium$lastVertexBuilder;
+        if (last != null && submit == this.polydium$lastSubmit && renderType == this.polydium$lastRenderType && renderType.canConsolidateConsecutiveGeometry()) {
+            return last;
         }
         VertexConsumer builder = original.call(renderer, renderType);
         this.polydium$lastSubmit = submit;
@@ -53,8 +56,9 @@ public abstract class MixinItemVertexBuilderReuse {
     private VertexConsumer polydium$inline$reuseVertexBuilder(MultiBufferSource.BufferSource bufferSource, RenderType renderType, Operation<VertexConsumer> original,
                                                        MultiBufferSource.BufferSource itemBufferSource, OutlineBufferSource outlineBufferSource, SubmitNodeStorage.ItemSubmit submit) {
         boolean plain = submit.foilType() == ItemStackRenderState.FoilType.NONE;
-        if (plain && submit == this.polydium$lastSubmit && renderType == this.polydium$lastRenderType && renderType.canConsolidateConsecutiveGeometry()) {
-            return this.polydium$lastVertexBuilder;
+        VertexConsumer last = this.polydium$lastVertexBuilder;
+        if (last != null && plain && submit == this.polydium$lastSubmit && renderType == this.polydium$lastRenderType && renderType.canConsolidateConsecutiveGeometry()) {
+            return last;
         }
         VertexConsumer builder = original.call(bufferSource, renderType);
         if (plain) {

@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.particle_core;
 
+import org.jspecify.annotations.Nullable;
+
 import org.polyfrost.lint.annotations.AllowInjector;
 
 //? if >= 1.21.10 {
@@ -55,7 +57,7 @@ public abstract class MixinParticleTickOverlap implements ParticleTickOverlap.Fi
     protected abstract void updateCount(ParticleLimit limit, int change);
 
     @Unique
-    private static MethodHandle polydium$finalize;
+    private static @Nullable MethodHandle polydium$finalize;
 
     //? if >= 1.21.11 && < 26.2 {
     /*@Unique private static final boolean polydium$RESERVOIR_CAP = !PolydiumMixinPlugin.isDisabled("org.polyfrost.polydium.mixin.client.perf.MixinParticleReservoirCap");

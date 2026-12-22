@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Set;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -67,7 +68,8 @@ public abstract class MixinEntityCullingPrefetch {
         List<Object> added = out.subList(start, out.size());
         BlockEntityRenderDispatcher dispatcher = client.getBlockEntityRenderDispatcher();
         for (Object cullable : added) {
-            if (!BlockEntityCullBoxes.fixedBounds(dispatcher.getRenderer((BlockEntity) cullable).getClass()))
+            BlockEntityRenderer<?/*? if >= 1.21.10 {*/, ?/*?}*/> renderer = dispatcher.getRenderer((BlockEntity) cullable);
+            if (renderer == null || !BlockEntityCullBoxes.fixedBounds(renderer.getClass()))
                 return;
         }
         cache.polydium$setPrefetch(added.toArray(), this.polydium$generation);

@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.compat;
 
+import org.jspecify.annotations.Nullable;
+
 import com.bawnorton.mixinsquared.adjuster.tools.AdjustableAnnotationNode;
 import com.bawnorton.mixinsquared.api.MixinAnnotationAdjuster;
 import com.bawnorton.mixinsquared.api.MixinCanceller;
@@ -33,7 +35,7 @@ public final class IrisMixinTweaks implements MixinCanceller, MixinAnnotationAdj
     }
 
     @Override
-    public AdjustableAnnotationNode adjust(List<String> targetClassNames, String mixinClassName, MethodNode handlerNode, AdjustableAnnotationNode annotationNode) {
+    public @Nullable AdjustableAnnotationNode adjust(List<String> targetClassNames, String mixinClassName, MethodNode handlerNode, AdjustableAnnotationNode annotationNode) {
         //? if >= 1.21.8 && iris {
         if (mixinClassName.equals("net.irisshaders.iris.mixin.vertices.immediate.MixinBufferSource")
                 && handlerNode.name.equals("iris$redirectBegin")

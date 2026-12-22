@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
 import org.polyfrost.lint.annotations.AllowInjector;
 
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -12,7 +14,7 @@ import org.spongepowered.asm.mixin.Unique;
 @Mixin(BlockEntity.class)
 public class MixinBlockEntityLightCacheHolder implements BlockEntityLight.Access {
     @Unique
-    private BlockState polydium$lightState;
+    private @Nullable BlockState polydium$lightState;
     @Unique
     private int polydium$lightGeneration;
     @Unique

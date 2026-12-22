@@ -96,7 +96,10 @@ public abstract class MixinSpirvCache {
             }
         }
         IntermediaryShaderModule module = original.call(name, source, type);
-        SpirvCache.write(file, module.spirv());
+        ByteBuffer spirv = module.spirv();
+        if (spirv != null) {
+            SpirvCache.write(file, spirv);
+        }
         return module;
     }
     *///?}

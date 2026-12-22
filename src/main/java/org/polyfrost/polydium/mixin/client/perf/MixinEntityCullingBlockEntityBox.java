@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import org.polyfrost.polydium.client.perf.BlockEntityCullBox;
 import org.polyfrost.polydium.client.perf.BlockEntityCullBoxes;
@@ -38,7 +40,7 @@ public abstract class MixinEntityCullingBlockEntityBox {
     public abstract <E extends BlockEntity, S extends BlockEntityRenderState> BlockEntityRenderer<E, S> getRenderer(E blockEntity);
 
     @Unique
-    private BlockEntity polydium$cullTarget;
+    private @Nullable BlockEntity polydium$cullTarget;
 
     @TargetHandler(mixin = POLYDIUM$MIXIN, name = "tryExtractRenderState")
     @WrapOperation(method = "@MixinSquared:Handler", at = @At(value = "INVOKE", target = "Ldev/tr7zw/entityculling/EntityCullingModBase;setupAABB(Lnet/minecraft/world/level/block/entity/BlockEntity;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/phys/AABB;"), require = 0, expect = 0)

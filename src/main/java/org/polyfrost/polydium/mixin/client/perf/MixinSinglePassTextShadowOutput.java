@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
 //? if < 1.21.4 {
 /*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -19,7 +21,7 @@ import org.polyfrost.lint.annotations.AllowInjector;
 
 @Mixin(targets = "net.minecraft.client.gui.Font$StringRenderOutput")
 public abstract class MixinSinglePassTextShadowOutput {
-    @Unique private Matrix4f polydium$shadowPose;
+    @Unique private @Nullable Matrix4f polydium$shadowPose;
     @Unique private float polydium$shadowOffset = 1.0F;
 
     @Inject(method = "<init>", at = @At("RETURN"))

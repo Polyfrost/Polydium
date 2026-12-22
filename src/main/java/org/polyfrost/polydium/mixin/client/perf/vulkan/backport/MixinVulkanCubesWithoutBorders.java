@@ -1,5 +1,6 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan.backport;
 
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -23,7 +24,9 @@ public class MixinVulkanCubesWithoutBorders {
     private static void polydium$blit(RenderTarget source, RenderTarget window, CallbackInfo ci) {
         if (!VulkanActive.active) return;
         ci.cancel();
-        try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Cubes Without Borders blit", window.getColorTextureView(), OptionalInt.empty())) {
+        GpuTextureView target = window.getColorTextureView();
+        if (target == null) return;
+        try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Cubes Without Borders blit", target, OptionalInt.empty())) {
             pass.setPipeline(RenderPipelines.TRACY_BLIT);
             RenderSystem.bindDefaultUniforms(pass);
             pass.bindTexture("InSampler", source.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));

@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 26.2 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -9,7 +11,6 @@ import com.mojang.logging.LogUtils;
 import com.mojang.renderpearl.backend.vulkan.VulkanCommandEncoder;
 import com.mojang.renderpearl.backend.vulkan.VulkanDevice;
 import com.mojang.renderpearl.backend.vulkan.VulkanRenderPass;
-import org.jetbrains.annotations.Nullable;
 import org.lwjgl.vulkan.VkCommandBuffer;
 import org.lwjgl.vulkan.VkDependencyInfo;
 //? if >= 26.4 {
@@ -80,7 +81,7 @@ public abstract class MixinVulkanLegacyEncoder {
     }
     //?} else {
     /*@Unique
-    private VulkanLegacyRendering.DescriptorPools polydium$descriptorPools;
+    private VulkanLegacyRendering.@Nullable DescriptorPools polydium$descriptorPools;
 
     @Override
     public long polydium$allocateDescriptorSet(long setLayout) {

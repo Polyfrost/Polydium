@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan;
 
+import org.jspecify.annotations.Nullable;
+
 import org.polyfrost.lint.annotations.AllowInjector;
 
 //? if >= 26.2 {
@@ -44,10 +46,10 @@ import java.nio.ByteBuffer;
 @Mixin(VulkanCommandEncoder.class)
 public abstract class MixinVulkanDeferral implements VulkanDeferral.Host {
     @Shadow
-    private VkCommandBuffer currentCommandBuffer;
+    private @Nullable VkCommandBuffer currentCommandBuffer;
 
     @Shadow
-    private VulkanRenderPass currentRenderPass;
+    private @Nullable VulkanRenderPass currentRenderPass;
 
     @Shadow
     @Final
@@ -90,17 +92,17 @@ public abstract class MixinVulkanDeferral implements VulkanDeferral.Host {
     }
 
     @Override
-    public VkCommandBuffer polydium$currentCommandBuffer() {
+    public @Nullable VkCommandBuffer polydium$currentCommandBuffer() {
         return this.currentCommandBuffer;
     }
 
     @Override
-    public VulkanRenderPass polydium$currentRenderPass() {
+    public @Nullable VulkanRenderPass polydium$currentRenderPass() {
         return this.currentRenderPass;
     }
 
     @Override
-    public void polydium$setCurrentRenderPass(VulkanRenderPass pass) {
+    public void polydium$setCurrentRenderPass(@Nullable VulkanRenderPass pass) {
         this.currentRenderPass = pass;
     }
 
@@ -155,6 +157,7 @@ public abstract class MixinVulkanDeferral implements VulkanDeferral.Host {
         return ((VulkanLegacyDevice) this.device).polydium$dynamicRendering();
     }
 
+    @SuppressWarnings("NullAway") // a render pass only begins while a command buffer is recording
     @Override
     public void polydium$beginLegacyRenderPass(MemoryStack stack, RenderPassDescriptor descriptor, VkRect2D renderArea) {
         VulkanLegacyRendering.beginRenderPass(this.device, (VulkanCommandEncoder) (Object) this, this.currentCommandBuffer, descriptor, renderArea);

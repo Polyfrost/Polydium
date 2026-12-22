@@ -1,5 +1,8 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan.backport;
 
+import org.jspecify.annotations.Nullable;
+
+import org.polyfrost.lint.annotations.AllowInjector;
 import org.polyfrost.polydium.vulkan.VulkanActive;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
@@ -10,13 +13,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Pseudo
 @Mixin(targets = {
-    "com.seibel.distanthorizons.common.wrappers.minecraft.MinecraftRenderWrapper",
-    "com.seibel.distanthorizons.common.render.blaze.BlazeDhRenderApiDefinition"
+        "com.seibel.distanthorizons.common.wrappers.minecraft.MinecraftRenderWrapper",
+        "com.seibel.distanthorizons.common.render.blaze.BlazeDhRenderApiDefinition"
 }, remap = false)
 public class MixinVulkanBackendListDhRenderApi {
     @Unique
-    private static Object polydium$vulkan;
+    private static @Nullable Object polydium$vulkan;
 
+    @AllowInjector.CancellableInject(reason = "Both methods return a Distant Horizons enum that no other injector can name here")
     @Inject(method = {"getMcRenderingApi", "getRenderApi"}, at = @At("HEAD"), cancellable = true, require = 0)
     @SuppressWarnings({"unchecked", "rawtypes"})
     private void polydium$vulkanApi(CallbackInfoReturnable<Object> cir) throws ClassNotFoundException {

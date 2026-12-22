@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 1.21.8 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -72,24 +74,30 @@ public abstract class MixinDynamicGpuDataPersistentWrite {
     };
 
     @Unique
-    private ByteBuffer polydium$staging;
+    private @Nullable ByteBuffer polydium$staging;
 
     @Unique
-    private GpuBufferSlice polydium$stagedSlice;
+    private @Nullable GpuBufferSlice polydium$stagedSlice;
 
     @Unique
-    private ByteBuffer polydium$stagedBlock;
+    private @Nullable ByteBuffer polydium$stagedBlock;
 
     @SuppressWarnings("UnnecessaryLambda") // one shared Runnable instance is handed over each time
     @Unique
-    private final Runnable polydium$uploadStaged = () -> GlSubData.write(this.polydium$stagedSlice.buffer(), this.polydium$stagedSlice.offset(), this.polydium$stagedBlock.clear());
+    private final Runnable polydium$uploadStaged = () -> {
+        GpuBufferSlice slice = this.polydium$stagedSlice;
+        ByteBuffer block = this.polydium$stagedBlock;
+        if (slice != null && block != null) {
+            GlSubData.write(slice.buffer(), slice.offset(), block.clear());
+        }
+    };
     //?} else {
     /*@Unique
     private final PersistentUniformView polydium$view = new PersistentUniformView();
     *///?}
 
     @Unique
-    private GpuBufferSlice polydium$lastSlice;
+    private @Nullable GpuBufferSlice polydium$lastSlice;
 
     @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @WrapOperation(

@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.sodium;
 
+import org.jspecify.annotations.Nullable;
+
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.caffeinemc.mods.sodium.client.render.chunk.lists.SortedRenderLists;
@@ -16,7 +18,7 @@ public abstract class MixinAnimatedSpriteMarksManager {
     private SortedRenderLists renderLists;
 
     @Unique
-    private SortedRenderLists polydium$markedLists;
+    private @Nullable SortedRenderLists polydium$markedLists;
     @Unique
     private long polydium$markedVersion = -1L;
 

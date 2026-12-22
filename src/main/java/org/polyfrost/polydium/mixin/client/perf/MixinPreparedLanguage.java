@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
 import org.polyfrost.lint.annotations.AllowInjector;
 
 //? if >= 1.21.1 {
@@ -35,7 +37,7 @@ public abstract class MixinPreparedLanguage implements ResourceManagerReloadList
     private String currentCode;
 
     @Unique
-    private PreparedLanguage polydium$prepared;
+    private @Nullable PreparedLanguage polydium$prepared;
 
     @Shadow
     private static Map<String, LanguageInfo> extractLanguages(Stream<PackResources> resourcePacks) {
@@ -85,10 +87,12 @@ public abstract class MixinPreparedLanguage implements ResourceManagerReloadList
         if (prepared == null || !prepared.languageStack().equals(languageStack) || prepared.defaultRightToLeft() != defaultRightToLeft) {
             return original.call(resourceManager, languageStack, defaultRightToLeft);
         }
-        if (prepared.failure() != null) {
-            throw prepared.failure();
+        RuntimeException failure = prepared.failure();
+        if (failure != null) {
+            throw failure;
         }
-        return prepared.language();
+        ClientLanguage language = prepared.language();
+        return language == null ? original.call(resourceManager, languageStack, defaultRightToLeft) : language;
     }
 
     @Unique

@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.opengl;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 26.2 && < 26.3 {
 /*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -32,13 +34,13 @@ public abstract class MixinGlDrawSetupDedup {
     private VertexArrayCache.VertexArray lastVertexArray;
 
     @Unique
-    private GlProgram polydium$programBefore;
+    private @Nullable GlProgram polydium$programBefore;
     @Unique
-    private GlProgram polydium$texturesProgram;
+    private @Nullable GlProgram polydium$texturesProgram;
     @Unique
-    private Map<?, ?> polydium$textures;
+    private @Nullable Map<?, ?> polydium$textures;
     @Unique
-    private Set<?> polydium$passDirty;
+    private @Nullable Set<?> polydium$passDirty;
     @Unique
     private boolean polydium$drawBuffersDone;
     @Unique
@@ -52,7 +54,7 @@ public abstract class MixinGlDrawSetupDedup {
     @Unique
     private int polydium$scissorHeight;
     @Unique
-    private Object polydium$indexArray;
+    private @Nullable Object polydium$indexArray;
     @Unique
     private int polydium$indexHandle;
     @Unique
@@ -60,9 +62,9 @@ public abstract class MixinGlDrawSetupDedup {
     @Unique
     private boolean polydium$lastSodiumBatch;
     @Unique
-    private Set<?> polydium$sodiumIndexPass;
+    private @Nullable Set<?> polydium$sodiumIndexPass;
     @Unique
-    private Object polydium$sodiumIndexArray;
+    private @Nullable Object polydium$sodiumIndexArray;
     @Unique
     private int polydium$sodiumIndexHandle;
 
@@ -99,19 +101,21 @@ public abstract class MixinGlDrawSetupDedup {
     @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @Unique
     private Map<?, ?> polydium$texturesOf(GlProgram program, Operation<Map<?, ?>> original) {
-        if (program != polydium$texturesProgram) {
-            Map<Object, Object> textures = new HashMap<>();
-            for (Map.Entry<?, ?> entry : original.call(program).entrySet()) {
-                if (!(entry.getValue() instanceof Uniform.Ubo)) {
-                    textures.put(entry.getKey(), entry.getValue());
-                }
-            }
-
-            polydium$textures = textures;
-            polydium$texturesProgram = program;
+        Map<?, ?> known = polydium$textures;
+        if (known != null && program == polydium$texturesProgram) {
+            return known;
         }
 
-        return polydium$textures;
+        Map<Object, Object> textures = new HashMap<>();
+        for (Map.Entry<?, ?> entry : original.call(program).entrySet()) {
+            if (!(entry.getValue() instanceof Uniform.Ubo)) {
+                textures.put(entry.getKey(), entry.getValue());
+            }
+        }
+
+        polydium$textures = textures;
+        polydium$texturesProgram = program;
+        return textures;
     }
 
     @WrapOperation(method = "trySetup", at = @At(value = "INVOKE", target = "Ljava/util/Set;clear()V"))
@@ -206,13 +210,13 @@ public abstract class MixinGlDrawSetupDedup {
     private GlProgram lastProgram;
 
     @Unique
-    private GlProgram polydium$programBefore;
+    private @Nullable GlProgram polydium$programBefore;
     @Unique
-    private GlProgram polydium$texturesProgram;
+    private @Nullable GlProgram polydium$texturesProgram;
     @Unique
-    private Map<?, ?> polydium$textures;
+    private @Nullable Map<?, ?> polydium$textures;
     @Unique
-    private Set<?> polydium$passDirty;
+    private @Nullable Set<?> polydium$passDirty;
     @Unique
     private boolean polydium$scissorSet;
     @Unique
@@ -224,9 +228,9 @@ public abstract class MixinGlDrawSetupDedup {
     @Unique
     private int polydium$scissorHeight;
     @Unique
-    private VertexFormat polydium$vertexFormat;
+    private @Nullable VertexFormat polydium$vertexFormat;
     @Unique
-    private GlBuffer polydium$vertexBuffer;
+    private @Nullable GlBuffer polydium$vertexBuffer;
     @Unique
     private int polydium$indexHandle;
 
@@ -255,19 +259,21 @@ public abstract class MixinGlDrawSetupDedup {
     @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @Unique
     private Map<?, ?> polydium$texturesOf(GlProgram program, Operation<Map<?, ?>> original) {
-        if (program != polydium$texturesProgram) {
-            Map<Object, Object> textures = new HashMap<>();
-            for (Map.Entry<?, ?> entry : original.call(program).entrySet()) {
-                if (!(entry.getValue() instanceof Uniform.Ubo)) {
-                    textures.put(entry.getKey(), entry.getValue());
-                }
-            }
-
-            polydium$textures = textures;
-            polydium$texturesProgram = program;
+        Map<?, ?> known = polydium$textures;
+        if (known != null && program == polydium$texturesProgram) {
+            return known;
         }
 
-        return polydium$textures;
+        Map<Object, Object> textures = new HashMap<>();
+        for (Map.Entry<?, ?> entry : original.call(program).entrySet()) {
+            if (!(entry.getValue() instanceof Uniform.Ubo)) {
+                textures.put(entry.getKey(), entry.getValue());
+            }
+        }
+
+        polydium$textures = textures;
+        polydium$texturesProgram = program;
+        return textures;
     }
 
     @WrapOperation(method = "trySetup", at = @At(value = "INVOKE", target = "Ljava/util/Set;clear()V"))

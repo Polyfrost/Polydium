@@ -8,7 +8,9 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Has VignetteSkip look again at whose shader draws the vignette once newly loaded shaders are in use. */
+/**
+ * Has VignetteSkip look again at whose shader draws the vignette once newly loaded shaders are in use.
+ */
 @Mixin(ShaderManager.class)
 public abstract class MixinVignetteSkipReload {
     //? if >= 26.3 {

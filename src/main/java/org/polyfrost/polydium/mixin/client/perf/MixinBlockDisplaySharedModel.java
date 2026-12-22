@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 26.1 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -23,7 +25,7 @@ public abstract class MixinBlockDisplaySharedModel {
     @Unique
     private static final IdentityHashMap<BlockState, BlockModelRenderState> polydium$models = new IdentityHashMap<>();
     @Unique
-    private static BlockModelSet polydium$modelSet;
+    private static @Nullable BlockModelSet polydium$modelSet;
 
     @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @WrapOperation(

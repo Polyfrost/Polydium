@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.sodium;
 
+import org.jspecify.annotations.Nullable;
+
 //? if < 26.1 {
 /*import net.caffeinemc.mods.sodium.client.render.chunk.RenderSection;
 *///?}
@@ -27,7 +29,7 @@ public abstract class MixinSpriteSetRegion implements SpriteSet.Access {
     *///?}
 
     @Override
-    public TextureAtlasSprite[] polydium$sectionSprites(int section) {
+    public TextureAtlasSprite @Nullable [] polydium$sectionSprites(int section) {
         //? if >= 26.1 {
         return this.animatedSprites[section];
         //?} else {

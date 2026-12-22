@@ -1,5 +1,6 @@
 package org.polyfrost.polydium.mixin;
 
+import org.jspecify.annotations.Nullable;
 import net.fabricmc.loader.api.FabricLoader;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
@@ -82,13 +83,13 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
     *///?}
 
     //? if >= 26.3 {
-    private static final String POLYTONE_FLUID_FIXED = null;
+    private static final @Nullable String POLYTONE_FLUID_FIXED = null;
     //?} else if >= 26.2 {
     /*private static final String POLYTONE_FLUID_FIXED = "26.2-6.8.4";
     *///?} else if >= 26.1 {
     /*private static final String POLYTONE_FLUID_FIXED = "26.1.2-6.7.3";
     *///?} else if >= 1.21.11 {
-    /*private static final String POLYTONE_FLUID_FIXED = null;
+    /*private static final @Nullable String POLYTONE_FLUID_FIXED = null;
     *///?} else {
     /*private static final String POLYTONE_FLUID_FIXED = "1.21-4.5.2";
     *///?}
@@ -99,7 +100,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
 
     public static final boolean SODIUM_PERF = Arrays.stream(SODIUM_PERF_VERSIONS).anyMatch(SODIUM_VERSION::startsWith);
 
-    private static volatile ClassNode skyboxifyRenderer;
+    private static volatile @Nullable ClassNode skyboxifyRenderer;
     private static boolean skyboxifyFarSky;
     private static final String[] FAR_SKY_MIXINS = {".cirrus.MixinCirrusVertexBuffer", ".cirrus.MixinCirrusSkyRenderer", ".nuit.MixinNuitRenderBackend", ".nuit.MixinNuitSkyDisc", ".dh.MixinDhBlazeMetaRenderer", ".dh.MixinDhGlMetaRenderer", ".dh.MixinDhGlShader", ".atmospherics.MixinAtmosphericsSkyPipeline", ".atmospherics.MixinAtmosphericsSkyDome", ".atmospherics.MixinAtmosphericsAfterSky", ".atmospherics.MixinAtmosphericsComets", ".atmospherics.MixinAtmosphericsCelestial", ".atmospherics.MixinAtmosphericsSkyLayers", ".atmospherics.MixinAtmosphericsStars"};
     private static final List<ClassNode> FAR_SKY_TARGETS = new CopyOnWriteArrayList<>();
@@ -218,7 +219,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         return hooked;
     }
 
-    private static Boolean farSkyHandlerCalled(String handler) {
+    private static @Nullable Boolean farSkyHandlerCalled(String handler) {
         for (ClassNode target : FAR_SKY_TARGETS) {
             Set<String> handlers = new HashSet<>(), called = new HashSet<>();
             for (MethodNode method : target.methods) {
@@ -471,7 +472,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         return MixinService.getService().getBytecodeProvider().getClassNode(name);
     }
 
-    private static MethodNode xaeroMethod(ClassNode node, String name) {
+    private static @Nullable MethodNode xaeroMethod(ClassNode node, String name) {
         return node.methods.stream().filter(m -> m.name.equals(name)).findFirst().orElse(null);
     }
 
@@ -790,7 +791,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
     *///?}
 
     @Override
-    public String getRefMapperConfig() {
+    public @Nullable String getRefMapperConfig() {
         return null;
     }
 
@@ -836,7 +837,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
     }
 
     @Override
-    public List<String> getMixins() {
+    public @Nullable List<String> getMixins() {
         return null;
     }
 
@@ -1279,7 +1280,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
                     call.name = "sodium$" + call.name;
     }
 
-    private static volatile Set<String> sodiumWriterMethods;
+    private static volatile @Nullable Set<String> sodiumWriterMethods;
 
     private static Set<String> sodiumWriterMethods() {
         Set<String> names = sodiumWriterMethods;
@@ -1314,7 +1315,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
                 && MOULBERRY_GL.contains(call.name + call.desc);
     }
 
-    private static InsnList moulberryRenderer(String mod, MethodNode method) {
+    private static @Nullable InsnList moulberryRenderer(String mod, MethodNode method) {
         Type ret = Type.getReturnType(method.desc);
         InsnList body = new InsnList();
         switch (method.name + method.desc.substring(0, method.desc.indexOf(')') + 1)) {
@@ -1412,7 +1413,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         return "";
     }
 
-    private static InsnList universalCraftVulkan(String owner, MethodNode method) {
+    private static @Nullable InsnList universalCraftVulkan(String owner, MethodNode method) {
         String r = owner.substring(0, owner.lastIndexOf('/') + 1);
         InsnList body = new InsnList();
         switch (method.name + method.desc.replace(r, "")) {
@@ -1530,7 +1531,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
     private static final String ESSENTIAL_VULKAN = "org/polyfrost/polydium/vulkan/EssentialVulkan";
     private static final String MC_TEXTURE = "Lcom/mojang/renderpearl/api/textures/GpuTexture;";
 
-    private static InsnList essentialVulkan(String owner, MethodNode method) {
+    private static @Nullable InsnList essentialVulkan(String owner, MethodNode method) {
         InsnList body = new InsnList();
         switch (owner.substring(owner.lastIndexOf('/') + 1) + "." + method.name + method.desc) {
             case "MinecraftWindowedTextureProviderKt.makeUploadBackend()Lgg/essential/gui/screenshot/providers/UploadBackend;" -> {
@@ -1972,7 +1973,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         }
     }
 
-    private static InsnList copyEarlyReturns(MethodNode handler, LabelNode skip) {
+    private static @Nullable InsnList copyEarlyReturns(MethodNode handler, LabelNode skip) {
         if ((handler.access & Opcodes.ACC_STATIC) != 0)
             return null;
         Type[] args = Type.getArgumentTypes(handler.desc);

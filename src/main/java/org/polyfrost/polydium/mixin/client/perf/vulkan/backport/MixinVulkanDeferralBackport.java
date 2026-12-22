@@ -1,5 +1,6 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan.backport;
 
+import org.jspecify.annotations.Nullable;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -46,10 +47,10 @@ public abstract class MixinVulkanDeferralBackport implements VulkanDeferral.Host
     *///?}
 
     @Shadow
-    private VkCommandBuffer currentCommandBuffer;
+    private @Nullable VkCommandBuffer currentCommandBuffer;
 
     @Shadow
-    private VulkanRenderPass currentRenderPass;
+    private @Nullable VulkanRenderPass currentRenderPass;
 
     @Shadow
     @Final
@@ -90,22 +91,22 @@ public abstract class MixinVulkanDeferralBackport implements VulkanDeferral.Host
     }
 
     @Shadow
-    private void beginLegacyRenderPass(MemoryStack stack, RenderPassDescriptor descriptor, VulkanGpuTextureView[] colorTextures, RenderPassDescriptor.Attachment<OptionalDouble> depthAttachment, VkRect2D renderArea, int width, int height) {
+    private void beginLegacyRenderPass(MemoryStack stack, RenderPassDescriptor descriptor, VulkanGpuTextureView[] colorTextures, RenderPassDescriptor.@Nullable Attachment<OptionalDouble> depthAttachment, VkRect2D renderArea, int width, int height) {
         throw new AssertionError();
     }
 
     @Override
-    public VkCommandBuffer polydium$currentCommandBuffer() {
+    public @Nullable VkCommandBuffer polydium$currentCommandBuffer() {
         return this.currentCommandBuffer;
     }
 
     @Override
-    public VulkanRenderPass polydium$currentRenderPass() {
+    public @Nullable VulkanRenderPass polydium$currentRenderPass() {
         return this.currentRenderPass;
     }
 
     @Override
-    public void polydium$setCurrentRenderPass(VulkanRenderPass pass) {
+    public void polydium$setCurrentRenderPass(@Nullable VulkanRenderPass pass) {
         this.currentRenderPass = pass;
     }
 

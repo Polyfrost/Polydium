@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
 import org.polyfrost.lint.annotations.AllowInjector;
 
 //? if < 1.21.10 {
@@ -17,10 +19,10 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class MixinMaterialSpriteHandoff implements SpriteHandoff {
 
     @Unique
-    private TextureAtlasSprite polydium$handed;
+    private @Nullable TextureAtlasSprite polydium$handed;
 
     @Override
-    public void polydium$handSprite(TextureAtlasSprite sprite) {
+    public void polydium$handSprite(@Nullable TextureAtlasSprite sprite) {
         this.polydium$handed = sprite;
     }
 

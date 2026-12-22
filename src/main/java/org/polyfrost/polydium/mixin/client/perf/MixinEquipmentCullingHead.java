@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
 import org.polyfrost.lint.annotations.AllowInjector;
 
 //? if >= 1.21.5 {
@@ -26,7 +28,7 @@ public abstract class MixinEquipmentCullingHead implements CullingHead.Tracker {
     private EnumMap<EquipmentSlot, ItemStack> items;
 
     @Unique
-    private CullingHead polydium$owner;
+    private @Nullable CullingHead polydium$owner;
 
     @Override
     public void polydium$trackFor(CullingHead owner) {

@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.punchy;
 
+import org.jspecify.annotations.Nullable;
+
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -23,7 +25,7 @@ public class MixinPunchyBlacklistCache {
 
     @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @WrapMethod(method = "findBlacklistMatch", remap = false, require = 0)
-    private static String polydium$cachedBlacklistMatch(ItemStack stack, Operation<String> original) {
+    private static @Nullable String polydium$cachedBlacklistMatch(ItemStack stack, Operation<String> original) {
         if (stack == null || stack.isEmpty() || !RenderSystem.isOnRenderThread()) return original.call(stack);
         Item item = stack.getItem();
         String match = polydium$matches.get(item);

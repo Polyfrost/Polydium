@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan;
 
+import org.jspecify.annotations.Nullable;
+
 import org.polyfrost.lint.annotations.AllowInjector;
 
 //? if >= 26.2 {
@@ -22,7 +24,7 @@ public abstract class MixinVulkanTexelViewCache implements TexelViewCache {
     protected VulkanDevice device;
 
     @Unique
-    private TexelViewCache.Views polydium$texelViews;
+    private TexelViewCache.@Nullable Views polydium$texelViews;
 
     @Override
     public TexelViewCache.Views polydium$texelViews() {

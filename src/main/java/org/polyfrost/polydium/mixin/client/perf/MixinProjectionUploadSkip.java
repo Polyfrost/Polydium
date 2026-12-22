@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 1.21.8 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -24,7 +26,7 @@ import java.nio.ByteBuffer;
 *///?}
 public class MixinProjectionUploadSkip {
     @Unique
-    private Matrix4f polydium$uploaded;
+    private @Nullable Matrix4f polydium$uploaded;
 
     @WrapOperation(
             //? if >= 26.1 {

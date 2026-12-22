@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
 import org.polyfrost.lint.annotations.AllowInjector;
 
 //? if >= 1.21.2 {
@@ -13,10 +15,10 @@ import org.spongepowered.asm.mixin.Unique;
 @Mixin(Entity.class)
 public class MixinTransitionRefHolder implements TransitionRefShare.Holder {
     @Unique
-    private WeakReference<Object> polydium$transitionRef;
+    private @Nullable WeakReference<Object> polydium$transitionRef;
 
     @Override
-    public WeakReference<Object> polydium$transitionRef() {
+    public @Nullable WeakReference<Object> polydium$transitionRef() {
         return this.polydium$transitionRef;
     }
 

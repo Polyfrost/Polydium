@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 26.2 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -15,7 +17,7 @@ public abstract class MixinLeashHolderLookup {
             method = {"shouldRender", "extractRenderState"},
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Leashable;getLeashHolder()Lnet/minecraft/world/entity/Entity;")
     )
-    private Entity polydium$leashHolder(Leashable leashable, Operation<Entity> original) {
+    private @Nullable Entity polydium$leashHolder(Leashable leashable, Operation<Entity> original) {
         Leashable.LeashData leashData;
         if (!(leashable instanceof Entity entity) || (leashData = leashable.getLeashData()) == null) {
             return original.call(leashable);

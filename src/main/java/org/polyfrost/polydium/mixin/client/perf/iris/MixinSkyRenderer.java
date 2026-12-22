@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.iris;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 1.21.4 {
 import com.bawnorton.mixinsquared.TargetHandler;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
@@ -44,7 +46,7 @@ public class MixinSkyRenderer {
     //?} else {
     /*@TargetHandler(mixin = POLYDIUM$IRIS_SKY_MIXIN, name = "iris$renderSky$tiltSun")
     @WrapOperation(method = "@MixinSquared:Handler", at = @At(value = "INVOKE", target = "Lcom/mojang/math/Axis;rotationDegrees(F)Lorg/joml/Quaternionf;"), require = 0, expect = 0)
-    private Quaternionf polydium$noZeroTiltQuaternion(Axis axis, float degrees, Operation<Quaternionf> original) {
+    private @Nullable Quaternionf polydium$noZeroTiltQuaternion(Axis axis, float degrees, Operation<Quaternionf> original) {
         return degrees != 0 ? original.call(axis, degrees) : null;
     }
     *///?}

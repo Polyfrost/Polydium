@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 26.2 {
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -62,7 +64,7 @@ public abstract class MixinMinecraftPresentThread {
     private boolean polydium$imageAcquiredEarly;
 
     @Unique
-    private SurfaceException polydium$earlyAcquireFailure;
+    private @Nullable SurfaceException polydium$earlyAcquireFailure;
 
     @Unique
     private boolean polydium$frameAcquiredEarly;

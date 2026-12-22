@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 26.2 && < 26.3 {
 /*import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -20,7 +22,7 @@ public abstract class MixinRenderPassPipelineSkip {
     private RenderPassBackend backend;
 
     @Unique
-    private RenderPipeline polydium$requestedPipeline;
+    private @Nullable RenderPipeline polydium$requestedPipeline;
 
     @Unique
     private byte polydium$backendKind;

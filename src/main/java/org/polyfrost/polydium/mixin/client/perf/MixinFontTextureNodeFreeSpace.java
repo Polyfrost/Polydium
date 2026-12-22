@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
 //? if < 26.3 {
 /*//? if >= 1.21.10 {
 import com.mojang.blaze3d.font.GlyphBitmap;
@@ -38,9 +40,9 @@ public abstract class MixinFontTextureNodeFreeSpace {
     @Unique
     private byte polydium$freeBits;
     @Unique
-    private MixinFontTextureNodeFreeSpace polydium$left;
+    private @Nullable MixinFontTextureNodeFreeSpace polydium$left;
     @Unique
-    private MixinFontTextureNodeFreeSpace polydium$right;
+    private @Nullable MixinFontTextureNodeFreeSpace polydium$right;
 
     @Inject(method = "<init>", at = @At("RETURN"))
     private void polydium$startFree(int x, int y, int width, int height, CallbackInfo ci) {

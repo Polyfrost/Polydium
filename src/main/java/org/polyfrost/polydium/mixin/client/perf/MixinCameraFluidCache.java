@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
 // 26.4 computes the camera fog type once per frame itself
 //? if < 26.4 {
 /*import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
@@ -58,9 +60,9 @@ public abstract class MixinCameraFluidCache {
     @Unique
     private boolean polydium$fluidInitialized;
     @Unique
-    private /^? if >= 1.21.11 {^/Level/^?} else {^//^BlockGetter^//^?}^/ polydium$fluidLevel;
+    private /^? if >= 1.21.11 {^/@Nullable Level/^?} else {^//^@Nullable BlockGetter^//^?}^/ polydium$fluidLevel;
     @Unique
-    private Vec3 polydium$fluidPosition;
+    private @Nullable Vec3 polydium$fluidPosition;
     @Unique
     private long polydium$fluidBlockPos;
     @Unique
@@ -78,7 +80,7 @@ public abstract class MixinCameraFluidCache {
     @Unique
     private int polydium$fluidFov;
     @Unique
-    private FogType polydium$fluid;
+    private FogType polydium$fluid = FogType.NONE;
 
     @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @WrapMethod(method = "getFluidInCamera")

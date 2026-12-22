@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 26.2 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -51,7 +53,7 @@ public abstract class MixinKeepVulkanOptions {
     }
 
     @Unique
-    private PreferredGraphicsApi polydium$sharedBackend;
+    private @Nullable PreferredGraphicsApi polydium$sharedBackend;
 
     @Inject(method = "<init>", at = @At("TAIL"))
     private void polydium$removeCreatedOptions(Minecraft minecraft, File gameDirectory, CallbackInfo ci) {

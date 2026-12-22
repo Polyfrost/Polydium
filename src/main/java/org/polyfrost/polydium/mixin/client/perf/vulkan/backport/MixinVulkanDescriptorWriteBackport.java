@@ -1,5 +1,6 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan.backport;
 
+import org.polyfrost.polydium.vulkan.compat.GpuFormat;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import org.lwjgl.system.MemoryStack;
@@ -81,7 +82,12 @@ public abstract class MixinVulkanDescriptorWriteBackport {
                 if (type == VulkanBindGroupLayout.VulkanBindGroupEntryType.UNIFORM_BUFFER) {
                     VulkanDescriptorWrites.uniformBuffer(stack, VulkanDescriptorWrites.write(writes, index), value);
                 } else if (type == VulkanBindGroupLayout.VulkanBindGroupEntryType.TEXEL_BUFFER) {
-                    VulkanDescriptorWrites.texelBuffer(stack, VulkanDescriptorWrites.write(writes, index), value, VulkanConst.toVk(entry.texelBufferFormat()), this.device, this.encoder);
+                    GpuFormat format = entry.texelBufferFormat();
+                    // the regular path reports a missing format
+                    if (format == null) {
+                        return false;
+                    }
+                    VulkanDescriptorWrites.texelBuffer(stack, VulkanDescriptorWrites.write(writes, index), value, VulkanConst.toVk(format), this.device, this.encoder);
                 } else {
                     VulkanDescriptorWrites.write(writes, index);
                 }

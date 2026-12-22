@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 26.2 {
 import com.mojang.renderpearl.backend.vulkan.VulkanQueue;
 import it.unimi.dsi.fastutil.objects.ReferenceArrayList;
@@ -19,7 +21,7 @@ public abstract class MixinVulkanLazyTransientSubmission implements VulkanFrontS
     private ReferenceArrayList<Object> stages;
 
     @Override
-    public void polydium$executeFirst(VkCommandBuffer commandBuffer, VulkanQueue queue) {
+    public void polydium$executeFirst(@Nullable VkCommandBuffer commandBuffer, VulkanQueue queue) {
         if (this.closed) {
             throw new IllegalStateException("Attempt to use closed Submission");
         }

@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 26.2 {
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -33,7 +35,7 @@ public abstract class MixinVulkanBindSkip {
 
     @AllowInjector.OriginalCall(reason = "The binding is issued directly later, so the buffer this would allocate is unused")
     @WrapOperation(method = "setVertexBuffer", at = @At(value = "INVOKE", target = "Lorg/lwjgl/system/MemoryStack;longs(J)Ljava/nio/LongBuffer;"))
-    private LongBuffer polydium$skipBindBuffers(MemoryStack stack, long value, Operation<LongBuffer> original) {
+    private @Nullable LongBuffer polydium$skipBindBuffers(MemoryStack stack, long value, Operation<LongBuffer> original) {
         return null;
     }
 

@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.opengl;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 26.2 && < 26.3 {
 /*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -16,18 +18,18 @@ import java.util.Map;
 @Mixin(targets = {"com.mojang.blaze3d.opengl.VertexArrayCache$Separate", "com.mojang.blaze3d.opengl.VertexArrayCache$Emulated"})
 public abstract class MixinVertexArrayLookup {
     @Unique
-    private Object[] polydium$lastBindings;
+    private Object @Nullable [] polydium$lastBindings;
     @Unique
-    private Object polydium$lastArray;
+    private @Nullable Object polydium$lastArray;
 
     @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @WrapOperation(method = "bindVertexArray", at = @At(value = "INVOKE", target = "Ljava/util/Arrays;asList([Ljava/lang/Object;)Ljava/util/List;"))
-    private List<?> polydium$skipKey(Object[] bindings, Operation<List<?>> original) {
+    private @Nullable List<?> polydium$skipKey(Object[] bindings, Operation<List<?>> original) {
         return bindings == polydium$lastBindings ? null : original.call((Object) bindings);
     }
 
     @WrapOperation(method = "bindVertexArray", at = @At(value = "INVOKE", target = "Ljava/util/Map;get(Ljava/lang/Object;)Ljava/lang/Object;"))
-    private Object polydium$reuseLast(Map<?, ?> cache, Object key, Operation<Object> original, VertexFormat[] bindings) {
+    private @Nullable Object polydium$reuseLast(Map<?, ?> cache, Object key, Operation<Object> original, VertexFormat[] bindings) {
         if (key == null) {
             return polydium$lastArray;
         }

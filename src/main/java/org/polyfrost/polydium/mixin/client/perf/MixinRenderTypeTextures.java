@@ -1,5 +1,6 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
 //? if >= 1.21.11 {
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -49,20 +50,20 @@ public abstract class MixinRenderTypeTextures {
     boolean useOverlay;
 
     @Unique
-    private /*? if >= 26.2 {*/TextureList/*?} else {*//*Map<String, RenderSetup.TextureAndSampler>*//*?}*/ polydium$prepared;
+    private /*? if >= 26.2 {*/@Nullable TextureList/*?} else {*//*@Nullable Map<String, RenderSetup.TextureAndSampler>*//*?}*/ polydium$prepared;
 
     @Unique
-    private String[] polydium$names;
+    private String @Nullable [] polydium$names;
 
     @Unique
-    private RenderSetup.TextureBinding[] polydium$bindings;
+    private RenderSetup.TextureBinding @Nullable [] polydium$bindings;
 
     //? if < 26.4 {
     /*@Unique
-    private AbstractTexture[] polydium$textures;
+    private AbstractTexture @Nullable [] polydium$textures;
 
     @Unique
-    private TextureManager polydium$texturesOwner;
+    private @Nullable TextureManager polydium$texturesOwner;
 
     @Unique
     private int polydium$texturesVersion;
@@ -108,7 +109,8 @@ public abstract class MixinRenderTypeTextures {
     }
 
     //? if < 26.4 {
-    /*@Unique
+    /*@SuppressWarnings("NullAway") // polydium$readBindings has filled both arrays by the time this runs
+    @Unique
     private AbstractTexture[] polydium$resolve(TextureManager textureManager) {
         TextureManagerVersion version = (TextureManagerVersion) textureManager;
         AbstractTexture[] textures = this.polydium$textures;
@@ -130,6 +132,7 @@ public abstract class MixinRenderTypeTextures {
     *///?}
 
     //? if >= 26.2 {
+    @SuppressWarnings("NullAway") // polydium$readBindings has filled both arrays by the time this runs
     @Unique
     private boolean polydium$matches(TextureList prepared, TextureManager textureManager, SamplerCache samplerCache, GpuTextureView overlayTexture, GpuTextureView lightmapTexture) {
         if (prepared.size() != this.polydium$names.length + (this.useOverlay ? 1 : 0) + (this.useLightmap ? 1 : 0))
@@ -192,6 +195,7 @@ public abstract class MixinRenderTypeTextures {
         return prepared;
     }
 
+    @SuppressWarnings("NullAway") // polydium$readBindings has filled both arrays by the time this runs
     @Unique
     private boolean polydium$matches(Map<String, RenderSetup.TextureAndSampler> prepared) {
         Minecraft minecraft = Minecraft.getInstance();
@@ -217,8 +221,8 @@ public abstract class MixinRenderTypeTextures {
     }
 
     @Unique
-    private static boolean polydium$same(RenderSetup.TextureAndSampler texture, GpuTextureView textureView, GpuSampler sampler) {
-        return texture.textureView() == textureView && texture.sampler() == sampler;
+    private static boolean polydium$same(RenderSetup.@Nullable TextureAndSampler texture, GpuTextureView textureView, GpuSampler sampler) {
+        return texture != null && texture.textureView() == textureView && texture.sampler() == sampler;
     }
     *///?}
 }

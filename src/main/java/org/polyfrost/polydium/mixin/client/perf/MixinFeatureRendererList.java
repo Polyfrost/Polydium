@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 26.2 {
 import com.google.common.collect.ImmutableList;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
@@ -17,7 +19,7 @@ import java.util.List;
 @Mixin(FeatureRendererMap.class)
 public class MixinFeatureRendererList {
     @Unique
-    private List<FeatureRenderer<?>> polydium$values;
+    private @Nullable List<FeatureRenderer<?>> polydium$values;
 
     @Inject(method = "put", at = @At("RETURN"))
     private void polydium$invalidateValues(CallbackInfo ci) {

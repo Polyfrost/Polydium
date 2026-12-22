@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
 import net.minecraft.client.renderer.PostChain;
 import net.minecraft.client.renderer.PostPass;
 import org.polyfrost.polydium.client.perf.OutlineScissor;
@@ -33,7 +35,7 @@ public abstract class MixinOutlineScissorPostChain implements OutlineScissorPass
 
     //? if >= 26.3 {
     @ModifyExpressionValue(method = "addToFrame", at = @At(value = "FIELD", target = "Lcom/mojang/blaze3d/resource/RenderTargetDescriptor$TextureProperties;DEFAULT_DEPTH:Lcom/mojang/blaze3d/resource/RenderTargetDescriptor$TextureProperties;"))
-    private RenderTargetDescriptor.TextureProperties polydium$dropOutlineDepth(RenderTargetDescriptor.TextureProperties depth) {
+    private RenderTargetDescriptor.@Nullable TextureProperties polydium$dropOutlineDepth(RenderTargetDescriptor.TextureProperties depth) {
         return OutlineScissor.isOutlineChain((PostChain) (Object) this) ? null : depth;
     }
     //?} else if >= 26.2 {

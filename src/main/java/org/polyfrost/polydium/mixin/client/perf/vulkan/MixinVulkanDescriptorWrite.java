@@ -2,6 +2,7 @@ package org.polyfrost.polydium.mixin.client.perf.vulkan;
 
 //? if >= 26.2 && < 26.4 {
 /*import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.backend.vulkan.VulkanCommandEncoder;
 import com.mojang.renderpearl.backend.vulkan.VulkanDevice;
@@ -102,7 +103,12 @@ public abstract class MixinVulkanDescriptorWrite {
                     TextureViewAndSampler texture = (TextureViewAndSampler) value;
                     VulkanDescriptorWrites.imageSampler(stack, write, ((VulkanGpuSampler) texture.sampler()).vkSampler(), ((VulkanGpuTextureView) texture.view()).vkImageView());
                 } else if (type == UniformType.TEXEL_BUFFER) {
-                    VulkanDescriptorWrites.texelBuffer(stack, write, (GpuBufferSlice) value, VulkanConst.toVk(entry.gpuFormat()), this.device, this.encoder);
+                    GpuFormat format = entry.gpuFormat();
+                    // the regular path reports a missing format
+                    if (format == null) {
+                        return false;
+                    }
+                    VulkanDescriptorWrites.texelBuffer(stack, write, (GpuBufferSlice) value, VulkanConst.toVk(format), this.device, this.encoder);
                 }
                 //?} else {
                 /^VulkanBindGroupLayout.Entry entry = entries.get(index);
@@ -118,7 +124,12 @@ public abstract class MixinVulkanDescriptorWrite {
                     VulkanRenderPass.TextureViewAndSampler texture = (VulkanRenderPass.TextureViewAndSampler) value;
                     VulkanDescriptorWrites.imageSampler(stack, write, texture.sampler.vkSampler(), texture.view.vkImageView());
                 } else if (type == VulkanBindGroupLayout.VulkanBindGroupEntryType.TEXEL_BUFFER) {
-                    VulkanDescriptorWrites.texelBuffer(stack, write, (GpuBufferSlice) value, VulkanConst.toVk(entry.texelBufferFormat()), this.device, this.encoder);
+                    GpuFormat format = entry.texelBufferFormat();
+                    // the regular path reports a missing format
+                    if (format == null) {
+                        return false;
+                    }
+                    VulkanDescriptorWrites.texelBuffer(stack, write, (GpuBufferSlice) value, VulkanConst.toVk(format), this.device, this.encoder);
                 }
                 ^///?}
             }

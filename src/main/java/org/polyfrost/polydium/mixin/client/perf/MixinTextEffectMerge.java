@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -37,7 +39,7 @@ public abstract class MixinTextEffectMerge {
     @Unique
     private final TextEffectRun polydium$underline = new TextEffectRun();
     @Unique
-    private TextEffectRun polydium$pending;
+    private @Nullable TextEffectRun polydium$pending;
 
     @WrapOperation(
             method = "accept(ILnet/minecraft/network/chat/Style;Lnet/minecraft/client/gui/font/glyphs/BakedGlyph;)Z",

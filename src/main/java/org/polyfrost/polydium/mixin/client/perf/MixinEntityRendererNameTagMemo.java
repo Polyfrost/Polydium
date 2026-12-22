@@ -1,5 +1,6 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.network.chat.Component;
@@ -17,7 +18,7 @@ public abstract class MixinEntityRendererNameTagMemo {
     *///?} else {
     /*@ModifyExpressionValue(method = "render(Lnet/minecraft/world/entity/Entity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;getDisplayName()Lnet/minecraft/network/chat/Component;"))
     *///?}
-    private Component polydium$reuseNameTag(Component nameTag, Entity entity) {
+    private @Nullable Component polydium$reuseNameTag(@Nullable Component nameTag, Entity entity) {
         return ((NameTagMemo) entity).polydium$reuseNameTag(nameTag);
     }
 
@@ -27,7 +28,7 @@ public abstract class MixinEntityRendererNameTagMemo {
     /*@ModifyExpressionValue(method = "extractRenderState(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/renderer/entity/state/EntityRenderState;F)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;belowNameDisplay()Lnet/minecraft/network/chat/Component;"))
     *///?}
     //? if >= 26.1 {
-    private Component polydium$reuseScoreText(Component scoreText, Entity entity) {
+    private @Nullable Component polydium$reuseScoreText(@Nullable Component scoreText, Entity entity) {
         return ((NameTagMemo) entity).polydium$reuseScoreText(scoreText);
     }
     //?}

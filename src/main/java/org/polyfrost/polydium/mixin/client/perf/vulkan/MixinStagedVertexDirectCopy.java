@@ -1,5 +1,6 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan;
 
+import org.jspecify.annotations.Nullable;
 //? if >= 26.2 {
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -44,10 +45,10 @@ public abstract class MixinStagedVertexDirectCopy implements VertexCopyOwner {
     private static final int POLYDIUM$SUBDATA_MAX_BYTES = 16 * 1024;
 
     @Unique
-    private GpuBufferSlice.MappedView polydium$vertexView;
+    private GpuBufferSlice.@Nullable MappedView polydium$vertexView;
 
     @Unique
-    private ByteBuffer polydium$subDataStaging;
+    private @Nullable ByteBuffer polydium$subDataStaging;
 
     @Shadow
     private static CompactVectorArray decodeSortingPoints(StagedVertexBuffer.Draw draw) {
@@ -55,7 +56,7 @@ public abstract class MixinStagedVertexDirectCopy implements VertexCopyOwner {
     }
 
     @WrapMethod(method = "uploadDrawsToBuffers")
-    private void polydium$writeDirectly(GpuDevice device, List<StagedVertexBuffer.Draw> draws, GpuBuffer vertexGpuBuffer, GpuBuffer indexGpuBuffer, int vertexBufferSize, int indexBufferSize, Operation<Void> original) {
+    private void polydium$writeDirectly(GpuDevice device, List<StagedVertexBuffer.Draw> draws, GpuBuffer vertexGpuBuffer, @Nullable GpuBuffer indexGpuBuffer, int vertexBufferSize, int indexBufferSize, Operation<Void> original) {
         if (!polydium$isWritable(vertexGpuBuffer)
                 || (indexGpuBuffer != null && !polydium$isWritable(indexGpuBuffer))) {
             original.call(device, draws, vertexGpuBuffer, indexGpuBuffer, vertexBufferSize, indexBufferSize);
@@ -79,7 +80,7 @@ public abstract class MixinStagedVertexDirectCopy implements VertexCopyOwner {
     }
 
     @Unique
-    private void polydium$uploadWithSubData(List<StagedVertexBuffer.Draw> draws, GpuBuffer vertexGpuBuffer, GpuBuffer indexGpuBuffer, int vertexBufferSize, int indexBufferSize) {
+    private void polydium$uploadWithSubData(List<StagedVertexBuffer.Draw> draws, GpuBuffer vertexGpuBuffer, @Nullable GpuBuffer indexGpuBuffer, int vertexBufferSize, int indexBufferSize) {
         ByteBuffer staging = this.polydium$subDataStaging;
         if (staging == null) {
             staging = this.polydium$subDataStaging = MemoryUtil.memAlloc(POLYDIUM$SUBDATA_MAX_BYTES);
@@ -109,7 +110,7 @@ public abstract class MixinStagedVertexDirectCopy implements VertexCopyOwner {
     }
 
     @Unique
-    private static void polydium$writeIndices(List<StagedVertexBuffer.Draw> draws, ByteBuffer buffer) {
+    private static void polydium$writeIndices(List<StagedVertexBuffer.Draw> draws, @Nullable ByteBuffer buffer) {
         for (StagedVertexBuffer.Draw draw : draws) {
             if (!draw.isEmpty()) {
                 VertexSorting sorting = draw.quadSorting;
@@ -124,7 +125,7 @@ public abstract class MixinStagedVertexDirectCopy implements VertexCopyOwner {
     }
 
     @Unique
-    private void polydium$queueCopies(List<StagedVertexBuffer.Draw> draws, GpuBuffer vertexGpuBuffer, GpuBuffer indexGpuBuffer, int vertexBufferSize, int indexBufferSize) {
+    private void polydium$queueCopies(List<StagedVertexBuffer.Draw> draws, GpuBuffer vertexGpuBuffer, @Nullable GpuBuffer indexGpuBuffer, int vertexBufferSize, int indexBufferSize) {
         if (this.polydium$vertexView != null)
             throw new IllegalStateException("The previous vertex upload has not finished");
 

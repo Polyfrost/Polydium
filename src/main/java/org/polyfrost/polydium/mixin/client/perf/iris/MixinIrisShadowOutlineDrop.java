@@ -35,7 +35,4 @@ public abstract class MixinIrisShadowOutlineDrop {
         source.lastSharedType = null;
     }
 }
-*///?} else {
-public abstract class MixinIrisShadowOutlineDrop {
-}
-//?}
+*///?}

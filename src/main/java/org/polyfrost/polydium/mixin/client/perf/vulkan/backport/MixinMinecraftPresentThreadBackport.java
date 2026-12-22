@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan.backport;
 
+import org.jspecify.annotations.Nullable;
+
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.Minecraft;
@@ -30,7 +32,7 @@ public abstract class MixinMinecraftPresentThreadBackport {
     private boolean polydium$imageAcquiredEarly;
 
     @Unique
-    private SurfaceException polydium$earlyAcquireFailure;
+    private @Nullable SurfaceException polydium$earlyAcquireFailure;
 
     @WrapOperation(method = "presentTexture", at = @At(value = "INVOKE", target = "Lorg/polyfrost/polydium/vulkan/compat/GpuSurface;configure(Lorg/polyfrost/polydium/vulkan/compat/GpuSurface$Configuration;)V"))
     private void polydium$dropEarlyBeforeConfigure(GpuSurface surface, GpuSurface.Configuration config, Operation<Void> original) {

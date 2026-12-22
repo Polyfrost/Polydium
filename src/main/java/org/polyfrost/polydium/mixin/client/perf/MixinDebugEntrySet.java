@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 1.21.10 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -20,13 +22,13 @@ public class MixinDebugEntrySet {
     private long currentlyEnabledVersion;
 
     @Unique
-    private Set<Object> polydium$enabledSet;
+    private @Nullable Set<Object> polydium$enabledSet;
     @Unique
     private long polydium$enabledSetVersion;
 
     //? if >= 26.2 {
     @Unique
-    private List<Object> polydium$enabledCopy;
+    private @Nullable List<Object> polydium$enabledCopy;
     @Unique
     private long polydium$enabledCopyVersion;
 

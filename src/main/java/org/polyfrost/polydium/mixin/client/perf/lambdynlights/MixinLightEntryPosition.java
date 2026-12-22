@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.lambdynlights;
 
+import org.jspecify.annotations.Nullable;
+
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.core.BlockPos;
@@ -16,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(targets = "dev.lambdaurora.lambdynlights.engine.lookup.SpatialLookupEntityEntry", remap = false)
 public abstract class MixinLightEntryPosition {
     @Unique
-    private Object polydium$source;
+    private @Nullable Object polydium$source;
     @Unique
     private double polydium$x, polydium$y, polydium$z;
 

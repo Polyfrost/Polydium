@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan;
 
+import org.jspecify.annotations.Nullable;
+
 import org.polyfrost.lint.annotations.AllowInjector;
 
 //? if >= 1.21.8 {
@@ -38,11 +40,11 @@ public abstract class MixinMappableRingBufferPersistentMap implements Persistent
     private int current;
 
     @Unique
-    private MappedView[] polydium$views;
+    private MappedView @Nullable [] polydium$views;
 
     @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @Override
-    public ByteBuffer polydium$persistentData(GpuBuffer buffer) {
+    public @Nullable ByteBuffer polydium$persistentData(GpuBuffer buffer) {
         int index = this.current;
         if (this.buffers[index] != buffer) {
             return null;

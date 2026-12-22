@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
 import org.polyfrost.lint.annotations.AllowInjector;
 
 //? if >= 1.21.8 {
@@ -19,7 +21,7 @@ public class MixinGuiItemBakeState implements GuiItemBake.Access {
     @Unique
     private int polydium$baked;
     @Unique
-    private TextureAtlasSprite polydium$glintSprite;
+    private @Nullable TextureAtlasSprite polydium$glintSprite;
 
     @Override
     public void polydium$bake(int reason) {
@@ -37,7 +39,7 @@ public class MixinGuiItemBakeState implements GuiItemBake.Access {
     }
 
     @Override
-    public TextureAtlasSprite polydium$glintSprite() {
+    public @Nullable TextureAtlasSprite polydium$glintSprite() {
         return this.polydium$glintSprite;
     }
 

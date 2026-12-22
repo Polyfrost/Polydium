@@ -17,13 +17,17 @@ class VignetteSkipTest {
 
     private fun skip(color: Int, packOf: (String) -> String? = vanilla) = VignetteSkip.skip(color, packOf)
 
-    /** ARGB.colorFromFloat on every version: each channel is floor(value * 255). */
+    /**
+     * ARGB.colorFromFloat on every version: each channel is floor(value * 255).
+     */
     private fun color(red: Float, green: Float, blue: Float) =
         (255 shl 24) or (channel(red) shl 16) or (channel(green) shl 8) or channel(blue)
 
     private fun channel(value: Float) = floor(value * 255f).toInt()
 
-    /** updateVignetteBrightness, one tick: 1% of the way to 1 - light. */
+    /**
+     * updateVignetteBrightness, one tick: 1% of the way to 1 - light.
+     */
     private fun tick(brightness: Float, light: Int): Float {
         val level = light / 15f
         return brightness + ((1f - level / (4f - 3f * level)).coerceIn(0f, 1f) - brightness) * 0.01f

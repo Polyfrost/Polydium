@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.iris;
 
+import org.jspecify.annotations.Nullable;
+
 import com.bawnorton.mixinsquared.TargetHandler;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -122,21 +124,21 @@ public class MixinLevelRenderer {
     @AllowInjector.OriginalCall(reason = "Only feeds the fog type lookup above, which now reads the extracted render state")
     @TargetHandler(mixin = POLYDIUM$IRIS_SKY_MIXIN, name = "preRenderSky")
     @WrapOperation(method = "@MixinSquared:Handler", at = @At(value = "INVOKE", target = POLYDIUM$MAIN_CAMERA), require = 0, expect = 0)
-    private static Camera polydium$skipMainCamera(GameRenderer gameRenderer, Operation<Camera> original) {
+    private static @Nullable Camera polydium$skipMainCamera(GameRenderer gameRenderer, Operation<Camera> original) {
         return null;
     }
 
     @AllowInjector.OriginalCall(reason = "Only feeds the fog type lookup above, which now reads the extracted render state")
     @TargetHandler(mixin = POLYDIUM$IRIS_SKY_MIXIN, name = "preRenderSky")
     @WrapOperation(method = "@MixinSquared:Handler", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;position()Lnet/minecraft/world/phys/Vec3;"), require = 0, expect = 0)
-    private static Vec3 polydium$skipCameraPosition(Camera camera, Operation<Vec3> original) {
+    private static @Nullable Vec3 polydium$skipCameraPosition(Camera camera, Operation<Vec3> original) {
         return null;
     }
 
     @AllowInjector.OriginalCall(reason = "Only feeds the fog type lookup above, which now reads the extracted render state")
     @TargetHandler(mixin = POLYDIUM$IRIS_SKY_MIXIN, name = "preRenderSky")
     @WrapOperation(method = "@MixinSquared:Handler", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;entity()Lnet/minecraft/world/entity/Entity;"), require = 0, expect = 0)
-    private static Entity polydium$skipCameraEntity(Camera camera, Operation<Entity> original) {
+    private static @Nullable Entity polydium$skipCameraEntity(Camera camera, Operation<Entity> original) {
         return null;
     }
     //?}
@@ -144,7 +146,7 @@ public class MixinLevelRenderer {
     //? if < 1.21.4 {
     /*@TargetHandler(mixin = POLYDIUM$IRIS_MIXIN, name = "iris$renderSky$tiltSun")
     @WrapOperation(method = "@MixinSquared:Handler", at = @At(value = "INVOKE", target = "Lcom/mojang/math/Axis;rotationDegrees(F)Lorg/joml/Quaternionf;"), require = 0, expect = 0)
-    private Quaternionf polydium$noZeroTiltQuaternion(Axis axis, float degrees, Operation<Quaternionf> original) {
+    private @Nullable Quaternionf polydium$noZeroTiltQuaternion(Axis axis, float degrees, Operation<Quaternionf> original) {
         return degrees != 0 ? original.call(axis, degrees) : null;
     }
 

@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 26.2 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -18,7 +20,7 @@ public class MixinRenderTypeEquality {
     private static final int POLYDIUM_LINEAR_SEARCH_LIMIT = 8;
 
     @Unique
-    private Object2IntOpenCustomHashMap<PreparedRenderType> polydium$index;
+    private @Nullable Object2IntOpenCustomHashMap<PreparedRenderType> polydium$index;
 
     @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @WrapOperation(method = "getOrAddDraw", at = @At(value = "INVOKE", target = "Ljava/util/List;indexOf(Ljava/lang/Object;)I"))

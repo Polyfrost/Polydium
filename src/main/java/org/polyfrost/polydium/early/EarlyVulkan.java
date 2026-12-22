@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.early;
 
+import org.jspecify.annotations.Nullable;
+
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.LanguageAdapter;
 import net.fabricmc.loader.api.ModContainer;
@@ -52,12 +54,12 @@ public final class EarlyVulkan implements LanguageAdapter {
 
     private static final Pattern STACK_FRAME = Pattern.compile("^\\s+at (?:\\S*//)?([\\w.$]+)\\.([\\w$<>]+)\\(");
 
-    private static Boolean vulkanAtStartup;
+    private static @Nullable Boolean vulkanAtStartup;
     public static boolean backendChanged;
     public static boolean openGlOnce;
 
     //? if >= 26.2 {
-    private static List<String> createdOptions;
+    private static @Nullable List<String> createdOptions;
 
     public static boolean vanillaOpenGl;
 
@@ -81,7 +83,7 @@ public final class EarlyVulkan implements LanguageAdapter {
         return FabricLoader.getInstance().getGameDir().resolve("polydium").resolve("auto-vulkan");
     }
 
-    private static String markerState() {
+    private static @Nullable String markerState() {
         try {
             return Files.readString(marker());
         } catch (IOException e) {
@@ -182,7 +184,7 @@ public final class EarlyVulkan implements LanguageAdapter {
     }
 
     @SuppressWarnings("UnusedMethod") // only called on some Minecraft versions
-    private static Boolean discreteGpu() {
+    private static @Nullable Boolean discreteGpu() {
         if (!discreteGpuKnown())
             return null;
         try {
@@ -374,7 +376,7 @@ public final class EarlyVulkan implements LanguageAdapter {
         return ids;
     }
 
-    public static Path firstCopied(Path configDir, List<String> modIds, String file) {
+    public static @Nullable Path firstCopied(Path configDir, List<String> modIds, String file) {
         for (String id : modIds) {
             Path copied = switch (id) {
                 case "yosbr" -> configDir.resolve("yosbr").resolve(file);
@@ -622,7 +624,7 @@ public final class EarlyVulkan implements LanguageAdapter {
             finishSwitch();
     }
 
-    public static Boolean vulkanEligible() {
+    public static @Nullable Boolean vulkanEligible() {
         String forced = System.getProperty("polydium.vulkanEligible");
         if (forced != null)
             return Boolean.parseBoolean(forced);
@@ -653,6 +655,7 @@ public final class EarlyVulkan implements LanguageAdapter {
         try (InputStream in = Files.newInputStream(FabricLoader.getInstance().getConfigDir().resolve("iris.properties"))) {
             iris.load(in);
         } catch (IOException | IllegalArgumentException ignored) {
+            // without a readable config no shader pack is picked
         }
         return iris;
     }
@@ -753,7 +756,7 @@ public final class EarlyVulkan implements LanguageAdapter {
         Files.writeString(marker(), "sodium");
     }
 
-    private static Path newestReport(Instant after, Instant before) {
+    private static @Nullable Path newestReport(Instant after, Instant before) {
         Path report = null;
         Instant reportAt = after;
         for (Path file : files(crashDirs(), "crash-", "-client.txt")) {
@@ -793,7 +796,7 @@ public final class EarlyVulkan implements LanguageAdapter {
         return found;
     }
 
-    private static Instant modified(Path file) {
+    private static @Nullable Instant modified(Path file) {
         try {
             return Files.getLastModifiedTime(file).toInstant();
         } catch (IOException e) {
@@ -839,7 +842,7 @@ public final class EarlyVulkan implements LanguageAdapter {
         return new ArrayList<>(found);
     }
 
-    private static Path errorFile() {
+    private static @Nullable Path errorFile() {
         for (String arg : ManagementFactory.getRuntimeMXBean().getInputArguments())
             if (arg.startsWith("-XX:ErrorFile="))
                 try {

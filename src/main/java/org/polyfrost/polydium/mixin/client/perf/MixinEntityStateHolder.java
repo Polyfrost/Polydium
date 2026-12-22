@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 1.21.10 {
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.world.entity.Entity;
@@ -10,23 +12,23 @@ import org.spongepowered.asm.mixin.Unique;
 @Mixin(Entity.class)
 public class MixinEntityStateHolder implements EntityStateHolder {
     @Unique
-    private EntityRenderState polydium$reusedState;
+    private @Nullable EntityRenderState polydium$reusedState;
     @Unique
-    private Object polydium$reusedStateOwner;
+    private @Nullable Object polydium$reusedStateOwner;
     @Unique
     private int polydium$reusedStatePass;
     @Unique
-    private Object polydium$etfState;
+    private @Nullable Object polydium$etfState;
     @Unique
     private byte polydium$etfIdleKind;
 
     @Override
-    public EntityRenderState polydium$reusedState() {
+    public @Nullable EntityRenderState polydium$reusedState() {
         return this.polydium$reusedState;
     }
 
     @Override
-    public Object polydium$reusedStateOwner() {
+    public @Nullable Object polydium$reusedStateOwner() {
         return this.polydium$reusedStateOwner;
     }
 
@@ -43,12 +45,12 @@ public class MixinEntityStateHolder implements EntityStateHolder {
     }
 
     @Override
-    public Object polydium$etfState() {
+    public @Nullable Object polydium$etfState() {
         return this.polydium$etfState;
     }
 
     @Override
-    public void polydium$setEtfState(Object state) {
+    public void polydium$setEtfState(@Nullable Object state) {
         this.polydium$etfState = state;
     }
 

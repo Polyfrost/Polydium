@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 1.21.8 {
 import com.mojang.blaze3d.buffers.Std140Builder;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -36,7 +38,7 @@ public abstract class MixinLevelProjectionRing implements LevelProjectionRing {
     //? if >= 26.1 {
     @SuppressWarnings("UnusedVariable") // write-only shadow: setting it updates the target's own state
     @Shadow
-    private Projection lastUploadedProjection;
+    private @Nullable Projection lastUploadedProjection;
 
     @SuppressWarnings("UnusedVariable") // write-only shadow: setting it updates the target's own state
     @Shadow
@@ -47,7 +49,7 @@ public abstract class MixinLevelProjectionRing implements LevelProjectionRing {
     private boolean polydium$level;
 
     @Unique
-    private MappableRingBuffer polydium$ring;
+    private @Nullable MappableRingBuffer polydium$ring;
 
     @Override
     public void polydium$useRing() {

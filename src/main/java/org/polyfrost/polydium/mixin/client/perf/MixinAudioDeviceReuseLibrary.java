@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 1.21.1 {
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -30,12 +32,12 @@ public abstract class MixinAudioDeviceReuseLibrary {
     @Unique
     private boolean polydium$opened;
     @Unique
-    private String polydium$openedPreferredDevice;
+    private @Nullable String polydium$openedPreferredDevice;
     @Unique
     //? if >= 26.1 {
-    private DeviceList polydium$openedDevices;
+    private @Nullable DeviceList polydium$openedDevices;
     //?} else {
-    /*private String polydium$openedDevices;
+    /*private @Nullable String polydium$openedDevices;
     *///?}
     @Unique
     private boolean polydium$openedHrtf;

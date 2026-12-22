@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.emf;
 
+import org.jspecify.annotations.Nullable;
+
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import org.spongepowered.asm.mixin.Mixin;
@@ -15,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(targets = "traben.entity_model_features.models.animation.state.EMFEntityRenderStateViaReference", remap = false)
 public abstract class MixinEmfTypeStringCache {
     @Unique
-    private String polydium$typeString;
+    private @Nullable String polydium$typeString;
 
     @Shadow
     public abstract String typeString();

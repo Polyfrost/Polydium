@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.sodium;
 
+import org.jspecify.annotations.Nullable;
+
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import net.caffeinemc.mods.sodium.api.texture.SpriteUtil;
@@ -28,13 +30,13 @@ public abstract class MixinSpriteSetManager {
     @Unique
     private final ReferenceOpenHashSet<TextureAtlasSprite> polydium$spriteSet = new ReferenceOpenHashSet<>();
     @Unique
-    private TextureAtlasSprite[] polydium$sprites;
+    private TextureAtlasSprite @Nullable [] polydium$sprites;
     @Unique
-    private SortedRenderLists polydium$setLists;
+    private @Nullable SortedRenderLists polydium$setLists;
     @Unique
     private int polydium$setGeneration;
     @Unique
-    private SortedRenderLists polydium$lastLists;
+    private @Nullable SortedRenderLists polydium$lastLists;
     @Unique
     private int polydium$lastGeneration;
     @Unique
@@ -49,7 +51,7 @@ public abstract class MixinSpriteSetManager {
         SortedRenderLists current = this.renderLists;
         int generation = SpriteSet.generation();
         TextureAtlasSprite[] sprites = this.polydium$sprites;
-        if (current != this.polydium$setLists || generation != this.polydium$setGeneration) {
+        if (sprites == null || current != this.polydium$setLists || generation != this.polydium$setGeneration) {
             if (current != this.polydium$lastLists || generation != this.polydium$lastGeneration) {
                 this.polydium$lastLists = current;
                 this.polydium$lastGeneration = generation;

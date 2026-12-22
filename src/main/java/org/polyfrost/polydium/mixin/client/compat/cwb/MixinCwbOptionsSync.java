@@ -1,5 +1,6 @@
 package org.polyfrost.polydium.mixin.client.compat.cwb;
 
+import org.jspecify.annotations.Nullable;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.client.OptionInstance;
@@ -58,7 +59,7 @@ public abstract class MixinCwbOptionsSync {
     }
 
     @Unique
-    private static Object polydium$swap(OptionInstance<Boolean> option, Boolean value) {
+    private static @Nullable Object polydium$swap(OptionInstance<Boolean> option, @Nullable Boolean value) {
         if (value == null) return null;
         Object live = option.value;
         option.value = value;
@@ -66,7 +67,7 @@ public abstract class MixinCwbOptionsSync {
     }
 
     @Unique
-    private static void polydium$restore(OptionInstance<Boolean> option, Object live) {
+    private static void polydium$restore(OptionInstance<Boolean> option, @Nullable Object live) {
         if (live != null) option.value = (Boolean) live;
     }
 }

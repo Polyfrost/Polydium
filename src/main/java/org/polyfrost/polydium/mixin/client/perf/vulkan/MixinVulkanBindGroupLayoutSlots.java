@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 26.2 && < 26.3 {
 /*import com.mojang.blaze3d.vulkan.VulkanBindGroupLayout;
 import org.polyfrost.polydium.client.perf.VulkanDynamicState;
@@ -16,7 +18,7 @@ public abstract class MixinVulkanBindGroupLayoutSlots implements VulkanLayoutSlo
     public abstract List<VulkanBindGroupLayout.Entry> entries();
 
     @Unique
-    private int[] polydium$slots;
+    private int @Nullable [] polydium$slots;
 
     @Override
     public int[] polydium$slots() {

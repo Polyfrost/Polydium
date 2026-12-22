@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.punchy;
 
+import org.jspecify.annotations.Nullable;
+
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -20,7 +22,7 @@ public class MixinPunchyMixOptionCache {
     @Unique
     private static final int POLYDIUM$SLOTS = 8;
     @Unique
-    private static Set<String> polydium$activeOptions;
+    private static @Nullable Set<String> polydium$activeOptions;
     @Unique
     private static long polydium$activeCheckedAt;
     @Unique

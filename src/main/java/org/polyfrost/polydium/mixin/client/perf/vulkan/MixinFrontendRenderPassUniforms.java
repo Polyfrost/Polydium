@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan;
 
+import org.jspecify.annotations.Nullable;
+
 import org.polyfrost.lint.annotations.AllowInjector;
 
 //? if >= 1.21.8 {
@@ -97,7 +99,7 @@ public abstract class MixinFrontendRenderPassUniforms implements TextureList.Bin
     private boolean polydium$settingPipeline;
 
     @Unique
-    private CompiledRenderPipeline polydium$requestedPipeline;
+    private @Nullable CompiledRenderPipeline polydium$requestedPipeline;
 
     @Unique
     private boolean polydium$tracksBackend() {
@@ -233,7 +235,7 @@ public abstract class MixinFrontendRenderPassUniforms {
     private boolean polydium$sameValue;
 
     @Unique
-    private RenderPipeline polydium$pipeline;
+    private @Nullable RenderPipeline polydium$pipeline;
 
     @Unique
     private boolean polydium$samePipeline;

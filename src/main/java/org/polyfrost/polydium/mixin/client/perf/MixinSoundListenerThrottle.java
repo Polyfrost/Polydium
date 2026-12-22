@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
 import org.polyfrost.polydium.client.PolydiumToggles;
 
 //? if >= 1.21.1 {
@@ -21,7 +23,7 @@ public class MixinSoundListenerThrottle {
     private static final long POLYDIUM$MIN_INTERVAL_NANOS = 5_000_000L;
 
     @Unique
-    private ListenerTransform polydium$sentTransform;
+    private @Nullable ListenerTransform polydium$sentTransform;
     @Unique
     private long polydium$sentNanos;
 

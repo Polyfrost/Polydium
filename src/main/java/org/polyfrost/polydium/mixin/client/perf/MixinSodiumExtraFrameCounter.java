@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import org.polyfrost.polydium.client.perf.FrameStats;
@@ -32,7 +34,7 @@ public abstract class MixinSodiumExtraFrameCounter {
     private double cachedPointOnePercentLowFps;
 
     @Unique
-    private FrameStats polydium$stats;
+    private @Nullable FrameStats polydium$stats;
     @Unique
     private long polydium$lastRead;
     @Unique
@@ -73,13 +75,13 @@ public abstract class MixinSodiumExtraFrameCounter {
 
     @WrapMethod(method = "onFrame", remap = false, require = 0)
     private void polydium$sample(Operation<Void> original) {
-        if (!this.polydium$readsSeen && !this.polydium$readsHooked) {
+        FrameStats stats = this.polydium$stats;
+        if (stats == null || (!this.polydium$readsSeen && !this.polydium$readsHooked)) {
             original.call();
             return;
         }
 
         long now = System.nanoTime();
-        FrameStats stats = this.polydium$stats;
         if (now - this.polydium$lastRead >= IDLE_NANOS) {
             stats.pause();
             return;

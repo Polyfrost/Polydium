@@ -7,7 +7,9 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/^* See {@link MixinGlPassDepthClear}: notes which depth texture a color view's framebuffer was made with. ^/
+/^*
+ * See {@link MixinGlPassDepthClear}: notes which depth texture a color view's framebuffer was made with.
+ ^/
 @Mixin(targets = "com.mojang.blaze3d.opengl.GlTextureView")
 public abstract class MixinGlPassDepthClearView {
     @Inject(method = "createFbo", at = @At("RETURN"), require = 0)

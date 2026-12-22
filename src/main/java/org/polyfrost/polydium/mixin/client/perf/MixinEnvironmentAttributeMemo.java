@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 1.21.11 {
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -16,20 +18,21 @@ public class MixinEnvironmentAttributeMemo {
     private Object newValue;
 
     @Unique
-    private Object polydium$memoLast;
+    private @Nullable Object polydium$memoLast;
     @Unique
-    private Object polydium$memoNew;
+    private @Nullable Object polydium$memoNew;
     @Unique
     private float polydium$memoPartialTick;
     @Unique
-    private Object polydium$memoResult;
+    private @Nullable Object polydium$memoResult;
 
     @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @WrapMethod(method = "get")
     private Object polydium$inline$memoGet(EnvironmentAttribute<?> attribute, float partialTicks, Operation<Object> original) {
         Object next = this.newValue;
-        if (next != null && next == this.polydium$memoNew && this.lastValue == this.polydium$memoLast && partialTicks == this.polydium$memoPartialTick) {
-            return this.polydium$memoResult;
+        Object memo = this.polydium$memoResult;
+        if (memo != null && next != null && next == this.polydium$memoNew && this.lastValue == this.polydium$memoLast && partialTicks == this.polydium$memoPartialTick) {
+            return memo;
         }
         Object result = original.call(attribute, partialTicks);
         this.polydium$memoLast = this.lastValue;

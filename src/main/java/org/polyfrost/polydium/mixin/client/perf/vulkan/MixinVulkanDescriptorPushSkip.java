@@ -79,9 +79,11 @@ public abstract class MixinVulkanDescriptorPushSkip implements VulkanPassPool.Re
     @Final
     protected HashMap<String, Object> textures;
 
+    @SuppressWarnings("NullAway.Init") // polydium$pollSlots sets it when the pass is created
     @Unique
     private Object[] polydium$uniformSlots;
 
+    @SuppressWarnings("NullAway.Init") // polydium$pollSlots sets it when the pass is created
     @Unique
     private Object[] polydium$textureSlots;
 

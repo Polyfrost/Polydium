@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.wwaypoints;
 
+import org.jspecify.annotations.Nullable;
+
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import org.spongepowered.asm.mixin.Mixin;
@@ -12,7 +14,7 @@ import java.util.Map;
 @Mixin(targets = "com.wwaypoints.client.util.ClientDimensionUtils", remap = false)
 public class MixinClientDimensionUtils {
     @Unique
-    private static Map.Entry<String, String> polydium$last;
+    private static Map.@Nullable Entry<String, String> polydium$last;
 
     @WrapMethod(method = "canonicalize", remap = false)
     private static String polydium$reuseLast(String raw, Operation<String> original) {

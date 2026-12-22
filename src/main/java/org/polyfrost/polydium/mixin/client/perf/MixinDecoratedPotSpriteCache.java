@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 26.1 && < 26.3 {
 /*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -30,10 +32,10 @@ public abstract class MixinDecoratedPotSpriteCache {
     private final Map<SpriteId, Pair<RenderType, TextureAtlasSprite>> polydium$sides = new HashMap<>();
 
     @Unique
-    private SpriteId polydium$lastId;
+    private @Nullable SpriteId polydium$lastId;
 
     @Unique
-    private Pair<RenderType, TextureAtlasSprite> polydium$lastSide;
+    private @Nullable Pair<RenderType, TextureAtlasSprite> polydium$lastSide;
 
     @WrapOperation(method = "submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;IILnet/minecraft/world/level/block/entity/PotDecorations;I)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/resources/model/sprite/SpriteId;renderType(Ljava/util/function/Function;)Lnet/minecraft/client/renderer/rendertype/RenderType;"))
     private RenderType polydium$cachedRenderType(SpriteId id, Function<?, RenderType> factory, Operation<RenderType> original) {
@@ -50,7 +52,8 @@ public abstract class MixinDecoratedPotSpriteCache {
     @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @WrapOperation(method = "submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;IILnet/minecraft/world/level/block/entity/PotDecorations;I)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/resources/model/sprite/SpriteGetter;get(Lnet/minecraft/client/resources/model/sprite/SpriteId;)Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;"))
     private TextureAtlasSprite polydium$cachedSprite(SpriteGetter sprites, SpriteId id, Operation<TextureAtlasSprite> original) {
-        return id == this.polydium$lastId ? this.polydium$lastSide.getSecond() : original.call(sprites, id);
+        Pair<RenderType, TextureAtlasSprite> side = this.polydium$lastSide;
+        return side != null && id == this.polydium$lastId ? side.getSecond() : original.call(sprites, id);
     }
 }
 *///?} else if >= 1.21.10 && < 26.1 {

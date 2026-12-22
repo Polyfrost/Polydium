@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 1.21.11 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -13,7 +15,7 @@ import org.polyfrost.lint.annotations.AllowInjector;
 public class MixinGizmoCollectorCacheTemporary {
     @AllowInjector.OriginalCall(reason = "Returns the cached collector; the ThreadLocal lookup it replaces is the cost")
     @WrapOperation(method = "<init>", at = @At(value = "INVOKE", target = "Ljava/lang/ThreadLocal;get()Ljava/lang/Object;"))
-    private Object polydium$cachedCollector(ThreadLocal<?> collector, Operation<Object> original) {
+    private @Nullable Object polydium$cachedCollector(ThreadLocal<?> collector, Operation<Object> original) {
         return GizmoCollectorCache.get(collector);
     }
 

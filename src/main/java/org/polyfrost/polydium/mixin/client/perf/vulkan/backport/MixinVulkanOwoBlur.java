@@ -1,5 +1,6 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan.backport;
 
+import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
@@ -43,9 +44,11 @@ public class MixinVulkanOwoBlur {
                 original.call(label, mainRenderTarget, fogBuffer, dynamicTransforms, indexBuffer, indexType, segStart, i);
             }
 
-            RenderSystem.getDevice().createCommandEncoder().copyTextureToTexture(
-                    mainRenderTarget.getColorTexture(), OwoVulkan.blurInput().getColorTexture(), 0, 0, 0, 0, 0, mainRenderTarget.width, mainRenderTarget.height
-            );
+            GpuTexture color = mainRenderTarget.getColorTexture();
+            GpuTexture blurred = OwoVulkan.blurInput().getColorTexture();
+            if (color != null && blurred != null) {
+                RenderSystem.getDevice().createCommandEncoder().copyTextureToTexture(color, blurred, 0, 0, 0, 0, 0, mainRenderTarget.width, mainRenderTarget.height);
+            }
             original.call(label, mainRenderTarget, fogBuffer, dynamicTransforms, indexBuffer, indexType, i, i + 1);
             segStart = i + 1;
         }

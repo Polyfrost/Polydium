@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 26.3 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -16,7 +18,7 @@ import org.polyfrost.lint.annotations.AllowInjector;
 @Mixin(Entity.class)
 public abstract class MixinEntityCullBoxMemo implements CullBoxMemo {
     @Unique
-    private AABB polydium$memoBase;
+    private @Nullable AABB polydium$memoBase;
     @Unique
     private long polydium$memoDx;
     @Unique
@@ -24,7 +26,7 @@ public abstract class MixinEntityCullBoxMemo implements CullBoxMemo {
     @Unique
     private long polydium$memoDz;
     @Unique
-    private AABB polydium$memoBox;
+    private @Nullable AABB polydium$memoBox;
 
     @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @Override
@@ -35,14 +37,16 @@ public abstract class MixinEntityCullBoxMemo implements CullBoxMemo {
         long bx = Double.doubleToRawLongBits(dx);
         long by = Double.doubleToRawLongBits(dy);
         long bz = Double.doubleToRawLongBits(dz);
-        if (base != this.polydium$memoBase || bx != this.polydium$memoDx || by != this.polydium$memoDy || bz != this.polydium$memoDz) {
-            this.polydium$memoBox = base.move(dx, dy, dz);
+        AABB box = this.polydium$memoBox;
+        if (box == null || base != this.polydium$memoBase || bx != this.polydium$memoDx || by != this.polydium$memoDy || bz != this.polydium$memoDz) {
+            box = base.move(dx, dy, dz);
+            this.polydium$memoBox = box;
             this.polydium$memoBase = base;
             this.polydium$memoDx = bx;
             this.polydium$memoDy = by;
             this.polydium$memoDz = bz;
         }
-        return this.polydium$memoBox;
+        return box;
     }
 
     //? if >= 26.3 {

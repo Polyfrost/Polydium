@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 26.2 {
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.client.renderer.rendertype.PreparedRenderType;
@@ -36,7 +38,7 @@ import net.minecraft.client.renderer.RenderType;
 @Mixin(RenderType.class)
 public abstract class MixinOutlineScissorRenderType {
     @Unique
-    private static Matrix4f polydium$outlineModelView;
+    private static @Nullable Matrix4f polydium$outlineModelView;
 
     @Shadow
     public abstract boolean isOutline();
