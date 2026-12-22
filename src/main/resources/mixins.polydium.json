@@ -257,7 +257,12 @@
     //? if iris && >= 26.3
     "client.perf.iris.MixinIrisShaderSourceLocale",
     //? if iris && >= 26.3 && < 26.4 {
-    /*"client.perf.iris.MixinIrisAmdPipelineLibraries",
+    /*"client.perf.iris.IrisRenderTargetsAccessor",
+    "client.perf.iris.MixinIrisAmdPipelineLibraries",
+    "client.perf.iris.MixinIrisMixedSizeFramebuffer",
+    "client.perf.iris.MixinIrisMixedSizeGroups",
+    "client.perf.iris.MixinIrisMixedSizePass",
+    "client.perf.iris.MixinIrisMixedSizeVulkanPass",
     "client.perf.iris.MixinIrisTerrainShaderPhases",
     "client.perf.iris.MixinIrisVkProtectionCrash",
     "client.perf.iris.MixinIrisVkProtectionReset",
