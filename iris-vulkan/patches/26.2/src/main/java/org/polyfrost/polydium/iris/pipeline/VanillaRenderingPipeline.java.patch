@@ -9,3 +9,13 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/VanillaRendering
  import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
  import it.unimi.dsi.fastutil.objects.Object2ObjectMaps;
  import net.caffeinemc.mods.sodium.client.render.chunk.vertex.format.ChunkMeshFormats;
+@@ -30,6 +30,9 @@ public class VanillaRenderingPipeline implements WorldRenderingPipeline {
+ 		WorldRenderingSettings.INSTANCE.setVoxelizeLightBlocks(false);
+ 		WorldRenderingSettings.INSTANCE.setBreaksAnisotropy(false);
+ 		WorldRenderingSettings.INSTANCE.setBlockTypeIds(Object2ObjectMaps.emptyMap());
++		WorldRenderingSettings.INSTANCE.setBlockStateIds(null);
++		WorldRenderingSettings.INSTANCE.setEntityIds(null);
++		WorldRenderingSettings.INSTANCE.setItemIds(null);
+ 	}
+ 
+ 	@Override

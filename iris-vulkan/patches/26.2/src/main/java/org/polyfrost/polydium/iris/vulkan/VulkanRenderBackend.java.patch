@@ -23,6 +23,15 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanRenderBacken
  import org.polyfrost.polydium.iris.Iris;
  import org.polyfrost.polydium.iris.backend.ComputePipeline;
  import org.polyfrost.polydium.iris.backend.GraphicsShader;
+@@ -81,7 +81,7 @@ public class VulkanRenderBackend implements RenderBackend {
+ 		}
+ 	}
+ 
+-	private VulkanShaderCache getShaderCache() {
++	VulkanShaderCache getShaderCache() {
+ 		if (this.shaderCache == null) {
+ 			this.shaderCache = new VulkanShaderCache(VulkanCommandBridge.getDevice().vkDevice());
+ 		}
 @@ -135,6 +135,15 @@ public class VulkanRenderBackend implements RenderBackend {
  		this.synchronization.sync(stage, reads, writes);
  	}

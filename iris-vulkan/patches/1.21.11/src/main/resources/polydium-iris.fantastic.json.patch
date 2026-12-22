@@ -2,7 +2,7 @@ diff --git a/src/main/resources/polydium-iris.fantastic.json b/src/main/resource
 new file mode 100644
 --- /dev/null
 +++ b/src/main/resources/polydium-iris.fantastic.json
-@@ -0,0 +1,20 @@
+@@ -0,0 +1,21 @@
 +{
 +  "required": true,
 +  "minVersion": "0.8",
@@ -15,6 +15,7 @@ new file mode 100644
 +    "MixinLevelRenderer",
 +    "MixinParticleFeatureRenderer",
 +    "MixinParticlesRenderState",
++    "MixinQuadParticleRenderState",
 +    "MixinStationaryItemParticle",
 +    "MixinTerrainParticle"
 +  ],
