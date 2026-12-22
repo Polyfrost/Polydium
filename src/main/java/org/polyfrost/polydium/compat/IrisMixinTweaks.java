@@ -20,6 +20,7 @@ import org.spongepowered.asm.util.Annotations;
 
 import java.util.List;
 
+@SuppressWarnings("PreferKotlin") // rewrites Iris mixins while Mixin reads their configs
 public final class IrisMixinTweaks implements MixinCanceller, MixinAnnotationAdjuster {
     private static final String COMPAT_PACKAGE = "org.polyfrost.polydium.mixin.client.perf.iris.";
     private static final boolean IRIS = FabricLoader.getInstance().isModLoaded("iris");
