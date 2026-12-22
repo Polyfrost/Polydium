@@ -1012,8 +1012,10 @@
     "client.perf.MixinGuiItemBakeTick",
     //? if >= 1.21.8
     "client.perf.MixinGuiItemBakeSlot",
-    //? if >= 26.1
+    //? if >= 26.1 {
     "client.perf.MixinGuiItemBakeAtlas",
+    "client.perf.MixinDynamicAtlasAllocator",
+    //?}
     //? if >= 1.21.8
     "client.perf.MixinGuiItemGlint",
     //? if >= 1.21.8

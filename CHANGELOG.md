@@ -26,6 +26,7 @@
 - Less terrain memory cleanup work at high frame rates on Minecraft 26.1 and newer
 - Name tags, signs and other text in the world take less CPU time to draw on Minecraft 1.21.11 and newer
 - Less driver work for terrain on OpenGL and fewer repeated bindings on Vulkan on Minecraft 1.21.11 and 26.1
+- Drawing items in the HUD and menus takes less CPU time on Minecraft 26.1 and newer
 - Faster startup with No Chat Reports
 - Fixed PacketFixer leaking a small memory buffer for every packet
 - Less work with HealthIndicators, GeckoLib, ViaFabricPlus, Locator Heads, Not Enough Animations and JourneyMap
