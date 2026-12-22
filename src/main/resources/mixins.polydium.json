@@ -1200,6 +1200,7 @@
     "client.perf.detailarmorbar.MixinDetailArmorBarEnchantmentCache",
     //? if >= 1.21.11 {
     "client.perf.capes.MixinCapesProfileCheckCache",
+    "client.perf.capes.MixinCapesStillCape",
     "client.perf.orbital.MixinOrbitalNullifiedProfiles",
     "client.perf.orbital.MixinOrbitalProfileStackTrace",
     "client.perf.totemcounter.MixinTotemCounterFrameCount",
