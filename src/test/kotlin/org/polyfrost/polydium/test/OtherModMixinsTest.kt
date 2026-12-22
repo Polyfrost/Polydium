@@ -1,8 +1,6 @@
 package org.polyfrost.polydium.test
 
 import com.google.gson.JsonParser
-import net.minecraft.SharedConstants
-import net.minecraft.server.Bootstrap
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -23,9 +21,6 @@ import java.nio.file.Path
 class OtherModMixinsTest {
     @Test
     fun `mixins apply with the mods they target`() {
-        SharedConstants.tryDetectVersion()
-        Bootstrap.bootStrap()
-
         val targets = targets()
         assertTrue(targets.isNotEmpty())
         val failures = targets.mapNotNull { target ->
