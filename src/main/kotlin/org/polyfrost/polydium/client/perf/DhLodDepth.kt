@@ -285,7 +285,6 @@ object DhLodDepth {
         val current = glTexture
         if (id != glId || current == null || current.getWidth(0) != width || current.getHeight(0) != height) {
             glTextureView?.close()
-            @Suppress("INFERRED_INVISIBLE_RETURN_TYPE_WARNING") // only a null of that type is passed
             //? if >= 26.4 {
             val texture = object : GlTexture(absent(), GpuTexture.USAGE_TEXTURE_BINDING, "Distant Horizons depth", GpuFormat.D32_FLOAT, width, height, 1, 1, id, absent()) {
             //?} else if >= 26.2 {
