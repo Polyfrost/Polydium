@@ -24,13 +24,29 @@ public abstract class MixinBlockListAsyncFetch {
         throw new AssertionError();
     }
 
+    //? if >= 26.2 {
+    @Shadow
+    private boolean canMakeRequest() {
+        throw new AssertionError();
+    }
+    //?} else {
+    /*@Shadow
+    private boolean canMakeBlockListRequest() {
+        throw new AssertionError();
+    }
+    *///?}
+
     @Unique
     private final AtomicBoolean polydium$fetching = new AtomicBoolean();
 
     @Inject(method = "isBlockedPlayer", at = @At("HEAD"), cancellable = true)
     private void polydium$fetchInBackground(UUID player, CallbackInfoReturnable<Boolean> cir) {
         if (this.blockList != null) return;
-        if (this.polydium$fetching.compareAndSet(false, true)) {
+        //? if >= 26.2 {
+        boolean canFetch = this.canMakeRequest();
+        //?} else
+        /*boolean canFetch = this.canMakeBlockListRequest();*/
+        if (canFetch && this.polydium$fetching.compareAndSet(false, true)) {
             Thread.ofVirtual().name("Polydium Block List Fetch").start(() -> {
                 try {
                     Set<UUID> fetched = this.fetchBlockList();
