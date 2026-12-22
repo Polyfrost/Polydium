@@ -56,7 +56,7 @@ object ShineVulkan {
     @JvmStatic fun createRenderPass(device: VulkanDevice, target: RenderTarget): VulkanRenderPass {
         val bloom = Shine.call(Shine.SOURCE_TARGET) as RenderTarget?
         val rim = Shine.call(Shine.MASK_TARGET) as RenderTarget?
-        val colorView = target.colorTextureView ?: throw IllegalStateException("The terrain target has no color texture")
+        val colorView = target.colorTextureView ?: error("The terrain target has no color texture")
         val bloomView = bloom?.colorTextureView
         val rimView = rim?.colorTextureView
         val depthView = target.depthTextureView
@@ -89,7 +89,7 @@ object ShineVulkan {
                     (x + REGION_WIDTH).toDouble(), (y + REGION_HEIGHT).toDouble(), (z + REGION_LENGTH).toDouble())
             }
         } catch (t: Throwable) {
-            throw RuntimeException(t)
+            throw IllegalStateException("Shine call failed", t)
         }
 
         var slice = slice
@@ -317,7 +317,7 @@ object ShineVulkan {
     }
 
     @JvmStatic private fun replace(shader: String, target: String, replacement: String): String {
-        if (!shader.contains(target)) throw IllegalStateException("Shine Vulkan terrain patch: missing '$target'")
+        check(shader.contains(target)) { "Shine Vulkan terrain patch: missing '$target'" }
         return shader.replace(target, replacement)
     }
 
@@ -363,7 +363,7 @@ object ShineVulkan {
             try {
                 return handle.invokeExact()
             } catch (t: Throwable) {
-                throw RuntimeException(t)
+                throw IllegalStateException("Shine call failed", t)
             }
         }
 
@@ -371,7 +371,7 @@ object ShineVulkan {
             try {
                 handle.invokeExact(value)
             } catch (t: Throwable) {
-                throw RuntimeException(t)
+                throw IllegalStateException("Shine call failed", t)
             }
         }
     }

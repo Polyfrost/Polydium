@@ -1,9 +1,7 @@
 package org.polyfrost.polydium.vulkan.compat
 
 class SurfaceException : Exception {
-    constructor(message: String) : super(message) {
-    }
+    constructor(message: String) : super(message)
 
-    constructor(cause: Throwable) : super(cause) {
-    }
+    constructor(cause: Throwable) : super(cause)
 }

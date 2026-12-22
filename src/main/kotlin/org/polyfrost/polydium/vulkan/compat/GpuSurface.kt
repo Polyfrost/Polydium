@@ -13,7 +13,7 @@ open class GpuSurface(private val backend: GpuSurfaceBackend) : AutoCloseable {
 
     override fun close() {
         if (this.hasImageAcquired) {
-            throw IllegalStateException("Cannot close a surface while it is acquired")
+            error("Cannot close a surface while it is acquired")
         } else {
             this.backend.close()
         }
@@ -27,7 +27,7 @@ open class GpuSurface(private val backend: GpuSurfaceBackend) : AutoCloseable {
     @Throws(SurfaceException::class)
     fun configure(config: Configuration) {
         if (this.hasImageAcquired) {
-            throw IllegalStateException("Cannot configure a surface while it is acquired")
+            error("Cannot configure a surface while it is acquired")
         } else if (!this.supportedPresentModes().contains(config.presentMode)) {
             throw SurfaceException("Surface does not support present mode ${config.presentMode} (supported: ${this.supportedPresentModes()})")
         } else {
@@ -38,7 +38,7 @@ open class GpuSurface(private val backend: GpuSurfaceBackend) : AutoCloseable {
 
     fun releaseSwapchain() {
         if (this.hasImageAcquired) {
-            throw IllegalStateException("Cannot release a surface while it is acquired")
+            error("Cannot release a surface while it is acquired")
         } else {
             this.backend.releaseSwapchain()
         }
@@ -55,9 +55,9 @@ open class GpuSurface(private val backend: GpuSurfaceBackend) : AutoCloseable {
     @Throws(SurfaceException::class)
     fun acquireNextTexture() {
         if (this.hasImageAcquired) {
-            throw IllegalStateException("Cannot acquire a surface while it is already acquired")
+            error("Cannot acquire a surface while it is already acquired")
         } else if (this.currentConfiguration.isEmpty) {
-            throw IllegalStateException("Cannot acquire an unconfigured surface")
+            error("Cannot acquire an unconfigured surface")
         } else {
             this.backend.acquireNextTexture()
             this.hasImageAcquired = true
@@ -65,19 +65,20 @@ open class GpuSurface(private val backend: GpuSurfaceBackend) : AutoCloseable {
         }
     }
 
+    @Suppress("ThrowsCount") // each misuse gets its own message
     fun blitFromTexture(commandEncoder: CommandEncoderBackend, textureView: GpuTextureView) {
         if (commandEncoder.isInRenderPass()) {
-            throw IllegalStateException("Close the existing render pass before presenting with a command encoder")
+            error("Close the existing render pass before presenting with a command encoder")
         } else if (!textureView.texture().format.hasColorAspect()) {
-            throw IllegalStateException("Cannot present a non-color texture!")
+            error("Cannot present a non-color texture!")
         } else if ((textureView.texture().usage() and 2) == 0) {
-            throw IllegalStateException("Color texture must have USAGE_COPY_SRC to presented to the screen")
+            error("Color texture must have USAGE_COPY_SRC to presented to the screen")
         } else if (textureView.texture().depthOrLayers > 1) {
             throw UnsupportedOperationException("Textures with multiple depths or layers are not yet supported for presentation")
         } else if (!this.hasImageAcquired) {
-            throw IllegalStateException("Cannot present to an unacquired surface")
+            error("Cannot present to an unacquired surface")
         } else if (this.hasBlittedTexture) {
-            throw IllegalStateException("Already blitted to this frame!")
+            error("Already blitted to this frame!")
         } else {
             this.backend.blitFromTexture(commandEncoder, textureView)
             this.hasBlittedTexture = true
@@ -86,9 +87,9 @@ open class GpuSurface(private val backend: GpuSurfaceBackend) : AutoCloseable {
 
     fun present() {
         if (!this.hasImageAcquired) {
-            throw IllegalStateException("Cannot present to a surface if it isn't acquired")
+            error("Cannot present to a surface if it isn't acquired")
         } else if (!this.hasBlittedTexture) {
-            throw IllegalStateException("Must blit to surface before presenting!")
+            error("Must blit to surface before presenting!")
         } else {
             this.backend.present()
             this.hasImageAcquired = false
@@ -116,7 +117,7 @@ open class GpuSurface(private val backend: GpuSurfaceBackend) : AutoCloseable {
                     }
                 }
 
-                throw IllegalStateException("No supported presentation mode was found")
+                error("No supported presentation mode was found")
             }
         }
     }

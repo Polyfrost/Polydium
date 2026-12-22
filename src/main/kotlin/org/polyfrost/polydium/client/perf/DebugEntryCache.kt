@@ -152,7 +152,7 @@ object DebugEntryCache {
                 } else {
                     displayer.addToGroup(kind.uncheckedCast<Identifier>(), value.uncheckedCast<Collection<String>>())
                 }
-            i += 2
+                i += 2
             }
         }
         *///?}
@@ -160,7 +160,8 @@ object DebugEntryCache {
         companion object {
             private val PRIORITY = Any()
 
-            private val REGULAR = Any()
+            //? if < 26.4
+            //private val REGULAR = Any()
         }
     }
 }

@@ -67,7 +67,7 @@ object AsyncParticlesVulkan {
     object Synchronization {
         @JvmStatic fun waitFence(submitIndex: Long) {
             if (!encoder().awaitSubmitCompletion(submitIndex, 5000000000L))
-                throw IllegalStateException("Timeout waiting for GPU particle slot submit: $submitIndex")
+                error("Timeout waiting for GPU particle slot submit: $submitIndex")
         }
     }
 
@@ -97,7 +97,7 @@ object AsyncParticlesVulkan {
                 val allocationPointer = stack.callocPointer(1)
                 val result = Vma.vmaCreateBuffer(VulkanDevice.current().vma(), bufferInfo, allocationInfo, bufferPointer, allocationPointer, null)
                 if (result != VK10.VK_SUCCESS)
-                    throw IllegalStateException("vmaCreateBuffer failed for GPU particle buffer: $result")
+                    error("vmaCreateBuffer failed for GPU particle buffer: $result")
                 buffer.id = bufferPointer.get(0)
                 buffer.allocation = allocationPointer.get(0)
                 buffer.size = size

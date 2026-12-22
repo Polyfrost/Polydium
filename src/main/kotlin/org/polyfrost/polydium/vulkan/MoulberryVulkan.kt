@@ -50,8 +50,10 @@ import org.lwjgl.vulkan.VK12
 import org.lwjgl.vulkan.VkCommandBuffer
 import org.lwjgl.vulkan.VkQueryPoolCreateInfo
 import org.polyfrost.polydium.compat.Mods
+import org.polyfrost.polydium.vulkan.compat.GpuDeviceLossException
 import org.polyfrost.polydium.vulkan.compat.GpuFormat
 
+@Suppress("FunctionNaming") // the plugin points the mods' GlStateManager calls at functions of the same name
 object MoulberryVulkan {
     private val VIEWS: MutableList<GpuTextureView?> = ArrayList()
     private val IDS = Object2IntOpenHashMap<GpuTextureView>()
@@ -147,7 +149,7 @@ object MoulberryVulkan {
         val vertexBytes = ((d.totalVtxCount.invoke(drawData) as Int).toLong()) * (d.sizeOfImDrawVert.invoke() as Int)
         val indexBytes = ((d.totalIdxCount.invoke(drawData) as Int).toLong()) * drawIdxSize
         if (vertexBytes >= Int.MAX_VALUE || indexBytes >= Int.MAX_VALUE) {
-            throw IllegalStateException("ImGui draw data too large: $vertexBytes vertex bytes, $indexBytes index bytes")
+            error("ImGui draw data too large: $vertexBytes vertex bytes, $indexBytes index bytes")
         }
 
         var vertexHost = m.vertexHost
@@ -188,7 +190,7 @@ object MoulberryVulkan {
         }
         encoder.writeToBuffer(indexBuffer.slice(0L, indexBytes), indexHost)
 
-        val uniforms = m.uniforms ?: throw IllegalStateException("$mod drew ImGui before setting it up")
+        val uniforms = m.uniforms ?: error("$mod drew ImGui before setting it up")
         val displayX = d.displayPosX.invoke(drawData) as Float
         val displayY = d.displayPosY.invoke(drawData) as Float
         m.setupUniforms(uniforms, encoder, displayX, displayY, d.displaySizeX.invoke(drawData) as Float, d.displaySizeY.invoke(drawData) as Float)
@@ -200,7 +202,7 @@ object MoulberryVulkan {
         val linear = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
         val nearest = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST)
         var last = -1L
-        val pass = encoder.createRenderPass({ "$mod ImGui Render Pass" }, target.colorTextureView!!, OptionalInt.of(0))
+        val pass = encoder.createRenderPass({ "$mod ImGui Render Pass" }, target.colorTextureView ?: error("The ImGui target has no color texture"), OptionalInt.of(0))
         try {
             pass.setPipeline(Pipelines.IMGUI)
             pass.setVertexBuffer(0, vertexBuffer)
@@ -366,8 +368,9 @@ object MoulberryVulkan {
                 try {
                     pipelineExt = Class.forName("com.moulberry.axiom.hooks.RenderPipelineExt")
                     axiomCullFront = MethodHandles.publicLookup().findVirtual(pipelineExt, "axiom\$isCullFrontFaces", MethodType.methodType(Boolean::class.java))
-                } catch (e: ReflectiveOperationException) {
-                    if (e is IllegalAccessException) throw e
+                } catch (ignored: ClassNotFoundException) {
+                    pipelineExt = Void::class.java
+                } catch (ignored: NoSuchMethodException) {
                     pipelineExt = Void::class.java
                 }
                 axiomPipelineExt = pipelineExt
@@ -402,7 +405,7 @@ object MoulberryVulkan {
             depthBuffer = buffer
         }
         val encoder = device.createCommandEncoder()
-        val depth = boundDepth?.depthTexture ?: throw IllegalStateException("Axiom read depth without a bound depth target")
+        val depth = boundDepth?.depthTexture ?: error("Axiom read depth without a bound depth target")
         encoder.copyTextureToBuffer(depth, buffer, 0L, {}, 0, x, y, width, height)
         XaeroVulkan.finish()
         val view = encoder.mapBuffer(buffer.slice(0L, bytes), true, false)
@@ -420,18 +423,25 @@ object MoulberryVulkan {
         val bytes = 4L * width * height
         val buffer = device.createBuffer({ "Axiom depth readback" }, GpuBuffer.USAGE_COPY_DST or GpuBuffer.USAGE_MAP_READ, bytes)
         val encoder = device.createCommandEncoder()
-        encoder.copyTextureToBuffer((target as RenderTarget).depthTexture!!, buffer, 0L, {
-            try {
-                val view = encoder.mapBuffer(buffer.slice(0L, bytes), true, false)
+        encoder.copyTextureToBuffer((target as RenderTarget).depthTexture ?: error("The target has no depth texture"), buffer, 0L, object : VulkanCommandEncoder.LossAwareCallback {
+            override fun run() {
                 try {
-                    val pixels = FloatArray(width * height)
-                    view.data().asFloatBuffer().get(pixels)
-                    future.complete(pixels)
+                    val view = encoder.mapBuffer(buffer.slice(0L, bytes), true, false)
+                    try {
+                        val pixels = FloatArray(width * height)
+                        view.data().asFloatBuffer().get(pixels)
+                        future.complete(pixels)
+                    } finally {
+                        view.close()
+                    }
                 } finally {
-                    view.close()
+                    buffer.close()
                 }
-            } finally {
+            }
+
+            override fun onDeviceLost() {
                 buffer.close()
+                future.completeExceptionally(GpuDeviceLossException("Vulkan device lost before Axiom depth readback completed"))
             }
         }, 0, x, y, width, height)
         return future
@@ -560,10 +570,10 @@ object MoulberryVulkan {
                         lookup.findStaticGetter(Class.forName("com.moulberry.flashback.Flashback"), "EXPORT_JOB", job),
                         lookup.findVirtual(job, "getSettings", MethodType.methodType(settings)),
                         lookup.findVirtual(settings, "projection", MethodType.methodType(Class.forName("com.moulberry.flashback.combo_options.ExportProjection"))))
-                } catch (e: ClassNotFoundException) {
+                } catch (ignored: ClassNotFoundException) {
                     noExportProjection = true
                     return true
-                } catch (e: NoSuchMethodException) {
+                } catch (ignored: NoSuchMethodException) {
                     noExportProjection = true
                     return true
                 }
@@ -579,7 +589,7 @@ object MoulberryVulkan {
     @JvmStatic private fun virtualOr(lookup: MethodHandles.Lookup, owner: Class<*>, name: String, want: MethodType, old: MethodType): MethodHandle {
         try {
             return lookup.findVirtual(owner, name, want)
-        } catch (e: NoSuchMethodException) {
+        } catch (ignored: NoSuchMethodException) {
             return MethodHandles.explicitCastArguments(lookup.findVirtual(owner, name, old), want.insertParameterTypes(0, owner))
         }
     }
@@ -766,7 +776,7 @@ object MoulberryVulkan {
                 identity = uniform
             }
 
-            val pass = encoder.createRenderPass({ "${this.name} composite" }, composite.colorTextureView!!, OptionalInt.of(0))
+            val pass = encoder.createRenderPass({ "${this.name} composite" }, composite.colorTextureView ?: error("The composite target has no color texture"), OptionalInt.of(0))
             try {
                 pass.setPipeline(Pipelines.COMPOSITE)
                 pass.setUniform("UBO", uniform)
@@ -876,7 +886,7 @@ object MoulberryVulkan {
             val clip = MethodType.methodType(Void.TYPE, vec4, Int::class.java, Int::class.java)
             this.cmdClipRect = try {
                 lookup.findVirtual(type, "getCmdListCmdBufferClipRect", clip)
-            } catch (e: NoSuchMethodException) {
+            } catch (ignored: NoSuchMethodException) {
                 MethodHandles.permuteArguments(lookup.findVirtual(type, "getCmdListCmdBufferClipRect",
                     MethodType.methodType(Void.TYPE, Int::class.java, Int::class.java, vec4)), clip.insertParameterTypes(0, type), 0, 2, 3, 1)
             }

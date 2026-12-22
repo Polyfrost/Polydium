@@ -27,7 +27,7 @@ object SodiumExtraMac {
     @JvmStatic fun enabled(): Boolean {
         try {
             return IS_ENABLED != null && (IS_ENABLED.invokeExact() as Boolean)
-        } catch (t: Throwable) {
+        } catch (ignored: Throwable) {
             return false
         }
     }

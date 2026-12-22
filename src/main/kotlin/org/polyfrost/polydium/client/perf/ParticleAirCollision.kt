@@ -54,6 +54,7 @@ object ParticleAirCollision {
     private const val TYPE_EDGE = 2
     private const val TYPE_CORNER = 3
 
+    @Suppress("CyclomaticComplexMethod") // one pass over every shape type, split up it would allocate or repeat lookups
     @JvmStatic fun collide(level: Level, context: CollisionContext, box: AABB, movement: Vec3, memo: Memo?): Vec3? {
         //? if < 26.4 {
         /*if (level.isDebug)

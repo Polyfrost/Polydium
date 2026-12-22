@@ -300,7 +300,7 @@ object SkyFarPlane {
             return MethodHandles.filterReturnValue(
                 lookup.findStatic(manager, "getInstance", MethodType.methodType(manager)),
                 lookup.findVirtual(manager, "getActiveSkyboxes", MethodType.methodType(List::class.java)))
-        } catch (e: ReflectiveOperationException) {
+        } catch (ignored: ReflectiveOperationException) {
             return null
         }
     }
@@ -319,7 +319,7 @@ object SkyFarPlane {
                 if (i == 0) lookup.findStatic(mod, "isEnabled", MethodType.methodType(Boolean::class.java))
                 else MethodHandles.filterReturnValue(otherCategory, lookup.findGetter(other, OVERFLOW_UNHOOKED_SKY[i - 1], Boolean::class.java))
             }
-        } catch (e: ReflectiveOperationException) {
+        } catch (ignored: ReflectiveOperationException) {
             return null
         }
     }
@@ -364,7 +364,7 @@ object SkyFarPlane {
                 }
             }
             return false
-        } catch (e: Throwable) {
+        } catch (ignored: Throwable) {
             return true
         }
     }
@@ -380,7 +380,7 @@ object SkyFarPlane {
                 }
             }
             return true
-        } catch (e: Throwable) {
+        } catch (ignored: Throwable) {
             return false
         }
     }
@@ -419,7 +419,7 @@ object SkyFarPlane {
             .withColorTargetState(source.colorTargetState ?: ColorTargetState.DEFAULT)
             *///?}
             .withShaderDefine(define)
-            .withVertexBinding(0, source.getVertexFormatBinding(0)!!)
+            .withVertexBinding(0, source.getVertexFormatBinding(0) ?: error("${source.location} has no vertex format"))
             .withPrimitiveTopology(source.primitiveTopology)
             .withPolygonMode(source.polygonMode)
             .withCull(source.isCull)
@@ -438,7 +438,7 @@ object SkyFarPlane {
                 Optional.of(source.uniforms),
                 /^? if >= 26.1 {^/
                 Optional.of(source.colorTargetState),
-                Optional.of(if (keepDepth) source.depthStencilState!! else DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false)),
+                Optional.of(if (keepDepth) source.depthStencilState ?: error("${source.location} has no depth state") else DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false)),
                 Optional.of(source.polygonMode),
                 Optional.of(source.isCull),
                 /^?} else {^/
@@ -753,7 +753,7 @@ object SkyFarPlane {
         }
         val main = Minecraft.getInstance().gameRenderer.mainRenderTarget()
         if (color !== main.colorTextureView || depth !== main.depthTextureView) {
-            throw IllegalStateException("The deferred sky draws into another target than the main pass")
+            error("The deferred sky draws into another target than the main pass")
         }
         return host
     }

@@ -45,7 +45,7 @@ abstract class VulkanGpuBuffer(private val vkBuffer: Long, usage: Int, size: Lon
             if (!this.closed) {
                 this.closed = true
                 if (this.mappingRefCount != 0) {
-                    throw IllegalStateException("Attempt to close a mapped buffer")
+                    error("Attempt to close a mapped buffer")
                 } else {
                     this.device.createCommandEncoder().queueForDestroy(this)
                 }
@@ -53,43 +53,25 @@ abstract class VulkanGpuBuffer(private val vkBuffer: Long, usage: Int, size: Lon
         }
 
         override fun map(offset: Long, length: Long, read: Boolean, write: Boolean): VkMappedView {
-            if (this.isClosed()) {
-                throw IllegalStateException("Buffer already closed")
-            } else if (!read && !write) {
-                throw IllegalArgumentException("At least read or write must be true")
-            } else if (read && (this.usage() and 1) == 0) {
-                throw IllegalStateException("Buffer is not readable")
-            } else if (write && (this.usage() and 2) == 0) {
-                throw IllegalStateException("Buffer is not writable")
-            } else if (offset + length > this.size()) {
-                throw IllegalArgumentException(
-                    "Cannot map more data than this buffer can hold (attempting to map " +
-                        length +
-                        " bytes at offset " +
-                        offset +
-                        " from " +
-                        this.size() +
-                        " size buffer)"
-                )
-            } else if (length > 2147483647L) {
-                throw IllegalArgumentException("Mapping buffer slice larger than 2GB is not supported")
-            } else if (offset >= 0L && length >= 0L) {
-                this.mappingRefCount++
-                val stack = MemoryStack.stackPush()
+            check(!this.isClosed()) { "Buffer already closed" }
+            require(read || write) { "At least read or write must be true" }
+            check(!read || (this.usage() and 1) != 0) { "Buffer is not readable" }
+            check(!write || (this.usage() and 2) != 0) { "Buffer is not writable" }
+            require(offset + length <= this.size()) {
+                "Cannot map more data than this buffer can hold (attempting to map $length bytes at offset $offset from ${this.size()} size buffer)"
+            }
+            require(length <= 2147483647L) { "Mapping buffer slice larger than 2GB is not supported" }
+            require(offset >= 0L && length >= 0L) { "Offset or length must be positive integer values" }
 
-                val var10: VkMappedView
-                try {
-                    val pointer = stack.callocPointer(1)
-                    VulkanUtils.crashIfFailure(this.device, Vma.vmaMapMemory(this.device.vma(), this.vmaAllocation, pointer), "Failed to map buffer")
-                    val byteBuffer = MemoryUtil.memByteBuffer(pointer.get(0) + offset, length.toInt())
-                    var10 = VkMappedView(this.slice(offset, length), byteBuffer, Unmap())
-                } finally {
-                    stack.close()
-                }
-
-                return var10
-            } else {
-                throw IllegalArgumentException("Offset or length must be positive integer values")
+            this.mappingRefCount++
+            val stack = MemoryStack.stackPush()
+            try {
+                val pointer = stack.callocPointer(1)
+                VulkanUtils.crashIfFailure(this.device, Vma.vmaMapMemory(this.device.vma(), this.vmaAllocation, pointer), "Failed to map buffer")
+                val byteBuffer = MemoryUtil.memByteBuffer(pointer.get(0) + offset, length.toInt())
+                return VkMappedView(this.slice(offset, length), byteBuffer, Unmap())
+            } finally {
+                stack.close()
             }
         }
 

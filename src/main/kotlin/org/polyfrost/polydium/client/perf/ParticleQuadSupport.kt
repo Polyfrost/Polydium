@@ -83,7 +83,7 @@ object ParticleQuadSupport {
                     }
                 }
             }
-        } catch (t: Throwable) {
+        } catch (ignored: Throwable) {
             return false
         }
         return sodium

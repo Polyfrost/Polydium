@@ -54,7 +54,7 @@ class VulkanPipelineCache {
         use.lock()
         try {
             if (this.deviceClosed) {
-                throw IllegalStateException("Vulkan device is closed")
+                error("Vulkan device is closed")
             }
             return compile.get()
         } finally {
@@ -148,9 +148,9 @@ class VulkanPipelineCache {
             }
             val blob = Arrays.copyOfRange(bytes, CRC_SIZE, bytes.size)
             return if (valid(blob)) blob else null
-        } catch (e: IOException) {
+        } catch (ignored: IOException) {
             return null
-        } catch (e: RuntimeException) {
+        } catch (ignored: RuntimeException) {
             return null
         }
     }

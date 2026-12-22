@@ -169,7 +169,7 @@ open class VulkanCommandEncoder(private val device: VulkanDevice) : CommandEncod
         if (current != null) {
             return current
         } else if (this.currentRenderPass != null) {
-            throw IllegalStateException("Cannot start command buffer while inside RenderPass")
+            error("Cannot start command buffer while inside RenderPass")
         } else {
             val commandBuffer = this.allocateAndBeginTransientCommandBuffer()
             this.currentCommandBuffer = commandBuffer
@@ -193,7 +193,7 @@ open class VulkanCommandEncoder(private val device: VulkanDevice) : CommandEncod
         val commandBuffer = this.currentCommandBuffer
         if (commandBuffer != null || initCommandBuffer != null) {
             if (this.currentRenderPass != null) {
-                throw IllegalStateException("Cannot end command buffer while inside RenderPass")
+                error("Cannot end command buffer while inside RenderPass")
             } else {
                 if (initCommandBuffer != null) {
                     val stack = MemoryStack.stackPush()
@@ -219,7 +219,7 @@ open class VulkanCommandEncoder(private val device: VulkanDevice) : CommandEncod
 
     fun waitSemaphore(vkSemaphore: Long, value: Long, stageMask: Long) {
         if (this.currentRenderPass != null) {
-            throw IllegalStateException("Cannot add semaphore operation while inside RenderPass")
+            error("Cannot add semaphore operation while inside RenderPass")
         } else {
             this.endCommandBuffer()
             this.submissionBuilder.waitSemaphore(vkSemaphore, value, stageMask)
@@ -228,7 +228,7 @@ open class VulkanCommandEncoder(private val device: VulkanDevice) : CommandEncod
 
     fun execute(commandBuffer: VkCommandBuffer) {
         if (this.currentRenderPass != null) {
-            throw IllegalStateException("Cannot execute command buffer while inside RenderPass")
+            error("Cannot execute command buffer while inside RenderPass")
         } else {
             this.endCommandBuffer()
             this.submissionBuilder.executeCommands(commandBuffer)
@@ -237,7 +237,7 @@ open class VulkanCommandEncoder(private val device: VulkanDevice) : CommandEncod
 
     fun signalSemaphore(vkSemaphore: Long, value: Long, stageMask: Long) {
         if (this.currentRenderPass != null) {
-            throw IllegalStateException("Cannot add semaphore operation while inside RenderPass")
+            error("Cannot add semaphore operation while inside RenderPass")
         } else {
             this.endCommandBuffer()
             this.submissionBuilder.signalSemaphore(vkSemaphore, value, stageMask)
@@ -265,7 +265,7 @@ open class VulkanCommandEncoder(private val device: VulkanDevice) : CommandEncod
         this.currentSubmitIndex++
         if (!this.awaitSubmitCompletion(this.currentSubmitIndex - MAX_SUBMITS_IN_FLIGHT, 5000000000L)) {
             val checkpoints = this.device.checkpointExtension().retrieveCheckpoints(false)
-            throw IllegalStateException("5s timeout reached when waiting for VK semaphore: ${VulkanUtils.formatCheckpoints(checkpoints)}")
+            error("5s timeout reached when waiting for VK semaphore: ${VulkanUtils.formatCheckpoints(checkpoints)}")
         } else {
             this.currentCommandPool().reset()
             this.destroyQueue.rotate()
@@ -297,7 +297,7 @@ open class VulkanCommandEncoder(private val device: VulkanDevice) : CommandEncod
         this.currentDescriptorPool = pool
         val set = pool.allocateSet(setLayout)
         if (set == 0L) {
-            throw IllegalStateException("Failed to allocate descriptor set from new pool")
+            error("Failed to allocate descriptor set from new pool")
         }
 
         return set
@@ -337,7 +337,7 @@ open class VulkanCommandEncoder(private val device: VulkanDevice) : CommandEncod
 
             val vkRenderArea = VkRect2D.calloc(stack)
 
-            val renderArea = descriptor.renderArea ?: throw IllegalStateException("Render pass has no render area")
+            val renderArea = descriptor.renderArea ?: error("Render pass has no render area")
 
             vkRenderArea.extent().set(renderArea.width, renderArea.height)
             vkRenderArea.offset().set(renderArea.x, renderArea.y)
@@ -420,7 +420,7 @@ open class VulkanCommandEncoder(private val device: VulkanDevice) : CommandEncod
     fun submitRenderPass() {
         val renderPass = this.currentRenderPass
         if (renderPass == null) {
-            throw IllegalStateException("Cannot submit a renderpass if one hasn't been started!")
+            error("Cannot submit a renderpass if one hasn't been started!")
         } else {
             VulkanRendering.endRendering(this.device, this.commandBuffer())
             this.device.instance().debug().endDebugGroup(this.commandBuffer())

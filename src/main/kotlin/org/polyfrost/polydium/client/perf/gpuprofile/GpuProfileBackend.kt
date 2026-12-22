@@ -87,9 +87,9 @@ internal object GpuProfileBackend {
             val instance = api.getMethod("getInstance").invoke(null)
 
             return if (java.lang.Boolean.TRUE == api.getMethod("isShaderPackInUse").invoke(instance)) "in use" else "off"
-        } catch (error: ReflectiveOperationException) {
+        } catch (ignored: ReflectiveOperationException) {
             return "unknown"
-        } catch (error: LinkageError) {
+        } catch (ignored: LinkageError) {
             return "unknown"
         }
     }

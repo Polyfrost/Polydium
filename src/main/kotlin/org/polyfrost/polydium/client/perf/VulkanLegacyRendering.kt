@@ -228,7 +228,7 @@ object VulkanLegacyRendering {
             this.current = if (this.free.isEmpty()) this.createPool() else this.free.removeLong(this.free.size - 1)
             val set = this.allocateSet(setLayout)
             if (set == 0L) {
-                throw IllegalStateException("Failed to allocate descriptor set from new pool")
+                error("Failed to allocate descriptor set from new pool")
             }
             return set
         }

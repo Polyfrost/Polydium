@@ -122,7 +122,7 @@ open class VulkanDevice(private val defaultShaderSource: ShaderSource, private v
             HintsAndWorkarounds(false, false),
             physicalDevice.deviceType()
         )
-        val graphicsQueueFamily = physicalDevice.graphicsQueueFamilyAndIndex() ?: throw IllegalStateException("The device has no graphics queue")
+        val graphicsQueueFamily = physicalDevice.graphicsQueueFamilyAndIndex() ?: error("The device has no graphics queue")
 
         val computeQueueFamily = physicalDevice.computeQueueFamilyAndIndex()
         val transferQueueFamily = physicalDevice.transferQueueFamilyAndIndex()
@@ -390,10 +390,10 @@ open class VulkanDevice(private val defaultShaderSource: ShaderSource, private v
 
     fun presentTexture(texture: GpuTextureView) {
         if (this.commandEncoder.isInRenderPass()) {
-            throw IllegalStateException("Close the existing render pass before presenting with a command encoder")
+            error("Close the existing render pass before presenting with a command encoder")
         }
 
-        val surface = this.surface ?: throw IllegalStateException("The device has no surface")
+        val surface = this.surface ?: error("The device has no surface")
         val iconified = Minecraft.getInstance().window.isIconified
         if (iconified != this.wasIconified) {
             this.wasIconified = iconified
@@ -443,7 +443,7 @@ open class VulkanDevice(private val defaultShaderSource: ShaderSource, private v
     override fun presentFrame() {
         this.commandEncoder.closeLeakedRenderPass()
         this.commandEncoder.submit()
-        val surface = this.surface ?: throw IllegalStateException("The device has no surface")
+        val surface = this.surface ?: error("The device has no surface")
         if (surface.isAcquired()) {
             surface.present()
         }
@@ -492,7 +492,7 @@ open class VulkanDevice(private val defaultShaderSource: ShaderSource, private v
     companion object {
         @JvmField var active: VulkanDevice? = null
 
-        @JvmStatic fun current(): VulkanDevice = active ?: throw IllegalStateException("The Vulkan backend isn't running")
+        @JvmStatic fun current(): VulkanDevice = active ?: error("The Vulkan backend isn't running")
 
         private val LOGGER = LogUtils.getLogger()
         private val RESERVED_SAMPLER = Pattern.compile("\\bsampler\\b")

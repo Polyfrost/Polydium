@@ -214,7 +214,7 @@ object VulkanPrompt {
         val expected: String?
         try {
             expected = if (Files.exists(file)) Files.readString(file).trim() else null
-        } catch (e: IOException) {
+        } catch (ignored: IOException) {
             return
         }
         val requested = requestedBackend(preference)
@@ -323,7 +323,7 @@ object VulkanPrompt {
                 dir = (if (xdg != null && !xdg.isBlank()) Path.of(xdg) else Path.of(home, ".config")).resolve("polydium")
             }
             return listOf(dir.resolve(name), local)
-        } catch (e: RuntimeException) {
+        } catch (ignored: RuntimeException) {
             return listOf(local)
         }
     }

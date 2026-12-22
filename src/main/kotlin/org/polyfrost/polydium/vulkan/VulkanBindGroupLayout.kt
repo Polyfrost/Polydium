@@ -10,8 +10,7 @@ import org.lwjgl.vulkan.VkDescriptorSetLayoutCreateInfo
 import org.lwjgl.vulkan.VkDescriptorSetLayoutBinding.Buffer
 
 @JvmRecord data class VulkanBindGroupLayout(val handle: Long, val entries: List<Entry>, val slots: IntArray) {
-    constructor(handle: Long, entries: List<Entry>) : this(handle, entries, VulkanDynamicState.slots(entries)) {
-    }
+    constructor(handle: Long, entries: List<Entry>) : this(handle, entries, VulkanDynamicState.slots(entries))
 
     @JvmRecord data class Entry(val type: VulkanBindGroupEntryType, val name: String, val texelBufferFormat: GpuFormat?)
 

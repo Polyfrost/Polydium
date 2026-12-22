@@ -24,7 +24,7 @@ object PushConstantCall {
             }
             return Linker.nativeLinker().downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG,
                 ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_LONG))
-        } catch (throwable: Throwable) {
+        } catch (ignored: Throwable) {
             return null
         }
     }
@@ -45,7 +45,7 @@ object PushConstantCall {
         try {
             CALL.invokeExact(target, commandBuffer.address(), layout, stageFlags, offset, values.remaining(), MemoryUtil.memAddress(values))
             return true
-        } catch (throwable: Throwable) {
+        } catch (ignored: Throwable) {
             failed = true
             return false
         }

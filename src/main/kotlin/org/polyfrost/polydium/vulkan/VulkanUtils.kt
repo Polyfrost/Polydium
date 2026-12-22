@@ -43,7 +43,7 @@ object VulkanUtils {
                 }
                 throw loss
             } else {
-                throw IllegalStateException(error)
+                error(error)
             }
         }
     }

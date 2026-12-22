@@ -44,8 +44,9 @@ internal class ReopenedMainPass internal constructor(private val target: RenderT
 
         this.real = null
 
-        for (i in this.groups.indices)
+        repeat(this.groups.size) {
             open.popDebugGroup()
+        }
 
         open.close()
     }
@@ -57,14 +58,15 @@ internal class ReopenedMainPass internal constructor(private val target: RenderT
             return open
 
         if (this.closed)
-            throw IllegalStateException("Can't use a closed render pass")
+            error("Can't use a closed render pass")
 
-        val color = this.target.colorTextureView ?: throw IllegalStateException("The main target has no color texture")
+        val color = this.target.colorTextureView ?: error("The main target has no color texture")
         //? if >= 26.4 {
         open = RenderSystem.getDevice().createCommandEncoder().createRenderPass({ "Main" }, RenderPassLayouts.COLOR_DEPTH, color, Optional.empty(), this.target.depthTextureView, OptionalDouble.empty())
 
-        for (i in 0 until this.subpass)
+        repeat(this.subpass) {
             open.nextSubpass()
+        }
         //?} else
         //open = RenderSystem.getDevice().createCommandEncoder().createRenderPass({ "Main" }, color, Optional.empty(), this.target.depthTextureView, OptionalDouble.empty())
 

@@ -37,6 +37,7 @@ object UniversalCraftVulkan {
         VulkanDevice.current().createCommandEncoder().clearDepthTexture(texture, depth)
     }
 
+    @Suppress("LongParameterList") // UniversalCraft's own signature
     @JvmStatic fun copyBufferToTexture(
         source: GpuBuffer, sourceOffset: Long, sourceSize: Long, sourceX: Int, sourceY: Int, sourceWidth: Int, sourceHeight: Int,
         destination: GpuTexture, destinationX: Int, destinationY: Int, copyWidth: Int, copyHeight: Int, mipLevel: Int, arrayLayer: Int

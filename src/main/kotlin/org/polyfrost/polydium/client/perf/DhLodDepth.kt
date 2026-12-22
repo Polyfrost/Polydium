@@ -144,9 +144,9 @@ object DhLodDepth {
                 lookup.findGetter(result, "payload", Any::class.java),
                 lookup.findVirtual(unsafe, "getWrappedMcObject", MethodType.methodType(Any::class.java))
             )
-        } catch (e: ReflectiveOperationException) {
+        } catch (ignored: ReflectiveOperationException) {
             return null
-        } catch (e: LinkageError) {
+        } catch (ignored: LinkageError) {
             return null
         }
     }
@@ -185,7 +185,7 @@ object DhLodDepth {
         try {
             val proxy = RENDER_PROXY.uncheckedCast<MethodHandle>().invoke()
             return if (proxy == null) null else (ENGINE.uncheckedCast<MethodHandle>().invoke(proxy) as Enum<*>).name
-        } catch (e: Throwable) {
+        } catch (ignored: Throwable) {
             return null
         }
     }
@@ -268,7 +268,7 @@ object DhLodDepth {
                 return if (SUCCESS.uncheckedCast<MethodHandle>().invoke(result) as Boolean) glView(PAYLOAD.uncheckedCast<MethodHandle>().invoke(result) as Int, main) else null
             }
             return null
-        } catch (e: Throwable) {
+        } catch (ignored: Throwable) {
             return null
         }
     }

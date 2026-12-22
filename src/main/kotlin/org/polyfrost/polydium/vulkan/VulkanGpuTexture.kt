@@ -32,8 +32,7 @@ class VulkanGpuTexture : GpuTexture, Destroyable {
         height: Int,
         depthOrLayers: Int,
         mipLevels: Int
-    ) : this(device, usage, label, textureFormat, VulkanConst.toGpuFormat(textureFormat), width, height, depthOrLayers, mipLevels) {
-    }
+    ) : this(device, usage, label, textureFormat, VulkanConst.toGpuFormat(textureFormat), width, height, depthOrLayers, mipLevels)
 
     constructor(
         device: VulkanDevice,
@@ -44,8 +43,7 @@ class VulkanGpuTexture : GpuTexture, Destroyable {
         height: Int,
         depthOrLayers: Int,
         mipLevels: Int
-    ) : this(device, usage, label, if (format.hasColorAspect()) TextureFormat.RGBA8 else TextureFormat.DEPTH32, format, width, height, depthOrLayers, mipLevels) {
-    }
+    ) : this(device, usage, label, if (format.hasColorAspect()) TextureFormat.RGBA8 else TextureFormat.DEPTH32, format, width, height, depthOrLayers, mipLevels)
 
     private constructor(
         device: VulkanDevice,
@@ -132,7 +130,7 @@ class VulkanGpuTexture : GpuTexture, Destroyable {
     fun removeViews() {
         this.views--
         if (this.views < 0) {
-            throw IllegalStateException("Too many views removed from texture")
+            error("Too many views removed from texture")
         } else {
             if (this.closed && this.views == 0) {
                 this.device.createCommandEncoder().queueForDestroy(this)

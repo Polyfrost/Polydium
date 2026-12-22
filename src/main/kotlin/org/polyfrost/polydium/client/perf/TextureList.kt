@@ -30,7 +30,7 @@ class TextureList(private val textures: Array<PreparedRenderType.Texture>) : Abs
         val textures = this.textures
         for (index in textures.indices) {
             val texture = textures[index]
-            if (texture.name() === name && texture.textureView() === view && texture.sampler() === sampler) {
+            if (texture.name() == name && texture.textureView() === view && texture.sampler() === sampler) {
                 return this.bindings[index]
             }
         }

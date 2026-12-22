@@ -22,6 +22,7 @@ class DebugTextCache {
         return copy
     }
 
+    @Suppress("AvoidReferentialEquality") // finds the very line the game built from its FPS string
     fun put(lines: List<String>, level: Any, chunk: Long, flags: Int, now: Long, fps: String?) {
         this.lines = ArrayList(lines)
         if (!this.level.refersTo(level)) {
@@ -32,15 +33,7 @@ class DebugTextCache {
         this.at = now
         this.fpsIndex = -1
         if (fps != null) {
-            var i = 0
-            val size = lines.size
-            while (i < size) {
-                if (lines[i] === fps) {
-                    this.fpsIndex = i
-                    break
-                }
-                i++
-            }
+            this.fpsIndex = lines.indexOfFirst { it === fps }
         }
     }
 

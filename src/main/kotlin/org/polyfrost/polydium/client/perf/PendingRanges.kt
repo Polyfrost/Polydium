@@ -74,7 +74,7 @@ class PendingRanges {
         @JvmStatic fun main(args: Array<String>) {
             val random = Random(if (args.size > 0) java.lang.Long.parseLong(args[0]) else 1L)
             var checks = 0L
-            for (sequence in 0 until 50_000) {
+            repeat(50_000) {
                 val sorted = PendingRanges()
                 val linear = LongArrayList()
                 var op = 0
@@ -82,7 +82,7 @@ class PendingRanges {
                 while (op < ops) {
                     val target = randomRange(random)
                     val source = if (random.nextBoolean()) randomRange(random) else null
-                    for (query in 0 until 4) {
+                    repeat(4) {
                         val probe = randomRange(random)
                         check(sorted.overlaps(probe[0], probe[1], probe[2]) == linearOverlaps(linear, probe), "overlap differs from the linear scan")
                         checks++

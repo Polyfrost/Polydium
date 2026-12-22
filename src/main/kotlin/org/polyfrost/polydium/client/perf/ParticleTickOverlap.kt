@@ -126,8 +126,9 @@ object ParticleTickOverlap {
         pendingFutures = deferred
         pending = engine.uncheckedCast<Finisher>()
         val profiler = Profiler.get()
-        for (i in deferred.indices)
+        repeat(deferred.size) {
             profiler.pop()
+        }
         return Collections.emptyIterator()
     }
 

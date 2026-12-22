@@ -5,8 +5,7 @@ package org.polyfrost.polydium.vulkan.compat
 import java.util.Optional
 
 @JvmRecord data class ColorTargetState(val blendFunction: Optional<BlendFunction>, val writeMask: Int) {
-  constructor(blendFunction: BlendFunction) : this(Optional.of(blendFunction), 15) {
-  }
+  constructor(blendFunction: BlendFunction) : this(Optional.of(blendFunction), 15)
 
   fun writeRed(): Boolean = (this.writeMask and 1) != 0
 

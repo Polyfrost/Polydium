@@ -31,7 +31,7 @@ interface CullingHead {
                     c = c.superclass
                 }
                 return true
-            } catch (e: LinkageError) {
+            } catch (ignored: LinkageError) {
                 return false
             }
         }

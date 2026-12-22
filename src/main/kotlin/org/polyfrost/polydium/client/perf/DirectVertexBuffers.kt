@@ -51,7 +51,7 @@ object DirectVertexBuffers {
         try {
             val info = ClassInfo.forName(mixin)
             return info != null && info.isInterface
-        } catch (t: Throwable) {
+        } catch (ignored: Throwable) {
             return false
         }
     }
@@ -79,7 +79,7 @@ object DirectVertexBuffers {
                     return false
                 }
             }
-        } catch (t: Throwable) {
+        } catch (ignored: Throwable) {
             return false
         }
         return sodium

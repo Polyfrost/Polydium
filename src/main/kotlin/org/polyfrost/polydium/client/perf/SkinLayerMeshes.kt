@@ -54,7 +54,7 @@ object SkinLayerMeshes {
             }
             val data = POLYGONS.invokeExact(mesh) as FloatArray?
             return if (data != null && data.size % QUAD_FLOATS == 0) data else null
-        } catch (t: Throwable) {
+        } catch (ignored: Throwable) {
             return null
         }
     }
@@ -62,7 +62,7 @@ object SkinLayerMeshes {
     @JvmStatic fun cubes(mesh: Any): List<*> {
         try {
             return CUBES.uncheckedCast<MethodHandle>().invokeExact(mesh) as List<*>
-        } catch (t: Throwable) {
+        } catch (ignored: Throwable) {
             return listOf<Any>()
         }
     }

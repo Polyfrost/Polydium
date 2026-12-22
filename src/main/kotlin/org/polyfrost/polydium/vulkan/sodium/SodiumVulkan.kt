@@ -265,7 +265,7 @@ object SodiumVulkan {
                     pass.setUniform(SssVulkan.UNIFORM, saturation)
                 }
                 if (!SODIUM_08) {
-                    pass.setUniform("u_SectionTimeInfo", sectionTimeInfo ?: throw IllegalStateException("Sodium has no section time buffer"))
+                    pass.setUniform("u_SectionTimeInfo", sectionTimeInfo ?: error("Sodium has no section time buffer"))
                 }
                 //? if >= 26.1 {
                 val lightmap = Minecraft.getInstance().gameRenderer.lightmap()

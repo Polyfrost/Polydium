@@ -46,7 +46,7 @@ class GlslCompiler : AutoCloseable {
         if (cached != null) {
             try {
                 return IntermediaryShaderModule.createFromSpirv(filename, cached, vertex)
-            } catch (e: ShaderCompileException) {
+            } catch (ignored: ShaderCompileException) {
                 MemoryUtil.memFree(cached)
             }
         }
@@ -150,8 +150,7 @@ class GlslCompiler : AutoCloseable {
     }
 
     private fun texelFormat(pipeline: RenderPipeline, uniform: RenderPipeline.UniformDescription): GpuFormat {
-        // a texel buffer uniform always has a texture format
-        return if (pipeline.location.namespace == "sodium") GpuFormat.R32_SINT else VulkanConst.toGpuFormat(uniform.textureFormat()!!)
+        return if (pipeline.location.namespace == "sodium") GpuFormat.R32_SINT else VulkanConst.toGpuFormat(uniform.textureFormat() ?: error("${uniform.name()} has no texture format"))
     }
 
     companion object {

@@ -14,6 +14,7 @@ import com.mojang.renderpearl.api.commands.GpuQueryPool
 import org.lwjgl.vulkan.VK12
 import org.lwjgl.vulkan.VkCommandBuffer
 import org.polyfrost.polydium.client.perf.VulkanSync
+import org.polyfrost.polydium.client.perf.uncheckedCast
 
 internal class PoolStamps internal constructor(size: Int) : GpuStamps {
     private val pools: Array<GpuQueryPool?>
@@ -49,10 +50,13 @@ internal class PoolStamps internal constructor(size: Int) : GpuStamps {
         encoder = device.createCommandEncoder()
     }
 
+    // the constructor fills every slot
+    private fun pool(index: Int): GpuQueryPool = pools[index].uncheckedCast()
+
     override fun write(query: Int, context: Any?) {
         val index = query / GpuStamps.POOL_SIZE
         val local = query % GpuStamps.POOL_SIZE
-        val pool = pools[index]!! // the constructor fills every slot
+        val pool = pool(index)
 
         if (context is RenderPass)
             context.writeTimestamp(pool, local)
@@ -68,7 +72,7 @@ internal class PoolStamps internal constructor(size: Int) : GpuStamps {
         var vkPool = vkPools[index]
 
         if (vkPool == 0L) {
-            vkPool = (pools[index] as VulkanQueryPool).vkQueryPool()
+            vkPool = pools[index].uncheckedCast<VulkanQueryPool>().vkQueryPool()
             vkPools[index] = vkPool
         }
 
@@ -76,8 +80,7 @@ internal class PoolStamps internal constructor(size: Int) : GpuStamps {
         VulkanSync.writeTimestamp(buffer, ALL_COMMANDS, vkPool, query)
     }
 
-    // the constructor fills every slot
-    override fun read(first: Int, count: Int, nanos: LongArray): Boolean = GpuStamps.readPools(first, count, nanos, validBits, nanosPerTick) { pool, query, n -> pools[pool]!!.getValues(query, n) }
+    override fun read(first: Int, count: Int, nanos: LongArray): Boolean = GpuStamps.readPools(first, count, nanos, validBits, nanosPerTick) { pool, query, n -> pool(pool).getValues(query, n) }
 
     override fun close() {
         for (pool in pools) {

@@ -972,7 +972,7 @@ object OcclusionCuller {
         DONE_BANDS.set(0)
         NEXT_BAND.set(0)
 
-        for (helper in QUEUED_HELPERS.get() + 1 until REPROJECT_BANDS) {
+        repeat(REPROJECT_BANDS - 1 - QUEUED_HELPERS.get()) {
             QUEUED_HELPERS.incrementAndGet()
             ForkJoinPool.commonPool().execute(CLAIM_BANDS)
         }

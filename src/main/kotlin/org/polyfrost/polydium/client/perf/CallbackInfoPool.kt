@@ -14,9 +14,9 @@ object CallbackInfoPool {
     @JvmStatic private fun cancelledHandle(): VarHandle? {
         try {
             return MethodHandles.privateLookupIn(CallbackInfo::class.java, MethodHandles.lookup()).findVarHandle(CallbackInfo::class.java, "cancelled", Boolean::class.java)
-        } catch (e: ReflectiveOperationException) {
+        } catch (ignored: ReflectiveOperationException) {
             return null
-        } catch (e: RuntimeException) {
+        } catch (ignored: RuntimeException) {
             return null
         }
     }

@@ -24,12 +24,12 @@ object ItemBoundsCache {
     private const val MAX_ENTRIES = 4096
     private val BOUNDS: MutableMap<Key, AABB> = HashMap()
     private val PROBE = Key()
-    private var fabricBroken = false
-    //? if < 26.1 {
-    /*private val SODIUM = FabricLoader.getInstance().isModLoaded("sodium")
-    *///?}
+    //? if < 26.4
+    //private var fabricBroken = false
+    //? if < 26.1
+    //private val SODIUM = FabricLoader.getInstance().isModLoaded("sodium")
 
-    @Suppress("USELESS_IS_CHECK") // the interface is only there when Fabric's renderer API is installed
+    @Suppress("USELESS_IS_CHECK", "FunctionOnlyReturningConstant", "UnusedParameter") // only older versions have layers that need the check
     @JvmStatic fun isPlainLayer(layer: ItemStackRenderState.LayerRenderState): Boolean {
         //? if >= 26.4 {
         return true
@@ -55,7 +55,7 @@ object ItemBoundsCache {
             }
             return mesh == null || mesh.size() == 0
             //?}
-        } catch (e: LinkageError) {
+        } catch (ignored: LinkageError) {
             fabricBroken = true
             return false
         }

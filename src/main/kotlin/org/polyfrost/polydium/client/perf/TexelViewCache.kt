@@ -11,7 +11,7 @@ fun interface TexelViewCache {
     fun `polydium$texelViews`(): Views
 
     class Views {
-        private val views = LongArray(MAX_VIEWS * 4)
+        private val entries = LongArray(MAX_VIEWS * 4)
         private var count = 0
 
         fun reuse(info: VkBufferViewCreateInfo, view: LongBuffer): Boolean {
@@ -28,8 +28,8 @@ fun interface TexelViewCache {
         fun find(offset: Long, range: Long, format: Int): Long {
             for (i in 0 until this.count) {
                 val base = i * 4
-                if (this.views[base] == offset && this.views[base + 1] == range && this.views[base + 2] == format.toLong()) {
-                    return this.views[base + 3]
+                if (this.entries[base] == offset && this.entries[base + 1] == range && this.entries[base + 2] == format.toLong()) {
+                    return this.entries[base + 3]
                 }
             }
             return 0L
@@ -40,16 +40,16 @@ fun interface TexelViewCache {
                 return false
             }
             val base = this.count++ * 4
-            this.views[base] = offset
-            this.views[base + 1] = range
-            this.views[base + 2] = format.toLong()
-            this.views[base + 3] = view
+            this.entries[base] = offset
+            this.entries[base + 1] = range
+            this.entries[base + 2] = format.toLong()
+            this.entries[base + 3] = view
             return true
         }
 
         fun destroy(device: VkDevice) {
             for (i in 0 until this.count) {
-                VK10.vkDestroyBufferView(device, this.views[i * 4 + 3], null)
+                VK10.vkDestroyBufferView(device, this.entries[i * 4 + 3], null)
             }
             this.count = 0
         }

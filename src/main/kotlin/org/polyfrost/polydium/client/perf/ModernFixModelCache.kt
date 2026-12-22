@@ -27,9 +27,9 @@ object ModernFixModelCache {
             }
             val map = Class.forName("org.embeddedt.modernfix.dynresources.BlockStateModelMap")
             return MethodHandles.publicLookup().findStatic(map, "resetCache", MethodType.methodType(Void.TYPE))
-        } catch (e: ReflectiveOperationException) {
+        } catch (ignored: ReflectiveOperationException) {
             return null
-        } catch (e: LinkageError) {
+        } catch (ignored: LinkageError) {
             return null
         }
     }

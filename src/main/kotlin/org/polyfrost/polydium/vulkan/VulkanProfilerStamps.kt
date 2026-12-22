@@ -10,7 +10,6 @@ import org.polyfrost.polydium.client.perf.gpuprofile.GpuStamps
 class VulkanProfilerStamps(size: Int) : GpuStamps {
     private val device = VulkanDevice.current()
 
-    // the constructor fills every slot
     private val pools: Array<VulkanQueryPool?>
     private val nanosPerTick: Double
     private val validBits: Int
@@ -30,13 +29,16 @@ class VulkanProfilerStamps(size: Int) : GpuStamps {
         nanosPerTick = device.getDeviceInfo().timestampPeriod.toDouble()
     }
 
+    // the constructor fills every slot
+    private fun pool(index: Int): VulkanQueryPool = pools[index].uncheckedCast()
+
     override fun write(query: Int, context: Any?) {
-        VulkanSync.writeTimestamp(context.uncheckedCast<VkCommandBuffer>(), ALL_COMMANDS, pools[query / GpuStamps.POOL_SIZE]!!.vkQueryPool(), query % GpuStamps.POOL_SIZE)
+        VulkanSync.writeTimestamp(context.uncheckedCast<VkCommandBuffer>(), ALL_COMMANDS, pool(query / GpuStamps.POOL_SIZE).vkQueryPool(), query % GpuStamps.POOL_SIZE)
     }
 
     override fun accepts(context: Any?): Boolean = context is VkCommandBuffer
 
-    override fun read(first: Int, count: Int, nanos: LongArray): Boolean = GpuStamps.readPools(first, count, nanos, validBits, nanosPerTick) { pool, query, n -> pools[pool]!!.getValues(query, n) }
+    override fun read(first: Int, count: Int, nanos: LongArray): Boolean = GpuStamps.readPools(first, count, nanos, validBits, nanosPerTick) { pool, query, n -> pool(pool).getValues(query, n) }
 
     override fun recycle(first: Int, count: Int) {
         var start = 0
@@ -45,7 +47,7 @@ class VulkanProfilerStamps(size: Int) : GpuStamps {
             val query = first + start
 
             chunk = GpuStamps.chunk(query, count - start, GpuStamps.POOL_SIZE)
-            VK12.vkResetQueryPool(device.vkDevice(), pools[query / GpuStamps.POOL_SIZE]!!.vkQueryPool(), query % GpuStamps.POOL_SIZE, chunk)
+            VK12.vkResetQueryPool(device.vkDevice(), pool(query / GpuStamps.POOL_SIZE).vkQueryPool(), query % GpuStamps.POOL_SIZE, chunk)
             start += chunk
         }
     }

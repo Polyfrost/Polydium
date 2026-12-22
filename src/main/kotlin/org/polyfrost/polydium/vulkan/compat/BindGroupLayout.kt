@@ -18,21 +18,15 @@ class BindGroupLayout private constructor(private val samplers: List<String>, pr
         }
 
         fun withUniform(name: String, type: UniformType): Builder {
-            if (type == UniformType.TEXEL_BUFFER) {
-                throw IllegalArgumentException("Cannot use texel buffer without specifying texture format")
-            } else {
-                this.uniforms.add(UniformDescription(name, type))
-                return this
-            }
+            require(type != UniformType.TEXEL_BUFFER) { "Cannot use texel buffer without specifying texture format" }
+            this.uniforms.add(UniformDescription(name, type))
+            return this
         }
 
         fun withUniform(name: String, type: UniformType, format: GpuFormat): Builder {
-            if (type != UniformType.TEXEL_BUFFER) {
-                throw IllegalArgumentException("Only texel buffer can specify texture format")
-            } else {
-                this.uniforms.add(UniformDescription(name, format))
-                return this
-            }
+            require(type == UniformType.TEXEL_BUFFER) { "Only texel buffer can specify texture format" }
+            this.uniforms.add(UniformDescription(name, format))
+            return this
         }
 
         fun build(): BindGroupLayout = BindGroupLayout(java.util.List.copyOf(this.samplers), java.util.List.copyOf(this.uniforms))
@@ -40,13 +34,10 @@ class BindGroupLayout private constructor(private val samplers: List<String>, pr
 
     @JvmRecord data class UniformDescription(val name: String, val type: UniformType, val gpuFormat: GpuFormat?) {
         constructor(name: String, type: UniformType) : this(name, type, null) {
-            if (type == UniformType.TEXEL_BUFFER) {
-                throw IllegalArgumentException("Texel buffer needs a texture format")
-            }
+            require(type != UniformType.TEXEL_BUFFER) { "Texel buffer needs a texture format" }
         }
 
-        constructor(name: String, gpuFormat: GpuFormat) : this(name, UniformType.TEXEL_BUFFER, gpuFormat) {
-        }
+        constructor(name: String, gpuFormat: GpuFormat) : this(name, UniformType.TEXEL_BUFFER, gpuFormat)
     }
 
     companion object {
@@ -79,15 +70,11 @@ class BindGroupLayout private constructor(private val samplers: List<String>, pr
                 val bindGroupLayout = bindGroupLayouts[layoutIndex]
 
                 for (uniform in bindGroupLayout.getUniforms()) {
-                    if (!names.add(uniform.name)) {
-                        throw IllegalArgumentException("Duplicate bind name '${uniform.name}' in bind group layout $layoutIndex")
-                    }
+                    require(names.add(uniform.name)) { "Duplicate bind name '${uniform.name}' in bind group layout $layoutIndex" }
                 }
 
                 for (sampler in bindGroupLayout.getSamplers()) {
-                    if (!names.add(sampler)) {
-                        throw IllegalArgumentException("Duplicate bind name '$sampler' in bind group layout $layoutIndex")
-                    }
+                    require(names.add(sampler)) { "Duplicate bind name '$sampler' in bind group layout $layoutIndex" }
                 }
             }
         }

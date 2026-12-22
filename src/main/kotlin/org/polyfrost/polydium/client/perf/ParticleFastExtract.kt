@@ -115,7 +115,7 @@ object ParticleFastExtract {
                     }
                     c = c.superclass
                 }
-            } catch (e: LinkageError) {
+            } catch (ignored: LinkageError) {
                 return false
             }
             return true

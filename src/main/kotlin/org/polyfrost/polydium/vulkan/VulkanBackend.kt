@@ -341,7 +341,7 @@ class VulkanBackend : GpuBackend {
             try {
                 VK.getFunctionProvider()
                 return true
-            } catch (t: Throwable) {
+            } catch (ignored: Throwable) {
                 return false
             }
         }

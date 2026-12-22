@@ -26,7 +26,7 @@ class VertexCopy {
 
     fun begin() {
         if (this.pending)
-            throw IllegalStateException("The previous vertex copies have not finished")
+            error("The previous vertex copies have not finished")
 
         this.count = 0
     }
@@ -50,7 +50,7 @@ class VertexCopy {
 
     fun seal() {
         if (this.pending)
-            throw IllegalStateException("The previous vertex copies have not finished")
+            error("The previous vertex copies have not finished")
 
         if (this.count == 0)
             return
@@ -65,7 +65,7 @@ class VertexCopy {
             return
 
         if (this.state.get() != IDLE)
-            throw IllegalStateException("The vertex copies were already started")
+            error("The vertex copies were already started")
 
         this.state.set(QUEUED)
         Worker.queue(this, !VertexCopies.fastFrames)

@@ -12,9 +12,9 @@ object FontrastCompat {
     @JvmStatic fun configChanged(config: Any) {
         try {
             forcesObfuscation = config.javaClass.getMethod("isObfuscated", Boolean::class.java).invoke(config, false) as Boolean
-        } catch (e: ReflectiveOperationException) {
+        } catch (ignored: ReflectiveOperationException) {
             forcesObfuscation = false
-        } catch (e: RuntimeException) {
+        } catch (ignored: RuntimeException) {
             forcesObfuscation = false
         }
         FontGeneration.bump()

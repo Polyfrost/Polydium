@@ -22,7 +22,7 @@ public class MixinVulkanBackendListDhRenderApi {
 
     @AllowInjector.CancellableInject(reason = "Both methods return a Distant Horizons enum that no other injector can name here")
     @Inject(method = {"getMcRenderingApi", "getRenderApi"}, at = @At("HEAD"), cancellable = true, require = 0)
-    @SuppressWarnings({"unchecked", "rawtypes"})
+    @SuppressWarnings({"unchecked", "rawtypes"}) // the enum class is only known by name
     private void polydium$vulkanApi(CallbackInfoReturnable<Object> cir) throws ClassNotFoundException {
         if (!VulkanActive.active)
             return;

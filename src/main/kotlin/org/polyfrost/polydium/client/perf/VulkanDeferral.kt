@@ -118,7 +118,7 @@ class VulkanDeferral(private val host: Host) {
         fun `polydium$beginLegacyRenderPass`(stack: MemoryStack, descriptor: RenderPassDescriptor, renderArea: VkRect2D)
         *///?}
 
-        fun `polydium$commandBuffer`(): VkCommandBuffer = this.`polydium$currentCommandBuffer`() ?: throw IllegalStateException("No command buffer is recording")
+        fun `polydium$commandBuffer`(): VkCommandBuffer = this.`polydium$currentCommandBuffer`() ?: error("No command buffer is recording")
 
         fun `polydium$general`(texture: GpuTexture) {
         }
@@ -362,7 +362,7 @@ class VulkanDeferral(private val host: Host) {
             return false
         }
         if (this.suspendedPass != null) {
-            throw IllegalStateException("A render pass is already suspended")
+            error("A render pass is already suspended")
         }
         this.suspendedPass = current
         this.suspendedDescriptor = this.openDescriptor
@@ -761,7 +761,7 @@ class VulkanDeferral(private val host: Host) {
         }
         val commandBuffer = this.host.`polydium$currentCommandBuffer`()
         if (commandBuffer == null) {
-            throw IllegalStateException("Upload barrier pending without a recording command buffer")
+            error("Upload barrier pending without a recording command buffer")
         }
         this.barrierPending = false
         this.pendingRanges.clear()
@@ -773,7 +773,7 @@ class VulkanDeferral(private val host: Host) {
         }
     }
 
-    private fun recordingBuffer(): VkCommandBuffer = this.host.`polydium$currentCommandBuffer`() ?: throw IllegalStateException("No command buffer is recording")
+    private fun recordingBuffer(): VkCommandBuffer = this.host.`polydium$currentCommandBuffer`() ?: error("No command buffer is recording")
 
     private fun overlapsPending(buffer: Long, start: Long, end: Long): Boolean = this.pendingRanges.overlaps(buffer, start, end)
 
@@ -814,7 +814,7 @@ class VulkanDeferral(private val host: Host) {
         //? if >= 26.3 {
         return descriptor.renderArea()
         //?} else {
-        /*return descriptor.renderArea ?: throw IllegalStateException("The pass has no render area")
+        /*return descriptor.renderArea ?: error("The pass has no render area")
         *///?}
     }
 
@@ -894,6 +894,7 @@ class VulkanDeferral(private val host: Host) {
         }
     }
 
+    @Suppress("FunctionOnlyReturningConstant") // depends on the driver on older versions
     private fun persistLayouts(): Boolean {
         //? if >= 26.4 {
         return false
@@ -911,14 +912,14 @@ class VulkanDeferral(private val host: Host) {
     }
 
     companion object {
-        private var nvidia = 0
-
         //? if >= 26.4 {
         @JvmStatic fun outputWidth(descriptor: RenderPassDescriptor): Int = descriptor.attachments()[0].textureView().getWidth(0)
 
         @JvmStatic fun outputHeight(descriptor: RenderPassDescriptor): Int = descriptor.attachments()[0].textureView().getHeight(0)
         //?} else {
-        /*@JvmStatic fun outputWidth(descriptor: RenderPassDescriptor): Int {
+        /*private var nvidia = 0
+
+        @JvmStatic fun outputWidth(descriptor: RenderPassDescriptor): Int {
             var width = 0
             for (color in descriptor.colorAttachments()) {
                 if (color != null) {

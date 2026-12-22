@@ -13,7 +13,7 @@ object CosmeticaCompat {
         }
         try {
             return PREPARED_ICON.invoke() != null
-        } catch (t: Throwable) {
+        } catch (ignored: Throwable) {
             return false
         }
     }
@@ -26,9 +26,9 @@ object CosmeticaCompat {
             val field = Class.forName("cc.cosmetica.core.impl.NametagRenderer", false, CosmeticaCompat::class.java.classLoader).getDeclaredField("preparedIcon")
             field.setAccessible(true)
             return MethodHandles.lookup().unreflectGetter(field)
-        } catch (e: ReflectiveOperationException) {
+        } catch (ignored: ReflectiveOperationException) {
             return null
-        } catch (e: RuntimeException) {
+        } catch (ignored: RuntimeException) {
             return null
         }
     }

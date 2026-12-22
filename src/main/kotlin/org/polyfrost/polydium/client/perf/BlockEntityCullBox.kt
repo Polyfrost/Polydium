@@ -28,9 +28,9 @@ object BlockEntityCullBoxes {
         override fun computeValue(renderer: Class<*>): Boolean {
             try {
                 return renderer.getMethod("getRenderBoundingBox", BlockEntity::class.java).declaringClass.name == "dev.tr7zw.entityculling.BlockEntityRenderFabricExtension"
-            } catch (e: NoSuchMethodException) {
+            } catch (ignored: NoSuchMethodException) {
                 return true
-            } catch (e: LinkageError) {
+            } catch (ignored: LinkageError) {
                 return false
             }
         }

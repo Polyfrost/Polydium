@@ -1,5 +1,6 @@
 package org.polyfrost.polydium.client.perf
 
+import java.util.Locale
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 
@@ -66,12 +67,12 @@ object RenderPassStats {
         if (now - lastReport < REPORT_NANOS)
             return
 
-        val report = StringBuilder(String.format("Vulkan passes per submit: %.1f begun, %.1f merged, over %d submits", begun.toDouble() / submits, merged.toDouble() / submits, submits))
+        val report = StringBuilder(String.format(Locale.ROOT, "Vulkan passes per submit: %.1f begun, %.1f merged, over %d submits", begun.toDouble() / submits, merged.toDouble() / submits, submits))
 
         SPLITS.entries.stream()
             .sorted { a, b -> b.value[0] - a.value[0] }
             .limit(TOP.toLong())
-            .forEach { entry -> report.append(String.format("%n  %6.2f/submit  %s", entry.value[0].toDouble() / submits, entry.key)) }
+            .forEach { entry -> report.append(String.format(Locale.ROOT, "%n  %6.2f/submit  %s", entry.value[0].toDouble() / submits, entry.key)) }
 
         LOGGER.info(report.toString())
         SPLITS.clear()

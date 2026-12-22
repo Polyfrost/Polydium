@@ -94,7 +94,7 @@ object OwoVulkan {
             try {
                 braid.surface.configure(GpuSurface.Configuration(width[0], height[0], GpuSurface.PresentMode.getSupportedVsyncMode(braid.surface.supportedPresentModes(), false)))
                 braid.valid = true
-            } catch (e: SurfaceException) {
+            } catch (ignored: SurfaceException) {
                 LOGGER.warn("Failed to resize braid window")
                 return
             }
@@ -102,18 +102,18 @@ object OwoVulkan {
 
         val encoder = VulkanDevice.current().createCommandEncoder()
         if (encoder.isInRenderPass()) {
-            throw IllegalStateException("Close the existing render pass before presenting with a command encoder")
+            error("Close the existing render pass before presenting with a command encoder")
         }
 
         try {
             braid.surface.acquireNextTexture()
-        } catch (e: SurfaceException) {
+        } catch (ignored: SurfaceException) {
             LOGGER.warn("Failed to acquire texture")
             braid.valid = false
             return
         }
 
-        val color = target.colorTextureView ?: throw IllegalStateException("The braid target has no color texture")
+        val color = target.colorTextureView ?: error("The braid target has no color texture")
         braid.surface.blitFromTexture(encoder, color)
         encoder.submit()
         braid.surface.present()

@@ -75,7 +75,7 @@ object IrisVulkanProtection {
                 .buttons(buttons)
             val pressed = stack.ints(0)
             if (!SDLMessageBox.SDL_ShowMessageBox(box, pressed))
-                throw IllegalStateException("SDL could not show the message box")
+                error("SDL could not show the message box")
             return pressed.get(0) == 1
         } finally {
         stack.close()

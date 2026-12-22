@@ -4,6 +4,7 @@ import it.unimi.dsi.fastutil.objects.ReferenceArrayList
 import java.util.Objects
 import org.lwjgl.PointerBuffer
 import org.lwjgl.system.MemoryStack
+import org.lwjgl.vulkan.VK10
 import org.lwjgl.vulkan.VK12
 import org.lwjgl.vulkan.VkCommandBuffer
 import org.lwjgl.vulkan.VkCommandBufferSubmitInfo
@@ -14,14 +15,13 @@ import org.lwjgl.vulkan.VkSubmitInfo2.Buffer
 import org.polyfrost.polydium.client.perf.VulkanHooks
 import org.polyfrost.polydium.client.perf.VulkanSync
 
-@JvmRecord data class VulkanQueue(val vkQueue: VkQueue, val queueFamilyIndex: Int) {
-    constructor(device: VulkanDevice, queueFamilyIndex: Int, queueIndex: Int) : this(VkQueue(fetchVkQueue(device, queueFamilyIndex, queueIndex), device.vkDevice()), queueFamilyIndex) {
-    }
+@JvmRecord data class VulkanQueue(val vkQueue: VkQueue, val queueFamilyIndex: Int, val device: VulkanDevice) {
+    constructor(device: VulkanDevice, queueFamilyIndex: Int, queueIndex: Int) : this(VkQueue(fetchVkQueue(device, queueFamilyIndex, queueIndex), device.vkDevice()), queueFamilyIndex, device)
 
     fun beginSubmit(): Submission = Submission()
 
     fun waitIdle() {
-        VK12.vkQueueWaitIdle(this.vkQueue)
+        VulkanUtils.markLostIfDeviceLost(this.device, VK12.vkQueueWaitIdle(this.vkQueue))
     }
 
     // open so that mixins can cast to the interfaces they add
@@ -35,7 +35,7 @@ import org.polyfrost.polydium.client.perf.VulkanSync
 
         fun waitSemaphore(semaphore: Long, value: Long, stageMask: Long) {
             if (this.closed) {
-                throw IllegalStateException("Attempt to use closed Submission")
+                error("Attempt to use closed Submission")
             } else {
                 if (!this.stages.top().commandBuffers.isEmpty()
                     || !this.stages.top().signals.isEmpty()) {
@@ -48,7 +48,7 @@ import org.polyfrost.polydium.client.perf.VulkanSync
 
         fun executeCommands(commandBuffer: VkCommandBuffer) {
             if (this.closed) {
-                throw IllegalStateException("Attempt to use closed Submission")
+                error("Attempt to use closed Submission")
             } else {
                 if (!this.stages.top().signals.isEmpty()) {
                     this.stages.add(SubmitStage())
@@ -60,7 +60,7 @@ import org.polyfrost.polydium.client.perf.VulkanSync
 
         fun signalSemaphore(semaphore: Long, value: Long, stageMask: Long) {
             if (this.closed) {
-                throw IllegalStateException("Attempt to use closed Submission")
+                error("Attempt to use closed Submission")
             } else {
                 this.stages.top().signals.add(SemaphoreOp(semaphore, value, stageMask))
             }
@@ -115,7 +115,10 @@ import org.polyfrost.polydium.client.perf.VulkanSync
 
                 submits.position(0)
                 VulkanHooks.beforeQueueSubmit(this@VulkanQueue.vkQueue, submits, stack)
-                VulkanSync.queueSubmit(this@VulkanQueue.vkQueue, submits, 0L)
+                val result = VulkanSync.queueSubmit(this@VulkanQueue.vkQueue, submits, 0L)
+                if (result == VK10.VK_ERROR_DEVICE_LOST) {
+                    VulkanUtils.crashIfFailure(this@VulkanQueue.device, result, "Failed to submit")
+                }
                 this.closed = true
             } finally {
                 stack.close()

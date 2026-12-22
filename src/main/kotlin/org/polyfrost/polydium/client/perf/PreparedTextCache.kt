@@ -273,7 +273,7 @@ class PreparedTextCache<V>(private val limit: Int) {
                 }
             }
             return true
-        } catch (t: Throwable) {
+        } catch (ignored: Throwable) {
             return false
         }
     }
@@ -295,7 +295,7 @@ class PreparedTextCache<V>(private val limit: Int) {
                         field.setAccessible(true)
                     }
                     return fields
-                } catch (t: Throwable) {
+                } catch (ignored: Throwable) {
                     return null
                 }
             }

@@ -154,7 +154,7 @@ object OcclusionDepth {
         val slot = freeSlot()
 
         if (!captureDue || slot == null)
-            throw IllegalStateException("Depth capture requested without a described frame or a free slot")
+            error("Depth capture requested without a described frame or a free slot")
 
         val targetView = targetView()
         val target = targetView.texture()

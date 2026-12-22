@@ -51,7 +51,7 @@ object FenceBatcher {
 
     private class Handle(private var batch: Batch?) : GpuFence {
         override fun awaitCompletion(timeout: Long): Boolean {
-            val b = batch ?: throw IllegalStateException("The fence is closed")
+            val b = batch ?: error("The fence is closed")
             if (b.signaled) {
                 return true
             }

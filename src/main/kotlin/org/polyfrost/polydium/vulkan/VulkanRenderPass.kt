@@ -119,7 +119,7 @@ class VulkanRenderPass(private val device: VulkanDevice, private val encoder: Vu
 
     override fun popDebugGroup() {
         if (this.pushedDebugGroups == 0) {
-            throw IllegalStateException("Can't pop more debug groups than was pushed!")
+            error("Can't pop more debug groups than was pushed!")
         } else {
             this.pushedDebugGroups--
             this.device.instance().debug().endDebugGroup(this.commandBuffer())
@@ -160,15 +160,14 @@ class VulkanRenderPass(private val device: VulkanDevice, private val encoder: Vu
                 this.textureSlots = VulkanDynamicState.setSlot(this.textureSlots, name, texture)
                 this.anyDescriptorDirty = true
             }
-        } else if (textureView == null && sampler == null) {
+        } else {
+            require(textureView == null && sampler == null) { "A texture and its sampler must be bound together" }
             if (this.closed) {
                 return
             }
             if (this.textures.remove(name) != null) {
                 this.textureSlots = VulkanDynamicState.setSlot(this.textureSlots, name, null)
             }
-        } else {
-            throw IllegalArgumentException()
         }
     }
 
@@ -244,7 +243,7 @@ class VulkanRenderPass(private val device: VulkanDevice, private val encoder: Vu
             if (profiled)
                 GpuProfiler.end(this.commandBuffer)
         } else if (pipeline == null) {
-            throw IllegalStateException("Pipeline is missing")
+            error("Pipeline is missing")
         }
     }
 
@@ -262,7 +261,7 @@ class VulkanRenderPass(private val device: VulkanDevice, private val encoder: Vu
             if (profiled)
                 GpuProfiler.end(this.commandBuffer)
         } else if (pipeline == null) {
-            throw IllegalStateException("Pipeline is missing")
+            error("Pipeline is missing")
         }
     }
 
@@ -290,7 +289,7 @@ class VulkanRenderPass(private val device: VulkanDevice, private val encoder: Vu
             if (profiled)
                 GpuProfiler.end(this.commandBuffer)
         } else if (pipeline == null) {
-            throw IllegalStateException("Pipeline is missing")
+            error("Pipeline is missing")
         }
     }
 
@@ -387,7 +386,7 @@ class VulkanRenderPass(private val device: VulkanDevice, private val encoder: Vu
             if (profiled)
                 GpuProfiler.end(this.commandBuffer)
         } else if (pipeline == null) {
-            throw IllegalStateException("Pipeline is missing")
+            error("Pipeline is missing")
         }
     }
 
@@ -407,10 +406,11 @@ class VulkanRenderPass(private val device: VulkanDevice, private val encoder: Vu
             if (profiled)
                 GpuProfiler.end(this.commandBuffer)
         } else if (pipeline == null) {
-            throw IllegalStateException("Pipeline is missing")
+            error("Pipeline is missing")
         }
     }
 
+    @Suppress("ThrowsCount") // each way the shader and the pass can disagree gets its own message
     // leaves anyDescriptorDirty set when a sampled texture view was closed; callers must then skip the draw
     private fun pushDescriptors() {
         if (this.anyDescriptorDirty) {
@@ -420,30 +420,30 @@ class VulkanRenderPass(private val device: VulkanDevice, private val encoder: Vu
                 for (uniform in pipeline.info.uniforms) {
                     val value = this.uniforms[uniform.name()]
                     if (value == null) {
-                        throw IllegalStateException("Missing uniform ${uniform.name()} (should be ${uniform.type()})")
+                        error("Missing uniform ${uniform.name()} (should be ${uniform.type()})")
                     }
 
                     if (uniform.type() == UniformType.UNIFORM_BUFFER) {
                         if (value.buffer().isClosed) {
-                            throw IllegalStateException("Uniform buffer ${uniform.name()} is already closed")
+                            error("Uniform buffer ${uniform.name()} is already closed")
                         }
 
                         if ((value.buffer().usage() and 128) == 0) {
-                            throw IllegalStateException("Uniform buffer ${uniform.name()} must have GpuBuffer.USAGE_UNIFORM")
+                            error("Uniform buffer ${uniform.name()} must have GpuBuffer.USAGE_UNIFORM")
                         }
                     }
 
                     if (uniform.type() == UniformType.TEXEL_BUFFER) {
                         if (value.offset() != 0L || value.length() != value.buffer().size()) {
-                            throw IllegalStateException("Uniform texel buffers do not support a slice of a buffer, must be entire buffer")
+                            error("Uniform texel buffers do not support a slice of a buffer, must be entire buffer")
                         }
 
                         if ((value.buffer().usage() and 256) == 0) {
-                            throw IllegalStateException("Uniform texel buffer ${uniform.name()} must have GpuBuffer.USAGE_UNIFORM_TEXEL_BUFFER")
+                            error("Uniform texel buffer ${uniform.name()} must have GpuBuffer.USAGE_UNIFORM_TEXEL_BUFFER")
                         }
 
                         if (uniform.textureFormat() == null) {
-                            throw IllegalStateException("Invalid uniform texel buffer ${uniform.name()} (missing a texture format)")
+                            error("Invalid uniform texel buffer ${uniform.name()} (missing a texture format)")
                         }
                     }
                 }
@@ -479,7 +479,7 @@ class VulkanRenderPass(private val device: VulkanDevice, private val encoder: Vu
                         }
 
                         if (buffer == null) {
-                            throw IllegalStateException("Missing uniform ${entry.name} (should be ${entry.type})")
+                            error("Missing uniform ${entry.name} (should be ${entry.type})")
                         }
 
                         val bufferInfo = VkDescriptorBufferInfo.calloc(1, stack)
@@ -496,7 +496,7 @@ class VulkanRenderPass(private val device: VulkanDevice, private val encoder: Vu
                         }
 
                         if (valuex == null) {
-                            throw IllegalStateException("Missing sampler ${entry.name}")
+                            error("Missing sampler ${entry.name}")
                         }
 
                         // leaving the descriptors dirty skips the draw; forget the cached set so the next draw is checked again
@@ -514,10 +514,10 @@ class VulkanRenderPass(private val device: VulkanDevice, private val encoder: Vu
                     } else if (entry.type == VulkanBindGroupLayout.VulkanBindGroupEntryType.TEXEL_BUFFER) {
                         val valuex = this.uniforms[entry.name]
                         if (valuex == null) {
-                            throw IllegalStateException("Missing uniform ${entry.name} (should be ${entry.type})")
+                            error("Missing uniform ${entry.name} (should be ${entry.type})")
                         }
 
-                        val format = entry.texelBufferFormat ?: throw IllegalStateException("Texel buffer ${entry.name} has no format")
+                        val format = entry.texelBufferFormat ?: error("Texel buffer ${entry.name} has no format")
                         val bufferViewPtr = stack.callocLong(1)
                         val var9 = stack.push()
 

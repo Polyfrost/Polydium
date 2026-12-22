@@ -45,9 +45,9 @@ object PreciseFrameLimiter {
         try {
             val config = Class.forName("me.decce.ixeris.core.Ixeris").getMethod("getConfig").invoke(null)
             return config.javaClass.getMethod("isEnabled").invoke(config) as Boolean
-        } catch (e: ReflectiveOperationException) {
+        } catch (ignored: ReflectiveOperationException) {
             return false
-            } catch (e: RuntimeException) {
+            } catch (ignored: RuntimeException) {
             return false
             }
     }

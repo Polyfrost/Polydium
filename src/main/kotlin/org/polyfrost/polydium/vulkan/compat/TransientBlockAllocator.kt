@@ -81,9 +81,8 @@ class TransientBlockAllocator<T : TransientBlockAllocator.Allocator.Block> @JvmO
     }
 
     fun allocate(size: Long, alignment: Long, minimumAllocation: Long, elementSize: Long): Allocation<T> {
-        if (alignment > this.maxAlignment) {
-            throw IllegalArgumentException("Alignment requirement over maximum supported alignment")
-        } else if (size == this.blockSize) {
+        require(alignment <= this.maxAlignment) { "Alignment requirement over maximum supported alignment" }
+        if (size == this.blockSize) {
             return Allocation(this.allocateBlock(), 0L, this.blockSize)
         } else if (!this.canAllocateInBlock(size, alignment)) {
             val specialBlock = this.allocator.alloc(size)
@@ -132,9 +131,7 @@ class TransientBlockAllocator<T : TransientBlockAllocator.Allocator.Block> @JvmO
 
         @JvmRecord data class CpuBlock(val address: Long) : Block {
             init {
-                if (address == 0L) {
-                    throw IllegalArgumentException("Failed to allocate CPU block")
-                }
+                require(address != 0L) { "Failed to allocate CPU block" }
             }
 
             override fun suboptimal(): Boolean = false

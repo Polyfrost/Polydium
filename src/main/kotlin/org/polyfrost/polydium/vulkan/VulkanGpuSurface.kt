@@ -160,7 +160,7 @@ class VulkanGpuSurface : GpuSurfaceBackend {
             }
         }
 
-        throw IllegalStateException("Could not find compatible swapchain format")
+        error("Could not find compatible swapchain format")
     }
 
     override fun close() {
@@ -322,7 +322,7 @@ class VulkanGpuSurface : GpuSurfaceBackend {
             this.eatenException = null
             throw SurfaceException(toThrow)
         } else if (this.swapchainOutOfDate) {
-            throw IllegalStateException("Attempt to use out of date swapchain")
+            error("Attempt to use out of date swapchain")
         } else {
             val stack = MemoryStack.stackPush()
 
@@ -338,7 +338,7 @@ class VulkanGpuSurface : GpuSurfaceBackend {
                     GpuProfiler.presentWait(acquireStart, false)
                 if (result == 2) {
                     val checkpoints = this.device.checkpointExtension().retrieveCheckpoints(false)
-                    throw IllegalStateException("GPU timeout attempting to acquire next frame: ${VulkanUtils.formatCheckpoints(checkpoints)}")
+                    error("GPU timeout attempting to acquire next frame: ${VulkanUtils.formatCheckpoints(checkpoints)}")
                 }
 
                 this.currentImageIndex = frameIndexPtr.get(0)
@@ -364,7 +364,7 @@ class VulkanGpuSurface : GpuSurfaceBackend {
             commandEncoder.`polydium$general`(textureView.texture())
         }
         if (this.swapchainOutOfDate) {
-            throw IllegalStateException("Attempt to use out of date swapchain")
+            error("Attempt to use out of date swapchain")
         } else {
             assert(this.currentImageIndex != -1)
 
@@ -446,7 +446,7 @@ class VulkanGpuSurface : GpuSurfaceBackend {
         }
 
         if (this.swapchainOutOfDate) {
-            throw IllegalStateException("Attempt to use out of date swapchain")
+            error("Attempt to use out of date swapchain")
         } else {
             val stack = MemoryStack.stackPush()
 

@@ -85,7 +85,7 @@ object SpirvCache {
             digest.update(includesDigest(configs))
             //?}
             return Game.DIRECTORY.resolve("${HexFormat.of().formatHex(digest.digest(), 0, 20)}.spv")
-        } catch (e: RuntimeException) {
+        } catch (ignored: RuntimeException) {
             return null
         }
     }
@@ -94,9 +94,9 @@ object SpirvCache {
         val bytes: ByteArray
         try {
             bytes = Files.readAllBytes(file)
-        } catch (e: IOException) {
+        } catch (ignored: IOException) {
             return null
-        } catch (e: RuntimeException) {
+        } catch (ignored: RuntimeException) {
             return null
         }
         val size = bytes.size - HEADER_SIZE

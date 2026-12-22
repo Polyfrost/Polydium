@@ -49,7 +49,7 @@ object PresentThread {
 
     @JvmStatic fun arm(frameSurface: GpuSurface) {
         if (armed != null)
-            throw IllegalStateException("The frame present is already armed")
+            error("The frame present is already armed")
 
         armed = frameSurface
         handedOff = false
@@ -88,7 +88,7 @@ object PresentThread {
     @JvmStatic fun isUncapped(mode: GpuSurface.PresentMode): Boolean = mode == GpuSurface.PresentMode.IMMEDIATE || mode == GpuSurface.PresentMode.MAILBOX
 
     @JvmStatic fun handOff(submission: VulkanQueue.Submission) {
-        val surface = armed ?: throw IllegalStateException("The frame present is not armed")
+        val surface = armed ?: error("The frame present is not armed")
 
         armed = null
         capturing = true
@@ -104,7 +104,7 @@ object PresentThread {
         captured = null
 
         if (present == null)
-            throw IllegalStateException("The surface did not hand over its present")
+            error("The surface did not hand over its present")
 
         handedOff = true
 
@@ -142,7 +142,7 @@ object PresentThread {
 
     @JvmStatic fun capture(present: Runnable) {
         if (captured != null)
-            throw IllegalStateException("A present was already captured for this frame")
+            error("A present was already captured for this frame")
 
         captured = present
     }

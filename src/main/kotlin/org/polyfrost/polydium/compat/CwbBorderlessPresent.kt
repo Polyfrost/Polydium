@@ -73,7 +73,7 @@ object CwbBorderlessPresent {
             }
             val type = field.get(window)
             return type != null && EXACT_TYPE == typeId?.invoke(type)
-        } catch (t: Throwable) {
+        } catch (ignored: Throwable) {
             broken = true
             return false
         }

@@ -26,7 +26,7 @@ class SwapRemoveIterator<V>(private val onRemove: Consumer<V>) : ObjectIterator<
 
     override fun remove() {
         if (this.index == 0) {
-            throw IllegalStateException()
+            error("next() was not called")
         }
         val removed = this.list[--this.index]
         val last = this.list.removeLast()

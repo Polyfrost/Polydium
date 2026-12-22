@@ -140,7 +140,7 @@ object OutlineScissor {
                 //?} else {
                 /*return type.getMethod("executeGroup", FeatureFrameContext::class.java, Int::class.java, List::class.java, Boolean::class.java).declaringClass === RenderTypeFeatureRenderer::class.java
                 *///?}
-            } catch (e: NoSuchMethodException) {
+            } catch (ignored: NoSuchMethodException) {
                 return false
             }
         }
@@ -363,7 +363,7 @@ object OutlineScissor {
                         return true
                 }
             }
-        } catch (e: IllegalAccessException) {
+        } catch (ignored: IllegalAccessException) {
             return false
         }
         return false

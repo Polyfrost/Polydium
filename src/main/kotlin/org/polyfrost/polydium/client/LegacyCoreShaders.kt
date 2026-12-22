@@ -51,7 +51,7 @@ object LegacyCoreShaders {
     @JvmStatic private fun isLegacy(location: Identifier, resource: Resource): Boolean {
         try {
             return isLegacy(location.path, resource.readAllAsString())
-        } catch (e: IOException) {
+        } catch (ignored: IOException) {
             return false
         }
     }

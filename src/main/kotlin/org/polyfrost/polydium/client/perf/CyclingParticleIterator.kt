@@ -27,7 +27,7 @@ class CyclingParticleIterator<P> private constructor(private val queue: Queue<P>
 
     override fun remove() {
         if (this.current == null)
-            throw IllegalStateException()
+            error("next() was not called since the last remove()")
         this.current = null
     }
 

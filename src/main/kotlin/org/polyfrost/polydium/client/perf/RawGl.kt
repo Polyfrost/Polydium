@@ -225,13 +225,13 @@ object RawGl {
             val source = type.protectionDomain.codeSource
             val location = if (source == null) null else source.location
             return if (location == null) null else Path.of(location.toURI()).toAbsolutePath().normalize()
-        } catch (e: URISyntaxException) {
+        } catch (ignored: URISyntaxException) {
             return null
-        } catch (e: IllegalArgumentException) {
+        } catch (ignored: IllegalArgumentException) {
             return null
-        } catch (e: FileSystemNotFoundException) {
+        } catch (ignored: FileSystemNotFoundException) {
             return null
-        } catch (e: SecurityException) {
+        } catch (ignored: SecurityException) {
             return null
         }
     }

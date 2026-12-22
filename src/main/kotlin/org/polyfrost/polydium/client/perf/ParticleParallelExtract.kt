@@ -254,7 +254,7 @@ object ParticleParallelExtract {
             val i = src.intValues
             // The first particle goes through add(), which creates the layer's storage the vanilla way.
             into.add(layer.key, f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7], f[8], f[9], f[10], f[11], i[0], i[1])
-            val dst = intoLayers[layer.key] ?: throw IllegalStateException("add() did not create the layer's storage")
+            val dst = intoLayers[layer.key] ?: error("add() did not create the layer's storage")
             val at = dst.currentParticleIndex
             val total = at + n - 1
             while (total > dst.capacity)

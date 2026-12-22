@@ -101,7 +101,7 @@ class VulkanTransientMemory internal constructor(private val device: VulkanDevic
             }
 
             if (selectedCpuHeap == -1) {
-                throw IllegalStateException("Could not select heap for CPU allocations")
+                error("Could not select heap for CPU allocations")
             }
 
             this.expectedCpuMemoryHeap = selectedCpuHeap
@@ -153,7 +153,7 @@ class VulkanTransientMemory internal constructor(private val device: VulkanDevic
 
         this.gpuMappedBlockAllocator.rotate()
 
-        val commandBuffer = this.commandBuffer ?: throw IllegalStateException("No submit was started")
+        val commandBuffer = this.commandBuffer ?: error("No submit was started")
 
         if (this.anyCommandRecorded) {
             val stack = MemoryStack.stackPush()
@@ -182,7 +182,7 @@ class VulkanTransientMemory internal constructor(private val device: VulkanDevic
                 region.dstOffset(0L)
                 region.size(block.cpu.size)
 
-                val commandBuffer = this.commandBuffer ?: throw IllegalStateException("No submit was started")
+                val commandBuffer = this.commandBuffer ?: error("No submit was started")
                 VK12.vkCmdCopyBuffer(commandBuffer, block.cpu.vkBuffer, block.gpu.vkBuffer, region)
                 this.anyCommandRecorded = true
             } finally {
@@ -431,7 +431,7 @@ class VulkanTransientMemory internal constructor(private val device: VulkanDevic
         }
 
         override fun map(offset: Long, length: Long, read: Boolean, write: Boolean): VkMappedView {
-            throw IllegalStateException("Cannot map transient buffer")
+            error("Cannot map transient buffer")
         }
 
         override fun isClosed(): Boolean {
@@ -448,11 +448,11 @@ class VulkanTransientMemory internal constructor(private val device: VulkanDevic
         }
 
         override fun slice(offset: Long, length: Long): GpuBufferSlice {
-            throw IllegalStateException("Cannot slice transient buffer")
+            error("Cannot slice transient buffer")
         }
 
         override fun slice(): GpuBufferSlice {
-            throw IllegalStateException("Cannot slice transient buffer")
+            error("Cannot slice transient buffer")
         }
     }
 
