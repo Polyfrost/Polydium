@@ -1,6 +1,8 @@
 package org.polyfrost.polydium.client.fix;
 
 //? if >= 26.4 {
+import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
+import it.unimi.dsi.fastutil.ints.IntSet;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
@@ -9,17 +11,20 @@ import net.minecraft.client.input.KeyEvent;
 import org.polyfrost.polydium.mixin.client.fix.AbstractContainerScreenAccessor;
 
 public final class HoveredSlotKeys {
-    private static int heldKey;
+    private static final IntSet SLOT_KEYS = new IntOpenHashSet();
 
     private HoveredSlotKeys() {
     }
 
     public static void press(Minecraft minecraft, KeyEvent event) {
-        heldKey = actsOnHoveredSlot(minecraft, event) ? event.key() : 0;
+        if (actsOnHoveredSlot(minecraft, event))
+            SLOT_KEYS.add(event.key());
+        else
+            SLOT_KEYS.remove(event.key());
     }
 
     public static boolean isHeld(KeyEvent event) {
-        return heldKey != 0 && event.key() == heldKey;
+        return SLOT_KEYS.contains(event.key());
     }
 
     private static boolean actsOnHoveredSlot(Minecraft minecraft, KeyEvent event) {
