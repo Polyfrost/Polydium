@@ -13,7 +13,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinGlRenderPass.j
  import org.polyfrost.polydium.iris.Iris;
  import org.polyfrost.polydium.iris.pbr.TextureTracker;
  import org.polyfrost.polydium.iris.pipeline.WorldRenderingPipeline;
-@@ -11,10 +11,14 @@ import org.spongepowered.asm.mixin.injection.At;
+@@ -11,9 +11,9 @@ import org.spongepowered.asm.mixin.injection.At;
  import org.spongepowered.asm.mixin.injection.Inject;
  import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  
@@ -23,10 +23,5 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinGlRenderPass.j
 -	@Inject(method = "setUniform(Ljava/lang/String;Lcom/mojang/renderpearl/api/textures/GpuTextureView;" + "Lcom/mojang/renderpearl/api/textures/GpuSampler;)V", at = @At("HEAD"))
 +	@Inject(method = "bindTexture", at = @At("HEAD"))
  	private void iris$bind(String name, GpuTextureView textureView, GpuSampler sampler, CallbackInfo ci) {
-+		if (!Iris.isPackInUseQuick()) {
-+			return;
-+		}
-+
  		if (name.equals("Sampler0") || name.equals("u_BlockTex") || name.equals("u_MainSampler")) {
  			TextureTracker.INSTANCE.bindTexture(textureView == null ? null : textureView.texture());
- 
