@@ -238,12 +238,13 @@ object SodiumGlIndirect {
     }
 
     @JvmStatic private fun ringUpload(commands: Long, bytes: Int): GpuBufferSlice {
-        var ring = ring
+        var ring = this.ring
         if (ring == null || ring.size() < bytes) {
             ring?.close()
 
             ring = RenderSystem.getDevice().createBuffer({ "Polydium Sodium indirect commands" },
                 GpuBuffer.USAGE_INDIRECT_PARAMETERS or GpuBuffer.USAGE_COPY_DST, Math.max(RING_SIZE, bytes.toLong()))
+            this.ring = ring
             offset = 0L
         }
 
