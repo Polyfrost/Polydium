@@ -133,6 +133,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             Map.entry("TextWidthCache", new String[]{"modernui"}),
             Map.entry("LtrTextFastPath", new String[]{"modernui"}),
             Map.entry("PreparedText", new String[]{"caxton"}),
+            Map.entry("WorldText", new String[]{"caxton"}),
             Map.entry("PreparedLanguage", new String[]{"languagereload"}),
             Map.entry("ParticleRotationReuse", new String[]{"vulkanmod"}),
             Map.entry("FenceBatch", new String[]{"vulkanmod"}),
@@ -155,7 +156,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
 
     private static final boolean GPU_PROFILER = Boolean.getBoolean("polydium.gpuProfiler");
 
-    private static final String[] OPT_IN = {"UnfocusedFullscreenThrottle"};
+    private static final String[] OPT_IN = {"UnfocusedFullscreenThrottle", "ParticleInstance"};
 
     private static boolean sodiumVulkanWarned;
 
@@ -285,6 +286,9 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             Map.entry("IrisShadowOutlineDrop", new String[]{"BufferSourceAccessor", "OutlineBufferSourceAccessor"}),
             Map.entry("SpriteMipUpscale", new String[]{"SpriteContentsAccessor", "SpriteContentsUpscale"}),
             Map.entry("ItemModelUpscale", new String[]{"SpriteContentsUpscale"}),
+            Map.entry("WorldText", new String[]{"WorldTextHolder", "WorldTextReset"}),
+            Map.entry("ParticleInstance", new String[]{"ParticleInstanceDraw", "ParticleInstanceShader"}),
+            Map.entry("NoChatReportsStartupWait", new String[]{"NoChatReportsSigningKeys"}),
             Map.entry("BobbySkyFog", new String[]{"BobbySkyFogUpdate"}),
             //? if >= 26.3 && < 26.4
             //Map.entry("DeferredSky", new String[]{"SkyRendererAccessor"}),
@@ -362,6 +366,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             case "MixinLitematicaHoverTrace" -> "infoUpdateTime";
             case "MixinLitematicaToolHud" -> "hasEnabledTool";
             case "MixinEtfSubmitRecycle" -> "poolNext";
+            case "MixinMeshBufferKeep" -> "vertexCapacity";
             case "MixinIxerisTextInputWake" -> "requestedSetTextInputArea";
             default -> null;
         };
@@ -478,6 +483,9 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         if (shadowed != null && !hasMember(targetClassName, shadowed))
             return false;
 
+        if (mixinClassName.endsWith(".MixinXaeroMapWriterCleanFlag"))
+            return Mods.loaded("xaeroworldmap");
+
         if (mixinClassName.contains(".perf.xaero.MixinXaeroLib"))
             return Mods.loaded("xaerolib");
 
@@ -574,6 +582,30 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             return false;
 
         if (mixinClassName.contains(".perf.detailarmorbar.") && !Mods.loaded("detailabreconst") && !Mods.loaded("detailab"))
+            return false;
+
+        if (mixinClassName.contains(".perf.nochatreports.") && (!Mods.loaded("nochatreports") || !hasMember("com.aizistral.nochatreports.common.NCRClient", "areSigningKeysPresent")))
+            return false;
+
+        if (mixinClassName.contains(".perf.healthindicators.") && !Mods.loaded("healthindicators"))
+            return false;
+
+        if (mixinClassName.contains(".perf.packetfixer.") && !Mods.loaded("packetfixer"))
+            return false;
+
+        if (mixinClassName.contains(".perf.geckolib.") && !Mods.loaded("geckolib"))
+            return false;
+
+        if (mixinClassName.contains(".perf.viafabricplus.") && !Mods.loaded("viafabricplus"))
+            return false;
+
+        if (mixinClassName.contains(".perf.locatorheads.") && !Mods.loaded("locator-heads"))
+            return false;
+
+        if (mixinClassName.contains(".perf.notenoughanimations.") && !Mods.loaded("notenoughanimations"))
+            return false;
+
+        if (mixinClassName.contains(".perf.journeymap.") && !Mods.loaded("journeymap"))
             return false;
 
         if (mixinClassName.contains(".perf.orbital.") && !Mods.loaded("orbital"))

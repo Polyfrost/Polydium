@@ -1245,6 +1245,61 @@
     //"client.perf.immediatelyfast.MixinBatchableBufferLookup",
     //? if >= 26.3
     "client.perf.ixeris.MixinIxerisTextInputWake",
+    //? if sodium && >= 26.1
+    "client.perf.sodium.MixinArenaDefragBudget",
+    //? if sodium && >= 26.1
+    "client.perf.sodium.MixinArenaDefragBatches",
+    //? if sodium && >= 26.2
+    "client.perf.sodium.MixinArenaGrowth",
+    //? if sodium
+    "client.perf.sodium.MixinMeshReupload",
+    //? if sodium
+    "client.perf.sodium.MixinMeshReuploadBuffers",
+    //? if sodium
+    "client.perf.sodium.MixinMeshReuploadParts",
+    //? if sodium
+    "client.perf.sodium.MixinMeshReuploadStorage",
+    //? if sodium
+    "client.perf.sodium.MixinMeshBufferSize",
+    //? if sodium
+    "client.perf.sodium.MixinMeshBufferKeep",
+    //? if sodium && >= 26.3
+    "client.perf.sodium.MixinSmallVertexFormats",
+    //? if sodium && >= 26.3
+    "client.perf.sodium.MixinSmallVertexManager",
+    //? if sodium && >= 26.3
+    "client.perf.sodium.MixinSmallVertexPipelines",
+    //? if sodium && >= 26.3
+    "client.perf.sodium.MixinSmallVertexRenderer",
+    //? if sodium && >= 26.3
+    "client.perf.sodium.MixinSmallVertexShaders",
+    //? if sodium
+    "client.perf.sodium.MixinSmallVertexTransform",
+    "client.perf.MixinInvisibleBlockUpdate",
+    //? if >= 1.21.10
+    "client.perf.MixinWorldText",
+    //? if >= 1.21.10
+    "client.perf.MixinWorldTextHolder",
+    //? if >= 1.21.10
+    "client.perf.MixinWorldTextReset",
+    //? if >= 26.2
+    "client.perf.MixinParticleInstance",
+    //? if >= 26.2
+    "client.perf.MixinParticleInstanceDraw",
+    //? if >= 26.2
+    "client.perf.MixinParticleInstanceShader",
+    "client.perf.nochatreports.MixinNoChatReportsStartupWait",
+    "client.perf.nochatreports.MixinNoChatReportsSigningKeys",
+    "client.perf.healthindicators.MixinHealthIndicatorsRenderType",
+    "client.perf.packetfixer.MixinPacketFixerFrameBuffer",
+    //? if >= 1.21.11 && < 26.4
+    //"client.perf.geckolib.MixinGeckoLibStaticTextures",
+    "client.perf.viafabricplus.MixinViaFabricPlusGlyphLookup",
+    "client.perf.locatorheads.MixinLocatorHeadsFlashbackProbe",
+    "client.perf.notenoughanimations.MixinNotEnoughAnimationsPetRaycast",
+    "client.perf.xaero.MixinXaeroMapWriterCleanFlag",
+    "client.perf.litematica.MixinLitematicaChunkEntities",
+    "client.perf.journeymap.MixinJourneyMapWaypointIconId",
     "client.perf.punchy.MixinPunchyAnimationMergeCache",
     "client.perf.punchy.MixinPunchyArmorArmCloneCache",
     "client.perf.punchy.MixinPunchyIrisHandRendererCache",

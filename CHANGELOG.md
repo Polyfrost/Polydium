@@ -20,6 +20,17 @@
 - Faster Iris shaders on OpenGL on Minecraft 26.3 and newer by only uploading changed values
 - Faster entity rendering with Entity Model Features and Entity Texture Features
 - Less overhead with ImmediatelyFast and Ixeris
+- Block changes you cannot see, such as leaf distance or note block pitch, no longer rebuild the chunk
+- Chunk updates that change nothing visible no longer upload the chunk again
+- Chunk building reserves much less memory, and terrain uses less memory on integrated GPUs on Minecraft 26.2 and newer
+- Less terrain memory cleanup work at high frame rates on Minecraft 26.1 and newer
+- Name tags, signs and other text in the world take less CPU time to draw on Minecraft 1.21.11 and newer
+- Less driver work for terrain on OpenGL and fewer repeated bindings on Vulkan on Minecraft 1.21.11 and 26.1
+- Faster startup with No Chat Reports
+- Fixed PacketFixer leaking a small memory buffer for every packet
+- Less work with HealthIndicators, GeckoLib, ViaFabricPlus, Locator Heads, Not Enough Animations and JourneyMap
+- Faster map writing with Xaero's World Map and schematic entity lookup with Litematica
+- Added Small Terrain Vertices on Minecraft 26.3 and newer and Grouped Terrain Transform, both off by default
 
 ## 1.4.48
 - Fixed a crash on startup with Cubes Without Borders on Vulkan on Minecraft 26.4.1
