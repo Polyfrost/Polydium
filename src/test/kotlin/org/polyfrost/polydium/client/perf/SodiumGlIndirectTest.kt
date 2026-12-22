@@ -38,4 +38,20 @@ class SodiumGlIndirectTest {
         assertFalse(SodiumGlIndirect.allowsMultiDrawIndirect(true, false, "ATI Technologies Inc."))
     }
 }
-//?}
+//?} else if >= 1.21.8 {
+/*import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+
+class SodiumGlIndirectTest {
+    @Test
+    fun `mapped ring grows to the next power of two and stops at its limit`() {
+        val size = 1 shl 20
+        assertEquals(size, SodiumGlIndirect.grownSize(size, 0))
+        assertEquals(size, SodiumGlIndirect.grownSize(size, size.toLong()))
+        assertEquals(size * 2, SodiumGlIndirect.grownSize(size, size + 1L))
+        assertEquals(size * 4, SodiumGlIndirect.grownSize(size, size * 4L))
+        assertEquals(16 shl 20, SodiumGlIndirect.grownSize(size, 1L shl 40))
+        assertEquals(16 shl 20, SodiumGlIndirect.grownSize(16 shl 20, 1L shl 40))
+    }
+}
+*///?}

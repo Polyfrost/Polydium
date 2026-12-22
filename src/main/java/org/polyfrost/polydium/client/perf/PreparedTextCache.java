@@ -13,13 +13,13 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
-import java.util.Map;
 import java.util.Objects;
 
 // Geometry-cache idea ported from Argentum (TextBatcher), with permission from rdh.
 public final class PreparedTextCache<V> {
     public static final int LIMIT = Integer.getInteger("polydium.preparedTextCache", 8192);
     private static final int MAX_LENGTH = 256;
+    private static final int[] SWEEP_AGES = {60, 1, 0};
 
     public static boolean cacheable(Style style) {
         return !style.isObfuscated() && !FontrastCompat.forcesObfuscation() /*? if >= 1.21.10 {*/&& style.getFont() instanceof FontDescription.Resource/*?}*/;
@@ -188,8 +188,8 @@ public final class PreparedTextCache<V> {
     }
 
     private final int limit;
-    private final LinkedHashMap<Key, Slot<V>> entries;
-    private final LinkedHashMap<Seen, Slot<Object>> seen;
+    private final LinkedHashMap<Key, Slot<V>> entries = new LinkedHashMap<>(64);
+    private final LinkedHashMap<Seen, Slot<Object>> seen = new LinkedHashMap<>(64);
     private long frame = -1;
     private int entriesUsed;
     private int seenUsed;
@@ -202,19 +202,22 @@ public final class PreparedTextCache<V> {
 
     public PreparedTextCache(int limit) {
         this.limit = limit;
-        this.entries = lru(limit);
-        this.seen = lru(limit);
         this.scratch.chars = new int[2 * MAX_LENGTH];
         this.scratch.styles = new Object[MAX_LENGTH];
     }
 
-    private static <K, T> LinkedHashMap<K, T> lru(int limit) {
-        return new LinkedHashMap<>(64, 0.75F, true) {
-            @Override
-            protected boolean removeEldestEntry(Map.Entry<K, T> eldest) {
-                return this.size() > limit;
+    private <K, T> void insert(LinkedHashMap<K, Slot<T>> map, K key, T value) {
+        if (map.size() >= this.limit) {
+            // A sweep walks the whole map, so it frees a quarter at once, but no more: the rest may be drawn again this frame
+            int target = this.limit - this.limit / 4;
+            for (int age : SWEEP_AGES) {
+                map.values().removeIf(slot -> map.size() > target && this.frame - slot.frame > age);
+                if (map.size() <= target) {
+                    break;
+                }
             }
-        };
+        }
+        map.put(key, new Slot<>(value, this.frame));
     }
 
     @SuppressWarnings("unchecked")
@@ -229,7 +232,7 @@ public final class PreparedTextCache<V> {
         if (slot == null) {
             if (this.seenUsed < this.limit) {
                 this.seenUsed++;
-                this.seen.put(new Seen().set(text, key.x, key.y, color, background, flags), new Slot<>(SEEN, this.frame));
+                this.insert(this.seen, new Seen().set(text, key.x, key.y, color, background, flags), SEEN);
             }
             return null;
         }
@@ -366,7 +369,7 @@ public final class PreparedTextCache<V> {
     public void put(Key key, V value) {
         if (this.entriesUsed < this.limit) {
             this.entriesUsed++;
-            this.entries.put(key, new Slot<>(value, this.frame));
+            this.insert(this.entries, key, value);
         }
     }
 }

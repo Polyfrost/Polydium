@@ -7,9 +7,9 @@ import org.lwjgl.system.MemoryUtil;
 public final class NearestPlaneOrder {
     public static final int STRIDE = 20;
     private static final int VERTICES_PER_QUAD = 4;
-    private static final int QUAD_SIZE = STRIDE * VERTICES_PER_QUAD;
     private static final int AXES = 3;
     private static final int STEPS_PER_PLANE = 32;
+    private static final int SMALL_STEPS_PER_PLANE = 2;
 
     private static final ThreadLocal<long[][]> ORDER = ThreadLocal.withInitial(() -> new long[1][0]);
     private static final ThreadLocal<int[][]> DESTINATIONS = ThreadLocal.withInitial(() -> new int[1][0]);
@@ -17,7 +17,8 @@ public final class NearestPlaneOrder {
     private NearestPlaneOrder() {
     }
 
-    public static void sort(long base, int quads, int facing) {
+    /** @param small whether the vertices are in the {@link SmallTerrainVertex} format */
+    public static void sort(long base, int quads, int facing, boolean small) {
         if (quads < 2)
             return;
 
@@ -31,20 +32,24 @@ public final class NearestPlaneOrder {
 
         long[] order = orderHolder[0];
         int[] destinations = destinationHolder[0];
+        int stride = small ? SmallTerrainVertex.STRIDE : STRIDE;
+        int quadSize = stride * VERTICES_PER_QUAD;
+        int stepsPerPlane = small ? SMALL_STEPS_PER_PLANE : STEPS_PER_PLANE;
         int axis = facing % AXES;
         boolean positive = facing < AXES;
         boolean sorted = true;
 
         for (int quad = 0; quad < quads; quad++) {
-            long first = base + (long) quad * QUAD_SIZE;
+            long first = base + (long) quad * quadSize;
             int plane = Integer.MAX_VALUE;
 
             for (int vertex = 0; vertex < VERTICES_PER_QUAD; vertex++) {
-                int value = coordinate(first + (long) vertex * STRIDE, axis);
+                long address = first + (long) vertex * stride;
+                int value = small ? smallCoordinate(address, axis) : coordinate(address, axis);
                 plane = Math.min(plane, positive ? value : -value);
             }
 
-            order[quad] = (long) -Math.floorDiv(plane + STEPS_PER_PLANE / 2, STEPS_PER_PLANE) << 32 | quad;
+            order[quad] = (long) -Math.floorDiv(plane + stepsPerPlane / 2, stepsPerPlane) << 32 | quad;
             sorted &= quad == 0 || order[quad - 1] < order[quad];
         }
 
@@ -56,12 +61,16 @@ public final class NearestPlaneOrder {
         for (int position = 0; position < quads; position++)
             destinations[(int) order[position]] = position;
 
-        permute(base, QUAD_SIZE, destinations, quads);
+        permute(base, quadSize, destinations, quads);
     }
 
     static int coordinate(long vertex, int axis) {
         int shift = axis * 10;
         return (MemoryUtil.memGetInt(vertex) >>> shift & 0x3FF) << 10 | MemoryUtil.memGetInt(vertex + 4) >>> shift & 0x3FF;
+    }
+
+    static int smallCoordinate(long vertex, int axis) {
+        return MemoryUtil.memGetShort(vertex + axis * 2L) & 0xFFFF;
     }
 
     private static void permute(long base, int quadSize, int[] destinations, int count) {

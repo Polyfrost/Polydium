@@ -25,7 +25,14 @@ vec4 sampleNearest(sampler2D source, vec2 uv, vec2 pixelSize, vec2 du, vec2 dv, 
     texelOffset = clamp(texelOffset, 0.0f, 1.0f);
 
     uv = (texelCenter + texelOffset) * pixelSize;
+#ifdef POLYDIUM_ISOTROPIC
+    vec2 texelDx = du / pixelSize;
+    vec2 texelDy = dv / pixelSize;
+    float footprint = max(dot(texelDx, texelDx), dot(texelDy, texelDy));
+    return textureLod(source, uv, 0.5 * log2(max(footprint, 1e-8)));
+#else
     return textureGrad(source, uv, du, dv);
+#endif
 }
 
 vec4 sampleNearest(sampler2D source, vec2 uv, vec2 pixelSize) {
@@ -35,6 +42,7 @@ vec4 sampleNearest(sampler2D source, vec2 uv, vec2 pixelSize) {
     return sampleNearest(source, uv, pixelSize, du, dv, texelScreenSize);
 }
 
+#ifndef POLYDIUM_NO_RGSS
 // Rotated Grid Super-Sampling
 vec4 sampleRGSS(sampler2D source, vec2 uv, vec2 pixelSize) {
     vec2 du = dFdx(uv);
@@ -79,9 +87,14 @@ vec4 sampleRGSS(sampler2D source, vec2 uv, vec2 pixelSize) {
 
     return mix(nearestColor, rgssColor, blendFactor);
 }
+#endif
 
 void main() {
+#ifdef POLYDIUM_NO_RGSS
+    vec4 color = sampleNearest(u_BlockTex, v_TexCoord, u_TexelSize);
+#else
     vec4 color = u_UseRGSS ? sampleRGSS(u_BlockTex, v_TexCoord, u_TexelSize) : sampleNearest(u_BlockTex, v_TexCoord, u_TexelSize);
+#endif
     color *= v_Color; // Apply per-vertex color modulator
 
 #ifdef ALPHA_CUTOUT

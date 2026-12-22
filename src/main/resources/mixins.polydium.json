@@ -376,10 +376,14 @@
     "client.perf.sodium.MixinSodiumPerFrameChecksEstimator",
     //? if sodium
     "client.perf.sodium.MixinSortReuse",
+    //? if sodium && < 26.2
+    //"client.perf.sodium.MixinSortReuseStatic",
     //? if sodium
     "client.perf.sodium.MixinTranslucentSortSmall",
     //? if sodium && >= 1.21.11
     "client.perf.sodium.MixinTerrainRgssSkip",
+    //? if sodium && >= 1.21.11
+    "client.perf.sodium.MixinTerrainSampling",
     //? if >= 26.1 && < 26.2
     //"client.perf.vulkan.backport.MixinVulkanBackendList",
     //? if >= 26.1 && < 26.2
@@ -1008,8 +1012,10 @@
     "client.perf.MixinGuiItemBakeTick",
     //? if >= 1.21.8
     "client.perf.MixinGuiItemBakeSlot",
-    //? if >= 26.1
+    //? if >= 26.1 {
     "client.perf.MixinGuiItemBakeAtlas",
+    "client.perf.MixinDynamicAtlasAllocator",
+    //?}
     //? if >= 1.21.8
     "client.perf.MixinGuiItemGlint",
     //? if >= 1.21.8
@@ -1190,6 +1196,130 @@
     /*"client.perf.gpuprofile.MixinGpuProfileLegacyDraw",
     "client.perf.gpuprofile.MixinGpuProfileLegacyRenderType",
     *///?}
+    "client.perf.nochatrestrictions.MixinNoChatRestrictionsPropertiesCache",
+    "client.perf.detailarmorbar.MixinDetailArmorBarEnchantmentCache",
+    //? if >= 1.21.11 {
+    "client.perf.capes.MixinCapesProfileCheckCache",
+    "client.perf.capes.MixinCapesStillCape",
+    "client.perf.orbital.MixinOrbitalNullifiedProfiles",
+    "client.perf.orbital.MixinOrbitalProfileStackTrace",
+    "client.perf.totemcounter.MixinTotemCounterFrameCount",
+    "client.perf.totemcounter.MixinTotemCounterTextDisplay",
+    //?}
+    //? if >= 26.2
+    "client.perf.armorhud.MixinArmorHudHiddenLookup",
+    //? if < 26.4
+    //"client.perf.minecraftcapes.MixinMinecraftCapesLocationCache",
+    "client.perf.MixinVignetteSkip",
+    //? if >= 26.4
+    "client.perf.MixinWaterMaskClear",
+    "client.perf.MixinPlayerRendererMemo",
+    "client.perf.MixinNameVisibilityInvisible",
+    "client.perf.MixinNameVisibilityTeam",
+    //? if >= 26.3
+    "client.perf.MixinHandStateExtraction",
+    //? if >= 26.3
+    "client.perf.MixinHandStateNameTag",
+    //? if >= 1.21.11
+    "client.perf.MixinOpaqueSkinSubmit",
+    //? if >= 1.21.11
+    "client.perf.MixinOpaqueSkinTextures",
+    //? if >= 1.21.11 && < 26.4
+    //"client.perf.MixinOpaqueSkinUpload",
+    //? if >= 26.4
+    "client.perf.MixinOpaqueSkinDownload",
+    "client.perf.xaero.MixinXaeroLibConfigChange",
+    "client.perf.xaero.MixinXaeroLibConfigMemo",
+    //? if >= 26.3
+    "client.perf.xaero.MixinXaeroLibEmptyBatch",
+    "client.perf.essential.MixinEssentialFirstPersonCosmetics",
+    //? if >= 1.21.11
+    "client.perf.malilib.MixinMalilibBufferPool",
+    "client.perf.litematica.MixinLitematicaHoverTrace",
+    "client.perf.litematica.MixinLitematicaToolHud",
+    "client.perf.dh.MixinDhBufferEvent",
+    "client.perf.dh.MixinDhCloudTileCull",
+    //? if iris && >= 26.3
+    "client.perf.iris.MixinIrisLooseUniformMemo",
+    "client.perf.emf.MixinEmfLodSkipLocal",
+    //? if < 26.2
+    //"client.perf.immediatelyfast.MixinBatchableBufferLookup",
+    //? if >= 26.3
+    "client.perf.ixeris.MixinIxerisTextInputWake",
+    //? if sodium && >= 26.1
+    "client.perf.sodium.MixinArenaDefragBudget",
+    //? if sodium && >= 26.1
+    "client.perf.sodium.MixinArenaDefragBatches",
+    //? if sodium && >= 26.2
+    "client.perf.sodium.MixinArenaGrowth",
+    //? if sodium
+    "client.perf.sodium.MixinMeshReupload",
+    //? if sodium
+    "client.perf.sodium.MixinMeshReuploadBuffers",
+    //? if sodium
+    "client.perf.sodium.MixinMeshReuploadParts",
+    //? if sodium
+    "client.perf.sodium.MixinMeshReuploadStorage",
+    //? if sodium
+    "client.perf.sodium.MixinMeshBufferSize",
+    //? if sodium
+    "client.perf.sodium.MixinMeshBufferKeep",
+    //? if sodium
+    "client.perf.sodium.MixinFarPlantsBlocks",
+    //? if sodium
+    "client.perf.sodium.MixinFarPlantsBuffers",
+    //? if sodium
+    "client.perf.sodium.MixinFarPlantsStorage",
+    //? if sodium
+    "client.perf.sodium.MixinFarPlantsList",
+    //? if sodium
+    "client.perf.sodium.MixinFarPlantsDraw",
+    //? if sodium && >= 26.3
+    "client.perf.sodium.MixinSmallVertexFormats",
+    //? if sodium && >= 26.3
+    "client.perf.sodium.MixinSmallVertexManager",
+    //? if sodium && >= 26.3
+    "client.perf.sodium.MixinSmallVertexPipelines",
+    //? if sodium && >= 26.3
+    "client.perf.sodium.MixinSmallVertexRenderer",
+    //? if sodium && >= 26.3
+    "client.perf.sodium.MixinSmallVertexShaders",
+    //? if sodium
+    "client.perf.sodium.MixinSmallVertexTransform",
+    "client.perf.MixinInvisibleBlockUpdate",
+    //? if >= 1.21.10
+    "client.perf.MixinWorldText",
+    //? if >= 1.21.10
+    "client.perf.MixinWorldTextHolder",
+    //? if >= 1.21.10
+    "client.perf.MixinWorldTextReset",
+    //? if >= 26.2
+    "client.perf.MixinParticleInstance",
+    //? if >= 26.2
+    "client.perf.MixinParticleInstanceDraw",
+    //? if >= 26.2
+    "client.perf.MixinParticleInstanceShader",
+    "client.perf.nochatreports.MixinNoChatReportsStartupWait",
+    "client.perf.nochatreports.MixinNoChatReportsSigningKeys",
+    "client.perf.healthindicators.MixinHealthIndicatorsRenderType",
+    "client.perf.packetfixer.MixinPacketFixerFrameBuffer",
+    //? if >= 1.21.11 && < 26.4
+    //"client.perf.geckolib.MixinGeckoLibStaticTextures",
+    "client.perf.viafabricplus.MixinViaFabricPlusGlyphLookup",
+    "client.perf.locatorheads.MixinLocatorHeadsFlashbackProbe",
+    "client.perf.notenoughanimations.MixinNotEnoughAnimationsPetRaycast",
+    "client.perf.xaero.MixinXaeroMapWriterCleanFlag",
+    "client.perf.litematica.MixinLitematicaChunkEntities",
+    "client.perf.journeymap.MixinJourneyMapWaypointIconId",
+    "client.perf.lootbeams.MixinLootBeamsFingerprint",
+    "client.perf.polytone.MixinPolytoneVoxelScan",
+    //? if >= 1.21.11
+    "client.perf.etf.MixinEtfHandSkinLookup",
+    "client.perf.cosmetica.MixinCosmeticaSniperOnDemand",
+    "client.perf.visuality.MixinVisualityShinyBlockMemo",
+    "client.perf.smoothswapping.MixinSmoothSwappingSwaps",
+    "client.perf.smoothswapping.MixinSmoothSwappingSlotIndex",
+    "client.perf.particlerain.MixinParticleRainBiomeOnce",
     "client.perf.punchy.MixinPunchyAnimationMergeCache",
     "client.perf.punchy.MixinPunchyArmorArmCloneCache",
     "client.perf.punchy.MixinPunchyIrisHandRendererCache",

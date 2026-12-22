@@ -24,6 +24,8 @@ import org.joml.Quaternionfc;
 import org.joml.Vector3f;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
+//? if >= 26.2
+import org.polyfrost.polydium.client.perf.ParticleInstances;
 import org.polyfrost.polydium.client.perf.ParticleQuadSupport;
 import org.polyfrost.polydium.mixin.client.perf.ParticleBufferBuilderAccessor;
 import org.polyfrost.polydium.mixin.client.perf.QuadParticleStorageAccessor;
@@ -36,7 +38,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import java.util.Map;
 
 @Mixin(value = QuadParticleRenderState.class, priority = 1100)
-public abstract class MixinQuadParticleBatchWrite {
+public abstract class MixinQuadParticleBatchWrite /*? if >= 26.2 {*/implements ParticleInstances.Writer /*?}*/{
     @Unique
     private static final int POLYDIUM_QUAD_BYTES = 4 * ParticleVertex.STRIDE;
     @Unique
@@ -67,6 +69,14 @@ public abstract class MixinQuadParticleBatchWrite {
             return false;
         }
         Object storage = this.particles.get(layer);
+        //? if >= 26.2 {
+        if (((ParticleBufferBuilderAccessor) builder).polydium$format() == ParticleInstances.FORMAT) {
+            if (storage != null) {
+                ParticleInstances.append((ParticleBufferBuilderAccessor) builder, (QuadParticleStorageAccessor) storage);
+            }
+            return true;
+        }
+        //?}
         if (storage == null
                 || ((ParticleBufferBuilderAccessor) builder).polydium$format() != ParticleVertex.FORMAT
                 || !ParticleQuadSupport.canBatch(QuadParticleRenderState.class, storage.getClass())) {

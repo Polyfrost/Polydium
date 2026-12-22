@@ -18,7 +18,8 @@
         "mixinsquared": [
             "org.polyfrost.polydium.early.LunarMixinCheck",
             "org.polyfrost.polydium.compat.IrisMixinTweaks",
-            "org.polyfrost.polydium.compat.SodiumEntityCullSwap"
+            "org.polyfrost.polydium.compat.SodiumEntityCullSwap",
+            "org.polyfrost.polydium.client.perf.FancyMenuPoseTracking"
         ],
         "mixinsquared-adjuster": [
             "org.polyfrost.polydium.compat.IrisMixinTweaks"

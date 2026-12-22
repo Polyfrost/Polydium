@@ -87,9 +87,16 @@ public class PolydiumToggles {
     //? if >= 1.21.11
     @Switch(title = "Animated Sprite Order", description = "Draws interpolated animated textures before frame-switching ones so each atlas pass binds each pipeline once. Applies from the next resource reload.")
     public static boolean animatedSpriteOrder = true;
-    @Switch(title = "Nearest Plane Quad Order", description = "With Sodium, draws each terrain face direction's quads nearest plane first so the GPU shades fewer hidden faces. Applies to sections built after the change.")
+    @Switch(title = "Nearest Plane Quad Order", description = "With a recent Sodium version, draws each terrain face direction's quads nearest plane first so the GPU shades fewer hidden faces. Applies to sections built after the change.")
     public static boolean nearestPlaneQuadOrder = true;
-    @Switch(title = "Indirect Terrain Draws", description = "With Sodium on OpenGL, has the GPU read terrain draw commands from a buffer instead of passing each one through the driver.")
+    @Switch(title = "Hide Far Plants", description = "With a recent Sodium version, stops drawing grass, flowers and other cross-shaped plants more than about 16 chunks away in any direction, including up and down. Applies to chunks built after the change; press F3 + A to rebuild them.")
+    public static boolean hideFarPlants = false;
+    //? if >= 26.3
+    @Switch(title = "Small Terrain Vertices", description = "With a recent Sodium version, stores terrain in 16 bytes per vertex instead of 20. Off with a shader pack. Resource pack models with several layers less than 0.01 pixels apart can flicker. Reload resources after turning it on.")
+    public static boolean smallTerrainVertices = false;
+    @Switch(title = "Grouped Terrain Transform", description = "With a recent Sodium version, does less matrix work per terrain vertex. Applies after restarting the game.")
+    public static boolean groupedTerrainTransform = false;
+    @Switch(title = "Indirect Terrain Draws", description = "With a recent Sodium version on OpenGL, has the GPU read terrain draw commands from a buffer instead of passing each one through the driver.")
     public static boolean glIndirectTerrain = true;
     //? if >= 26.3
     @Switch(title = "NVIDIA Persistent Buffers", description = "On OpenGL with an NVIDIA GPU, keeps the persistently mapped buffers vanilla turns off there, so per-draw data is written straight into GPU memory. Off by default: vanilla turned it off there for lag spikes (MC-307596). Applies after restarting the game.")

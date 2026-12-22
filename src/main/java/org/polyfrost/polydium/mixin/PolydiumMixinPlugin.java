@@ -52,6 +52,7 @@ import java.io.File;
 import java.util.Locale;
 *///?}
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -132,6 +133,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             Map.entry("TextWidthCache", new String[]{"modernui"}),
             Map.entry("LtrTextFastPath", new String[]{"modernui"}),
             Map.entry("PreparedText", new String[]{"caxton"}),
+            Map.entry("WorldText", new String[]{"caxton"}),
             Map.entry("PreparedLanguage", new String[]{"languagereload"}),
             Map.entry("ParticleRotationReuse", new String[]{"vulkanmod"}),
             Map.entry("FenceBatch", new String[]{"vulkanmod"}),
@@ -154,7 +156,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
 
     private static final boolean GPU_PROFILER = Boolean.getBoolean("polydium.gpuProfiler");
 
-    private static final String[] OPT_IN = {"UnfocusedFullscreenThrottle"};
+    private static final String[] OPT_IN = {"UnfocusedFullscreenThrottle", "ParticleInstance"};
 
     private static boolean sodiumVulkanWarned;
 
@@ -284,6 +286,13 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             Map.entry("IrisShadowOutlineDrop", new String[]{"BufferSourceAccessor", "OutlineBufferSourceAccessor"}),
             Map.entry("SpriteMipUpscale", new String[]{"SpriteContentsAccessor", "SpriteContentsUpscale"}),
             Map.entry("ItemModelUpscale", new String[]{"SpriteContentsUpscale"}),
+            Map.entry("WorldText", new String[]{"WorldTextHolder", "WorldTextReset"}),
+            Map.entry("ParticleInstance", new String[]{"ParticleInstanceDraw", "ParticleInstanceShader"}),
+            Map.entry("NoChatReportsStartupWait", new String[]{"NoChatReportsSigningKeys"}),
+            Map.entry("FarPlantsDraw", new String[]{"FarPlantsStorage", "FarPlantsList"}),
+            Map.entry("FarPlantsBlocks", new String[]{"FarPlantsBuffers"}),
+            // each of the four casts to an interface that another one adds
+            Map.entry("MeshReupload", new String[]{"MeshReupload"}),
             Map.entry("BobbySkyFog", new String[]{"BobbySkyFogUpdate"}),
             //? if >= 26.3 && < 26.4
             //Map.entry("DeferredSky", new String[]{"SkyRendererAccessor"}),
@@ -352,6 +361,29 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         }
 
         return false;
+    }
+
+    // A missing @Shadow member stops the game from starting, so these mixins are left out on mod versions without it
+    private static String shadowedMember(String mixinClassName) {
+        return switch (mixinClassName.substring(mixinClassName.lastIndexOf('.') + 1)) {
+            case "MixinXaeroLibEmptyBatch" -> "usedDraws";
+            case "MixinLitematicaChunkEntities" -> "uuidMap";
+            case "MixinLitematicaHoverTrace" -> "infoUpdateTime";
+            case "MixinLitematicaToolHud" -> "hasEnabledTool";
+            case "MixinMeshBufferKeep" -> "vertexCapacity";
+            case "MixinPolytoneVoxelScan" -> "originSection";
+            case "MixinIxerisTextInputWake" -> "requestedSetTextInputArea";
+            default -> null;
+        };
+    }
+
+    private static boolean hasMember(String className, String name) {
+        try {
+            ClassNode node = MixinService.getService().getBytecodeProvider().getClassNode(className);
+            return node.fields.stream().anyMatch(f -> f.name.equals(name)) || node.methods.stream().anyMatch(m -> m.name.equals(name));
+        } catch (ClassNotFoundException | IOException e) {
+            return false;
+        }
     }
 
     private static boolean xaeroCompatible(String targetClassName, String mixinClassName) {
@@ -452,6 +484,16 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         if (standsDown(mixinClassName))
             return false;
 
+        String shadowed = shadowedMember(mixinClassName);
+        if (shadowed != null && !hasMember(targetClassName, shadowed))
+            return false;
+
+        if (mixinClassName.endsWith(".MixinXaeroMapWriterCleanFlag"))
+            return Mods.loaded("xaeroworldmap");
+
+        if (mixinClassName.contains(".perf.xaero.MixinXaeroLib"))
+            return Mods.loaded("xaerolib");
+
         if (mixinClassName.contains(".perf.xaero."))
             return xaeroCompatible(targetClassName, mixinClassName);
 
@@ -477,6 +519,9 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.contains(".perf.emf.") && (!Mods.loaded("entity_model_features") || Mods.loadedBefore("entity_model_features", "3.3.0")))
             return false;
 
+        // quick-pack builds the same index itself when it opens a pack
+        if (mixinClassName.endsWith(".MixinZipPackIndex") && Mods.loaded("quick-pack"))
+            return false;
         if (mixinClassName.endsWith(".MixinGammaOptionGate") && !Mods.loaded("gammautils"))
             return false;
 
@@ -524,6 +569,75 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             return false;
 
         if (mixinClassName.contains(".perf.atmospherics.") && !Mods.loaded("atmospherics"))
+            return false;
+
+        if (mixinClassName.contains(".perf.essential.") && !Mods.loaded("essential-container") && !Mods.loaded("essential"))
+            return false;
+
+        if (mixinClassName.contains(".perf.malilib.") && !Mods.loaded("malilib"))
+            return false;
+
+        if (mixinClassName.contains(".perf.litematica.") && !Mods.loaded("litematica"))
+            return false;
+
+        if (mixinClassName.contains(".perf.capes.") && !Mods.loaded("capes"))
+            return false;
+
+        if (mixinClassName.contains(".perf.nochatrestrictions.") && !Mods.loaded("nochatrestrictions"))
+            return false;
+
+        if (mixinClassName.contains(".perf.detailarmorbar.") && !Mods.loaded("detailabreconst") && !Mods.loaded("detailab"))
+            return false;
+
+        if (mixinClassName.contains(".perf.nochatreports.") && (!Mods.loaded("nochatreports") || !hasMember("com.aizistral.nochatreports.common.NCRClient", "areSigningKeysPresent")))
+            return false;
+
+        if (mixinClassName.contains(".perf.healthindicators.") && !Mods.loaded("healthindicators"))
+            return false;
+
+        if (mixinClassName.contains(".perf.packetfixer.") && !Mods.loaded("packetfixer"))
+            return false;
+
+        if (mixinClassName.contains(".perf.geckolib.") && !Mods.loaded("geckolib"))
+            return false;
+
+        if (mixinClassName.contains(".perf.viafabricplus.") && !Mods.loaded("viafabricplus"))
+            return false;
+
+        if (mixinClassName.contains(".perf.locatorheads.") && !Mods.loaded("locator-heads"))
+            return false;
+
+        if (mixinClassName.contains(".perf.notenoughanimations.") && !Mods.loaded("notenoughanimations"))
+            return false;
+
+        if (mixinClassName.contains(".perf.journeymap.") && !Mods.loaded("journeymap"))
+            return false;
+
+        if (mixinClassName.contains(".perf.lootbeams.") && !Mods.loaded("lootbeams"))
+            return false;
+
+        if (mixinClassName.contains(".perf.cosmetica.") && !Mods.loaded("cosmetica"))
+            return false;
+
+        if (mixinClassName.contains(".perf.visuality.") && !Mods.loaded("visuality"))
+            return false;
+
+        if (mixinClassName.contains(".perf.smoothswapping.") && !Mods.loaded("smoothswapping"))
+            return false;
+
+        if (mixinClassName.contains(".perf.particlerain.") && !Mods.loaded("particlerain"))
+            return false;
+
+        if (mixinClassName.contains(".perf.orbital.") && !Mods.loaded("orbital"))
+            return false;
+
+        if (mixinClassName.contains(".perf.totemcounter.") && !Mods.loaded("totemcounter"))
+            return false;
+
+        if (mixinClassName.contains(".perf.armorhud.") && !Mods.loaded("armor_hud"))
+            return false;
+
+        if (mixinClassName.contains(".perf.minecraftcapes.") && !Mods.loaded("minecraftcapes"))
             return false;
 
         if (mixinClassName.endsWith(".MixinSkyLightSourcesUpdate") && !Mods.loadedBefore("scalablelux", "0.3.0-alpha"))

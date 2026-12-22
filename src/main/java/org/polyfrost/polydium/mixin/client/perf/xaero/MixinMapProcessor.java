@@ -12,6 +12,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import xaero.map.MapLimiter;
 import xaero.map.region.LeveledRegion;
 
 @Pseudo
@@ -19,6 +20,11 @@ import xaero.map.region.LeveledRegion;
 public class MixinMapProcessor {
     @Unique
     private final XaeroRegionScanGate polydium$gate = new XaeroRegionScanGate();
+
+    //? if < 26.2 {
+    /^@Unique
+    private long polydium$vramQueried;
+    ^///?}
 
     @WrapOperation(method = "onRenderProcess", at = @At(value = "INVOKE", target = "Lxaero/map/region/LeveledRegion;shouldBeProcessed()Z"), remap = false)
     private boolean polydium$skipIdleRegion(LeveledRegion<?> region, Operation<Boolean> original) {
@@ -35,5 +41,17 @@ public class MixinMapProcessor {
     private void polydium$endPass(CallbackInfo ci) {
         polydium$gate.endPass();
     }
+
+    // The driver query can stall the render thread. Below 200 MiB the map unloads regions until a new reading says to stop, so that one is never reused.
+    //? if < 26.2 {
+    /^@WrapOperation(method = "onRenderProcess", at = @At(value = "INVOKE", target = "Lxaero/map/MapLimiter;updateAvailableVRAM()V"), remap = false, require = 0, expect = 0)
+    private void polydium$queryVramOncePerSecond(MapLimiter limiter, Operation<Void> original) {
+        long now = System.nanoTime();
+        if (limiter.getAvailableVRAM() < 204_800 || now - polydium$vramQueried >= 1_000_000_000L) {
+            polydium$vramQueried = now;
+            original.call(limiter);
+        }
+    }
+    ^///?}
 }
 *///?}

@@ -21,6 +21,15 @@ public class MixinBufferBuilderElements {
 
     @WrapOperation(
         method = "<init>",
+        at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/VertexFormat;contains(Ljava/lang/String;)Z")
+    )
+    private boolean polydium$cachedPosition(VertexFormat format, String name, Operation<Boolean> original) {
+        VertexFormatElement[] elements = ((BufferBuilderElements) (Object) format).polydium$getBufferElements();
+        return elements != null && elementNames[0] == name ? elements[0] != null : original.call(format, name);
+    }
+
+    @WrapOperation(
+        method = "<init>",
         at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/VertexFormat;getElement(Ljava/lang/String;)Lcom/mojang/blaze3d/vertex/VertexFormatElement;")
     )
     private VertexFormatElement polydium$cachedElement(VertexFormat format, String name, Operation<VertexFormatElement> original, @Local(ordinal = 1) int index) {

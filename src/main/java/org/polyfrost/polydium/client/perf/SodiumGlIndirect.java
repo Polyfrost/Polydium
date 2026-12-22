@@ -20,6 +20,13 @@ import org.lwjgl.opengl.GL;
 import org.lwjgl.opengl.GL11C;
 import org.lwjgl.opengl.GL43C;
 import org.lwjgl.opengl.GLCapabilities;
+//? if >= 1.21.8 {
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import java.nio.ByteBuffer;
+import net.minecraft.client.renderer.MappableRingBuffer;
+import org.polyfrost.polydium.mixin.PolydiumMixinPlugin;
+import org.polyfrost.polydium.mixin.client.perf.GlBufferAccessor;
+//?}
 *///?}
 
 public final class SodiumGlIndirect {
@@ -295,20 +302,21 @@ public final class SodiumGlIndirect {
 
     public static void multiDrawElementsIndirect(int mode, int indexType, int indexStride, long pointers, long counts, long baseVertices, int size) {
         int bytes = size * COMMAND_SIZE;
+        //? if >= 1.21.8 {
+        int mappedOffset = reserveMapped(bytes);
+        if (mappedOffset >= 0) {
+            writeCommands(MemoryUtil.memAddress(mappedData, mappedOffset), indexStride, pointers, counts, baseVertices, size);
+            GL15C.glBindBuffer(GL40C.GL_DRAW_INDIRECT_BUFFER, mappedHandle);
+            GL43C.nglMultiDrawElementsIndirect(mode, indexType, mappedOffset, size, 0);
+            GL15C.glBindBuffer(GL40C.GL_DRAW_INDIRECT_BUFFER, 0);
+            return;
+        }
+        //?}
         if (bytes > scratchSize) {
             scratch = MemoryUtil.nmemRealloc(scratch, bytes);
             scratchSize = bytes;
         }
-
-        int shift = Integer.numberOfTrailingZeros(indexStride);
-        for (int i = 0; i < size; i++) {
-            long command = scratch + (long) i * COMMAND_SIZE;
-            MemoryUtil.memPutInt(command, MemoryUtil.memGetInt(counts + ((long) i << 2)));
-            MemoryUtil.memPutInt(command + 4, 1);
-            MemoryUtil.memPutInt(command + 8, (int) (MemoryUtil.memGetAddress(pointers + ((long) i << 3)) >>> shift));
-            MemoryUtil.memPutInt(command + 12, MemoryUtil.memGetInt(baseVertices + ((long) i << 2)));
-            MemoryUtil.memPutInt(command + 16, 0);
-        }
+        writeCommands(scratch, indexStride, pointers, counts, baseVertices, size);
 
         if (ring == 0) {
             ring = GL15C.glGenBuffers();
@@ -325,5 +333,85 @@ public final class SodiumGlIndirect {
         GL15C.glBindBuffer(GL40C.GL_DRAW_INDIRECT_BUFFER, 0);
         offset += bytes;
     }
+
+    private static void writeCommands(long target, int indexStride, long pointers, long counts, long baseVertices, int size) {
+        int shift = Integer.numberOfTrailingZeros(indexStride);
+        for (int i = 0; i < size; i++) {
+            long command = target + (long) i * COMMAND_SIZE;
+            MemoryUtil.memPutInt(command, MemoryUtil.memGetInt(counts + ((long) i << 2)));
+            MemoryUtil.memPutInt(command + 4, 1);
+            MemoryUtil.memPutInt(command + 8, (int) (MemoryUtil.memGetAddress(pointers + ((long) i << 3)) >>> shift));
+            MemoryUtil.memPutInt(command + 12, MemoryUtil.memGetInt(baseVertices + ((long) i << 2)));
+            MemoryUtil.memPutInt(command + 16, 0);
+        }
+    }
+
+    //? if >= 1.21.8 {
+    private static final int MAPPED_MAX_SIZE = 16 << 20;
+
+    private static MappableRingBuffer mappedRing;
+    private static ByteBuffer mappedData;
+    private static int mappedHandle;
+    private static int mappedSize = 1 << 20;
+    private static int mappedCursor;
+    private static long mappedDemand;
+    // Without that mixin the persistent mapping is not coherent and needs a flush per write
+    private static boolean unmappable = PolydiumMixinPlugin.isDisabled("org.polyfrost.polydium.mixin.client.perf.opengl.MixinGlBufferMapFlags");
+
+    private static int reserveMapped(int bytes) {
+        mappedDemand += bytes;
+        if (unmappable || mappedRing == null || mappedCursor + (long) bytes > mappedSize) {
+            return -1;
+        }
+        if (mappedData == null) {
+            GlBufferAccessor buffer = (GlBufferAccessor) mappedRing.currentBuffer();
+            mappedData = buffer.polydium$persistentBuffer();
+            mappedHandle = buffer.polydium$handle();
+            if (mappedData == null) {
+                unmappable = true;
+                return -1;
+            }
+        }
+        int start = mappedCursor;
+        mappedCursor += bytes;
+        return start;
+    }
+
+    // Creating and closing buffers changes GL bindings that Sodium tracks, so both happen outside the terrain draws.
+    // GL keeps a deleted buffer alive until the queued draws that read it are done.
+    public static void endFrame() {
+        if (unmappable) {
+            closeMapped();
+            return;
+        }
+        if (mappedCursor > 0) {
+            mappedRing.rotate();
+            mappedCursor = 0;
+            mappedData = null;
+        }
+        int grown = grownSize(mappedSize, mappedDemand);
+        if (grown != mappedSize) {
+            closeMapped();
+            mappedSize = grown;
+        }
+        if (mappedRing == null && mappedDemand > 0) {
+            mappedRing = new MappableRingBuffer(() -> "Polydium Sodium indirect commands", GpuBuffer.USAGE_MAP_WRITE, mappedSize);
+        }
+        mappedDemand = 0;
+    }
+
+    static int grownSize(int size, long demand) {
+        return demand <= size ? size : (int) Math.min(MAPPED_MAX_SIZE, Long.highestOneBit(demand - 1) << 1);
+    }
+
+    public static void closeMapped() {
+        if (mappedRing != null) {
+            mappedRing.close();
+            mappedRing = null;
+        }
+        mappedData = null;
+        mappedCursor = 0;
+    }
+    //?}
     *///?}
 }

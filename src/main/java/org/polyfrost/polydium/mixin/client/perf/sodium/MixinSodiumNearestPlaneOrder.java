@@ -11,6 +11,8 @@ import net.caffeinemc.mods.sodium.client.render.chunk.vertex.format.impl.Compact
 import org.lwjgl.system.MemoryUtil;
 import org.polyfrost.polydium.client.PolydiumToggles;
 import org.polyfrost.polydium.client.perf.NearestPlaneOrder;
+//? if >= 26.3
+import org.polyfrost.polydium.client.perf.SmallTerrainVertexType;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
@@ -26,7 +28,12 @@ public abstract class MixinSodiumNearestPlaneOrder {
 
     @Inject(method = "createMesh", at = @At("HEAD"))
     private void polydium$nearestPlaneFirst(TerrainRenderPass pass, int visibleSlices, boolean forceUnassigned, boolean sliceReordering, CallbackInfoReturnable<BuiltSectionMeshParts> cir) {
-        if (!PolydiumToggles.nearestPlaneQuadOrder || pass.isTranslucent() || this.vertexType.getClass() != CompactChunkVertex.class)
+        //? if >= 26.3 {
+        boolean small = this.vertexType == SmallTerrainVertexType.INSTANCE;
+        //?} else
+        //boolean small = false;
+
+        if (!PolydiumToggles.nearestPlaneQuadOrder || pass.isTranslucent() || !small && this.vertexType.getClass() != CompactChunkVertex.class)
             return;
 
         ChunkModelBuilder builder = ((ChunkBuildBuffers) (Object) this).get(pass);
@@ -35,7 +42,7 @@ public abstract class MixinSodiumNearestPlaneOrder {
             ChunkMeshBufferBuilder buffer = builder.getVertexBuffer(ModelQuadFacing.VALUES[facing]);
 
             if (!buffer.isEmpty())
-                NearestPlaneOrder.sort(MemoryUtil.memAddress(buffer.slice()), buffer.count() / 4, facing);
+                NearestPlaneOrder.sort(MemoryUtil.memAddress(buffer.slice()), buffer.count() / 4, facing, small);
         }
     }
 }

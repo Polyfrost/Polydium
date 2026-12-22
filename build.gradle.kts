@@ -37,6 +37,7 @@ fun optionalProperty(name: String): String? = findProperty(name)?.toString()?.ta
 
 val sodium = optionalProperty("deps.sodium") != null
 val iris = optionalProperty("deps.iris") != null
+val modTest = providers.gradleProperty("polydium.modTest").isPresent
 
 stonecutter constants {
     put("sodium", sodium)
@@ -182,6 +183,12 @@ dependencies {
             project.configurations.getByName("testRuntimeClasspath").extendsFrom(project.configurations.getByName("localRuntime"))
         }
     }
+    // -Ppolydium.modTest runs the tests with the mods in deps.mod_test
+    if (modTest) {
+        for (mod in stonecutter.properties.rawOrNull("deps", "mod_test")?.asList().orEmpty())
+            modLocalRuntime("maven.modrinth:$mod") { isTransitive = false }
+        project.configurations.getByName("testRuntimeClasspath").extendsFrom(project.configurations.getByName("localRuntime"))
+    }
     optionalProperty("deps.iris")?.let {
         modCompileOnly("maven.modrinth:iris:$it") { isTransitive = false }
     }
@@ -272,6 +279,7 @@ val sodiumTestClasses = tasks.register<Sync>("sodiumTestClasses") {
     }
     into(layout.buildDirectory.dir("sodium-test-classes"))
 }
+dependencies { testCompileOnly(files(sodiumTestClasses)) }
 
 val bypassTest = sourceSets.create("bypassTest") {
     java.setSrcDirs(listOf(rootProject.file("src/bypassTest/java")))
@@ -307,6 +315,11 @@ tasks.test {
     }
     classpath += files(sodiumTestClasses)
     useJUnitPlatform()
+    if (modTest) {
+        maxHeapSize = "3g"
+        systemProperty("polydium.modTest", true)
+        systemProperty("mixin.debug.export", true)
+    }
     systemProperty("fabric.classPathGroups", modOutputGroup)
     testLogging {
         showStackTraces = true

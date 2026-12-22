@@ -8,7 +8,11 @@ import java.util.function.Function;
 public final class BufferSetPool implements Function<Object, Object> {
     public static final int MAX_POOLED = 256;
 
-    private final ObjectArrayList<ReferenceLinkedOpenHashSet<Object>> free = new ObjectArrayList<>();
+    private final ObjectArrayList<PooledSet> free = new ObjectArrayList<>();
+
+    private static final class PooledSet extends ReferenceLinkedOpenHashSet<Object> {
+        private transient boolean free;
+    }
 
     @Override
     public Object apply(Object key) {
@@ -16,21 +20,21 @@ public final class BufferSetPool implements Function<Object, Object> {
     }
 
     public ReferenceLinkedOpenHashSet<Object> take() {
-        return this.free.isEmpty() ? new ReferenceLinkedOpenHashSet<>() : this.free.pop();
+        if (this.free.isEmpty()) {
+            return new PooledSet();
+        }
+        PooledSet set = this.free.pop();
+        set.free = false;
+        return set;
     }
 
-    @SuppressWarnings("unchecked")
     public void release(Object set) {
-        if (!(set instanceof ReferenceLinkedOpenHashSet<?> pooled) || this.free.size() >= MAX_POOLED) {
+        if (!(set instanceof PooledSet pooled) || pooled.free || this.free.size() >= MAX_POOLED) {
             return;
         }
-        for (int i = 0, n = this.free.size(); i < n; i++) {
-            if (this.free.get(i) == pooled) {
-                return;
-            }
-        }
         pooled.clear();
-        this.free.push((ReferenceLinkedOpenHashSet<Object>) pooled);
+        pooled.free = true;
+        this.free.push(pooled);
     }
 
     public int pooled() {

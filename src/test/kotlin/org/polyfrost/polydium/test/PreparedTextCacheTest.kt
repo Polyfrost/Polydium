@@ -126,6 +126,17 @@ class PreparedTextCacheTest {
         assertEquals("v7", lookup(cache, 7))
     }
 
+    @Test
+    fun `an overflow drops stale text before recent text`() {
+        val cache = PreparedTextCache<String>(8)
+        frame(cache, 0 until 4)
+        PerfClock.frame += 100
+        frame(cache, 4 until 8)
+        frame(cache, 8 until 9)
+        (4 until 9).forEach { assertEquals("v$it", lookup(cache, it)) }
+        assertNull(lookup(cache, 0))
+    }
+
     //? if >= 1.21.8 {
     private class UnhashableContents : ComponentContents {
         override fun hashCode(): Int = throw AssertionError("hover component was hashed")

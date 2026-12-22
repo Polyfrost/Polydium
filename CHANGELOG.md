@@ -1,3 +1,40 @@
+## Unreleased
+- With a recent Sodium version, faster terrain on the GPU on Minecraft 1.21.11 and newer when anisotropic filtering is off
+- Less CPU work per visible player, name tag and armor layer
+- Without a shader pack, less GPU work for player skins with no see-through pixels on Minecraft 1.21.11 and newer
+- Vulkan draws on Minecraft 1.21.11 to 26.3 send less unchanged data on drivers with push descriptors, and render passes are cheaper on 1.21.11 and 26.1
+- Less repeated work for Sodium terrain on Vulkan on Minecraft 1.21.11 and 26.1
+- Faster sorting of see-through entity and item parts with Sodium on Minecraft 1.21.1 to 26.1
+- Faster cached text
+- The vignette is not drawn while it is invisible
+- Less GPU work on Minecraft 26.4 when no boat is in view
+- Faster No Chat Restrictions and Detail Armor Bar
+- Faster Capes, Orbital and TotemCounter on Minecraft 1.21.11 and newer, Armor HUD on 26.2 and newer, and MinecraftCapes on 26.3 and older
+- Faster Xaero's Minimap and World Map, with fewer stalls from the World Map on OpenGL on Minecraft 26.1 and older
+- Faster first person rendering with Essential when no cosmetic needs the extra pass
+- Faster Litematica info lines and tool HUD, and faster MaLiLib outlines on Minecraft 1.21.11 and newer
+- Less work for Distant Horizons clouds and terrain
+- Fewer repeated uploads of unchanged values with Iris shaders on OpenGL on Minecraft 26.3 and newer
+- Less work with Entity Model Features, and with Entity Texture Features on Minecraft 1.21.11 and newer
+- Less overhead with ImmediatelyFast on Minecraft 26.1 and older, and with Ixeris on 26.3 and newer
+- Without a shader pack, block changes you cannot see, such as leaf distance or note block pitch, no longer rebuild the chunk
+- With a recent Sodium version, chunk updates no longer upload solid and cutout blocks again when they look the same
+- Chunk building reserves much less memory, and terrain uses less memory on integrated GPUs on Minecraft 26.2 and newer
+- Terrain memory cleanup is spread over more frames at high frame rates on Minecraft 26.1 and newer
+- With Sodium and no shader pack, name tags, signs and other text in the world take less CPU time to draw on Minecraft 1.21.11 and newer
+- Less driver work for terrain on OpenGL and fewer repeated bindings on Vulkan on Minecraft 1.21.11 and 26.1
+- Drawing items in the HUD and menus takes less CPU time on Minecraft 26.1 and newer
+- Faster startup with No Chat Reports
+- Fixed PacketFixer leaking small memory buffers while reading packets
+- Less work with HealthIndicators, ViaFabricPlus, Locator Heads, Not Enough Animations and JourneyMap, and with GeckoLib on Minecraft 1.21.11 to 26.3
+- Faster map writing with Xaero's World Map, and faster schematic entity lookup with Litematica on Minecraft 1.21.11 and newer
+- Faster FancyMenu on Minecraft 1.21.11 and newer, by no longer tracking every transform in the world
+- Less work with Loot Beams, Cosmetica, Visuality, Smooth Swapping and Particle Rain
+- Less work with Polytone packs that use far voxel lighting on Minecraft 1.21.1, 26.1 and 26.2
+- Fixed a slow memory leak with Entity Model Features
+- Added Small Terrain Vertices on Minecraft 26.3 and newer and Grouped Terrain Transform, both off by default and only with a recent Sodium version
+- Added Hide Far Plants, off by default: with a recent Sodium version, grass, flowers and similar plants more than about 16 chunks away in any direction, including up and down, are not drawn
+
 ## 1.5.0
 - Added support for Iris shader packs on Vulkan on Minecraft 1.21.11, 26.1 and 26.2 (needs Iris installed)
 - Added a one-time popup and a "Try Vulkan" button in the shader menu for shader users on OpenGL

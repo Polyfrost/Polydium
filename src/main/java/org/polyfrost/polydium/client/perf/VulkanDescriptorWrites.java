@@ -54,14 +54,21 @@ public final class VulkanDescriptorWrites {
     }
 
     public static long writes(MemoryStack stack, int count) {
-        return stack.ncalloc(VkWriteDescriptorSet.ALIGNOF, count, VkWriteDescriptorSet.SIZEOF);
+        return stack.nmalloc(VkWriteDescriptorSet.ALIGNOF, count * VkWriteDescriptorSet.SIZEOF);
     }
 
-    public static long write(long writes, int binding) {
-        long write = writes + (long) binding * VkWriteDescriptorSet.SIZEOF;
+    public static long write(long writes, int position, int binding) {
+        long write = writes + (long) position * VkWriteDescriptorSet.SIZEOF;
         VkWriteDescriptorSet.nsType(write, VK10.VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET);
+        VkWriteDescriptorSet.npNext(write, MemoryUtil.NULL);
+        VkWriteDescriptorSet.ndstSet(write, VK10.VK_NULL_HANDLE);
         VkWriteDescriptorSet.ndstBinding(write, binding);
+        VkWriteDescriptorSet.ndstArrayElement(write, 0);
         VkWriteDescriptorSet.ndescriptorCount(write, 1);
+        VkWriteDescriptorSet.ndescriptorType(write, 0);
+        MemoryUtil.memPutAddress(write + VkWriteDescriptorSet.PIMAGEINFO, MemoryUtil.NULL);
+        MemoryUtil.memPutAddress(write + VkWriteDescriptorSet.PBUFFERINFO, MemoryUtil.NULL);
+        MemoryUtil.memPutAddress(write + VkWriteDescriptorSet.PTEXELBUFFERVIEW, MemoryUtil.NULL);
         return write;
     }
 

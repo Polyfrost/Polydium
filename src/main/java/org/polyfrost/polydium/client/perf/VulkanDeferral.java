@@ -61,6 +61,7 @@ import java.nio.LongBuffer;
 
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -86,6 +87,8 @@ public final class VulkanDeferral {
     private VulkanRenderPass suspendedPass;
     private RenderPassDescriptor suspendedDescriptor;
     private RenderPassDescriptor openDescriptor;
+    private GpuTexture[] openTextures = new GpuTexture[4];
+    private int openTextureCount;
     private boolean openPassContinued;
     private boolean openPassSampledAttachment;
     private boolean endingSuspendedPass;
@@ -312,7 +315,7 @@ public final class VulkanDeferral {
         checkpointStorage.recordCheckpoint(commandBuffer, CheckpointExtension.CheckpointType.BEGIN_RENDER_PASS, descriptor.label());
         this.suspendedPass = null;
         this.suspendedDescriptor = null;
-        this.openDescriptor = descriptor;
+        this.open(descriptor);
         this.openPassContinued = true;
         this.openPassSampledAttachment = false;
         //? if >= 26.4 {
@@ -332,9 +335,9 @@ public final class VulkanDeferral {
 
     public void rememberDescriptor(RenderPassDescriptor descriptor) {
         //? if >= 26.4 {
-        this.openDescriptor = descriptor.layout().subpasses().size() == 1 ? descriptor : null;
+        this.open(descriptor.layout().subpasses().size() == 1 ? descriptor : null);
         //?} else {
-        /*this.openDescriptor = descriptor;
+        /*this.open(descriptor);
         *///?}
         this.openPassContinued = false;
         this.openPassSampledAttachment = false;
@@ -351,7 +354,49 @@ public final class VulkanDeferral {
 
     // Iris passes do their own barriers and can swap attachments behind our back, so they never take part in suspend/resume
     public void forgetOpenPass() {
-        this.openDescriptor = null;
+        this.open(null);
+    }
+
+    private void open(RenderPassDescriptor descriptor) {
+        this.openDescriptor = descriptor;
+        Arrays.fill(this.openTextures, 0, this.openTextureCount, null);
+        this.openTextureCount = 0;
+        if (descriptor == null) {
+            return;
+        }
+        //? if >= 26.4 {
+        List<RenderPassDescriptor.Attachment> attachments = descriptor.attachments();
+        for (int index = 0; index < attachments.size(); index++) {
+            this.addOpenTexture(attachments.get(index).textureView());
+        }
+        //?} else {
+        /*List<RenderPassDescriptor.Attachment<Optional<Vector4fc>>> colors = descriptor.colorAttachments();
+        for (int index = 0; index < colors.size(); index++) {
+            RenderPassDescriptor.Attachment<Optional<Vector4fc>> color = colors.get(index);
+            if (color != null) {
+                this.addOpenTexture(color.textureView());
+            }
+        }
+        if (descriptor.depthAttachment() != null) {
+            this.addOpenTexture(descriptor.depthAttachment().textureView());
+        }
+        *///?}
+    }
+
+    private void addOpenTexture(GpuTextureView view) {
+        if (this.openTextureCount == this.openTextures.length) {
+            this.openTextures = Arrays.copyOf(this.openTextures, this.openTextureCount * 2);
+        }
+        this.openTextures[this.openTextureCount++] = view.texture();
+    }
+
+    private boolean attachedToOpenPass(GpuTexture texture) {
+        for (int index = 0; index < this.openTextureCount; index++) {
+            if (this.openTextures[index] == texture) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public boolean suspendPass() {
@@ -360,7 +405,7 @@ public final class VulkanDeferral {
             return false;
         }
         if (this.openPassSampledAttachment) {
-            this.openDescriptor = null;
+            this.open(null);
             return false;
         }
         if (this.suspendedPass != null) {
@@ -368,7 +413,7 @@ public final class VulkanDeferral {
         }
         this.suspendedPass = current;
         this.suspendedDescriptor = this.openDescriptor;
-        this.openDescriptor = null;
+        this.open(null);
         this.host.polydium$setCurrentRenderPass(null);
         return true;
     }
@@ -380,7 +425,7 @@ public final class VulkanDeferral {
         }
         GpuTexture texture = view.texture();
         boolean pendingClear = texture == this.clearColorTexture || texture == this.clearDepthTexture;
-        boolean attached = attaches(descriptor, texture);
+        boolean attached = this.attachedToOpenPass(texture);
         boolean general = this.layouts.getInt(texture) == VK10.VK_IMAGE_LAYOUT_GENERAL;
         if (attached && !pendingClear) {
             this.openPassSampledAttachment = true;
