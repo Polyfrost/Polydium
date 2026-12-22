@@ -13,18 +13,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
-import java.util.WeakHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public final class TierTaggerNametagCache {
     private static final String[] PACKAGES = {"com.kevin.tiertagger.", "net.uku3lig.tiertagger."};
     private static final MethodType GETTER = MethodType.methodType(Object.class, Object.class);
     private static final AtomicInteger GENERATION = new AtomicInteger();
-    private static final Map<Object, Entry> ENTRIES = new WeakHashMap<>();
     private static final Handles HANDLES = handles();
-
-    private static Object pendingDisplay;
-    private static Entry pending;
 
     private TierTaggerNametagCache() {
     }
@@ -33,40 +28,38 @@ public final class TierTaggerNametagCache {
         GENERATION.incrementAndGet();
     }
 
-    public static Object cached(Object display, Object player, UUID uuid, Object info) {
-        pendingDisplay = null;
-        pending = null;
-        if (HANDLES == null) {
+    public static Object cached(Holder display, Object player, UUID uuid, Object info) {
+        return cached(HANDLES, display, player, uuid, info);
+    }
+
+    static Object cached(Handles handles, Holder display, Object player, UUID uuid, Object info) {
+        if (handles == null) {
             return null;
         }
         try {
-            Object config = HANDLES.config.invoke();
-            Object rankings = HANDLES.tiers.get(uuid);
+            Object config = handles.config.invoke();
+            Object rankings = handles.tiers.get(uuid);
             int generation = GENERATION.get();
-            Entry entry = ENTRIES.get(display);
-            if (entry != null && entry.input == info && entry.player == player && entry.rankings == rankings
-                && entry.generation == generation && entry.sameSettings(config)) {
+            Entry entry = display.polydium$tierEntry();
+            if (entry != null && entry.output != null && entry.input == info && entry.player == player && entry.rankings == rankings
+                && entry.generation == generation && entry.sameSettings(handles.settings, config)) {
                 return entry.output;
             }
-            pendingDisplay = display;
-            pending = new Entry(info, player, rankings, generation, snapshot(config));
+            display.polydium$setTierEntry(new Entry(info, player, rankings, generation, snapshot(handles.settings, config)));
         } catch (Throwable ignored) {
+            display.polydium$setTierEntry(null);
         }
         return null;
     }
 
-    public static void store(Object display, Object output) {
-        Entry entry = pending;
-        if (entry != null && pendingDisplay == display) {
+    public static void store(Holder display, Object output) {
+        Entry entry = display.polydium$tierEntry();
+        if (entry != null && entry.output == null) {
             entry.output = output;
-            ENTRIES.put(display, entry);
         }
-        pendingDisplay = null;
-        pending = null;
     }
 
-    private static Object[] snapshot(Object config) throws Throwable {
-        MethodHandle[] settings = HANDLES.settings;
+    private static Object[] snapshot(MethodHandle[] settings, Object config) throws Throwable {
         Object[] values = new Object[settings.length];
         for (int i = 0; i < settings.length; i++) {
             Object value = settings[i].invokeExact(config);
@@ -116,18 +109,24 @@ public final class TierTaggerNametagCache {
         return null;
     }
 
-    private record Handles(MethodHandle config, Map<?, ?> tiers, MethodHandle[] settings) {
+    public interface Holder {
+        Entry polydium$tierEntry();
+
+        void polydium$setTierEntry(Entry entry);
     }
 
-    private static final class Entry {
-        final Object input;
-        final Object player;
-        final Object rankings;
-        final int generation;
-        final Object[] settings;
-        Object output;
+    record Handles(MethodHandle config, Map<?, ?> tiers, MethodHandle[] settings) {
+    }
 
-        Entry(Object input, Object player, Object rankings, int generation, Object[] settings) {
+    public static final class Entry {
+        private final Object input;
+        private final Object player;
+        private final Object rankings;
+        private final int generation;
+        private final Object[] settings;
+        private Object output;
+
+        private Entry(Object input, Object player, Object rankings, int generation, Object[] settings) {
             this.input = input;
             this.player = player;
             this.rankings = rankings;
@@ -135,8 +134,7 @@ public final class TierTaggerNametagCache {
             this.settings = settings;
         }
 
-        boolean sameSettings(Object config) throws Throwable {
-            MethodHandle[] handles = HANDLES.settings;
+        private boolean sameSettings(MethodHandle[] handles, Object config) throws Throwable {
             for (int i = 0; i < handles.length; i++) {
                 if (!Objects.equals(handles[i].invokeExact(config), settings[i])) {
                     return false;
