@@ -1,4 +1,6 @@
-## Unreleased changes
+## 1.5.0
+- Added support for Iris shader packs on Vulkan on Minecraft 1.21.11, 26.1 and 26.2 (needs Iris installed)
+- Added a one-time popup and a "Try Vulkan" button in the shader menu for shader users on OpenGL
 - Fixed resource packs that replace the cloud shader (such as Faithless) failing to load on Vulkan on Minecraft 1.21.11
 - Fixed some Flashback replays failing to open or getting stuck on the loading screen
 - Fixed a freeze when leaving a Flashback replay
@@ -6,6 +8,9 @@
 - Improved performance on Vulkan with Iris installed and no shader pack on
 - Fixed shader packs using deleted Vulkan objects after being turned off and on, reloaded or switched on Minecraft 1.21.11, 26.1 and 26.2
 - Fixed shader packs drawing decorated pots with the entity shader on Vulkan on Minecraft 1.21.11
+- Fixed the first person hand disappearing with Gnetum and no shader pack on Minecraft 26.2 and newer
+- Fixed the game getting stuck on launch when TierTagger can't reach its tierlist server
+- Shorter freezes when many chunks load or unload at once, such as with Bobby
 
 ## 1.4.48
 - Fixed a crash on startup with Cubes Without Borders on Vulkan on Minecraft 26.4.1
