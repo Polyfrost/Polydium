@@ -31,6 +31,13 @@ class ParticleInstancesTest {
     }
 
     @Test
+    fun `code on the same line as a patched spot stays outside the directive`() {
+        val patched = ParticleInstances.patch("#version 330\n$inputs out vec4 tint;\nvoid main() { tint = Color; }\n")
+        assertTrue(patched!!.contains("#endif\n out vec4 tint;"))
+        assertTrue(patched.contains("#endif\n tint = Color; }"))
+    }
+
+    @Test
     fun `other shaders are left alone`() {
         assertNull(ParticleInstances.patch("#version 330\nin vec3 Position;\nin vec4 Color;$main"))
         assertNull(ParticleInstances.patch("#version 330\n$inputs\n\nvoid main() {\n    int i = gl_VertexIndex;\n}\n"))

@@ -1,7 +1,7 @@
 ## Unreleased
 - Faster terrain on the GPU on Minecraft 1.21.11 and newer when anisotropic filtering is off
 - Less CPU and GPU work per visible player, name tag and armor layer
-- Vulkan draws on Minecraft 1.21.11 to 26.3 only send the data that changed, and render passes are cheaper on 1.21.11 and 26.1
+- Vulkan draws on Minecraft 1.21.11 to 26.3 only send the data that changed on drivers with push descriptors, and render passes are cheaper on 1.21.11 and 26.1
 - Sodium terrain on Vulkan no longer rescans chunks that did not change
 - Faster see-through block sorting with Sodium on Minecraft 1.21.1 to 26.1
 - Faster cached text
@@ -16,7 +16,7 @@
 - Faster entity rendering with Entity Model Features and Entity Texture Features
 - Less overhead with ImmediatelyFast and Ixeris
 - Block changes you cannot see, such as leaf distance or note block pitch, no longer rebuild the chunk
-- Chunk updates that change nothing visible no longer upload the chunk again
+- With Sodium, chunk updates no longer upload solid and cutout blocks again when they look the same
 - Chunk building reserves much less memory, and terrain uses less memory on integrated GPUs on Minecraft 26.2 and newer
 - Less terrain memory cleanup work at high frame rates on Minecraft 26.1 and newer
 - Name tags, signs and other text in the world take less CPU time to draw on Minecraft 1.21.11 and newer
