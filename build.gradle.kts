@@ -2,6 +2,7 @@ import groovy.json.JsonOutput
 import net.fabricmc.loom.task.prod.ClientProductionRunTask
 import net.ltgt.gradle.errorprone.errorprone
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat
+import org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode
 
 plugins {
     id("org.polyfrost.mod")
@@ -41,6 +42,10 @@ val recommendsJson: String = JsonOutput.toJson(if (sodiumMin != null) mapOf("sod
 
 polyfrost {
     oneconfig()
+    lint {
+        // runs from the mixin config plugin before Mixin is set up, or transforms the classes Mixin applies to
+        javaPackages("org.polyfrost.polydium.early")
+    }
     modJson {
         property("fabric_api_version", polyfrost.prop("deps.fabric_api"))
         property("breaks", breaksJson)
@@ -50,6 +55,19 @@ polyfrost {
         // the Modrinth project also holds Polydium-Legacy's 1.8.9 uploads, which share these names
         displayName = "{version}"
         versionNumber = "v{version}"
+    }
+}
+
+kotlin {
+    compilerOptions {
+        // no DefaultImpls classes, since nothing was compiled against older Kotlin versions of these interfaces
+        jvmDefault = JvmDefaultMode.NO_COMPATIBILITY
+        freeCompilerArgs.addAll(
+            // evaluates assertions only with -ea, like Java
+            "-Xassertions=jvm",
+            // plain instanceof checks instead of an invokedynamic type switch, which costs more in per-frame code
+            "-Xwhen-expressions=inline",
+        )
     }
 }
 
@@ -70,8 +88,9 @@ if (sc.current.parsed < "1.21.11") sourceSets.test { kotlin.exclude("**/RawGlTes
 if (!vulkanBackport) sourceSets.test { kotlin.exclude("**/GlslRelaxerTest.kt", "**/IrisMixinTweaksTest.kt", "**/VulkanBlendOpTest.kt", "**/GlslDepthRemapTest.kt", "**/SpirvReflectionTest.kt") }
 if (!vulkanBackport) {
     sourceSets.main {
-        val kept = if (sc.current.version == "26.2") "IrisVulkanGate.java" else ""
-        java.exclude { it.path.startsWith("org/polyfrost/polydium/vulkan/") && it.name != kept }
+        kotlin.exclude("org/polyfrost/polydium/vulkan/**/*.kt")
+        // the 26.2 Iris port needs IrisVulkanGate, the only Java class left there
+        if (sc.current.version != "26.2") java.exclude("org/polyfrost/polydium/vulkan/**")
         java.exclude(
             "org/polyfrost/polydium/mixin/client/perf/vulkan/backport/**",
             "org/polyfrost/polydium/mixin/client/perf/sodium/vulkan/**",

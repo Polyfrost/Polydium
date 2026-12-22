@@ -60,7 +60,8 @@ dependencies {
     )) modCompileOnly(fabricApi.module(module, fabricApiVersion))
 
     modCompileOnly("maven.modrinth:sodium:mc1.21.11-0.8.15-beta.1-fabric") { isTransitive = false }
-    compileOnly(files(rootDir.resolve("versions/1.21.11-fabric/build/classes/java/main")).builtBy(":1.21.11-fabric:compileJava"))
+    val polydiumClasses = rootDir.resolve("versions/1.21.11-fabric/build/classes")
+    compileOnly(files(polydiumClasses.resolve("java/main"), polydiumClasses.resolve("kotlin/main")).builtBy(":1.21.11-fabric:compileJava"))
     modCompileOnly("maven.modrinth:iris:1.10.8+1.21.11-fabric") { isTransitive = false }
     compileOnly("org.antlr:antlr4-runtime:4.13.1")
     compileOnly("io.github.douira:glsl-transformer:3.0.0-pre3")
@@ -79,7 +80,8 @@ tasks.withType<JavaCompile>().configureEach {
 }
 
 tasks.processResources {
-    inputs.property("version", version)
-    filesMatching("fabric.mod.json") { expand("version" to version) }
+    val properties = mapOf("version" to project.version.toString())
+    inputs.properties(properties)
+    filesMatching("fabric.mod.json") { expand(properties) }
     filesMatching("polydium-iris*.json") { filter { line -> line.takeUnless { it.trimStart().startsWith("\"refmap\"") } } }
 }
