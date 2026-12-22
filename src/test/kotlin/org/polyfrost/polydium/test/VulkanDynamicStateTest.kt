@@ -65,5 +65,24 @@ class VulkanDynamicStateTest {
         assertTrue(changes(*values))
         assertEquals(-1L, taken())
     }
+
+    @Test
+    fun `buffer bindings last for one command buffer`() {
+        fun index(buffer: Long) = VulkanDynamicState.bindings(buffer).changesIndexBuffer(7L, 0L, 1)
+        fun vertex(buffer: Long) = VulkanDynamicState.bindings(buffer).changesVertexBuffer(0, 8L, 64L)
+
+        assertTrue(index(1L))
+        assertTrue(vertex(1L))
+        assertFalse(index(1L))
+        assertFalse(vertex(1L))
+
+        assertTrue(index(2L))
+        assertTrue(vertex(2L))
+        assertTrue(index(1L))
+
+        VulkanDynamicState.reset()
+        assertTrue(index(1L))
+        assertTrue(vertex(1L))
+    }
 }
 //?}

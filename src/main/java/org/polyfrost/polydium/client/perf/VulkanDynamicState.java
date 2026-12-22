@@ -33,6 +33,7 @@ public final class VulkanDynamicState {
     public static final Object[] NO_SLOTS = {};
     private static final ConcurrentHashMap<String, Integer> SLOTS = new ConcurrentHashMap<>();
     private static final AtomicInteger NEXT_SLOT = new AtomicInteger();
+    private static final Bindings BINDINGS = new Bindings();
 
     private VulkanDynamicState() {
     }
@@ -42,7 +43,14 @@ public final class VulkanDynamicState {
         viewportSet = false;
         scissorSet = false;
         pipeline = 0L;
+        BINDINGS.forget();
         forgetDescriptors();
+    }
+
+    /** Vulkan keeps buffer bindings across the render passes of one command buffer. */
+    public static Bindings bindings(long buffer) {
+        track(buffer);
+        return BINDINGS;
     }
 
     public static void forgetPipeline() {
@@ -242,6 +250,11 @@ public final class VulkanDynamicState {
         private long indexOffset;
         private int indexType;
 
+        private void forget() {
+            this.vertexBuffer = 0L;
+            this.indexBuffer = 0L;
+        }
+
         public boolean changesVertexBuffer(int slot, long buffer, long offset) {
             if (slot != 0) {
                 return true;
@@ -271,6 +284,7 @@ public final class VulkanDynamicState {
             viewportSet = false;
             scissorSet = false;
             pipeline = 0L;
+            BINDINGS.forget();
             forgetDescriptors();
         }
     }
