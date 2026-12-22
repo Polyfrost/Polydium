@@ -1,0 +1,126 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/IrisRenderingPipeline.java b/src/main/java/org/polyfrost/polydium/iris/pipeline/IrisRenderingPipeline.java
+--- a/src/main/java/org/polyfrost/polydium/iris/pipeline/IrisRenderingPipeline.java
++++ b/src/main/java/org/polyfrost/polydium/iris/pipeline/IrisRenderingPipeline.java
+@@ -4,9 +4,9 @@ import com.google.common.collect.ImmutableList;
+ import com.google.common.collect.ImmutableSet;
+ import com.mojang.blaze3d.pipeline.RenderTarget;
+ import com.mojang.blaze3d.systems.RenderSystem;
+-import com.mojang.renderpearl.api.textures.GpuSampler;
+-import com.mojang.renderpearl.api.textures.GpuTexture;
+-import com.mojang.renderpearl.api.textures.GpuTextureView;
++import com.mojang.blaze3d.textures.GpuSampler;
++import com.mojang.blaze3d.textures.GpuTexture;
++import com.mojang.blaze3d.textures.GpuTextureView;
+ import com.mojang.blaze3d.vertex.VertexFormat;
+ import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
+ import it.unimi.dsi.fastutil.objects.Object2ObjectMaps;
+@@ -30,7 +30,6 @@ import org.polyfrost.polydium.iris.gui.option.IrisVideoSettings;
+ import org.polyfrost.polydium.iris.helpers.FakeChainedJsonException;
+ import org.polyfrost.polydium.iris.helpers.OptionalBoolean;
+ import org.polyfrost.polydium.iris.helpers.Tri;
+-import org.polyfrost.polydium.iris.layer.GbufferPrograms;
+ import org.polyfrost.polydium.iris.mixin.LevelRendererAccessor;
+ import org.polyfrost.polydium.iris.pathways.CenterDepthSampler;
+ import org.polyfrost.polydium.iris.pathways.HorizonRenderer;
+@@ -101,7 +100,8 @@ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.TextureFilteringMethod;
+ import net.minecraft.client.gui.components.debug.DebugScreenDisplayer;
+ import net.minecraft.client.renderer.state.level.CameraRenderState;
+-import net.minecraft.client.renderer.texture.TextureHandle;
++import net.minecraft.client.renderer.texture.AbstractTexture;
++import net.minecraft.client.renderer.texture.DynamicTexture;
+ import net.minecraft.world.level.dimension.DimensionType;
+ import org.apache.commons.lang3.StringUtils;
+ import org.jetbrains.annotations.Nullable;
+@@ -139,8 +139,8 @@ public class IrisRenderingPipeline implements WorldRenderingPipeline, ShaderRend
+ 	private final CompositeRenderer compositeRenderer;
+ 	private final FinalPassRenderer finalPassRenderer;
+ 	private final CustomTextureManager customTextureManager;
+-	private final NativeImageBackedSingleColorTexture whitePixel;
+-	private final NativeImageBackedSingleColorTexture biggerWhitePixel;
++	private final DynamicTexture whitePixel;
++	private final DynamicTexture biggerWhitePixel;
+ 	private final FrameUpdateNotifier updateNotifier;
+ 	private final CenterDepthSampler centerDepthSampler;
+ 	private final ColorSpaceConverter colorSpaceConverter;
+@@ -197,9 +197,9 @@ public class IrisRenderingPipeline implements WorldRenderingPipeline, ShaderRend
+ 	private boolean isRenderingWorld;
+ 	private boolean isMainBound;
+ 	private boolean shouldBindPBR;
+-	private TextureHandle currentNormalTexture;
++	private AbstractTexture currentNormalTexture;
+ 	private GpuSampler normalNativeSampler, specularNativeSampler;
+-	private TextureHandle currentSpecularTexture;
++	private AbstractTexture currentSpecularTexture;
+ 	private ColorSpace currentColorSpace;
+ 	private GlSampler normalSampler = GlSampler.MIPPED_NEAREST, specularSampler = GlSampler.MIPPED_NEAREST;
+ 	private int albedoTex;
+@@ -859,7 +859,6 @@ public class IrisRenderingPipeline implements WorldRenderingPipeline, ShaderRend
+ 			}
+ 		}
+ 		this.phase = phase;
+-		GbufferPrograms.runPhaseChangeNotifier();
+ 	}
+ 
+ 	public void removePhaseIfNeeded() {
+@@ -873,12 +872,11 @@ public class IrisRenderingPipeline implements WorldRenderingPipeline, ShaderRend
+ 	@Override
+ 	public void setOverridePhase(WorldRenderingPhase phase) {
+ 		this.overridePhase = phase;
+-		GbufferPrograms.runPhaseChangeNotifier();
+ 	}
+ 
+ 	@Override
+ 	public int getCurrentNormalTexture() {
+-		return this.currentNormalTexture == null ? 0 : TextureTracker.INSTANCE.identity(this.currentNormalTexture.textureView().texture());
++		return this.currentNormalTexture == null ? 0 : TextureTracker.INSTANCE.identity(this.currentNormalTexture.getTexture());
+ 	}
+ 
+ 	public GlSampler getNormalSampler() {
+@@ -891,7 +889,7 @@ public class IrisRenderingPipeline implements WorldRenderingPipeline, ShaderRend
+ 
+ 	@Override
+ 	public int getCurrentSpecularTexture() {
+-		return this.currentSpecularTexture == null ? 0 : TextureTracker.INSTANCE.identity(this.currentSpecularTexture.textureView().texture());
++		return this.currentSpecularTexture == null ? 0 : TextureTracker.INSTANCE.identity(this.currentSpecularTexture.getTexture());
+ 	}
+ 
+ 	@Override
+@@ -1065,7 +1063,7 @@ public class IrisRenderingPipeline implements WorldRenderingPipeline, ShaderRend
+ 		if (this.shadowRenderer != null) {
+ 			shadowRenderer.addDebugText(messages);
+ 		} else {
+-			messages.addToGroup(ShadowRenderer.DEBUG_GROUP, "[Iris] Shadow Maps: not used by shader pack");
++			messages.addLine("[Iris] Shadow Maps: not used by shader pack");
+ 		}
+ 	}
+ 
+@@ -1219,12 +1217,12 @@ public class IrisRenderingPipeline implements WorldRenderingPipeline, ShaderRend
+ 
+ 	public GpuTextureView normalTextureView() {
+ 		return (this.currentNormalTexture == null ? PBRTextureManager.INSTANCE.getDefaultHolder()
+-			.normalTexture() : this.currentNormalTexture).textureView();
++			.normalTexture() : this.currentNormalTexture).getTextureView();
+ 	}
+ 
+ 	public GpuTextureView specularTextureView() {
+ 		return (this.currentSpecularTexture == null ? PBRTextureManager.INSTANCE.getDefaultHolder()
+-			.specularTexture() : this.currentSpecularTexture).textureView();
++			.specularTexture() : this.currentSpecularTexture).getTextureView();
+ 	}
+ 
+ 	public ShaderMap getShaderMap() {
+@@ -1304,11 +1302,11 @@ public class IrisRenderingPipeline implements WorldRenderingPipeline, ShaderRend
+ 		return dhCompat;
+ 	}
+ 
+-	public NativeImageBackedSingleColorTexture getWhitePixel() {
++	public AbstractTexture getWhitePixel() {
+ 		return whitePixel;
+ 	}
+ 
+-	public NativeImageBackedSingleColorTexture getBiggerWhitePixel() {
++	public AbstractTexture getBiggerWhitePixel() {
+ 		return biggerWhitePixel;
+ 	}
+ 

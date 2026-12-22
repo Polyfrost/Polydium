@@ -1,0 +1,101 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/MixinRenderSectionManagerShadow.java b/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/MixinRenderSectionManagerShadow.java
+--- a/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/MixinRenderSectionManagerShadow.java
++++ b/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/MixinRenderSectionManagerShadow.java
+@@ -2,7 +2,6 @@ package org.polyfrost.polydium.iris.compat.sodium.mixin;
+ 
+ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+-import net.caffeinemc.mods.sodium.client.render.chunk.ChunkRenderer;
+ import net.caffeinemc.mods.sodium.client.render.chunk.RenderSectionManager;
+ import net.caffeinemc.mods.sodium.client.render.chunk.UniformBufferManager;
+ import net.caffeinemc.mods.sodium.client.render.chunk.lists.DeferredTaskList;
+@@ -10,7 +9,6 @@ import net.caffeinemc.mods.sodium.client.render.chunk.lists.SortedRenderLists;
+ import net.caffeinemc.mods.sodium.client.render.chunk.occlusion.SectionTree;
+ import net.caffeinemc.mods.sodium.client.render.chunk.region.RenderRegion;
+ import net.caffeinemc.mods.sodium.client.render.chunk.region.RenderRegionManager;
+-import net.caffeinemc.mods.sodium.client.render.chunk.translucent_sorting.SortBehavior;
+ import net.caffeinemc.mods.sodium.client.render.chunk.translucent_sorting.trigger.CameraMovement;
+ import net.caffeinemc.mods.sodium.client.render.viewport.Viewport;
+ import net.caffeinemc.mods.sodium.client.util.FogParameters;
+@@ -18,8 +16,6 @@ import org.polyfrost.polydium.iris.mixinterface.ShadowRenderListAccess;
+ import org.polyfrost.polydium.iris.mixinterface.ShadowRenderRegion;
+ import org.polyfrost.polydium.iris.shadows.ShadowRenderingState;
+ import net.minecraft.client.Camera;
+-import net.minecraft.client.multiplayer.ClientLevel;
+-import net.minecraft.client.renderer.MappableRingBuffer;
+ import org.jetbrains.annotations.NotNull;
+ import org.spongepowered.asm.mixin.Final;
+ import org.spongepowered.asm.mixin.Mixin;
+@@ -66,14 +62,6 @@ public abstract class MixinRenderSectionManagerShadow implements ShadowRenderLis
+ 	@Unique
+ 	private boolean renderListStateIsShadow;
+ 	@Unique
+-	private int regularUboUpdated;
+-	@Unique
+-	private int shadowUboUpdated;
+-	@Unique
+-	private MappableRingBuffer regularUbo;
+-	@Unique
+-	private MappableRingBuffer shadowUbo;
+-	@Unique
+ 	private SortedRenderLists regularRenderLists;
+ 	@Unique
+ 	private DeferredTaskList regularTaskLists;
+@@ -91,12 +79,6 @@ public abstract class MixinRenderSectionManagerShadow implements ShadowRenderLis
+ 		throw new AssertionError();
+ 	}
+ 
+-
+-	@Inject(method = "<init>", at = @At("TAIL"))
+-	private void initIris(ClientLevel level, int renderDistance, SortBehavior sortBehavior, CallbackInfo ci) {
+-		this.shadowUbo = new MappableRingBuffer(() -> "Iris terrain uniform buffer (Shadow)", 130, 256);
+-	}
+-
+ 	@Unique
+ 	private void iris$swapToShadowRenderLists() {
+ 		if (this.renderListStateIsShadow) {
+@@ -158,11 +140,6 @@ public abstract class MixinRenderSectionManagerShadow implements ShadowRenderLis
+ 		}
+ 	}
+ 
+-	@Inject(method = "<init>", at = @At("TAIL"))
+-	private void create(ClientLevel level, int renderDistance, SortBehavior sortBehavior, CallbackInfo ci) {
+-		this.shadowTaskLists = null;
+-	}
+-
+ 	@Redirect(method = "onSectionAdded", at = @At(value = "INVOKE", target = "Lnet/caffeinemc/mods/sodium/client/render/chunk/region/RenderRegionManager;createForChunk(III)Lnet/caffeinemc/mods/sodium/client/render/chunk/region/RenderRegion;"), remap = false)
+ 	private RenderRegion createRegionForCurrentRenderListState(RenderRegionManager regions, int x, int y, int z) {
+ 		RenderRegion region = regions.createForChunk(x, y, z);
+@@ -175,16 +152,16 @@ public abstract class MixinRenderSectionManagerShadow implements ShadowRenderLis
+ 	}
+ 
+ 	@Inject(method = "prepareRenderTrees", at = @At("HEAD"), cancellable = true, remap = false)
+-	private void skipAsyncCullDuringShadow(Viewport viewport, FogParameters fogParameters, boolean useOcclusionCulling, CallbackInfo ci) {
++	private void skipAsyncCullDuringShadow(Camera camera, Viewport viewport, FogParameters fogParameters, boolean spectator, CallbackInfo ci) {
+ 		if (ShadowRenderingState.areShadowsCurrentlyBeingRendered()) {
+ 			ci.cancel();
+ 		}
+ 	}
+ 
+-	@Redirect(method = "prepareRender", at = @At(value = "INVOKE", target = "Lnet/caffeinemc/mods/sodium/client/render/chunk/ChunkRenderer;rotate()V"), remap = false)
+-	private void iris$keepPreparedTerrainCommands(ChunkRenderer renderer) {
+-		if (!ShadowRenderingState.areShadowsCurrentlyBeingRendered()) {
+-			renderer.rotate();
++	@Inject(method = "updateChunks", at = @At("HEAD"), cancellable = true, remap = false)
++	private void skipAsyncCullDuringShadow2(Viewport viewport, boolean updateImmediately, CallbackInfo ci) {
++		if (ShadowRenderingState.areShadowsCurrentlyBeingRendered()) {
++			ci.cancel();
+ 		}
+ 	}
+ 
+@@ -232,10 +209,4 @@ public abstract class MixinRenderSectionManagerShadow implements ShadowRenderLis
+ 	private SortedRenderLists useShadowRenderLists(RenderSectionManager instance) {
+ 		return ShadowRenderingState.areShadowsCurrentlyBeingRendered() ? this.shadowRenderLists : this.renderLists;
+ 	}
+-
+-	@Inject(method = "destroy", at = @At("HEAD"))
+-	private void iris$destroy(CallbackInfo ci) {
+-		if (this.shadowUbo != null)
+-			this.shadowUbo.close();
+-	}
+ }
