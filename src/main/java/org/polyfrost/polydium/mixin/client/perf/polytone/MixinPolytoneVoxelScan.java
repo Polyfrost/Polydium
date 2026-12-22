@@ -48,6 +48,7 @@ public abstract class MixinPolytoneVoxelScan {
             this.polydium$cleanOrigin = origin;
         } else {
             this.polydium$cleanOrigin = null;
+            this.polydium$columns = null;
         }
         return filled;
     }

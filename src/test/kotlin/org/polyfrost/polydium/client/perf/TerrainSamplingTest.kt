@@ -21,7 +21,7 @@ class TerrainSamplingTest {
         assumeTrue(source != null)
         val patched = TerrainSampling.patch(source!!)
         assertTrue(patched.contains("#ifdef ${TerrainSampling.ISOTROPIC}\n"))
-        assertTrue(patched.contains("return textureLod(source, uv, "))
+        assertTrue(patched.contains(", uv, 0.5 * log2("))
         assertEquals(!source.contains("uniform bool u_UseRGSS;"), patched.contains("#ifdef ${TerrainSampling.NO_RGSS}\n"))
         assertEquals(source, withoutDefines(patched).replace(skip, ""))
     }
