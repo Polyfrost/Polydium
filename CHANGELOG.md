@@ -1,6 +1,7 @@
 ## Unreleased
 - Faster rendering of many mobs on Minecraft 26.2 and newer: their models stay on the GPU, and only one small matrix per body part is sent each frame
 - Improved FPS on macOS with OpenGL when GLA is installed
+- Fixed `glBlendColor` calls from mods being ignored on Vulkan on Minecraft 1.21.11 and newer, which froze the picture with PKSVN Mod's motion blur on Minecraft 1.21.11
 
 ## 1.5.0
 - Added support for Iris shader packs on Vulkan on Minecraft 1.21.11, 26.1 and 26.2 (needs Iris installed)

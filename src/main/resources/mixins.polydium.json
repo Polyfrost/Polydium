@@ -511,6 +511,12 @@
     //? if >= 26.2
     "client.perf.vulkan.MixinVulkanBindSkip",
     //? if >= 26.2
+    "client.perf.vulkan.MixinVulkanBlendConstants",
+    //? if >= 26.2
+    "client.perf.vulkan.MixinVulkanBlendConstantsPassEnd",
+    //? if >= 26.2
+    "client.perf.vulkan.MixinVulkanBlendConstantsPipeline",
+    //? if >= 26.2
     "client.perf.vulkan.MixinVulkanBufferMapping",
     //? if >= 26.2
     "client.perf.vulkan.MixinVmaAllocatorPolicy",

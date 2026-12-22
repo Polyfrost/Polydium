@@ -1,6 +1,7 @@
 package org.polyfrost.polydium.vulkan;
 
 import org.polyfrost.polydium.client.perf.ImmediateDrawRing;
+import org.polyfrost.polydium.client.perf.VulkanBlendColor;
 import org.polyfrost.polydium.client.perf.VulkanSync;
 import org.polyfrost.polydium.client.perf.gpuprofile.GpuProfileFlag;
 import org.polyfrost.polydium.client.perf.gpuprofile.GpuProfiler;
@@ -217,6 +218,7 @@ public class VulkanRenderPass implements RenderPassBackend {
       if (GpuProfileFlag.ENABLED && GpuProfiler.recording)
         GpuProfiler.pipeline(pipeline, p -> p.getLocation().toString());
       VK12.vkCmdBindPipeline(this.commandBuffer(), 0, this.hasDepth ? this.pipeline.withDepthPipeline() : this.pipeline.withoutDepthPipeline());
+      VulkanBlendColor.pipelineBound(this.commandBuffer(), this.pipeline.readsBlendConstants());
       this.requestedPipeline = pipeline;
     }
   }
@@ -716,6 +718,7 @@ public class VulkanRenderPass implements RenderPassBackend {
   public void close() {
     if (!this.closed) {
       this.closed = true;
+      VulkanBlendColor.passClosed();
       this.encoder.submitRenderPass();
       this.release();
     }

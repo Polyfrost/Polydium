@@ -101,9 +101,15 @@ public final class RawGl {
                 report(integers((int) pname, data));
                 return 0L;
             });
+            VulkanBlendColor.Function blendColor = (red, green, blue, alpha) -> {
+                VulkanBlendColor.set(red, green, blue, alpha);
+                report(true);
+            };
+            long setBlendColor = blendColor.address();
             FunctionProvider functions = name -> switch (MemoryUtil.memASCII(MemoryUtil.memAddress(name))) {
                 case "glGetString" -> getString;
                 case "glGetIntegerv" -> getIntegerv;
+                case "glBlendColor", "glBlendColorEXT" -> setBlendColor;
                 default -> noop;
             };
             // LWJGL only resolves the functions of versions and extensions it is told are present

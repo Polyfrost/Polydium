@@ -50,7 +50,8 @@ public record VulkanRenderPipeline(
   long pipelineLayout,
   VulkanBindGroupLayout layout,
   long vertexModule,
-  long fragmentModule
+  long fragmentModule,
+  boolean readsBlendConstants
 ) implements CompiledRenderPipeline, Destroyable {
   public static final long INVALID_PIPELINE = 0L;
   public static final int SODIUM_PUSH_CONSTANT_RANGE = 20;
@@ -215,11 +216,13 @@ public record VulkanRenderPipeline(
       VkPipelineColorBlendAttachmentState.Buffer blendAttachments = VkPipelineColorBlendAttachmentState.calloc(colorTargetStates.length, stack);
       IntBuffer colorAttachmentFormats = stack.mallocInt(colorTargetStates.length);
       int[] colorFormats = new int[colorTargetStates.length];
+      boolean readsBlendConstants = false;
       for (int i = 0; i < colorTargetStates.length; i++) {
         blendAttachments.position(i);
         blendAttachments.colorWriteMask(VulkanConst.toVk(colorTargetStates[i]));
         if (colorTargetStates[i].blendFunction().isPresent()) {
           applyBlendInformation(blendAttachments, colorTargetStates[i].blendFunction().get(), colorBlendOp(pipeline.getLocation().getPath()));
+          readsBlendConstants |= readsBlendConstants(colorTargetStates[i].blendFunction().get());
         }
         colorFormats[i] = VulkanConst.toVk(MoulberryVulkan.colorFormat(pipeline));
         colorAttachmentFormats.put(i, colorFormats[i]);
@@ -232,7 +235,11 @@ public record VulkanRenderPipeline(
         .sType$Default()
         .rasterizationSamples(1)
         .sampleShadingEnable(false);
-      VkPipelineDynamicStateCreateInfo dynamicStateInfo = VkPipelineDynamicStateCreateInfo.calloc(stack).sType$Default().pDynamicStates(stack.ints(1, 0));
+      VkPipelineDynamicStateCreateInfo dynamicStateInfo = VkPipelineDynamicStateCreateInfo.calloc(stack).sType$Default().pDynamicStates(
+        readsBlendConstants
+          ? stack.ints(VK12.VK_DYNAMIC_STATE_SCISSOR, VK12.VK_DYNAMIC_STATE_VIEWPORT, VK12.VK_DYNAMIC_STATE_BLEND_CONSTANTS)
+          : stack.ints(VK12.VK_DYNAMIC_STATE_SCISSOR, VK12.VK_DYNAMIC_STATE_VIEWPORT)
+      );
       VkPipelineRenderingCreateInfoKHR renderingInfo = VkPipelineRenderingCreateInfoKHR.calloc(stack).sType$Default();
       renderingInfo.pColorAttachmentFormats(colorAttachmentFormats);
       renderingInfo.depthAttachmentFormat(126);
@@ -271,7 +278,7 @@ public record VulkanRenderPipeline(
       long withoutDepthPipeline = pointer.get(0);
       device.instance().debug().setObjectName(device.vkDevice(), 19, withoutDepthPipeline, () -> "Pipeline " + pipeline.getLocation());
 
-      var38 = new VulkanRenderPipeline(pipeline, depth, device, withDepthPipeline, withoutDepthPipeline, pipelineLayout, layout, vertexModule, fragmentModule);
+      var38 = new VulkanRenderPipeline(pipeline, depth, device, withDepthPipeline, withoutDepthPipeline, pipelineLayout, layout, vertexModule, fragmentModule, readsBlendConstants);
     } catch (Throwable var42) {
       if (stack != null) {
         try {
@@ -309,6 +316,13 @@ public record VulkanRenderPipeline(
     if (path.endsWith("_op_min")) return BlendOp.MIN;
     if (path.endsWith("_op_max")) return BlendOp.MAX;
     return BlendOp.ADD;
+  }
+
+  private static boolean readsBlendConstants(final BlendFunction blendFunction) {
+    return blendFunction.sourceColor().name().contains("CONSTANT")
+      || blendFunction.destColor().name().contains("CONSTANT")
+      || blendFunction.sourceAlpha().name().contains("CONSTANT")
+      || blendFunction.destAlpha().name().contains("CONSTANT");
   }
 
   private static void applyBlendInformation(
