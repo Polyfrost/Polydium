@@ -24,6 +24,15 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanShaderCache.
  	private final Set<CompletableFuture<?>> pending = ConcurrentHashMap.newKeySet();
  	private final Set<VulkanShaderCompiler> compilers = ConcurrentHashMap.newKeySet();
  	private final ThreadLocal<VulkanShaderCompiler> compiler = ThreadLocal.withInitial(() -> {
+@@ -151,7 +157,7 @@ public class VulkanShaderCache implements AutoCloseable {
+ 							spirv.put(entry.getKey(), this.compile(name + entry.getKey().extension, entry.getKey(), entry.getValue()));
+ 						}
+ 
+-						var library = new VulkanGraphicsPipeline.ShaderLibrary(this, key.sources(), this.device, heap, spirv, drawLayout);
++						var library = new VulkanGraphicsPipeline.ShaderLibrary(this, key, this.device, heap, spirv, drawLayout);
+ 
+ 						synchronized (this) {
+ 							created.complete(library);
 @@ -334,6 +340,10 @@ public class VulkanShaderCache implements AutoCloseable {
  		this.spirvBytes = 0;
  		this.compilers.forEach(VulkanShaderCompiler::close);
