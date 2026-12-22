@@ -20,6 +20,7 @@ class InstancedShaderTest {
         private const val VULKAN_1_2 = 1 shl 22 or (2 shl 12)
         private const val GLSL_330 = 330
         private val INCLUDE = Regex("""#(?:include|moj_import) <minecraft:(\w+\.glsl)>""")
+        private val VERSION = Regex("""#version \d+""")
         private val OUTPUT = Regex("""^(?:layout\(location = \d+\) )?out .*;$""")
 
         @JvmStatic
@@ -35,7 +36,8 @@ class InstancedShaderTest {
 
     private fun read(path: String) = checkNotNull(javaClass.classLoader.getResource(path)) { path }.readText()
 
-    private fun source(path: String): String = INCLUDE.replace(read(path)) { source("assets/minecraft/shaders/include/${it.groupValues[1]}") }
+    // Includes have a version line of their own on 26.2, which the game drops
+    private fun source(path: String): String = INCLUDE.replace(read(path)) { source("assets/minecraft/shaders/include/${it.groupValues[1]}").replace(VERSION, "") }
 
     private fun compile(source: String, kind: Int, defines: ShaderDefines, vulkan: Boolean, check: (ByteBuffer) -> Unit) {
         val compiler = Shaderc.shaderc_compiler_initialize()
