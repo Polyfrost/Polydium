@@ -7,14 +7,15 @@
 - Faster cached text
 - The vignette is not drawn while it is invisible
 - Less GPU work on Minecraft 26.4 when no boat is in view
-- Faster Capes, No Chat Restrictions, Detail Armor Bar, Orbital, TotemCounter, Armor HUD and MinecraftCapes
-- Faster Xaero's Minimap and World Map, with fewer stalls from the World Map on Minecraft 26.1 and older
+- Faster No Chat Restrictions and Detail Armor Bar
+- Faster Capes, Orbital and TotemCounter on Minecraft 1.21.11 and newer, Armor HUD on 26.2 and newer, and MinecraftCapes on 26.3 and older
+- Faster Xaero's Minimap and World Map, with fewer stalls from the World Map on OpenGL on Minecraft 26.1 and older
 - Faster first person rendering with Essential when no cosmetic needs the extra pass
-- Faster Litematica info lines, tool HUD and MaLiLib outlines
-- Faster Distant Horizons clouds and terrain
+- Faster Litematica info lines and tool HUD, and faster MaLiLib outlines on Minecraft 1.21.11 and newer
+- Less work for Distant Horizons clouds and terrain
 - Faster Iris shaders on OpenGL on Minecraft 26.3 and newer by only uploading changed values
-- Faster entity rendering with Entity Model Features and Entity Texture Features
-- Less overhead with ImmediatelyFast and Ixeris
+- Less work with Entity Model Features, and with Entity Texture Features on Minecraft 1.21.11 and newer
+- Less overhead with ImmediatelyFast on Minecraft 26.1 and older, and with Ixeris on 26.3 and newer
 - Block changes you cannot see, such as leaf distance or note block pitch, no longer rebuild the chunk
 - With Sodium, chunk updates no longer upload solid and cutout blocks again when they look the same
 - Chunk building reserves much less memory, and terrain uses less memory on integrated GPUs on Minecraft 26.2 and newer
@@ -23,11 +24,11 @@
 - Less driver work for terrain on OpenGL and fewer repeated bindings on Vulkan on Minecraft 1.21.11 and 26.1
 - Drawing items in the HUD and menus takes less CPU time on Minecraft 26.1 and newer
 - Faster startup with No Chat Reports
-- Fixed PacketFixer leaking a small memory buffer for every packet
-- Less work with HealthIndicators, GeckoLib, ViaFabricPlus, Locator Heads, Not Enough Animations and JourneyMap
-- Faster map writing with Xaero's World Map and schematic entity lookup with Litematica
+- Fixed PacketFixer leaking small memory buffers while reading packets
+- Less work with HealthIndicators, ViaFabricPlus, Locator Heads, Not Enough Animations and JourneyMap, and with GeckoLib on Minecraft 1.21.11 to 26.3
+- Faster map writing with Xaero's World Map, and faster schematic entity lookup with Litematica on Minecraft 1.21.11 and newer
 - Faster FancyMenu on Minecraft 1.21.11 and newer, by no longer tracking every transform in the world
-- Less work with Loot Beams, Cosmetica, Visuality, Smooth Swapping, Particle Rain and Entity Texture Features
+- Less work with Loot Beams, Cosmetica, Visuality, Smooth Swapping and Particle Rain
 - Less work with Polytone packs that use far voxel lighting on Minecraft 1.21.1, 26.1 and 26.2
 - Fixed a slow memory leak with Entity Model Features
 - Added Small Terrain Vertices on Minecraft 26.3 and newer and Grouped Terrain Transform, both off by default
