@@ -1,5 +1,6 @@
 package org.polyfrost.polydium.vulkan
 
+import org.polyfrost.polydium.client.perf.uncheckedCast
 import org.polyfrost.polydium.vulkan.compat.VkMappedView
 import com.mojang.renderpearl.api.buffers.GpuBuffer
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice
@@ -153,9 +154,10 @@ class VulkanTransientMemory internal constructor(private val device: VulkanDevic
 
         this.gpuMappedBlockAllocator.rotate()
 
-        val commandBuffer = this.commandBuffer ?: error("No submit was started")
+        // null when nothing was copied, because a mixin only begins it for the first copy and then skips ending it
+        val commandBuffer = this.commandBuffer
 
-        if (this.anyCommandRecorded) {
+        if (this.anyCommandRecorded && commandBuffer != null) {
             val stack = MemoryStack.stackPush()
 
             try {
@@ -165,7 +167,7 @@ class VulkanTransientMemory internal constructor(private val device: VulkanDevic
             }
         }
 
-        VK12.vkEndCommandBuffer(commandBuffer)
+        VK12.vkEndCommandBuffer(commandBuffer.uncheckedCast<VkCommandBuffer>())
         this.commandBuffer = null
         this.submitIndex++
     }
