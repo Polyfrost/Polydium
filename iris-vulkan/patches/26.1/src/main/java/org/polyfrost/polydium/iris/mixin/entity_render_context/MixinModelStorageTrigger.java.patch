@@ -1,7 +1,7 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_context/MixinModelStorageTrigger.java b/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_context/MixinModelStorageTrigger.java
 --- a/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_context/MixinModelStorageTrigger.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_context/MixinModelStorageTrigger.java
-@@ -1,36 +1,20 @@
+@@ -1,35 +1,20 @@
  package org.polyfrost.polydium.iris.mixin.entity_render_context;
  
  import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -14,7 +14,6 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_conte
 -import net.minecraft.client.model.Model;
  import net.minecraft.client.renderer.SubmitNodeCollection;
 -import net.minecraft.client.renderer.feature.BlockModelFeatureRenderer;
--import net.minecraft.client.renderer.feature.CustomFeatureRenderer;
 -import net.minecraft.client.renderer.feature.ItemFeatureRenderer;
 -import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 -import net.minecraft.client.renderer.feature.TextFeatureRenderer;
@@ -40,7 +39,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_conte
  	private RenderType iris$changeRenderType(RenderType renderType) {
  		if (ImmediateState.isRenderingBEs) {
  			return OuterWrappedRenderType.wrapExactlyOnce("polydium_iris:block_entity", renderType, BlockEntityRenderStateShard.INSTANCE);
-@@ -39,31 +23,26 @@ public class MixinModelStorageTrigger {
+@@ -38,26 +23,26 @@ public class MixinModelStorageTrigger {
  		return renderType;
  	}
  
@@ -48,19 +47,14 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_conte
 -	private <S> void iris$capture(Model<? super S> model, S state, PoseStack poseStack, RenderType renderType, int lightCoords,
 -		int overlayCoords, int tintedColor, @Nullable TextureAtlasSprite sprite, int outlineColor,
 -		ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay, CallbackInfo ci, @Local ModelFeatureRenderer.Submit<S> submit) {
--		((ModelStorage) (Object) submit).iris$capture();
--	}
--
--	@Inject(method = "submitBlockModel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/rendertype/RenderType;hasBlending()Z"))
--	private void iris$capture6(CallbackInfo ci, @Local BlockModelFeatureRenderer.Submit submit) {
 +	@ModifyExpressionValue(method = "submitModel", at = @At(value = "NEW", target = "Lnet/minecraft/client/renderer/SubmitNodeStorage$ModelSubmit;"))
 +	private SubmitNodeStorage.ModelSubmit<?> iris$capture(SubmitNodeStorage.ModelSubmit<?> submit) {
  		((ModelStorage) (Object) submit).iris$capture();
 +		return submit;
  	}
  
--	@Inject(method = "submitCustomGeometry", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/rendertype/RenderType;hasBlending()Z"))
--	private void iris$capture7(CallbackInfo ci, @Local CustomFeatureRenderer.Submit submit) {
+-	@Inject(method = "submitBlockModel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/rendertype/RenderType;hasBlending()Z"))
+-	private void iris$capture6(CallbackInfo ci, @Local BlockModelFeatureRenderer.Submit submit) {
 +	@ModifyExpressionValue(method = "submitModelPart", at = @At(value = "NEW", target = "Lnet/minecraft/client/renderer/SubmitNodeStorage$ModelPartSubmit;"))
 +	private SubmitNodeStorage.ModelPartSubmit iris$capture3(SubmitNodeStorage.ModelPartSubmit submit) {
  		((ModelStorage) (Object) submit).iris$capture();
