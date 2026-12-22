@@ -93,7 +93,6 @@ public final class SodiumVulkan {
             .add("a_LightAndData", VulkanConst.vertexElement(VertexFormatElement.Type.UBYTE, 4))
             .build();
 
-
     private static final Identifier SHADER = Identifier.fromNamespaceAndPath("polydium", "sodium/block_layer_opaque");
     private static final Map<TerrainRenderPass, RenderPipeline> PIPELINES = new Reference2ReferenceOpenHashMap<>();
 
@@ -150,8 +149,8 @@ public final class SodiumVulkan {
     }
 
     public static void render(CommandList commandList, ChunkRenderListIterable renderLists, TerrainRenderPass renderPass,
-                              CameraTransform camera, boolean indexedRenderingEnabled, SharedQuadIndexBuffer sharedIndexBuffer,
-                              GpuSampler terrainSampler, GpuBufferSlice uniformBuffer) {
+            CameraTransform camera, boolean indexedRenderingEnabled, SharedQuadIndexBuffer sharedIndexBuffer,
+            GpuSampler terrainSampler, GpuBufferSlice uniformBuffer) {
         final boolean useBlockFaceCulling = MoulberryVulkan.useBlockFaceCulling(SodiumClientMod.options().performance.useBlockFaceCulling);
         final boolean useIndexedTessellation = renderPass.isTranslucent() && indexedRenderingEnabled;
 
@@ -212,8 +211,8 @@ public final class SodiumVulkan {
     }
 
     private static void draw(ChunkRenderListIterable renderLists, TerrainRenderPass renderPass, CameraTransform camera,
-                            boolean useIndexedTessellation, SharedQuadIndexBuffer sharedIndexBuffer,
-                            GpuSampler terrainSampler, GpuBufferSlice uniformData) {
+            boolean useIndexedTessellation, SharedQuadIndexBuffer sharedIndexBuffer,
+            GpuSampler terrainSampler, GpuBufferSlice uniformData) {
         RenderTarget target = renderPass.getTarget();
         VulkanDevice device = VulkanDevice.active;
         DeviceInfo info = device.getDeviceInfo();
@@ -251,7 +250,7 @@ public final class SodiumVulkan {
 
         RenderPassBackend pass = shine ? ShineVulkan.createRenderPass(device, target)
                 : device.createCommandEncoder().createRenderPass(() -> "Terrain",
-                target.getColorTextureView(), OptionalInt.empty(), target.getDepthTextureView(), OptionalDouble.empty());
+                        target.getColorTextureView(), OptionalInt.empty(), target.getDepthTextureView(), OptionalDouble.empty());
         VulkanRenderPass vk = pass instanceof VulkanRenderPass v ? v : null;
         if (vk == null) {
             indirect = false;
@@ -372,10 +371,11 @@ public final class SodiumVulkan {
     }
 
     private record Globals(Matrix4f projection, Matrix4f modelView, float fogRed, float fogGreen, float fogBlue, float fogAlpha,
-                           float environmentalFogStart, float environmentalFogEnd, float renderFogStart, float renderFogEnd,
-                           float textureAtlasWidthInverse, float textureAtlasHeightInverse, float subTexelOffsetX,
-                           float subTexelOffsetY, float fadeInFactor, int useRgbaTextureFiltering)
-            implements DynamicUniformStorage.DynamicUniform {
+            float environmentalFogStart, float environmentalFogEnd, float renderFogStart, float renderFogEnd,
+            float textureAtlasWidthInverse, float textureAtlasHeightInverse, float subTexelOffsetX,
+            float subTexelOffsetY, float fadeInFactor, int useRgbaTextureFiltering)
+            implements
+                DynamicUniformStorage.DynamicUniform {
         @Override
         public void write(ByteBuffer buffer) {
             Std140Builder.intoBuffer(buffer)
