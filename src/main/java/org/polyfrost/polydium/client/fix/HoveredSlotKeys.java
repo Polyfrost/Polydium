@@ -6,9 +6,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
+import org.polyfrost.polydium.mixin.client.fix.AbstractContainerScreenAccessor;
 
-public final class HotbarSwapKeys {
-    private HotbarSwapKeys() {
+public final class HoveredSlotKeys {
+    private HoveredSlotKeys() {
     }
 
     public static boolean keepsMouse(Minecraft minecraft, KeyEvent event) {
@@ -18,8 +19,14 @@ public final class HotbarSwapKeys {
         if (screen.isInputCaptured() || !screen.getMenu().getCarried().isEmpty()) {
             return false;
         }
+        if (((AbstractContainerScreenAccessor) screen).polydium$getHoveredSlot() == null) {
+            return false;
+        }
         Options options = minecraft.options;
-        if (options.keySwapOffhand.matches(event)) {
+        if (options.keySwapOffhand.matches(event) || options.keyDrop.matches(event)) {
+            return true;
+        }
+        if (options.keyPickItem.matches(event) && minecraft.player.hasInfiniteMaterials()) {
             return true;
         }
         for (KeyMapping hotbar : options.keyHotbarSlots) {

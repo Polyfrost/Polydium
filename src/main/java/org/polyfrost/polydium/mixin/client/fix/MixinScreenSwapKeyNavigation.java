@@ -5,7 +5,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
-import org.polyfrost.polydium.client.fix.HotbarSwapKeys;
+import org.polyfrost.polydium.client.fix.HoveredSlotKeys;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 public abstract class MixinScreenSwapKeyNavigation {
     @ModifyVariable(method = "keyPressed", at = @At("STORE"))
     private FocusNavigationEvent polydium$skipNavigationForSwapKeys(FocusNavigationEvent navigationEvent, KeyEvent event) {
-        return navigationEvent != null && HotbarSwapKeys.keepsMouse(Minecraft.getInstance(), event) ? null : navigationEvent;
+        return navigationEvent != null && HoveredSlotKeys.keepsMouse(Minecraft.getInstance(), event) ? null : navigationEvent;
     }
 }
 //?}
