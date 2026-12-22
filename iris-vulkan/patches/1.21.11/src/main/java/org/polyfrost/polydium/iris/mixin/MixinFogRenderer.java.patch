@@ -1,21 +1,19 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinFogRenderer.java b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinFogRenderer.java
 --- a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinFogRenderer.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinFogRenderer.java
-@@ -5,12 +5,12 @@ import net.minecraft.client.Camera;
+@@ -5,10 +5,10 @@ import net.minecraft.client.Camera;
  import net.minecraft.client.DeltaTracker;
  import net.minecraft.client.multiplayer.ClientLevel;
  import net.minecraft.client.player.LocalPlayer;
 -import net.minecraft.client.renderer.fog.FogData;
  import net.minecraft.client.renderer.fog.FogRenderer;
- import net.minecraft.core.Holder;
  import net.minecraft.world.entity.Entity;
- import net.minecraft.world.level.biome.Biome;
  import net.minecraft.world.level.material.FogType;
 +import org.joml.Vector4f;
  import org.spongepowered.asm.mixin.Mixin;
  import org.spongepowered.asm.mixin.injection.At;
  import org.spongepowered.asm.mixin.injection.Inject;
-@@ -19,8 +19,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+@@ -17,8 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  @Mixin(FogRenderer.class)
  public class MixinFogRenderer {
  	@Inject(method = "setupFog", at = @At("HEAD"))
@@ -25,7 +23,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinFogRenderer.ja
  		if (camera.getFluidInCamera() == FogType.WATER) {
  			Entity entity = camera.entity();
  
-@@ -43,9 +42,7 @@ public class MixinFogRenderer {
+@@ -35,9 +34,7 @@ public class MixinFogRenderer {
  	}
  
  	@Inject(method = "setupFog", at = @At("RETURN"))

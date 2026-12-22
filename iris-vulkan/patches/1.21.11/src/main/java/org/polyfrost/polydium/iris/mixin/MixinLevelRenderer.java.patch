@@ -172,18 +172,20 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinLevelRenderer.
  		if (!(pipeline instanceof IrisRenderingPipeline)) {
  			return;
  		}
-@@ -174,8 +174,8 @@ public abstract class MixinLevelRenderer {
+@@ -174,10 +174,10 @@ public abstract class MixinLevelRenderer {
  	// Inject a bit early so that we can end our rendering before mods like VoxelMap (which inject at RETURN)
  	// render their waypoint beams.
  	@Inject(method = "renderLevel", at = @At(value = "INVOKE", target = "Lorg/joml/Matrix4fStack;popMatrix()Lorg/joml/Matrix4fStack;"))
 -	private void iris$endLevelRender(GraphicsResourceAllocator resourceAllocator, DeltaTracker deltaTracker, boolean renderOutline, CameraRenderState cameraState, Matrix4fc modelViewMatrix, GpuBufferSlice terrainFog, Vector4f fogColor, boolean shouldRenderSky, ChunkSectionsToRender chunkSectionsToRender, CallbackInfo ci) {
--		HandRenderer.getInstance().renderTranslucent(modelViewMatrix, deltaTracker.getGameTimeDeltaPartialTick(true), this.minecraft.gameRenderer.getMainCamera(), levelRenderState.cameraRenderState, this.minecraft.gameRenderer, pipeline);
 +	private void iris$endLevelRender(GraphicsResourceAllocator graphicsResourceAllocator, DeltaTracker deltaTracker, boolean bl, Camera camera, Matrix4f modelMatrix, Matrix4f matrix4f2, Matrix4f matrix4f3, GpuBufferSlice gpuBufferSlice, Vector4f vector4f, boolean bl2, CallbackInfo ci) {
-+		HandRenderer.getInstance().renderTranslucent(modelMatrix, deltaTracker.getGameTimeDeltaPartialTick(true), camera, this.minecraft.gameRenderer, pipeline);
+ 		// An existing instance still needs its end-of-frame cleanup after the pack is turned off.
+ 		if (pipeline instanceof IrisRenderingPipeline || HandRenderer.hasInstance()) {
+-			HandRenderer.getInstance().renderTranslucent(modelViewMatrix, deltaTracker.getGameTimeDeltaPartialTick(true), this.minecraft.gameRenderer.getMainCamera(), levelRenderState.cameraRenderState, this.minecraft.gameRenderer, pipeline);
++			HandRenderer.getInstance().renderTranslucent(modelMatrix, deltaTracker.getGameTimeDeltaPartialTick(true), camera, this.minecraft.gameRenderer, pipeline);
+ 		}
  		Profiler.get().popPush("iris_final");
  
- 		if (Iris.shouldActivateWireframe() && this.minecraft.isLocalServer()) {
-@@ -187,7 +187,7 @@ public abstract class MixinLevelRenderer {
+@@ -190,7 +190,7 @@ public abstract class MixinLevelRenderer {
  		if (!warned) {
  			warned = true;
  			Iris.getUpdateChecker().getBetaInfo().ifPresent(info ->
@@ -192,7 +194,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinLevelRenderer.
  		}
  
  		IrisRenderSystem.restoreCullingState();
-@@ -198,17 +198,11 @@ public abstract class MixinLevelRenderer {
+@@ -201,17 +201,11 @@ public abstract class MixinLevelRenderer {
  	// Setup shadow terrain & render shadows before the main terrain setup. We need to do things in this order to
  	// avoid breaking other mods such as Light Overlay: https://github.com/IrisShaders/Iris/issues/1356
  
@@ -214,7 +216,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinLevelRenderer.
  	}
  
  	// TODO IMS 1.21.2
-@@ -217,62 +211,73 @@ public abstract class MixinLevelRenderer {
+@@ -220,62 +214,73 @@ public abstract class MixinLevelRenderer {
  		return false;
  	}
  
@@ -302,7 +304,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinLevelRenderer.
  	private void iris$resetDebugRenderStage(CallbackInfo ci) {
  		pipeline.setPhase(WorldRenderingPhase.NONE);
  	}
-@@ -284,14 +289,14 @@ public abstract class MixinLevelRenderer {
+@@ -291,14 +296,14 @@ public abstract class MixinLevelRenderer {
  	}
  
  	// TODO this needs to be more consistent.
