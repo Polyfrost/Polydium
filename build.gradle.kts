@@ -272,6 +272,7 @@ val sodiumTestClasses = tasks.register<Sync>("sodiumTestClasses") {
     }
     into(layout.buildDirectory.dir("sodium-test-classes"))
 }
+dependencies { testCompileOnly(files(sodiumTestClasses)) }
 
 val bypassTest = sourceSets.create("bypassTest") {
     java.setSrcDirs(listOf(rootProject.file("src/bypassTest/java")))
