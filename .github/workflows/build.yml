@@ -78,6 +78,17 @@ jobs:
         run: |
           ./gradlew ":${{ matrix.version }}-fabric:test" -Ppolydium.runtimeSodium=true
 
+      # these mixins are optional, so a hook that no longer matches fails nowhere else
+      - name: Test mixins into other mods
+        if: ${{ matrix.version == '26.3' }}
+        run: |
+          ./gradlew ":${{ matrix.version }}-fabric:test" -Ppolydium.modTest --tests "*OtherModMixinsTest"
+
+      - name: List hooks that matched nothing
+        if: ${{ !cancelled() && matrix.version == '26.3' }}
+        run: |
+          cat "versions/${{ matrix.version }}-fabric/build/test-run/unmatched-hooks.txt"
+
   # also upload a zip with all jars (for nightly.link)
   bundle:
     name: "Bundle built jars"
