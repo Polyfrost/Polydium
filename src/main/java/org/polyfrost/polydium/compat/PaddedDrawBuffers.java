@@ -1,8 +1,10 @@
 package org.polyfrost.polydium.compat;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import org.lwjgl.opengl.GL11C;
 import org.lwjgl.opengl.GL20C;
 import org.lwjgl.system.MemoryUtil;
+import org.lwjgl.system.Platform;
 
 /**
  * Hands draw buffer lists to the driver from a zero-padded native block instead of a Java array.
@@ -24,9 +26,14 @@ public final class PaddedDrawBuffers {
     /**
      * Copies {@code buffers} into the padded block. Render thread only.
      *
-     * @return the block's address, or 0 if the list is too long to pad, in which case pass the array as is
+     * @return the block's address, or 0 if the driver is not affected or the list is too long to pad, in which case pass
+     * the array as is
      */
     public static long fill(int[] buffers) {
+        return Driver.OVER_READS ? pad(buffers) : 0L;
+    }
+
+    static long pad(int[] buffers) {
         if (buffers.length > MAX_ENTRIES)
             return 0L;
 
@@ -48,5 +55,9 @@ public final class PaddedDrawBuffers {
             original.call((Object) buffers);
         else
             GL20C.nglDrawBuffers(buffers.length, padded);
+    }
+
+    private static final class Driver {
+        static final boolean OVER_READS = Platform.get() == Platform.WINDOWS && "ATI Technologies Inc.".equals(GL11C.glGetString(GL11C.GL_VENDOR));
     }
 }
