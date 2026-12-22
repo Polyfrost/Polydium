@@ -45,6 +45,7 @@ public final class ParticleInstances {
     private static final String DEFINE = "POLYDIUM_PARTICLE_INSTANCES";
     private static final String SHADER = "minecraft:shaders/core/particle.vsh";
     private static final String MAIN = "void main() {";
+    private static final Pattern ANY_MAIN = Pattern.compile("\\bmain\\s*\\(");
     private static final String LOCATION = "(?:layout\\(location = \\d+\\) )?";
     private static final Pattern INPUTS = Pattern.compile(
         "^(layout\\(location = \\d+\\) )?in vec3 Position;\\R"
@@ -110,7 +111,8 @@ public final class ParticleInstances {
             return null;
         }
         int main = source.indexOf(MAIN, inputs.end());
-        if (main < 0) {
+        // With a second one, such as in a comment, it is unclear which is live
+        if (main < 0 || ANY_MAIN.matcher(source).results().count() != 1) {
             return null;
         }
         main += MAIN.length();

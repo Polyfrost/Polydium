@@ -43,6 +43,12 @@ class ParticleInstancesTest {
     }
 
     @Test
+    fun `a commented out main leaves the shader alone`() {
+        assertNull(ParticleInstances.patch("#version 330\n$inputs\n// void main() { old entry point }$main"))
+        assertNull(ParticleInstances.patch("#version 330\n$inputs\n/* void main() { */\nvoid main()\n{\n}\n"))
+    }
+
+    @Test
     fun `one record per particle`() {
         val floats = FloatArray(24) { it + 0.5f }
         val ints = intArrayOf(0x11223344, 7, 0x55667788, 9)

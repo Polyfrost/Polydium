@@ -27,7 +27,8 @@
 - Less work with HealthIndicators, GeckoLib, ViaFabricPlus, Locator Heads, Not Enough Animations and JourneyMap
 - Faster map writing with Xaero's World Map and schematic entity lookup with Litematica
 - Faster FancyMenu on Minecraft 1.21.11 and newer, by no longer tracking every transform in the world
-- Less work with Loot Beams, Polytone, Cosmetica, Visuality, Smooth Swapping, Particle Rain and Entity Texture Features
+- Less work with Loot Beams, Cosmetica, Visuality, Smooth Swapping, Particle Rain and Entity Texture Features
+- Less work with Polytone packs that use voxel lighting on Minecraft 26.1 and 26.2
 - Fixed a slow memory leak with Entity Model Features
 - Added Small Terrain Vertices on Minecraft 26.3 and newer and Grouped Terrain Transform, both off by default
 - Added Hide Far Plants, off by default: with Sodium, grass, flowers and similar plants more than 16 chunks away are not drawn
