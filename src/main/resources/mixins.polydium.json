@@ -376,10 +376,14 @@
     "client.perf.sodium.MixinSodiumPerFrameChecksEstimator",
     //? if sodium
     "client.perf.sodium.MixinSortReuse",
+    //? if sodium && < 26.2
+    //"client.perf.sodium.MixinSortReuseStatic",
     //? if sodium
     "client.perf.sodium.MixinTranslucentSortSmall",
     //? if sodium && >= 1.21.11
     "client.perf.sodium.MixinTerrainRgssSkip",
+    //? if sodium && >= 1.21.11
+    "client.perf.sodium.MixinTerrainSampling",
     //? if >= 26.1 && < 26.2
     //"client.perf.vulkan.backport.MixinVulkanBackendList",
     //? if >= 26.1 && < 26.2
@@ -1190,6 +1194,57 @@
     /*"client.perf.gpuprofile.MixinGpuProfileLegacyDraw",
     "client.perf.gpuprofile.MixinGpuProfileLegacyRenderType",
     *///?}
+    "client.perf.nochatrestrictions.MixinNoChatRestrictionsPropertiesCache",
+    "client.perf.detailarmorbar.MixinDetailArmorBarEnchantmentCache",
+    //? if >= 1.21.11 {
+    "client.perf.capes.MixinCapesProfileCheckCache",
+    "client.perf.orbital.MixinOrbitalNullifiedProfiles",
+    "client.perf.orbital.MixinOrbitalProfileStackTrace",
+    "client.perf.totemcounter.MixinTotemCounterFrameCount",
+    "client.perf.totemcounter.MixinTotemCounterTextDisplay",
+    //?}
+    //? if >= 26.2
+    "client.perf.armorhud.MixinArmorHudHiddenLookup",
+    //? if < 26.4
+    //"client.perf.minecraftcapes.MixinMinecraftCapesLocationCache",
+    "client.perf.MixinVignetteSkip",
+    //? if >= 26.4
+    "client.perf.MixinWaterMaskClear",
+    "client.perf.MixinPlayerRendererMemo",
+    "client.perf.MixinNameVisibilityInvisible",
+    "client.perf.MixinNameVisibilityTeam",
+    //? if >= 26.3
+    "client.perf.MixinHandStateExtraction",
+    //? if >= 26.3
+    "client.perf.MixinHandStateNameTag",
+    //? if >= 1.21.11
+    "client.perf.MixinOpaqueSkinSubmit",
+    //? if >= 1.21.11
+    "client.perf.MixinOpaqueSkinTextures",
+    //? if >= 1.21.11 && < 26.4
+    //"client.perf.MixinOpaqueSkinUpload",
+    //? if >= 26.4
+    "client.perf.MixinOpaqueSkinDownload",
+    "client.perf.xaero.MixinXaeroLibConfigChange",
+    "client.perf.xaero.MixinXaeroLibConfigMemo",
+    //? if >= 26.3
+    "client.perf.xaero.MixinXaeroLibEmptyBatch",
+    "client.perf.essential.MixinEssentialFirstPersonCosmetics",
+    //? if >= 1.21.11
+    "client.perf.malilib.MixinMalilibBufferPool",
+    "client.perf.litematica.MixinLitematicaHoverTrace",
+    "client.perf.litematica.MixinLitematicaToolHud",
+    "client.perf.dh.MixinDhBufferEvent",
+    "client.perf.dh.MixinDhCloudTileCull",
+    //? if iris && >= 26.3
+    "client.perf.iris.MixinIrisLooseUniformMemo",
+    "client.perf.emf.MixinEmfLodSkipLocal",
+    //? if >= 1.21.11
+    "client.perf.etf.MixinEtfSubmitRecycle",
+    //? if < 26.2
+    //"client.perf.immediatelyfast.MixinBatchableBufferLookup",
+    //? if >= 26.3
+    "client.perf.ixeris.MixinIxerisTextInputWake",
     "client.perf.punchy.MixinPunchyAnimationMergeCache",
     "client.perf.punchy.MixinPunchyArmorArmCloneCache",
     "client.perf.punchy.MixinPunchyIrisHandRendererCache",

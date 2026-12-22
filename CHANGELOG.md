@@ -4,6 +4,22 @@
 - Fixed a freeze when leaving a Flashback replay
 - Fixed the Subtract, Darken and Lighten blend modes of PolyCrosshair, PolyHitbox and OverflowParticles looking additive on Vulkan on Minecraft 1.21.11 and 26.1
 - Improved performance on Vulkan with Iris installed and no shader pack on
+- Faster terrain on the GPU on Minecraft 1.21.11 and newer when anisotropic filtering is off
+- Less CPU and GPU work per visible player, name tag and armor layer
+- Vulkan draws on Minecraft 1.21.11 to 26.3 only send the data that changed, and render passes are cheaper on 1.21.11 and 26.1
+- Sodium terrain on Vulkan no longer rescans chunks that did not change
+- Faster see-through block sorting with Sodium on Minecraft 1.21.1 to 26.1
+- Faster cached text
+- The vignette is not drawn while it is invisible
+- Less GPU work on Minecraft 26.4 when no boat is in view
+- Faster Capes, No Chat Restrictions, Detail Armor Bar, Orbital, TotemCounter, Armor HUD and MinecraftCapes
+- Faster Xaero's Minimap and World Map, with fewer stalls from the World Map on Minecraft 26.1 and older
+- Faster first person rendering with Essential when no cosmetic needs the extra pass
+- Faster Litematica info lines, tool HUD and MaLiLib outlines
+- Faster Distant Horizons clouds and terrain
+- Faster Iris shaders on OpenGL on Minecraft 26.3 and newer by only uploading changed values
+- Faster entity rendering with Entity Model Features and Entity Texture Features
+- Less overhead with ImmediatelyFast and Ixeris
 
 ## 1.4.48
 - Fixed a crash on startup with Cubes Without Borders on Vulkan on Minecraft 26.4.1
