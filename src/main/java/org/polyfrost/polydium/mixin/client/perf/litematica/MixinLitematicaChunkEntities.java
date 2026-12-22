@@ -10,9 +10,12 @@ import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 
+//? if < 26.1
+//import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+//? if >= 26.1
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
@@ -29,7 +32,7 @@ public abstract class MixinLitematicaChunkEntities {
     private ConcurrentHashMap<Integer, ? extends EntityAccess> entityMap;
 
     @WrapOperation(method = "getAllByChunk", at = @At(value = "INVOKE", target = "Ljava/util/stream/Stream;filter(Ljava/util/function/Predicate;)Ljava/util/stream/Stream;", remap = false), remap = false, require = 0, expect = 0)
-    private Stream<?> polydium$lookUpChunkEntities(Stream<?> allEntities, Predicate<?> inChunkFilter, Operation<Stream<?>> original, @Local CopyOnWriteArrayList<UUID> inChunk) {
+    private Stream<?> polydium$lookUpChunkEntities(Stream<?> allEntities, Predicate<?> inChunkFilter, Operation<Stream<?>> original, @Local /*? if >= 26.1 {*/CopyOnWriteArrayList/*?} else {*//*List*//*?}*/<UUID> inChunk) {
         // Litematica's own get(UUID) throws when its worker thread removes the entity during the call
         return inChunk.stream().map(uuid -> {
             Integer id = this.uuidMap.get(uuid);
