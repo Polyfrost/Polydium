@@ -31,7 +31,7 @@ class ParticleInstancesTest {
     }
 
     @Test
-    fun `added names do not clash with the shader's own`() {
+    fun `added names do not clash with names in the shader`() {
         val patched = ParticleInstances.patch("#version 330\n$inputs\nconst float ParticleSize = 1.0;$main")
         assertEquals(1, Regex("\\bParticleSize\\b").findAll(patched!!).count())
     }
