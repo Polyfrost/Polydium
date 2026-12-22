@@ -11,7 +11,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-// A failed block list fetch is retried on the asking thread (render thread for chat), so retry it off-thread.
 //? if >= 26.3 {
 @Mixin(targets = "com.mojang.authlib.services.MinecraftServicesUserApiService", remap = false)
 //?} else
