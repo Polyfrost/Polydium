@@ -16,6 +16,12 @@ import net.minecraft.client.renderer.rendertype.RenderType
 import net.minecraft.client.renderer.rendertype.RenderTypes
 import net.minecraft.resources.Identifier
 import net.minecraft.server.Bootstrap
+import org.apache.logging.log4j.Level
+import org.apache.logging.log4j.LogManager
+import org.apache.logging.log4j.core.LogEvent
+import org.apache.logging.log4j.core.Logger
+import org.apache.logging.log4j.core.appender.AbstractAppender
+import org.apache.logging.log4j.core.config.Property
 import org.joml.Matrix3f
 import org.joml.Matrix4f
 import org.junit.jupiter.api.AfterEach
@@ -261,6 +267,48 @@ class ModelInstancingTest {
     @Test
     fun `the changes Polydium makes to model parts do not turn it off`() {
         assertEquals("", ModelInstancing.modelMixin())
+    }
+
+    @Test
+    fun `reports once, about ten seconds after the first frame with many mobs, with the reasons`() {
+        val lines = ArrayList<String>()
+        val appender = object : AbstractAppender("lines", null, null, true, Property.EMPTY_ARRAY) {
+            override fun append(event: LogEvent) {
+                lines.add(event.message.formattedMessage)
+            }
+        }
+        val logger = LogManager.getLogger("polydium/perf") as Logger
+        appender.start()
+        logger.addAppender(appender)
+        val level = logger.level
+        logger.level = Level.INFO
+        try {
+            var now = 1L
+            frame { }
+            ModelInstancing.clock = { now }
+            ModelInstancing.reported = false
+            ModelInstancing.reportFrames = 0
+            fun count(mobs: Int, others: Int) {
+                frame {
+                    repeat(mobs) { mob(solid) }
+                    repeat(others) { mob(solid, eyes) }
+                }
+                answers(listOf())
+                now += 1_000_000_000L
+            }
+            repeat(20) { count(90, 5) }
+            assertEquals(listOf<String>(), lines)
+            repeat(10) { count(90, 30) }
+            assertEquals(listOf<String>(), lines)
+            repeat(10) { count(90, 30) }
+            assertEquals(1, lines.size, lines.toString())
+            assertTrue(lines[0].contains("; 30.0: translucent layer: "), lines[0])
+            assertTrue(lines[0].contains(" frames: 90.0 drawn from meshes on the GPU, 30.0 the old way"), lines[0])
+        } finally {
+            ModelInstancing.clock = { System.nanoTime() }
+            logger.level = level
+            logger.removeAppender(appender)
+        }
     }
 
     private class Draw : InstancedFrame.Draw {

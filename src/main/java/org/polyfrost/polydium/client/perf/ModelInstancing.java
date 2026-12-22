@@ -43,6 +43,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
+import java.util.function.LongSupplier;
 import java.util.function.Predicate;
 //? if < 26.3 {
 /*import java.util.Optional;
@@ -132,9 +133,10 @@ public final class ModelInstancing {
         size -> RenderSystem.getDevice().createBuffer(() -> "Polydium model instances", GpuBuffer.USAGE_COPY_DST | GpuBuffer.USAGE_VERTEX | GpuBuffer.USAGE_UNIFORM_TEXEL_BUFFER, size),
         () -> RenderSystem.getDevice().createCommandEncoder().createFence());
 
-    // Replaced by tests, which have no GPU
+    // Replaced by tests
     static Predicate<RenderPipeline> compiler = InstancedPipelines::compiles;
     static Consumer<InstancedModel> uploader = InstancedModel::upload;
+    static LongSupplier clock = System::nanoTime;
 
     private static boolean on;
     private static boolean failed;
@@ -156,9 +158,9 @@ public final class ModelInstancing {
     private static int pendingParts;
 
     private static final Object2IntOpenHashMap<String> REASONS = new Object2IntOpenHashMap<>();
-    private static boolean reported;
+    static boolean reported;
     private static long reportSince;
-    private static int reportFrames;
+    static int reportFrames;
     private static int frameNew;
     private static int frameOld;
     private static long totalNew;
@@ -394,9 +396,14 @@ public final class ModelInstancing {
                 }
             }
         } else if (++mesh.frames >= SETTLED_FRAMES) {
+            InstancedModel built = null;
             mesh.reason = reason(model);
             if (mesh.reason == null) {
-                mesh.model = InstancedModel.of(model.root());
+                built = InstancedModel.of(model.root());
+                mesh.reason = built.vertexCount() == 0 ? "empty model" : null;
+            }
+            if (mesh.reason == null) {
+                mesh.model = built;
                 mesh.model.lastSeen = frame;
                 upload(mesh);
             } else {
@@ -412,8 +419,7 @@ public final class ModelInstancing {
         if (SKIN_LAYERS && (model instanceof PlayerModel || model instanceof SkullModelBase)) {
             return "3D skin layers";
         }
-        String reason = InstancedModel.unsupported(model.root());
-        return reason != null ? reason : InstancedModel.of(model.root()).vertexCount() == 0 ? "empty model" : null;
+        return InstancedModel.unsupported(model.root());
     }
 
     private static void upload(Mesh mesh) {
@@ -551,13 +557,15 @@ public final class ModelInstancing {
         if (reported) {
             return;
         }
-        long now = System.nanoTime();
+        long now = clock.getAsLong();
         if (reportFrames == 0) {
             if (drawn + left < REPORT_MOBS) {
                 REASONS.clear();
                 return;
             }
             reportSince = now;
+            totalNew = 0L;
+            totalOld = 0L;
         }
         if (drawn + left > 0) {
             reportFrames++;
