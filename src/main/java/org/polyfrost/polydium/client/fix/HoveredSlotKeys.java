@@ -12,14 +12,11 @@ public final class HoveredSlotKeys {
     private HoveredSlotKeys() {
     }
 
-    public static boolean keepsMouse(Minecraft minecraft, KeyEvent event) {
+    public static boolean keepsMouse(Minecraft minecraft, KeyEvent event, boolean released) {
         if (!(minecraft.gui.screen() instanceof AbstractContainerScreen<?> screen) || !minecraft.getLastInputType().isMouse()) {
             return false;
         }
-        if (screen.isInputCaptured() || !screen.getMenu().getCarried().isEmpty()) {
-            return false;
-        }
-        if (((AbstractContainerScreenAccessor) screen).polydium$getHoveredSlot() == null) {
+        if (!released && (screen.isInputCaptured() || !screen.getMenu().getCarried().isEmpty() || ((AbstractContainerScreenAccessor) screen).polydium$getHoveredSlot() == null)) {
             return false;
         }
         Options options = minecraft.options;

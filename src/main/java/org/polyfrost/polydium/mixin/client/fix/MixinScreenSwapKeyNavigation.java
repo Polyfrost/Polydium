@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 public abstract class MixinScreenSwapKeyNavigation {
     @ModifyVariable(method = "keyPressed", at = @At("STORE"))
     private FocusNavigationEvent polydium$skipNavigationForSwapKeys(FocusNavigationEvent navigationEvent, KeyEvent event) {
-        return navigationEvent != null && HoveredSlotKeys.keepsMouse(Minecraft.getInstance(), event) ? null : navigationEvent;
+        return navigationEvent != null && HoveredSlotKeys.keepsMouse(Minecraft.getInstance(), event, false) ? null : navigationEvent;
     }
 }
 //?}
