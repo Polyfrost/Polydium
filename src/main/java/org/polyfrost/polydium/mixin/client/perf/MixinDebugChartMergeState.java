@@ -9,19 +9,19 @@ import net.minecraft.client.renderer.state.gui.GuiRenderState;
 import net.minecraft.client.gui.render.state.GuiRenderState;
 *///?}
 import org.polyfrost.polydium.client.perf.DebugChartMerge;
+import org.polyfrost.lint.annotations.AllowInjector;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 
 @Mixin(GuiRenderState.class)
 public class MixinDebugChartMergeState {
-    @WrapMethod(method = /*? if >= 26.1 {*/"addGuiElement"/*?} else {*//*"submitGuiElement"*//*?}*/)
-    private void polydium$inline$holdRectangle(GuiElementRenderState element, Operation<Void> original) {
-        if (!DebugChartMerge.hold((GuiRenderState) (Object) this, element)) {
-            original.call(element);
+    @AllowInjector.CancellableInject(reason = "Adds the element itself, merged with others; other mods' hooks at HEAD must still see it")
+    @Inject(method = /*? if >= 26.1 {*/"addGuiElement"/*?} else {*//*"submitGuiElement"*//*?}*/, at = @At("HEAD"), cancellable = true)
+    private void polydium$holdRectangle(GuiElementRenderState element, CallbackInfo ci) {
+        if (DebugChartMerge.hold((GuiRenderState) (Object) this, element)) {
+            ci.cancel();
         }
     }
 

@@ -2,6 +2,7 @@ package org.polyfrost.polydium.mixin.client.perf.scalablelux;
 
 import net.minecraft.world.level.chunk.DataLayer;
 import org.polyfrost.polydium.client.perf.LightNibbleView;
+import org.polyfrost.lint.annotations.AllowInjector;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Shadow;
@@ -9,8 +10,6 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 
 @Pseudo
 @Mixin(targets = "ca.spottedleaf.starlight.common.light.SWMRNibbleArray", remap = false)
@@ -28,17 +27,17 @@ public abstract class MixinLightNibbleView {
     @Shadow
     public abstract boolean isDirty();
 
-    @WrapMethod(method = "toVanillaNibble", require = 0)
-    private DataLayer polydium$view(Operation<DataLayer> original) {
+    @AllowInjector.CancellableInject(reason = "Returns a view of the same light data; other mods' hooks at HEAD must still run")
+    @Inject(method = "toVanillaNibble", at = @At("HEAD"), cancellable = true, require = 0)
+    private void polydium$view(CallbackInfoReturnable<DataLayer> cir) {
         if (LightNibbleView.viewer == Thread.currentThread()) {
             synchronized (this) {
                 if (this.stateVisible == 2) {
                     this.polydium$shared = true;
-                    return new DataLayer(this.storageVisible);
+                    cir.setReturnValue(new DataLayer(this.storageVisible));
                 }
             }
         }
-        return original.call();
     }
 
     @SuppressWarnings("ReferenceEquality") // identity comparison on purpose

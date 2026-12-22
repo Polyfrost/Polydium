@@ -4,17 +4,18 @@ package org.polyfrost.polydium.mixin.client.perf.opengl;
 import net.minecraft.client.Minecraft;
 import org.lwjgl.system.Platform;
 import org.lwjgl.system.windows.User32;
+import org.polyfrost.lint.annotations.AllowInjector;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 //? if >= 26.3 {
 import org.lwjgl.sdl.SDLProperties;
 import org.lwjgl.sdl.SDLVideo;
 //?} else {
 /*import org.lwjgl.glfw.GLFWNativeWin32;
 *///?}
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.mojang.renderpearl.api.textures.GpuTextureView;
 
 @Mixin(targets = "com.mojang.renderpearl.backend.opengl.GlCommandEncoder")
 public abstract class MixinGlMinimizedPresent {
@@ -24,35 +25,18 @@ public abstract class MixinGlMinimizedPresent {
     @Unique
     private static long polydium$hwnd;
 
-    //? if >= 26.3 {
-    @WrapMethod(method = "presentTexture")
-    private void polydium$skipPresentWhileMinimized(long surface, GpuTextureView texture, int width, int height, Operation<Void> original) {
-        if (!polydium$minimized())
-            original.call(surface, texture, width, height);
-    }
-    //?} else if = 26.2 {
-    /*@WrapMethod(method = "presentTexture")
-    private void polydium$skipPresentWhileMinimized(GpuTextureView texture, int width, int height, Operation<Void> original) {
-        if (!polydium$minimized())
-            original.call(texture, width, height);
-    }
-    *///?} else {
-    /*@WrapMethod(method = "presentTexture")
-    private void polydium$skipPresentWhileMinimized(GpuTextureView texture, Operation<Void> original) {
-        if (!polydium$minimized())
-            original.call(texture);
-    }
-    *///?}
-
-    @Unique
-    private static boolean polydium$minimized() {
+    @AllowInjector.CancellableInject(reason = "ImmediatelyFast unbinds its framebuffer at HEAD, which a wrap would skip")
+    @Inject(method = "presentTexture", at = @At("HEAD"), cancellable = true)
+    private void polydium$skipPresentWhileMinimized(CallbackInfo ci) {
         if (!polydium$windows)
-            return false;
+            return;
 
-        if (polydium$hwnd == 0L)
-            polydium$hwnd = polydium$findHwnd(Minecraft.getInstance().getWindow().handle());
+        long hwnd = polydium$hwnd;
+        if (hwnd == 0L)
+            hwnd = polydium$hwnd = polydium$findHwnd(Minecraft.getInstance().getWindow().handle());
 
-        return polydium$hwnd != 0L && User32.IsIconic(polydium$hwnd);
+        if (hwnd != 0L && User32.IsIconic(hwnd))
+            ci.cancel();
     }
 
     @Unique

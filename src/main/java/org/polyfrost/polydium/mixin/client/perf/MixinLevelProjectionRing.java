@@ -16,6 +16,7 @@ import net.minecraft.client.renderer.ProjectionMatrixBuffer;
 *///?}
 import org.joml.Matrix4f;
 import org.lwjgl.system.MemoryStack;
+import org.polyfrost.lint.annotations.AllowInjector;
 import org.polyfrost.polydium.client.perf.LevelProjectionRing;
 import org.polyfrost.polydium.client.perf.PersistentRingBuffers;
 import org.polyfrost.polydium.client.perf.UniformRing;
@@ -26,8 +27,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 //? if >= 26.1 {
 @Mixin(value = ProjectionMatrixBuffer.class, priority = 1100)
@@ -56,14 +56,15 @@ public abstract class MixinLevelProjectionRing implements LevelProjectionRing {
         this.polydium$level = true;
     }
 
+    @AllowInjector.CancellableInject(reason = "Distant Horizons reads the projection at HEAD; a wrap that skips the original skips that too")
     //? if >= 26.1 {
-    @WrapMethod(method = "writeBuffer")
+    @Inject(method = "writeBuffer", at = @At("HEAD"), cancellable = true)
     //?} else {
-    /*@WrapMethod(method = "getBuffer(Lorg/joml/Matrix4f;)Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;")
+    /*@Inject(method = "getBuffer(Lorg/joml/Matrix4f;)Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;", at = @At("HEAD"), cancellable = true)
     *///?}
-    private GpuBufferSlice polydium$writeRing(Matrix4f projectionMatrix, Operation<GpuBufferSlice> original) {
+    private void polydium$writeRing(Matrix4f projectionMatrix, CallbackInfoReturnable<GpuBufferSlice> cir) {
         if (!this.polydium$level) {
-            return original.call(projectionMatrix);
+            return;
         }
         //? if >= 26.1 {
         this.lastUploadedProjection = null;
@@ -75,10 +76,9 @@ public abstract class MixinLevelProjectionRing implements LevelProjectionRing {
         try (MemoryStack stack = MemoryStack.stackPush()) {
             GpuBuffer written = UniformRing.write(this.polydium$ring, Std140Builder.onStack(stack, RenderSystem.PROJECTION_MATRIX_UBO_SIZE).putMat4f(projectionMatrix).get());
             if (written != null) {
-                return written.slice();
+                cir.setReturnValue(written.slice());
             }
         }
-        return original.call(projectionMatrix);
     }
 
     @Inject(method = "close", at = @At("RETURN"))

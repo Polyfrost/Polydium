@@ -15,7 +15,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import org.polyfrost.lint.annotations.AllowInjector;
 
 @Pseudo
@@ -39,10 +38,10 @@ public abstract class MixinFullTQuadPackedVertices {
         return null;
     }
 
-    @WrapMethod(method = "initVertices")
-    private void polydium$inline$packVertices(ChunkVertexEncoder.Vertex[] source, Operation<Void> original) {
+    @AllowInjector.CancellableInject(reason = "Stores the vertices itself, packed; other mods' hooks at HEAD must still run")
+    @Inject(method = "initVertices", at = @At("HEAD"), cancellable = true)
+    private void polydium$packVertices(ChunkVertexEncoder.Vertex[] source, CallbackInfo ci) {
         if (this.vertices != null) {
-            original.call((Object) source);
             return;
         }
         int[] packed = new int[4 * STRIDE];
@@ -58,6 +57,7 @@ public abstract class MixinFullTQuadPackedVertices {
             packed[o + 7] = v.light;
         }
         this.polydium$packed = packed;
+        ci.cancel();
     }
 
     @Inject(method = "getVertexPositions", at = @At("HEAD"))

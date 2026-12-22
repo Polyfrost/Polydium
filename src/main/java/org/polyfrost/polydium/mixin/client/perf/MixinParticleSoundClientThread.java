@@ -10,10 +10,12 @@ import net.minecraft.world.entity.Entity;
 //? if < 1.21.5
 /*import net.minecraft.world.entity.player.Player;*/
 import org.spongepowered.asm.mixin.Mixin;
+import org.polyfrost.lint.annotations.AllowInjector;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(value = ClientLevel.class, priority = 1100)
 public abstract class MixinParticleSoundClientThread {
@@ -30,39 +32,45 @@ public abstract class MixinParticleSoundClientThread {
         return true;
     }
 
-    @WrapMethod(method = "playLocalSound(DDDLnet/minecraft/sounds/SoundEvent;Lnet/minecraft/sounds/SoundSource;FFZ)V")
-    private void polydium$inline$playOnClientThread(double x, double y, double z, SoundEvent sound, SoundSource source, float volume, float pitch, boolean distanceDelay, Operation<Void> original) {
-        if (!polydium$handOff(() -> ((ClientLevel) (Object) this).playLocalSound(x, y, z, sound, source, volume, pitch, distanceDelay)))
-            original.call(x, y, z, sound, source, volume, pitch, distanceDelay);
+    @AllowInjector.CancellableInject(reason = "Repeats the call on the client thread; hooks at HEAD may rely on the calling thread's context")
+    @Inject(method = "playLocalSound(DDDLnet/minecraft/sounds/SoundEvent;Lnet/minecraft/sounds/SoundSource;FFZ)V", at = @At("HEAD"), cancellable = true)
+    private void polydium$playOnClientThread(double x, double y, double z, SoundEvent sound, SoundSource source, float volume, float pitch, boolean distanceDelay, CallbackInfo ci) {
+        if (polydium$handOff(() -> ((ClientLevel) (Object) this).playLocalSound(x, y, z, sound, source, volume, pitch, distanceDelay)))
+            ci.cancel();
     }
 
-    @WrapMethod(method = "playLocalSound(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/sounds/SoundEvent;Lnet/minecraft/sounds/SoundSource;FF)V")
-    private void polydium$inline$playEntityOnClientThread(Entity entity, SoundEvent sound, SoundSource source, float volume, float pitch, Operation<Void> original) {
-        if (!polydium$handOff(() -> ((ClientLevel) (Object) this).playLocalSound(entity, sound, source, volume, pitch)))
-            original.call(entity, sound, source, volume, pitch);
+    @AllowInjector.CancellableInject(reason = "Repeats the call on the client thread; hooks at HEAD may rely on the calling thread's context")
+    @Inject(method = "playLocalSound(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/sounds/SoundEvent;Lnet/minecraft/sounds/SoundSource;FF)V", at = @At("HEAD"), cancellable = true)
+    private void polydium$playEntityOnClientThread(Entity entity, SoundEvent sound, SoundSource source, float volume, float pitch, CallbackInfo ci) {
+        if (polydium$handOff(() -> ((ClientLevel) (Object) this).playLocalSound(entity, sound, source, volume, pitch)))
+            ci.cancel();
     }
 
     //? if >= 1.21.5 {
-    @WrapMethod(method = "playPlayerSound")
-    private void polydium$inline$playPlayerOnClientThread(SoundEvent sound, SoundSource source, float volume, float pitch, Operation<Void> original) {
-        if (!polydium$handOff(() -> ((ClientLevel) (Object) this).playPlayerSound(sound, source, volume, pitch)))
-            original.call(sound, source, volume, pitch);
+    @AllowInjector.CancellableInject(reason = "Repeats the call on the client thread; hooks at HEAD may rely on the calling thread's context")
+    @Inject(method = "playPlayerSound", at = @At("HEAD"), cancellable = true)
+    private void polydium$playPlayerOnClientThread(SoundEvent sound, SoundSource source, float volume, float pitch, CallbackInfo ci) {
+        if (polydium$handOff(() -> ((ClientLevel) (Object) this).playPlayerSound(sound, source, volume, pitch)))
+            ci.cancel();
     }
 
-    @WrapMethod(method = "playSeededSound(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/entity/Entity;Lnet/minecraft/core/Holder;Lnet/minecraft/sounds/SoundSource;FFJ)V")
-    private void polydium$inline$playSeededEntityOnClientThread(Entity except, Entity entity, Holder<SoundEvent> sound, SoundSource source, float volume, float pitch, long seed, Operation<Void> original) {
+    @AllowInjector.CancellableInject(reason = "Repeats the call on the client thread; hooks at HEAD may rely on the calling thread's context")
+    @Inject(method = "playSeededSound(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/entity/Entity;Lnet/minecraft/core/Holder;Lnet/minecraft/sounds/SoundSource;FFJ)V", at = @At("HEAD"), cancellable = true)
+    private void polydium$playSeededEntityOnClientThread(Entity except, Entity entity, Holder<SoundEvent> sound, SoundSource source, float volume, float pitch, long seed, CallbackInfo ci) {
     //?} else {
-    /*@WrapMethod(method = "playSeededSound(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/entity/Entity;Lnet/minecraft/core/Holder;Lnet/minecraft/sounds/SoundSource;FFJ)V")
-    private void polydium$inline$playSeededEntityOnClientThread(Player except, Entity entity, Holder<SoundEvent> sound, SoundSource source, float volume, float pitch, long seed, Operation<Void> original) {
+    /*@AllowInjector.CancellableInject(reason = "Repeats the call on the client thread; hooks at HEAD may rely on the calling thread's context")
+    @Inject(method = "playSeededSound(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/entity/Entity;Lnet/minecraft/core/Holder;Lnet/minecraft/sounds/SoundSource;FFJ)V", at = @At("HEAD"), cancellable = true)
+    private void polydium$playSeededEntityOnClientThread(Player except, Entity entity, Holder<SoundEvent> sound, SoundSource source, float volume, float pitch, long seed, CallbackInfo ci) {
     *///?}
-        if (!polydium$handOff(() -> ((ClientLevel) (Object) this).playSeededSound(except, entity, sound, source, volume, pitch, seed)))
-            original.call(except, entity, sound, source, volume, pitch, seed);
+        if (polydium$handOff(() -> ((ClientLevel) (Object) this).playSeededSound(except, entity, sound, source, volume, pitch, seed)))
+            ci.cancel();
     }
 
-    @WrapMethod(method = "playSound(DDDLnet/minecraft/sounds/SoundEvent;Lnet/minecraft/sounds/SoundSource;FFZJ)V")
-    private void polydium$inline$playSeededOnClientThread(double x, double y, double z, SoundEvent sound, SoundSource source, float volume, float pitch, boolean distanceDelay, long seed, Operation<Void> original) {
-        if (!polydium$handOff(() -> this.playSound(x, y, z, sound, source, volume, pitch, distanceDelay, seed)))
-            original.call(x, y, z, sound, source, volume, pitch, distanceDelay, seed);
+    @AllowInjector.CancellableInject(reason = "Repeats the call on the client thread; hooks at HEAD may rely on the calling thread's context")
+    @Inject(method = "playSound(DDDLnet/minecraft/sounds/SoundEvent;Lnet/minecraft/sounds/SoundSource;FFZJ)V", at = @At("HEAD"), cancellable = true)
+    private void polydium$playSeededOnClientThread(double x, double y, double z, SoundEvent sound, SoundSource source, float volume, float pitch, boolean distanceDelay, long seed, CallbackInfo ci) {
+        if (polydium$handOff(() -> this.playSound(x, y, z, sound, source, volume, pitch, distanceDelay, seed)))
+            ci.cancel();
     }
 
     @Shadow
@@ -70,35 +78,40 @@ public abstract class MixinParticleSoundClientThread {
         throw new AssertionError();
     }
 
-    @WrapMethod(method = "addParticle(Lnet/minecraft/core/particles/ParticleOptions;DDDDDD)V")
-    private void polydium$inline$addOnClientThread(ParticleOptions particle, double x, double y, double z, double xd, double yd, double zd, Operation<Void> original) {
-        if (!polydium$handOff(() -> ((ClientLevel) (Object) this).addParticle(particle, x, y, z, xd, yd, zd)))
-            original.call(particle, x, y, z, xd, yd, zd);
+    @AllowInjector.CancellableInject(reason = "Repeats the call on the client thread; hooks at HEAD may rely on the calling thread's context")
+    @Inject(method = "addParticle(Lnet/minecraft/core/particles/ParticleOptions;DDDDDD)V", at = @At("HEAD"), cancellable = true)
+    private void polydium$addOnClientThread(ParticleOptions particle, double x, double y, double z, double xd, double yd, double zd, CallbackInfo ci) {
+        if (polydium$handOff(() -> ((ClientLevel) (Object) this).addParticle(particle, x, y, z, xd, yd, zd)))
+            ci.cancel();
     }
 
     //? if >= 1.21.4 {
-    @WrapMethod(method = "addParticle(Lnet/minecraft/core/particles/ParticleOptions;ZZDDDDDD)V")
-    private void polydium$inline$addFlagsOnClientThread(ParticleOptions particle, boolean overrideLimiter, boolean alwaysShow, double x, double y, double z, double xd, double yd, double zd, Operation<Void> original) {
-        if (!polydium$handOff(() -> ((ClientLevel) (Object) this).addParticle(particle, overrideLimiter, alwaysShow, x, y, z, xd, yd, zd)))
-            original.call(particle, overrideLimiter, alwaysShow, x, y, z, xd, yd, zd);
+    @AllowInjector.CancellableInject(reason = "Repeats the call on the client thread; hooks at HEAD may rely on the calling thread's context")
+    @Inject(method = "addParticle(Lnet/minecraft/core/particles/ParticleOptions;ZZDDDDDD)V", at = @At("HEAD"), cancellable = true)
+    private void polydium$addFlagsOnClientThread(ParticleOptions particle, boolean overrideLimiter, boolean alwaysShow, double x, double y, double z, double xd, double yd, double zd, CallbackInfo ci) {
+        if (polydium$handOff(() -> ((ClientLevel) (Object) this).addParticle(particle, overrideLimiter, alwaysShow, x, y, z, xd, yd, zd)))
+            ci.cancel();
     }
     //?} else {
-    /*@WrapMethod(method = "addParticle(Lnet/minecraft/core/particles/ParticleOptions;ZDDDDDD)V")
-    private void polydium$inline$addFlagOnClientThread(ParticleOptions particle, boolean overrideLimiter, double x, double y, double z, double xd, double yd, double zd, Operation<Void> original) {
-        if (!polydium$handOff(() -> ((ClientLevel) (Object) this).addParticle(particle, overrideLimiter, x, y, z, xd, yd, zd)))
-            original.call(particle, overrideLimiter, x, y, z, xd, yd, zd);
+    /*@AllowInjector.CancellableInject(reason = "Repeats the call on the client thread; hooks at HEAD may rely on the calling thread's context")
+    @Inject(method = "addParticle(Lnet/minecraft/core/particles/ParticleOptions;ZDDDDDD)V", at = @At("HEAD"), cancellable = true)
+    private void polydium$addFlagOnClientThread(ParticleOptions particle, boolean overrideLimiter, double x, double y, double z, double xd, double yd, double zd, CallbackInfo ci) {
+        if (polydium$handOff(() -> ((ClientLevel) (Object) this).addParticle(particle, overrideLimiter, x, y, z, xd, yd, zd)))
+            ci.cancel();
     }
     *///?}
 
-    @WrapMethod(method = "addAlwaysVisibleParticle(Lnet/minecraft/core/particles/ParticleOptions;DDDDDD)V")
-    private void polydium$inline$addAlwaysVisibleOnClientThread(ParticleOptions particle, double x, double y, double z, double xd, double yd, double zd, Operation<Void> original) {
-        if (!polydium$handOff(() -> ((ClientLevel) (Object) this).addAlwaysVisibleParticle(particle, x, y, z, xd, yd, zd)))
-            original.call(particle, x, y, z, xd, yd, zd);
+    @AllowInjector.CancellableInject(reason = "Repeats the call on the client thread; hooks at HEAD may rely on the calling thread's context")
+    @Inject(method = "addAlwaysVisibleParticle(Lnet/minecraft/core/particles/ParticleOptions;DDDDDD)V", at = @At("HEAD"), cancellable = true)
+    private void polydium$addAlwaysVisibleOnClientThread(ParticleOptions particle, double x, double y, double z, double xd, double yd, double zd, CallbackInfo ci) {
+        if (polydium$handOff(() -> ((ClientLevel) (Object) this).addAlwaysVisibleParticle(particle, x, y, z, xd, yd, zd)))
+            ci.cancel();
     }
 
-    @WrapMethod(method = "addAlwaysVisibleParticle(Lnet/minecraft/core/particles/ParticleOptions;ZDDDDDD)V")
-    private void polydium$inline$addAlwaysVisibleFlagOnClientThread(ParticleOptions particle, boolean overrideLimiter, double x, double y, double z, double xd, double yd, double zd, Operation<Void> original) {
-        if (!polydium$handOff(() -> ((ClientLevel) (Object) this).addAlwaysVisibleParticle(particle, overrideLimiter, x, y, z, xd, yd, zd)))
-            original.call(particle, overrideLimiter, x, y, z, xd, yd, zd);
+    @AllowInjector.CancellableInject(reason = "Repeats the call on the client thread; hooks at HEAD may rely on the calling thread's context")
+    @Inject(method = "addAlwaysVisibleParticle(Lnet/minecraft/core/particles/ParticleOptions;ZDDDDDD)V", at = @At("HEAD"), cancellable = true)
+    private void polydium$addAlwaysVisibleFlagOnClientThread(ParticleOptions particle, boolean overrideLimiter, double x, double y, double z, double xd, double yd, double zd, CallbackInfo ci) {
+        if (polydium$handOff(() -> ((ClientLevel) (Object) this).addAlwaysVisibleParticle(particle, overrideLimiter, x, y, z, xd, yd, zd)))
+            ci.cancel();
     }
 }
