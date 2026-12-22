@@ -1313,7 +1313,6 @@
     "client.perf.litematica.MixinLitematicaChunkEntities",
     "client.perf.journeymap.MixinJourneyMapWaypointIconId",
     "client.perf.lootbeams.MixinLootBeamsFingerprint",
-    "client.perf.polytone.MixinPolytoneGlobalUniforms",
     "client.perf.polytone.MixinPolytoneVoxelScan",
     //? if >= 1.21.11
     "client.perf.etf.MixinEtfHandSkinLookup",
