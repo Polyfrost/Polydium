@@ -116,7 +116,7 @@ class InstancedModelTest {
         assertEquals(expected.size, actual.size, "$name: vertices")
         var offByOne = 0
         for (i in expected.indices) {
-            assertArrayEquals(expected[i].position, actual[i].position, 2e-4F, "$name: position $i")
+            assertArrayEquals(expected[i].position, actual[i].position, 4e-5F, "$name: position $i")
             assertArrayEquals(expected[i].uv, actual[i].uv, "$name: uv $i")
             for (c in 0..2) {
                 val off = abs(expected[i].normal[c] - actual[i].normal[c])
