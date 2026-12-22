@@ -25,14 +25,14 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Frees Vulkan textures and direct buffers on a background thread, except in the first frames after a swapchain
- * configure.
+ * Frees Vulkan textures and direct buffers on a background thread, except around window mode and swapchain changes on
+ * Intel on Windows.
  * <p>
- * A configure (window resize, F11, video mode change) queues the old render targets for destruction, and Polydium
- * presents a frame before its destruction queue rotates. On Intel on Windows, freeing images on the background thread
- * while the window style or size changes can deadlock inside the driver (vmaDestroyImage and SetWindowLong never
- * return). So there, every window mode change and configure drains the frees first and the next frames run in vanilla
- * order: frees inline on the render thread, then the present.
+ * Polydium presents a frame before its destruction queue rotates, so the render targets a resize retires are freed
+ * while the first presents on the new swapchain run. On Intel on Windows that vmaDestroyImage may never return, even
+ * with no other driver call running, and the next window mode change then hangs too. So there, a change first finishes
+ * the handed-off present and the pending frees. The next frames, one per destruction queue slot, run in vanilla order
+ * until the retired render targets are gone: frees inline on the render thread, then the present.
  */
 public final class BackgroundDestroyer implements DestructionQueue.Destroyer<Destroyable> {
     private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor(task -> {
@@ -41,14 +41,15 @@ public final class BackgroundDestroyer implements DestructionQueue.Destroyer<Des
         return thread;
     });
     private static volatile CompletableFuture<Void> pending = CompletableFuture.completedFuture(null);
-    private static final int VANILLA_FRAMES_AFTER_CONFIGURE = 5;
+    private static int queueDepth;
     private static int vanillaFrames;
-    private static Boolean vanillaOrderAfterConfigure;
+    private static Boolean vanillaOrderAroundChanges;
 
     private final DestructionQueue.Destroyer<Destroyable> vanilla;
     private List<Destroyable> batch;
 
-    public BackgroundDestroyer(DestructionQueue.Destroyer<Destroyable> vanilla) {
+    public BackgroundDestroyer(int depth, DestructionQueue.Destroyer<Destroyable> vanilla) {
+        queueDepth = depth;
         this.vanilla = vanilla;
     }
 
@@ -62,7 +63,7 @@ public final class BackgroundDestroyer implements DestructionQueue.Destroyer<Des
 
     @Override
     public void destroy(Destroyable destroyable) {
-        if ((destroyable instanceof VulkanGpuBuffer.Direct || destroyable instanceof VulkanGpuTexture || destroyable instanceof VulkanGpuTextureView)) {
+        if (vanillaFrames == 0 && (destroyable instanceof VulkanGpuBuffer.Direct || destroyable instanceof VulkanGpuTexture || destroyable instanceof VulkanGpuTextureView)) {
             if (this.batch == null) {
                 this.batch = new ArrayList<>();
             }
@@ -78,11 +79,6 @@ public final class BackgroundDestroyer implements DestructionQueue.Destroyer<Des
         List<Destroyable> destroyables = this.batch;
         if (destroyables != null) {
             this.batch = null;
-            if (vanillaFrames > 0) {
-                drain();
-                destroyables.forEach(this.vanilla::destroy);
-                return;
-            }
             DestructionQueue.Destroyer<Destroyable> vanilla = this.vanilla;
             pending = pending.thenRunAsync(() -> destroyables.forEach(vanilla::destroy), EXECUTOR);
         }
@@ -92,25 +88,17 @@ public final class BackgroundDestroyer implements DestructionQueue.Destroyer<Des
         pending.join();
     }
 
-    /** Render thread, before a swapchain configure. */
-    public static void swapchainConfiguring() {
-        holdUntilSettled();
-    }
-
-    /** Render thread, before a window mode change. */
-    public static void modeChanging() {
-        holdUntilSettled();
-    }
-
-    private static void holdUntilSettled() {
-        if (!vanillaOrderAfterConfigure())
+    /** Render thread, before a window mode change, before a surface is configured, and on every minimized frame. */
+    public static void windowChanging() {
+        if (!vanillaOrderAroundChanges())
             return;
+        PresentThread.await();
         drain();
-        vanillaFrames = VANILLA_FRAMES_AFTER_CONFIGURE;
+        vanillaFrames = queueDepth;
     }
 
-    private static boolean vanillaOrderAfterConfigure() {
-        if (vanillaOrderAfterConfigure == null) {
+    private static boolean vanillaOrderAroundChanges() {
+        if (vanillaOrderAroundChanges == null) {
             GpuDevice device = RenderSystem.tryGetDevice();
             if (device == null)
                 return false;
@@ -118,9 +106,9 @@ public final class BackgroundDestroyer implements DestructionQueue.Destroyer<Des
             String vendor = device.getDeviceInfo().vendorName();
             //?} else
             /*String vendor = device.getVendor();*/
-            vanillaOrderAfterConfigure = Platform.get() == Platform.WINDOWS && SodiumGlIndirect.isIntel(vendor);
+            vanillaOrderAroundChanges = Platform.get() == Platform.WINDOWS && SodiumGlIndirect.isIntel(vendor);
         }
-        return vanillaOrderAfterConfigure;
+        return vanillaOrderAroundChanges;
     }
 
     /** True while the frame must free inline and present after its submit, like vanilla. */

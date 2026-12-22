@@ -136,10 +136,16 @@ public abstract class MixinMinecraftPresentThread {
     @ModifyExpressionValue(method = "renderFrame", at = @At(value = "FIELD", target = "Lnet/minecraft/client/Minecraft;surfaceIsInvalid:Z", opcode = Opcodes.GETFIELD))
     private boolean polydium$skipDeferredAcquire(boolean invalid) {
         //? if >= 26.3 {
-        boolean hidden = this.window.isIconified() && !this.polydium$frameAcquiredEarly;
+        boolean minimized = this.window.isIconified();
+        boolean hidden = minimized && !this.polydium$frameAcquiredEarly;
+        if (minimized)
+            BackgroundDestroyer.windowChanging();
         if (hidden && Platform.get() == Platform.WINDOWS && this.window.isExclusiveFullscreen())
         //?} else {
-        /*boolean hidden = this.window.isMinimized() && !this.polydium$frameAcquiredEarly;
+        /*boolean minimized = this.window.isMinimized();
+        boolean hidden = minimized && !this.polydium$frameAcquiredEarly;
+        if (minimized)
+            BackgroundDestroyer.windowChanging();
         if (hidden && Platform.get() == Platform.WINDOWS && GLFW.glfwGetWindowMonitor(this.window.handle()) != 0L)
         *///?}
             ((PresentThread.SwapchainRelease) this.windowSurface).polydium$releaseSwapchain();

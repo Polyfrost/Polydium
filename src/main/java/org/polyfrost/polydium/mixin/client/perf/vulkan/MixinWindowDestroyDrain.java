@@ -10,8 +10,8 @@ import org.spongepowered.asm.mixin.Mixin;
 @Mixin(Window.class)
 public abstract class MixinWindowDestroyDrain {
     @WrapMethod(method = "setMode")
-    private void polydium$finishDestroysBeforeModeChange(Operation<Void> original) {
-        BackgroundDestroyer.modeChanging();
+    private void polydium$settleBeforeModeChange(Operation<Void> original) {
+        BackgroundDestroyer.windowChanging();
         original.call();
     }
 }

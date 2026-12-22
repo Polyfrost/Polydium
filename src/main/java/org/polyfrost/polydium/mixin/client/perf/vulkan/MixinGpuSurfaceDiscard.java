@@ -11,10 +11,14 @@ import com.mojang.renderpearl.api.device.GpuSurfaceBackend;
 /*import org.polyfrost.polydium.vulkan.compat.GpuSurface;
 import org.polyfrost.polydium.vulkan.compat.GpuSurfaceBackend;
 *///?}
+import org.polyfrost.polydium.client.perf.BackgroundDestroyer;
 import org.polyfrost.polydium.client.perf.PresentThread;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 //? if >= 26.3 {
 @Mixin(FrontendGpuSurface.class)
@@ -34,6 +38,11 @@ public abstract class MixinGpuSurfaceDiscard implements PresentThread.Discard, P
 
     @Shadow
     private boolean hasBlittedTexture;
+
+    @Inject(method = "configure", at = @At("HEAD"))
+    private void polydium$settleBeforeConfigure(CallbackInfo ci) {
+        BackgroundDestroyer.windowChanging();
+    }
 
     @Override
     public void polydium$discardAcquired() {

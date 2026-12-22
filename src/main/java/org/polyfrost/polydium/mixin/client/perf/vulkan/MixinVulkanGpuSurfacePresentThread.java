@@ -14,7 +14,6 @@ import org.lwjgl.vulkan.VK13;
 import com.mojang.renderpearl.backend.vulkan.VulkanQueue;
 import org.lwjgl.vulkan.VkQueue;
 import org.lwjgl.vulkan.VkSurfaceCapabilitiesKHR;
-import org.polyfrost.polydium.client.perf.BackgroundDestroyer;
 import org.polyfrost.polydium.client.perf.PresentThread;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -91,7 +90,6 @@ public abstract class MixinVulkanGpuSurfacePresentThread implements PresentThrea
     private void polydium$drainBeforeConfigure(CallbackInfo ci) {
         PresentThread.vulkanSurface = true;
         PresentThread.drain();
-        BackgroundDestroyer.swapchainConfiguring();
     }
 
     @Inject(method = "acquireNextTexture", at = @At("HEAD"))

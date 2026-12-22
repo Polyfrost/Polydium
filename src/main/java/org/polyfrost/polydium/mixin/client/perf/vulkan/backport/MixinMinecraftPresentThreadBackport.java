@@ -104,6 +104,8 @@ public abstract class MixinMinecraftPresentThreadBackport {
 
     @WrapOperation(method = "presentFrame", at = @At(value = "INVOKE", target = "Lorg/polyfrost/polydium/vulkan/VulkanCommandEncoder;submit()V"))
     private void polydium$presentOnPresentThread(VulkanCommandEncoder encoder, Operation<Void> original) {
+        if (Minecraft.getInstance().getWindow().isIconified())
+            BackgroundDestroyer.windowChanging();
         FramePath.beginFrame(PresentThread.canDeferAcquire(this.surface) && VulkanHooks.allowPresentThread());
         if (this.surface.isAcquired() && !this.polydium$imageAcquiredEarly && !BackgroundDestroyer.isVanillaFrame())
             PresentThread.arm(this.surface);

@@ -16,7 +16,7 @@ public abstract class MixinVulkanBackgroundDestroyBackport {
         at = @At(value = "INVOKE", target = "Lorg/polyfrost/polydium/vulkan/DestructionQueue;<init>(ILorg/polyfrost/polydium/vulkan/DestructionQueue$Destroyer;)V"),
         index = 1
     )
-    private DestructionQueue.Destroyer<?> polydium$destroyInBackground(DestructionQueue.Destroyer<?> destroyer) {
-        return new BackgroundDestroyer((DestructionQueue.Destroyer<Destroyable>) destroyer);
+    private DestructionQueue.Destroyer<?> polydium$destroyInBackground(int depth, DestructionQueue.Destroyer<?> destroyer) {
+        return new BackgroundDestroyer(depth, (DestructionQueue.Destroyer<Destroyable>) destroyer);
     }
 }
