@@ -62,7 +62,10 @@ class TierTaggerNametagCacheTest {
         recomputes(player, info)
         tiers[uuid] = Any()
         recomputes(player, info)
-        config.color = "blue"
+        val colors = hashMapOf("HT1" to 1)
+        config.color = colors
+        recomputes(player, info)
+        colors["HT1"] = 2
         recomputes(player, info)
         TierTaggerNametagCache.invalidate()
         recomputes(player, info)
