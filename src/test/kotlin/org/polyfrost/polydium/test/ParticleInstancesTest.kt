@@ -1,64 +1,34 @@
 package org.polyfrost.polydium.test
 
 //? if >= 26.2 {
+import net.minecraft.resources.Identifier
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertNotNull
-import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.lwjgl.system.MemoryUtil
 import org.polyfrost.polydium.client.perf.ParticleInstances
 
 class ParticleInstancesTest {
-    private val inputs = "in vec3 Position;\nin vec2 UV0;\nin vec4 Color;\nin ivec2 UV2;"
-    private val main = "\n\nvoid main() {\n    gl_Position = vec4(Position, 1.0);\n}\n"
+    private val shader = Identifier.withDefaultNamespace("shaders/core/particle.vsh")
+    private val source = javaClass.classLoader.getResourceAsStream("assets/minecraft/shaders/core/particle.vsh")!!.reader().readText()
 
     @Test
-    fun `patched shader keeps the vanilla inputs for normal draws`() {
-        val patched = ParticleInstances.patch("#version 330\n$inputs$main")
-        assertNotNull(patched)
-        assertTrue(patched!!.contains("#else\n$inputs\n#endif"))
+    fun `the stock shader is patched and keeps its own code for normal draws`() {
+        val patched = ParticleInstances.patchSource(shader, source)
+        assertNotEquals(source, patched)
+        assertTrue(patched.contains("in vec3 polydium_ParticlePosition;"))
         assertTrue(patched.contains("void main() {\n#ifdef POLYDIUM_PARTICLE_INSTANCES\n    polydium_placeCorner();\n#endif\n"))
-        assertTrue(!patched.contains("layout(location"))
+        val withoutDefine = patched
+            .replace(Regex("#ifdef POLYDIUM_PARTICLE_INSTANCES\n[^#]*#else\n([^#]*)\n#endif"), "$1")
+            .replace("\n#ifdef POLYDIUM_PARTICLE_INSTANCES\n    polydium_placeCorner();\n#endif\n", "")
+        assertEquals(source, withoutDefine)
     }
 
     @Test
-    fun `explicit locations are kept`() {
-        val located = inputs.lines().withIndex().joinToString("\n") { (i, line) -> "layout(location = $i) $line" }
-        val patched = ParticleInstances.patch("#version 330\n$located$main")
-        assertTrue(patched!!.contains("layout(location = 5) in ivec2 UV2;"))
-        assertTrue(patched.contains("#else\n$located\n#endif"))
-    }
-
-    @Test
-    fun `added names do not clash with names in the shader`() {
-        val patched = ParticleInstances.patch("#version 330\n$inputs\nconst float ParticleSize = 1.0;$main")
-        assertEquals(1, Regex("\\bParticleSize\\b").findAll(patched!!).count())
-    }
-
-    @Test
-    fun `a struct member named Position keeps its name`() {
-        val patched = ParticleInstances.patch("#version 330\nstruct Vert { vec3 Position; };\n$inputs$main")
-        assertTrue(patched!!.contains("in vec3 polydium_ParticlePosition;"))
-        assertTrue(!patched.contains("#define"))
-    }
-
-    @Test
-    fun `code on the same line as main stays outside the directive`() {
-        val patched = ParticleInstances.patch("#version 330\n$inputs\nout vec4 tint;\nvoid main() { tint = Color; }\n")
-        assertTrue(patched!!.contains("#endif\n tint = Color; }"))
-    }
-
-    @Test
-    fun `other shaders are left alone`() {
-        assertNull(ParticleInstances.patch("#version 330\nin vec3 Position;\nin vec4 Color;$main"))
-        assertNull(ParticleInstances.patch("#version 330\n$inputs\n\nvoid main() {\n    int i = gl_VertexIndex;\n}\n"))
-    }
-
-    @Test
-    fun `a commented out main leaves the shader alone`() {
-        assertNull(ParticleInstances.patch("#version 330\n$inputs\n// void main() { old entry point }$main"))
-        assertNull(ParticleInstances.patch("#version 330\n$inputs\n/* void main() { */\nvoid main()\n{\n}\n"))
+    fun `other sources are left alone`() {
+        assertEquals("$source ", ParticleInstances.patchSource(shader, "$source "))
+        assertEquals(source, ParticleInstances.patchSource(Identifier.withDefaultNamespace("shaders/core/terrain.vsh"), source))
     }
 
     @Test

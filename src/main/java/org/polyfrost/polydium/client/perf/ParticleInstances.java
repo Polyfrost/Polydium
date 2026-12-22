@@ -25,6 +25,7 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -41,8 +42,9 @@ public final class ParticleInstances {
 
     private static final String DEFINE = "POLYDIUM_PARTICLE_INSTANCES";
     private static final String SHADER = "minecraft:shaders/core/particle.vsh";
+    // String.hashCode of the game's own file in 26.2, 26.3 and 26.4. A resource pack may replace it.
+    private static final Set<Integer> SOURCE_HASHES = Set.of(-1936896779, 2125262260, -945200884);
     private static final String MAIN = "void main() {";
-    private static final Pattern ANY_MAIN = Pattern.compile("\\bmain\\s*\\(");
     private static final String LOCATION = "(?:layout\\(location = \\d+\\) )?";
     private static final Pattern INPUTS = Pattern.compile(
         "^(layout\\(location = \\d+\\) )?in vec3 Position;\\R"
@@ -100,9 +102,8 @@ public final class ParticleInstances {
         if (!SHADER.equals(location.toString())) {
             return source;
         }
-        String patched = patch(source);
-        loadedSourcePatched = patched != null;
-        return patched == null ? source : patched;
+        loadedSourcePatched = SOURCE_HASHES.contains(source.hashCode());
+        return loadedSourcePatched ? patch(source) : source;
     }
 
     /** Call when the loaded sources go live: until then the old pipelines still compile from the old sources. */
@@ -110,18 +111,10 @@ public final class ParticleInstances {
         ready = loadedSourcePatched;
     }
 
-    /** Returns null when a resource pack's shader does not have the vanilla inputs, or reads the vertex index itself. */
-    public static String patch(String source) {
+    private static String patch(String source) {
         Matcher inputs = INPUTS.matcher(source);
-        if (source.contains("gl_VertexI") || source.contains("gl_InstanceI") || !inputs.find()) {
-            return null;
-        }
-        int main = source.indexOf(MAIN, inputs.end());
-        // With a second one, such as in a comment, it is unclear which is live
-        if (main < 0 || ANY_MAIN.matcher(source).results().count() != 1) {
-            return null;
-        }
-        main += MAIN.length();
+        inputs.find();
+        int main = source.indexOf(MAIN, inputs.end()) + MAIN.length();
 
         StringBuilder patched = new StringBuilder(source.length() + 2048);
         patched.append(source, 0, inputs.start()).append("#ifdef ").append(DEFINE).append('\n');
