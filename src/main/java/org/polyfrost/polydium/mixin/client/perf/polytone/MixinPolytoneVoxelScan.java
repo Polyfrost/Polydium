@@ -35,31 +35,37 @@ public abstract class MixinPolytoneVoxelScan {
             return original.call(level, budgetNanos, onFilled);
         }
 
-        int width = this.widthInSections;
         SectionPos origin = this.originSection;
-        LevelChunk[] columns = this.polydium$columns;
-        if (columns == null) {
-            this.polydium$columns = columns = new LevelChunk[width * width];
-        }
-
-        boolean clean = origin.equals(this.polydium$cleanOrigin);
         ClientChunkCache chunks = level.getChunkSource();
-        for (int x = 0, i = 0; x < width; x++) {
-            for (int z = 0; z < width; z++, i++) {
-                LevelChunk chunk = chunks.getChunkNow(origin.x() + x, origin.z() + z);
-                if (columns[i] != chunk) {
-                    columns[i] = chunk;
-                    clean = false;
-                }
-            }
-        }
-        if (clean) {
+        if (origin.equals(this.polydium$cleanOrigin) && !this.polydium$updateColumns(chunks, origin)) {
             return 0;
         }
 
         int filled = original.call(level, budgetNanos, onFilled);
         // Zero means the scan reached the end and found nothing stale
-        this.polydium$cleanOrigin = filled == 0 ? origin : null;
+        if (filled == 0) {
+            this.polydium$updateColumns(chunks, origin);
+            this.polydium$cleanOrigin = origin;
+        } else {
+            this.polydium$cleanOrigin = null;
+        }
         return filled;
+    }
+
+    @Unique
+    private boolean polydium$updateColumns(ClientChunkCache chunks, SectionPos origin) {
+        int width = this.widthInSections;
+        if (this.polydium$columns == null) {
+            this.polydium$columns = new LevelChunk[width * width];
+        }
+        boolean changed = false;
+        for (int x = 0, i = 0; x < width; x++) {
+            for (int z = 0; z < width; z++, i++) {
+                LevelChunk chunk = chunks.getChunkNow(origin.x() + x, origin.z() + z);
+                changed |= this.polydium$columns[i] != chunk;
+                this.polydium$columns[i] = chunk;
+            }
+        }
+        return changed;
     }
 }
