@@ -517,6 +517,9 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.contains(".perf.emf.") && (!Mods.loaded("entity_model_features") || Mods.loadedBefore("entity_model_features", "3.3.0")))
             return false;
 
+        // quick-pack builds the same index itself when it opens a pack
+        if (mixinClassName.endsWith(".MixinZipPackIndex") && Mods.loaded("quick-pack"))
+            return false;
         if (mixinClassName.endsWith(".MixinGammaOptionGate") && !Mods.loaded("gammautils"))
             return false;
 
