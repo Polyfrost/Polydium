@@ -60,7 +60,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/pathways/HandRenderer.jav
  	}
  
  	public static HandRenderer getInstance() {
-@@ -62,47 +67,50 @@ public class HandRenderer {
+@@ -66,47 +71,50 @@ public class HandRenderer {
  		instance = null;
  	}
  
@@ -128,7 +128,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/pathways/HandRenderer.jav
  			return;
  		}
  
-@@ -110,7 +118,7 @@ public class HandRenderer {
+@@ -114,7 +122,7 @@ public class HandRenderer {
  
  		ACTIVE = true;
  
@@ -137,7 +137,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/pathways/HandRenderer.jav
  
  		pipeline.setPhase(WorldRenderingPhase.HAND_SOLID);
  
-@@ -139,8 +147,8 @@ public class HandRenderer {
+@@ -143,8 +151,8 @@ public class HandRenderer {
  		ACTIVE = false;
  	}
  
@@ -148,7 +148,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/pathways/HandRenderer.jav
  			submitNodeCollector.endFrame();
  			return;
  		}
-@@ -151,7 +159,7 @@ public class HandRenderer {
+@@ -155,7 +163,7 @@ public class HandRenderer {
  
  		pipeline.setPhase(WorldRenderingPhase.HAND_TRANSLUCENT);
  
