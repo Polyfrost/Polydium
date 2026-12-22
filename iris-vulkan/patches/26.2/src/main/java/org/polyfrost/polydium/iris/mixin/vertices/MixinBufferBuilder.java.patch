@@ -14,31 +14,59 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/vertices/MixinBuffe
  	@Unique
  	private static final int IRIS$UNKNOWN_OFFSET = -1;
  	@Unique
+-	private final BufferBuilderPolygonView polygon = new BufferBuilderPolygonView();
 +	private static final int IRIS$NORMAL_SEMANTIC_ID = 5;
-+	@Unique
+ 	@Unique
+-	private final Vector3f normal = new Vector3f();
 +	private static final int IRIS$NORMAL_MASK = 1 << IRIS$NORMAL_SEMANTIC_ID;
+ 	@Unique
+-	private final long[] vertexOffsets = new long[4];
++	private BufferBuilderPolygonView polygon;
 +	@Unique
- 	private final BufferBuilderPolygonView polygon = new BufferBuilderPolygonView();
- 	@Unique
- 	private final Vector3f normal = new Vector3f();
- 	@Unique
- 	private final long[] vertexOffsets = new long[4];
++	private Vector3f normal;
++	@Unique
++	private long[] vertexOffsets;
 +	@Shadow
 +	private int elementsToFill;
  	@Unique
  	private boolean skipEndVertexOnce;
  	@Shadow
-@@ -111,9 +117,6 @@ public abstract class MixinBufferBuilder implements VertexConsumer, BlockSensiti
+@@ -97,6 +103,14 @@ public abstract class MixinBufferBuilder implements VertexConsumer, BlockSensiti
+ 	@Shadow
+ 	public abstract VertexConsumer setNormal(float f, float g, float h);
+ 
++	@Unique
++	private void iris$startExtending() {
++		extending = true;
++		polygon = new BufferBuilderPolygonView();
++		normal = new Vector3f();
++		vertexOffsets = new long[4];
++	}
++
+ 	@ModifyVariable(method = "<init>", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/VertexFormat;contains(Ljava/lang/String;)Z"), argsOnly = true)
+ 	private VertexFormat iris$extendFormat(VertexFormat format) {
+ 		injectNormalAndUV1 = false;
+@@ -106,16 +120,13 @@ public abstract class MixinBufferBuilder implements VertexConsumer, BlockSensiti
+ 		}
+ 
+ 		if (format.equals(DefaultVertexFormat.BLOCK) || format.equals(IrisVertexFormats.TERRAIN)) {
+-			extending = true;
++			iris$startExtending();
+ 			return IrisVertexFormats.TERRAIN;
  		} else if (format.equals(DefaultVertexFormat.ENTITY) || format.equals(IrisVertexFormats.ENTITY)) {
- 			extending = true;
+-			extending = true;
++			iris$startExtending();
  			return IrisVertexFormats.ENTITY;
 -		} else if (format.equals(DefaultVertexFormat.ENTITY_GLINT_SPECIAL) || format.equals(IrisVertexFormats.ENTITY_GLINT_SPECIAL)) {
 -			extending = true;
 -			return IrisVertexFormats.ENTITY_GLINT_SPECIAL;
  		} else if (format.equals(DefaultVertexFormat.POSITION_TEX_LIGHTMAP_COLOR) || format.equals(IrisVertexFormats.GLYPH)) {
- 			extending = true;
+-			extending = true;
++			iris$startExtending();
  			injectNormalAndUV1 = true;
-@@ -178,7 +181,7 @@ public abstract class MixinBufferBuilder implements VertexConsumer, BlockSensiti
+ 			return IrisVertexFormats.GLYPH;
+ 		}
+@@ -178,7 +189,7 @@ public abstract class MixinBufferBuilder implements VertexConsumer, BlockSensiti
  			return;
  		}
  

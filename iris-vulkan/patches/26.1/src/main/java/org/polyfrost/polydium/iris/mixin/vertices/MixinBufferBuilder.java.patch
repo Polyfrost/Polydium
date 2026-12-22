@@ -43,7 +43,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/vertices/MixinBuffe
 -	@Unique
 -	private static final int IRIS$NORMAL_MASK = 1 << IRIS$NORMAL_SEMANTIC_ID;
  	@Unique
- 	private final BufferBuilderPolygonView polygon = new BufferBuilderPolygonView();
+ 	private BufferBuilderPolygonView polygon;
  	@Unique
 @@ -54,11 +49,17 @@ public abstract class MixinBufferBuilder implements VertexConsumer, BlockSensiti
  	private boolean skipEndVertexOnce;
@@ -94,14 +94,21 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/vertices/MixinBuffe
  	@Shadow
  	@Final
  	private ByteBufferBuilder buffer;
-@@ -103,22 +86,31 @@ public abstract class MixinBufferBuilder implements VertexConsumer, BlockSensiti
+@@ -103,6 +86,9 @@ public abstract class MixinBufferBuilder implements VertexConsumer, BlockSensiti
  	@Shadow
  	public abstract VertexConsumer setNormal(float f, float g, float h);
  
--	@ModifyVariable(method = "<init>", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/VertexFormat;contains(Ljava/lang/String;)Z"), argsOnly = true)
 +	@Shadow
 +	protected abstract long beginElement(VertexFormatElement vertexFormatElement);
 +
+ 	@Unique
+ 	private void iris$startExtending() {
+ 		extending = true;
+@@ -111,22 +97,28 @@ public abstract class MixinBufferBuilder implements VertexConsumer, BlockSensiti
+ 		vertexOffsets = new long[4];
+ 	}
+ 
+-	@ModifyVariable(method = "<init>", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/VertexFormat;contains(Ljava/lang/String;)Z"), argsOnly = true)
 +	@ModifyVariable(method = "<init>", at = @At(value = "FIELD", target = "Lcom/mojang/blaze3d/vertex/VertexFormatElement;POSITION:Lcom/mojang/blaze3d/vertex/VertexFormatElement;", ordinal = 0), argsOnly = true)
  	private VertexFormat iris$extendFormat(VertexFormat format) {
 +		boolean iris$isTerrain = false;
@@ -113,24 +120,24 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/vertices/MixinBuffe
  
 -		if (format.equals(DefaultVertexFormat.BLOCK) || format.equals(IrisVertexFormats.TERRAIN)) {
 +		if (format == DefaultVertexFormat.BLOCK || format == IrisVertexFormats.TERRAIN) {
- 			extending = true;
+ 			iris$startExtending();
 +			iris$isTerrain = true;
 +			injectNormalAndUV1 = false;
  			return IrisVertexFormats.TERRAIN;
 -		} else if (format.equals(DefaultVertexFormat.ENTITY) || format.equals(IrisVertexFormats.ENTITY)) {
 +		} else if (format == DefaultVertexFormat.ENTITY || format == IrisVertexFormats.ENTITY) {
- 			extending = true;
+ 			iris$startExtending();
 +			iris$isTerrain = false;
 +			injectNormalAndUV1 = false;
  			return IrisVertexFormats.ENTITY;
 -		} else if (format.equals(DefaultVertexFormat.POSITION_TEX_LIGHTMAP_COLOR) || format.equals(IrisVertexFormats.GLYPH)) {
 +		} else if (format == DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP || format == IrisVertexFormats.GLYPH) {
- 			extending = true;
+ 			iris$startExtending();
 +			iris$isTerrain = false;
  			injectNormalAndUV1 = true;
  			return IrisVertexFormats.GLYPH;
  		}
-@@ -126,46 +118,31 @@ public abstract class MixinBufferBuilder implements VertexConsumer, BlockSensiti
+@@ -134,46 +126,31 @@ public abstract class MixinBufferBuilder implements VertexConsumer, BlockSensiti
  		return format;
  	}
  
@@ -197,7 +204,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/vertices/MixinBuffe
  		}
  	}
  
-@@ -181,7 +158,11 @@ public abstract class MixinBufferBuilder implements VertexConsumer, BlockSensiti
+@@ -189,7 +166,11 @@ public abstract class MixinBufferBuilder implements VertexConsumer, BlockSensiti
  			return;
  		}
  
@@ -210,7 +217,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/vertices/MixinBuffe
  			this.setNormal(0, 1, 0);
  		}
  
-@@ -190,16 +171,16 @@ public abstract class MixinBufferBuilder implements VertexConsumer, BlockSensiti
+@@ -198,16 +179,16 @@ public abstract class MixinBufferBuilder implements VertexConsumer, BlockSensiti
  			return;
  		}
  
@@ -231,7 +238,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/vertices/MixinBuffe
  		}
  	}
  
-@@ -207,7 +188,6 @@ public abstract class MixinBufferBuilder implements VertexConsumer, BlockSensiti
+@@ -215,7 +196,6 @@ public abstract class MixinBufferBuilder implements VertexConsumer, BlockSensiti
  	public void beginBlock(int block, byte renderType, byte blockEmission, int localPosX, int localPosY, int localPosZ) {
  		this.currentBlock = block;
  		this.currentRenderType = renderType;
@@ -239,7 +246,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/vertices/MixinBuffe
  		this.currentLocalPosX = localPosX;
  		this.currentLocalPosY = localPosY;
  		this.currentLocalPosZ = localPosZ;
-@@ -217,34 +197,18 @@ public abstract class MixinBufferBuilder implements VertexConsumer, BlockSensiti
+@@ -225,34 +205,18 @@ public abstract class MixinBufferBuilder implements VertexConsumer, BlockSensiti
  	public void endBlock() {
  		this.currentBlock = -1;
  		this.currentRenderType = -1;
@@ -276,7 +283,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/vertices/MixinBuffe
  
  		float midU = 0;
  		float midV = 0;
-@@ -257,19 +221,22 @@ public abstract class MixinBufferBuilder implements VertexConsumer, BlockSensiti
+@@ -265,19 +229,22 @@ public abstract class MixinBufferBuilder implements VertexConsumer, BlockSensiti
  		midU /= vertexAmount;
  		midV /= vertexAmount;
  
@@ -304,7 +311,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/vertices/MixinBuffe
  			}
  		} else {
  			// TODO: Temporary fix for EMI item batching
-@@ -282,14 +249,14 @@ public abstract class MixinBufferBuilder implements VertexConsumer, BlockSensiti
+@@ -290,14 +257,14 @@ public abstract class MixinBufferBuilder implements VertexConsumer, BlockSensiti
  			int tangent = NormalHelper.computeTangent(normal.x, normal.y, normal.z, polygon);
  
  			for (int vertex = 0; vertex < vertexAmount; vertex++) {
