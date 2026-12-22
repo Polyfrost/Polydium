@@ -44,6 +44,20 @@ class FarPlantsTest {
     }
 
     @Test
+    fun `turning the option off and on again redraws what it hid`() {
+        val border = PlantBorder()
+        assertFalse(border.forget())
+
+        border.move(-12, 0, 0)
+        assertTrue(border.forget())
+        assertFalse(border.forget())
+        assertTrue(border.move(-12, 0, 0))
+
+        border.move(0, 0, 0)
+        assertFalse(border.forget())
+    }
+
+    @Test
     fun `border sorts sections by distance and waits for the camera to move`() {
         val border = PlantBorder()
         assertFalse(border.isFar(0, 0, 0))

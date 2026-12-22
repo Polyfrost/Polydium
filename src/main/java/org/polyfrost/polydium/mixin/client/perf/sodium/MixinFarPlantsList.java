@@ -30,7 +30,11 @@ public abstract class MixinFarPlantsList implements FarPlants.RenderList {
 
     @Inject(method = "prepareForRender", at = @At("TAIL"))
     private void polydium$movePlantBorder(CallbackInfo ci, @Local(argsOnly = true) SectionPos camera) {
-        if (FarPlants.enabled() && this.polydium$plantBorder.move(camera.getX() - this.region.getChunkX(), camera.getY() - this.region.getChunkY(), camera.getZ() - this.region.getChunkZ()))
+        boolean changed = FarPlants.enabled()
+                ? this.polydium$plantBorder.move(camera.getX() - this.region.getChunkX(), camera.getY() - this.region.getChunkY(), camera.getZ() - this.region.getChunkZ())
+                : this.polydium$plantBorder.forget();
+
+        if (changed)
             this.region.clearCachedBatchFor(DefaultTerrainRenderPasses.CUTOUT);
     }
 }

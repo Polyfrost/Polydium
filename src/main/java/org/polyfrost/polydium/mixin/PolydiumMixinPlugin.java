@@ -291,6 +291,8 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             Map.entry("NoChatReportsStartupWait", new String[]{"NoChatReportsSigningKeys"}),
             Map.entry("FarPlantsDraw", new String[]{"FarPlantsStorage", "FarPlantsList"}),
             Map.entry("FarPlantsBlocks", new String[]{"FarPlantsBuffers"}),
+            // each of the four casts to an interface that another one adds
+            Map.entry("MeshReupload", new String[]{"MeshReupload"}),
             Map.entry("BobbySkyFog", new String[]{"BobbySkyFogUpdate"}),
             //? if >= 26.3 && < 26.4
             //Map.entry("DeferredSky", new String[]{"SkyRendererAccessor"}),
@@ -367,7 +369,6 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             case "MixinXaeroLibEmptyBatch" -> "usedDraws";
             case "MixinLitematicaHoverTrace" -> "infoUpdateTime";
             case "MixinLitematicaToolHud" -> "hasEnabledTool";
-            case "MixinEtfSubmitRecycle" -> "poolNext";
             case "MixinMeshBufferKeep" -> "vertexCapacity";
             case "MixinPolytoneVoxelScan" -> "originSection";
             case "MixinIxerisTextInputWake" -> "requestedSetTextInputArea";
@@ -576,9 +577,6 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             return false;
 
         if (mixinClassName.contains(".perf.litematica.") && !Mods.loaded("litematica"))
-            return false;
-
-        if (mixinClassName.endsWith(".MixinEtfSubmitRecycle") && Mods.loadedBefore("entity_texture_features", "7.2.7"))
             return false;
 
         if (mixinClassName.contains(".perf.capes.") && !Mods.loaded("capes"))

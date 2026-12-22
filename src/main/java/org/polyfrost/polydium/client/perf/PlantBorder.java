@@ -40,6 +40,13 @@ public final class PlantBorder {
         return this.side == MIXED || this.side != previous;
     }
 
+    /** @return whether some sections may have been far */
+    public boolean forget() {
+        boolean hid = this.side > NEAR;
+        this.side = UNKNOWN;
+        return hid;
+    }
+
     public boolean isFar(int sectionX, int sectionY, int sectionZ) {
         return this.side == FAR
                 || this.side == MIXED && square(sectionX - this.x) + square(sectionY - this.y) + square(sectionZ - this.z) > DISTANCE_SQUARED;

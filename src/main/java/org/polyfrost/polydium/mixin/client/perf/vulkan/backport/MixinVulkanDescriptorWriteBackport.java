@@ -64,9 +64,6 @@ public abstract class MixinVulkanDescriptorWriteBackport {
         try (MemoryStack stack = MemoryStack.stackPush()) {
             long writes = VulkanDescriptorWrites.writes(stack, count);
             for (int index = 0; index < count; index++) {
-                if ((changed >>> index & 1L) == 0L) {
-                    continue;
-                }
                 VulkanBindGroupLayout.Entry entry = entries.get(index);
                 VulkanBindGroupLayout.VulkanBindGroupEntryType type = entry.type();
                 Object[] values = type == VulkanBindGroupLayout.VulkanBindGroupEntryType.SAMPLED_IMAGE ? this.textureSlots : this.uniformSlots;
@@ -75,6 +72,9 @@ public abstract class MixinVulkanDescriptorWriteBackport {
                 // the regular path resolves missing values and refuses closed views
                 if (value == null || value instanceof VulkanRenderPass.TextureViewAndSampler texture && texture.view().isClosed()) {
                     return false;
+                }
+                if ((changed >>> index & 1L) == 0L) {
+                    continue;
                 }
                 long write = VulkanDescriptorWrites.write(writes, written++, index);
                 if (type == VulkanBindGroupLayout.VulkanBindGroupEntryType.SAMPLED_IMAGE) {

@@ -1243,7 +1243,6 @@
     "client.perf.iris.MixinIrisLooseUniformMemo",
     "client.perf.emf.MixinEmfLodSkipLocal",
     //? if >= 1.21.11
-    "client.perf.etf.MixinEtfSubmitRecycle",
     //? if < 26.2
     //"client.perf.immediatelyfast.MixinBatchableBufferLookup",
     //? if >= 26.3

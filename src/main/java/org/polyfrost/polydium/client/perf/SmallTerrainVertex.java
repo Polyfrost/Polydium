@@ -46,8 +46,8 @@ public final class SmallTerrainVertex {
     private static final float ON_PLANE = 1F / 32F;
 
     private static final String INCLUDE = "#include <sodium:chunk_vertex.glsl>";
-    // String.hashCode of Sodium's own files, in 0.9.2 to 0.9.3 and in 0.9.4. A resource pack may replace either file.
-    private static final Set<Integer> VERTEX_HASHES = Set.of(-315749768, -925457216);
+    // String.hashCode of Sodium's own files, in 0.9.2, 0.9.3 and 0.9.4. A resource pack may replace either file.
+    private static final Set<Integer> VERTEX_HASHES = Set.of(-315749768, 353002700, -925457216);
     private static final Set<Integer> INCLUDE_HASHES = Set.of(-928543707, 1767069808);
     private static final String DECODE = "#ifdef " + DEFINE + """
 

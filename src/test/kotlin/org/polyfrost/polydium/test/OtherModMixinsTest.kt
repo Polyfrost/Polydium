@@ -27,9 +27,8 @@ class OtherModMixinsTest {
             runCatching { Class.forName(target, false, javaClass.classLoader) }.exceptionOrNull()?.let { "$target\n${it.stackTraceToString()}" }
         }
 
-        val unmatched = targets.flatMap(::unmatchedHooks).distinct().sorted()
-        Files.write(Path.of("unmatched-hooks.txt"), unmatched)
         assertEquals("", failures.joinToString("\n"))
+        assertEquals(OTHER_VERSIONS.sorted(), targets.flatMap(::unmatchedHooks).distinct().sorted())
     }
 
     /** Every class Polydium has a mixin for that exists in this run. */
@@ -57,7 +56,7 @@ class OtherModMixinsTest {
         return node.methods.filter { '$' in it.name && it.name + it.desc !in called }.mapNotNull { method ->
             val merged = method.visibleAnnotations.orEmpty().find { it.desc == Type.getDescriptor(MixinMerged::class.java) }
             val mixin = merged?.values?.let { it[it.indexOf("mixin") + 1] as String }
-            if (mixin?.startsWith("org.polyfrost.polydium.") == true && INJECTOR.containsMatchIn(method.name)) "$target: $mixin ${method.name}" else null
+            if (mixin?.startsWith("org.polyfrost.polydium.") == true && INJECTOR.containsMatchIn(method.name)) "${mixin.substringAfterLast('.')}.${method.name.substringAfter("polydium$")}" else null
         }
     }
 
@@ -68,6 +67,19 @@ class OtherModMixinsTest {
     private fun resource(name: String) = javaClass.classLoader.getResourceAsStream(name)
 
     private companion object {
+        // Hooks for other versions of the mods, or for mods that are not in deps.mod_test
+        val OTHER_VERSIONS = listOf(
+            "MixinFpsLimitSodium.sliderMax",
+            "MixinFpsLimitSodium.sliderMaxLambda",
+            "MixinIrisParticleIdPerThread.setWorkerParticleId",
+            "MixinIrisParticleIdPerThread.workerParticleId",
+            "MixinPunchyIrisHandRendererCache.skipWithoutIris",
+            "MixinCirrusSkyRenderer.keepCirrusDepth",
+            "MixinSamplerContextCacheRelease.track",
+            "MixinSamplerContextCacheRelease.release",
+            "MixinMapProcessor.queryVramOncePerSecond"
+        )
+
         // Mixin and MixinExtras rename an injector's handler to type$id$name
         val INJECTOR = Regex("^[a-zA-Z]+\\$[a-z]{3}\\d{3}\\$")
     }
