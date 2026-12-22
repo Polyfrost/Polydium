@@ -21,8 +21,10 @@ base.archivesName = "polydium-iris-vulkan"
 
 repositories {
     mavenCentral()
-    maven("https://maven.fabricmc.net/")
-    maven("https://maven.caffeinemc.net/releases")
+    exclusiveContent {
+        forRepository { maven("https://maven.fabricmc.net/") }
+        filter { includeGroupAndSubgroups("net.fabricmc") }
+    }
     exclusiveContent {
         forRepository { maven("https://api.modrinth.com/maven") }
         filter { includeGroup("maven.modrinth") }

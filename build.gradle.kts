@@ -53,12 +53,6 @@ polyfrost {
     }
 }
 
-repositories {
-    maven("https://redirector.kotlinlang.org/maven/compose-dev") {
-        content { includeGroupAndSubgroups("org.jetbrains") }
-    }
-}
-
 configurations.configureEach {
     resolutionStrategy.eachDependency {
         if (requested.group == "net.kyori" && requested.name == "adventure-platform-fabric" && requested.version == "7.0.0-SNAPSHOT") {
