@@ -48,16 +48,14 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanShaderBindin
  
  	public long drawLayout() { return this.drawLayout; }
  
--	public void bind(VkCommandBuffer command, long layout, int bindPoint, DrawUniforms uniforms) {
+ 	public void bind(VkCommandBuffer command, long layout, int bindPoint, DrawUniforms uniforms) {
 -		var entries = this.pack.resolve(this.resources);
 -		this.pack.update(entries);
-+	public void bind(VkCommandBuffer command, long layout, int bindPoint, DrawUniforms uniforms, VulkanBindingState state) {
 +		this.pack.update(this.heapSamplers);
  		var heap = this.pack.getSamplerHeap();
  		heap.updateStorageImages(this.storageImages);
--		heap.bind(command, bindPoint);
+ 		heap.bind(command, bindPoint);
 -		int count = this.drawSlots.size() + this.drawResources.size();
-+		heap.bind(command, bindPoint, state);
 +		int count = this.drawSamplers.size() + this.drawResources.size();
  		if (count == 0) return;
  		try (var stack = MemoryStack.stackPush()) {

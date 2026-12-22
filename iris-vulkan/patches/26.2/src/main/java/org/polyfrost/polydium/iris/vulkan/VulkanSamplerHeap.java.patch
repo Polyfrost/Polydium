@@ -51,22 +51,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanSamplerHeap.
  			this.graphicsLayout = this.createPipelineLayout(VK10.VK_SHADER_STAGE_ALL_GRAPHICS, stack);
  			this.computeLayout = this.createPipelineLayout(VK10.VK_SHADER_STAGE_COMPUTE_BIT, stack);
  			var sizes = VkDescriptorPoolSize.calloc(this.layout.storageImages() == 0 ? types.length - 1 : types.length, stack);
-@@ -201,9 +205,13 @@ public class VulkanSamplerHeap implements AutoCloseable {
- 		frame.flushDescriptors();
- 	}
- 
--	public void bind(VkCommandBuffer command, int bindPoint) {
-+	/** {@code state} tracks what the current pass has bound, or is null when that is unknown. */
-+	public void bind(VkCommandBuffer command, int bindPoint, VulkanBindingState state) {
- 		var frame = this.frame();
-+		boolean written = !frame.pending.isEmpty();
- 		frame.flushDescriptors();
-+		// Storage images are not update-after-bind, so a new write needs a new bind
-+		if (state != null && !state.heap(frame.set) && !written) return;
- 		try (var stack = MemoryStack.stackPush()) {
- 			var sets = stack.longs(frame.set);
- 			VK10.vkCmdBindDescriptorSets(command, bindPoint,
-@@ -227,19 +235,19 @@ public class VulkanSamplerHeap implements AutoCloseable {
+@@ -227,19 +231,19 @@ public class VulkanSamplerHeap implements AutoCloseable {
  		if (key.isEmpty()) return 0;
  		return this.drawLayouts.computeLongIfAbsent(key, unused -> {
  			try (var stack = MemoryStack.stackPush()) {
@@ -93,7 +78,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanSamplerHeap.
  				return handle.get(0);
  			}
  		});
-@@ -299,17 +307,11 @@ public class VulkanSamplerHeap implements AutoCloseable {
+@@ -299,17 +303,11 @@ public class VulkanSamplerHeap implements AutoCloseable {
  		if (indices.length == 0) return;
  		var frame = this.frame();
  		for (int index : indices) {
@@ -113,7 +98,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanSamplerHeap.
  	@Override
  	public void close() {
  		if (this.closed) return;
-@@ -324,9 +326,6 @@ public class VulkanSamplerHeap implements AutoCloseable {
+@@ -324,9 +322,6 @@ public class VulkanSamplerHeap implements AutoCloseable {
  		VK10.vkDestroyPipelineLayout(this.device, this.graphicsLayout, null);
  		VK10.vkDestroyPipelineLayout(this.device, this.computeLayout, null);
  		this.graphicsLayout = this.computeLayout = 0;
@@ -123,7 +108,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanSamplerHeap.
  		this.setLayout = 0;
  	}
  
-@@ -353,13 +352,7 @@ public class VulkanSamplerHeap implements AutoCloseable {
+@@ -353,13 +348,7 @@ public class VulkanSamplerHeap implements AutoCloseable {
  		}
  	}
  
@@ -138,7 +123,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanSamplerHeap.
  	}
  
  
-@@ -393,18 +386,31 @@ public class VulkanSamplerHeap implements AutoCloseable {
+@@ -393,18 +382,31 @@ public class VulkanSamplerHeap implements AutoCloseable {
  				0, 0, 0, slice));
  		}
  

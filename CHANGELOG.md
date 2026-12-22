@@ -5,6 +5,7 @@
 - Fixed the Subtract, Darken and Lighten blend modes of PolyCrosshair, PolyHitbox and OverflowParticles looking additive on Vulkan on Minecraft 1.21.11 and 26.1
 - Improved performance on Vulkan with Iris installed and no shader pack on
 - Fixed shader packs using deleted Vulkan objects after being turned off and on, reloaded or switched on Minecraft 1.21.11, 26.1 and 26.2
+- Reduced memory allocated per frame with a shader pack on Vulkan on Minecraft 1.21.11, 26.1 and 26.2
 - Fixed shader packs drawing decorated pots with the entity shader on Vulkan on Minecraft 1.21.11
 
 ## 1.4.48

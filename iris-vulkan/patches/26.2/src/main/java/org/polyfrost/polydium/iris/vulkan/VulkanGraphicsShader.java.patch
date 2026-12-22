@@ -11,12 +11,3 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanGraphicsShad
  import org.polyfrost.polydium.iris.Iris;
  import org.polyfrost.polydium.iris.backend.CompileTask;
  import org.polyfrost.polydium.iris.backend.FramebufferDescription;
-@@ -190,7 +190,7 @@ public class VulkanGraphicsShader implements GraphicsShader {
- 		public void bind(VkCommandBuffer command, VulkanBindingState state) {
- 			var pipeline = this.getPipeline();
- 			VulkanGraphicsShader.this.bindings.bind(command, pipeline.layout(), VK10.VK_PIPELINE_BIND_POINT_GRAPHICS,
--				VulkanGraphicsShader.this.uniforms);
-+				VulkanGraphicsShader.this.uniforms, state);
- 			pipeline.bind(command, state);
- 			pipeline.pushUniforms(command, VulkanGraphicsShader.this.uniforms.pushConstants());
- 		}
