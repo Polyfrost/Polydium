@@ -170,8 +170,8 @@ val sodiumTestClasses = tasks.register<Sync>("sodiumTestClasses") {
 }
 
 val bypassTest = sourceSets.create("bypassTest") {
-    java.setSrcDirs(listOf(rootProject.file("src/bypassTest/java")))
-    resources.setSrcDirs(listOf(rootProject.file("src/bypassTest/resources")))
+    java.setSrcDirs(listOf(rootDir.resolve("src/bypassTest/java")))
+    resources.setSrcDirs(listOf(rootDir.resolve("src/bypassTest/resources")))
     compileClasspath = sourceSets.test.get().compileClasspath
 }
 
