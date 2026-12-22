@@ -367,6 +367,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
     private static String shadowedMember(String mixinClassName) {
         return switch (mixinClassName.substring(mixinClassName.lastIndexOf('.') + 1)) {
             case "MixinXaeroLibEmptyBatch" -> "usedDraws";
+            case "MixinLitematicaChunkEntities" -> "uuidMap";
             case "MixinLitematicaHoverTrace" -> "infoUpdateTime";
             case "MixinLitematicaToolHud" -> "hasEnabledTool";
             case "MixinMeshBufferKeep" -> "vertexCapacity";

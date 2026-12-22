@@ -14,7 +14,8 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(targets = "com.lootbeams.LootBeamRenderer", remap = false)
 public abstract class MixinLootBeamsFingerprint {
     @WrapOperation(
-            method = "extractRenderData",
+            // Named renderLootBeam in the 1.21.1 build
+            method = {"extractRenderData", "renderLootBeam"},
             //? if >= 26.1 {
             at = @At(value = "INVOKE", target = "Lnet/minecraft/core/component/DataComponentMap;hashCode()I", remap = false),
             //?} else {
