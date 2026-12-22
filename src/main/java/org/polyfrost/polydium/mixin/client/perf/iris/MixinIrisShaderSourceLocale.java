@@ -1,5 +1,6 @@
 package org.polyfrost.polydium.mixin.client.perf.iris;
 
+//? if >= 26.3 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import java.util.Locale;
@@ -21,3 +22,4 @@ public class MixinIrisShaderSourceLocale {
         return String.format(Locale.ROOT, format, args);
     }
 }
+//?}
