@@ -16,7 +16,6 @@ import net.minecraft.client.renderer.ProjectionMatrixBuffer;
 *///?}
 import org.joml.Matrix4f;
 import org.lwjgl.system.MemoryStack;
-import org.polyfrost.lint.annotations.AllowInjector;
 import org.polyfrost.polydium.client.perf.LevelProjectionRing;
 import org.polyfrost.polydium.client.perf.PersistentRingBuffers;
 import org.polyfrost.polydium.client.perf.UniformRing;
@@ -56,7 +55,6 @@ public abstract class MixinLevelProjectionRing implements LevelProjectionRing {
         this.polydium$level = true;
     }
 
-    @AllowInjector.CancellableInject(reason = "Distant Horizons reads the projection at HEAD; a wrap that skips the original skips that too")
     //? if >= 26.1 {
     @Inject(method = "writeBuffer", at = @At("HEAD"), cancellable = true)
     //?} else {

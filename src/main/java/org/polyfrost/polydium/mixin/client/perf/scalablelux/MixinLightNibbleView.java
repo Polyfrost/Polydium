@@ -2,7 +2,6 @@ package org.polyfrost.polydium.mixin.client.perf.scalablelux;
 
 import net.minecraft.world.level.chunk.DataLayer;
 import org.polyfrost.polydium.client.perf.LightNibbleView;
-import org.polyfrost.lint.annotations.AllowInjector;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Shadow;
@@ -27,7 +26,6 @@ public abstract class MixinLightNibbleView {
     @Shadow
     public abstract boolean isDirty();
 
-    @AllowInjector.CancellableInject(reason = "Returns a view of the same light data; other mods' hooks at HEAD must still run")
     @Inject(method = "toVanillaNibble", at = @At("HEAD"), cancellable = true, require = 0)
     private void polydium$view(CallbackInfoReturnable<DataLayer> cir) {
         if (LightNibbleView.viewer == Thread.currentThread()) {

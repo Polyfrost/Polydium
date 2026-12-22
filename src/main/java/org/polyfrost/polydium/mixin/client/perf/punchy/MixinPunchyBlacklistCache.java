@@ -9,6 +9,7 @@ import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
+import org.polyfrost.lint.annotations.AllowInjector;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -24,6 +25,7 @@ public class MixinPunchyBlacklistCache {
     private static final Reference2ObjectOpenHashMap<Item, String> polydium$matches = new Reference2ObjectOpenHashMap<>();
 
     @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
+    @AllowInjector.OriginalCall(reason = "Caches the whole result, so other mods' changes to it are in the cached value")
     @WrapMethod(method = "findBlacklistMatch", remap = false, require = 0)
     private static @Nullable String polydium$cachedBlacklistMatch(ItemStack stack, Operation<String> original) {
         if (stack == null || stack.isEmpty() || !RenderSystem.isOnRenderThread()) return original.call(stack);

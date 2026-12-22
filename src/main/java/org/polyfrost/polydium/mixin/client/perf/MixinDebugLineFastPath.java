@@ -1,8 +1,6 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
 //? if >= 1.21.11 {
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -28,6 +26,9 @@ import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.List;
 
@@ -60,19 +61,17 @@ public abstract class MixinDebugLineFastPath {
     *///?}
 
     //? if >= 26.2 {
-    @WrapMethod(method = "buildLines")
-    private void polydium$buildLinesIdentityPose(List<DrawableGizmoPrimitives.Line> lines, CameraRenderState camera, Matrix4fc modelViewMatrix, boolean opaque, Operation<Void> original) {
+    @Inject(method = "buildLines", at = @At("HEAD"), cancellable = true)
+    private void polydium$buildLinesIdentityPose(List<DrawableGizmoPrimitives.Line> lines, CameraRenderState camera, Matrix4fc modelViewMatrix, boolean opaque, CallbackInfo ci) {
         PoseStack.Pose pose = this.poseStack.last();
         if (lines.isEmpty() || !polydium$IDENTITY.equals(pose.pose())) {
-            original.call(lines, camera, modelViewMatrix, opaque);
             return;
         }
     //?} else {
-    /*@WrapMethod(method = "renderLines")
-    private void polydium$buildLinesIdentityPose(PoseStack poseStack, MultiBufferSource bufferSource, CameraRenderState camera, /^? if >= 26.1 {^/Matrix4fc/^?} else {^//^Matrix4f^//^?}^/ modelViewMatrix, Operation<Void> original) {
+    /*@Inject(method = "renderLines", at = @At("HEAD"), cancellable = true)
+    private void polydium$buildLinesIdentityPose(PoseStack poseStack, MultiBufferSource bufferSource, CameraRenderState camera, /^? if >= 26.1 {^/Matrix4fc/^?} else {^//^Matrix4f^//^?}^/ modelViewMatrix, CallbackInfo ci) {
     PoseStack.Pose pose = poseStack.last();
     if (this.lines.isEmpty() || !polydium$IDENTITY.equals(pose.pose())) {
-    original.call(poseStack, bufferSource, camera, modelViewMatrix);
     return;
     }
     *///?}
@@ -126,6 +125,7 @@ public abstract class MixinDebugLineFastPath {
                 builder.addVertex(pose, p[3], p[4], p[5]).setNormal(pose, normalX, normalY, normalZ).setColor(color).setLineWidth(width);
             }
         }
+        ci.cancel();
     }
 }
 //?}

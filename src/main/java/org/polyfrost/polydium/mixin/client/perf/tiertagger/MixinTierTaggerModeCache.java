@@ -41,6 +41,7 @@ public class MixinTierTaggerModeCache {
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"}) // the target method returns a raw Optional
+    @AllowInjector.OriginalCall(reason = "Caches the whole result, so other mods' changes to it are in the cached value")
     @WrapMethod(method = "findMode", remap = false, require = 0)
     private static Optional polydium$cachedMode(String id, Operation<Optional> original) {
         if (id == null) return original.call(id);

@@ -11,6 +11,7 @@ import java.util.Set;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
+import org.polyfrost.lint.annotations.AllowInjector;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Unique;
 
@@ -38,6 +39,7 @@ public class MixinPunchyMixOptionCache {
     @Unique
     private static int polydium$next;
 
+    @AllowInjector.OriginalCall(reason = "Caches the whole result, so other mods' changes to it are in the cached value")
     @WrapMethod(method = "getActiveMixPackOptionIds", remap = false, require = 0)
     private static Set<String> polydium$cachedActiveOptions(Operation<Set<String>> original) {
         if (!RenderSystem.isOnRenderThread()) {
@@ -57,6 +59,7 @@ public class MixinPunchyMixOptionCache {
     }
 
     @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
+    @AllowInjector.OriginalCall(reason = "Caches the whole result, so other mods' changes to it are in the cached value")
     @WrapMethod(method = "getMixPreferredOptionForType", remap = false, require = 0)
     private static String polydium$cachedOptionForType(ItemStack stack, String entryType, Operation<String> original) {
         if (stack == null || entryType == null || !RenderSystem.isOnRenderThread()) {

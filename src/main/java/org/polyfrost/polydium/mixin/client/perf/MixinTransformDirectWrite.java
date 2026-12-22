@@ -9,7 +9,6 @@ import net.minecraft.client.renderer.DynamicGpuData;
 import org.joml.Matrix4fc;
 import org.joml.Vector3fc;
 import org.joml.Vector4fc;
-import org.polyfrost.lint.annotations.AllowInjector;
 import org.polyfrost.polydium.client.perf.TransformWrites;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -42,7 +41,6 @@ public abstract class MixinTransformDirectWrite {
     @Final
     private Matrix4fc textureMatrix;
 
-    @AllowInjector.CancellableInject(reason = "Writes the same bytes itself; other mods' hooks at HEAD must still run")
     @Inject(method = "write", at = @At("HEAD"), cancellable = true)
     private void polydium$writeDirect(ByteBuffer buffer, CallbackInfo ci) {
         if (TransformWrites.write(buffer, this.modelView, this.colorModulator, this.modelOffset, this.textureMatrix)) {

@@ -5,6 +5,7 @@ import org.jspecify.annotations.Nullable;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import org.spongepowered.asm.mixin.Mixin;
+import org.polyfrost.lint.annotations.AllowInjector;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -28,6 +29,7 @@ public abstract class MixinEmfTypeStringCache {
             typeString();
     }
 
+    @AllowInjector.OriginalCall(reason = "Caches the whole result, so other mods' changes to it are in the cached value")
     @WrapMethod(method = "typeString", remap = false, require = 0)
     private String polydium$inline$cachedTypeString(Operation<String> original) {
         String type = polydium$typeString;

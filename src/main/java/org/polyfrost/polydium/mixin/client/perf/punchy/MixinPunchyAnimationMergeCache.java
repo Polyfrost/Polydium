@@ -5,6 +5,7 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.List;
 import org.spongepowered.asm.mixin.Mixin;
+import org.polyfrost.lint.annotations.AllowInjector;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Unique;
 
@@ -31,6 +32,7 @@ public class MixinPunchyAnimationMergeCache {
     private static int polydium$next;
 
     @SuppressWarnings({"rawtypes", "unchecked", "ReferenceEquality"}) // identity comparison on purpose
+    @AllowInjector.OriginalCall(reason = "Caches the whole result, so other mods' changes to it are in the cached value")
     @WrapMethod(method = "mergeAnimationEntries", remap = false, require = 0)
     private static List polydium$cachedMerge(List primary, List defaults, Operation<List> original) {
         if (primary == null || primary.isEmpty() || defaults == null || defaults.isEmpty() || !RenderSystem.isOnRenderThread()) {

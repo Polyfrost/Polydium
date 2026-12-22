@@ -18,6 +18,7 @@ import org.polyfrost.polydium.client.perf.PreparedTextStyles;
 import org.polyfrost.polydium.client.perf.PreparedTextCacheAccess;
 import org.polyfrost.polydium.compat.CosmeticaCompat;
 import org.spongepowered.asm.mixin.Mixin;
+import org.polyfrost.lint.annotations.AllowInjector;
 import org.spongepowered.asm.mixin.Unique;
 
 @Mixin(Font.class)
@@ -45,6 +46,7 @@ public abstract class MixinPreparedTextCache implements PreparedTextCacheAccess 
         this.polydium$preparedTextCapture = (position, style, codePoint) -> PreparedTextStyles.cacheable(style) && cache.add(position, style, codePoint);
     }
 
+    @AllowInjector.OriginalCall(reason = "Caches the whole result, so other mods' changes to it are in the cached value")
     @WrapMethod(method = "prepareText(Lnet/minecraft/util/FormattedCharSequence;FFIZZI)Lnet/minecraft/client/gui/Font$PreparedText;")
     private Font.PreparedText polydium$inline$cachedSequence(FormattedCharSequence text, float x, float y, int color, boolean shadow, boolean includeEmpty, int background, Operation<Font.PreparedText> original) {
         PreparedTextCache<Font.PreparedText> cache = this.polydium$preparedTextCache;
@@ -73,6 +75,7 @@ public abstract class MixinPreparedTextCache implements PreparedTextCacheAccess 
         return prepared;
     }
 
+    @AllowInjector.OriginalCall(reason = "Caches the whole result, so other mods' changes to it are in the cached value")
     @WrapMethod(method = "prepareText(Ljava/lang/String;FFIZI)Lnet/minecraft/client/gui/Font$PreparedText;")
     private Font.PreparedText polydium$inline$cachedString(String text, float x, float y, int color, boolean shadow, int background, Operation<Font.PreparedText> original) {
         PreparedTextCache<Font.PreparedText> cache = this.polydium$preparedTextCache;
@@ -96,6 +99,7 @@ public abstract class MixinPreparedTextCache implements PreparedTextCacheAccess 
     }
 
     //? if >= 26.2 {
+    @AllowInjector.OriginalCall(reason = "Caches the whole result, so other mods' changes to it are in the cached value")
     @WrapMethod(method = "prepare8xTextOutline")
     private Font.PreparedText polydium$inline$cachedOutline(FormattedCharSequence text, float x, float y, int outlineColor, Operation<Font.PreparedText> original) {
         PreparedTextCache<Font.PreparedText> cache = this.polydium$preparedTextCache;

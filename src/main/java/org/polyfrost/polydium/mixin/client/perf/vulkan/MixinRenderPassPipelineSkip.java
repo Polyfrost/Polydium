@@ -11,6 +11,7 @@ import com.mojang.renderpearl.backend.api.RenderPassBackend;
 import com.mojang.renderpearl.backend.vulkan.VulkanRenderPass;
 import org.polyfrost.polydium.client.perf.IrisShaders;
 import org.spongepowered.asm.mixin.Final;
+import org.polyfrost.lint.annotations.AllowInjector;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -39,6 +40,7 @@ public abstract class MixinRenderPassPipelineSkip {
     }
 
     @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
+    @AllowInjector.OriginalCall(reason = "Remembers the pipeline only once the original has bound it")
     @WrapMethod(method = "setPipeline")
     private void polydium$skipRebind(RenderPipeline pipeline, Operation<Void> original) {
         if (pipeline != null && pipeline == this.polydium$requestedPipeline) {

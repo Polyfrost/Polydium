@@ -29,6 +29,7 @@ import net.minecraft.client.renderer.texture.TextureHandle;
 *///?}
 import net.minecraft.client.renderer.texture.TextureManager;
 import org.spongepowered.asm.mixin.Final;
+import org.polyfrost.lint.annotations.AllowInjector;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -70,6 +71,7 @@ public abstract class MixinRenderTypeTextures {
     *///?}
 
     //? if >= 26.2 {
+    @AllowInjector.OriginalCall(reason = "Caches the whole result, so other mods' changes to it are in the cached value")
     @WrapMethod(method = "prepareTextures")
     private List<PreparedRenderType.Texture> polydium$reuseTextures(TextureManager textureManager, SamplerCache samplerCache, GpuTextureView overlayTexture, GpuTextureView lightmapTexture, Operation<List<PreparedRenderType.Texture>> original) {
 
@@ -176,7 +178,8 @@ public abstract class MixinRenderTypeTextures {
         return texture.name().equals(name) && texture.textureView() == textureView && texture.sampler() == sampler;
     }
     //?} else {
-    /*@WrapMethod(method = "getTextures")
+    /*@AllowInjector.OriginalCall(reason = "Caches the whole result, so other mods' changes to it are in the cached value")
+    @WrapMethod(method = "getTextures")
     private Map<String, RenderSetup.TextureAndSampler> polydium$reuseTextures(Operation<Map<String, RenderSetup.TextureAndSampler>> original) {
         if (this.textures.isEmpty() && !this.useOverlay && !this.useLightmap)
             return original.call();

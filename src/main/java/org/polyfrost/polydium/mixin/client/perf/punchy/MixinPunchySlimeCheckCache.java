@@ -6,6 +6,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import net.minecraft.client.player.LocalPlayer;
 import org.spongepowered.asm.mixin.Mixin;
+import org.polyfrost.lint.annotations.AllowInjector;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Unique;
 
@@ -20,6 +21,7 @@ public class MixinPunchySlimeCheckCache {
     private static boolean polydium$slimeBelow;
 
     @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
+    @AllowInjector.OriginalCall(reason = "Caches the whole result, so other mods' changes to it are in the cached value")
     @WrapMethod(method = "isStandingOnSlime", remap = false, require = 0)
     private static boolean polydium$cachedSlimeCheck(LocalPlayer player, Operation<Boolean> original) {
         if (player != polydium$slimePlayer || player.tickCount != polydium$slimeTick) {

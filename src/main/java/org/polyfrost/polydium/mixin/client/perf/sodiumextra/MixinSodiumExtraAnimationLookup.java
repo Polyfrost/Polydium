@@ -1,7 +1,6 @@
 package org.polyfrost.polydium.mixin.client.perf.sodiumextra;
 
 import org.jspecify.annotations.Nullable;
-import org.polyfrost.lint.annotations.AllowInjector;
 
 import java.lang.reflect.Field;
 import java.util.Map;
@@ -29,7 +28,6 @@ public abstract class MixinSodiumExtraAnimationLookup {
     private boolean polydium$animationFilterRead;
 
     @Dynamic("Added to TextureAtlas by Sodium Extra's MixinTextureAtlas (sodium_extra$shouldAnimate on 26.x, shouldAnimate before)")
-    @AllowInjector.CancellableInject(reason = "Answers from a cached copy of the same filter; other mods' hooks at HEAD must still run")
     @Inject(method = {"sodium_extra$shouldAnimate", "shouldAnimate"}, at = @At("HEAD"), cancellable = true, remap = false, require = 0)
     private void polydium$lookUpAnimation(/*? if >= 1.21.11 {*/Identifier/*?} else {*//*ResourceLocation*//*?}*/ name, CallbackInfoReturnable<Boolean> cir) {
         if (name == null)

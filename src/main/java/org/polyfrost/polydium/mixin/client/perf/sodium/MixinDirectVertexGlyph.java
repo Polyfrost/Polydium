@@ -24,6 +24,7 @@ import net.minecraft.client.gui.font.glyphs.BakedSheetGlyph;
 /*import org.joml.Matrix4f;*/
 import org.joml.Matrix4fc;
 import org.lwjgl.system.MemoryStack;
+import org.polyfrost.lint.annotations.AllowInjector;
 import org.polyfrost.polydium.client.perf.DirectVertexBuffers;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -100,7 +101,8 @@ public abstract class MixinDirectVertexGlyph {
         }
     }
     //?} else {
-    /*@WrapMethod(method = "render")
+    /*@AllowInjector.OriginalCall(reason = "Runs for every glyph; the only known hook, Sodium's, does the same work")
+    @WrapMethod(method = "render")
     private void polydium$inline$writeGlyphIntoTarget(boolean italic, float x, float y, Matrix4f pose, VertexConsumer builder,
                                                float red, float green, float blue, float alpha, int light, Operation<Void> original) {
         long pointer = DirectVertexBuffers.reserve(builder, GlyphVertex.FORMAT, GlyphVertex.STRIDE, 4);

@@ -10,12 +10,14 @@ import net.minecraft.resources.Identifier;
 import org.polyfrost.polydium.vulkan.IrisVulkan;
 import org.polyfrost.polydium.vulkan.IrisVulkanGate;
 import org.spongepowered.asm.mixin.Mixin;
+import org.polyfrost.lint.annotations.AllowInjector;
 import org.spongepowered.asm.mixin.Pseudo;
 
 @Pseudo
 @Mixin(targets = "net.irisshaders.iris.compat.sodium.config.IrisConfig", remap = false)
 public class MixinIrisVulkanConfig {
 
+    @AllowInjector.OriginalCall(reason = "Iris is switched off here, so hooks that add to its options must not run")
     @WrapMethod(method = "registerConfigLate")
     private void polydium$vulkan(ConfigBuilder builder, Operation<Void> original) {
         if (!IrisVulkanGate.placeholder()) {

@@ -4,7 +4,6 @@ package org.polyfrost.polydium.mixin.client.perf;
 /*import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.platform.InputConstants;
 import org.spongepowered.asm.mixin.Mixin;
-import org.polyfrost.lint.annotations.AllowInjector;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -17,7 +16,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  ^/
 @Mixin(InputConstants.class)
 public abstract class MixinUnboundKeyPoll {
-    @AllowInjector.CancellableInject(reason = "Gives the same answer as GLFW; other mods' hooks at HEAD must still see the key")
     @Inject(method = "isKeyDown", at = @At("HEAD"), cancellable = true)
     private static void polydium$unboundKeyIsUp(CallbackInfoReturnable<Boolean> cir, @Local(argsOnly = true) int key) {
         if (key < 0) {

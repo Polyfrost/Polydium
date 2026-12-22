@@ -7,7 +7,6 @@ import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import net.caffeinemc.mods.sodium.client.gpu.device.batch.MultiDrawBatch;
 import net.caffeinemc.mods.sodium.client.gpu.device.context.DrawContext;
 import org.lwjgl.system.MemoryUtil;
-import org.polyfrost.lint.annotations.AllowInjector;
 import org.polyfrost.polydium.client.PolydiumToggles;
 import org.polyfrost.polydium.client.perf.SodiumGlIndirect;
 import org.spongepowered.asm.mixin.Mixin;
@@ -76,7 +75,6 @@ public abstract class MixinGlIndirectTerrainBatch implements SodiumGlIndirect.Ba
         MemoryUtil.memPutInt(command + 12, baseVertex);
     }
 
-    @AllowInjector.CancellableInject(reason = "Issues the same draw itself; other mods' hooks at HEAD must still run")
     @Inject(method = "draw", at = @At("HEAD"), cancellable = true)
     private void polydium$drawIndirect(DrawContext context, CallbackInfo ci) {
         SodiumGlIndirect.batchDrawing = true;

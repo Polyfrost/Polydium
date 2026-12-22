@@ -38,7 +38,6 @@ public abstract class MixinFullTQuadPackedVertices {
         return null;
     }
 
-    @AllowInjector.CancellableInject(reason = "Stores the vertices itself, packed; other mods' hooks at HEAD must still run")
     @Inject(method = "initVertices", at = @At("HEAD"), cancellable = true)
     private void polydium$packVertices(ChunkVertexEncoder.Vertex[] source, CallbackInfo ci) {
         if (this.vertices != null) {

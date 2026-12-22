@@ -13,6 +13,7 @@ import net.minecraft.client.resources.model.cuboid.ItemTransform;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.phys.AABB;
 import org.joml.Matrix4f;
+import org.polyfrost.lint.annotations.AllowInjector;
 import org.polyfrost.polydium.client.perf.ItemBoundsCache;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -34,6 +35,7 @@ public class MixinItemBoundsCache {
     @Shadow
     private ItemStackRenderState.LayerRenderState[] layers;
 
+    @AllowInjector.OriginalCall(reason = "Caches the whole result, so other mods' changes to it are in the cached value")
     @WrapMethod(method = "getModelBoundingBox")
     private AABB polydium$cachedModelBounds(Operation<AABB> original) {
         if (this.cachedModelBoundingBox != null

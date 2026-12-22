@@ -15,6 +15,7 @@ import org.lwjgl.system.MemoryStack;
 import org.lwjgl.vulkan.VkCommandBuffer;
 import org.lwjgl.vulkan.VkRect2D;
 import org.lwjgl.vulkan.VkRenderingInfo;
+import org.polyfrost.lint.annotations.AllowInjector;
 import org.polyfrost.polydium.client.perf.IrisShaders;
 import org.polyfrost.polydium.client.perf.VulkanDeferral;
 import org.polyfrost.polydium.vulkan.VulkanCommandEncoder;
@@ -227,6 +228,7 @@ public abstract class MixinVulkanDeferralBackport implements VulkanDeferral.Host
         return this.polydium$deferral.clearOnLoad(descriptor);
     }
 
+    @AllowInjector.OriginalCall(reason = "The open pass goes on, so hooks for starting one must not run")
     @WrapMethod(method = CREATE_RENDER_PASS)
     private RenderPassBackend polydium$continueSuspendedPass(RenderPassDescriptor descriptor, Operation<RenderPassBackend> original) {
         VulkanRenderPass pass = this.polydium$deferral.continueSuspendedPass(descriptor);
@@ -251,6 +253,7 @@ public abstract class MixinVulkanDeferralBackport implements VulkanDeferral.Host
         this.polydium$deferral.submitted();
     }
 
+    @AllowInjector.OriginalCall(reason = "The pass stays open, so hooks for ending one must not run")
     @WrapMethod(method = "submitRenderPass")
     private void polydium$suspendPass(Operation<Void> original) {
         if (!this.polydium$deferral.suspendPass()) {

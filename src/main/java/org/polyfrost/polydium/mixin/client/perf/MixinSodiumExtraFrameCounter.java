@@ -2,8 +2,6 @@ package org.polyfrost.polydium.mixin.client.perf;
 
 import org.jspecify.annotations.Nullable;
 
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import org.polyfrost.polydium.client.perf.FrameStats;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
@@ -73,13 +71,13 @@ public abstract class MixinSodiumExtraFrameCounter {
         this.polydium$readsSeen = true;
     }
 
-    @WrapMethod(method = "onFrame", remap = false, require = 0)
-    private void polydium$sample(Operation<Void> original) {
+    @Inject(method = "onFrame", at = @At("HEAD"), cancellable = true, remap = false, require = 0)
+    private void polydium$sample(CallbackInfo ci) {
         FrameStats stats = this.polydium$stats;
         if (stats == null || (!this.polydium$readsSeen && !this.polydium$readsHooked)) {
-            original.call();
             return;
         }
+        ci.cancel();
 
         long now = System.nanoTime();
         if (now - this.polydium$lastRead >= IDLE_NANOS) {

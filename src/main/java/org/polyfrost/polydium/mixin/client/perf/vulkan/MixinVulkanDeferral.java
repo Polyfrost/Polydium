@@ -221,6 +221,7 @@ public abstract class MixinVulkanDeferral implements VulkanDeferral.Host {
         return this.polydium$deferral.clearOnLoad(descriptor);
     }
 
+    @AllowInjector.OriginalCall(reason = "The open pass goes on, so hooks for starting one must not run")
     @WrapMethod(method = "createRenderPass")
     private RenderPassBackend polydium$continueSuspendedPass(RenderPassDescriptor descriptor, Operation<RenderPassBackend> original) {
         VulkanRenderPass pass = this.polydium$deferral.continueSuspendedPass(descriptor);
@@ -247,6 +248,7 @@ public abstract class MixinVulkanDeferral implements VulkanDeferral.Host {
         this.polydium$deferral.submitted();
     }
 
+    @AllowInjector.OriginalCall(reason = "The pass stays open, so hooks for ending one must not run")
     @WrapMethod(method = "submitRenderPass")
     private void polydium$suspendPass(Operation<Void> original) {
         if (!this.polydium$deferral.suspendPass()) {

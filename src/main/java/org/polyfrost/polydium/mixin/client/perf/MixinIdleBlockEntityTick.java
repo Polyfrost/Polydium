@@ -2,7 +2,6 @@ package org.polyfrost.polydium.mixin.client.perf;
 
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.polyfrost.polydium.client.perf.IdleBlockEntityTicks;
-import org.polyfrost.lint.annotations.AllowInjector;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -16,7 +15,6 @@ public abstract class MixinIdleBlockEntityTick {
     @Final
     private BlockEntity blockEntity;
 
-    @AllowInjector.CancellableInject(reason = "An idle tick has no effect, but other mods' hooks at HEAD must still see it")
     @Inject(method = "tick", at = @At("HEAD"), cancellable = true)
     private void polydium$skipIdleTick(CallbackInfo ci) {
         if (IdleBlockEntityTicks.isIdle(this.blockEntity))

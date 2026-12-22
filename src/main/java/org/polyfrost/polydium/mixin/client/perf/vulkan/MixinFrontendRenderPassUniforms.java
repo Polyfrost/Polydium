@@ -133,6 +133,7 @@ public abstract class MixinFrontendRenderPassUniforms implements TextureList.Bin
     }
 
     @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
+    @AllowInjector.OriginalCall(reason = "Flags the binding in try/finally around the original")
     @WrapMethod(method = "setPipeline")
     private void polydium$inline$skipRebind(CompiledRenderPipeline pipeline, Operation<Void> original) {
         boolean tracked = this.polydium$tracksBackend();

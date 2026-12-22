@@ -1,8 +1,6 @@
 package org.polyfrost.polydium.mixin.client.perf.sodium;
 
 //? if >= 1.21.10 {
-//? if >= 26.2
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -30,6 +28,8 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.Map;
 
@@ -50,10 +50,10 @@ public abstract class MixinQuadParticleBatchWrite {
     private Map<SingleQuadParticle.Layer, ?> particles;
 
     //? if >= 26.2 {
-    @WrapMethod(method = "buildLayer")
-    private void polydium$buildLayerBatched(SingleQuadParticle.Layer layer, VertexConsumer builder, Operation<Void> original) {
-        if (!this.polydium$tryBuildBatched(layer, builder)) {
-            original.call(layer, builder);
+    @Inject(method = "buildLayer", at = @At("HEAD"), cancellable = true)
+    private void polydium$buildLayerBatched(SingleQuadParticle.Layer layer, VertexConsumer builder, CallbackInfo ci) {
+        if (this.polydium$tryBuildBatched(layer, builder)) {
+            ci.cancel();
         }
     }
     //?}

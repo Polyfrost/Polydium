@@ -2,8 +2,6 @@ package org.polyfrost.polydium.mixin.client.perf.vulkan;
 
 import org.jspecify.annotations.Nullable;
 //? if >= 26.2 {
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.CompactVectorArray;
 import com.mojang.blaze3d.vertex.MeshData;
@@ -55,13 +53,13 @@ public abstract class MixinStagedVertexDirectCopy implements VertexCopyOwner {
         throw new AssertionError();
     }
 
-    @WrapMethod(method = "uploadDrawsToBuffers")
-    private void polydium$writeDirectly(GpuDevice device, List<StagedVertexBuffer.Draw> draws, GpuBuffer vertexGpuBuffer, @Nullable GpuBuffer indexGpuBuffer, int vertexBufferSize, int indexBufferSize, Operation<Void> original) {
+    @Inject(method = "uploadDrawsToBuffers", at = @At("HEAD"), cancellable = true)
+    private void polydium$writeDirectly(GpuDevice device, List<StagedVertexBuffer.Draw> draws, GpuBuffer vertexGpuBuffer, @Nullable GpuBuffer indexGpuBuffer, int vertexBufferSize, int indexBufferSize, CallbackInfo ci) {
         if (!polydium$isWritable(vertexGpuBuffer)
                 || (indexGpuBuffer != null && !polydium$isWritable(indexGpuBuffer))) {
-            original.call(device, draws, vertexGpuBuffer, indexGpuBuffer, vertexBufferSize, indexBufferSize);
             return;
         }
+        ci.cancel();
         if (PolydiumToggles.backgroundVertexCopy && VertexCopies.isLevelPrepare() && vertexGpuBuffer instanceof VulkanGpuBuffer.Direct) {
             this.polydium$queueCopies(draws, vertexGpuBuffer, indexGpuBuffer, vertexBufferSize, indexBufferSize);
             return;

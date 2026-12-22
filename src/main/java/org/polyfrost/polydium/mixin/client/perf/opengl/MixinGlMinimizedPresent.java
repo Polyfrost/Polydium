@@ -4,7 +4,6 @@ package org.polyfrost.polydium.mixin.client.perf.opengl;
 import net.minecraft.client.Minecraft;
 import org.lwjgl.system.Platform;
 import org.lwjgl.system.windows.User32;
-import org.polyfrost.lint.annotations.AllowInjector;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -25,7 +24,6 @@ public abstract class MixinGlMinimizedPresent {
     @Unique
     private static long polydium$hwnd;
 
-    @AllowInjector.CancellableInject(reason = "ImmediatelyFast unbinds its framebuffer at HEAD, which a wrap would skip")
     @Inject(method = "presentTexture", at = @At("HEAD"), cancellable = true)
     private void polydium$skipPresentWhileMinimized(CallbackInfo ci) {
         if (!polydium$windows)
