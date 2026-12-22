@@ -98,7 +98,24 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanCommandE
  	}
  
  	@Inject(method = "createRenderPass", at = @At("HEAD"))
-@@ -111,7 +95,7 @@ public abstract class MixinVulkanCommandEncoder implements VulkanWorldPassAccess
+@@ -95,10 +79,15 @@ public abstract class MixinVulkanCommandEncoder implements VulkanWorldPassAccess
+ 			return;
+ 		}
+ 		this.iris$textures.flush();
+-		Iris.getRenderBackend().sync(VulkanSynchronization.GRAPHICS, VulkanSynchronization.GRAPHICS_READS,
++		this.iris$sync(VulkanSynchronization.GRAPHICS, VulkanSynchronization.GRAPHICS_READS,
+ 			VulkanSynchronization.GRAPHICS_WRITES);
+ 	}
+ 
++	@Unique
++	private void iris$sync(long stage, long reads, long writes) {
++		((VulkanRenderBackend) Iris.getRenderBackend()).syncVanilla(stage, reads, writes);
++	}
++
+ 	@Inject(method = {"submit", "destroy", "waitSemaphore", "signalSemaphore"}, at = @At("HEAD"))
+ 	private void iris$flushCommands(CallbackInfo ci) {
+ 		if (this.iris$textures != null) {
+@@ -111,7 +100,7 @@ public abstract class MixinVulkanCommandEncoder implements VulkanWorldPassAccess
  		@Local(argsOnly = true) GpuQueryPool queries) {
  		var encoder = (VulkanCommandEncoder) (Object) this;
  		// not allowed in render pass?
@@ -107,7 +124,22 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanCommandE
  		((VulkanQueryPoolAccess) queries).iris$markWrite(first, ((VulkanCommandEncoderAccessor) encoder).iris$getCurrentSubmitIndex());
  	}
  
-@@ -132,7 +116,7 @@ public abstract class MixinVulkanCommandEncoder implements VulkanWorldPassAccess
+@@ -119,25 +108,25 @@ public abstract class MixinVulkanCommandEncoder implements VulkanWorldPassAccess
+ 	private void iris$syncClear(CallbackInfo ci, @Local(argsOnly = true) GpuTexture texture) {
+ 		if (this.iris$textures != null) {
+ 			this.iris$textures.beforeAccess(texture);
+-			Iris.getRenderBackend().sync(VK_PIPELINE_STAGE_2_CLEAR_BIT_KHR, 0, VK_ACCESS_2_TRANSFER_WRITE_BIT_KHR);
++			this.iris$sync(VK_PIPELINE_STAGE_2_CLEAR_BIT_KHR, 0, VK_ACCESS_2_TRANSFER_WRITE_BIT_KHR);
+ 		}
+ 	}
+ 
+ 	@Inject(method = {"writeToBuffer", "copyToBuffer"}, at = @At("HEAD"))
+ 	private void iris$syncBufferTransfer(CallbackInfo ci) {
+ 		if (this.iris$textures != null) {
+-			Iris.getRenderBackend().sync(VK_PIPELINE_STAGE_2_COPY_BIT_KHR, VK_ACCESS_2_TRANSFER_READ_BIT_KHR,
++			this.iris$sync(VK_PIPELINE_STAGE_2_COPY_BIT_KHR, VK_ACCESS_2_TRANSFER_READ_BIT_KHR,
+ 				VK_ACCESS_2_TRANSFER_WRITE_BIT_KHR);
+ 		}
  	}
  
  	@Inject(method = {"writeToTexture", "copyBufferToTexture",
@@ -116,7 +148,31 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanCommandE
  		at = @At("HEAD"))
  	private void iris$syncImageTransfer(CallbackInfo ci, @Local(argsOnly = true) GpuTexture texture) {
  		if (this.iris$textures != null) {
-@@ -167,16 +151,16 @@ public abstract class MixinVulkanCommandEncoder implements VulkanWorldPassAccess
+ 			this.iris$textures.beforeAccess(texture);
+-			Iris.getRenderBackend().sync(VK_PIPELINE_STAGE_2_COPY_BIT_KHR, VK_ACCESS_2_TRANSFER_READ_BIT_KHR,
++			this.iris$sync(VK_PIPELINE_STAGE_2_COPY_BIT_KHR, VK_ACCESS_2_TRANSFER_READ_BIT_KHR,
+ 				VK_ACCESS_2_TRANSFER_WRITE_BIT_KHR);
+ 		}
+ 	}
+@@ -148,7 +137,7 @@ public abstract class MixinVulkanCommandEncoder implements VulkanWorldPassAccess
+ 		if (this.iris$textures != null) {
+ 			this.iris$textures.beforeAccess(source);
+ 			this.iris$textures.beforeAccess(destination);
+-			Iris.getRenderBackend().sync(VK_PIPELINE_STAGE_2_COPY_BIT_KHR, VK_ACCESS_2_TRANSFER_READ_BIT_KHR,
++			this.iris$sync(VK_PIPELINE_STAGE_2_COPY_BIT_KHR, VK_ACCESS_2_TRANSFER_READ_BIT_KHR,
+ 				VK_ACCESS_2_TRANSFER_WRITE_BIT_KHR);
+ 		}
+ 	}
+@@ -157,7 +146,7 @@ public abstract class MixinVulkanCommandEncoder implements VulkanWorldPassAccess
+ 	private void iris$syncExternalCommands(CallbackInfo ci) {
+ 		if (this.iris$textures != null) {
+ 			this.iris$textures.flush();
+-			Iris.getRenderBackend().sync(VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT_KHR, VK_ACCESS_2_MEMORY_READ_BIT_KHR,
++			this.iris$sync(VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT_KHR, VK_ACCESS_2_MEMORY_READ_BIT_KHR,
+ 				VK_ACCESS_2_MEMORY_WRITE_BIT_KHR);
+ 		}
+ 	}
+@@ -167,16 +156,16 @@ public abstract class MixinVulkanCommandEncoder implements VulkanWorldPassAccess
  		this.iris$worldPass = pass;
  	}
  
