@@ -1206,7 +1206,6 @@
     "client.fix.MixinCreativeTabPageClamp",
     //? if >= 1.21.11
     "client.fix.MixinFontObfuscatedShaking",
-    //? if >= 26.2
     "client.fix.MixinWeatherZenithGap",
     "client.MixinAlertScreen",
     "client.MixinCommandSuggestionsRenderThread"
