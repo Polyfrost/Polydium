@@ -19,13 +19,3 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/VanillaRendering
  	}
  
  	@Override
-@@ -190,7 +193,8 @@ public class VanillaRenderingPipeline implements WorldRenderingPipeline {
- 
- 	@Override
- 	public ParticleRenderingSettings getParticleRenderingSettings() {
--		return ParticleRenderingSettings.MIXED;
-+		// MIXED prepares and uploads every particle twice
-+		return ParticleRenderingSettings.AFTER;
- 	}
- 
- 	@Override
