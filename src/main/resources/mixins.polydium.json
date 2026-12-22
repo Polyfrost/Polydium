@@ -250,6 +250,8 @@
     "client.perf.iris.MixinShaderPackScreenVulkan",
     //? if iris
     "client.perf.iris.MixinIrisTimeUniforms",
+    //? if iris && >= 1.21.11 && < 26.4
+    //"client.perf.iris.MixinIrisPipelineLayouts",
     //? if iris && >= 1.21.11
     "client.perf.iris.MixinIrisVulkanRawCommands",
     //? if iris && >= 1.21.11
