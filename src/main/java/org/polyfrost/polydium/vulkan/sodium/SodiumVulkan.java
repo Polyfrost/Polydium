@@ -2,6 +2,7 @@ package org.polyfrost.polydium.vulkan.sodium;
 
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import org.polyfrost.polydium.client.perf.IrisShaders;
+import org.polyfrost.polydium.client.perf.TerrainSampling;
 import org.polyfrost.polydium.vulkan.ShineVulkan;
 import org.polyfrost.polydium.vulkan.VulkanActive;
 import org.polyfrost.polydium.vulkan.VulkanConst;
@@ -96,6 +97,7 @@ public final class SodiumVulkan {
 
     private static final Identifier SHADER = Identifier.fromNamespaceAndPath("polydium", "sodium/block_layer_opaque");
     private static final Map<TerrainRenderPass, RenderPipeline> PIPELINES = new Reference2ReferenceOpenHashMap<>();
+    private static TextureFilteringMethod pipelineFiltering;
 
     private static final int INDIRECT_INITIAL_SIZE = 512_000;
     private static final int USAGE_INDIRECT_PARAMETERS = 512;
@@ -111,6 +113,11 @@ public final class SodiumVulkan {
     }
 
     private static RenderPipeline pipeline(TerrainRenderPass pass) {
+        TextureFilteringMethod filtering = TerrainSampling.method();
+        if (filtering != pipelineFiltering) {
+            PIPELINES.clear();
+            pipelineFiltering = filtering;
+        }
         return PIPELINES.computeIfAbsent(pass, p -> {
             RenderPipeline vanilla = p.getPipeline();
             RenderPipeline.Builder builder = RenderPipeline.builder()
@@ -136,6 +143,7 @@ public final class SodiumVulkan {
             } else if (p.supportsFragmentDiscard()) {
                 builder.withShaderDefine("ALPHA_CUTOUT", 0.5f);
             }
+            TerrainSampling.addDefines(filtering, builder::withShaderDefine);
             if (SssVulkan.LOADED) {
                 builder.withShaderDefine("SSS_SATURATION").withUniform(SssVulkan.UNIFORM, UniformType.UNIFORM_BUFFER);
             }
@@ -175,7 +183,8 @@ public final class SodiumVulkan {
 
             var batch = region.getCachedBatch(renderPass);
             if (MoulberryVulkan.axiomChunksChanged()) batch.clear();
-            if (!batch.isFilled) {
+            boolean fill = !batch.isFilled;
+            if (fill) {
                 MixinVulkanChunkRendererInvoker.polydium$fillCommandBuffer(batch, region, storage, renderList, camera, renderPass,
                         useBlockFaceCulling, useIndexedTessellation);
             }
@@ -186,7 +195,8 @@ public final class SodiumVulkan {
 
             hasDrawBatches = true;
 
-            if (!useIndexedTessellation) {
+            // the shared index buffer never shrinks, so it already covers a batch that was filled earlier
+            if (fill && !useIndexedTessellation) {
                 //? if >= 26.1 {
                 sharedIndexBuffer.ensureCapacity(commandList, SODIUM_08 ? maxElementCount(batch) : UInt32.downcast(batch.maxElementCount));
                 //?} else {

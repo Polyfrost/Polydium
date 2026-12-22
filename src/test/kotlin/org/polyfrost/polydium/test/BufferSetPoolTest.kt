@@ -41,6 +41,7 @@ class BufferSetPoolTest {
         val pool = BufferSetPool()
         pool.release(null)
         pool.release(ObjectLinkedOpenHashSet<Any>())
+        pool.release(ReferenceLinkedOpenHashSet<Any>())
         pool.release("not a set")
         assertEquals(0, pool.pooled())
     }
@@ -48,7 +49,7 @@ class BufferSetPoolTest {
     @Test
     fun `pool size is capped`() {
         val pool = BufferSetPool()
-        repeat(BufferSetPool.MAX_POOLED + 10) { pool.release(ReferenceLinkedOpenHashSet<Any>()) }
+        List(BufferSetPool.MAX_POOLED + 10) { pool.take() }.forEach(pool::release)
         assertEquals(BufferSetPool.MAX_POOLED, pool.pooled())
     }
 }

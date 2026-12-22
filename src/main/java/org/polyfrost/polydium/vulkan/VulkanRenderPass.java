@@ -78,6 +78,8 @@ public class VulkanRenderPass implements RenderPassBackend {
   protected final HashMap<String, VulkanRenderPass.TextureViewAndSampler> textures;
   private Object[] uniformSlots = VulkanDynamicState.NO_SLOTS;
   private Object[] textureSlots = VulkanDynamicState.NO_SLOTS;
+  private int uniformSlotsUsed;
+  private int textureSlotsUsed;
   private final boolean pooled;
 
   public VulkanRenderPass(
@@ -111,33 +113,19 @@ public class VulkanRenderPass implements RenderPassBackend {
     }
     if (GpuProfileFlag.ENABLED && GpuProfiler.recording)
       GpuProfiler.pass(label);
-    MemoryStack stack = MemoryStack.stackPush();
-
-    try {
-      Buffer viewport = VkViewport.calloc(1, stack);
-      viewport.x(0.0F);
-      viewport.y(0.0F);
-      viewport.width(outputWidth);
-      viewport.height(outputHeight);
-      viewport.minDepth(0.0F);
-      viewport.maxDepth(1.0F);
-      VK12.vkCmdSetViewport(this.commandBuffer(), 0, viewport);
-      setScissor(stack, this.commandBuffer(), renderArea.x(), renderArea.y(), renderArea.width(), renderArea.height());
-    } catch (Throwable var14) {
-      if (stack != null) {
-        try {
-          stack.close();
-        } catch (Throwable var13) {
-          var14.addSuppressed(var13);
-        }
+    if (!VulkanDynamicState.hasViewport(commandBuffer.address(), 0.0F, 0.0F, outputWidth, outputHeight, 0.0F, 1.0F)) {
+      try (MemoryStack stack = MemoryStack.stackPush()) {
+        Buffer viewport = VkViewport.calloc(1, stack);
+        viewport.x(0.0F);
+        viewport.y(0.0F);
+        viewport.width(outputWidth);
+        viewport.height(outputHeight);
+        viewport.minDepth(0.0F);
+        viewport.maxDepth(1.0F);
+        VK12.vkCmdSetViewport(this.commandBuffer(), 0, viewport);
       }
-
-      throw var14;
     }
-
-    if (stack != null) {
-      stack.close();
-    }
+    this.enableScissor(renderArea.x(), renderArea.y(), renderArea.width(), renderArea.height());
   }
 
   private VkCommandBuffer commandBuffer() {
@@ -149,9 +137,9 @@ public class VulkanRenderPass implements RenderPassBackend {
     return slots != null ? slots : VulkanDynamicState.NO_SLOTS;
   }
 
-  private static void releaseSlots(final Object[] slots) {
+  private static void releaseSlots(final Object[] slots, final int used) {
     if (slots != VulkanDynamicState.NO_SLOTS && FREE_SLOTS.size() < POOL_LIMIT * 2) {
-      Arrays.fill(slots, null);
+      Arrays.fill(slots, 0, used, null);
       FREE_SLOTS.addFirst(slots);
     }
   }
@@ -168,8 +156,8 @@ public class VulkanRenderPass implements RenderPassBackend {
     if (FREE_TEXTURES.size() < POOL_LIMIT) {
       FREE_TEXTURES.addFirst(this.textures);
     }
-    releaseSlots(this.uniformSlots);
-    releaseSlots(this.textureSlots);
+    releaseSlots(this.uniformSlots, this.uniformSlotsUsed);
+    releaseSlots(this.textureSlots, this.textureSlotsUsed);
     this.uniformSlots = VulkanDynamicState.NO_SLOTS;
     this.textureSlots = VulkanDynamicState.NO_SLOTS;
   }
@@ -233,7 +221,9 @@ public class VulkanRenderPass implements RenderPassBackend {
       if (bound == null || bound.view != view || bound.sampler != vulkanSampler) {
         VulkanRenderPass.TextureViewAndSampler texture = textureViewAndSampler(view, vulkanSampler);
         this.textures.put(name, texture);
-        this.textureSlots = VulkanDynamicState.setSlot(this.textureSlots, name, texture);
+        int slot = VulkanDynamicState.slot(name);
+        this.textureSlots = VulkanDynamicState.setSlot(this.textureSlots, slot, texture);
+        this.textureSlotsUsed = Math.max(this.textureSlotsUsed, slot + 1);
         this.anyDescriptorDirty = true;
       }
     } else if (textureView == null && sampler == null) {
@@ -262,35 +252,15 @@ public class VulkanRenderPass implements RenderPassBackend {
       return;
     }
     if (!value.equals(this.uniforms.put(name, value))) {
-      this.uniformSlots = VulkanDynamicState.setSlot(this.uniformSlots, name, value);
+      int slot = VulkanDynamicState.slot(name);
+      this.uniformSlots = VulkanDynamicState.setSlot(this.uniformSlots, slot, value);
+      this.uniformSlotsUsed = Math.max(this.uniformSlotsUsed, slot + 1);
       this.anyDescriptorDirty = true;
     }
   }
 
   @Override
-  public void enableScissor(final int x, final int y, final int width, final int height) {
-    MemoryStack stack = MemoryStack.stackPush();
-
-    try {
-      setScissor(stack, this.commandBuffer(), x, y, width, height);
-    } catch (Throwable var9) {
-      if (stack != null) {
-        try {
-          stack.close();
-        } catch (Throwable var8) {
-          var9.addSuppressed(var8);
-        }
-      }
-
-      throw var9;
-    }
-
-    if (stack != null) {
-      stack.close();
-    }
-  }
-
-  private static void setScissor(final MemoryStack stack, final VkCommandBuffer commandBuffer, int x, int y, int width, int height) {
+  public void enableScissor(int x, int y, int width, int height) {
     if (x < 0) {
       width = Math.max(0, width + x);
       x = 0;
@@ -299,10 +269,18 @@ public class VulkanRenderPass implements RenderPassBackend {
       height = Math.max(0, height + y);
       y = 0;
     }
-    org.lwjgl.vulkan.VkRect2D.Buffer scissor = VkRect2D.calloc(1, stack);
-    scissor.offset().set(x, y);
-    scissor.extent().set(width, height);
-    VK12.vkCmdSetScissor(commandBuffer, 0, scissor);
+    if (!VulkanDynamicState.hasScissor(this.commandBuffer().address(), x, y, width, height)) {
+      setScissor(this.commandBuffer(), x, y, width, height);
+    }
+  }
+
+  private static void setScissor(final VkCommandBuffer commandBuffer, final int x, final int y, final int width, final int height) {
+    try (MemoryStack stack = MemoryStack.stackPush()) {
+      org.lwjgl.vulkan.VkRect2D.Buffer scissor = VkRect2D.calloc(1, stack);
+      scissor.offset().set(x, y);
+      scissor.extent().set(width, height);
+      VK12.vkCmdSetScissor(commandBuffer, 0, scissor);
+    }
   }
 
   @Override

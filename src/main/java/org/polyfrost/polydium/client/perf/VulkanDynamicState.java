@@ -29,6 +29,7 @@ public final class VulkanDynamicState {
     private static int descriptorCount = -1;
     private static Object[] descriptors = new Object[16];
     private static boolean sameDescriptors;
+    private static long changedDescriptors = -1L;
     public static final Object[] NO_SLOTS = {};
     private static final ConcurrentHashMap<String, Integer> SLOTS = new ConcurrentHashMap<>();
     private static final AtomicInteger NEXT_SLOT = new AtomicInteger();
@@ -63,6 +64,17 @@ public final class VulkanDynamicState {
         }
         descriptorLayout = 0L;
         descriptorCount = -1;
+        changedDescriptors = -1L;
+    }
+
+    /**
+     * Returns which bindings the last {@code changesDescriptors} call found changed, one bit each. Reading it consumes it:
+     * until the next comparison every bit is set, so a push that was not compared first writes the whole set.
+     */
+    public static long takeChangedDescriptors() {
+        long changed = changedDescriptors;
+        changedDescriptors = -1L;
+        return changed;
     }
 
     public static boolean changesDescriptors(long buffer, long layout, ReferenceList<Object> values) {
@@ -76,9 +88,19 @@ public final class VulkanDynamicState {
         return endDescriptors(layout, count);
     }
 
+    /** Unlike {@code changesViewport}, only reads the state, so a caller can check it before building the struct. */
+    public static boolean hasViewport(long buffer, float x, float y, float width, float height, float minDepth, float maxDepth) {
+        return buffer == commandBuffer && viewportSet && x == viewportX && y == viewportY && width == viewportWidth
+            && height == viewportHeight && minDepth == viewportMinDepth && maxDepth == viewportMaxDepth;
+    }
+
+    /** Unlike {@code changesScissor}, only reads the state, so a caller can check it before building the struct. */
+    public static boolean hasScissor(long buffer, int x, int y, int width, int height) {
+        return buffer == commandBuffer && scissorSet && x == scissorX && y == scissorY && width == scissorWidth && height == scissorHeight;
+    }
+
     public static boolean changesViewport(long buffer, float x, float y, float width, float height, float minDepth, float maxDepth) {
-        if (buffer == commandBuffer && viewportSet && x == viewportX && y == viewportY && width == viewportWidth
-            && height == viewportHeight && minDepth == viewportMinDepth && maxDepth == viewportMaxDepth) {
+        if (hasViewport(buffer, x, y, width, height, minDepth, maxDepth)) {
             return false;
         }
         track(buffer);
@@ -93,7 +115,7 @@ public final class VulkanDynamicState {
     }
 
     public static boolean changesScissor(long buffer, int x, int y, int width, int height) {
-        if (buffer == commandBuffer && scissorSet && x == scissorX && y == scissorY && width == scissorWidth && height == scissorHeight) {
+        if (hasScissor(buffer, x, y, width, height)) {
             return false;
         }
         track(buffer);
@@ -131,7 +153,10 @@ public final class VulkanDynamicState {
     }
 
     public static Object[] setSlot(Object[] slots, String name, Object value) {
-        int slot = slot(name);
+        return setSlot(slots, slot(name), value);
+    }
+
+    public static Object[] setSlot(Object[] slots, int slot, Object value) {
         if (slot >= slots.length) {
             if (value == null) {
                 return slots;
@@ -180,6 +205,7 @@ public final class VulkanDynamicState {
                 descriptors = new Object[count];
             }
         }
+        changedDescriptors = sameDescriptors ? 0L : -1L;
     }
 
     private static boolean descriptor(int index, int count, Object value) {
@@ -187,18 +213,22 @@ public final class VulkanDynamicState {
             Arrays.fill(descriptors, 0, count, null);
             descriptorLayout = 0L;
             descriptorCount = -1;
+            changedDescriptors = -1L;
             return false;
         }
         if (!sameDescriptors || !descriptors[index].equals(value)) {
-            sameDescriptors = false;
+            changedDescriptors |= 1L << index;
             descriptors[index] = value;
         }
         return true;
     }
 
     private static boolean endDescriptors(long layout, int count) {
-        if (sameDescriptors) {
+        if (changedDescriptors == 0L) {
             return false;
+        }
+        if (count > Long.SIZE) {
+            changedDescriptors = -1L;
         }
         descriptorLayout = layout;
         descriptorCount = count;

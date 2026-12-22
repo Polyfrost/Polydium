@@ -24,6 +24,7 @@ import org.lwjgl.system.MemoryStack;
 import org.lwjgl.vulkan.VkCommandBuffer;
 import org.objectweb.asm.Opcodes;
 import org.polyfrost.polydium.client.perf.VulkanDescriptorWrites;
+import org.polyfrost.polydium.client.perf.VulkanDynamicState;
 import org.polyfrost.polydium.client.perf.VulkanLegacyRendering;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -83,10 +84,15 @@ public abstract class MixinVulkanDescriptorWrite {
         }
         List<VulkanBindGroupLayout.Entry> entries = pipeline.layout().entries();
         ^///?}
+        long changed = VulkanDynamicState.takeChangedDescriptors();
         int count = entries.size();
+        int written = 0;
         try (MemoryStack stack = MemoryStack.stackPush()) {
             long writes = VulkanDescriptorWrites.writes(stack, count);
             for (int index = 0; index < count; index++) {
+                if ((changed >>> index & 1L) == 0L) {
+                    continue;
+                }
                 //? if >= 26.3 {
                 BindGroupLayout.UniformDescription entry = entries.get(index);
                 UniformType type = entry.type();
@@ -94,7 +100,7 @@ public abstract class MixinVulkanDescriptorWrite {
                 if (value == null) {
                     return false;
                 }
-                long write = VulkanDescriptorWrites.write(writes, index);
+                long write = VulkanDescriptorWrites.write(writes, written++, index);
                 if (type == UniformType.UNIFORM_BUFFER) {
                     VulkanDescriptorWrites.uniformBuffer(stack, write, (GpuBufferSlice) value);
                 } else if (type == UniformType.COMBINED_IMAGE_SAMPLER) {
@@ -110,7 +116,7 @@ public abstract class MixinVulkanDescriptorWrite {
                 if (value == null) {
                     return false;
                 }
-                long write = VulkanDescriptorWrites.write(writes, index);
+                long write = VulkanDescriptorWrites.write(writes, written++, index);
                 if (type == VulkanBindGroupLayout.VulkanBindGroupEntryType.UNIFORM_BUFFER) {
                     VulkanDescriptorWrites.uniformBuffer(stack, write, (GpuBufferSlice) value);
                 } else if (type == VulkanBindGroupLayout.VulkanBindGroupEntryType.SAMPLED_IMAGE) {
@@ -121,7 +127,7 @@ public abstract class MixinVulkanDescriptorWrite {
                 }
                 ^///?}
             }
-            VulkanDescriptorWrites.push(this.commandBuffer, pipeline.pipelineLayout(), count, writes);
+            VulkanDescriptorWrites.push(this.commandBuffer, pipeline.pipelineLayout(), written, writes);
         }
         this.anyDescriptorDirty = false;
         return true;
