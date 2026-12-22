@@ -23,3 +23,19 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanRenderBacken
  import org.polyfrost.polydium.iris.Iris;
  import org.polyfrost.polydium.iris.backend.ComputePipeline;
  import org.polyfrost.polydium.iris.backend.GraphicsShader;
+@@ -135,6 +135,15 @@ public class VulkanRenderBackend implements RenderBackend {
+ 		this.synchronization.sync(stage, reads, writes);
+ 	}
+ 
++	// Vanilla commands bring their own barriers, so without a pack they only need separating from earlier Iris commands
++	public void syncVanilla(long stage, long reads, long writes) {
++		if (Iris.isPackInUseQuick()) {
++			this.synchronization.sync(stage, reads, writes);
++		} else {
++			this.synchronization.suspend();
++		}
++	}
++
+ 	@Override
+ 	public void generateMipmaps(GpuTexture texture, boolean linear) {
+ 		if (texture.getMipLevels() <= 1) {
