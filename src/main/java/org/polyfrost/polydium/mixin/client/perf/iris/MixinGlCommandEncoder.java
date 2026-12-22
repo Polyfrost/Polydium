@@ -16,6 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.Collection;
 import net.irisshaders.iris.Iris;
 import net.irisshaders.iris.vertices.ImmediateState;
+import org.polyfrost.polydium.compat.PaddedDrawBuffers;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(targets = "com.mojang.renderpearl.backend.opengl.GlCommandEncoder", priority = 1500)
@@ -78,7 +79,7 @@ public class MixinGlCommandEncoder {
             polydium$drawBuffersSet = true;
         }
 
-        original.call(buffers);
+        PaddedDrawBuffers.drawBuffers(buffers, original);
     }
 
     @Inject(method = "createRenderPass", at = @At("HEAD"))

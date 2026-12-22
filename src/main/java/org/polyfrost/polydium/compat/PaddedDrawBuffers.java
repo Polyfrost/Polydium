@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.compat;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import org.lwjgl.opengl.GL20C;
 import org.lwjgl.system.MemoryUtil;
 
 /**
@@ -35,5 +37,16 @@ public final class PaddedDrawBuffers {
             MemoryUtil.memPutInt(address + (long) i * Integer.BYTES, buffers[i]);
         MemoryUtil.memSet(address + (long) buffers.length * Integer.BYTES, 0, (long) (CAPACITY - buffers.length) * Integer.BYTES);
         return address;
+    }
+
+    /**
+     * Runs {@code glDrawBuffers} with the padded list. Render thread only.
+     */
+    public static void drawBuffers(int[] buffers, Operation<Void> original) {
+        long padded = fill(buffers);
+        if (padded == 0L)
+            original.call((Object) buffers);
+        else
+            GL20C.nglDrawBuffers(buffers.length, padded);
     }
 }

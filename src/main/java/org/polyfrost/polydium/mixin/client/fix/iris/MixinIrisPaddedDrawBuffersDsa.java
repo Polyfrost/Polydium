@@ -1,6 +1,5 @@
 package org.polyfrost.polydium.mixin.client.fix.iris;
 
-//? if >= 26.3 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import org.lwjgl.opengl.ARBDirectStateAccess;
@@ -19,4 +18,3 @@ public abstract class MixinIrisPaddedDrawBuffersDsa {
             ARBDirectStateAccess.nglNamedFramebufferDrawBuffers(framebuffer, buffers.length, padded);
     }
 }
-//?}
