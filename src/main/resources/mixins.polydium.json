@@ -840,10 +840,6 @@
     //"client.perf.opengl.MixinGlColorReadBuffer",
     //? if >= 26.3
     "client.perf.opengl.MixinGlNvidiaBufferStorage",
-    //? if >= 26.3
-    "client.perf.opengl.MixinGlIntelMutableBuffers",
-    //? if >= 26.2 && < 26.3
-    //"client.perf.opengl.MixinGlIntelMutableBuffersLegacy",
     //? if >= 1.21.11
     "client.perf.opengl.MixinGlLazyFramebufferUnbind",
     //? if >= 26.2 && < 26.3
@@ -1201,6 +1197,8 @@
     "client.perf.punchy.MixinPunchyMixOptionCache",
     "client.perf.punchy.MixinPunchySlimeCheckCache",
     "client.fix.MixinMovingPistonFullBlock",
+    //? if >= 26.2
+    "client.fix.MixinBitmapGlyphIntelUpload",
     "client.fix.MixinVehicleRiderTeleport",
     //? if >= 1.21.10
     "client.fix.MixinMouseToggleRestore",
