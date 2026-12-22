@@ -12,7 +12,10 @@ public final class HotbarSwapKeys {
     }
 
     public static boolean keepsMouse(Minecraft minecraft, KeyEvent event) {
-        if (!(minecraft.gui.screen() instanceof AbstractContainerScreen<?>) || !minecraft.getLastInputType().isMouse()) {
+        if (!(minecraft.gui.screen() instanceof AbstractContainerScreen<?> screen) || !minecraft.getLastInputType().isMouse()) {
+            return false;
+        }
+        if (screen.isInputCaptured() || !screen.getMenu().getCarried().isEmpty()) {
             return false;
         }
         Options options = minecraft.options;

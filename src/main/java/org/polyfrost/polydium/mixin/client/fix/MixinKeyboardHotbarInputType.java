@@ -1,7 +1,7 @@
 package org.polyfrost.polydium.mixin.client.fix;
 
 //? if >= 26.4 {
-import com.llamalad7.mixinextras.injector.WrapWithCondition;
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import net.minecraft.client.InputType;
 import net.minecraft.client.KeyboardHandler;
 import net.minecraft.client.Minecraft;
