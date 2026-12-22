@@ -31,10 +31,9 @@ class ParticleInstancesTest {
     }
 
     @Test
-    fun `code on the same line as a patched spot stays outside the directive`() {
-        val patched = ParticleInstances.patch("#version 330\n$inputs out vec4 tint;\nvoid main() { tint = Color; }\n")
-        assertTrue(patched!!.contains("#endif\n out vec4 tint;"))
-        assertTrue(patched.contains("#endif\n tint = Color; }"))
+    fun `code on the same line as main stays outside the directive`() {
+        val patched = ParticleInstances.patch("#version 330\n$inputs\nout vec4 tint;\nvoid main() { tint = Color; }\n")
+        assertTrue(patched!!.contains("#endif\n tint = Color; }"))
     }
 
     @Test

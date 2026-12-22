@@ -124,7 +124,7 @@ public final class ParticleInstances {
             patched.append("in ").append(INSTANCE_INPUTS[i]).append(";\n");
         }
         return patched.append(PLACE_CORNER)
-            .append("#else\n").append(inputs.group()).append("\n#endif\n")
+            .append("#else\n").append(inputs.group()).append("\n#endif")
             .append(source, inputs.end(), main)
             .append("\n#ifdef ").append(DEFINE).append("\n    polydium_placeCorner();\n#endif\n")
             .append(source, main, source.length())
