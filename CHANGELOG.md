@@ -3,7 +3,7 @@
 - Less CPU and GPU work per visible player, name tag and armor layer
 - Vulkan draws on Minecraft 1.21.11 to 26.3 only send the data that changed on drivers with push descriptors, and render passes are cheaper on 1.21.11 and 26.1
 - Sodium terrain on Vulkan no longer rescans chunks that did not change
-- Faster see-through block sorting with Sodium on Minecraft 1.21.1 to 26.1
+- Faster sorting of see-through entity and item parts with Sodium on Minecraft 1.21.1 to 26.1
 - Faster cached text
 - The vignette is not drawn while it is invisible
 - Less GPU work on Minecraft 26.4 when no boat is in view

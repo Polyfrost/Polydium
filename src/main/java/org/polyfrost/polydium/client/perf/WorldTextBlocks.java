@@ -60,7 +60,6 @@ public final class WorldTextBlocks {
     private static final ArrayList<Run> captured = new ArrayList<>();
     private static int capturedInts;
     private static long lastDrop = -DROP_INTERVAL;
-    private static int generation;
     private static ByteBufferBuilder scratch;
     private static Class<?> visitorType;
     private static boolean unavailable;
@@ -92,11 +91,6 @@ public final class WorldTextBlocks {
         }
         if (state == UNSUPPORTED) {
             return false;
-        }
-        int current = FontGeneration.get();
-        if (current != generation) {
-            generation = current;
-            clear();
         }
         for (Run run : (Run[]) state) {
             visitor.acceptEffect(run);
