@@ -9,11 +9,6 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
-/**
- * Sodium Extra freezes a sprite by not ticking it, but only a tick clears vanilla's dirty flag, so a frozen sprite would be
- * redrawn with the same pixels on every atlas upload. Every tick moves the frame or sub frame, so an unchanged position means
- * the atlas already holds the result.
- */
 @Mixin(SpriteContents.AnimationState.class)
 public abstract class MixinSettledSpriteState implements SettledSprite {
     @Shadow

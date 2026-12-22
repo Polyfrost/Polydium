@@ -15,7 +15,6 @@ public abstract class MixinSettledSpriteAtlas {
     @Shadow
     private List<SpriteContents.AnimationState> animatedTexturesStates;
 
-    // needsToDraw is asked once per mip level, so positions are only recorded after the last one
     @WrapMethod(method = "uploadAnimationFrames")
     private void polydium$settleDrawnSprites(Operation<Void> original) {
         original.call();

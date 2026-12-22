@@ -1,3 +1,6 @@
+## Unreleased changes
+- Fixed animated textures turned off in Sodium Extra being redrawn every tick on Minecraft 1.21.11 and newer
+
 ## 1.5.0
 - Added support for Iris shader packs on Vulkan on Minecraft 1.21.11, 26.1 and 26.2 (needs Iris installed)
 - Added a one-time popup and a "Try Vulkan" button in the shader menu for shader users on OpenGL
