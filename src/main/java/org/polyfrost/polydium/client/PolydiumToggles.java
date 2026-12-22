@@ -64,6 +64,13 @@ public class PolydiumToggles {
     public static int framesInFlight = 2;
     @Switch(title = "Lock-free Dynamic Light Reads", description = "Lets chunk meshing read LambDynamicLights' light sources without taking its shared lock for every block, falling back to the lock only when the sources changed during the read.")
     public static boolean dynamicLightOptimisticRead = true;
+    @Switch(title = "Skip Empty Dynamic Light Lookups", description = "Answers LambDynamicLights' lookups with no light right away while there is no light source anywhere.")
+    public static boolean dynamicLightEmptySkip = true;
+    @Switch(title = "Fast Angle Wrapping", description = "Wraps angles that are within one turn without the slow remainder vanilla uses, with exactly the same result.")
+    public static boolean angleWrapFastPath = true;
+    //? if >= 1.21.10
+    @Switch(title = "Idle Entity Texture and Model Features", description = "Skips the work ETF and EMF do for each vanilla mob while no loaded resource pack or setting of theirs can change it.")
+    public static boolean etfIdle = true;
     @Switch(title = "Spread Light Updates", description = "Spreads ScalableLux's client light updates over a few frames instead of doing a whole burst of block changes in one frame, and keeps them out of frames that also ran a game tick.")
     public static boolean clientLightBudget = true;
     @Switch(title = "Mark Loaded Chunks Dirty Once", description = "Stops ScalableLux from marking a newly loaded chunk's sections for a rebuild several times over; the chunk is still marked once, as in vanilla.")
