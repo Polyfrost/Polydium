@@ -221,8 +221,9 @@ public abstract class MixinAutoVulkan {
 
     @Inject(method = "<init>", at = @At("TAIL"))
     private void polydium$undoFailedVulkan(CallbackInfo ci) {
-        if (PolydiumMixinPlugin.SODIUM_BLOCKS_VULKAN) {
-            EarlyVulkan.retrySodiumBlockedFailure();
+        if (PolydiumMixinPlugin.VULKAN_BLOCKERS != null) {
+            if (PolydiumMixinPlugin.SODIUM_BLOCKS_VULKAN)
+                EarlyVulkan.retrySodiumBlockedFailure();
             return;
         }
         if (!EarlyVulkan.switchPending())

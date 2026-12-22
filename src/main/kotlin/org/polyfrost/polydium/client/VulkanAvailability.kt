@@ -8,8 +8,8 @@ import net.minecraft.network.chat.Component
 import com.mojang.renderpearl.backend.vulkan.VulkanBackend
 //?} else
 /*import org.polyfrost.polydium.vulkan.VulkanBackend*/
-//? if < 26.1
-/*import org.polyfrost.polydium.compat.Mods*/
+//? if < 26.2
+/*import org.polyfrost.polydium.mixin.PolydiumMixinPlugin*/
 
 object VulkanAvailability {
     private var checked = false
@@ -24,10 +24,9 @@ object VulkanAvailability {
     // exists: creating a Vulkan instance under a current GL context can break that context on some drivers
     @JvmStatic fun probe(): String? {
         if (!checked) {
-            //? if < 26.1 {
-            /*// CatLean's 1.21.11 build drives GlRenderPass internals directly, so it crashes on Vulkan
-            if (Mods.loaded("catlean")) {
-                record("CatLean only supports OpenGL")
+            //? if < 26.2 {
+            /*if (PolydiumMixinPlugin.VULKAN_BLOCKERS != null) {
+                record("incompatible with ${PolydiumMixinPlugin.VULKAN_BLOCKERS}")
                 return unavailableReason
             }
             *///?}
@@ -45,6 +44,11 @@ object VulkanAvailability {
     @JvmStatic fun available(): Boolean = checked && unavailableReason == null
 
     @JvmStatic fun unavailableLine(): Component? {
+        //? if < 26.2 {
+        /*val blockers = PolydiumMixinPlugin.VULKAN_BLOCKERS
+        if (blockers != null)
+            return Component.translatable("options.graphicsApi.tooltip.vulkanBlocked", blockers).withStyle(ChatFormatting.RED)
+        *///?}
         val reason = unavailableReason ?: return null
         return Component.translatable("options.graphicsApi.tooltip.vulkanUnavailable", reason).withStyle(ChatFormatting.RED)
     }

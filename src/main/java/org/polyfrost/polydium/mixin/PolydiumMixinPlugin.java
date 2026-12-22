@@ -145,8 +145,7 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
             Map.entry("ImmediateDrawRing", new String[]{"vulkanmod"}),
             Map.entry("OutlineScissor", new String[]{"vulkanmod"}),
             Map.entry("SinglePassTextShadow", new String[]{"caxton"}),
-            Map.entry("VulkanBackendList", new String[]{"vulkanmod", "modernui", "longview", "photonics", "physicsmod"}),
-            Map.entry("GraphicsApiOption", new String[]{"vulkanmod", "modernui", "longview", "photonics", "physicsmod"}),
+            Map.entry("GraphicsApiOption", new String[]{"vulkanmod"}),
             Map.entry("HideReloadOverlay", new String[]{"forcecloseworldloadingscreen", "rrls"}),
             Map.entry("FpsLimit", new String[]{"sodiumfpscapfix", "not-enough-fps"}),
             Map.entry("WaitMeter", new String[]{"vulkanmod"}),
@@ -167,10 +166,32 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
     private static final String[] OPT_IN = {"UnfocusedFullscreenThrottle"};
 
     @SuppressWarnings("UnusedVariable") // only read on some Minecraft versions
-    private static boolean sodiumVulkanWarned;
+    private static boolean vulkanBlockedWarned;
 
     //? if >= 1.21.11 && < 26.2 {
     /*public static final boolean SODIUM_BLOCKS_VULKAN = !SODIUM_VERSION.isEmpty() && !SODIUM_V08 && !SODIUM_PERF;
+
+    public static final @Nullable String VULKAN_BLOCKERS = vulkanBlockers();
+
+    private static @Nullable String vulkanBlockers() {
+        List<String> names = new ArrayList<>();
+        for (String id : new String[]{"vulkanmod", "modernui", "longview", "photonics", "physicsmod", "distanthorizons", "catlean"}) {
+            FabricLoader.getInstance().getModContainer(id).map(mod -> mod.getMetadata()).ifPresent(mod -> {
+                boolean blocks = switch (id) {
+                    case "modernui" -> !Mods.modernUiSupportsPolydiumVulkan();
+                    case "distanthorizons" -> mod.getVersion().getFriendlyString().startsWith("2.");
+                    // CatLean's 1.21.11 build drives GlRenderPass internals directly, so it crashes on Vulkan
+                    case "catlean" -> GL_TEXTURE.startsWith("net/");
+                    default -> true;
+                };
+                if (blocks)
+                    names.add(mod.getName());
+            });
+        }
+        if (SODIUM_BLOCKS_VULKAN)
+            names.add("Sodium " + SODIUM_VERSION);
+        return names.isEmpty() ? null : String.join(", ", names);
+    }
     *///?}
 
     private static boolean vulkanBackend() {
@@ -178,11 +199,11 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
             return false;
         //? if >= 1.21.11 && < 26.2 {
         /*// Before vulkanAtStartup, which would count an unclean OpenGL start here as a failed Vulkan start
-        if (SODIUM_BLOCKS_VULKAN) {
-            if (!sodiumVulkanWarned) {
-                sodiumVulkanWarned = true;
+        if (VULKAN_BLOCKERS != null) {
+            if (!vulkanBlockedWarned) {
+                vulkanBlockedWarned = true;
                 if (contains(ENABLED, "VulkanBackendList") || "vulkan".equals(EarlyVulkan.graphicsApi()))
-                    LoggerFactory.getLogger("polydium/vulkan").warn("Sodium {} has no Vulkan support in Polydium, staying on OpenGL. Update Sodium to use Vulkan", SODIUM_VERSION);
+                    LoggerFactory.getLogger("polydium/vulkan").warn("Vulkan doesn't work with {}, staying on OpenGL. Update or remove it to use Vulkan", VULKAN_BLOCKERS);
             }
             return false;
         }
@@ -252,10 +273,6 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
     }
 
     public static boolean standsDown(String mixinClassName) {
-        if ((mixinClassName.contains("VulkanBackendList") || mixinClassName.contains("GraphicsApiOption")) && FabricLoader.getInstance().getModContainer("distanthorizons")
-                .map(mod -> mod.getMetadata().getVersion().getFriendlyString().startsWith("2.")).orElse(false))
-            return true;
-
         if (mixinClassName.contains("PresentThread") && Mods.loaded("slipstream") && System.getProperty("os.name", "").startsWith("Mac"))
             return true;
 
@@ -268,10 +285,6 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
 
             for (String mod : entry.getValue()) {
                 if (Mods.loaded(mod)) {
-                    if (mod.equals("modernui")
-                            && (entry.getKey().equals("VulkanBackendList") || entry.getKey().equals("GraphicsApiOption"))
-                            && Mods.modernUiSupportsPolydiumVulkan())
-                        continue;
                     LoggerFactory.getLogger("polydium/perf").debug("{} stands down: {} is loaded", mixinClassName, mod);
                     return true;
                 }
@@ -680,6 +693,9 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
         if (mixinClassName.endsWith("MixinVulkanBackendListImGui") && !Mods.loaded("flashback") && !Mods.loaded("axiom"))
             return false;
 
+        if (mixinClassName.endsWith(".MixinGraphicsApiOptionSodium") && SODIUM_VERSION.startsWith("0.9.1"))
+            return true;
+
         if (mixinClassName.startsWith(SODIUM_VULKAN_PACKAGE))
             return SODIUM_V08 ? !Arrays.asList(SODIUM_VULKAN_09_ONLY).contains(mixinClassName.substring(SODIUM_VULKAN_PACKAGE.length()))
                     : SODIUM_PERF && !mixinClassName.contains("Sodium08");
@@ -730,7 +746,7 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
         if (!isDisabled("LocalRefHoister") && Mods.loaded("sodium"))
             MixinInternals.registerExtension(new LocalRefHoister());
         //? if >= 1.21.11 && < 26.2 {
-        /*if (vulkanBackend() && !standsDown("VulkanBackendList") && Mods.loaded("iris"))
+        /*if (vulkanBackend() && Mods.loaded("iris"))
             IrisVulkanGate.apply();
         *///?}
     }
