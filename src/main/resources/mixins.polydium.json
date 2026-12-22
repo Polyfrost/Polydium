@@ -256,6 +256,12 @@
     "client.perf.ParticleGroupAccessor",
     //? if >= 1.21.10
     "client.perf.MixinQuadParticleParallelExtract",
+    //? if >= 1.21.11
+    "client.perf.MixinParticleExtractJoin",
+    //? if >= 1.21.11
+    "client.perf.MixinParticleExtractJoinEngine",
+    //? if >= 1.21.11
+    "client.perf.MixinParticleExtractJoinGroup",
     //? if >= 1.21.10
     "client.perf.MixinParticleFastExtract",
     //? if >= 26.2

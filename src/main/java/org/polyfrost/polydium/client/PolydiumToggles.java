@@ -76,6 +76,12 @@ public class PolydiumToggles {
     //? if >= 1.21.10
     @Switch(title = "Parallel Particle Extraction", description = "Collects large particle groups for drawing on several threads.")
     public static boolean particleParallelExtract = true;
+    //? if >= 1.21.11
+    @Switch(title = "Sliced Particle Extraction", description = "Hands each Parallel Particle Extraction thread its share of particles as a range of one bulk copy instead of adding them one by one.")
+    public static boolean particleExtractSlices = true;
+    //? if >= 1.21.11
+    @Switch(title = "Overlapped Particle Extraction", description = "Lets Parallel Particle Extraction's threads keep extracting while the frame's other work goes on, joining them before the particles are submitted for drawing.")
+    public static boolean particleExtractOverlap = true;
     @Switch(title = "Direct Model Part Rendering", description = "Renders an entity model's child parts directly instead of through each part's full render call.")
     public static boolean modelFastChildren = true;
     //? if >= 26.2
