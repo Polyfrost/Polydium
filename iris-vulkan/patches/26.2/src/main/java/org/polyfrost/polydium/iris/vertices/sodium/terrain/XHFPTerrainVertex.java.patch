@@ -1,0 +1,14 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/vertices/sodium/terrain/XHFPTerrainVertex.java b/src/main/java/org/polyfrost/polydium/iris/vertices/sodium/terrain/XHFPTerrainVertex.java
+--- a/src/main/java/org/polyfrost/polydium/iris/vertices/sodium/terrain/XHFPTerrainVertex.java
++++ b/src/main/java/org/polyfrost/polydium/iris/vertices/sodium/terrain/XHFPTerrainVertex.java
+@@ -79,8 +79,8 @@ public class XHFPTerrainVertex implements ChunkVertexEncoder {
+ 	}
+ 
+ 	private static int encodeLight(int light) {
+-		int sky = Math.clamp(light >>> 16 & 255, 0, 240);
+-		int block = Math.clamp(light >>> 0 & 255, 0, 240);
++		int sky = Mth.clamp(light >>> 16 & 255, 0, 240);
++		int block = Mth.clamp(light >>> 0 & 255, 0, 240);
+ 		return block << 0 | sky << 8;
+ 	}
+ 

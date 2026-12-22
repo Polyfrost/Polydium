@@ -1,0 +1,23 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/texture/TextureAtlasAccessor.java b/src/main/java/org/polyfrost/polydium/iris/mixin/texture/TextureAtlasAccessor.java
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/texture/TextureAtlasAccessor.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/texture/TextureAtlasAccessor.java
+@@ -6,6 +6,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+ import net.minecraft.resources.Identifier;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.gen.Accessor;
++import org.spongepowered.asm.mixin.gen.Invoker;
+ 
+ import java.util.List;
+ import java.util.Map;
+@@ -21,9 +22,9 @@ public interface TextureAtlasAccessor {
+ 	@Accessor("maxMipLevel")
+ 	int getMaxLevel();
+ 
+-	@Accessor("width")
++	@Invoker("getWidth")
+ 	int callGetWidth();
+ 
+-	@Accessor("height")
++	@Invoker("getHeight")
+ 	int callGetHeight();
+ }

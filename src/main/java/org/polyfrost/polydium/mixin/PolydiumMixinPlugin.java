@@ -37,9 +37,15 @@ import org.polyfrost.polydium.early.EarlyVulkanPreLaunch;
 import org.polyfrost.polydium.early.LocalRefHoister;
 import org.polyfrost.polydium.early.LunarGuard;
 import org.polyfrost.polydium.early.OperationInliner;
-//? if >= 1.21.11 && < 26.2
+//? if >= 1.21.11 && < 26.3
 /*import org.polyfrost.polydium.vulkan.IrisVulkanGate;*/
 import org.slf4j.LoggerFactory;
+//? if sodium && >= 26.3 {
+import net.caffeinemc.mods.sodium.client.data.config.MixinConfig;
+import net.caffeinemc.mods.sodium.mixin.MixinOption;
+
+import java.io.File;
+//?}
 
 //? if = 26.2 {
 /*import java.nio.file.Files;
@@ -230,7 +236,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         return false;
     }
 
-    private static boolean standsDown(String mixinClassName) {
+    public static boolean standsDown(String mixinClassName) {
         if ((mixinClassName.contains("VulkanBackendList") || mixinClassName.contains("GraphicsApiOption")) && FabricLoader.getInstance().getModContainer("distanthorizons")
                 .map(mod -> mod.getMetadata().getVersion().getFriendlyString().startsWith("2.")).orElse(false))
             return true;
@@ -302,6 +308,18 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             /*Map.entry("SkinTextureNoPackProbe", new String[]{"TextureManagerAccessor", "HttpTextureAccessor"})
             *///?}
     );
+
+    private static final String SODIUM_ENTITY_CULL = SODIUM_PERF_PACKAGE + "MixinSodiumEntityCull";
+    //? if sodium && >= 26.3 {
+    public static final boolean SODIUM_ENTITY_CULL_SWAP = SODIUM_PERF && !isDisabled(SODIUM_ENTITY_CULL) && sodiumMixinEnabled("features.render.entity.cull.EntityRendererMixin");
+
+    // Honours sodium-mixins.properties and other mods' sodium:options, so a cull the user turned off stays off.
+    private static boolean sodiumMixinEnabled(String mixin) {
+        MixinOption option = MixinConfig.load(new File("./config/sodium-mixins.properties")).getEffectiveOptionForMixin(mixin);
+        return option != null && option.isEnabled();
+    }
+    //?} else
+    /*public static final boolean SODIUM_ENTITY_CULL_SWAP = false;*/
 
     public static boolean isDisabled(String mixinClassName) {
         if (contains(DISABLED, mixinClassName))
@@ -499,7 +517,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         if ((mixinClassName.endsWith(".MixinExpandedCylindricalGate") || mixinClassName.endsWith(".MixinSodiumExtraAnimationLookup")) && !Mods.loaded("sodium-extra"))
             return false;
 
-        if (mixinClassName.endsWith(".MixinTierTaggerModeCache") && !Mods.loaded("tiertagger") && !Mods.loaded("tier-tagger"))
+        if (mixinClassName.contains(".perf.tiertagger.") && !Mods.loaded("tiertagger") && !Mods.loaded("tier-tagger"))
             return false;
 
         if (mixinClassName.contains(".perf.shieldstatus.") && !Mods.loaded("shieldstatus"))
@@ -545,6 +563,9 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.contains(".compat.cwb.") && !Mods.loaded("cwb"))
             return false;
 
+        if (mixinClassName.endsWith(".MixinFlashbackEmptyScissor") && !Mods.loadedBefore("flashback", "0.43.7"))
+            return false;
+
         if (mixinClassName.endsWith(".MixinReplayEntityTickets") && !Mods.loaded("flashback"))
             return false;
 
@@ -577,6 +598,12 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         if ((mixinClassName.endsWith("MixinIrisUppercasePaths") || mixinClassName.endsWith("MixinIrisForeignProgramBind") || mixinClassName.contains(".MixinIrisVkOnly")) && !Mods.loaded("iris"))
             return false;
 
+        //? if >= 26.3 && < 26.4 {
+        /*if (mixinClassName.contains(".MixinIrisVkProtection") && (!Mods.loaded("iris")
+                || PolydiumMixinPlugin.class.getClassLoader().getResource("net/irisshaders/iris/vulkan/IrisVKProtection.class") != null))
+            return false;
+        *///?}
+
         if (mixinClassName.endsWith("MixinBlocksParallelCache") && Mods.loaded("modernfix")
                 && PolydiumMixinPlugin.class.getClassLoader().getResource("org/embeddedt/modernfix/common/mixin/perf/reduce_blockstate_cache_rebuilds/BlocksMixin.class") != null)
             return false;
@@ -601,6 +628,9 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
 
         if (mixinClassName.endsWith(".MixinSodiumVisibleChunkCount"))
             return Mods.loaded("sodium");
+
+        if (mixinClassName.equals(SODIUM_ENTITY_CULL))
+            return SODIUM_ENTITY_CULL_SWAP;
 
         if (!mixinClassName.startsWith(SODIUM_PERF_PACKAGE))
             return true;
@@ -642,6 +672,9 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
                 .anyMatch(line -> line.startsWith("preferredGraphicsBackend:") && line.toLowerCase(Locale.ROOT).contains("vulkan"));
             MixinService.getService().getClassProvider().findClass("net.irisshaders.iris.mixin.IrisMixinPlugin", true)
                 .getField("usingVulkan").setBoolean(null, vulkan);
+            // the nested polydium-iris-vulkan mod takes over, so stock Iris's Vulkan placeholders must not apply
+            if (vulkan && IrisVulkanGate.PORT)
+                IrisVulkanGate.apply();
         } catch (ClassNotFoundException ignored) {
         } catch (Throwable t) {
             LoggerFactory.getLogger("polydium/perf").warn("Couldn't sync Iris graphics backend", t);

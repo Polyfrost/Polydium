@@ -1,0 +1,29 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/gui/MixinGui.java b/src/main/java/org/polyfrost/polydium/iris/mixin/gui/MixinGui.java
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/gui/MixinGui.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/gui/MixinGui.java
+@@ -3,6 +3,7 @@ package org.polyfrost.polydium.iris.mixin.gui;
+ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+ import org.polyfrost.polydium.iris.gui.screen.HudHideable;
++import net.minecraft.client.DeltaTracker;
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.gui.GuiGraphicsExtractor;
+ import net.minecraft.client.gui.Hud;
+@@ -18,7 +19,7 @@ public class MixinGui {
+ 	private Minecraft minecraft;
+ 
+ 	@WrapMethod(method = "extractRenderState")
+-	public void iris$handleHudHidingScreens(GuiGraphicsExtractor graphics, Operation<Void> original) {
++	public void iris$handleHudHidingScreens(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, Operation<Void> original) {
+ 		Screen screen = this.minecraft.gui.screen();
+ 
+ 		if (screen instanceof HudHideable) {
+@@ -26,7 +27,7 @@ public class MixinGui {
+ 		}
+ 
+ 
+-		original.call(graphics);
++		original.call(graphics, deltaTracker);
+ 
+ 	}
+ }
