@@ -31,6 +31,7 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 import org.spongepowered.asm.service.MixinService;
 
 import org.polyfrost.polydium.compat.Mods;
+import org.polyfrost.polydium.compat.RespackoptsWatcherSwap;
 import org.polyfrost.polydium.early.EarlyVulkan;
 //? if >= 1.21.11
 import org.polyfrost.polydium.early.EarlyVulkanPreLaunch;
@@ -491,6 +492,9 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             return false;
 
         if (mixinClassName.contains(".compat.mountopacity.") && (!Mods.loaded("mountopacity") || Mods.loadedBefore("mountopacity", "1.1.0") || !Mods.loadedBefore("mountopacity", "1.2.6")))
+            return false;
+
+        if (mixinClassName.contains(".compat.respackopts.") && !RespackoptsWatcherSwap.ACTIVE)
             return false;
 
         if (mixinClassName.contains(".perf.ixeris.") && !Mods.loaded("ixeris"))
