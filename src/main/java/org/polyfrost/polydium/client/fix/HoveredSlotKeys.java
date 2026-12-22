@@ -9,14 +9,27 @@ import net.minecraft.client.input.KeyEvent;
 import org.polyfrost.polydium.mixin.client.fix.AbstractContainerScreenAccessor;
 
 public final class HoveredSlotKeys {
+    private static int heldKey;
+
     private HoveredSlotKeys() {
     }
 
-    public static boolean keepsMouse(Minecraft minecraft, KeyEvent event, boolean released) {
+    public static void press(Minecraft minecraft, KeyEvent event) {
+        heldKey = actsOnHoveredSlot(minecraft, event) ? event.key() : 0;
+    }
+
+    public static boolean isHeld(KeyEvent event) {
+        return heldKey != 0 && event.key() == heldKey;
+    }
+
+    private static boolean actsOnHoveredSlot(Minecraft minecraft, KeyEvent event) {
         if (!(minecraft.gui.screen() instanceof AbstractContainerScreen<?> screen) || !minecraft.getLastInputType().isMouse()) {
             return false;
         }
-        if (!released && (screen.isInputCaptured() || !screen.getMenu().getCarried().isEmpty() || ((AbstractContainerScreenAccessor) screen).polydium$getHoveredSlot() == null)) {
+        if (screen.isInputCaptured() || !screen.getMenu().getCarried().isEmpty()) {
+            return false;
+        }
+        if (((AbstractContainerScreenAccessor) screen).polydium$getHoveredSlot() == null) {
             return false;
         }
         Options options = minecraft.options;
