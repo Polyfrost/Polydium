@@ -246,12 +246,25 @@
     "client.perf.iris.MixinHandRenderer",
     //? if iris
     "client.perf.iris.MixinIrisReloadWithoutPack",
+    //? if iris && >= 1.21.11
+    "client.perf.iris.MixinShaderPackScreenVulkan",
     //? if iris
     "client.perf.iris.MixinIrisTimeUniforms",
-    //? if iris && >= 26.3
+    //? if iris && >= 1.21.11 && < 26.4
+    //"client.perf.iris.MixinIrisPipelineLayouts",
+    //? if iris && >= 1.21.11
     "client.perf.iris.MixinIrisVulkanRawCommands",
     //? if iris && >= 26.3
     "client.perf.iris.MixinIrisShaderSourceLocale",
+    //? if iris && >= 26.3 && < 26.4 {
+    /*"client.perf.iris.MixinIrisAmdPipelineLibraries",
+    "client.perf.iris.MixinIrisTerrainShaderPhases",
+    "client.perf.iris.MixinIrisVkProtectionCrash",
+    "client.perf.iris.MixinIrisVkProtectionReset",
+    "client.perf.iris.MixinIrisVkProtectionStart",
+    "client.perf.iris.MixinIrisWrappedTypeBatching",
+    "client.perf.iris.PreparedRenderTypeNameAccessor",
+    *///?}
     //? if iris && = 26.2 {
     /*"client.perf.iris.MixinIrisVkOnlyApi",
     "client.perf.iris.MixinIrisVkOnlyApiConfig",
@@ -419,6 +432,7 @@
     "client.perf.sodium.vulkan.MixinVulkanStagingBuffer",
     "client.perf.vulkan.backport.MixinMinecraftPresentThreadBackport",
     "client.perf.vulkan.backport.MixinVulkanBackendListAsyncParticles",
+    "client.perf.vulkan.backport.MixinVulkanBackendListDhRenderApi",
     "client.perf.vulkan.backport.MixinVulkanBackendListDistantHorizons",
     "client.perf.vulkan.backport.MixinVulkanBackendListFlashbackExport",
     "client.perf.vulkan.backport.MixinVulkanBackendListGlState",
@@ -648,6 +662,8 @@
     "client.perf.dh.MixinDhGlMetaRenderer",
     //? if >= 1.21.10
     "client.perf.dh.MixinDhGlShader",
+    //? if >= 1.21.11 && < 26.3
+    //"client.perf.dh.MixinDhIrisMultiBackend",
     //? if sodium
     "client.perf.sodium.MixinSectionCopyCacheCleanup",
     //? if sodium
@@ -1047,6 +1063,7 @@
     "client.perf.wwaypoints.MixinEssentialSharingContextResolver",
     "client.perf.punchy.MixinPunchyBlacklistCache",
     "client.perf.tiertagger.MixinTierTaggerModeCache",
+    "client.perf.tiertagger.MixinTierTaggerKeepMode",
     //? if >= 1.21.8
     "client.perf.shieldstatus.MixinShieldStatusIdentityCheck",
     //? if >= 1.21.8
@@ -1062,6 +1079,8 @@
     "client.compat.flashback.MixinReplayMissingTags",
     //? if >= 26.2 && < 26.4
     //"client.compat.flashback.MixinFlashbackEmptyScissor",
+    //? if >= 26.2
+    "client.compat.gnetum.MixinGnetumHandDepth",
     "client.compat.cwb.MixinCwbWindowedName",
     //? if >= 26.2
     "client.compat.cwb.MixinCwbVulkanBorderlessInstance",

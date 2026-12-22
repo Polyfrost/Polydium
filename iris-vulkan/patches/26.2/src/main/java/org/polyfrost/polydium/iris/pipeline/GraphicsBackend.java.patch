@@ -1,0 +1,11 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/GraphicsBackend.java b/src/main/java/org/polyfrost/polydium/iris/pipeline/GraphicsBackend.java
+--- a/src/main/java/org/polyfrost/polydium/iris/pipeline/GraphicsBackend.java
++++ b/src/main/java/org/polyfrost/polydium/iris/pipeline/GraphicsBackend.java
+@@ -1,6 +1,6 @@
+ package org.polyfrost.polydium.iris.pipeline;
+ 
+-import com.mojang.renderpearl.api.device.GpuDevice;
++import com.mojang.blaze3d.systems.GpuDevice;
+ 
+ public enum GraphicsBackend {
+ 	OPENGL,

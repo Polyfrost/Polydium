@@ -23,6 +23,7 @@ import org.lwjgl.vulkan.VkCommandBuffer;
 import org.lwjgl.vulkan.VkRenderingInfo;
 import org.polyfrost.polydium.client.perf.VulkanLegacyRendering;
 *///?}
+import org.polyfrost.polydium.client.perf.IrisShaders;
 import org.polyfrost.polydium.client.perf.VulkanDeferral;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -129,6 +130,16 @@ public abstract class MixinVulkanDeferral implements VulkanDeferral.Host {
     }
 
     @Override
+    public void polydium$endSuspendedPass() {
+        this.polydium$deferral.endSuspendedPass();
+    }
+
+    @Override
+    public void polydium$forgetOpenPass() {
+        this.polydium$deferral.forgetOpenPass();
+    }
+
+    @Override
     public void polydium$submitRenderPass() {
         ((VulkanCommandEncoder) (Object) this).submitRenderPass();
     }
@@ -172,7 +183,7 @@ public abstract class MixinVulkanDeferral implements VulkanDeferral.Host {
 
     @WrapWithCondition(method = {"clearColorTexture", "clearDepthTexture", "clearColorAndDepthTextures(Lcom/mojang/renderpearl/api/textures/GpuTexture;Lorg/joml/Vector4fc;Lcom/mojang/renderpearl/api/textures/GpuTexture;D)V"}, at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/vulkan/VulkanCommandEncoder;memoryBarrier(Lorg/lwjgl/system/MemoryStack;)V"))
     private boolean polydium$deferClearBarrier(VulkanCommandEncoder encoder, MemoryStack stack) {
-        return false;
+        return IrisShaders.packInUse();
     }
 
     @Inject(method = {"writeToTexture", "copyBufferToTexture", "copyTextureToBuffer"}, at = @At("HEAD"))
