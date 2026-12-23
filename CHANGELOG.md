@@ -1,5 +1,6 @@
 ## Unreleased
 - Faster rendering of many mobs on Minecraft 26.2 and newer: their models stay on the GPU, and only one small matrix per body part is sent each frame
+- Fixed a crash on Vulkan on Minecraft 1.21.11 and newer when a mod adds a chat message from another thread, such as Simple Voice Chat when it can't open a microphone
 
 ## 1.5.0
 - Added support for Iris shader packs on Vulkan on Minecraft 1.21.11, 26.1 and 26.2 (needs Iris installed)
