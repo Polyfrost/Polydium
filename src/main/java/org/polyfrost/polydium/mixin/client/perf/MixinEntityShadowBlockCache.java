@@ -34,7 +34,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(/*? if >= 1.21.10 {*/EntityRenderer/*?} else {*//*EntityRenderDispatcher*//*?}*/.class)
 public class MixinEntityShadowBlockCache {
     //? if >= 1.21.10 {
-    @AllowInjector.OriginalCall(reason = "Runs for every block under every entity each frame; no known mod hooks it")
+    @AllowInjector.OriginalCall(reason = "Replaces the lookups that this repeats for every block under every entity each frame")
     @WrapMethod(method = "extractShadowPiece")
     private void polydium$inline$cachedShadowPiece(EntityRenderState state, Level level, float pow, BlockPos.MutableBlockPos pos, ChunkAccess chunk, Operation<Void> original) {
         if (!RenderSystem.isOnRenderThread()) {
