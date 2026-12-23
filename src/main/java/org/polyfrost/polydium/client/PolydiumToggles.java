@@ -78,6 +78,9 @@ public class PolydiumToggles {
     public static boolean particleParallelExtract = true;
     @Switch(title = "Direct Model Part Rendering", description = "Renders an entity model's child parts directly instead of through each part's full render call.")
     public static boolean modelFastChildren = true;
+    //? if >= 26.2
+    @Switch(title = "Mob Model Instancing", description = "Keeps mob models on the GPU and sends one small matrix per body part each frame instead of every vertex. Mobs with translucent, glinting or custom layers are drawn as before.")
+    public static boolean modelInstancing = true;
     @Switch(title = "Synced Data Copies", description = "Reads entity flags, custom names and display view ranges from plain copies instead of the synced entity data table.")
     public static boolean syncedDataCopies = true;
     @Switch(title = "Parallel Block State Caches", description = "Builds the shape and light caches of all block states on all cores at startup.")
