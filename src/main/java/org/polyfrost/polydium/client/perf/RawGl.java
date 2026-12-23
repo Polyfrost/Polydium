@@ -50,8 +50,8 @@ import java.util.Set;
 import java.util.function.IntFunction;
 
 // Mods written for OpenGL call LWJGL's bindings directly, which aborts the JVM when no context is current. The render
-// thread gets capabilities made of stubs instead: a few queries are answered from the Vulkan device and every other
-// function returns 0.
+// thread gets capabilities made of stubs instead: a few queries are answered from the Vulkan device, glBlendColor sets
+// the Vulkan blend constants and every other function returns 0.
 public final class RawGl {
     private static final Logger LOGGER = LoggerFactory.getLogger("polydium/vulkan");
     private static final StackWalker WALKER = StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE);
