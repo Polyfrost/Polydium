@@ -1094,6 +1094,10 @@
     "client.compat.mountopacity.MixinMountOpacityAlpha",
     //? if < 26.3
     //"client.compat.polytone.MixinPolytoneFluidExtraModifiers",
+    //? if >= 26.1
+    "client.compat.registry.MixinServerRegistryContext",
+    //? if >= 26.1
+    "client.compat.registry.MixinSkipMissingComponent",
     "client.compat.flashback.MixinReplayUI",
     "client.compat.flashback.BlockableEventLoopAccessor",
     "client.compat.flashback.MixinReplayServerDrainTasks",
