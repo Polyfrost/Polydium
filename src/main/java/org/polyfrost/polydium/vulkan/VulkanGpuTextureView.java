@@ -6,6 +6,7 @@ import org.lwjgl.system.MemoryStack;
 import org.lwjgl.vulkan.VK12;
 import org.lwjgl.vulkan.VkImageSubresourceRange;
 import org.lwjgl.vulkan.VkImageViewCreateInfo;
+import org.polyfrost.polydium.client.perf.VulkanHeapHandles;
 
 public class VulkanGpuTextureView extends GpuTextureView implements Destroyable {
   private final VulkanDevice device;
@@ -61,6 +62,7 @@ public class VulkanGpuTextureView extends GpuTextureView implements Destroyable 
   public void close() {
     if (!this.closed) {
       this.closed = true;
+      VulkanHeapHandles.closed(this.vkImageView);
       this.device.createCommandEncoder().queueForDestroy(this);
       this.texture().removeViews();
     }

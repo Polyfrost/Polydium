@@ -254,8 +254,14 @@
     //"client.perf.iris.MixinIrisPipelineLayouts",
     //? if iris && >= 1.21.11
     "client.perf.iris.MixinIrisVulkanRawCommands",
-    //? if iris && >= 26.3
+    //? if iris && >= 26.3 {
     "client.perf.iris.MixinIrisHeapStaleViews",
+    "client.perf.iris.MixinIrisImageClose",
+    //?}
+    //? if iris && >= 26.2 {
+    "client.perf.iris.MixinVulkanSamplerClose",
+    "client.perf.iris.MixinVulkanViewClose",
+    //?}
     //? if iris && >= 26.3
     "client.perf.iris.MixinIrisShaderSourceLocale",
     //? if iris && >= 26.3 && < 26.4 {

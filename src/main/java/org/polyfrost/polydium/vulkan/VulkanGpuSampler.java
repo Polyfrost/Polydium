@@ -8,6 +8,7 @@ import java.util.OptionalDouble;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.vulkan.VK12;
 import org.lwjgl.vulkan.VkSamplerCreateInfo;
+import org.polyfrost.polydium.client.perf.VulkanHeapHandles;
 
 public class VulkanGpuSampler extends GpuSampler implements Destroyable {
   private final long vkSampler;
@@ -78,6 +79,7 @@ public class VulkanGpuSampler extends GpuSampler implements Destroyable {
   public void close() {
     if (!this.closed) {
       this.closed = true;
+      VulkanHeapHandles.closed(this.vkSampler);
       this.device.createCommandEncoder().queueForDestroy(this);
     }
   }
