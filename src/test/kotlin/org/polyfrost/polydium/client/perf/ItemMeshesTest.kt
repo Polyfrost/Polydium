@@ -29,6 +29,7 @@ import org.junit.jupiter.api.Test
 import org.polyfrost.polydium.client.PolydiumToggles
 import java.nio.ByteOrder
 import java.util.List as JavaList
+import java.util.function.BooleanSupplier
 
 class ItemMeshesTest {
     companion object {
@@ -141,6 +142,7 @@ class ItemMeshesTest {
     @AfterEach
     fun reset() {
         ItemMeshes.closed = false
+        ModelInstancing.shaderPackInUse = BooleanSupplier { false }
         PolydiumToggles.itemMeshes = true
     }
 
@@ -166,6 +168,18 @@ class ItemMeshesTest {
         assertEquals(listOf(false), settled { stack { listOf(part(mutable)) } })
         val sheared = PoseStack().apply { last().pose().m10(0.5F) }
         assertEquals(listOf(false), settled { stack { listOf(part(sword, pose = sheared)) } })
+    }
+
+    @Test
+    fun `a shader pack that starts after the frame began keeps every item`() {
+        val items = { stack { listOf(part(sword)) } }
+        assertEquals(listOf(true), settled(items))
+        assertEquals(listOf(false), drawn {
+            ModelInstancing.shaderPackInUse = BooleanSupplier { true }
+            items()
+        })
+        ModelInstancing.shaderPackInUse = BooleanSupplier { false }
+        assertEquals(listOf(true), drawn(more = items))
     }
 
     @Test

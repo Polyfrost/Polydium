@@ -166,7 +166,7 @@ public final class ItemMeshes {
             }
         }
         store.sweep(frame);
-        everything = IrisShaders.packInUse() ? "shader pack in use" : shaderPack != null ? shaderPack : itemMixin.isEmpty() ? null : itemMixin;
+        everything = ModelInstancing.shaderPackInUse.getAsBoolean() ? ModelInstancing.SHADER_PACK : shaderPack != null ? shaderPack : itemMixin.isEmpty() ? null : itemMixin;
     }
 
     public static ItemMeshFrame newFrame() {
@@ -209,6 +209,10 @@ public final class ItemMeshes {
     }
 
     public static void beginStack(int layers) {
+        // Asked again here: Iris may start its pack only as the level starts to render
+        if (on && everything == null && ModelInstancing.shaderPackInUse.getAsBoolean()) {
+            everything = ModelInstancing.SHADER_PACK;
+        }
         // Once the report is out there is no reason left to look at items that all take the old path
         if (!on || everything != null && reported) {
             return;

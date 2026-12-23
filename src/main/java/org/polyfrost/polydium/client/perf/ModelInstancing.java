@@ -42,6 +42,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.LongSupplier;
 import java.util.function.Predicate;
@@ -69,6 +70,7 @@ public final class ModelInstancing {
     private static final long REPORT_NANOS = 10_000_000_000L;
     private static final int REPORTED_REASONS = 5;
 
+    static final String SHADER_PACK = "shader pack in use";
     private static final String TOO_FEW = "fewer than " + MIN_MOBS + " mobs";
     private static final String[] SHADERS = {"shaders/core/entity.vsh", "shaders/core/entity.fsh"};
     // Xaero's only watches the one mob it draws for a radar icon, too few to be instanced
@@ -142,6 +144,7 @@ public final class ModelInstancing {
     static Predicate<RenderPipeline> compiler = InstancedPipelines::compiles;
     static Consumer<InstancedModel> uploader = InstancedModel::upload;
     static LongSupplier clock = System::nanoTime;
+    static BooleanSupplier shaderPackInUse = IrisShaders::packInUse;
 
     private static boolean on;
     private static boolean failed;
@@ -214,7 +217,7 @@ public final class ModelInstancing {
         }
         // Going by the last frame, so that a few mobs never compile a pipeline or upload a mesh
         String few = seen < MIN_MOBS ? TOO_FEW : null;
-        everything = IrisShaders.packInUse() ? "shader pack in use" : shaderPack != null ? shaderPack : modelMixin.isEmpty() ? few : modelMixin;
+        everything = shaderPackInUse.getAsBoolean() ? SHADER_PACK : shaderPack != null ? shaderPack : modelMixin.isEmpty() ? few : modelMixin;
     }
 
     public static void resourcesReloaded() {
@@ -264,14 +267,14 @@ public final class ModelInstancing {
         return null;
     }
 
-    // Another mod's hooks in ModelPart would not run on this path; empty if there are none we don't know
+    // Another mod's hooks in these classes would not run on this path; empty if there are none we don't know
     static String modelMixin() {
-        for (Class<?> type : new Class<?>[]{ModelPart.class, ModelPart.Cube.class}) {
+        for (Class<?> type : new Class<?>[]{Model.class, ModelPart.class, ModelPart.Cube.class}) {
             for (Method method : type.getDeclaredMethods()) {
                 MixinMerged merged = method.getAnnotation(MixinMerged.class);
                 if (merged != null && !isKnown(merged.mixin()) && !DirectVertexBuffers.harmless(merged.mixin(), method)) {
                     LOGGER.info("Mobs are not drawn from GPU meshes: {} is modified by {}", type.getSimpleName(), merged.mixin());
-                    return "model parts modified by " + merged.mixin();
+                    return "models modified by " + merged.mixin();
                 }
             }
         }
@@ -297,6 +300,10 @@ public final class ModelInstancing {
     public static void beginEntity(EntityRenderState state) {
         if (state instanceof LivingEntityRenderState) {
             mobsSeen++;
+        }
+        // Asked again here: Iris may start its pack only as the level starts to render
+        if (on && everything == null && shaderPackInUse.getAsBoolean()) {
+            everything = SHADER_PACK;
         }
         // Once the report is out there is no reason left to look at mobs that all take the old path
         if (!on || everything != null && reported) {
