@@ -17,8 +17,6 @@ public class MixinEntityStateHolder implements EntityStateReuse.Holder {
     private int polydium$reusedStatePass;
     @Unique
     private Object polydium$etfState;
-    @Unique
-    private byte polydium$etfIdleKind;
 
     @Override
     public EntityRenderState polydium$reusedState() {
@@ -50,16 +48,6 @@ public class MixinEntityStateHolder implements EntityStateReuse.Holder {
     @Override
     public void polydium$setEtfState(Object state) {
         this.polydium$etfState = state;
-    }
-
-    @Override
-    public byte polydium$etfIdleKind() {
-        return this.polydium$etfIdleKind;
-    }
-
-    @Override
-    public void polydium$setEtfIdleKind(byte kind) {
-        this.polydium$etfIdleKind = kind;
     }
 }
 //?}

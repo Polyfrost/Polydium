@@ -145,8 +145,6 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             Map.entry("WaitMeter", new String[]{"vulkanmod"}),
             Map.entry("GlIndirectLegacy", new String[]{"voxy"}),
             Map.entry("TransformSharedDefaults", new String[]{"zakoopt"}),
-            // These replace the sky or draw more with the sun and moon
-            Map.entry("SunMoonCull", new String[]{"atmospherics", "nuit", "cirrus", "optiboxes", "vitrail", "immersivevfx"}),
             // Iris begins its own render passes from the descriptor it passed in, so a clear folded into the load op never runs and its shadow map keeps stale depth
             //? if = 26.3
             //Map.entry("VulkanDeferral", new String[]{"iris"}),
@@ -286,14 +284,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             Map.entry("IrisShadowOutlineDrop", new String[]{"BufferSourceAccessor", "OutlineBufferSourceAccessor"}),
             Map.entry("SpriteMipUpscale", new String[]{"SpriteContentsAccessor", "SpriteContentsUpscale"}),
             Map.entry("ItemModelUpscale", new String[]{"SpriteContentsUpscale"}),
-            Map.entry("ItemMeshes", new String[]{"MixinItemMeshesDraw", "MixinItemMeshesPart", "MixinItemMeshesPrepare", "MixinItemMeshesRenderer", "MixinItemMeshesStack", "MixinModelInstancingFrame", "MixinModelInstancingDispatcher", "MixinModelInstancingEntity", "ModelInstancingGroupAccessor"}),
             Map.entry("BobbySkyFog", new String[]{"BobbySkyFogUpdate"}),
-            // The uniform's location is read through the accessor.
-            Map.entry("RgssFarSkipUniform", new String[]{"GlUniformIndexAccessor"}),
-            // Without the delete hook a deleted framebuffer's id could be cleared in after reuse.
-            Map.entry("MixinGlPassDepthClear", new String[]{"MixinGlPassDepthClearDelete"}),
-            // The present framebuffer is made through the invoker.
-            Map.entry("MixinGlPresentCachedFbo", new String[]{"DirectStateAccessFboInvoker"}),
             //? if >= 26.3 && < 26.4
             //Map.entry("DeferredSky", new String[]{"SkyRendererAccessor"}),
             //? if < 1.21.10 {
@@ -306,7 +297,6 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             Map.entry("GlIndirectTerrainPrepare", new String[]{"GlIndirectTerrainBatch"}),
             Map.entry("GlIndirectTerrainQueue", new String[]{"GlIndirectTerrainPrepare", "GlIndirectTerrainBatch", "GlRenderPassIrisTessellation"}),
             Map.entry("CullTreeRelease", new String[]{"CullTaskTreePool"}),
-            Map.entry("VignetteSkip", new String[]{"VignetteSkipReload"}),
             Map.entry("OitlessRenderTypeFallback", new String[]{"RenderTypeSetupAccessor", "RenderSetupOitAccessor"}),
             Map.entry("VulkanDeferral", new String[]{"VulkanSampledAttachment", "VulkanBlitLayout", "VulkanTextureViewsAccessor"}),
             Map.entry("VulkanInitCommandBuffer", new String[]{"VulkanInitCommandBufferSubmission", "VulkanLazyTransientStageAccessor"}),
@@ -362,31 +352,6 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         }
 
         return false;
-    }
-
-    // What these mixins shadow: a missing @Shadow member would crash the game, whatever require says
-    public static final String[] ETF_IDLE_MOUNT_MEMBERS = {"static stateStack Ljava/util/Deque;", "static renderLayerModifyStack Ljava/util/Deque;", "static currentModelPartDepth I"};
-    public static final String[] EMPTY_LOOKUP_MEMBERS = {"getLastEntryCount ()I"};
-
-    private static boolean targetHas(String targetClassName, String mixinClassName, String[] members) {
-        try {
-            if (hasMembers(xaeroNode(targetClassName), members))
-                return true;
-        } catch (Exception ignored) {
-        }
-
-        LoggerFactory.getLogger("polydium/perf").debug("{} stands down: {} has changed", mixinClassName, targetClassName);
-        return false;
-    }
-
-    /** Whether the class itself declares every one of these, each written as "[static ]name descriptor". */
-    public static boolean hasMembers(ClassNode target, String... members) {
-        Set<String> declared = new HashSet<>();
-        for (FieldNode field : target.fields)
-            declared.add(((field.access & Opcodes.ACC_STATIC) != 0 ? "static " : "") + field.name + " " + field.desc);
-        for (MethodNode method : target.methods)
-            declared.add(((method.access & Opcodes.ACC_STATIC) != 0 ? "static " : "") + method.name + " " + method.desc);
-        return declared.containsAll(Arrays.asList(members));
     }
 
     private static boolean xaeroCompatible(String targetClassName, String mixinClassName) {
@@ -532,12 +497,6 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             return false;
 
         if (mixinClassName.endsWith(".MixinDynamicLightOptimisticRead") && !Mods.loaded("lambdynlights"))
-            return false;
-
-        if (mixinClassName.endsWith(".MixinEtfIdleMount") && !targetHas(targetClassName, mixinClassName, ETF_IDLE_MOUNT_MEMBERS))
-            return false;
-
-        if (mixinClassName.endsWith(".MixinDynamicLightEmptyLookup") && (!Mods.loaded("lambdynlights") || !targetHas(targetClassName, mixinClassName, EMPTY_LOOKUP_MEMBERS)))
             return false;
 
         if (mixinClassName.endsWith(".MixinLightSourceSetRemove") && !Mods.loaded("lambdynlights"))

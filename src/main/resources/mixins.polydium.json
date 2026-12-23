@@ -113,16 +113,6 @@
     "client.perf.MixinSamplerContextCacheRelease",
     "client.perf.XoroshiroPositionalFactoryAccessor",
     //? if >= 26.2
-    "client.perf.MixinItemMeshesDraw",
-    //? if >= 26.2
-    "client.perf.MixinItemMeshesPart",
-    //? if >= 26.2
-    "client.perf.MixinItemMeshesPrepare",
-    //? if >= 26.2
-    "client.perf.MixinItemMeshesRenderer",
-    //? if >= 26.2
-    "client.perf.MixinItemMeshesStack",
-    //? if >= 26.2
     "client.perf.MixinModelInstancingDispatcher",
     //? if >= 26.2
     "client.perf.MixinModelInstancingDraw",
@@ -210,7 +200,6 @@
     //? if >= 26.2
     "client.perf.MixinRenderTypeEquality",
     "client.perf.MixinSoundListenerThrottle",
-    "client.perf.MixinAngleWrapFastPath",
     //? if >= 1.21.10
     "client.perf.MixinSubmitCollectionReuse",
     //? if >= 1.21.10
@@ -221,8 +210,6 @@
     "client.perf.MixinEtfSubmitDataPool",
     //? if >= 1.21.10
     "client.perf.etf.MixinEtfSubmitDataMap",
-    //? if >= 1.21.10
-    "client.perf.etf.MixinEtfIdleMount",
     "client.perf.emf.MixinEmfTypeStringCache",
     //? if >= 1.21.2
     "client.perf.MixinTransitionRefHolder",
@@ -247,10 +234,6 @@
     //? if >= 1.21.8 && < 26.2
     //"client.perf.MixinTransformSharedDefaults",
     "client.perf.MixinTranslationTemplateCache",
-    //? if >= 1.21.11
-    "client.perf.MixinVignetteSkip",
-    //? if >= 1.21.11
-    "client.perf.MixinVignetteSkipReload",
     "client.perf.MixinTranslucentSortCentroids",
     //? if >= 1.21.10 && < 26.2
     //"client.perf.MixinTranslucentModelSortKeys",
@@ -263,12 +246,6 @@
     "client.perf.ParticleGroupAccessor",
     //? if >= 1.21.10
     "client.perf.MixinQuadParticleParallelExtract",
-    //? if >= 1.21.11
-    "client.perf.MixinParticleExtractJoin",
-    //? if >= 1.21.11
-    "client.perf.MixinParticleExtractJoinEngine",
-    //? if >= 1.21.11
-    "client.perf.MixinParticleExtractJoinGroup",
     //? if >= 1.21.10
     "client.perf.MixinParticleFastExtract",
     //? if >= 26.2
@@ -337,8 +314,6 @@
     "client.perf.skyboxify.MixinEventManager",
     "client.perf.skyboxify.MixinSkyboxManager",
     "client.perf.skyboxify.MixinSkyFeatureRenderer",
-    //? if >= 1.21.11
-    "client.perf.skyboxify.MixinSunMoonCullSkybox",
     //? if xaerominimap && < 1.21.6
     //"client.perf.xaero.MixinMinimapFBORenderer",
     //? if xaerominimap && >= 1.21.6
@@ -427,12 +402,6 @@
     "client.perf.sodium.MixinTranslucentSortSmall",
     //? if sodium && >= 1.21.11
     "client.perf.sodium.MixinTerrainRgssSkip",
-    //? if sodium && >= 1.21.11 && < 26.2
-    //"client.perf.sodium.GlUniformIndexAccessor",
-    //? if sodium && >= 1.21.11 && < 26.2
-    //"client.perf.sodium.MixinRgssFarSkipUniform",
-    //? if sodium && >= 26.1
-    "client.perf.sodium.MixinRgssFarSkipGlobals",
     //? if >= 26.1 && < 26.2
     //"client.perf.vulkan.backport.MixinVulkanBackendList",
     //? if >= 26.1 && < 26.2
@@ -682,9 +651,6 @@
     "client.perf.MixinSkyFarPlane",
     //? if >= 26.3 && < 26.4
     //"client.perf.SkyRendererAccessor",
-    "client.perf.MixinSunMoonCull",
-    //? if >= 1.21.11
-    "client.perf.MixinSunMoonCullProjection",
     //? if >= 1.21.5
     "client.perf.MixinShaderSourcePatch",
     //? if >= 1.21.5
@@ -890,12 +856,6 @@
     //"client.perf.opengl.MixinGlRenderPassDirty",
     //? if >= 1.21.8
     "client.perf.opengl.MixinGlTexBufferCache",
-    //? if >= 1.21.11
-    "client.perf.opengl.DirectStateAccessFboInvoker",
-    //? if >= 1.21.11
-    "client.perf.opengl.MixinGlPresentCachedFbo",
-    //? if >= 1.21.11
-    "client.perf.opengl.MixinGlCombinedFramebufferBind",
     //? if >= 26.2
     "client.perf.opengl.MixinGlFallbackBlockReuse",
     //? if >= 26.3 && < 26.4
@@ -904,10 +864,6 @@
     "client.perf.opengl.MixinGlNvidiaBufferStorage",
     //? if >= 1.21.11
     "client.perf.opengl.MixinGlLazyFramebufferUnbind",
-    //? if >= 1.21.11
-    "client.perf.opengl.MixinGlPassDepthClear",
-    //? if >= 1.21.11
-    "client.perf.opengl.MixinGlPassDepthClearDelete",
     //? if >= 26.2 && < 26.3
     //"client.perf.opengl.MixinVertexArrayLookup",
     //? if >= 1.21.11
@@ -1170,7 +1126,6 @@
     "client.perf.ixeris.MixinIxerisSdlEventReuse",
     "client.perf.gammautils.MixinGammaOptionGate",
     "client.perf.lambdynlights.MixinDynamicLightOptimisticRead",
-    "client.perf.lambdynlights.MixinDynamicLightEmptyLookup",
     "client.perf.lambdynlights.MixinLightSourceSetRemove",
     "client.perf.lambdynlights.MixinLightEntryPosition",
     "client.perf.cullfewerleaves.MixinLeafCullScratchPos",

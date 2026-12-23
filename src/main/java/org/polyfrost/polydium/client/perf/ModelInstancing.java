@@ -133,8 +133,7 @@ public final class ModelInstancing {
     private static final List<Mob> MOBS = new ArrayList<>();
     private static final List<InstancedModel> UPLOADED = new ArrayList<>();
     private static final List<InstancedFrame> FRAMES = new ArrayList<>();
-    // Also takes the buffers of ItemMeshes, so both wait on one fence
-    static final FrameBufferPool<GpuBuffer> BUFFERS = new FrameBufferPool<>(
+    private static final FrameBufferPool<GpuBuffer> BUFFERS = new FrameBufferPool<>(
         size -> RenderSystem.getDevice().createBuffer(() -> "Polydium model instances", GpuBuffer.USAGE_COPY_DST | GpuBuffer.USAGE_VERTEX | GpuBuffer.USAGE_UNIFORM_TEXEL_BUFFER, size),
         () -> RenderSystem.getDevice().createCommandEncoder().createFence());
 
@@ -251,14 +250,10 @@ public final class ModelInstancing {
     }
 
     private static String shaderPack() {
-        return shaderPack("entity", SHADERS);
-    }
-
-    static String shaderPack(String kind, String... shaders) {
-        for (String shader : shaders) {
+        for (String shader : SHADERS) {
             String pack = Minecraft.getInstance().getResourceManager().getResource(Identifier.withDefaultNamespace(shader)).map(Resource::sourcePackId).orElse("nothing");
             if (!pack.equals(BuiltInPackSource.VANILLA_ID)) {
-                return kind + " shader from " + pack;
+                return "entity shader from " + pack;
             }
         }
         return null;
@@ -278,7 +273,7 @@ public final class ModelInstancing {
         return "";
     }
 
-    static boolean isKnown(String mixin) {
+    private static boolean isKnown(String mixin) {
         for (String known : KNOWN_MODEL_MIXINS) {
             if (mixin.startsWith(known)) {
                 return true;
@@ -564,8 +559,7 @@ public final class ModelInstancing {
     }
     *///?}
 
-    // What vanilla sets for the type besides its pipeline and vertices
-    static void bind(PreparedRenderType type, RenderPass renderPass) {
+    private static void drawBatches(InstancedFrame instanced, InstancedFrame.Batch first, PreparedRenderType type, RenderPass renderPass) {
         //? if < 26.4 {
         /*if (type.scissorState().enabled()) {
             renderPass.enableScissor(type.scissorState().x(), type.scissorState().y(), type.scissorState().width(), type.scissorState().height());
@@ -576,10 +570,6 @@ public final class ModelInstancing {
         for (PreparedRenderType.Texture texture : type.textures()) {
             renderPass./*? if >= 26.3 {*/setUniform/*?} else {*//*bindTexture*//*?}*/(texture.name(), texture.textureView(), texture.sampler());
         }
-    }
-
-    private static void drawBatches(InstancedFrame instanced, InstancedFrame.Batch first, PreparedRenderType type, RenderPass renderPass) {
-        bind(type, renderPass);
         renderPass.setUniform(InstancedPipelines.PARTS, instanced.matrixBuffer);
 
         RenderSystem.AutoStorageIndexBuffer indices = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);

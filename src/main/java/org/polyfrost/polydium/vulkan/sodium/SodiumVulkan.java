@@ -48,7 +48,6 @@ import org.lwjgl.system.MemoryUtil;
 import org.lwjgl.system.Pointer;
 import org.lwjgl.vulkan.VkDrawIndexedIndirectCommand;
 import org.lwjgl.vulkan.VkMultiDrawIndexedInfoEXT;
-import org.polyfrost.polydium.client.perf.RgssFarSkip;
 import org.polyfrost.polydium.client.perf.SodiumGlIndirect;
 import org.polyfrost.polydium.mixin.PolydiumMixinPlugin;
 import org.polyfrost.polydium.mixin.client.perf.sodium.vulkan.MixinVulkanChunkRendererInvoker;
@@ -367,7 +366,7 @@ public final class SodiumVulkan {
                 (float) (subTexelOffset - (((1.0D / atlas.sodium$getWidth()) / subTexelPrecision))),
                 (float) (subTexelOffset - (((1.0D / atlas.sodium$getHeight()) / subTexelPrecision))),
                 (float) (1.0 / (Minecraft.getInstance().options.chunkSectionFadeInTime().get() * 1000.0)),
-                RgssFarSkip.flag(Minecraft.getInstance().options.textureFiltering().get() == TextureFilteringMethod.RGSS)
+                Minecraft.getInstance().options.textureFiltering().get() == TextureFilteringMethod.RGSS ? 1 : 0
         ));
     }
 
