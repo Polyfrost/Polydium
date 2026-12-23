@@ -6,6 +6,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.opengl.VertexArrayCache;
 import com.mojang.renderpearl.backend.opengl.GlProgram;
 import com.mojang.renderpearl.backend.opengl.Uniform;
+import org.lwjgl.opengl.GL20C;
 import org.polyfrost.polydium.client.perf.GlPassDirty;
 import org.polyfrost.polydium.client.perf.SodiumGlIndirect;
 import org.polyfrost.polydium.compat.Mods;
@@ -122,11 +123,13 @@ public abstract class MixinGlDrawSetupDedup {
 
     @WrapOperation(method = "trySetup", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL33C;glDrawBuffers([I)V"))
     private void polydium$inline$drawBuffersOnce(int[] buffers, Operation<Void> original) {
-        if (polydium$IRIS) {
-            original.call((Object) buffers);
-        } else if (!polydium$drawBuffersDone) {
+        if (polydium$IRIS || !polydium$drawBuffersDone) {
             polydium$drawBuffersDone = true;
-            PaddedDrawBuffers.drawBuffers(buffers, original);
+            long padded = polydium$IRIS ? 0L : PaddedDrawBuffers.fill(buffers);
+            if (padded == 0L)
+                original.call((Object) buffers);
+            else
+                GL20C.nglDrawBuffers(buffers.length, padded);
         }
     }
 
