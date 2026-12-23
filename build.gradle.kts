@@ -53,9 +53,8 @@ polyfrost {
         property("recommends", recommendsJson)
     }
     publishing {
-        // the Modrinth project also holds Polydium-Legacy's 1.8.9 uploads, which share these names
+        // the Modrinth project also holds Polydium-Legacy's 1.8.9 uploads, which share this name
         displayName = "{version}"
-        versionNumber = "v{version}"
     }
 }
 
