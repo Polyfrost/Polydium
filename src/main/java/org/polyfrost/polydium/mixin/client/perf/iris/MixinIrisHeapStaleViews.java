@@ -29,9 +29,8 @@ public class MixinIrisHeapStaleViews {
 
     @Inject(method = "begin", at = @At("HEAD"), require = 0)
     private void polydium$forgetWrittenHandles(long submission, CallbackInfo ci) {
-        if (this.submission != submission && polydium$closes != VulkanHeapHandles.closes()) {
-            polydium$closes = VulkanHeapHandles.closes();
-            this.written.clear();
+        if (this.submission != submission) {
+            polydium$closes = VulkanHeapHandles.forgetStale(this.written, polydium$closes);
         }
     }
 

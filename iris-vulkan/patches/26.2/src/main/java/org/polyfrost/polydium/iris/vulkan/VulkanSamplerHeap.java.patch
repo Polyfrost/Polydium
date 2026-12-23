@@ -95,18 +95,15 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanSamplerHeap.
  
  		private Frame(long set) {
  			this.set = set;
-@@ -378,6 +382,10 @@ public class VulkanSamplerHeap implements AutoCloseable {
+@@ -378,6 +382,7 @@ public class VulkanSamplerHeap implements AutoCloseable {
  		private void begin(long submission) {
  			if (this.submission == submission) return;
  			this.submission = submission;
-+			if (this.closes != VulkanHeapHandles.closes()) {
-+				this.closes = VulkanHeapHandles.closes();
-+				this.written.clear();
-+			}
++			this.closes = VulkanHeapHandles.forgetStale(this.written, this.closes);
  			this.pending.clear();
  			for (int i = 0; i < buffers.size(); i++) {
  				this.writeBuffer(i, buffers.get(i).get());
-@@ -409,6 +417,7 @@ public class VulkanSamplerHeap implements AutoCloseable {
+@@ -409,6 +414,7 @@ public class VulkanSamplerHeap implements AutoCloseable {
  				this.pending.remove(slot);
  			} else {
  				this.pending.put(slot, write);
