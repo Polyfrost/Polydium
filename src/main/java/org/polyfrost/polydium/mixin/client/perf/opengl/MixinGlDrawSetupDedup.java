@@ -9,6 +9,7 @@ import com.mojang.renderpearl.backend.opengl.Uniform;
 import org.polyfrost.polydium.client.perf.GlPassDirty;
 import org.polyfrost.polydium.client.perf.SodiumGlIndirect;
 import org.polyfrost.polydium.compat.Mods;
+import org.polyfrost.polydium.compat.PaddedDrawBuffers;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -123,7 +124,7 @@ public abstract class MixinGlDrawSetupDedup {
     private void polydium$inline$drawBuffersOnce(int[] buffers, Operation<Void> original) {
         if (polydium$IRIS || !polydium$drawBuffersDone) {
             polydium$drawBuffersDone = true;
-            original.call((Object) buffers);
+            PaddedDrawBuffers.drawBuffers(buffers, original);
         }
     }
 
