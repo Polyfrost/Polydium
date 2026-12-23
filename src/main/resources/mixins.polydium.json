@@ -888,6 +888,10 @@
     //"client.perf.opengl.MixinVertexArrayLookup",
     //? if >= 1.21.11
     "client.perf.opengl.MixinGlMinimizedPresent",
+    //? if >= 26.3
+    "client.fix.MixinAmdGlWindow",
+    //? if >= 26.3
+    "client.fix.MixinAmdGlContext",
     //? if >= 26.2
     "client.perf.vulkan.MixinVulkanCommandEncoderPresentThread",
     //? if >= 26.2
