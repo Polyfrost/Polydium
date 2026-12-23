@@ -1,0 +1,12 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/fantastic/ParticleRenderingPhase.java b/src/main/java/org/polyfrost/polydium/iris/fantastic/ParticleRenderingPhase.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/org/polyfrost/polydium/iris/fantastic/ParticleRenderingPhase.java
+@@ -0,0 +1,7 @@
++package org.polyfrost.polydium.iris.fantastic;
++
++public enum ParticleRenderingPhase {
++	EVERYTHING,
++	OPAQUE,
++	TRANSLUCENT
++}

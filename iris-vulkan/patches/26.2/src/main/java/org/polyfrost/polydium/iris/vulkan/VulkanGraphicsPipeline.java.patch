@@ -1,0 +1,37 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanGraphicsPipeline.java b/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanGraphicsPipeline.java
+--- a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanGraphicsPipeline.java
++++ b/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanGraphicsPipeline.java
+@@ -1,10 +1,10 @@
+ package org.polyfrost.polydium.iris.vulkan;
+ 
+ import com.google.common.hash.HashCode;
+-import com.mojang.renderpearl.api.GpuFormat;
++import com.mojang.blaze3d.GpuFormat;
+ import com.mojang.blaze3d.pipeline.RenderPipeline;
+ import com.mojang.blaze3d.vertex.VertexFormat;
+-import com.mojang.renderpearl.backend.vulkan.VulkanConst;
++import com.mojang.blaze3d.vulkan.VulkanConst;
+ import it.unimi.dsi.fastutil.longs.LongArrayList;
+ import it.unimi.dsi.fastutil.objects.Object2LongAVLTreeMap;
+ import it.unimi.dsi.fastutil.objects.Object2LongMap;
+@@ -379,9 +379,10 @@ public class VulkanGraphicsPipeline implements AutoCloseable {
+ 		private final AtomicInteger references = new AtomicInteger(1);
+ 		private final long pipelineLayout;
+ 
+-		public ShaderLibrary(VulkanShaderCache cache, Map<PatchShaderType, HashCode> sources, VkDevice device, VulkanSamplerHeap heap,
++		public ShaderLibrary(VulkanShaderCache cache, VulkanShaderCache.LibraryKey key, VkDevice device, VulkanSamplerHeap heap,
+ 			Map<PatchShaderType, ByteBuffer> stages, long drawLayout) {
+ 			this.cache = cache;
++			var sources = key.sources();
+ 			var vertex = new EnumMap<PatchShaderType, HashCode>(PatchShaderType.class);
+ 			vertex.putAll(sources);
+ 			vertex.remove(PatchShaderType.FRAGMENT);
+@@ -389,7 +390,7 @@ public class VulkanGraphicsPipeline implements AutoCloseable {
+ 			this.fragmentSources = sources.containsKey(PatchShaderType.FRAGMENT) ? Map.of(PatchShaderType.FRAGMENT,
+ 				sources.get(PatchShaderType.FRAGMENT)) : Map.of();
+ 			this.device = device;
+-			this.drawLayout = heap.drawLayoutKey(drawLayout);
++			this.drawLayout = key.drawLayout();
+ 			this.tessellation = stages.containsKey(PatchShaderType.TESS_CONTROL);
+ 
+ 			try (var stack = MemoryStack.stackPush()) {

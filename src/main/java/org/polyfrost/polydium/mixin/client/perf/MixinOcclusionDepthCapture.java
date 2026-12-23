@@ -15,8 +15,6 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.frontend.FrontendRenderPass;
-import java.util.Optional;
-import java.util.OptionalDouble;
 import net.minecraft.client.renderer.chunk.ChunkSectionsToRender;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import org.polyfrost.polydium.client.perf.GpuWaitMeter;
@@ -25,7 +23,6 @@ import org.polyfrost.polydium.client.perf.MainPassSwap;
 //? if >= 26.4 {
 import com.mojang.renderpearl.api.textures.FilterMode;
 import net.minecraft.client.renderer.LevelTargetBundle;
-import net.minecraft.client.renderer.RenderPassLayouts;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Shadow;
 //?}
@@ -45,7 +42,7 @@ public abstract class MixinOcclusionDepthCapture {
     //? if >= 26.3 {
     @WrapOperation(method = "executeSolid", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/feature/FeatureRenderDispatcher$PreparedFrame;executeSolid(Lcom/mojang/renderpearl/api/commands/RenderPass;)V"))
     private void polydium$captureOpaqueDepth(FeatureRenderDispatcher.PreparedFrame frame, RenderPass pass, Operation<Void> original) {
-        boolean foreign = !(pass instanceof FrontendRenderPass);
+        boolean foreign = !(pass instanceof FrontendRenderPass) && !MainPassSwap.owns(pass);
 
         OcclusionDepth.mainPassForeign(foreign);
 
@@ -66,16 +63,10 @@ public abstract class MixinOcclusionDepthCapture {
         long reopen = System.nanoTime();
 
         //? if >= 26.4 {
-        RenderPass features = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Main", RenderPassLayouts.COLOR_DEPTH, mainTarget.getColorTextureView(), Optional.empty(), mainTarget.getDepthTextureView(), OptionalDouble.empty());
+        RenderPass features = MainPassSwap.reopen(pass, mainTarget, reopened -> reopened.setUniform("WaterMaskSampler", this.targets.waterMask.get().getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST)));
+        //?} else
+        //RenderPass features = MainPassSwap.reopen(pass, mainTarget, null);
 
-        RenderSystem.bindDefaultUniforms(features);
-        features.setUniform("WaterMaskSampler", this.targets.waterMask.get().getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
-        //?} else {
-        /*RenderPass features = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Main", mainTarget.getColorTextureView(), Optional.empty(), mainTarget.getDepthTextureView(), OptionalDouble.empty());
-
-        RenderSystem.bindDefaultUniforms(features);
-        *///?}
-        MainPassSwap.reopened(pass, features);
         GpuWaitMeter.addCullCost(closed - start + System.nanoTime() - reopen);
         original.call(frame, features);
     }

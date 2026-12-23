@@ -37,7 +37,7 @@ public abstract class MixinPreparedTextCache implements PreparedTextCache.Access
     }
 
     @WrapMethod(method = "prepareText(Lnet/minecraft/util/FormattedCharSequence;FFIZZI)Lnet/minecraft/client/gui/Font$PreparedText;")
-    private Font.PreparedText polydium$cachedSequence(FormattedCharSequence text, float x, float y, int color, boolean shadow, boolean includeEmpty, int background, Operation<Font.PreparedText> original) {
+    private Font.PreparedText polydium$inline$cachedSequence(FormattedCharSequence text, float x, float y, int color, boolean shadow, boolean includeEmpty, int background, Operation<Font.PreparedText> original) {
         PreparedTextCache<Font.PreparedText> cache = this.polydium$preparedTextCache;
         PreparedTextCache.Key key = null;
         if (cache != null && RenderSystem.isOnRenderThread() && !CosmeticaCompat.iconPending()) {
@@ -64,7 +64,7 @@ public abstract class MixinPreparedTextCache implements PreparedTextCache.Access
     }
 
     @WrapMethod(method = "prepareText(Ljava/lang/String;FFIZI)Lnet/minecraft/client/gui/Font$PreparedText;")
-    private Font.PreparedText polydium$cachedString(String text, float x, float y, int color, boolean shadow, int background, Operation<Font.PreparedText> original) {
+    private Font.PreparedText polydium$inline$cachedString(String text, float x, float y, int color, boolean shadow, int background, Operation<Font.PreparedText> original) {
         PreparedTextCache<Font.PreparedText> cache = this.polydium$preparedTextCache;
         PreparedTextCache.Key key = null;
         if (cache != null && text != null && RenderSystem.isOnRenderThread() && !Language.getInstance().isDefaultRightToLeft() && !CosmeticaCompat.iconPending()) {
@@ -86,7 +86,7 @@ public abstract class MixinPreparedTextCache implements PreparedTextCache.Access
 
     //? if >= 26.2 {
     @WrapMethod(method = "prepare8xTextOutline")
-    private Font.PreparedText polydium$cachedOutline(FormattedCharSequence text, float x, float y, int outlineColor, Operation<Font.PreparedText> original) {
+    private Font.PreparedText polydium$inline$cachedOutline(FormattedCharSequence text, float x, float y, int outlineColor, Operation<Font.PreparedText> original) {
         PreparedTextCache<Font.PreparedText> cache = this.polydium$preparedTextCache;
         PreparedTextCache.Key key = null;
         if (cache != null && RenderSystem.isOnRenderThread() && !CosmeticaCompat.iconPending()) {

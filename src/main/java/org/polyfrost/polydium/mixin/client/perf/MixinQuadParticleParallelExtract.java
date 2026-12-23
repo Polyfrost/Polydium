@@ -17,15 +17,16 @@ import net.minecraft.client.renderer.state.QuadParticleRenderState;
 *///?}
 import org.polyfrost.polydium.client.PolydiumToggles;
 import org.polyfrost.polydium.client.perf.ParticleParallelExtract;
+import org.polyfrost.polydium.client.perf.ParticleTickOverlap;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 
+import java.util.ArrayDeque;
 import java.util.Arrays;
 import java.util.Queue;
 import java.util.concurrent.ForkJoinPool;
-import java.util.concurrent.ForkJoinTask;
 
 /**
  * Extracts large particle groups on several threads. Each slice of the queue is extracted by a shadow group running the
@@ -58,37 +59,27 @@ public abstract class MixinQuadParticleParallelExtract {
         Queue<Object> particles = ((ParticleGroupAccessor) this).polydium$particles();
         int tasks = ParticleParallelExtract.tasks(particles.size());
         if (this.polydium$isShadow || tasks < 2 || !PolydiumToggles.particleParallelExtract || !RenderSystem.isOnRenderThread()
-                || !ParticleParallelExtract.vanillaOnly(particles)) {
+                || !((Object) this instanceof ParticleTickOverlap.VanillaOnly flagged ? flagged.polydium$vanillaOnly() : ParticleParallelExtract.vanillaOnly(particles))) {
             return original.call(frustum, camera, partialTick);
         }
 
-        QuadParticleGroup[] shadows = this.polydium$shadows(tasks);
-        int perTask = (particles.size() + tasks - 1) / tasks, i = 0;
+        int chunks = ParticleParallelExtract.chunks(particles.size());
+        QuadParticleGroup[] shadows = this.polydium$shadows(chunks);
+        int perChunk = (particles.size() + chunks - 1) / chunks, i = 0;
         for (Object particle : particles) {
-            ((ParticleGroupAccessor) shadows[i++ / perTask]).polydium$particles().add(particle);
+            ((ParticleGroupAccessor) shadows[i++ / perChunk]).polydium$particles().add(particle);
         }
 
+        ParticleParallelExtract.Job job = new ParticleParallelExtract.Job(shadows, chunks, frustum, camera, partialTick);
         ForkJoinPool pool = ParticleParallelExtract.pool();
-        ForkJoinTask<?>[] running = new ForkJoinTask<?>[tasks - 1];
         for (int t = 1; t < tasks; t++) {
-            QuadParticleGroup shadow = shadows[t];
-            running[t - 1] = pool.submit(() -> shadow.extractRenderState(frustum, camera, partialTick));
+            pool.execute(job);
         }
-        Throwable failure = null;
-        try {
-            shadows[0].extractRenderState(frustum, camera, partialTick);
-        } catch (Throwable t) {
-            failure = t;
-        }
-        for (ForkJoinTask<?> task : running) {
-            try {
-                task.join();
-            } catch (Throwable t) {
-                if (failure == null) failure = t;
-            }
-        }
+        job.run();
+        job.await();
+        Throwable failure = job.failure;
 
-        for (int t = 0; t < tasks; t++) {
+        for (int t = 0; t < chunks; t++) {
             ((ParticleGroupAccessor) shadows[t]).polydium$particles().clear();
             if (failure == null) {
                 ParticleParallelExtract.append(this.polydium$state(shadows[t]), this.particleTypeRenderState);
@@ -109,6 +100,7 @@ public abstract class MixinQuadParticleParallelExtract {
             for (int t = had; t < count; t++) {
                 QuadParticleGroup shadow = new QuadParticleGroup(((ParticleGroupAccessor) this).polydium$engine(), this.particleType);
                 ((MixinQuadParticleParallelExtract) (Object) shadow).polydium$isShadow = true;
+                ((ParticleGroupAccessor) shadow).polydium$setParticles(new ArrayDeque<>());
                 shadows[t] = shadow;
             }
             this.polydium$shadows = shadows;

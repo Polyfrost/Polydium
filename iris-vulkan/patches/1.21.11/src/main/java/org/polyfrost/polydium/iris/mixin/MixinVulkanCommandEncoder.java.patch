@@ -1,0 +1,39 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanCommandEncoder.java b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanCommandEncoder.java
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanCommandEncoder.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanCommandEncoder.java
+@@ -8,7 +8,7 @@ import com.mojang.blaze3d.buffers.GpuBuffer;
+ import org.polyfrost.polydium.vulkan.compat.GpuQueryPool;
+ import org.polyfrost.polydium.vulkan.compat.RenderPassDescriptor;
+ import com.mojang.blaze3d.textures.GpuTexture;
+-import com.mojang.blaze3d.systems.RenderPassBackend;
++import org.polyfrost.polydium.vulkan.compat.RenderPassBackend;
+ import org.polyfrost.polydium.vulkan.VulkanCommandEncoder;
+ import org.polyfrost.polydium.vulkan.VulkanDevice;
+ import org.polyfrost.polydium.vulkan.VulkanGpuTextureView;
+@@ -66,7 +66,7 @@ public abstract class MixinVulkanCommandEncoder implements VulkanWorldPassAccess
+ 		}
+ 	}
+ 
+-	@WrapOperation(method = "createRenderPass(Lorg/polyfrost/polydium/vulkan/compat/RenderPassDescriptor;)Lcom/mojang/blaze3d/systems/RenderPassBackend;", at = @At(value = "INVOKE", target = "Lorg/lwjgl/vulkan/KHRDynamicRendering;vkCmdBeginRenderingKHR(Lorg/lwjgl/vulkan/VkCommandBuffer;Lorg/lwjgl/vulkan/VkRenderingInfo;)V"))
++	@WrapOperation(method = "createRenderPass(Lorg/polyfrost/polydium/vulkan/compat/RenderPassDescriptor;)Lorg/polyfrost/polydium/vulkan/compat/RenderPassBackend;", at = @At(value = "INVOKE", target = "Lorg/lwjgl/vulkan/KHRDynamicRendering;vkCmdBeginRenderingKHR(Lorg/lwjgl/vulkan/VkCommandBuffer;Lorg/lwjgl/vulkan/VkRenderingInfo;)V"))
+ 	private void iris$beginRenderPass(VkCommandBuffer command, VkRenderingInfo rendering, Operation<Void> original) {
+ 		if (this.iris$creatingPass == null) {
+ 			original.call(command, rendering);
+@@ -75,7 +75,7 @@ public abstract class MixinVulkanCommandEncoder implements VulkanWorldPassAccess
+ 		}
+ 	}
+ 
+-	@WrapOperation(method = "createRenderPass(Lorg/polyfrost/polydium/vulkan/compat/RenderPassDescriptor;)Lcom/mojang/blaze3d/systems/RenderPassBackend;", at = @At(value = "INVOKE", target = "Lorg/polyfrost/polydium/vulkan/VulkanCommandEncoder;beginLegacyRenderPass(Lorg/lwjgl/system/MemoryStack;Lorg/polyfrost/polydium/vulkan/compat/RenderPassDescriptor;[Lorg/polyfrost/polydium/vulkan/VulkanGpuTextureView;Lorg/polyfrost/polydium/vulkan/compat/RenderPassDescriptor$Attachment;Lorg/lwjgl/vulkan/VkRect2D;II)V"))
++	@WrapOperation(method = "createRenderPass(Lorg/polyfrost/polydium/vulkan/compat/RenderPassDescriptor;)Lorg/polyfrost/polydium/vulkan/compat/RenderPassBackend;", at = @At(value = "INVOKE", target = "Lorg/polyfrost/polydium/vulkan/VulkanCommandEncoder;beginLegacyRenderPass(Lorg/lwjgl/system/MemoryStack;Lorg/polyfrost/polydium/vulkan/compat/RenderPassDescriptor;[Lorg/polyfrost/polydium/vulkan/VulkanGpuTextureView;Lorg/polyfrost/polydium/vulkan/compat/RenderPassDescriptor$Attachment;Lorg/lwjgl/vulkan/VkRect2D;II)V"))
+ 	private void iris$beginLegacyRenderPass(VulkanCommandEncoder encoder, MemoryStack stack, RenderPassDescriptor descriptor,
+ 		VulkanGpuTextureView[] colors, RenderPassDescriptor.Attachment<OptionalDouble> depth, VkRect2D area, int width, int height,
+ 		Operation<Void> original) {
+@@ -93,7 +93,7 @@ public abstract class MixinVulkanCommandEncoder implements VulkanWorldPassAccess
+ 		}
+ 	}
+ 
+-	@Inject(method = "createRenderPass(Lorg/polyfrost/polydium/vulkan/compat/RenderPassDescriptor;)Lcom/mojang/blaze3d/systems/RenderPassBackend;", at = @At("HEAD"))
++	@Inject(method = "createRenderPass(Lorg/polyfrost/polydium/vulkan/compat/RenderPassDescriptor;)Lorg/polyfrost/polydium/vulkan/compat/RenderPassBackend;", at = @At("HEAD"))
+ 	private void iris$prepareRenderPass(RenderPassDescriptor descriptor, CallbackInfoReturnable<RenderPassBackend> cir) {
+ 		if (this.iris$textures == null) {
+ 			return;

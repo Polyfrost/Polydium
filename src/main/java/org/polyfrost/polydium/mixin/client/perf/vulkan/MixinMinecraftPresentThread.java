@@ -12,6 +12,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 //? if < 26.3
 /*import org.lwjgl.glfw.GLFW;*/
+import org.lwjgl.system.Platform;
 import org.objectweb.asm.Opcodes;
 import org.polyfrost.polydium.client.PolydiumToggles;
 import org.polyfrost.polydium.client.perf.FramePath;
@@ -134,7 +135,15 @@ public abstract class MixinMinecraftPresentThread {
     @ModifyExpressionValue(method = "renderFrame", at = @At(value = "FIELD", target = "Lnet/minecraft/client/Minecraft;surfaceIsInvalid:Z", opcode = Opcodes.GETFIELD))
     private boolean polydium$skipDeferredAcquire(boolean invalid) {
         //? if >= 26.3 {
-        if (this.window.isIconified() && !this.polydium$frameAcquiredEarly)
+        boolean hidden = this.window.isIconified() && !this.polydium$frameAcquiredEarly;
+        if (hidden && Platform.get() == Platform.WINDOWS && this.window.isExclusiveFullscreen())
+        //?} else {
+        /*boolean hidden = this.window.isMinimized() && !this.polydium$frameAcquiredEarly;
+        if (hidden && Platform.get() == Platform.WINDOWS && GLFW.glfwGetWindowMonitor(this.window.handle()) != 0L)
+        *///?}
+            ((PresentThread.SwapchainRelease) this.windowSurface).polydium$releaseSwapchain();
+        //? if >= 26.3 {
+        if (hidden)
             return true;
         //?}
         return invalid || this.polydium$acquireDeferred;

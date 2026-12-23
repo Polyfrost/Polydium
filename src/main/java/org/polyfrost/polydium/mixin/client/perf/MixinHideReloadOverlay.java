@@ -78,7 +78,8 @@ public abstract class MixinHideReloadOverlay implements HiddenReloadOverlay {
 
     @Override
     public boolean polydium$passesInput() {
-        return PolydiumToggles.hideReloadOverlay && this.fadeIn && this.fadeOutStart == -1L && this.minecraft.level != null;
+        return PolydiumToggles.hideReloadOverlay && this.fadeIn && this.fadeOutStart == -1L
+                && (this.minecraft.level != null || this.polydium$screen() != null);
     }
 
     @Unique

@@ -10,6 +10,8 @@ public interface GpuSurfaceBackend extends AutoCloseable {
 
   boolean isSuboptimal();
 
+  void releaseSwapchain();
+
   void acquireNextTexture() throws SurfaceException;
 
   void blitFromTexture(CommandEncoderBackend commandEncoder, GpuTextureView textureView);

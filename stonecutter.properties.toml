@@ -1,6 +1,6 @@
 mod.name = "Polydium"
 mod.id = "polydium"
-mod.version = "1.4.40"
+mod.version = "1.5.0"
 mod.group = "org.polyfrost"
 
 deps.fabric_loader = "0.19.5"
@@ -76,14 +76,15 @@ deps.fabric_api = "0.160.3+26.3"
 deps.fabric_loader = "0.20.1"
 deps.sodium = "mc26.3-0.9.3-beta.1-fabric"
 mod.sodium_min = "0.9.2"
-deps.iris = "1.11.7+26.3-fabric"
+deps.iris = "1.12.3+26.3-fabric"
+mod.iris_min = "1.12"
 deps.skyboxify = "LSewIGOo"
 
 ["26.4"]
 mod.mc_compat = ">=26.4-alpha <26.5-alpha"
-mod.mc_releases = ["26.4"]
+mod.mc_releases = ["26.4", "26.4.1"]
 deps.fabric_api = "0.169.2+26.4"
 deps.fabric_loader = "0.20.1"
 deps.sodium = "mc26.4-0.9.4-fabric"
 mod.sodium_min = "0.9.4"
-# Iris has no 26.4 build yet; set deps.iris to turn its compat back on
+deps.iris = "1.12.3+26.4-fabric"
