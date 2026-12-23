@@ -1,7 +1,16 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/samplers/IrisSamplers.java b/src/main/java/org/polyfrost/polydium/iris/samplers/IrisSamplers.java
 --- a/src/main/java/org/polyfrost/polydium/iris/samplers/IrisSamplers.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/samplers/IrisSamplers.java
-@@ -35,7 +35,9 @@ public class IrisSamplers {
+@@ -20,6 +20,8 @@ import org.polyfrost.polydium.iris.shadows.ShadowRenderTargets;
+ import org.polyfrost.polydium.iris.targets.CustomImage;
+ import org.polyfrost.polydium.iris.targets.RenderTargetMipmapState;
+ import org.polyfrost.polydium.iris.targets.RenderTargets;
++import net.minecraft.client.Minecraft;
++import net.minecraft.client.TextureFilteringMethod;
+ import net.minecraft.client.renderer.texture.AbstractTexture;
+ 
+ import java.util.List;
+@@ -35,7 +37,9 @@ public class IrisSamplers {
  	public static final ImmutableSet<Integer> WORLD_RESERVED_TEXTURE_UNITS = ImmutableSet.of(0, 1, 2);
  	public static final ImmutableSet<Integer> SODIUM_RESERVED_TEXTURE_UNITS = ImmutableSet.of(0, 2);
  
@@ -12,3 +21,19 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/samplers/IrisSamplers.jav
  
  	private static final GpuSampler[] terrain = new GpuSampler[16];
  
+@@ -247,6 +251,15 @@ public class IrisSamplers {
+ 		});
+ 	}
+ 
++	/**
++	 * Packs read the block atlas with plain texture lookups. Sodium's sampler can be linear, which only its own terrain shader handles
++	 * without smearing the texels.
++	 */
++	public static GpuSampler getTerrainSampler() {
++		var options = Minecraft.getInstance().options;
++		return getTerrainCache(options.textureFiltering().get() == TextureFilteringMethod.ANISOTROPIC ? options.maxAnisotropyValue() : 1);
++	}
++
+ 	public static GpuSampler getTerrainCache(int i) {
+ 		if (WorldRenderingSettings.INSTANCE.breaksAnisotropy()) {
+ 			i = 1;
