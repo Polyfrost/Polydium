@@ -1,0 +1,83 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanTextureState.java b/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanTextureState.java
+--- a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanTextureState.java
++++ b/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanTextureState.java
+@@ -1,15 +1,16 @@
+ package org.polyfrost.polydium.iris.vulkan;
+ 
+-import com.mojang.renderpearl.api.commands.RenderPassDescriptor;
+-import com.mojang.renderpearl.api.textures.GpuTexture;
+-import com.mojang.renderpearl.api.textures.GpuTextureView;
+-import com.mojang.renderpearl.backend.vulkan.VulkanGpuTexture;
++import com.mojang.blaze3d.systems.RenderPassDescriptor;
++import com.mojang.blaze3d.textures.GpuTexture;
++import com.mojang.blaze3d.textures.GpuTextureView;
++import com.mojang.blaze3d.vulkan.VulkanGpuTexture;
+ import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
+ import org.joml.Vector4f;
+ import org.joml.Vector4fc;
+ 
+ import java.util.ArrayList;
+ import java.util.List;
++import java.util.Optional;
+ 
+ // this system batches clears into the first render pass. Somehow a performance win that is actually notable, even though I was sure it wasn't...
+ public class VulkanTextureState {
+@@ -37,40 +38,44 @@ public class VulkanTextureState {
+ 		if (this.clears.isEmpty()) {
+ 			return descriptor;
+ 		}
+-		var area = descriptor.renderArea();
+-		for (var attachment : descriptor.attachments()) {
+-			var view = attachment.textureView();
+-			if (!view.texture().getFormat().hasColorAspect()) {
++		var area = descriptor.renderArea;
++		for (var attachment : descriptor.colorAttachments()) {
++			if (attachment == null) {
+ 				continue;
+ 			}
++			var view = attachment.textureView();
+ 			if (this.clears.containsKey(((VulkanGpuTexture) view.texture()).vkImage()) && (view.baseMipLevel() != 0 || view.mipLevels() != 1 || area.x() != 0 || area.y() != 0 || area.width() != view.getWidth(0) || area.height() != view.getHeight(0))) {
+ 				this.flush();
+ 				return descriptor;
+ 			}
+ 		}
+-		var attachments = new ArrayList<RenderPassDescriptor.Attachment>(descriptor.attachments().size());
++		var attachments = new ArrayList<RenderPassDescriptor.Attachment<Optional<Vector4fc>>>();
+ 		boolean changed = false;
+-		for (var attachment : descriptor.attachments()) {
+-			var view = attachment.textureView();
+-			if (!view.texture().getFormat().hasColorAspect()) {
+-				attachments.add(attachment);
++		for (var attachment : descriptor.colorAttachments()) {
++			if (attachment == null) {
++				attachments.add(null);
+ 				continue;
+ 			}
+ 
++			var view = attachment.textureView();
+ 			if (view.baseMipLevel() == 0 && view.mipLevels() == 1 && area.x() == 0 && area.y() == 0 && area.width() == view.getWidth(
+ 				0) && area.height() == view.getHeight(0)) {
+ 				var clear = this.clears.remove(((VulkanGpuTexture) view.texture()).vkImage());
+-				if (clear != null && attachment.clearValue() == null) {
+-					attachment = new RenderPassDescriptor.Attachment(view, attachment.load(), attachment.store(),
+-						new RenderPassDescriptor.Attachment.ClearValue(clear.color(), 0.0f, (byte) 0));
++				if (clear != null && attachment.clearValue().isEmpty()) {
++					attachment = new RenderPassDescriptor.Attachment<>(view, Optional.of(clear.color()));
+ 					changed = true;
+ 				}
+ 			}
+ 			attachments.add(attachment);
+ 		}
+ 
+-		return changed ? new RenderPassDescriptor(descriptor.label(), descriptor.layout(), attachments,
+-			descriptor.renderArea()) : descriptor;
++		if (!changed) {
++			return descriptor;
++		}
++		var copy = RenderPassDescriptor.create(descriptor.label()).withRenderArea(area);
++		copy.colorAttachments = attachments;
++		copy.depthAttachment = descriptor.depthAttachment;
++		return copy;
+ 	}
+ 
+ 	public void beforeAccess(GpuTexture texture) {

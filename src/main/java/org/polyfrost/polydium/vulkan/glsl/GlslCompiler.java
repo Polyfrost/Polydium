@@ -75,8 +75,14 @@ public class GlslCompiler implements AutoCloseable {
     }
 
     public IntermediaryShaderModule createIntermediary(final String filename, String source, final ShaderType type) throws ShaderCompileException {
-        source = GlslPreprocessor.injectDefines(GlslRelaxer.relax(source), this.globalDefines);
         boolean vertex = type == ShaderType.VERTEX;
+        source = GlslRelaxer.relax(source);
+        //? if < 26.1 {
+        /*if (vertex) {
+            source = GlslDepthRemap.glToVulkanDepth(source);
+        }
+        *///?}
+        source = GlslPreprocessor.injectDefines(source, this.globalDefines);
         Path cacheFile = SpirvCache.file(filename, source, type);
         ByteBuffer cached = cacheFile == null ? null : SpirvCache.read(cacheFile);
         if (cached != null) {
