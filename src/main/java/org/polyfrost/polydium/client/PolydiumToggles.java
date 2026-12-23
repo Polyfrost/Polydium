@@ -57,6 +57,8 @@ public class PolydiumToggles {
     //? if >= 1.21.11
     @Switch(title = "Skip Invisible Vignette", description = "Skips drawing the screen-edge vignette while it is fully black and changes nothing, which it is after about half a minute in full light.")
     public static boolean vignetteSkip = true;
+    @Switch(title = "Deferred Ambient Block Effects", description = "Runs the client tick's search for ambient block particles and sounds two frames later, so the frame that ran the tick is shorter.")
+    public static boolean animateTickDefer = true;
     @Switch(title = "Skip Off-Screen Sun And Moon", description = "On OpenGL with an NVIDIA GPU, skips drawing the sun or the moon while it is entirely outside the view.")
     public static boolean sunMoonCull = true;
     @Switch(title = "Idle Block Entity Ticks", description = "Skips client ticks of chests with resting lids and of spawners with no player nearby.")

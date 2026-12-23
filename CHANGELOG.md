@@ -7,6 +7,7 @@
 - The vignette is no longer drawn while it is invisible on Minecraft 1.21.11 and newer
 - Improved FPS on OpenGL with NVIDIA GPUs: fewer framebuffer switches, and the sun and moon are not drawn while off screen
 - Improved FPS on macOS with OpenGL when GLA is installed
+- Shorter frame time spikes: ambient block particles and sounds run two frames after the client tick instead of in the same frame
 
 ## 1.5.0
 - Added support for Iris shader packs on Vulkan on Minecraft 1.21.11, 26.1 and 26.2 (needs Iris installed)
