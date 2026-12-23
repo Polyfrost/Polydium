@@ -145,6 +145,8 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             Map.entry("WaitMeter", new String[]{"vulkanmod"}),
             Map.entry("GlIndirectLegacy", new String[]{"voxy"}),
             Map.entry("TransformSharedDefaults", new String[]{"zakoopt"}),
+            // These replace the sky or draw more with the sun and moon
+            Map.entry("SunMoonCull", new String[]{"atmospherics", "nuit", "cirrus", "optiboxes", "vitrail", "immersivevfx"}),
             // Iris begins its own render passes from the descriptor it passed in, so a clear folded into the load op never runs and its shadow map keeps stale depth
             //? if = 26.3
             //Map.entry("VulkanDeferral", new String[]{"iris"}),
@@ -286,6 +288,12 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             Map.entry("ItemModelUpscale", new String[]{"SpriteContentsUpscale"}),
             Map.entry("ItemMeshes", new String[]{"MixinItemMeshes", "MixinModelInstancingFrame", "MixinModelInstancingDispatcher", "MixinModelInstancingEntity", "ModelInstancingGroupAccessor"}),
             Map.entry("BobbySkyFog", new String[]{"BobbySkyFogUpdate"}),
+            // The uniform's location is read through the accessor.
+            Map.entry("RgssFarSkipUniform", new String[]{"GlUniformIndexAccessor"}),
+            // Without the delete hook a deleted framebuffer's id could be cleared in after reuse.
+            Map.entry("MixinGlPassDepthClear", new String[]{"MixinGlPassDepthClearDelete"}),
+            // The present framebuffer is made through the invoker.
+            Map.entry("MixinGlPresentCachedFbo", new String[]{"DirectStateAccessFboInvoker"}),
             //? if >= 26.3 && < 26.4
             //Map.entry("DeferredSky", new String[]{"SkyRendererAccessor"}),
             //? if < 1.21.10 {
@@ -298,6 +306,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             Map.entry("GlIndirectTerrainPrepare", new String[]{"GlIndirectTerrainBatch"}),
             Map.entry("GlIndirectTerrainQueue", new String[]{"GlIndirectTerrainPrepare", "GlIndirectTerrainBatch", "GlRenderPassIrisTessellation"}),
             Map.entry("CullTreeRelease", new String[]{"CullTaskTreePool"}),
+            Map.entry("VignetteSkip", new String[]{"VignetteSkipReload"}),
             Map.entry("OitlessRenderTypeFallback", new String[]{"RenderTypeSetupAccessor", "RenderSetupOitAccessor"}),
             Map.entry("VulkanDeferral", new String[]{"VulkanSampledAttachment", "VulkanBlitLayout", "VulkanTextureViewsAccessor"}),
             Map.entry("VulkanInitCommandBuffer", new String[]{"VulkanInitCommandBufferSubmission", "VulkanLazyTransientStageAccessor"}),

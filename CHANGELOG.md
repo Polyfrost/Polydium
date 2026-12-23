@@ -3,6 +3,9 @@
 - Faster rendering of held, dropped, framed and displayed items on Minecraft 26.2 and newer: their models stay on the GPU, and only one small record per item is sent each frame
 - Faster rendering of large numbers of particles on Minecraft 1.21.11 and newer: they are collected on other threads while the rest of the frame goes on
 - Less work per mob: ETF and EMF are skipped while no resource pack or setting of theirs changes anything, and dynamic light lookups are skipped while there are no light sources
+- Faster distant terrain with RGSS texture filtering on Minecraft 1.21.11 and newer
+- The vignette is no longer drawn while it is invisible on Minecraft 1.21.11 and newer
+- Improved FPS on OpenGL with NVIDIA GPUs: fewer framebuffer switches, and the sun and moon are not drawn while off screen
 - Improved FPS on macOS with OpenGL when GLA is installed
 
 ## 1.5.0

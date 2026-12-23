@@ -54,6 +54,11 @@ public class PolydiumToggles {
     public static boolean skipItemQuadStack = true;
     @Switch(title = "Entity Outline Scissor", description = "Runs the glowing outline post passes only over the screen area the outlines can reach.")
     public static boolean outlineScissor = true;
+    //? if >= 1.21.11
+    @Switch(title = "Skip Invisible Vignette", description = "Skips drawing the screen-edge vignette while it is fully black and changes nothing, which it is after about half a minute in full light.")
+    public static boolean vignetteSkip = true;
+    @Switch(title = "Skip Off-Screen Sun And Moon", description = "On OpenGL with an NVIDIA GPU, skips drawing the sun or the moon while it is entirely outside the view.")
+    public static boolean sunMoonCull = true;
     @Switch(title = "Idle Block Entity Ticks", description = "Skips client ticks of chests with resting lids and of spawners with no player nearby.")
     public static boolean idleBlockEntityTicks = true;
     //? if >= 1.21.11
@@ -110,12 +115,24 @@ public class PolydiumToggles {
     public static boolean nearestPlaneQuadOrder = true;
     @Switch(title = "Indirect Terrain Draws", description = "With Sodium on OpenGL, has the GPU read terrain draw commands from a buffer instead of passing each one through the driver.")
     public static boolean glIndirectTerrain = true;
+    //? if >= 1.21.11
+    @Switch(title = "Skip Unused Distant Terrain Sample", description = "With Sodium and RGSS texture filtering, skips a texture sample on distant terrain that has no effect on the result.")
+    public static boolean rgssFarSkip = true;
+    //? if >= 1.21.11
+    @Switch(title = "Cached Present Framebuffer", description = "On OpenGL with an NVIDIA GPU, shows each frame from a framebuffer kept for that purpose instead of setting up a shared one again every frame.")
+    public static boolean glPresentCachedFbo = true;
+    //? if >= 1.21.11
+    @Switch(title = "Single-Call Framebuffer Switches", description = "On OpenGL with an NVIDIA GPU, switches the read and draw framebuffers with one driver call instead of two when both change.")
+    public static boolean glCombinedFramebufferBind = true;
     //? if >= 26.3
     @Switch(title = "NVIDIA Persistent Buffers", description = "On OpenGL with an NVIDIA GPU, keeps the persistently mapped buffers vanilla turns off there, so per-draw data is written straight into GPU memory. Off by default: vanilla turned it off there for lag spikes (MC-307596). Applies after restarting the game.")
     public static boolean glNvidiaBufferStorage = false;
     //? if >= 1.21.11
     @Switch(title = "Fewer Framebuffer Switches", description = "On OpenGL, stops clears and screenshots switching back to the screen's framebuffer when they finish; the next pass switches to its own anyway.")
     public static boolean glLazyFramebufferUnbind = true;
+    //? if >= 1.21.11
+    @Switch(title = "Depth Clears On Pass Framebuffer", description = "On OpenGL with an NVIDIA GPU, clears the depth buffer before the hand and the GUI in the framebuffer the world was drawn to instead of setting up a shared one each time.")
+    public static boolean glPassDepthClear = true;
     //? if >= 26.2
     @Switch(title = "Background Vertex Copy", description = "On Vulkan, copies the world's entity, text, item and particle vertices into GPU memory on a separate thread while terrain is prepared.")
     public static boolean backgroundVertexCopy = true;
