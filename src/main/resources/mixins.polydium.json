@@ -299,6 +299,8 @@
     //? if iris
     "client.perf.iris.OutlineBufferSourceAccessor",
     *///?}
+    //? if iris && >= 1.21.11 && < 26.3
+    //"client.perf.iris.MixinIrisShadowSections",
     //? if iris
     "client.perf.iris.MixinLevelRenderer",
     //? if iris && >= 1.21.10
