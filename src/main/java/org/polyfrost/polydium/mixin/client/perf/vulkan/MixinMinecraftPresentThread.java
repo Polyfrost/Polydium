@@ -205,13 +205,17 @@ public abstract class MixinMinecraftPresentThread {
 
     @Inject(method = "renderFrame", at = @At("TAIL"))
     private void polydium$acquireNextEarly(boolean advanceGameTime, CallbackInfo ci) {
-        if (this.polydium$acquireUsesEarly) {
+        if (this.polydium$acquireUsesEarly || this.polydium$frameAcquiredEarly) {
+            if (this.polydium$earlyAcquireFailure != null) {
+                this.surfaceIsInvalid = true;
+                this.windowSurfaceNeedsReconfiguring = true;
+            }
+
             this.polydium$acquireUsesEarly = false;
+            this.polydium$frameAcquiredEarly = false;
+            this.polydium$imageAcquiredEarly = false;
             this.polydium$earlyAcquireFailure = null;
         }
-
-        if (this.polydium$frameAcquiredEarly)
-            throw new IllegalStateException("The screen image acquired early was not used by its frame");
 
         if (!PolydiumToggles.earlyAcquire || !this.polydium$presentThread || !FramePath.nextFrameAcquiresEarly(PresentThread.canDeferAcquire(this.windowSurface)))
             return;
