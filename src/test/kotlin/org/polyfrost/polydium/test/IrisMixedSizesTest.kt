@@ -37,6 +37,11 @@ class IrisMixedSizesTest {
     }
 
     @Test
+    fun `scales that differ by one float step do not look the same`() {
+        assertNotEquals((probe * 0.33333333f).toInt(), (probe * 0.3333333f).toInt())
+    }
+
+    @Test
     fun `the area is what every attachment covers`() {
         val area = RenderArea(0, 0, 1920, 1080)
         assertSame(area, IrisMixedSizes.clip(area, listOf(Vector2i(1920, 1080), Vector2i(1920, 1080))))

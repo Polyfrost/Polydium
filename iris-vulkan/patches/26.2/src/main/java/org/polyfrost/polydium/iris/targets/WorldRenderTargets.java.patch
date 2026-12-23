@@ -34,7 +34,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/targets/WorldRenderTarget
  		}
  	}
  
-@@ -43,12 +48,16 @@ public class WorldRenderTargets {
+@@ -43,12 +48,26 @@ public class WorldRenderTargets {
  				throw new IllegalStateException("world attachments were sealed before shader discovery finished");
  			}
  
@@ -48,8 +48,18 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/targets/WorldRenderTarget
  
  	private List<ColorAttachmentPlan> plans(Phase phase) {
 -		return this.plans.computeIfAbsent(phase, p -> this.builders.get(p).buildGroups(this.targets.maxDrawBuffers()));
-+		return this.plans.computeIfAbsent(phase, p -> this.builders.get(p).values().stream()
-+			.flatMap(builder -> builder.buildGroups(this.targets.maxDrawBuffers()).stream()).toList());
++		return this.plans.computeIfAbsent(phase, p -> {
++			var groups = this.builders.get(p);
++			var screen = groups.get(RenderTargets.SCREEN_SIZE).buildGroups(this.targets.maxDrawBuffers());
++
++			if (groups.size() > 1 && !screen.isEmpty() && screen.getFirst().targets().isEmpty()) {
++				groups.remove(RenderTargets.SCREEN_SIZE);
++				var first = groups.values().iterator().next();
++				screen.getFirst().programNames().forEach(name -> first.program(name, new int[0], Set.of()));
++			}
++
++			return groups.values().stream().flatMap(builder -> builder.buildGroups(this.targets.maxDrawBuffers()).stream()).toList();
++		});
  	}
  
  	public ColorAttachmentPlan getAttachmentPlan(Phase phase) {

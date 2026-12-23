@@ -21,7 +21,7 @@ import java.util.function.Supplier;
 
 public final class IrisMixedSizes {
     // Bigger than any texture, so a target with a fixed size never looks like one that scales with the window
-    public static final int PROBE = 1 << 24;
+    public static final int PROBE = 1 << 30;
 
     public static final Set<Vector2i> SCREEN = Set.of(new Vector2i(PROBE, PROBE));
 

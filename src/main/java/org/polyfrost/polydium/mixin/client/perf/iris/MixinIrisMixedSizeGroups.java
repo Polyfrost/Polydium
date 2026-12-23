@@ -67,6 +67,13 @@ public abstract class MixinIrisMixedSizeGroups {
     private void polydium$groupBySize(Phase phase, CallbackInfoReturnable<List<ColorAttachmentPlan>> cir) {
         Map<Set<Vector2i>, ColorAttachmentPlan.Builder> builders = this.polydium$builders.remove(phase);
         if (builders != null) {
+            List<ColorAttachmentPlan> screen = builders.get(IrisMixedSizes.SCREEN).buildGroups(this.targets.maxDrawBuffers());
+            if (builders.size() > 1 && !screen.isEmpty() && screen.getFirst().targets().isEmpty()) {
+                builders.remove(IrisMixedSizes.SCREEN);
+                ColorAttachmentPlan.Builder first = builders.values().iterator().next();
+                screen.getFirst().programNames().forEach(name -> first.program(name, new int[0], Set.of()));
+            }
+
             this.plans.put(phase, builders.values().stream()
                 .flatMap(builder -> builder.buildGroups(this.targets.maxDrawBuffers()).stream()).toList());
         }

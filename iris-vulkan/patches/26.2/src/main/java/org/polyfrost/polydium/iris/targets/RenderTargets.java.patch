@@ -27,7 +27,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/targets/RenderTargets.jav
  
  public class RenderTargets {
 +	// Bigger than any texture, so a target with a fixed size never looks like one that scales with the window
-+	private static final int SIZE_PROBE = 1 << 24;
++	private static final int SIZE_PROBE = 1 << 30;
 +	static final Set<Vector2i> SCREEN_SIZE = Set.of(new Vector2i(SIZE_PROBE, SIZE_PROBE));
 +
  	private final RenderTarget[] targets;
