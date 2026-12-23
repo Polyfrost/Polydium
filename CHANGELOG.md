@@ -1,10 +1,12 @@
+## Unreleased changes
+- Fixed the Flashback replay editor not showing on Windows on ARM
+
 ## 1.5.0
 - Added support for Iris shader packs on Vulkan on Minecraft 1.21.11, 26.1 and 26.2 (needs Iris installed)
 - Added a one-time popup and a "Try Vulkan" button in the shader menu for shader users on OpenGL
 - Fixed resource packs that replace the cloud shader (such as Faithless) failing to load on Vulkan on Minecraft 1.21.11
 - Fixed some Flashback replays failing to open or getting stuck on the loading screen
 - Fixed a freeze when leaving a Flashback replay
-- Fixed the Flashback replay editor not showing on Windows on ARM
 - Fixed the Subtract, Darken and Lighten blend modes of PolyCrosshair, PolyHitbox and OverflowParticles looking additive on Vulkan on Minecraft 1.21.11 and 26.1
 - Improved performance on Vulkan with Iris installed and no shader pack on
 - Fixed shader packs using deleted Vulkan objects after being turned off and on, reloaded or switched on Minecraft 1.21.11, 26.1 and 26.2
