@@ -10,5 +10,5 @@ layout(std140) uniform u_Globals {
     vec2 u_TexCoordShrink;
 
     float u_FadePeriodInv;
-    bool u_UseRGSS;
+    uint u_UseRGSS; // 0: off, 1: RGSS, 2: RGSS that skips the nearest sample where it has no weight (RgssFarSkip)
 };
