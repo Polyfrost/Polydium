@@ -118,7 +118,7 @@ public abstract class MixinDynamicGpuDataPersistentWrite {
                 ByteBuffer block = data.slice((int) slice.offset(), (int) slice.length()).order(ByteOrder.nativeOrder());
                 return new GpuBufferSlice.MappedView(slice, block, POLYDIUM$KEEP_MAPPED);
             }
-            if (GlSubData.applies(slice.buffer())) {
+            if (GlSubData.appliesWhileInUse(slice.buffer())) {
                 return this.polydium$stagedView(slice);
             }
         }
