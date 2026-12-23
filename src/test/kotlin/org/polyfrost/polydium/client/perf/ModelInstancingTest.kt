@@ -65,16 +65,21 @@ class ModelInstancingTest {
     private val eyes = RenderTypes.eyes(TEXTURE)
     private val uploads = ArrayList<InstancedModel>()
 
+    private fun upload(model: InstancedModel) {
+        uploads.add(model)
+        model.vertexBuffer = MeshBuffer()
+    }
+
     private fun cow() = CowModel(CowModel.createBodyLayer().bakeRoot())
 
     @BeforeEach
     fun switchOn() {
         ModelInstancing.compiler = { true }
-        ModelInstancing.uploader = { uploads.add(it) }
+        ModelInstancing.uploader = { upload(it) }
         ModelInstancing.modelMixin = ""
         ModelInstancing.checkedEpoch = ModelInstancing.epoch
         PolydiumToggles.modelInstancing = true
-        repeat(5) { frame { mob(solid) } }
+        repeat(5) { frame { crowd() } }
     }
 
     @AfterEach
@@ -104,7 +109,15 @@ class ModelInstancingTest {
         return submits()
     }
 
-    private fun crowd() = repeat(ModelInstancing.MIN_MOBS) { mob(solid) }
+    private fun crowd(type: RenderType = solid) = repeat(ModelInstancing.MIN_MOBS) { mob(type) }
+
+    // In a crowd that is itself never uploaded
+    private fun settle(model: Model<*>) = repeat(4) {
+        frame {
+            crowd(eyes)
+            mob(solid, model = model)
+        }
+    }
 
     // The answer while features are prepared, with a crowd around so that the number of mobs is no reason
     private fun drawn(submits: () -> List<ModelInstancing.Layer>): List<Boolean> {
@@ -185,6 +198,47 @@ class ModelInstancingTest {
     }
 
     @Test
+    fun `nothing is compiled or uploaded before there is a crowd`() {
+        uploads.clear()
+        ModelInstancing.resourcesReloaded()
+        ModelInstancing.checkedEpoch = ModelInstancing.epoch
+        ModelInstancing.compiler = { throw AssertionError("compiled for a few mobs") }
+        frame { }
+        repeat(5) { frame { mob(solid) } }
+        assertEquals(0, uploads.size)
+        ModelInstancing.compiler = { true }
+        repeat(5) { frame { crowd() } }
+        assertEquals(1, uploads.size)
+    }
+
+    private class Features(private val type: RenderType) : ModelInstancing.Renderer {
+        val frame = InstancedFrame()
+        val draw = Draw()
+        override fun `polydium$instancedFrame`() = frame
+        override fun `polydium$currentDraw`() = draw
+        override fun `polydium$currentType`() = type
+    }
+
+    @Test
+    fun `a model whose render type was swapped on use is written the old way`() {
+        val submit = frame {
+            crowd()
+            entity(LivingEntityRenderState()) { listOf(submit(solid)) }
+        }.single() as Any as ModelFeatureRenderer.Submit<*>
+        ModelInstancing.beginPrepare()
+        val swapped = Features(RenderTypes.entityTranslucent(TEXTURE))
+        assertFalse(ModelInstancing.add(submit, swapped, PoseStack(), 0, 0, -1))
+        assertTrue(swapped.frame.isEmpty)
+        val kept = Features(solid)
+        assertTrue(ModelInstancing.add(submit, kept, PoseStack(), 0, 0, -1))
+        assertFalse(kept.frame.isEmpty)
+        // Without a device there is nothing to upload to
+        swapped.frame.close()
+        kept.frame.close()
+        ModelInstancing.endPrepare()
+    }
+
+    @Test
     fun `a mob that no longer fits the buffer takes the old path`() {
         val layers = frame { (0..ModelInstancing.MAX_PARTS / 6).flatMap { mob(solid) } }
         val answers = answers(layers)
@@ -232,9 +286,9 @@ class ModelInstancingTest {
         val fresh = cow()
         assertEquals(listOf(false), drawn { mob(solid, model = fresh) })
         assertEquals(listOf(false), drawn { mob(solid, model = fresh) })
-        val before = uploads.size
-        assertEquals(listOf(true), drawn { mob(solid, model = fresh) })
-        assertEquals(before + 1, uploads.distinct().size + before - uploads.take(before).distinct().size)
+        assertEquals(0, uploads.size)
+        repeat(2) { assertEquals(listOf(true), drawn { mob(solid, model = fresh) }) }
+        assertEquals(1, uploads.size)
     }
 
     @Test
@@ -332,8 +386,8 @@ class ModelInstancingTest {
         val buffer = MeshBuffer()
         val model = cow()
         ModelInstancing.uploader = { it.vertexBuffer = buffer }
-        repeat(3) { frame { mob(solid, model = model) } }
-        ModelInstancing.uploader = { uploads.add(it) }
+        settle(model)
+        ModelInstancing.uploader = { upload(it) }
         assertEquals(0, buffer.closed)
         return model to buffer
     }
@@ -383,8 +437,7 @@ class ModelInstancingTest {
             throw IllegalStateException("test")
         }
         try {
-            val model = cow()
-            repeat(3) { frame { mob(solid, model = model) } }
+            settle(cow())
             assertEquals(1, buffer.closed)
             assertTrue(failed.getBoolean(null))
         } finally {
@@ -427,7 +480,7 @@ class ModelInstancingTest {
             val seen = HashSet<Int>()
             for (d in 0..1) {
                 val batches = generateSequence(draws[d].`polydium$instanced`()) { it.next }.toList()
-                assertEquals(2, batches.size)
+                assertEquals(models, batches.map { it.model })
                 for (batch in batches) repeat(batch.count) { n ->
                     val at = batch.firstByte + n * InstancedPipelines.INSTANCE_BYTES
                     val i = instances.getInt(at + 8) - 1000
@@ -446,6 +499,7 @@ class ModelInstancingTest {
             assertTrue(frame.isEmpty)
             draws.forEach { it.`polydium$setInstanced`(null) }
         }
+        frame.close()
     }
 
     @Test

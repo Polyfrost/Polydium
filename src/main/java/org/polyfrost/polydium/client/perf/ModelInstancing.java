@@ -71,7 +71,8 @@ public final class ModelInstancing {
 
     private static final String TOO_FEW = "fewer than " + MIN_MOBS + " mobs";
     private static final String[] SHADERS = {"shaders/core/entity.vsh", "shaders/core/entity.fsh"};
-    private static final String[] KNOWN_MODEL_MIXINS = {"net.caffeinemc.mods.sodium.", "traben.", "dev.tr7zw.skinlayers.", "net.fabricmc.fabric.", "org.embeddedt.modernfix."};
+    // Xaero's only watches the one mob it draws for a radar icon, too few to be instanced
+    private static final String[] KNOWN_MODEL_MIXINS = {"net.caffeinemc.mods.sodium.", "traben.", "dev.tr7zw.skinlayers.", "net.fabricmc.fabric.", "org.embeddedt.modernfix.", "xaero.common.mixin.MixinModelPart"};
     private static final boolean SKIN_LAYERS = Mods.loaded("skinlayers3d");
     private static final Logger LOGGER = LoggerFactory.getLogger("polydium/perf");
 
@@ -87,6 +88,8 @@ public final class ModelInstancing {
         InstancedFrame polydium$instancedFrame();
 
         InstancedFrame.Draw polydium$currentDraw();
+
+        RenderType polydium$currentType();
     }
 
     // On RenderType
@@ -153,6 +156,8 @@ public final class ModelInstancing {
     private static Object etfManager;
     private static long frame;
     private static int mobsUsed;
+    // Since the frame began, whether they qualify or not
+    private static int mobsSeen;
     private static int serials;
     private static Mob current;
     private static InstancedFrame preparing;
@@ -183,6 +188,8 @@ public final class ModelInstancing {
         on = PolydiumToggles.modelInstancing && !failed;
         current = null;
         mobsUsed = 0;
+        int seen = mobsSeen;
+        mobsSeen = 0;
         pendingMobs = 0;
         pendingParts = 0;
         BUFFERS.endFrame();
@@ -204,7 +211,9 @@ public final class ModelInstancing {
                 modelMixin = modelMixin();
             }
         }
-        everything = IrisShaders.packInUse() ? "shader pack in use" : shaderPack != null ? shaderPack : modelMixin.isEmpty() ? null : modelMixin;
+        // Going by the last frame, so that a few mobs never compile a pipeline or upload a mesh
+        String few = seen < MIN_MOBS ? TOO_FEW : null;
+        everything = IrisShaders.packInUse() ? "shader pack in use" : shaderPack != null ? shaderPack : modelMixin.isEmpty() ? few : modelMixin;
     }
 
     public static void resourcesReloaded() {
@@ -281,6 +290,9 @@ public final class ModelInstancing {
     }
 
     public static void beginEntity(EntityRenderState state) {
+        if (state instanceof LivingEntityRenderState) {
+            mobsSeen++;
+        }
         // Once the report is out there is no reason left to look at mobs that all take the old path
         if (!on || everything != null && reported) {
             return;
@@ -488,10 +500,15 @@ public final class ModelInstancing {
         drawing = on && !failed && pendingMobs >= MIN_MOBS;
     }
 
-    // After setupAnim, in place of writing the model's vertices
-    public static void add(ModelFeatureRenderer.Submit<?> submit, Renderer renderer, PoseStack poseStack, int light, int overlay, int color) {
+    // After setupAnim, in place of writing the model's vertices. False if they have to be written after all: Entity Texture
+    // Features swaps the render type of whole entities only as it is used.
+    public static boolean add(ModelFeatureRenderer.Submit<?> submit, Renderer renderer, PoseStack poseStack, int light, int overlay, int color) {
+        if (renderer.polydium$currentType() != submit.renderType()) {
+            return false;
+        }
         preparing = renderer.polydium$instancedFrame();
         preparing.add(renderer.polydium$currentDraw(), mesh(submit.model()).model, type(submit.renderType()).pipeline, poseStack.last().pose(), light, overlay, color);
+        return true;
     }
 
     // Outside render passes, next to vanilla's own upload

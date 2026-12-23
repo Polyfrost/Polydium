@@ -61,21 +61,22 @@ public final class InstancedFrame {
         return this.batchCount == 0;
     }
 
-    public int partCount() {
-        return this.partCount;
-    }
-
     public void add(Draw draw, InstancedModel model, RenderPipeline pipeline, Matrix4fc pose, int light, int overlay, int color) {
+        Batch last = null;
         Batch batch = draw.polydium$instanced();
         while (batch != null && batch.model != model) {
+            last = batch;
             batch = batch.next;
         }
         if (batch == null) {
             batch = this.nextBatch();
             batch.model = model;
             batch.pipeline = pipeline;
-            batch.next = draw.polydium$instanced();
-            draw.polydium$setInstanced(batch);
+            if (last == null) {
+                draw.polydium$setInstanced(batch);
+            } else {
+                last.next = batch;
+            }
         }
         int bytes = (this.partCount + model.slotCount()) * InstancedModel.MATRIX_BYTES;
         if (bytes > this.matrices.capacity()) {

@@ -9,6 +9,7 @@ import com.mojang.renderpearl.api.commands.RenderPass;
 import net.minecraft.client.renderer.StagedVertexBuffer;
 import net.minecraft.client.renderer.feature.RenderTypeFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.PreparedRenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import org.polyfrost.polydium.client.perf.InstancedFrame;
 import org.polyfrost.polydium.client.perf.ModelInstancing;
 import org.spongepowered.asm.mixin.Mixin;
@@ -37,6 +38,11 @@ public abstract class MixinModelInstancingRenderer implements ModelInstancing.Re
     @Override
     public InstancedFrame.Draw polydium$currentDraw() {
         return (InstancedFrame.Draw) ((ModelInstancingGroupAccessor) (Object) this.currentGroup).polydium$lastDraw();
+    }
+
+    @Override
+    public RenderType polydium$currentType() {
+        return ((ModelInstancingGroupAccessor) (Object) this.currentGroup).polydium$lastRenderType();
     }
 
     @WrapOperation(method = "executeGroup", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/StagedVertexBuffer;getExecuteInfo(Lnet/minecraft/client/renderer/StagedVertexBuffer$Draw;)Lnet/minecraft/client/renderer/StagedVertexBuffer$ExecuteInfo;"))
