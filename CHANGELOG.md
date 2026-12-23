@@ -1,3 +1,37 @@
+## Unreleased
+- Faster rendering of many mobs on Minecraft 26.2 and newer: their models stay on the GPU, and only one small matrix per body part is sent each frame
+- Improved FPS on macOS with OpenGL when GLA is installed
+
+## 1.5.0
+- Added support for Iris shader packs on Vulkan on Minecraft 1.21.11, 26.1 and 26.2 (needs Iris installed)
+- Added a one-time popup and a "Try Vulkan" button in the shader menu for shader users on OpenGL
+- Fixed resource packs that replace the cloud shader (such as Faithless) failing to load on Vulkan on Minecraft 1.21.11
+- Fixed some Flashback replays failing to open or getting stuck on the loading screen
+- Fixed a freeze when leaving a Flashback replay
+- Fixed the Subtract, Darken and Lighten blend modes of PolyCrosshair, PolyHitbox and OverflowParticles looking additive on Vulkan on Minecraft 1.21.11 and 26.1
+- Improved performance on Vulkan with Iris installed and no shader pack on
+- Fixed shader packs using deleted Vulkan objects after being turned off and on, reloaded or switched on Minecraft 1.21.11, 26.1 and 26.2
+- Fixed shader packs drawing decorated pots with the entity shader on Vulkan on Minecraft 1.21.11
+- Fixed the first person hand disappearing with Gnetum and no shader pack on Minecraft 26.2 and newer
+- Fixed the game getting stuck on launch when TierTagger can't reach its tierlist server
+- Shorter freezes when many chunks load or unload at once, such as with Bobby
+
+## 1.4.48
+- Fixed a crash on startup with Cubes Without Borders on Vulkan on Minecraft 26.4.1
+
+## 1.4.47
+- Added support for Minecraft 26.4.1
+- Fixed a crash with Iris 1.12.5 when many particles are on screen, and particles showing as the wrong type to shader packs
+- Fixed a crash on startup with AsyncParticles and Iris on Vulkan on Minecraft 1.21.11 and 26.1
+- Fixed nearby terrain, the hand and the HUD disappearing with Distant Horizons and no shaderpack on Minecraft 1.21.1
+- Fixed resource packs being removed on Vulkan when a shader uses a reserved GLSL word such as `active`, `filter` or `input` as a variable name
+- Fixed a possible crash when scrolling on Minecraft 26.4
+- Fixed a crash when it rains with Serene Seasons on Minecraft 1.21.1
+- Fixed Iris shaders crashing on Vulkan when the system language uses non-Latin digits
+- Fixed a crash with Bobby's Dynamic Multi World when several worlds merge into each other
+- Fixed a Flashback crash from zero-size UI areas on Minecraft 26.2 and 26.3
+- Faster entity culling with Sodium on Minecraft 26.3 and newer
+
 ## 1.4.46
 - Fixed fog, stars and comets from Atmospherics drawing over terrain
 - Fixed obfuscated text shaking (MC-302569)

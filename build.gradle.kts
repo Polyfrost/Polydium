@@ -114,11 +114,11 @@ if (stonecutter.current.parsed < "26.3") {
 }
 
 val vulkanBackport = stonecutter.current.parsed >= "1.21.11" && stonecutter.current.parsed < "26.2"
-if (stonecutter.current.parsed < "1.21.11") sourceSets.test { kotlin.exclude("**/RawGlTest.kt") }
-if (!vulkanBackport) sourceSets.test { kotlin.exclude("**/GlslRelaxerTest.kt") }
+if (stonecutter.current.parsed < "1.21.11") sourceSets.test { kotlin.exclude("**/RawGlTest.kt", "**/ReservedWordRetryTest.kt") }
+if (!vulkanBackport) sourceSets.test { kotlin.exclude("**/GlslRelaxerTest.kt", "**/IrisMixinTweaksTest.kt", "**/VulkanBlendOpTest.kt", "**/GlslDepthRemapTest.kt") }
 if (!vulkanBackport) sourceSets.main {
+    java.exclude { it.path.startsWith("org/polyfrost/polydium/vulkan/") && !(mcVersion == "26.2" && it.name == "IrisVulkanGate.java") }
     java.exclude(
-        "org/polyfrost/polydium/vulkan/**",
         "org/polyfrost/polydium/mixin/client/perf/vulkan/backport/**",
         "org/polyfrost/polydium/mixin/client/perf/sodium/vulkan/**",
         "org/polyfrost/polydium/mixin/late/**",
@@ -140,6 +140,7 @@ if (!iris) {
 }
 
 if (stonecutter.current.parsed < "1.21.8") sourceSets.main { resources.exclude("assets/polydium/shaders/core/gui_item_glint*") }
+if (stonecutter.current.parsed < "26.2") sourceSets.main { resources.exclude("assets/polydium/shaders/core/entity_instanced*") }
 
 if (vulkanBackport) {
     val moltenVk = configurations.detachedConfiguration(*listOf("macos", "macos-arm64").map {
@@ -193,6 +194,12 @@ dependencies {
     }
     optionalProperty("deps.xaeroworldmap")?.let {
         modCompileOnly("maven.modrinth:xaeros-world-map:$it") { isTransitive = false }
+    }
+
+    when (mcVersion) {
+        "1.21.11" -> include(project(":iris-vulkan-1.21.11"))
+        "26.1" -> include(project(":iris-vulkan-26.1"))
+        "26.2" -> include(project(":iris-vulkan"))
     }
 
     if (vulkanBackport) {
