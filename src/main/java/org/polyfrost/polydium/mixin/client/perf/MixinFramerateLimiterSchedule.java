@@ -19,7 +19,7 @@ public abstract class MixinFramerateLimiterSchedule {
     private static void polydium$keepSchedule(long now, Operation<Void> original, @Local(argsOnly = true) int framerateLimit) {
         long interval = 1_000_000_000L / framerateLimit;
         long due = lastFrameTime + interval;
-        original.call(now - due > interval ? now : due);
+        original.call(now - due > interval ? now - interval : due);
     }
 }
 //?}

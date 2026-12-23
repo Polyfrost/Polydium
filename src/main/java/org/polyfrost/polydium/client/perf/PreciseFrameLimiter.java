@@ -18,7 +18,8 @@ public final class PreciseFrameLimiter {
     }
 
     public static void limit(int fps) {
-        long due = due(lastFrame, System.nanoTime(), 1_000_000_000L / fps);
+        long interval = 1_000_000_000L / fps;
+        long due = lastFrame + interval;
         long remaining;
         boolean parked = false;
         while ((remaining = due - System.nanoTime()) > 0L) {
@@ -38,7 +39,7 @@ public final class PreciseFrameLimiter {
         if (!parked) {
             averageOvershoot -= averageOvershoot >> 4;
         }
-        lastFrame = due;
+        lastFrame = due(lastFrame, System.nanoTime(), interval);
     }
 
     private static boolean ixerisActive() {
@@ -55,7 +56,7 @@ public final class PreciseFrameLimiter {
 
     static long due(long last, long now, long interval) {
         long due = last + interval;
-        return now - due > interval ? now : due;
+        return now - due > interval ? now - interval : due;
     }
 
     static long averageOvershoot(long average, long overshoot) {
@@ -73,7 +74,7 @@ public final class PreciseFrameLimiter {
         check(due(0L, 400L, 1000L) == 1000L, "early frame waits for the schedule");
         check(due(0L, 1500L, 1000L) == 1000L, "late frame does not wait and keeps the schedule");
         check(due(0L, 2000L, 1000L) == 1000L, "exactly one interval behind keeps the schedule");
-        check(due(0L, 2001L, 1000L) == 2001L, "more than one interval behind restarts");
+        check(due(0L, 2001L, 1000L) == 1001L, "a long stall keeps only one interval of catch-up");
     }
 
     private static void check(boolean ok, String what) {
