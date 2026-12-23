@@ -169,6 +169,11 @@ public final class ItemMeshes {
         everything = ModelInstancing.shaderPackInUse.getAsBoolean() ? ModelInstancing.SHADER_PACK : shaderPack != null ? shaderPack : itemMixin.isEmpty() ? null : itemMixin;
     }
 
+    // Off until the next frame has checked the new shaders
+    public static void resourcesReloaded() {
+        on = false;
+    }
+
     public static ItemMeshFrame newFrame() {
         ItemMeshFrame created = new ItemMeshFrame();
         FRAMES.add(created);

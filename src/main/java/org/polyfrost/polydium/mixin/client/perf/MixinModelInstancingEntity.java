@@ -11,6 +11,7 @@ import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import org.objectweb.asm.Opcodes;
+import org.polyfrost.polydium.client.perf.ItemMeshes;
 import org.polyfrost.polydium.client.perf.ModelInstancing;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -41,6 +42,7 @@ public abstract class MixinModelInstancingEntity {
     @Inject(method = "onResourceManagerReload", at = @At("TAIL"))
     private void polydium$dropInstancedMeshes(CallbackInfo ci) {
         ModelInstancing.resourcesReloaded();
+        ItemMeshes.resourcesReloaded();
     }
 }
 //?}

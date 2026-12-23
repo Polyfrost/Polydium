@@ -183,6 +183,18 @@ class ItemMeshesTest {
     }
 
     @Test
+    fun `nothing is drawn between a resource reload and the next frame`() {
+        val items = { stack { listOf(part(sword)) } }
+        assertEquals(listOf(true), settled(items))
+        assertEquals(listOf(false, false), drawn {
+            val before = items()
+            ItemMeshes.resourcesReloaded()
+            before + items()
+        })
+        assertEquals(listOf(true), drawn(more = items))
+    }
+
+    @Test
     fun `a stack takes one path with all its layers`() {
         assertEquals(listOf(false, false), settled { stack(2) { listOf(part(sword), part(glass)) } })
         assertEquals(listOf(false, false), settled { stack(2) { listOf(part(sword), part(block)) } })

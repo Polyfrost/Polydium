@@ -295,6 +295,22 @@ class ModelInstancingTest {
     }
 
     @Test
+    fun `nothing is drawn or compiled between a resource reload and the next frame`() {
+        val type = RenderTypes.entityCutout(Identifier.withDefaultNamespace("textures/entity/reload.png"))
+        ModelInstancing.beginFrame()
+        crowd()
+        val before = mob(solid)
+        ModelInstancing.resourcesReloaded()
+        ModelInstancing.compiler = { throw AssertionError("compiled before the shaders were checked") }
+        crowd()
+        assertEquals(listOf(false, false), answers(before + mob(type)))
+        ModelInstancing.compiler = { true }
+        ModelInstancing.checkedEpoch = ModelInstancing.epoch
+        repeat(3) { drawn { mob(solid) } }
+        assertEquals(listOf(true), drawn { mob(solid) })
+    }
+
+    @Test
     fun `a model is uploaded once, after a few frames`() {
         uploads.clear()
         val fresh = cow()

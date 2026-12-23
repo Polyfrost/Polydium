@@ -220,8 +220,10 @@ public final class ModelInstancing {
         everything = shaderPackInUse.getAsBoolean() ? SHADER_PACK : shaderPack != null ? shaderPack : modelMixin.isEmpty() ? few : modelMixin;
     }
 
+    // Off until the next frame has checked the new shaders
     public static void resourcesReloaded() {
         epoch++;
+        on = false;
     }
 
     public static InstancedFrame newFrame() {
