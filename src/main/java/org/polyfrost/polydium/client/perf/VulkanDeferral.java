@@ -98,6 +98,7 @@ public final class VulkanDeferral {
     private boolean openPassContinued;
     private boolean openPassSampledAttachment;
     private boolean endingSuspendedPass;
+    private boolean releasingLayouts;
     private final Reference2IntOpenHashMap<GpuTexture> layouts = new Reference2IntOpenHashMap<>();
 
     public interface Host {
@@ -156,12 +157,13 @@ public final class VulkanDeferral {
     }
 
     public void flushBeforeCommand() {
-        if (this.endingSuspendedPass) {
+        if (this.endingSuspendedPass || this.releasingLayouts) {
             return;
         }
         this.endSuspendedPass();
         if (this.deferDepth == 0) {
             if (!persistLayouts()) {
+                this.releaseLayouts();
                 this.flushClears();
             }
             this.flushBarrier();
@@ -659,13 +661,14 @@ public final class VulkanDeferral {
         *///?}
     }
 
-    // Attachment-optimal layouts and held clears stay off NVIDIA and Iris, which keep every image in GENERAL. 26.4 begins
-    // every pass through vanilla's RenderPassCache, whose attachment, initial and final layouts are all GENERAL.
+    // Attachment-optimal layouts and held clears stay off NVIDIA, which keeps every image in GENERAL, and off while an
+    // Iris pack is on, since its passes and raw commands expect GENERAL. 26.4 begins every pass through vanilla's
+    // RenderPassCache, whose attachment, initial and final layouts are all GENERAL.
     private static boolean persistLayouts() {
         //? if >= 26.4 {
         return false;
         //?} else {
-        /*return notNvidia();
+        /*return notNvidia() && !irisPack();
         *///?}
     }
 
@@ -675,9 +678,17 @@ public final class VulkanDeferral {
             if (vendor == null) {
                 return false;
             }
-            nvidia = IrisShaders.loaded() || vendor.toLowerCase(Locale.ROOT).contains("nvidia") ? 1 : -1;
+            nvidia = vendor.toLowerCase(Locale.ROOT).contains("nvidia") ? 1 : -1;
         }
         return nvidia < 0;
+    }
+
+    private static boolean irisPack() {
+        //? if >= 26.4 {
+        return IrisShaders.loaded();
+        //?} else {
+        /*return IrisShaders.buildingPipeline || IrisShaders.packInUse();
+        *///?}
     }
 
     //? if < 26.4 {
@@ -726,13 +737,37 @@ public final class VulkanDeferral {
     }
     *///?}
 
+    // Switching a shader pack on leaves layouts behind that were tracked without it
+    private void releaseLayouts() {
+        if (this.layouts.isEmpty()) {
+            return;
+        }
+        VkCommandBuffer commandBuffer;
+        this.releasingLayouts = true;
+        try {
+            commandBuffer = this.host.polydium$commandBuffer();
+        } finally {
+            this.releasingLayouts = false;
+        }
+        this.layouts.reference2IntEntrySet().forEach(entry -> {
+            if (entry.getIntValue() != VK10.VK_IMAGE_LAYOUT_GENERAL && !released(entry.getKey())) {
+                transition(commandBuffer, entry.getKey(), entry.getIntValue(), false, VK10.VK_IMAGE_LAYOUT_GENERAL);
+            }
+        });
+        this.layouts.clear();
+    }
+
     public void toGeneral(GpuTexture texture, boolean discard) {
-        int current = this.layouts.getInt(texture);
+        if (this.layouts.getInt(texture) == VK10.VK_IMAGE_LAYOUT_GENERAL) {
+            return;
+        }
+        // Fetching the command buffer can flush a clear of this texture or release every layout
+        VkCommandBuffer commandBuffer = this.host.polydium$commandBuffer();
+        int current = this.layouts.removeInt(texture);
         if (current == VK10.VK_IMAGE_LAYOUT_GENERAL) {
             return;
         }
-        this.layouts.removeInt(texture);
-        transition(this.host.polydium$commandBuffer(), texture, current, discard && !hasStencil(texture), VK10.VK_IMAGE_LAYOUT_GENERAL);
+        transition(commandBuffer, texture, current, discard && !hasStencil(texture), VK10.VK_IMAGE_LAYOUT_GENERAL);
     }
 
     public int sampledLayout(GpuTexture texture) {
@@ -790,7 +825,7 @@ public final class VulkanDeferral {
      * @return false if the pass needs the full barrier
      */
     public static boolean narrowPassEndBarrier(VkCommandBuffer commandBuffer, MemoryStack stack) {
-        if (VITRAIL || !notNvidia()) {
+        if (VITRAIL || !notNvidia() || irisPack()) {
             return false;
         }
         boolean timed = GpuProfileFlag.ENABLED && GpuProfiler.beginFlush(commandBuffer, GpuProfiler.OP_BARRIER);
