@@ -1,0 +1,20 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/programs/ShaderKey.java b/src/main/java/org/polyfrost/polydium/iris/pipeline/programs/ShaderKey.java
+--- a/src/main/java/org/polyfrost/polydium/iris/pipeline/programs/ShaderKey.java
++++ b/src/main/java/org/polyfrost/polydium/iris/pipeline/programs/ShaderKey.java
+@@ -12,6 +12,7 @@ import org.polyfrost.polydium.iris.pipeline.transform.Patch;
+ import org.polyfrost.polydium.iris.shaderpack.loading.ProgramId;
+ import org.polyfrost.polydium.iris.targets.WorldRenderTargets;
+ import org.polyfrost.polydium.iris.vertices.IrisVertexFormats;
++import org.polyfrost.polydium.vulkan.VulkanRenderPipeline;
+ 
+ import java.util.List;
+ import java.util.Locale;
+@@ -196,7 +197,7 @@ public enum ShaderKey {
+ 		}
+ 
+ 		if (programId == ProgramId.Terrain) {
+-			boolean blended = pipeline.getColorTargetState().blendFunction().isPresent();
++			boolean blended = VulkanRenderPipeline.colorState(pipeline).blendFunction().isPresent();
+ 			programId = blended ? ProgramId.Water : hasAlphaTest ? ProgramId.TerrainCutout : ProgramId.TerrainSolid;
+ 		}
+ 

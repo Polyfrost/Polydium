@@ -1,0 +1,23 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/IrisVKProtection.java b/src/main/java/org/polyfrost/polydium/iris/vulkan/IrisVKProtection.java
+--- a/src/main/java/org/polyfrost/polydium/iris/vulkan/IrisVKProtection.java
++++ b/src/main/java/org/polyfrost/polydium/iris/vulkan/IrisVKProtection.java
+@@ -1,9 +1,9 @@
+ package org.polyfrost.polydium.iris.vulkan;
+ 
+-import com.mojang.blaze3d.platform.MessageBox;
+ import org.polyfrost.polydium.early.EarlyVulkan;
+ import org.polyfrost.polydium.iris.Iris;
+ import org.polyfrost.polydium.iris.platform.IrisPlatformHelpers;
++import org.lwjgl.util.tinyfd.TinyFileDialogs;
+ 
+ import java.io.IOException;
+ import java.nio.file.Files;
+@@ -29,7 +29,7 @@ public class IrisVKProtection {
+ 	public static void check() {
+ 		try {
+ 			if (crashes() < 2) return;
+-			boolean useOpenGl = MessageBox.errorWithContinue("Iris has detected multiple crashes caused by your GPU on Vulkan. Would you like to switch to OpenGL, to attempt to solve this? The game will close, start it again afterwards.");
++			boolean useOpenGl = TinyFileDialogs.tinyfd_messageBox("Vulkan crashed!", "Iris has detected multiple crashes caused by your GPU on Vulkan. Would you like to switch to OpenGL, to attempt to solve this? The game will close, start it again afterwards.", "yesno", "error", true);
+ 			weAreSafeNow();
+ 			if (!useOpenGl) return;
+ 			EarlyVulkan.playerPickedGraphicsApi();

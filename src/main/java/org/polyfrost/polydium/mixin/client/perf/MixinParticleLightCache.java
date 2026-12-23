@@ -77,6 +77,11 @@ public class MixinParticleLightCache {
             at = @At(value = "INVOKE", target = "Lnet/minecraft/core/BlockPos;containing(DDD)Lnet/minecraft/core/BlockPos;")
     )
     private BlockPos polydium$inline$lightPosition(double x, double y, double z, Operation<BlockPos> original) {
+        //? if >= 1.21.10 {
+        if (this.polydium$lightCached()) {
+            return BlockPos.ZERO;
+        }
+        //?}
         if (!RenderSystem.isOnRenderThread()) {
             return original.call(x, y, z);
         }

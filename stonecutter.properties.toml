@@ -1,6 +1,6 @@
 mod.name = "Polydium"
 mod.id = "polydium"
-mod.version = "1.4.45"
+mod.version = "1.5.0"
 mod.group = "org.polyfrost"
 
 deps.fabric_loader = "0.19.5"
@@ -82,7 +82,7 @@ deps.skyboxify = "LSewIGOo"
 
 ["26.4"]
 mod.mc_compat = ">=26.4-alpha <26.5-alpha"
-mod.mc_releases = ["26.4"]
+mod.mc_releases = ["26.4", "26.4.1"]
 deps.fabric_api = "0.169.2+26.4"
 deps.fabric_loader = "0.20.1"
 deps.sodium = "mc26.4-0.9.4-fabric"
