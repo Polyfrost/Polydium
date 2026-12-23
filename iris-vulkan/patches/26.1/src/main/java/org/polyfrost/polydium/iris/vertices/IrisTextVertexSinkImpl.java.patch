@@ -21,10 +21,10 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/vertices/IrisTextVertexSi
 +	private static final int OFFSET_POSITION = 0;
 +	private static final int OFFSET_COLOR = 12;
 +	private static final int OFFSET_TEXTURE = 16;
-+	private static final int OFFSET_MID_TEXTURE = 40;
++	private static final int OFFSET_MID_TEXTURE = IrisVertexFormats.GLYPH.getOffset(IrisVertexFormats.MID_TEXTURE_ELEMENT);
 +	private static final int OFFSET_LIGHT = 24;
 +	private static final int OFFSET_NORMAL = 28;
-+	private static final int OFFSET_TANGENT = 48;
++	private static final int OFFSET_TANGENT = IrisVertexFormats.GLYPH.getOffset(IrisVertexFormats.TANGENT_ELEMENT);
  	private final ByteBuffer buffer;
  	private final TextQuadView quad = new TextQuadView();
  	private final Vector3f saveNormal = new Vector3f();
