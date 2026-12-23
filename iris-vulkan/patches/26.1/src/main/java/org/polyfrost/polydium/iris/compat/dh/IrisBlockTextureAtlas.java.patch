@@ -1,0 +1,33 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/compat/dh/IrisBlockTextureAtlas.java b/src/main/java/org/polyfrost/polydium/iris/compat/dh/IrisBlockTextureAtlas.java
+--- a/src/main/java/org/polyfrost/polydium/iris/compat/dh/IrisBlockTextureAtlas.java
++++ b/src/main/java/org/polyfrost/polydium/iris/compat/dh/IrisBlockTextureAtlas.java
+@@ -20,10 +20,11 @@
+ 
+ package org.polyfrost.polydium.iris.compat.dh;
+ 
++import com.mojang.blaze3d.platform.NativeImage;
+ import com.mojang.blaze3d.systems.RenderSystem;
+-import com.mojang.blaze3d.GpuFormat;
+ import com.mojang.blaze3d.textures.GpuTexture;
+ import com.mojang.blaze3d.textures.GpuTextureView;
++import com.mojang.blaze3d.textures.TextureFormat;
+ import com.seibel.distanthorizons.api.interfaces.render.renderDef.IDhApiBlockTextureAtlas;
+ import com.seibel.distanthorizons.coreapi.util.BitShiftUtil;
+ import com.seibel.distanthorizons.coreapi.util.TextureUtil;
+@@ -83,7 +84,7 @@ public class IrisBlockTextureAtlas implements IDhApiBlockTextureAtlas
+ 		mipLevelCount += 1;
+ 
+ 		texture = RenderSystem.getDevice().createTexture("DH Atlas (Iris)", GpuTexture.USAGE_COPY_DST | GpuTexture.USAGE_TEXTURE_BINDING,
+-			GpuFormat.RGBA8_UNORM, width, height, 1,mipLevelCount );
++			TextureFormat.RGBA8, width, height, 1,mipLevelCount );
+ 		view = RenderSystem.getDevice().createTextureView(texture);
+ 	}
+ 
+@@ -118,6 +119,7 @@ public class IrisBlockTextureAtlas implements IDhApiBlockTextureAtlas
+ 			{
+ 				RenderSystem.getDevice().createCommandEncoder().writeToTexture(texture,
+ 					currentLevelData,
++					NativeImage.Format.RGBA,
+ 					mipLevel,
+ 					0,
+ 					BitShiftUtil.divideByPowerOfTwo(destinationX, mipLevel), // u, halved per mip level

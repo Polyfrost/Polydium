@@ -1,0 +1,40 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanRenderPassCache.java b/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanRenderPassCache.java
+--- a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanRenderPassCache.java
++++ b/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanRenderPassCache.java
+@@ -1,9 +1,10 @@
+ package org.polyfrost.polydium.iris.vulkan;
+ 
+-import com.mojang.blaze3d.systems.RenderPass.RenderArea;
+-import com.mojang.blaze3d.systems.RenderPassDescriptor;
+-import com.mojang.blaze3d.vulkan.VulkanConst;
+-import com.mojang.blaze3d.vulkan.VulkanGpuTextureView;
++import org.polyfrost.polydium.iris.backend.IrisGpuFormats;
++import org.polyfrost.polydium.vulkan.compat.RenderArea;
++import org.polyfrost.polydium.vulkan.compat.RenderPassDescriptor;
++import org.polyfrost.polydium.vulkan.VulkanConst;
++import org.polyfrost.polydium.vulkan.VulkanGpuTextureView;
+ import it.unimi.dsi.fastutil.longs.LongArrayList;
+ import it.unimi.dsi.fastutil.longs.LongImmutableList;
+ import it.unimi.dsi.fastutil.longs.LongList;
+@@ -108,10 +109,10 @@ public class VulkanRenderPassCache {
+ 			}
+ 
+ 			var view = (VulkanGpuTextureView) attachment.textureView();
+-			formats[i] = VulkanConst.toVk(view.texture().getFormat());
++			formats[i] = VulkanConst.toVk(IrisGpuFormats.of(view.texture()));
+ 			loads[i] = attachment.clearValue().isPresent() ? VK10.VK_ATTACHMENT_LOAD_OP_CLEAR : VK10.VK_ATTACHMENT_LOAD_OP_LOAD;
+ 			attachment.clearValue()
+-				.ifPresent(color -> VulkanTextureOps.clearValue(clearValues.get(views.size()).color(), view.texture().getFormat(), color));
++				.ifPresent(color -> VulkanTextureOps.clearValue(clearValues.get(views.size()).color(), IrisGpuFormats.of(view.texture()), color));
+ 			views.add(view.vkImageView());
+ 			width = Math.clamp(view.getWidth(0), 1, width);
+ 			height = Math.clamp(view.getHeight(0), 1, height);
+@@ -122,7 +123,7 @@ public class VulkanRenderPassCache {
+ 		if (descriptor.depthAttachment() != null) {
+ 			var attachment = descriptor.depthAttachment();
+ 			var depth = (VulkanGpuTextureView) attachment.textureView();
+-			depthFormat = VulkanConst.toVk(depth.texture().getFormat());
++			depthFormat = VulkanConst.toVk(IrisGpuFormats.of(depth.texture()));
+ 			depthLoad = attachment.clearValue().isPresent() ? VK10.VK_ATTACHMENT_LOAD_OP_CLEAR : VK10.VK_ATTACHMENT_LOAD_OP_LOAD;
+ 			if (attachment.clearValue().isPresent()) {
+ 				clearValues.get(views.size()).depthStencil().depth((float) attachment.clearValue().getAsDouble());

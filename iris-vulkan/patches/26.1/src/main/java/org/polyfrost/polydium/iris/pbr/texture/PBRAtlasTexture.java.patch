@@ -1,0 +1,130 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/pbr/texture/PBRAtlasTexture.java b/src/main/java/org/polyfrost/polydium/iris/pbr/texture/PBRAtlasTexture.java
+--- a/src/main/java/org/polyfrost/polydium/iris/pbr/texture/PBRAtlasTexture.java
++++ b/src/main/java/org/polyfrost/polydium/iris/pbr/texture/PBRAtlasTexture.java
+@@ -3,7 +3,6 @@ package org.polyfrost.polydium.iris.pbr.texture;
+ import com.google.common.collect.ImmutableList;
+ import com.mojang.blaze3d.platform.TextureUtil;
+ import com.mojang.blaze3d.systems.RenderSystem;
+-import com.mojang.blaze3d.GpuFormat;
+ import com.mojang.blaze3d.buffers.GpuBuffer;
+ import com.mojang.blaze3d.systems.RenderPass;
+ import com.mojang.blaze3d.systems.GpuDevice;
+@@ -11,6 +10,7 @@ import com.mojang.blaze3d.textures.FilterMode;
+ import com.mojang.blaze3d.textures.GpuSampler;
+ import com.mojang.blaze3d.textures.GpuTexture;
+ import com.mojang.blaze3d.textures.GpuTextureView;
++import com.mojang.blaze3d.textures.TextureFormat;
+ import org.polyfrost.polydium.iris.Iris;
+ import org.polyfrost.polydium.iris.mixin.texture.SpriteContentsAccessor;
+ import org.polyfrost.polydium.iris.mixin.texture.SpriteContentsAnimatedTextureAccessor;
+@@ -30,7 +30,6 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+ import net.minecraft.resources.Identifier;
+ import net.minecraft.util.Mth;
+ import org.jetbrains.annotations.Nullable;
+-import org.joml.Vector4f;
+ import org.lwjgl.system.MemoryUtil;
+ 
+ import java.io.BufferedWriter;
+@@ -44,7 +43,7 @@ import java.util.IdentityHashMap;
+ import java.util.List;
+ import java.util.Locale;
+ import java.util.Map;
+-import java.util.Optional;
++import java.util.OptionalInt;
+ 
+ public class PBRAtlasTexture extends AbstractTexture implements PBRDumpable {
+ 	protected final TextureAtlas atlasTexture;
+@@ -150,7 +149,7 @@ public class PBRAtlasTexture extends AbstractTexture implements PBRDumpable {
+ 	private void createTexture(int newWidth, int newHeight, int newMipLevel) {
+ 		Iris.logger.info("Created: {}x{}x{} {}-atlas", newWidth, newHeight, newMipLevel, this.location);
+ 		GpuDevice device = RenderSystem.getDevice();
+-		this.texture = device.createTexture(this.location::toString, 15, GpuFormat.RGBA8_UNORM, newWidth, newHeight, 1, newMipLevel + 1);
++		this.texture = device.createTexture(this.location::toString, 15, TextureFormat.RGBA8, newWidth, newHeight, 1, newMipLevel + 1);
+ 		this.textureView = device.createTextureView(this.texture);
+ 		this.sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
+ 		this.width = newWidth;
+@@ -158,9 +157,7 @@ public class PBRAtlasTexture extends AbstractTexture implements PBRDumpable {
+ 		this.maxMipLevel = newMipLevel;
+ 		this.mipLevelCount = newMipLevel + 1;
+ 		this.mipViews = new GpuTextureView[this.mipLevelCount];
+-		int rgba = this.type.getDefaultValue();
+-		device.createCommandEncoder().clearColorTexture(this.texture,
+-			new Vector4f((rgba >> 24 & 0xFF) / 255.0f, (rgba >> 16 & 0xFF) / 255.0f, (rgba >> 8 & 0xFF) / 255.0f, (rgba & 0xFF) / 255.0f));
++		device.createCommandEncoder().clearColorTexture(this.texture, Integer.rotateRight(this.type.getDefaultValue(), 8));
+ 
+ 		for (int level = 0; level <= this.maxMipLevel; level++) {
+ 			this.mipViews[level] = device.createTextureView(this.texture, level, 1);
+@@ -209,7 +206,7 @@ public class PBRAtlasTexture extends AbstractTexture implements PBRDumpable {
+ 				baseStates.put(((SpriteContentsTickerAccessor) state).getAnimationInfo(), state);
+ 			}
+ 			int spriteUboSize = Mth.roundToward(SpriteContents.UBO_SIZE,
+-				RenderSystem.getDevice().getDeviceInfo().limits().minUniformOffsetAlignment());
++				RenderSystem.getDevice().getUniformOffsetAlignment());
+ 			int uboBlockSize = spriteUboSize * this.mipLevelCount;
+ 			ByteBuffer spriteUboBuffer = MemoryUtil.memAlloc(animatedSpriteCount * uboBlockSize);
+ 			try {
+@@ -278,7 +275,7 @@ public class PBRAtlasTexture extends AbstractTexture implements PBRDumpable {
+ 
+ 	private void uploadInitialContents() {
+ 		GpuDevice device = RenderSystem.getDevice();
+-		int spriteUboSize = Mth.roundToward(SpriteContents.UBO_SIZE, device.getDeviceInfo().limits().minUniformOffsetAlignment());
++		int spriteUboSize = Mth.roundToward(SpriteContents.UBO_SIZE, device.getUniformOffsetAlignment());
+ 		int uboBlockSize = spriteUboSize * this.mipLevelCount;
+ 		GpuSampler sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST, true);
+ 		List<PBRTextureAtlasSprite> staticSprites = this.sprites.stream().filter(sprite -> !sprite.isAnimated()).toList();
+@@ -296,7 +293,7 @@ public class PBRAtlasTexture extends AbstractTexture implements PBRDumpable {
+ 			for (int i = 0; i < staticSprites.size(); i++) {
+ 				TextureAtlasSprite sprite = staticSprites.get(i);
+ 				sprite.uploadSpriteUbo(buffer, i * uboBlockSize, this.maxMipLevel, this.width, this.height, spriteUboSize);
+-				GpuTexture scratchTexture = device.createTexture(() -> sprite.contents().name().toString(), 5, GpuFormat.RGBA8_UNORM,
++				GpuTexture scratchTexture = device.createTexture(() -> sprite.contents().name().toString(), 5, TextureFormat.RGBA8,
+ 					sprite.contents().width(), sprite.contents().height(), 1, this.mipLevelCount);
+ 				scratchImages.add(scratchTexture);
+ 				GpuTextureView[] views = new GpuTextureView[this.mipLevelCount];
+@@ -311,14 +308,13 @@ public class PBRAtlasTexture extends AbstractTexture implements PBRDumpable {
+ 			try (GpuBuffer ubo = device.createBuffer(() -> "SpriteAnimationInfo", 128, buffer)) {
+ 				for (int level = 0; level < this.mipLevelCount; level++) {
+ 					try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder()
+-						.createRenderPass(() -> "Animate " + this.location, this.mipViews[level], Optional.empty())) {
+-						RenderSystem.bindDefaultUniforms(renderPass);
++						.createRenderPass(() -> "Animate " + this.location, this.mipViews[level], OptionalInt.empty())) {
+ 						renderPass.setPipeline(RenderPipelines.ANIMATE_SPRITE_BLIT);
+ 
+ 						for (int i = 0; i < staticSprites.size(); i++) {
+ 							renderPass.bindTexture("Sprite", scratchTextures.get(i)[level], sampler);
+ 							renderPass.setUniform("SpriteAnimationInfo", ubo.slice(i * uboBlockSize + level * spriteUboSize, SpriteContents.UBO_SIZE));
+-							renderPass.draw(6, 1, 0, 0);
++							renderPass.draw(0, 6);
+ 						}
+ 					}
+ 				}
+@@ -353,9 +349,7 @@ public class PBRAtlasTexture extends AbstractTexture implements PBRDumpable {
+ 		if (this.animatedTexturesStates.stream().anyMatch(SpriteContents.AnimationState::needsToDraw)) {
+ 			for (int level = 0; level <= this.maxMipLevel; level++) {
+ 				try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder()
+-					.createRenderPass(() -> "Animate " + this.location, this.mipViews[level], Optional.empty())) {
+-					RenderSystem.bindDefaultUniforms(renderPass);
+-
++					.createRenderPass(() -> "Animate " + this.location, this.mipViews[level], OptionalInt.empty())) {
+ 					for (SpriteContents.AnimationState animationState : this.animatedTexturesStates) {
+ 						if (animationState.needsToDraw()) {
+ 							animationState.drawToAtlas(renderPass, animationState.getDrawUbo(level));
+@@ -366,8 +360,7 @@ public class PBRAtlasTexture extends AbstractTexture implements PBRDumpable {
+ 		}
+ 	}
+ 
+-	@Override
+-	public void releaseTextures() {
++	private void releaseTextures() {
+ 		PBRAtlasHolder pbrHolder = ((TextureAtlasExtension) atlasTexture).getPBRHolder();
+ 		if (pbrHolder != null) {
+ 			if (type == PBRType.NORMAL && pbrHolder.getNormalAtlas() == this) {
+@@ -386,7 +379,7 @@ public class PBRAtlasTexture extends AbstractTexture implements PBRDumpable {
+ 
+ 		this.animatedTexturesStates.forEach(SpriteContents.AnimationState::close);
+ 		this.animatedTexturesStates = List.of();
+-		super.releaseTextures();
++		super.close();
+ 
+ 		if (this.spriteUbos != null) {
+ 			this.spriteUbos.close();
