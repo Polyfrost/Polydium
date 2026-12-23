@@ -1,0 +1,42 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/fantastic/MixinQuadParticleRenderState.java b/src/main/java/org/polyfrost/polydium/iris/mixin/fantastic/MixinQuadParticleRenderState.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/fantastic/MixinQuadParticleRenderState.java
+@@ -0,0 +1,37 @@
++package org.polyfrost.polydium.iris.mixin.fantastic;
++
++import com.google.common.collect.Iterators;
++import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
++import org.polyfrost.polydium.iris.fantastic.ParticleRenderingPhase;
++import org.polyfrost.polydium.iris.fantastic.PhasedParticleEngine;
++import net.minecraft.client.particle.SingleQuadParticle;
++import net.minecraft.client.renderer.state.QuadParticleRenderState;
++import org.spongepowered.asm.mixin.Mixin;
++import org.spongepowered.asm.mixin.Unique;
++import org.spongepowered.asm.mixin.injection.At;
++
++import java.util.Iterator;
++import java.util.Map;
++
++@Mixin(QuadParticleRenderState.class)
++public class MixinQuadParticleRenderState implements PhasedParticleEngine {
++	@Unique
++	private ParticleRenderingPhase iris$phase = ParticleRenderingPhase.EVERYTHING;
++
++	@Override
++	public void setParticleRenderingPhase(ParticleRenderingPhase phase) {
++		iris$phase = phase;
++	}
++
++	// The opaque and translucent passes each prepare the group, so build only the layers the current pass draws.
++	// Subclasses can draw any layer in either pass, so they keep every layer.
++	@ModifyExpressionValue(method = "prepare", at = @At(value = "INVOKE", target = "Ljava/util/Set;iterator()Ljava/util/Iterator;"))
++	private Iterator<Map.Entry<SingleQuadParticle.Layer, ?>> iris$skipOtherPhase(Iterator<Map.Entry<SingleQuadParticle.Layer, ?>> layers) {
++		if (iris$phase == ParticleRenderingPhase.EVERYTHING || ((Object) this).getClass() != QuadParticleRenderState.class) {
++			return layers;
++		}
++
++		boolean translucent = iris$phase == ParticleRenderingPhase.TRANSLUCENT;
++		return Iterators.filter(layers, layer -> layer.getKey().translucent() == translucent);
++	}
++}

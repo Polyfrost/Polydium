@@ -1,7 +1,7 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_context/MixinBlockEntityRenderDispatcher.java b/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_context/MixinBlockEntityRenderDispatcher.java
 --- a/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_context/MixinBlockEntityRenderDispatcher.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_context/MixinBlockEntityRenderDispatcher.java
-@@ -1,20 +1,37 @@
+@@ -1,21 +1,38 @@
  package org.polyfrost.polydium.iris.mixin.entity_render_context;
  
 +import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
@@ -11,6 +11,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_conte
  import it.unimi.dsi.fastutil.objects.Object2IntMap;
 +import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
 +import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+ import org.polyfrost.polydium.iris.Iris;
 +import org.polyfrost.polydium.iris.layer.BlockEntityRenderStateShard;
 +import org.polyfrost.polydium.iris.layer.BufferSourceWrapper;
 +import org.polyfrost.polydium.iris.layer.OuterWrappedRenderType;
@@ -40,7 +41,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_conte
  import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  
  /**
-@@ -25,12 +42,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+@@ -26,12 +43,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  @Mixin(BlockEntityRenderDispatcher.class)
  public class MixinBlockEntityRenderDispatcher {
  	@Unique
@@ -54,9 +55,9 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_conte
 -		PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState, CallbackInfo ci) {
 +	private <E extends BlockEntity, S extends BlockEntityRenderState> void iris$beginEntityRender(S blockEntityRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState, CallbackInfo ci) {
  		Object2IntMap<BlockState> blockStateIds = WorldRenderingSettings.INSTANCE.getBlockStateIds();
- 		ImmediateState.isRenderingBEs = true;
+ 		ImmediateState.isRenderingBEs = Iris.isPackInUseQuick();
  		if (blockStateIds == null || !ImmediateState.isRenderingLevel) {
-@@ -49,8 +66,7 @@ public class MixinBlockEntityRenderDispatcher {
+@@ -50,8 +67,7 @@ public class MixinBlockEntityRenderDispatcher {
  	// Inject before MatrixStack#pop so that our wrapper stack management operations naturally line up
  	// with vanilla's MatrixStack management functions.
  	@Inject(method = "submit", at = @At(value = "RETURN"))
