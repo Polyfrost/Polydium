@@ -23,10 +23,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 *///?}
 
-/**
- * Finds pack core shaders that still read {@code ProjMat} or {@code ColorModulator} as loose uniforms. The game only
- * supplies those through uniform blocks, so the loose ones stay zero: the shader compiles but draws nothing.
- */
 public final class LooseUniformShaders {
     private static final Pattern COMMENT = Pattern.compile("/\\*[\\s\\S]*?\\*/|//[^\\n]*");
     private static final Uniform PROJECTION = new Uniform("ProjMat");
@@ -36,8 +32,6 @@ public final class LooseUniformShaders {
     }
 
     private record Uniform(String name, Pattern declaration, Pattern factor) {
-        // A declaration with an initializer keeps that value, and one followed by a closing brace is a block member.
-        // Only a use as a factor counts, since any other use may still give a visible result with zero.
         private Uniform(String name) {
             this(name,
                 Pattern.compile("\\buniform\\s+(?:(?:lowp|mediump|highp)\\s+)?\\w+\\s+(?:\\w+\\s*,\\s*)*" + name + "\\s*[,;](?![^{}]*})"),
@@ -55,7 +49,6 @@ public final class LooseUniformShaders {
         return uniform.declaration().matcher(code).find() && uniform.factor().matcher(code).find();
     }
 
-    // Code inside #if may be off, for example in a shader written for several game versions.
     private static String unconditionalCode(String source) {
         StringBuilder out = new StringBuilder();
         int depth = 0;
@@ -72,12 +65,6 @@ public final class LooseUniformShaders {
         return out.toString();
     }
 
-    /**
-     * Picks the top resource of every stack (lowest pack first) without the packs that have a broken shader in any of
-     * them, so a vertex and fragment shader written for each other are dropped together.
-     *
-     * @return null if a stack has nothing left
-     */
     public static <K, R> @Nullable Map<K, R> pick(Map<K, List<Layer<R>>> stacks) {
         Set<String> skipped = new HashSet<>();
         while (true) {
@@ -122,7 +109,7 @@ public final class LooseUniformShaders {
 
             Map<Identifier, Resource> picked = pick(stacks);
             if (picked == null) return;
-            LOGGER.warn("Shader {} from resource pack {} is made for an older Minecraft version and draws nothing, using the one from {} instead", location, top.sourcePackId(), picked.get(location).sourcePackId());
+            LOGGER.warn("Shader {} from resource pack {} is made for an older Minecraft version and does not work on this one, using the one from {} instead", location, top.sourcePackId(), picked.get(location).sourcePackId());
             result.putAll(picked);
         });
         return result;
