@@ -122,7 +122,9 @@ public abstract class MixinGlDrawSetupDedup {
 
     @WrapOperation(method = "trySetup", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL33C;glDrawBuffers([I)V"))
     private void polydium$inline$drawBuffersOnce(int[] buffers, Operation<Void> original) {
-        if (polydium$IRIS || !polydium$drawBuffersDone) {
+        if (polydium$IRIS) {
+            original.call((Object) buffers);
+        } else if (!polydium$drawBuffersDone) {
             polydium$drawBuffersDone = true;
             PaddedDrawBuffers.drawBuffers(buffers, original);
         }

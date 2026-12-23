@@ -274,7 +274,7 @@
     "client.fix.iris.MixinIrisPaddedDrawBuffersFallback",
     //? if >= 26.3 {
     "client.fix.iris.MixinIrisPaddedDrawBuffersRestore",
-    "client.fix.iris.MixinIrisPaddedDrawBuffersVanilla",
+    "client.fix.MixinGlPaddedDrawBuffers",
     //?}
     //? if >= 1.21.10 && < 26.2 {
     /*"client.perf.iris.BufferSourceAccessor",
