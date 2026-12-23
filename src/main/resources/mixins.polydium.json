@@ -112,6 +112,28 @@
     //? if >= 26.3
     "client.perf.MixinSamplerContextCacheRelease",
     "client.perf.XoroshiroPositionalFactoryAccessor",
+    //? if >= 26.2
+    "client.perf.MixinModelInstancingDispatcher",
+    //? if >= 26.2
+    "client.perf.MixinModelInstancingDraw",
+    //? if >= 26.2
+    "client.perf.MixinModelInstancingEntity",
+    //? if >= 26.2
+    "client.perf.MixinModelInstancingFrame",
+    //? if >= 26.2
+    "client.perf.MixinModelInstancingModel",
+    //? if >= 26.2
+    "client.perf.MixinModelInstancingPrepare",
+    //? if >= 26.2
+    "client.perf.MixinModelInstancingRenderer",
+    //? if >= 26.2
+    "client.perf.MixinModelInstancingSubmit",
+    //? if >= 26.2
+    "client.perf.MixinModelInstancingType",
+    //? if >= 26.2
+    "client.perf.ModelInstancingGroupAccessor",
+    //? if >= 26.2
+    "client.perf.ModelInstancingPartAccessor",
     "client.perf.MixinModelPoseReset",
     "client.perf.MixinParticleAirCollision",
     "client.perf.MixinParticleCollisionReach",
