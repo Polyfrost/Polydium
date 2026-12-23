@@ -1051,10 +1051,6 @@
     "client.perf.MixinAnimatedSpriteOrderState",
     //? if >= 1.21.11
     "client.perf.MixinAnimatedSpriteOrderTexture",
-    //? if >= 1.21.11
-    "client.perf.MixinSettledSpriteAtlas",
-    //? if >= 1.21.11
-    "client.perf.MixinSettledSpriteState",
     //? if < 1.21.4
     //"client.perf.BakedGlyphEffectAccessor",
     //? if < 1.21.4
@@ -1128,6 +1124,10 @@
     //? if sodium
     "client.perf.sodiumextra.MixinExpandedCylindricalGate",
     "client.perf.sodiumextra.MixinSodiumExtraAnimationLookup",
+    //? if >= 1.21.11
+    "client.perf.sodiumextra.MixinFrozenSpriteAtlas",
+    //? if >= 1.21.11
+    "client.perf.sodiumextra.MixinFrozenSpriteState",
     "client.perf.MixinTextureTickDefer",
     "client.perf.scalablelux.MixinLightNibbleView",
     //? if sodium
