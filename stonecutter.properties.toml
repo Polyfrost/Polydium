@@ -8,6 +8,7 @@ deps.mixin_squared = "0.3.7-beta.3"
 
 publish.modrinth = "hbSfT032"
 publish.curseforge = "1740837"
+publish.github = "Polyfrost/Polydium"
 
 ["1.21.1"]
 deps.languagereload = "lLMGPiZe"
