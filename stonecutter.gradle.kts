@@ -51,8 +51,6 @@ val renderpearlRenames = mapOf(
     "renderpearl.backend.api.GpuDeviceBackend" to "blaze3d.systems.GpuDeviceBackend",
     "renderpearl.backend.api.RenderPassBackend" to "blaze3d.systems.RenderPassBackend",
     "renderpearl.backend.opengl.DirectStateAccess" to "blaze3d.opengl.DirectStateAccess",
-    "renderpearl.backend.opengl.FrameBufferAttachment" to "blaze3d.opengl.FrameBufferAttachment",
-    "renderpearl.backend.opengl.FrameBufferCache" to "blaze3d.opengl.FrameBufferCache",
     "renderpearl.backend.opengl.GlConst" to "blaze3d.opengl.GlConst",
     "renderpearl.backend.opengl.GlProgram" to "blaze3d.opengl.GlProgram",
     "renderpearl.backend.opengl.Uniform" to "blaze3d.opengl.Uniform",

@@ -32,10 +32,6 @@ public final class EntityStateReuse {
         Object polydium$etfState();
 
         void polydium$setEtfState(Object state);
-
-        byte polydium$etfIdleKind();
-
-        void polydium$setEtfIdleKind(byte kind);
     }
 
     public static void begin() {
@@ -43,7 +39,6 @@ public final class EntityStateReuse {
             active = true;
             pass++;
             EtfStateReuse.install();
-            EtfIdle.begin();
         }
     }
 
@@ -57,7 +52,6 @@ public final class EntityStateReuse {
             return original.call(renderer);
         }
         Holder holder = (Holder) entity;
-        EtfStateReuse.expectIdle(EtfIdle.skips(entity, holder) ? entity : null);
         EntityRenderState state = holder.polydium$reusedState();
         if (state != null && holder.polydium$reusedStateOwner() == renderer && holder.polydium$reusedStatePass() != pass) {
             holder.polydium$setReusedState(state, renderer, pass);

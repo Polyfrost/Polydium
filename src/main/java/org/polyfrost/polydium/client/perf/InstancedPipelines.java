@@ -53,7 +53,7 @@ public final class InstancedPipelines {
         .addAttribute("FirstPart", GpuFormat.R32_SINT)
         .build();
 
-    static final String CUTOUT = "ALPHA_CUTOUT";
+    private static final String CUTOUT = "ALPHA_CUTOUT";
     private static final Set<String> KNOWN_FLAGS = Set.of("NO_OVERLAY", "PER_FACE_LIGHTING", "NO_CARDINAL_LIGHTING");
     private static final BindGroupLayout PARTS_LAYOUT = BindGroupLayout.builder().withUniform(PARTS, UniformType.TEXEL_BUFFER, GpuFormat.RGBA32_FLOAT).build();
     private static final Map<RenderPipeline, RenderPipeline> COPIES = new IdentityHashMap<>();
@@ -105,23 +105,17 @@ public final class InstancedPipelines {
     }
 
     static RenderPipeline copy(RenderPipeline pipeline) {
-        return stateOf(pipeline, pipeline.getLocation().getPath() + "_instanced", VERTEX_SHADER, VANILLA_SHADER)
+        RenderPipeline.Builder builder = RenderPipeline.builder()
+            .withLocation(Identifier.fromNamespaceAndPath("polydium", pipeline.getLocation().getPath() + "_instanced"))
+            .withVertexShader(VERTEX_SHADER)
+            .withFragmentShader(VANILLA_SHADER)
             .withVertexBinding(0, MODEL_FORMAT)
             .withVertexBinding(1, INSTANCE_FORMAT)
-            .withBindGroupLayout(PARTS_LAYOUT)
-            .build();
-    }
-
-    // Everything of a pipeline but its name, shaders and vertices
-    static RenderPipeline.Builder stateOf(RenderPipeline pipeline, String name, Identifier vertexShader, Identifier fragmentShader) {
-        RenderPipeline.Builder builder = RenderPipeline.builder()
-            .withLocation(Identifier.fromNamespaceAndPath("polydium", name))
-            .withVertexShader(vertexShader)
-            .withFragmentShader(fragmentShader)
             .withPrimitiveTopology(pipeline.getPrimitiveTopology())
             .withPolygonMode(pipeline.getPolygonMode())
             .withCull(pipeline.isCull())
-            .withDepthStencilState(pipeline.getDepthStencilState());
+            .withDepthStencilState(DepthStencilState.DEFAULT)
+            .withBindGroupLayout(PARTS_LAYOUT);
         for (BindGroupLayout layout : pipeline.getBindGroupLayouts()) {
             builder.withBindGroupLayout(layout);
         }
@@ -136,7 +130,7 @@ public final class InstancedPipelines {
         if (cutout != null) {
             builder.withShaderDefine(CUTOUT, Float.parseFloat(cutout));
         }
-        return builder;
+        return builder.build();
     }
 
     static boolean compiles(RenderPipeline pipeline) {
