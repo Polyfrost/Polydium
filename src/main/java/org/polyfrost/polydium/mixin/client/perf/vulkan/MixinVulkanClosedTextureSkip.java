@@ -43,6 +43,7 @@ public abstract class MixinVulkanClosedTextureSkip {
     @Unique
     private boolean polydium$skipDraw;
 
+    // inside the descriptor push skip, so a set that is already bound isn't checked again
     @WrapWithCondition(
             method = {
                     "drawIndexed(IIIII)V",
@@ -52,7 +53,8 @@ public abstract class MixinVulkanClosedTextureSkip {
                     "multiDraw(Ljava/nio/IntBuffer;III)V",
                     "drawIndirect(Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;I)V"
             },
-            at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/vulkan/VulkanRenderPass;pushDescriptors()V")
+            at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/vulkan/VulkanRenderPass;pushDescriptors()V"),
+            order = 1100
     )
     private boolean polydium$refuseClosedTextures(VulkanRenderPass pass) {
         this.polydium$skipDraw = this.anyDescriptorDirty && this.polydium$samplesClosedTexture();
