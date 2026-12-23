@@ -1,7 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.iris;
 
-//? if >= 26.3 && < 26.4 {
-/*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+//? if >= 26.3 {
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.irisshaders.iris.targets.RenderFramebuffer;
@@ -23,4 +23,4 @@ public class MixinIrisMixedSizeFramebuffer {
         }
     }
 }
-*///?}
+//?}

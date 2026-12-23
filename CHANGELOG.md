@@ -1,5 +1,5 @@
 ## Unreleased changes
-- Fixed a crash with shader packs that draw the sky at a lower resolution (such as Bloop) with Iris on Minecraft 26.3
+- Fixed a crash with shader packs that draw the sky at a lower resolution (such as Bloop) with Iris on Minecraft 26.3 and 26.4, and on Vulkan on 1.21.11, 26.1 and 26.2
 
 ## 1.5.0
 - Added support for Iris shader packs on Vulkan on Minecraft 1.21.11, 26.1 and 26.2 (needs Iris installed)

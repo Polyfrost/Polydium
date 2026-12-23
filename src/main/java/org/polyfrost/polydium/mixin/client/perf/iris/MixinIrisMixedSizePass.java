@@ -1,7 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.iris;
 
-//? if >= 26.3 && < 26.4 {
-/*import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+//? if >= 26.3 {
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.renderpearl.api.commands.RenderPass.RenderArea;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
@@ -54,8 +54,8 @@ public class MixinIrisMixedSizePass {
     private void polydium$useScreenViewport(CallbackInfo ci) {
         this.polydium$area = IrisMixedSizes.clip(this.area, this.iris.getWorldTargets().getFramebuffer(this.phase).getColorViews(), this.depth);
 
-        RenderTarget main = Minecraft.getInstance().gameRenderer.mainRenderTarget();
-        if (this.phase != Phase.SHADOW && (this.polydium$area.width() != main.width || this.polydium$area.height() != main.height)) {
+        if (this.phase != Phase.SHADOW) {
+            RenderTarget main = Minecraft.getInstance().gameRenderer.mainRenderTarget();
             this.commands.setViewport(0, 0, main.width, main.height);
         }
     }
@@ -82,4 +82,4 @@ public class MixinIrisMixedSizePass {
         return next;
     }
 }
-*///?}
+//?}

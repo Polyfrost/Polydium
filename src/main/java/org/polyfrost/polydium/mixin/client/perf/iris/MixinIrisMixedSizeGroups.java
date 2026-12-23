@@ -1,7 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.iris;
 
-//? if >= 26.3 && < 26.4 {
-/*import net.irisshaders.iris.shaderpack.properties.PackDirectives;
+//? if >= 26.3 {
+import net.irisshaders.iris.shaderpack.properties.PackDirectives;
 import net.irisshaders.iris.targets.ColorAttachmentPlan;
 import net.irisshaders.iris.targets.RenderTargets;
 import net.irisshaders.iris.targets.WorldRenderTargets.Phase;
@@ -72,4 +72,4 @@ public abstract class MixinIrisMixedSizeGroups {
         }
     }
 }
-*///?}
+//?}

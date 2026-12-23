@@ -1,0 +1,55 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/targets/WorldRenderTargets.java b/src/main/java/org/polyfrost/polydium/iris/targets/WorldRenderTargets.java
+--- a/src/main/java/org/polyfrost/polydium/iris/targets/WorldRenderTargets.java
++++ b/src/main/java/org/polyfrost/polydium/iris/targets/WorldRenderTargets.java
+@@ -1,9 +1,11 @@
+ package org.polyfrost.polydium.iris.targets;
+ 
+ import org.polyfrost.polydium.iris.shadows.ShadowRenderTargets;
++import org.joml.Vector2i;
+ 
+ import java.util.EnumMap;
+ import java.util.IdentityHashMap;
++import java.util.LinkedHashMap;
+ import java.util.List;
+ import java.util.Map;
+ import java.util.Set;
+@@ -12,7 +14,7 @@ import java.util.function.Supplier;
+ public class WorldRenderTargets {
+ 	private final RenderTargets targets;
+ 	private final Supplier<ShadowRenderTargets> shadows;
+-	private final Map<Phase, ColorAttachmentPlan.Builder> builders = new EnumMap<>(Phase.class);
++	private final Map<Phase, Map<Set<Vector2i>, ColorAttachmentPlan.Builder>> builders = new EnumMap<>(Phase.class);
+ 	private final Map<Phase, List<ColorAttachmentPlan>> plans = new EnumMap<>(Phase.class);
+ 	private final Map<ColorAttachmentPlan, RenderFramebuffer> framebuffers = new IdentityHashMap<>();
+ 	private final Set<Integer> opaque;
+@@ -25,7 +27,10 @@ public class WorldRenderTargets {
+ 		this.translucent = Set.copyOf(translucent);
+ 
+ 		for (Phase phase : Phase.values()) {
+-			this.builders.put(phase, new ColorAttachmentPlan.Builder());
++			var groups = new LinkedHashMap<Set<Vector2i>, ColorAttachmentPlan.Builder>();
++			// Passes open on the first group, so this order avoids a switch before most draws
++			groups.put(RenderTargets.SCREEN_SIZE, new ColorAttachmentPlan.Builder());
++			this.builders.put(phase, groups);
+ 		}
+ 	}
+ 
+@@ -43,12 +48,16 @@ public class WorldRenderTargets {
+ 				throw new IllegalStateException("world attachments were sealed before shader discovery finished");
+ 			}
+ 
+-			this.builders.get(phase).program(name, drawBuffers, this.getFlippedBuffers(phase));
++			// The smallest target of a framebuffer cuts off all others, so programs only share one if their target sizes match
++			var sizes = phase == Phase.SHADOW ? RenderTargets.SCREEN_SIZE : this.targets.getSizes(drawBuffers);
++			this.builders.get(phase).computeIfAbsent(sizes, ignored -> new ColorAttachmentPlan.Builder())
++				.program(name, drawBuffers, this.getFlippedBuffers(phase));
+ 		}
+ 	}
+ 
+ 	private List<ColorAttachmentPlan> plans(Phase phase) {
+-		return this.plans.computeIfAbsent(phase, p -> this.builders.get(p).buildGroups(this.targets.maxDrawBuffers()));
++		return this.plans.computeIfAbsent(phase, p -> this.builders.get(p).values().stream()
++			.flatMap(builder -> builder.buildGroups(this.targets.maxDrawBuffers()).stream()).toList());
+ 	}
+ 
+ 	public ColorAttachmentPlan getAttachmentPlan(Phase phase) {

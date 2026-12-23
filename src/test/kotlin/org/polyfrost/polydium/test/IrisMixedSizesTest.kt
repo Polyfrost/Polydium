@@ -1,7 +1,7 @@
 package org.polyfrost.polydium.test
 
-//? if >= 26.3 && < 26.4 {
-/*import com.mojang.renderpearl.api.commands.RenderPass.RenderArea
+//? if >= 26.3 {
+import com.mojang.renderpearl.api.commands.RenderPass.RenderArea
 import org.joml.Vector2i
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotEquals
@@ -44,4 +44,4 @@ class IrisMixedSizesTest {
         assertEquals(RenderArea(0, 0, 256, 810), IrisMixedSizes.clip(area, listOf(Vector2i(256, 1080), Vector2i(1440, 810))))
     }
 }
-*///?}
+//?}

@@ -1,15 +1,23 @@
 package org.polyfrost.polydium.client.perf;
 
-//? if >= 26.3 && < 26.4 {
-/*import com.mojang.renderpearl.api.commands.RenderPass.RenderArea;
+//? if >= 26.3 {
+import com.mojang.renderpearl.api.commands.RenderPass.RenderArea;
+//? if >= 26.4 {
+import com.mojang.renderpearl.api.commands.RenderPassDescriptor;
+import com.mojang.renderpearl.api.pipeline.RenderPassLayout;
+//?}
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import org.joml.Vector2i;
 import org.jspecify.annotations.Nullable;
 
+//? if >= 26.4
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.IntFunction;
+//? if >= 26.4
+import java.util.function.Supplier;
 
 public final class IrisMixedSizes {
     // Bigger than any texture, so a target with a fixed size never looks like one that scales with the window
@@ -48,5 +56,31 @@ public final class IrisMixedSizes {
         RenderArea clipped = clip(area, colors.stream().map(IrisMixedSizes::size).toList());
         return depth == null ? clipped : clip(clipped, List.of(size(depth)));
     }
+
+    //? if >= 26.4 {
+    // The vanilla builder rejects attachments of different sizes. This one clips the pass to the area they share
+    public static final class DescriptorBuilder extends RenderPassDescriptor.Builder {
+        private final Supplier<String> label;
+        private final RenderPassLayout layout;
+        private final List<RenderPassDescriptor.Attachment> attachments = new ArrayList<>();
+
+        public DescriptorBuilder(Supplier<String> label, RenderPassLayout layout) {
+            super(label, layout);
+            this.label = label;
+            this.layout = layout;
+        }
+
+        @Override
+        public void withAttachment(RenderPassDescriptor.Attachment attachment) {
+            this.attachments.add(attachment);
+        }
+
+        @Override
+        public RenderPassDescriptor build(RenderArea area) {
+            List<GpuTextureView> views = this.attachments.stream().map(RenderPassDescriptor.Attachment::textureView).toList();
+            return new RenderPassDescriptor(this.label, this.layout, this.attachments, clip(area, views, null));
+        }
+    }
+    //?}
 }
-*///?}
+//?}

@@ -1,7 +1,7 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/targets/RenderTargets.java b/src/main/java/org/polyfrost/polydium/iris/targets/RenderTargets.java
 --- a/src/main/java/org/polyfrost/polydium/iris/targets/RenderTargets.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/targets/RenderTargets.java
-@@ -2,11 +2,10 @@ package org.polyfrost.polydium.iris.targets;
+@@ -2,22 +2,27 @@ package org.polyfrost.polydium.iris.targets;
  
  import com.google.common.collect.ImmutableSet;
  import com.mojang.blaze3d.systems.RenderSystem;
@@ -16,7 +16,24 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/targets/RenderTargets.jav
  import org.polyfrost.polydium.iris.gl.texture.DepthBufferFormat;
  import org.polyfrost.polydium.iris.shaderpack.properties.PackDirectives;
  import org.polyfrost.polydium.iris.shaderpack.properties.PackRenderTargetDirectives;
-@@ -107,7 +106,7 @@ public class RenderTargets {
+ import org.joml.Vector2i;
+ 
+ import java.util.ArrayList;
++import java.util.Arrays;
+ import java.util.List;
+ import java.util.Set;
++import java.util.stream.Collectors;
+ import java.util.stream.IntStream;
+ 
+ public class RenderTargets {
++	// Bigger than any texture, so a target with a fixed size never looks like one that scales with the window
++	private static final int SIZE_PROBE = 1 << 24;
++	static final Set<Vector2i> SCREEN_SIZE = Set.of(new Vector2i(SIZE_PROBE, SIZE_PROBE));
++
+ 	private final RenderTarget[] targets;
+ 	private RenderTargetMipmapState plannedMipmaps = RenderTargetMipmapState.BASE;
+ 	private final RenderFramebuffer depthSourceFb;
+@@ -107,7 +112,7 @@ public class RenderTargets {
  	}
  
  	public int maxDrawBuffers() {
@@ -25,3 +42,29 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/targets/RenderTargets.jav
  	}
  
  	public int getRenderTargetCount() {
+@@ -293,6 +298,15 @@ public class RenderTargets {
+ 	}
+ 
+ 
++	public Set<Vector2i> getSizes(int[] drawBuffers) {
++		if (drawBuffers.length == 0) {
++			return SCREEN_SIZE;
++		}
++
++		return Arrays.stream(drawBuffers).mapToObj(i -> this.packDirectives.getTextureScaleOverride(i, SIZE_PROBE, SIZE_PROBE))
++			.collect(Collectors.toSet());
++	}
++
+ 	public RenderFramebuffer createMergedFramebuffer(ColorAttachmentPlan plan, boolean withDepth) {
+ 		if (plan.targets().size() > this.maxDrawBuffers()) {
+ 			throw new IllegalArgumentException("too many merged color attachments");
+@@ -312,7 +326,8 @@ public class RenderTargets {
+ 				framebuffer.addDepthAttachment(this.currentDepthTexture);
+ 			}
+ 
+-			framebuffer.validateAttachments();
++			// World passes are clipped to the area all their attachments share
++			framebuffer.validateAttachments(!withDepth);
+ 			this.ownedFramebuffers.add(framebuffer);
+ 
+ 			return framebuffer;
