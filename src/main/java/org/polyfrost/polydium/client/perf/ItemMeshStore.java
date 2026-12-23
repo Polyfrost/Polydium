@@ -79,6 +79,11 @@ final class ItemMeshStore {
 
     private void build(ItemMesh mesh, List<BakedQuad> quads) {
         mesh.reason = ItemMesh.unsupported(quads);
+        BakedQuad.MaterialInfo material = mesh.reason == null ? quads.get(0).materialInfo() : null;
+        if (material != null) {
+            mesh.plain = ItemMeshes.type(material.itemRenderType());
+            mesh.reason = mesh.plain.reason();
+        }
         if (mesh.reason == null && quads.size() > MAX_QUADS - this.usedQuads) {
             this.full = true;
             mesh.reason = "no room for its mesh";
@@ -89,8 +94,6 @@ final class ItemMeshStore {
             return;
         }
         mesh.bake(quads);
-        BakedQuad.MaterialInfo material = quads.get(0).materialInfo();
-        mesh.plain = ItemMeshes.type(material.itemRenderType());
         mesh.glint = ItemMeshes.type(/*? if >= 26.3 {*/material.itemGlintRenderType()/*?} else {*//*RenderTypes.glint()*//*?}*/);
         this.place(mesh);
         mesh.markSprites();

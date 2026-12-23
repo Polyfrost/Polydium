@@ -2,13 +2,23 @@ package org.polyfrost.polydium.client.perf;
 
 //? if >= 26.2 && < 26.3
 //import com.mojang.blaze3d.systems.RenderSystem;
+//? if >= 26.2 {
+import net.minecraft.client.Minecraft;
+import net.minecraft.resources.Identifier;
+import org.apache.commons.io.IOUtils;
+//?}
 import org.polyfrost.polydium.client.PolydiumToggles;
 //? if >= 26.1 && < 26.2
 //import org.polyfrost.polydium.vulkan.VulkanActive;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+//? if >= 26.2 {
+import java.io.IOException;
+import java.io.Reader;
+//?}
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.regex.Pattern;
 
 /**
  * With RGSS texture filtering, Sodium's terrain shader returns mix(nearest, rgss, blendFactor). From two texels per
@@ -28,6 +38,7 @@ public final class RgssFarSkip {
     private static final Logger LOGGER = LoggerFactory.getLogger("polydium/perf");
     private static final AtomicBoolean MISSED = new AtomicBoolean();
     private static final AtomicBoolean PATCHED = new AtomicBoolean();
+    private static final Pattern BOOL = Pattern.compile("\\bbool\\b");
     private static boolean announced;
 
     // Sodium 0.9 has the flag in the shared uniform block, 0.8 as a uniform of the fragment shader
@@ -80,6 +91,23 @@ public final class RgssFarSkip {
         //return VulkanActive.active;
     }
     *///?}
+
+    //? if >= 26.2 {
+    /** Whether the flag is the only bool in the include in use, so that reading bool as uint there changes nothing else. A resource pack can replace it. */
+    public static boolean includeRetypes() {
+        return Minecraft.getInstance().getResourceManager().getResource(Identifier.fromNamespaceAndPath("sodium", "shaders/include/globals.glsl")).map(include -> {
+            try (Reader reader = include.openAsReader()) {
+                return onlyFlagIsBool(IOUtils.toString(reader));
+            } catch (IOException e) {
+                return false;
+            }
+        }).orElse(false);
+    }
+    //?}
+
+    static boolean onlyFlagIsBool(String include) {
+        return include.contains("bool u_UseRGSS;") && BOOL.matcher(include).results().count() == 1;
+    }
 
     private static boolean once(String text, String part) {
         int at = text.indexOf(part);

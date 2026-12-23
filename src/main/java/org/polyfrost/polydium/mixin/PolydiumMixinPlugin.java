@@ -286,7 +286,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             Map.entry("IrisShadowOutlineDrop", new String[]{"BufferSourceAccessor", "OutlineBufferSourceAccessor"}),
             Map.entry("SpriteMipUpscale", new String[]{"SpriteContentsAccessor", "SpriteContentsUpscale"}),
             Map.entry("ItemModelUpscale", new String[]{"SpriteContentsUpscale"}),
-            Map.entry("ItemMeshes", new String[]{"MixinItemMeshes", "MixinModelInstancingFrame", "MixinModelInstancingDispatcher", "MixinModelInstancingEntity", "ModelInstancingGroupAccessor"}),
+            Map.entry("ItemMeshes", new String[]{"MixinItemMeshesDraw", "MixinItemMeshesPart", "MixinItemMeshesPrepare", "MixinItemMeshesRenderer", "MixinItemMeshesStack", "MixinModelInstancingFrame", "MixinModelInstancingDispatcher", "MixinModelInstancingEntity", "ModelInstancingGroupAccessor"}),
             Map.entry("BobbySkyFog", new String[]{"BobbySkyFogUpdate"}),
             // The uniform's location is read through the accessor.
             Map.entry("RgssFarSkipUniform", new String[]{"GlUniformIndexAccessor"}),

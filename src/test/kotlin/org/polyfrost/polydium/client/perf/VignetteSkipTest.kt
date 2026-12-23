@@ -51,6 +51,15 @@ class VignetteSkipTest {
     }
 
     @Test
+    fun `knows every file the shaders include`() {
+        for (shader in VignetteSkip.SHADERS) {
+            val source = javaClass.getResourceAsStream("/assets/minecraft/$shader")!!.use { it.readBytes().decodeToString() }
+            for (include in Regex("""^\s*#(?:include|moj_import) <(?:minecraft:)?(?:include/)?([\w/]+\.glsl)>""", RegexOption.MULTILINE).findAll(source))
+                assertTrue("shaders/include/${include.groupValues[1]}" in VignetteSkip.SHADERS, "$shader: ${include.value}")
+        }
+    }
+
+    @Test
     fun `looks at the packs once per shader reload`() {
         repeat(3) { assertTrue(skip(VignetteSkip.INVISIBLE)) }
         assertEquals(VignetteSkip.SHADERS.toList(), asked)

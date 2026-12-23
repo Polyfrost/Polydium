@@ -42,7 +42,8 @@ public abstract class MixinItemMeshesRenderer implements ItemMeshes.Renderer {
     @Override
     public ItemMeshFrame.Draw polydium$drawOf(RenderType type) {
         this.getVertexBuilder(type);
-        return (ItemMeshFrame.Draw) ((ModelInstancingGroupAccessor) (Object) this.currentGroup).polydium$lastDraw();
+        ModelInstancingGroupAccessor group = (ModelInstancingGroupAccessor) (Object) this.currentGroup;
+        return group.polydium$lastRenderType() == type ? (ItemMeshFrame.Draw) group.polydium$lastDraw() : null;
     }
 
     @WrapOperation(method = "executeGroup", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/StagedVertexBuffer;getExecuteInfo(Lnet/minecraft/client/renderer/StagedVertexBuffer$Draw;)Lnet/minecraft/client/renderer/StagedVertexBuffer$ExecuteInfo;"))

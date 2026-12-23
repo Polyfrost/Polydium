@@ -44,9 +44,10 @@ public abstract class MixinShaderSourcePatch {
         String normalized = source.replace("\r\n", "\n");
         normalized = normalized.replace(polydium$RGSS_BLEND, polydium$RGSS_BLEND + polydium$RGSS_SKIP);
         //? if >= 26.3 {
-        normalized = RgssFarSkip.patch(normalized);
+        if (RgssFarSkip.includeRetypes())
+            normalized = RgssFarSkip.patch(normalized);
         //?} else if >= 26.2 {
-        /*if (RgssFarSkip.blockUsable())
+        /*if (RgssFarSkip.blockUsable() && RgssFarSkip.includeRetypes())
             normalized = RgssFarSkip.patch(normalized);
         *///?}
         return normalized;

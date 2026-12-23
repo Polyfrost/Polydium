@@ -60,6 +60,8 @@ public final class ItemMeshes {
     private static final String[] SHADERS = {"shaders/core/item.vsh", "shaders/core/item.fsh"/*? if < 26.3 {*//*, "shaders/core/glint.vsh", "shaders/core/glint.fsh"*//*?}*/};
     // It only lets draws of one type be joined, which holds for the draws made here too
     private static final String IMMEDIATELY_FAST = "net.raphimc.immediatelyfast.";
+    // It only notes which entity and item is being written, for shader packs
+    private static final String IRIS_CONTEXT = "net.irisshaders.iris.mixin.entity_render_context.";
     private static final Logger LOGGER = LoggerFactory.getLogger("polydium/perf");
 
     // On ItemFeatureRenderer.Submit
@@ -77,7 +79,7 @@ public final class ItemMeshes {
     public interface Renderer {
         ItemMeshFrame polydium$itemFrame();
 
-        // Makes vanilla's draw for the type the current one
+        // Makes vanilla's draw for the type the current one; null if another mod swapped the type
         ItemMeshFrame.Draw polydium$drawOf(RenderType type);
     }
 
@@ -189,7 +191,7 @@ public final class ItemMeshes {
         for (Class<?> type : new Class<?>[]{ItemFeatureRenderer.class, ItemFeatureRenderer.Submit.class, BufferBuilder.class}) {
             for (Method method : type.getDeclaredMethods()) {
                 MixinMerged merged = method.getAnnotation(MixinMerged.class);
-                if (merged != null && !merged.mixin().startsWith(IMMEDIATELY_FAST) && !ModelInstancing.isKnown(merged.mixin()) && !DirectVertexBuffers.harmless(merged.mixin(), method)) {
+                if (merged != null && !merged.mixin().startsWith(IMMEDIATELY_FAST) && !merged.mixin().startsWith(IRIS_CONTEXT) && !ModelInstancing.isKnown(merged.mixin()) && !DirectVertexBuffers.harmless(merged.mixin(), method)) {
                     LOGGER.info("Items are not drawn from GPU meshes: {} is modified by {}", type.getSimpleName(), merged.mixin());
                     return "item drawing modified by " + merged.mixin();
                 }
@@ -288,8 +290,8 @@ public final class ItemMeshes {
         }
         boolean glint = submit.foilType() != ItemStackRenderState.FoilType.NONE;
         Type type = glint ? mesh.glint : mesh.plain;
-        if (mesh.plain.reason != null || type.reason != null) {
-            return mesh.plain.reason != null ? mesh.plain.reason : type.reason;
+        if (type.reason != null) {
+            return type.reason;
         }
         // Drawn one type after the other, so layers in one plane could change places
         if (stack.type != null && stack.type != type) {
@@ -347,8 +349,7 @@ public final class ItemMeshes {
             return false;
         }
         ItemMesh mesh = part.polydium$mesh();
-        write(submit, renderer, mesh, /*? if >= 26.3 {*/submit.foilType() == ItemStackRenderState.FoilType.NONE ? mesh.plain : mesh.glint/*?} else {*//*mesh.plain*//*?}*/);
-        return true;
+        return write(submit, stack, renderer, mesh, /*? if >= 26.3 {*/submit.foilType() == ItemStackRenderState.FoilType.NONE ? mesh.plain : mesh.glint/*?} else {*//*mesh.plain*//*?}*/);
     }
 
     //? if < 26.3 {
@@ -359,20 +360,24 @@ public final class ItemMeshes {
         if (!drawing || stack == null || stack.serial != part.polydium$stackSerial() || stack.reason != null) {
             return false;
         }
-        if (submit.foilType() != ItemStackRenderState.FoilType.NONE) {
-            write(submit, renderer, part.polydium$mesh(), part.polydium$mesh().glint);
-        }
-        return true;
+        return submit.foilType() == ItemStackRenderState.FoilType.NONE
+            || write(submit, stack, renderer, part.polydium$mesh(), part.polydium$mesh().glint);
     }
     *///?}
 
-    private static void write(ItemFeatureRenderer.Submit submit, Renderer renderer, ItemMesh mesh, Type type) {
+    private static boolean write(ItemFeatureRenderer.Submit submit, Stack stack, Renderer renderer, ItemMesh mesh, Type type) {
         preparing = renderer.polydium$itemFrame();
         ItemMeshFrame.Batch batch = preparing.find(type.renderType);
         if (batch == null) {
-            batch = preparing.start(type.renderType, type.pipeline, renderer.polydium$drawOf(type.renderType));
+            ItemMeshFrame.Draw draw = renderer.polydium$drawOf(type.renderType);
+            if (draw == null) {
+                stack.reason = "render type swapped";
+                return false;
+            }
+            batch = preparing.start(type.renderType, type.pipeline, draw);
         }
         batch.add(mesh, submit.pose().pose(), submit.lightCoords(), submit.overlayCoords(), submit.tintLayers());
+        return true;
     }
 
     // Outside render passes, next to vanilla's own upload

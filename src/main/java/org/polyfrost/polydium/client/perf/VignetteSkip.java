@@ -18,7 +18,11 @@ import java.util.function.Function;
  */
 public final class VignetteSkip {
     static final int INVISIBLE = 0xFF000000;
-    static final String[] SHADERS = {"shaders/core/position_tex_color.vsh", "shaders/core/position_tex_color.fsh"};
+    static final String[] SHADERS = {
+        "shaders/core/position_tex_color.vsh", "shaders/core/position_tex_color.fsh",
+        //? if >= 26.4
+        "shaders/include/dynamictransforms.glsl", "shaders/include/projection.glsl",
+    };
     private static final String VANILLA_PACK = "vanilla";
     private static Boolean vanillaShaders;
 

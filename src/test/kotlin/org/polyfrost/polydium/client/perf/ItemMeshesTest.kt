@@ -64,13 +64,13 @@ class ItemMeshesTest {
         }
     }
 
-    private class Renderer : ItemMeshes.Renderer {
+    private class Renderer(val swapped: Boolean = false) : ItemMeshes.Renderer {
         val frame = ItemMeshFrame()
         val draws = LinkedHashMap<RenderType, Draw>()
 
         override fun `polydium$itemFrame`() = frame
 
-        override fun `polydium$drawOf`(type: RenderType) = draws.getOrPut(type) { Draw() }
+        override fun `polydium$drawOf`(type: RenderType): Draw? = if (swapped) null else draws.getOrPut(type) { Draw() }
     }
 
     private val memory = Memory()
@@ -111,11 +111,10 @@ class ItemMeshesTest {
     }
 
     // Enough of the usual kind for the new path to be worth it, and whatever is asked about
-    private fun drawn(repeat: Int = 6, more: () -> List<ItemFeatureRenderer.Submit>): List<Boolean> {
+    private fun drawn(repeat: Int = 6, renderer: Renderer = Renderer(), more: () -> List<ItemFeatureRenderer.Submit>): List<Boolean> {
         ItemMeshes.beginFrame()
         repeat(repeat) { stack { listOf(part(sword)) } }
         val asked = more()
-        val renderer = Renderer()
         ItemMeshes.beginPrepare()
         renderer.frame.beginGroup()
         val result = asked.map { ItemMeshes.add(it, renderer) }
@@ -197,6 +196,21 @@ class ItemMeshesTest {
         assertEquals(1, memory.written.size)
         repeat(20) { drawn { stack { listOf(part(flat(1))) } } }
         assertEquals(1, memory.written.size)
+    }
+
+    @Test
+    fun `a model that cannot be drawn is not uploaded`() {
+        settled { stack { listOf(part(glass)) } }
+        assertEquals(setOf(0), memory.written.keys)
+        assertEquals(sword.size, ItemMeshes.store.usedQuads())
+    }
+
+    @Test
+    fun `a stack whose render type is swapped keeps the old path`() {
+        val more = { stack(2) { listOf(part(sword), part(flat)) } }
+        settled(more)
+        assertEquals(listOf(false, false), drawn(renderer = Renderer(swapped = true), more = more))
+        assertEquals(listOf(true, true), drawn(more = more))
     }
 
     @Test

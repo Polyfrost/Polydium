@@ -12,6 +12,7 @@ import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
 /*import net.minecraft.client.renderer.state.QuadParticleRenderState;
 *///?}
 import org.polyfrost.polydium.compat.IrisParticleIds;
+import org.polyfrost.polydium.compat.Mods;
 import org.polyfrost.polydium.mixin.PolydiumMixinPlugin;
 import org.polyfrost.polydium.mixin.client.perf.ParticleGroupAccessor;
 import org.polyfrost.polydium.mixin.client.perf.QuadParticleRenderStateAccessor;
@@ -47,15 +48,10 @@ public final class ParticleParallelExtract {
         return Math.max(2, Math.min(particles / CHUNK, MAX_CHUNKS));
     }
 
-    // Slicing and overlap need the join mixins, which start at 1.21.11.
-    //? if >= 1.21.11 {
-    public static final boolean PORTED = true;
-    //?} else
-    //public static final boolean PORTED = false;
-
     private static final String JOINS = "org.polyfrost.polydium.mixin.client.perf.MixinParticleExtractJoin";
-    // Overlap needs none of the join mixins switched off (-Dpolydium.disable) or standing down.
-    private static final boolean JOINS_APPLIED = PORTED && Stream.of(JOINS, JOINS + "Engine", JOINS + "Group")
+    // Overlap needs none of the join mixins switched off (-Dpolydium.disable) or standing down. AsyncParticles handles
+    // failures inside the extraction call, which a job left running has already returned from.
+    private static final boolean MAY_OVERLAP = !Mods.loaded("asyncparticles") && Stream.of(JOINS, JOINS + "Engine", JOINS + "Group")
             .noneMatch(name -> PolydiumMixinPlugin.isDisabled(name) || PolydiumMixinPlugin.standsDown(name));
 
     // A job whose workers may still be extracting (Overlapped Particle Extraction). Render thread only.
@@ -68,7 +64,7 @@ public final class ParticleParallelExtract {
 
     /** Whether a job may be left running past extraction: only once every join is known to be in place. */
     public static boolean mayOverlap() {
-        if (!JOINS_APPLIED || !SEEN.allSeen()) {
+        if (!MAY_OVERLAP || !SEEN.allSeen()) {
             return false;
         }
         if (!overlapLogged) {

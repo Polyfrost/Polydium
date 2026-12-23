@@ -77,7 +77,7 @@ public abstract class MixinQuadParticleParallelExtract {
         // waits for chunks a worker has already started, never for a worker that hasn't.
         int size = particles.size();
         int chunks = ParticleParallelExtract.chunks(size);
-        boolean slices = ParticleParallelExtract.PORTED && PolydiumToggles.particleExtractSlices;
+        boolean slices = PolydiumToggles.particleExtractSlices;
         QuadParticleGroup[] shadows = this.polydium$shadows(chunks, slices);
         int perChunk = (size + chunks - 1) / chunks;
         Object[] snapshot = null;
@@ -100,7 +100,7 @@ public abstract class MixinQuadParticleParallelExtract {
                 frustum, camera, partialTick, snapshot, size);
         ForkJoinPool pool = ParticleParallelExtract.pool();
         // Only the game's own group class: a subclass may read or change its state between extraction and submit.
-        if (ParticleParallelExtract.PORTED && PolydiumToggles.particleExtractOverlap && (Object) this.getClass() == QuadParticleGroup.class
+        if (PolydiumToggles.particleExtractOverlap && (Object) this.getClass() == QuadParticleGroup.class
                 && ParticleParallelExtract.mayOverlap()) {
             // The workers take every chunk while the render thread goes on with the frame; it joins them before the
             // particles are submitted (or earlier, see ParticleParallelExtract.dispatching), helping with whatever is

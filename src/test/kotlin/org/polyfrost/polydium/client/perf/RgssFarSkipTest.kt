@@ -58,6 +58,15 @@ class RgssFarSkipTest {
     //?}
 
     @Test
+    fun `only retypes an include whose one bool is the flag`() {
+        //? if >= 26.2
+        assertTrue(RgssFarSkip.onlyFlagIsBool(resource("/assets/sodium/shaders/include/globals.glsl")))
+        assertTrue(RgssFarSkip.onlyFlagIsBool("layout(std140) uniform Globals {\n    bool u_UseRGSS;\n};"))
+        assertFalse(RgssFarSkip.onlyFlagIsBool("bool u_UseRGSS;\nbool near(float a) { return a < 1.0; }"))
+        assertFalse(RgssFarSkip.onlyFlagIsBool("int u_UseRGSS;"))
+    }
+
+    @Test
     fun `flag is 2 only with RGSS and the switch on`() {
         assertEquals(2, RgssFarSkip.flag(true))
         assertEquals(0, RgssFarSkip.flag(false))
