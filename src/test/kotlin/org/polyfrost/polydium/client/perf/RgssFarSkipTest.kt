@@ -52,6 +52,9 @@ class RgssFarSkipTest {
             val changed = sodium.replace(from, to)
             if (changed != sodium) assertSame(changed, RgssFarSkip.patch(changed))
         }
+        val used = sodium.replace("void main() {", "void main() {\n    if (u_UseRGSS) discard;")
+        assertFalse(used == sodium)
+        assertSame(used, RgssFarSkip.patch(used))
         val patched = RgssFarSkip.patch(sodium)
         assertSame(patched, RgssFarSkip.patch(patched))
     }
@@ -63,6 +66,7 @@ class RgssFarSkipTest {
         assertTrue(RgssFarSkip.onlyFlagIsBool(resource("/assets/sodium/shaders/include/globals.glsl")))
         assertTrue(RgssFarSkip.onlyFlagIsBool("layout(std140) uniform Globals {\n    bool u_UseRGSS;\n};"))
         assertFalse(RgssFarSkip.onlyFlagIsBool("bool u_UseRGSS;\nbool near(float a) { return a < 1.0; }"))
+        assertFalse(RgssFarSkip.onlyFlagIsBool("#include <sodium:helpers.glsl>\nbool u_UseRGSS;"))
         assertFalse(RgssFarSkip.onlyFlagIsBool("int u_UseRGSS;"))
     }
 

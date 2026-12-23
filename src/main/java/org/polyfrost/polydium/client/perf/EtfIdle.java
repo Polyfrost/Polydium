@@ -40,7 +40,8 @@ public final class EtfIdle {
     private static final byte ELIGIBLE = 1, NOT_ELIGIBLE = 2;
 
     /** Everything read from ETF and EMF, or null when one of them isn't as expected. */
-    private static final Access ACCESS = Mods.loaded("entity_texture_features") ? Access.open() : null;
+    // With assertions on, ETF throws for a render state it gave nothing.
+    private static final Access ACCESS = Mods.loaded("entity_texture_features") && !EntityRenderState.class.desiredAssertionStatus() ? Access.open() : null;
     // Constants, so the JIT can inline the calls made for each mob
     private static final Object NULL_STATE = ACCESS == null ? null : ACCESS.nullState;
     private static final MethodHandle STATE_GETTER = ACCESS == null ? null : ACCESS.stateGetter;

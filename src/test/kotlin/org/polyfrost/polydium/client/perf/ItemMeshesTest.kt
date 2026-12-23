@@ -64,13 +64,13 @@ class ItemMeshesTest {
         }
     }
 
-    private class Renderer(val swapped: Boolean = false) : ItemMeshes.Renderer {
+    private class Renderer : ItemMeshes.Renderer {
         val frame = ItemMeshFrame()
         val draws = LinkedHashMap<RenderType, Draw>()
 
         override fun `polydium$itemFrame`() = frame
 
-        override fun `polydium$drawOf`(type: RenderType): Draw? = if (swapped) null else draws.getOrPut(type) { Draw() }
+        override fun `polydium$drawOf`(type: RenderType) = draws.getOrPut(type) { Draw() }
     }
 
     private val memory = Memory()
@@ -78,10 +78,9 @@ class ItemMeshesTest {
     private val block = JavaList.copyOf(List(6) { quad(blockMaterial()) })
     private val glass = JavaList.copyOf(List(6) { quad(material(Sheets.translucentItemSheet())) })
 
-    private fun material(type: RenderType, tint: Int = -1, emission: Int = 0): BakedQuad.MaterialInfo {
+    private fun material(type: RenderType, tint: Int = -1, emission: Int = 0/*? if >= 26.3 {*/, glint: RenderType = if (type === Sheets.cutoutBlockItemSheet()) Sheets.cutoutBlockItemGlintSheet() else Sheets.cutoutItemGlintSheet()/*?}*/): BakedQuad.MaterialInfo {
         val constructor = BakedQuad.MaterialInfo::class.java.declaredConstructors.single()
         //? if >= 26.3 {
-        val glint = if (type === Sheets.cutoutBlockItemSheet()) Sheets.cutoutBlockItemGlintSheet() else Sheets.cutoutItemGlintSheet()
         return constructor.newInstance(null, ChunkSectionLayer.CUTOUT, type, glint, Sheets.cutoutItemGlintSpecialSheet(), tint, null, emission) as BakedQuad.MaterialInfo
         //?} else {
         /*val values = constructor.parameterTypes.map { if (it == Boolean::class.java) true else null }.toTypedArray<Any?>()
@@ -111,10 +110,11 @@ class ItemMeshesTest {
     }
 
     // Enough of the usual kind for the new path to be worth it, and whatever is asked about
-    private fun drawn(repeat: Int = 6, renderer: Renderer = Renderer(), more: () -> List<ItemFeatureRenderer.Submit>): List<Boolean> {
+    private fun drawn(repeat: Int = 6, more: () -> List<ItemFeatureRenderer.Submit>): List<Boolean> {
         ItemMeshes.beginFrame()
         repeat(repeat) { stack { listOf(part(sword)) } }
         val asked = more()
+        val renderer = Renderer()
         ItemMeshes.beginPrepare()
         renderer.frame.beginGroup()
         val result = asked.map { ItemMeshes.add(it, renderer) }
@@ -205,13 +205,15 @@ class ItemMeshesTest {
         assertEquals(sword.size, ItemMeshes.store.usedQuads())
     }
 
+    //? if >= 26.3 {
     @Test
-    fun `a stack whose render type is swapped keeps the old path`() {
-        val more = { stack(2) { listOf(part(sword), part(flat)) } }
-        settled(more)
-        assertEquals(listOf(false, false), drawn(renderer = Renderer(swapped = true), more = more))
-        assertEquals(listOf(true, true), drawn(more = more))
+    fun `a model with several glint types keeps the old path`() {
+        val other = material(Sheets.cutoutItemSheet(), glint = Sheets.cutoutBlockItemGlintSheet())
+        val model = JavaList.copyOf(flat + quad(other))
+        assertEquals("several glint types", ItemMesh.unsupported(model))
+        assertEquals(listOf(false), settled { stack { listOf(part(model, FoilType.STANDARD)) } })
     }
+    //?}
 
     @Test
     fun `few items keep the old path`() {

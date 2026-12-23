@@ -47,11 +47,17 @@ public final class ItemMesh {
         if (!(quads instanceof ImmutableList) && !quads.getClass().getName().startsWith("java.util.ImmutableCollections$")) {
             return "changeable model";
         }
-        RenderType type = quads.get(0).materialInfo().itemRenderType();
+        BakedQuad.MaterialInfo first = quads.get(0).materialInfo();
+        RenderType type = first.itemRenderType();
         for (BakedQuad quad : quads) {
             if (quad.materialInfo().itemRenderType() != type) {
                 return "several render types";
             }
+            //? if >= 26.3 {
+            if (quad.materialInfo().itemGlintRenderType() != first.itemGlintRenderType()) {
+                return "several glint types";
+            }
+            //?}
             if (quad.materialInfo().tintIndex() >= MAX_TINTS) {
                 return "more than " + MAX_TINTS + " tints";
             }

@@ -68,7 +68,9 @@ public final class RgssFarSkip {
         String text = source.replace("\r\n", "\n");
         boolean block = text.contains(BLOCK);
         String flag = block ? BLOCK : UNIFORM;
-        if (!once(text, flag) || !once(text, SELECT) || !once(text, BLEND)) {
+        // Any other use may need the flag as a bool
+        boolean onlyUse = once(text.replace(UNIFORM, ""), "u_UseRGSS");
+        if (!onlyUse || !once(text, flag) || !once(text, SELECT) || !once(text, BLEND)) {
             if (MISSED.compareAndSet(false, true))
                 LOGGER.warn("Sodium's terrain shader has changed; not skipping the unused sample on distant terrain");
             return source;
@@ -93,7 +95,7 @@ public final class RgssFarSkip {
     *///?}
 
     //? if >= 26.2 {
-    /** Whether the flag is the only bool in the include in use, so that reading bool as uint there changes nothing else. A resource pack can replace it. */
+    /** Whether the flag is the only bool the include in use brings in, so that reading bool as uint there changes nothing else. A resource pack can replace it. */
     public static boolean includeRetypes() {
         return Minecraft.getInstance().getResourceManager().getResource(Identifier.fromNamespaceAndPath("sodium", "shaders/include/globals.glsl")).map(include -> {
             try (Reader reader = include.openAsReader()) {
@@ -106,7 +108,7 @@ public final class RgssFarSkip {
     //?}
 
     static boolean onlyFlagIsBool(String include) {
-        return include.contains("bool u_UseRGSS;") && BOOL.matcher(include).results().count() == 1;
+        return include.contains("bool u_UseRGSS;") && include.indexOf('#') < 0 && BOOL.matcher(include).results().count() == 1;
     }
 
     private static boolean once(String text, String part) {

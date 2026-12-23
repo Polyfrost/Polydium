@@ -64,7 +64,8 @@ public final class ParticleParallelExtract {
 
     /** Whether a job may be left running past extraction: only once every join is known to be in place. */
     public static boolean mayOverlap() {
-        if (!MAY_OVERLAP || !SEEN.allSeen()) {
+        // Iris's shadow pass swaps the visible sections Sodium has, which the workers read, before the particles are submitted
+        if (!MAY_OVERLAP || IrisShaders.packInUse() || !SEEN.allSeen()) {
             return false;
         }
         if (!overlapLogged) {

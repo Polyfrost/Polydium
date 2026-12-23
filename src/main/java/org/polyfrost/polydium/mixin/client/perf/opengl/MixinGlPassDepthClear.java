@@ -77,7 +77,8 @@ public abstract class MixinGlPassDepthClear {
     /^@WrapOperation(method = "createRenderPass(Ljava/util/function/Supplier;Lcom/mojang/blaze3d/textures/GpuTextureView;Ljava/util/OptionalInt;Lcom/mojang/blaze3d/textures/GpuTextureView;Ljava/util/OptionalDouble;)Lcom/mojang/blaze3d/systems/RenderPass;", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/opengl/GlTextureView;getFbo(Lcom/mojang/blaze3d/opengl/DirectStateAccess;Lcom/mojang/blaze3d/textures/GpuTexture;)I"))^/
     private int polydium$rememberPass(GlTextureView color, DirectStateAccess dsa, GpuTexture depth, Operation<Integer> original) {
         int fbo = original.call(color, dsa, depth);
-        if (color.baseMipLevel() == 0) // the color view's level is the depth texture's level too
+        // The color view's level is the depth texture's level too. A clear only reaches as far as the smallest attachment.
+        if (color.baseMipLevel() == 0 && color.getWidth(0) >= depth.getWidth(0) && color.getHeight(0) >= depth.getHeight(0))
             GlPassDepthClear.pass(this, fbo, depth);
         return fbo;
     }
