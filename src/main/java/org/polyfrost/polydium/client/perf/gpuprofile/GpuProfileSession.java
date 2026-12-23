@@ -18,6 +18,7 @@ final class GpuProfileSession {
 
     int frames;
     int skippedFrames;
+    int lostFrames;
     int overflowFrames;
     int recordedFrames;
     int incompletePresentFrames;

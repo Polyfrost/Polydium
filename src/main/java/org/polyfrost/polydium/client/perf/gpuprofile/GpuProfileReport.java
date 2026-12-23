@@ -218,9 +218,9 @@ final class GpuProfileReport {
         out.append("Polydium GPU profile\n");
         out.append("====================\n");
         session.environment.forEach((key, value) -> out.append(String.format(Locale.ROOT, "%-12s %s%n", key, value)));
-        out.append(String.format(Locale.ROOT, "%-12s %d s requested, %d frames read back (%d recorded, %d skipped, %d over %d samples)%n",
+        out.append(String.format(Locale.ROOT, "%-12s %d s requested, %d frames read back (%d recorded, %d skipped, %d never became readable, %d over %d samples)%n",
             "capture", session.request.seconds(), session.frames, session.recordedFrames, session.skippedFrames,
-            session.overflowFrames, GpuProfiler.SAMPLES_PER_FRAME));
+            session.lostFrames, session.overflowFrames, GpuProfiler.SAMPLES_PER_FRAME));
         out.append('\n');
 
         double cpuMs = avgMs(session.allCpuFrames);
@@ -324,6 +324,7 @@ final class GpuProfileReport {
         root.addProperty("frames", session.frames);
         root.addProperty("recordedFrames", session.recordedFrames);
         root.addProperty("skippedFrames", session.skippedFrames);
+        root.addProperty("lostFrames", session.lostFrames);
         root.addProperty("overflowFrames", session.overflowFrames);
         root.addProperty("samplesPerFrame", GpuProfiler.SAMPLES_PER_FRAME);
         root.add("cpuFrameMs", series(session.cpuFrames));

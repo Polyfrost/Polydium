@@ -13,6 +13,7 @@ import com.mojang.renderpearl.api.commands.GpuQueryPool;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.vulkan.VK12;
 import org.lwjgl.vulkan.VkCommandBuffer;
+import org.polyfrost.polydium.client.perf.VulkanDeferral;
 import org.polyfrost.polydium.client.perf.VulkanSync;
 import org.polyfrost.polydium.mixin.client.perf.gpuprofile.VulkanQueryPoolAccessor;
 
@@ -24,6 +25,7 @@ final class PoolStamps implements GpuStamps {
     private final double nanosPerTick;
     private final int validBits;
     private final CommandEncoder encoder;
+    private final VulkanDeferral.@Nullable Host deferral;
 
     PoolStamps(int size) {
         GpuDevice device = RenderSystem.getDevice();
@@ -38,8 +40,10 @@ final class PoolStamps implements GpuStamps {
             if (pools[0] instanceof VulkanQueryPoolAccessor vulkan) {
                 VulkanDevice backend = vulkan.polydium$device();
 
+                deferral = (Object) backend.createCommandEncoder() instanceof VulkanDeferral.Host host ? host : null;
                 validBits = GpuStamps.vulkanTimestampBits(backend.vkDevice(), backend.graphicsQueue().queueFamilyIndex());
             } else {
+                deferral = null;
                 validBits = 64;
             }
         } catch (Throwable error) {
@@ -49,6 +53,12 @@ final class PoolStamps implements GpuStamps {
 
         nanosPerTick = device.getDeviceInfo().timestampPeriod();
         encoder = device.createCommandEncoder();
+    }
+
+    @Override
+    public void settle(@Nullable Object context) {
+        if (deferral != null && !(context instanceof RenderPass) && !(context instanceof VkCommandBuffer))
+            deferral.polydium$endSuspendedPass();
     }
 
     @Override

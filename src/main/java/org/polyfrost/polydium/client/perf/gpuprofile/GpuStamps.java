@@ -80,6 +80,13 @@ public interface GpuStamps {
     }
     //?}
 
+    /**
+     * Records the commands that a write to this context would flush first. They can be sampled themselves, so they have to
+     * be done before the caller picks its query.
+     */
+    default void settle(@Nullable Object context) {
+    }
+
     void write(int query, @Nullable Object context);
 
     default boolean accepts(@Nullable Object context) {
