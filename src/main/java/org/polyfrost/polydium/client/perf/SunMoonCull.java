@@ -62,7 +62,7 @@ public final class SunMoonCull {
     /** The level's projection as it goes to the GPU, and the buffer it is in. */
     public static void projection(Matrix4fc projection, GpuBufferSlice buffer) {
         customSky = false;
-        projectionBuffer = PolydiumToggles.sunMoonCull ? buffer : null;
+        projectionBuffer = PolydiumToggles.sunMoonCull && NvidiaGl.active() ? buffer : null;
         if (projectionBuffer != null)
             PROJECTION.set(projection);
     }
@@ -74,7 +74,7 @@ public final class SunMoonCull {
 
     /** modelView: the matrix that puts the quad from (-1, 0, -1) to (1, 0, 1) in the sky. */
     public static boolean skip(Matrix4fc modelView) {
-        if (!PolydiumToggles.sunMoonCull || !NvidiaGl.active() || customSky || projectionBuffer == null || RenderSystem.getProjectionMatrixBuffer() != projectionBuffer)
+        if (!PolydiumToggles.sunMoonCull || customSky || projectionBuffer == null || RenderSystem.getProjectionMatrixBuffer() != projectionBuffer)
             return false;
         PROJECTION.mul(modelView, COMBINED);
         return offScreen(COMBINED) && allowed();

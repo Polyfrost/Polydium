@@ -66,7 +66,7 @@ public abstract class MixinGlPassDepthClear {
     @WrapOperation(method = /*? if >= 26.4 {*/"beginSubpass"/*?} else {*//*"createRenderPass"*//*?}*/, at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/opengl/FrameBufferCache;getFbo(Lcom/mojang/renderpearl/backend/opengl/DirectStateAccess;Ljava/util/List;Lcom/mojang/renderpearl/backend/opengl/FrameBufferAttachment;)I"))
     private int polydium$rememberPass(FrameBufferCache cache, DirectStateAccess dsa, List<FrameBufferAttachment> colors, FrameBufferAttachment depth, Operation<Integer> original) {
         int fbo = original.call(cache, dsa, colors, depth);
-        if (depth != null && depth.fboMipLevel() == 0)
+        if (NvidiaGl.active() && depth != null && depth.fboMipLevel() == 0)
             GlPassDepthClear.pass(this, fbo, depth instanceof GpuTextureView view ? view.texture() : depth);
         return fbo;
     }
@@ -78,7 +78,7 @@ public abstract class MixinGlPassDepthClear {
     private int polydium$rememberPass(GlTextureView color, DirectStateAccess dsa, GpuTexture depth, Operation<Integer> original) {
         int fbo = original.call(color, dsa, depth);
         // The color view's level is the depth texture's level too. A clear only reaches as far as the smallest attachment.
-        if (depth != null && color.baseMipLevel() == 0 && color.getWidth(0) >= depth.getWidth(0) && color.getHeight(0) >= depth.getHeight(0))
+        if (NvidiaGl.active() && depth != null && color.baseMipLevel() == 0 && color.getWidth(0) >= depth.getWidth(0) && color.getHeight(0) >= depth.getHeight(0))
             GlPassDepthClear.pass(this, fbo, depth);
         return fbo;
     }
@@ -91,7 +91,7 @@ public abstract class MixinGlPassDepthClear {
     *///?} else
     /*@Inject(method = "clearDepthTexture", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/opengl/GlCommandEncoder;verifyDepthTexture(Lcom/mojang/blaze3d/textures/GpuTexture;)V", shift = At.Shift.AFTER), cancellable = true)*/
     private void polydium$clearInPassFbo(GpuTexture depthTexture, double clearDepth, CallbackInfo ci) {
-        if (!PolydiumToggles.glPassDepthClear || !NvidiaGl.active()) return;
+        if (!PolydiumToggles.glPassDepthClear) return;
         int fbo = GlPassDepthClear.framebufferFor(this, depthTexture, depthTexture.isClosed(), depthTexture.getMipLevels(), depthTexture.getDepthOrLayers());
         if (fbo == 0) return;
         GL33C.glClearDepth(clearDepth);
