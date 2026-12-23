@@ -639,6 +639,9 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
         if (mixinClassName.contains(".compat.bobby.") && !Mods.loaded("bobby"))
             return false;
 
+        if (mixinClassName.contains(".compat.mytotemdoll.") && !Mods.loaded("my-totem-doll") && !Mods.loaded("my_totem_doll"))
+            return false;
+
         if ((mixinClassName.endsWith(".MixinEntityCullingBlockEntityBox") || mixinClassName.endsWith(".MixinBlockEntityCullBox") || mixinClassName.contains(".MixinEntityCullingPrefetch")) && !Mods.loaded("entityculling"))
             return false;
 
