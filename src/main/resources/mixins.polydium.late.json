@@ -1,7 +1,7 @@
 {
   "package": "org.polyfrost.polydium.mixin.late",
   "required": false,
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "${java}",
   "minVersion": "0.8",
   "plugin": "org.polyfrost.polydium.mixin.PolydiumMixinPlugin"
 }

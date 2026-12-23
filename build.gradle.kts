@@ -47,6 +47,8 @@ polyfrost {
         javaPackages("org.polyfrost.polydium.early")
     }
     modJson {
+        // patches Essential, so its mixins only apply when that is installed
+        optionalMixins("mixins.polydium.late.json")
         property("breaks", breaksJson)
         property("recommends", recommendsJson)
     }
