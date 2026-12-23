@@ -1,7 +1,7 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/WorldRenderPass.java b/src/main/java/org/polyfrost/polydium/iris/pipeline/WorldRenderPass.java
 --- a/src/main/java/org/polyfrost/polydium/iris/pipeline/WorldRenderPass.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/pipeline/WorldRenderPass.java
-@@ -1,38 +1,41 @@
+@@ -1,38 +1,42 @@
  package org.polyfrost.polydium.iris.pipeline;
  
 -import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
@@ -26,6 +26,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/WorldRenderPass.
  import org.polyfrost.polydium.iris.backend.WorldPassCommands;
 -import org.polyfrost.polydium.iris.mixinterface.FrontendRenderPipelineAccess;
  import org.polyfrost.polydium.iris.targets.ColorAttachmentPlan;
++import org.polyfrost.polydium.iris.targets.RenderFramebuffer;
  import org.polyfrost.polydium.iris.targets.WorldRenderTargets;
  import org.polyfrost.polydium.iris.uniforms.SystemTimeUniforms;
  import org.polyfrost.polydium.iris.vertices.IrisVertexFormats;
@@ -46,17 +47,20 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/WorldRenderPass.
  	private final IrisRenderPass renderPass;
  	private final WorldRenderTargets.Phase phase;
  	private final GpuTextureView depth;
- 	private final RenderArea area;
+-	private final RenderArea area;
++	private RenderArea area;
 +	private final Map<String, Object> uniforms = new HashMap<>();
  	private final Map<String, Object> resources = new HashMap<>();
 -	private Map<String, Object> uniforms = Map.of();
  	private ColorAttachmentPlan attachmentPlan;
  	private IrisRenderPipeline pipeline;
  	private ByteBuffer pushConstants;
-@@ -50,47 +53,22 @@ public class WorldRenderPass extends ForwardingRenderPass {
+@@ -48,71 +52,83 @@ public class WorldRenderPass extends ForwardingRenderPass {
+ 		this.depth = depth;
+ 		this.phase = phase;
  		this.attachmentPlan = iris.getWorldTargets().getAttachmentPlan(phase);
- 	}
- 
+-	}
+-
 -	public IrisRenderPass getCommands() {
 -		return this.renderPass;
 -	}
@@ -64,39 +68,56 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/WorldRenderPass.
 -	public WorldRenderTargets.Phase getPhase() {
 -		return this.phase;
 -	}
--
+ 
 -	public @Nullable FrontendRenderPipeline overridePipeline(FrontendRenderPipeline pipeline) {
 -		var backend = pipeline.backendRenderPipeline();
 -		var source = backend instanceof IrisRenderPipeline override ? override.source()
 -			: ((FrontendRenderPipelineAccess) (Object) pipeline).iris$getSource();
 -		if (source == null) {
 -			return null;
--		}
-+	@Override
-+	public void setPipeline(RenderPipeline source) {
-+		this.constantsPushed = false;
++		// Packs scale the geometry themselves when they draw into a smaller target, so the viewport always covers the screen
++		if (phase != WorldRenderTargets.Phase.SHADOW) {
++			var main = Minecraft.getInstance().gameRenderer.mainRenderTarget();
++			commands.setViewport(0, 0, main.width, main.height);
+ 		}
++	}
  
 -		// Compiled overrides may have been selected in a different pass or rendering context.
- 		var key = IrisPipelines.getPipeline(this.iris, source, this.phase);
- 		var shader = key == null ? null : this.iris.getShaderMap().getShader(key);
- 		if (shader == null) {
+-		var key = IrisPipelines.getPipeline(this.iris, source, this.phase);
+-		var shader = key == null ? null : this.iris.getShaderMap().getShader(key);
+-		if (shader == null) {
 -			return null;
 -		}
--
++	public static RenderArea sharedArea(RenderFramebuffer framebuffer, GpuTextureView depth) {
++		var colors = framebuffer.getColorViews();
++		var size = depth != null ? depth : colors.isEmpty() ? framebuffer.getDepthView() : colors.getFirst();
++		int width = size.getWidth(0);
++		int height = size.getHeight(0);
+ 
 -		if (backend instanceof IrisRenderPipeline override) {
 -			return shader == override.shader() ? pipeline : shader.override(source, pipeline, override.vertexFormats());
--		}
++		for (var color : colors) {
++			width = Math.min(width, color.getWidth(0));
++			height = Math.min(height, color.getHeight(0));
+ 		}
 -		return shader.override(source, pipeline, IrisVertexFormats.getExtendedFormats(source));
 -	}
--
+ 
 -	public void setUniforms(Map<String, Object> uniforms) {
 -		this.uniforms = uniforms;
--	}
--
--	@Override
++		return new RenderArea(0, 0, width, height);
+ 	}
+ 
+ 	@Override
 -	public void setPipeline(BackendRenderPipeline pipeline) {
 -		if (!(pipeline instanceof IrisRenderPipeline override)) {
 -			throw new IllegalStateException("somehow got here without a valid override. that's bad! " + pipeline);
++	public void setPipeline(RenderPipeline source) {
++		this.constantsPushed = false;
++
++		var key = IrisPipelines.getPipeline(this.iris, source, this.phase);
++		var shader = key == null ? null : this.iris.getShaderMap().getShader(key);
++		if (shader == null) {
 +			this.pipeline = null;
 +			if (UNMAPPED_PIPELINES.add(this.phase + "/" + source.getLocation())) {
 +				Iris.logger.warn("Skipping {} draw: no Iris shader mapping for pipeline {}", this.phase, source.getLocation());
@@ -110,19 +131,34 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/WorldRenderPass.
  		var next = this.iris.getWorldTargets().getAttachmentPlan(this.phase, override.shader().getName());
  
  		if (next != this.attachmentPlan) {
-@@ -107,12 +85,30 @@ public class WorldRenderPass extends ForwardingRenderPass {
- 		}
- 	}
+-			var colors = this.iris.getWorldTargets().getFramebuffer(this.phase, override.shader().getName()).getColorViews();
++			var framebuffer = this.iris.getWorldTargets().getFramebuffer(this.phase, override.shader().getName());
++			var shared = sharedArea(framebuffer, this.depth);
++			this.commands.setAttachments(framebuffer.getColorViews(), this.depth, shared);
++			this.attachmentPlan = next;
  
+-			for (var color : colors) {
+-				if (color.getWidth(0) != this.area.width() || color.getHeight(0) != this.area.height()) {
+-					throw new IllegalArgumentException("colortexs with non-matching dimensions...");
+-				}
++			if (!shared.equals(this.area)) {
++				this.commands.enableScissor(0, 0, shared.width(), shared.height());
++				this.area = shared;
+ 			}
++		}
++	}
+ 
+-			this.commands.setAttachments(colors, this.depth, this.area);
+-			this.attachmentPlan = next;
 +	@Override
 +	public void bindTexture(String name, GpuTextureView textureView, GpuSampler sampler) {
 +		if (textureView == null && sampler == null) {
 +			this.uniforms.remove(name);
 +		} else {
 +			this.uniforms.put(name, new TextureViewAndSampler(textureView, sampler));
-+		}
-+	}
-+
+ 		}
+ 	}
+ 
 +	@Override
 +	public void setUniform(String name, GpuBuffer value) {
 +		this.uniforms.put(name, value.slice());
@@ -142,7 +178,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/WorldRenderPass.
  	public void pushConstants(ByteBuffer value) {
  		if (this.pushConstants == null || this.pushConstants.capacity() < value.remaining()) {
  			var replacement = MemoryUtil.memAlloc(value.remaining());
-@@ -134,23 +130,30 @@ public class WorldRenderPass extends ForwardingRenderPass {
+@@ -134,23 +150,30 @@ public class WorldRenderPass extends ForwardingRenderPass {
  	}
  
  	@Override
@@ -181,7 +217,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/WorldRenderPass.
  			}
  
  			this.resources.put(entry.getKey(), value);
-@@ -161,5 +164,6 @@ public class WorldRenderPass extends ForwardingRenderPass {
+@@ -161,5 +184,6 @@ public class WorldRenderPass extends ForwardingRenderPass {
  			.apply(this.renderPass, this.pipeline, this.phase, this.depth == null ? null : this.depth.texture().getFormat(), this.resources,
  				this.constantsPushed ? this.pushConstants : null, level == null ? 0 : level.getGameTime(),
  				SystemTimeUniforms.COUNTER.getAsInt());
