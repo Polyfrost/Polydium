@@ -8,6 +8,8 @@ import net.minecraft.client.renderer.ShaderManager;
 import net.minecraft.resources.Identifier;
 import org.polyfrost.polydium.client.perf.DhLodDepth;
 import org.polyfrost.polydium.client.perf.IrisShaders;
+//? if >= 26.2
+import org.polyfrost.polydium.client.perf.RgssFarSkip;
 import org.polyfrost.polydium.client.perf.SkyFarPlane;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -40,10 +42,15 @@ public abstract class MixinShaderSourcePatch {
             return source;
         }
         String normalized = source.replace("\r\n", "\n");
-        if (!normalized.contains(polydium$RGSS_BLEND)) {
-            return source;
-        }
-        return normalized.replace(polydium$RGSS_BLEND, polydium$RGSS_BLEND + polydium$RGSS_SKIP);
+        normalized = normalized.replace(polydium$RGSS_BLEND, polydium$RGSS_BLEND + polydium$RGSS_SKIP);
+        //? if >= 26.3 {
+        if (RgssFarSkip.includeRetypes())
+            normalized = RgssFarSkip.patch(normalized);
+        //?} else if >= 26.2 {
+        /*if (RgssFarSkip.blockUsable() && RgssFarSkip.includeRetypes())
+            normalized = RgssFarSkip.patch(normalized);
+        *///?}
+        return normalized;
     }
 }
 //?}
