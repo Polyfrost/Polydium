@@ -78,7 +78,7 @@ public abstract class MixinGlPassDepthClear {
     private int polydium$rememberPass(GlTextureView color, DirectStateAccess dsa, GpuTexture depth, Operation<Integer> original) {
         int fbo = original.call(color, dsa, depth);
         // The color view's level is the depth texture's level too. A clear only reaches as far as the smallest attachment.
-        if (color.baseMipLevel() == 0 && color.getWidth(0) >= depth.getWidth(0) && color.getHeight(0) >= depth.getHeight(0))
+        if (depth != null && color.baseMipLevel() == 0 && color.getWidth(0) >= depth.getWidth(0) && color.getHeight(0) >= depth.getHeight(0))
             GlPassDepthClear.pass(this, fbo, depth);
         return fbo;
     }

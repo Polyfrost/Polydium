@@ -200,7 +200,7 @@ class ItemMeshesTest {
 
     @Test
     fun `a model that cannot be drawn is not uploaded`() {
-        settled { stack { listOf(part(glass)) } }
+        settled { stack { listOf(part(glass)) } + stack { listOf(part(flat, FoilType.SPECIAL)) } + stack { listOf(part(block, outline = -1)) } }
         assertEquals(setOf(0), memory.written.keys)
         assertEquals(sword.size, ItemMeshes.store.usedQuads())
     }

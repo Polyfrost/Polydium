@@ -39,6 +39,7 @@ public final class RgssFarSkip {
     private static final AtomicBoolean MISSED = new AtomicBoolean();
     private static final AtomicBoolean PATCHED = new AtomicBoolean();
     private static final Pattern BOOL = Pattern.compile("\\bbool\\b");
+    private static final Pattern ONLY_BLOCK = Pattern.compile("\\s*layout\\(std140\\) uniform \\w+ \\{(?:\\s*\\w+ \\w+;)*\\s*};\\s*");
     private static boolean announced;
 
     // Sodium 0.9 has the flag in the shared uniform block, 0.8 as a uniform of the fragment shader
@@ -95,7 +96,7 @@ public final class RgssFarSkip {
     *///?}
 
     //? if >= 26.2 {
-    /** Whether the flag is the only bool the include in use brings in, so that reading bool as uint there changes nothing else. A resource pack can replace it. */
+    /** Whether the include in use is just the uniform block, with the flag as its only bool, so that reading bool as uint there changes nothing else. A resource pack can replace it. */
     public static boolean includeRetypes() {
         return Minecraft.getInstance().getResourceManager().getResource(Identifier.fromNamespaceAndPath("sodium", "shaders/include/globals.glsl")).map(include -> {
             try (Reader reader = include.openAsReader()) {
@@ -108,7 +109,7 @@ public final class RgssFarSkip {
     //?}
 
     static boolean onlyFlagIsBool(String include) {
-        return include.contains("bool u_UseRGSS;") && include.indexOf('#') < 0 && BOOL.matcher(include).results().count() == 1;
+        return ONLY_BLOCK.matcher(include).matches() && include.contains("bool u_UseRGSS;") && BOOL.matcher(include).results().count() == 1;
     }
 
     private static boolean once(String text, String part) {

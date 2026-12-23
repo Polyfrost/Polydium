@@ -189,7 +189,7 @@ public final class ItemMeshes {
 
     // Another mod's hooks in how items are written would not run on this path; empty if there are none we don't know
     static String itemMixin() {
-        for (Class<?> type : new Class<?>[]{ItemFeatureRenderer.class, RenderTypeFeatureRenderer.class, ItemFeatureRenderer.Submit.class, BufferBuilder.class}) {
+        for (Class<?> type : new Class<?>[]{ItemFeatureRenderer.class, RenderTypeFeatureRenderer.class, RenderTypeFeatureRenderer.Group.class, ItemFeatureRenderer.Submit.class, BufferBuilder.class}) {
             for (Method method : type.getDeclaredMethods()) {
                 MixinMerged merged = method.getAnnotation(MixinMerged.class);
                 if (merged != null && !merged.mixin().startsWith(IMMEDIATELY_FAST) && !merged.mixin().startsWith(IRIS_CONTEXT) && !ModelInstancing.isKnown(merged.mixin()) && !DirectVertexBuffers.harmless(merged.mixin(), method)) {
@@ -259,6 +259,10 @@ public final class ItemMeshes {
         ItemDisplayContext context = submit.displayContext();
         if (context == ItemDisplayContext.GUI || context.firstPerson()) {
             stack.reason = NOT_IN_WORLD;
+        } else if (stack.reason == null && submit.outlineColor() != 0) {
+            stack.reason = "glowing outline";
+        } else if (stack.reason == null && submit.foilType() == ItemStackRenderState.FoilType.SPECIAL) {
+            stack.reason = "special glint";
         }
         if (stack.reason != null) {
             return;
@@ -280,12 +284,6 @@ public final class ItemMeshes {
     }
 
     private static String judge(ItemFeatureRenderer.Submit submit, ItemMesh mesh, Stack stack) {
-        if (submit.outlineColor() != 0) {
-            return "glowing outline";
-        }
-        if (submit.foilType() == ItemStackRenderState.FoilType.SPECIAL) {
-            return "special glint";
-        }
         if (mesh.reason != null) {
             return mesh.reason;
         }

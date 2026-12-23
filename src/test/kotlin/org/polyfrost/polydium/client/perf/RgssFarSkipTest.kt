@@ -64,10 +64,11 @@ class RgssFarSkipTest {
     fun `only retypes an include whose one bool is the flag`() {
         //? if >= 26.2
         assertTrue(RgssFarSkip.onlyFlagIsBool(resource("/assets/sodium/shaders/include/globals.glsl")))
-        assertTrue(RgssFarSkip.onlyFlagIsBool("layout(std140) uniform Globals {\n    bool u_UseRGSS;\n};"))
-        assertFalse(RgssFarSkip.onlyFlagIsBool("bool u_UseRGSS;\nbool near(float a) { return a < 1.0; }"))
-        assertFalse(RgssFarSkip.onlyFlagIsBool("#include <sodium:helpers.glsl>\nbool u_UseRGSS;"))
-        assertFalse(RgssFarSkip.onlyFlagIsBool("int u_UseRGSS;"))
+        val block = "layout(std140) uniform Globals {\r\n    vec2 u_TexelSize;\r\n\r\n    bool u_UseRGSS;\r\n};\r\n"
+        assertTrue(RgssFarSkip.onlyFlagIsBool(block))
+        for (other in listOf("#include <sodium:helpers.glsl>\n$block", block + "bool near(float a) { return a < 1.0; }", block + "float weight() { return u_UseRGSS ? 1.0 : 0.0; }",
+            block.replace("bool", "int"), block.replace("vec2", "bool"), "bool u_UseRGSS;"))
+            assertFalse(RgssFarSkip.onlyFlagIsBool(other), other)
     }
 
     @Test
