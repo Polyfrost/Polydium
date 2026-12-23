@@ -5,6 +5,9 @@ accessible class com/mojang/renderpearl/backend/opengl/GlBuffer
 accessible class com/mojang/renderpearl/backend/opengl/GlBuffer$Direct
 accessible class com/mojang/renderpearl/backend/opengl/GlTexture
 #?}
+#? if >= 26.2 {
+accessible class net/minecraft/client/renderer/feature/RenderTypeFeatureRenderer$Group
+#?}
 #? if >= 1.21.11 {
 accessible field net/minecraft/tags/TagNetworkSerialization$NetworkPayload tags Ljava/util/Map;
 accessible method net/minecraft/tags/TagNetworkSerialization$NetworkPayload <init> (Ljava/util/Map;)V

@@ -1,4 +1,6 @@
-## Unreleased changes
+## Unreleased
+- Faster rendering of many mobs on Minecraft 26.2 and newer: their models stay on the GPU, and only one small matrix per body part is sent each frame
+- Improved FPS on macOS with OpenGL when GLA is installed
 - Fixed a "Network Protocol Error" when joining servers such as Hypixel with the F3 TPS line on, on Minecraft 26.4 (MC-313899)
 
 ## 1.5.0
