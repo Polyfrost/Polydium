@@ -5,6 +5,7 @@ import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.vulkan.VkCommandBuffer;
 import org.objectweb.asm.Opcodes;
+import org.polyfrost.polydium.client.perf.VulkanDeferral;
 import org.polyfrost.polydium.client.perf.VulkanDescriptorWrites;
 import org.polyfrost.polydium.vulkan.VulkanBindGroupLayout;
 import org.polyfrost.polydium.vulkan.VulkanCommandEncoder;
@@ -70,7 +71,8 @@ public abstract class MixinVulkanDescriptorWriteBackport {
                     if (texture == null || texture.view().isClosed()) {
                         return false;
                     }
-                    VulkanDescriptorWrites.imageSampler(stack, VulkanDescriptorWrites.write(writes, index), texture.sampler().vkSampler(), texture.view().vkImageView());
+                    VulkanDescriptorWrites.imageSampler(stack, VulkanDescriptorWrites.write(writes, index), texture.sampler().vkSampler(), texture.view().vkImageView(),
+                        VulkanDeferral.sampledLayout(this.encoder, texture.view().texture()));
                     continue;
                 }
                 GpuBufferSlice value = this.uniforms.get(entry.name());

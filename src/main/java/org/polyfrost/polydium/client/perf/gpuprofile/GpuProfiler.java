@@ -18,6 +18,7 @@ public final class GpuProfiler {
     static final int SLOTS = 4;
     static final int SAMPLES_PER_FRAME = 8192;
     private static final int QUERIES_PER_FRAME = SAMPLES_PER_FRAME * 2;
+    static final int READ_BACK_FRAMES = SLOTS * 8;
 
     static final int DISCARDED = -1;
     static final int CONTINUED = -1;
@@ -32,6 +33,7 @@ public final class GpuProfiler {
     private static int drainFrames;
 
     private static int slot;
+    private static int slotWaitFrames;
     private static int cursor;
     private static int depth;
     private static boolean sampleOpen;
@@ -77,6 +79,7 @@ public final class GpuProfiler {
     public static final int OP_UPLOAD = label("upload");
     public static final int OP_COPY = label("copy");
     public static final int OP_PRESENT = label("present");
+    public static final int OP_BARRIER = label("barrier");
     static final String PASS_BEGIN_NAME = "(begin pass, attachment clears)";
     private static final int PASS_BEGIN = label(PASS_BEGIN_NAME);
     private static final int FIXED_LABELS = labelNames.size();
@@ -153,6 +156,16 @@ public final class GpuProfiler {
 
         boolean slotFree = collect(slot);
 
+        if (slotFree) {
+            slotWaitFrames = 0;
+        } else if (++slotWaitFrames > READ_BACK_FRAMES) {
+            stamps.recycle(slot * QUERIES_PER_FRAME, counts[slot] * 2);
+            counts[slot] = -1;
+            current.lostFrames++;
+            slotWaitFrames = 0;
+            slotFree = true;
+        }
+
         if (!draining && now >= current.endNanos)
             draining = true;
 
@@ -164,7 +177,7 @@ public final class GpuProfiler {
 
             if (collected && presented)
                 finish(true);
-            else if (++drainFrames > SLOTS * 8)
+            else if (++drainFrames > READ_BACK_FRAMES)
                 finish(false);
 
             return;
@@ -250,6 +263,7 @@ public final class GpuProfiler {
         drainFrames = 0;
         frameTimed = false;
         slot = 0;
+        slotWaitFrames = 0;
 
         for (int i = 0; i < SLOTS; i++)
             counts[i] = -1;
@@ -529,9 +543,9 @@ public final class GpuProfiler {
             keys[slot][cursor] = DISCARDED;
     }
 
-    public static void beginFlush(@Nullable Object context, int op) {
+    public static boolean beginFlush(@Nullable Object context, int op) {
         if (!recording || context == null || flushOpen || !stamps.accepts(context))
-            return;
+            return false;
 
         resumeAfterFlush = sampleOpen;
 
@@ -542,6 +556,7 @@ public final class GpuProfiler {
 
         open(context, key(ENCODER, op), 0);
         flushOpen = sampleOpen;
+        return flushOpen;
     }
 
     public static void endFlush(@Nullable Object context) {
@@ -556,6 +571,8 @@ public final class GpuProfiler {
     }
 
     private static void open(@Nullable Object context, int key, int drawCount) {
+        stamps.settle(context);
+
         if (cursor == SAMPLES_PER_FRAME) {
             overflowed[slot] = true;
 
@@ -569,6 +586,11 @@ public final class GpuProfiler {
     }
 
     private static void close(@Nullable Object context) {
+        stamps.settle(context);
+
+        if (!sampleOpen)
+            return;
+
         sampleOpen = false;
         stamps.write(slot * QUERIES_PER_FRAME + cursor * 2 + 1, context);
         cursor++;

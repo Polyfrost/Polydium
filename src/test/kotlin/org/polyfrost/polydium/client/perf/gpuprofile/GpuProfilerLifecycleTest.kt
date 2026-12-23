@@ -13,6 +13,11 @@ class GpuProfilerLifecycleTest {
         var clock = 0L
         var ready = true
         var closed = false
+        var onSettle: ((Any?) -> Unit)? = null
+
+        override fun settle(context: Any?) {
+            onSettle?.invoke(context)
+        }
 
         override fun write(query: Int, context: Any?) {
             check(!unrecycled[query]) { "query $query written again before it was recycled" }
@@ -27,7 +32,7 @@ class GpuProfilerLifecycleTest {
         }
 
         override fun read(first: Int, count: Int, nanos: LongArray): Boolean {
-            if (!ready)
+            if (!ready || (first until first + count).any { !unrecycled[it] })
                 return false
 
             System.arraycopy(written, first, nanos, 0, count)
@@ -190,6 +195,58 @@ class GpuProfilerLifecycleTest {
         assertEquals(20, session.byKey.nanos[draw])
         assertEquals(1, session.byKey.calls[clear])
         assertEquals(10, session.byKey.nanos[clear])
+    }
+
+    @Test
+    fun `a flush caused by a stamp gets its own sample and leaves every stamp written`() {
+        val encoder = Any()
+        val buffer = Any()
+
+        open()
+        stamps.onSettle = { context ->
+            if (context === encoder) {
+                GpuProfiler.beginFlush(buffer, GpuProfiler.OP_CLEAR)
+                GpuProfiler.endFlush(buffer)
+            }
+        }
+        GpuProfiler.frame(1L)
+        GpuProfiler.beginOp(encoder, GpuProfiler.OP_UPLOAD)
+        GpuProfiler.end(encoder)
+
+        for (frame in 2L..GpuProfiler.SLOTS + 1L)
+            GpuProfiler.frame(frame)
+
+        val session = GpuProfiler.session!!
+
+        assertEquals(0, session.skippedFrames)
+        assertEquals(1, session.byKey.calls[GpuProfiler.key(GpuProfiler.ENCODER, GpuProfiler.OP_UPLOAD)])
+        assertEquals(2, session.byKey.calls[GpuProfiler.key(GpuProfiler.ENCODER, GpuProfiler.OP_CLEAR)])
+    }
+
+    @Test
+    fun `a frame whose stamps never become readable is dropped and the capture goes on`() {
+        open()
+
+        val frames = GpuProfiler.SLOTS + GpuProfiler.READ_BACK_FRAMES + GpuProfiler.SLOTS * 2L
+
+        for (frame in 1L..frames) {
+            GpuProfiler.frame(frame)
+
+            if (GpuProfiler.recording) {
+                GpuProfiler.beginDraw(null, 1)
+
+                if (frame == 1L)
+                    stamps.recycle(0, 1)
+
+                GpuProfiler.end(null)
+            }
+        }
+
+        val session = GpuProfiler.session!!
+
+        assertEquals(1, session.lostFrames)
+        assertEquals(GpuProfiler.READ_BACK_FRAMES, session.skippedFrames)
+        assertTrue(session.frames > GpuProfiler.SLOTS)
     }
 
     @Test

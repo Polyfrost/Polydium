@@ -31,6 +31,7 @@ import org.polyfrost.polydium.vulkan.compat.RenderArea;
 import org.polyfrost.polydium.vulkan.compat.RenderPassDescriptor;
 *///?}
 import it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap;
+import net.fabricmc.loader.api.FabricLoader;
 import org.joml.Vector4f;
 import org.joml.Vector4fc;
 import org.polyfrost.polydium.client.perf.gpuprofile.GpuProfileFlag;
@@ -46,6 +47,7 @@ import org.lwjgl.vulkan.VkClearRect;
 import org.lwjgl.vulkan.VkCommandBuffer;
 import org.lwjgl.vulkan.VkDependencyInfo;
 import org.lwjgl.vulkan.VkImageMemoryBarrier2;
+import org.lwjgl.vulkan.VkMemoryBarrier2;
 import org.lwjgl.vulkan.VkRect2D;
 import org.lwjgl.vulkan.VkRenderingAttachmentInfo;
 import org.lwjgl.vulkan.VkRenderingInfo;
@@ -68,6 +70,13 @@ import java.util.OptionalDouble;
 import java.util.function.Supplier;
 
 public final class VulkanDeferral {
+    private static final long COLOR_STAGE = KHRSynchronization2.VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT_KHR;
+    private static final long COLOR_ACCESS = KHRSynchronization2.VK_ACCESS_2_COLOR_ATTACHMENT_READ_BIT_KHR | KHRSynchronization2.VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT_KHR;
+    private static final long DEPTH_STAGES = KHRSynchronization2.VK_PIPELINE_STAGE_2_EARLY_FRAGMENT_TESTS_BIT_KHR | KHRSynchronization2.VK_PIPELINE_STAGE_2_LATE_FRAGMENT_TESTS_BIT_KHR;
+    private static final long DEPTH_ACCESS = KHRSynchronization2.VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_READ_BIT_KHR | KHRSynchronization2.VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT_KHR;
+
+    private static final boolean VITRAIL = FabricLoader.getInstance().isModLoaded("vitrail");
+
     private final Host host;
     private static int nvidia;
     private final PendingRanges pendingRanges = new PendingRanges();
@@ -128,6 +137,17 @@ public final class VulkanDeferral {
         }
 
         default void polydium$general(GpuTexture texture) {
+        }
+
+        /**
+         * Whether descriptor writes take image layouts from {@link #polydium$sampledLayout}. Otherwise they all say GENERAL.
+         */
+        default boolean polydium$readOnlySampling() {
+            return false;
+        }
+
+        default int polydium$sampledLayout(GpuTexture texture) {
+            return VK10.VK_IMAGE_LAYOUT_GENERAL;
         }
     }
 
@@ -381,13 +401,14 @@ public final class VulkanDeferral {
         GpuTexture texture = view.texture();
         boolean pendingClear = texture == this.clearColorTexture || texture == this.clearDepthTexture;
         boolean attached = attaches(descriptor, texture);
-        boolean general = this.layouts.getInt(texture) == VK10.VK_IMAGE_LAYOUT_GENERAL;
+        int current = this.layouts.getInt(texture);
+        boolean readable = current == VK10.VK_IMAGE_LAYOUT_GENERAL || !attached && readOnly(current);
         if (attached && !pendingClear) {
             this.openPassSampledAttachment = true;
         }
-        if (pendingClear || !general || attached && this.openPassContinued) {
+        if (pendingClear || !readable || attached && this.openPassContinued) {
             this.openPassContinued = false;
-            this.restartPass(descriptor, texture, attached && !pendingClear);
+            this.restartPass(descriptor, texture, attached, attached && !pendingClear);
         }
     }
 
@@ -513,7 +534,7 @@ public final class VulkanDeferral {
         }
     }
 
-    private void restartPass(RenderPassDescriptor descriptor, GpuTexture sampled, boolean pinGeneral) {
+    private void restartPass(RenderPassDescriptor descriptor, GpuTexture sampled, boolean attached, boolean pinGeneral) {
         if (RenderPassStats.ENABLED) {
             RenderPassStats.split(this.host.polydium$currentRenderPass().getLabel());
         }
@@ -540,17 +561,25 @@ public final class VulkanDeferral {
         RenderPassDescriptor loaded = replaced(descriptor, colors, depth, area);
         *///?}
         this.endRendering(commandBuffer);
+        this.flushClears();
         int current = this.layouts.getInt(sampled);
-        if (current != VK10.VK_IMAGE_LAYOUT_GENERAL) {
-            transition(commandBuffer, sampled, current, VK10.VK_IMAGE_LAYOUT_GENERAL);
+        int target = attached || !this.host.polydium$readOnlySampling() ? VK10.VK_IMAGE_LAYOUT_GENERAL : readOnlyLayout(sampled);
+        if (current == VK10.VK_IMAGE_LAYOUT_GENERAL) {
+            target = current;
+        } else if (target == VK10.VK_IMAGE_LAYOUT_GENERAL) {
             this.layouts.removeInt(sampled);
+        } else {
+            this.layouts.put(sampled, target);
         }
         if (pinGeneral && persistLayouts()) {
             this.layouts.put(sampled, VK10.VK_IMAGE_LAYOUT_GENERAL);
         }
-        this.flushClears();
         try (MemoryStack stack = MemoryStack.stackPush()) {
-            VulkanCommandEncoder.memoryBarrier(commandBuffer, stack);
+            if (current == target) {
+                memoryBarrier(commandBuffer, stack);
+            } else {
+                restartBarrier(commandBuffer, stack, sampled, current, target);
+            }
             VkRect2D renderArea = VkRect2D.calloc(stack);
             renderArea.offset().set(area.x(), area.y());
             renderArea.extent().set(area.width(), area.height());
@@ -632,19 +661,33 @@ public final class VulkanDeferral {
         *///?}
     }
 
+    // Attachment-optimal layouts and held clears stay off NVIDIA, which keeps every image in GENERAL, and off while an
+    // Iris pack is on, since its passes and raw commands expect GENERAL. 26.4 begins every pass through vanilla's
+    // RenderPassCache, whose attachment, initial and final layouts are all GENERAL.
     private static boolean persistLayouts() {
         //? if >= 26.4 {
         return false;
         //?} else {
-        /*if (nvidia == 0) {
+        /*return notNvidia() && !irisPack();
+        *///?}
+    }
+
+    private static boolean notNvidia() {
+        if (nvidia == 0) {
             String vendor = RawGl.vendor();
             if (vendor == null) {
                 return false;
             }
             nvidia = vendor.toLowerCase(Locale.ROOT).contains("nvidia") ? 1 : -1;
         }
-        // Iris passes and raw commands expect every image in GENERAL
-        return nvidia < 0 && !IrisShaders.buildingPipeline && !IrisShaders.packInUse();
+        return nvidia < 0;
+    }
+
+    private static boolean irisPack() {
+        //? if >= 26.4 {
+        return IrisShaders.loaded();
+        //?} else {
+        /*return IrisShaders.buildingPipeline || IrisShaders.packInUse();
         *///?}
     }
 
@@ -677,13 +720,18 @@ public final class VulkanDeferral {
 
     private void attach(VkImageMemoryBarrier2.Buffer barriers, VkRenderingAttachmentInfo info, GpuTextureView view, RenderArea area, int layout) {
         GpuTexture texture = view.texture();
-        if (this.layouts.getInt(texture) == VK10.VK_IMAGE_LAYOUT_GENERAL) {
+        int current = this.layouts.getInt(texture);
+        if (readOnly(current)) {
+            boolean discard = info.loadOp() == VK10.VK_ATTACHMENT_LOAD_OP_CLEAR && texture.getDepthOrLayers() == 1 && coversTexture(view, texture, area) && !hasStencil(texture);
+            this.layouts.put(texture, layout);
+            layoutBarrier(barriers.get(), texture, current, discard, layout);
+        } else if (current == VK10.VK_IMAGE_LAYOUT_GENERAL) {
             if (this.layouts.containsKey(texture) || info.loadOp() != VK10.VK_ATTACHMENT_LOAD_OP_CLEAR || texture.getDepthOrLayers() != 1 || !coversTexture(view, texture, area) || hasStencil(texture)) {
                 return;
             }
             this.layouts.keySet().removeIf(tracked -> tracked != this.clearColorTexture && tracked != this.clearDepthTexture && released(tracked));
             this.layouts.put(texture, layout);
-            layoutBarrier(barriers.get(), texture, VK10.VK_IMAGE_LAYOUT_UNDEFINED, layout);
+            layoutBarrier(barriers.get(), texture, current, true, layout);
         }
         info.imageLayout(layout);
     }
@@ -703,7 +751,7 @@ public final class VulkanDeferral {
         }
         this.layouts.reference2IntEntrySet().forEach(entry -> {
             if (entry.getIntValue() != VK10.VK_IMAGE_LAYOUT_GENERAL && !released(entry.getKey())) {
-                transition(commandBuffer, entry.getKey(), entry.getIntValue(), VK10.VK_IMAGE_LAYOUT_GENERAL);
+                transition(commandBuffer, entry.getKey(), entry.getIntValue(), false, VK10.VK_IMAGE_LAYOUT_GENERAL);
             }
         });
         this.layouts.clear();
@@ -719,27 +767,120 @@ public final class VulkanDeferral {
         if (current == VK10.VK_IMAGE_LAYOUT_GENERAL) {
             return;
         }
-        transition(commandBuffer, texture, discard && !hasStencil(texture) ? VK10.VK_IMAGE_LAYOUT_UNDEFINED : current, VK10.VK_IMAGE_LAYOUT_GENERAL);
+        transition(commandBuffer, texture, current, discard && !hasStencil(texture), VK10.VK_IMAGE_LAYOUT_GENERAL);
     }
 
-    private static void transition(VkCommandBuffer commandBuffer, GpuTexture texture, int oldLayout, int newLayout) {
+    public int sampledLayout(GpuTexture texture) {
+        int current = this.layouts.getInt(texture);
+        return readOnly(current) ? current : VK10.VK_IMAGE_LAYOUT_GENERAL;
+    }
+
+    public static int sampledLayout(VulkanCommandEncoder encoder, GpuTexture texture) {
+        return (Object) encoder instanceof Host host ? host.polydium$sampledLayout(texture) : VK10.VK_IMAGE_LAYOUT_GENERAL;
+    }
+
+    private static boolean readOnly(int layout) {
+        return layout == VK10.VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL || layout == VK10.VK_IMAGE_LAYOUT_DEPTH_STENCIL_READ_ONLY_OPTIMAL;
+    }
+
+    private static int readOnlyLayout(GpuTexture texture) {
+        return texture.getFormat().hasColorAspect() ? VK10.VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL : VK10.VK_IMAGE_LAYOUT_DEPTH_STENCIL_READ_ONLY_OPTIMAL;
+    }
+
+    private static void transition(VkCommandBuffer commandBuffer, GpuTexture texture, int current, boolean discard, int newLayout) {
+        boolean timed = GpuProfileFlag.ENABLED && GpuProfiler.beginFlush(commandBuffer, GpuProfiler.OP_BARRIER);
         try (MemoryStack stack = MemoryStack.stackPush()) {
             VkImageMemoryBarrier2.Buffer barriers = VkImageMemoryBarrier2.calloc(1, stack);
-            layoutBarrier(barriers.get(0), texture, oldLayout, newLayout);
+            layoutBarrier(barriers.get(0), texture, current, discard, newLayout);
             VulkanSync.pipelineBarrier(commandBuffer, VkDependencyInfo.calloc(stack).sType$Default().pImageMemoryBarriers(barriers));
         }
+        if (timed)
+            GpuProfiler.endFlush(commandBuffer);
     }
 
-    private static void layoutBarrier(VkImageMemoryBarrier2 barrier, GpuTexture texture, int oldLayout, int newLayout) {
+    private static void memoryBarrier(VkCommandBuffer commandBuffer, MemoryStack stack) {
+        boolean timed = GpuProfileFlag.ENABLED && GpuProfiler.beginFlush(commandBuffer, GpuProfiler.OP_BARRIER);
+        VulkanCommandEncoder.memoryBarrier(commandBuffer, stack);
+        if (timed)
+            GpuProfiler.endFlush(commandBuffer);
+    }
+
+    // One dependency for both: the loaded attachments need the memory barrier, the sampled texture the transition.
+    private static void restartBarrier(VkCommandBuffer commandBuffer, MemoryStack stack, GpuTexture sampled, int current, int target) {
+        boolean timed = GpuProfileFlag.ENABLED && GpuProfiler.beginFlush(commandBuffer, GpuProfiler.OP_BARRIER);
+        VkImageMemoryBarrier2.Buffer images = VkImageMemoryBarrier2.calloc(1, stack);
+        layoutBarrier(images.get(0), sampled, current, false, target);
+        VkMemoryBarrier2.Buffer memory = VkMemoryBarrier2.calloc(1, stack);
+        attachmentWrites(memory.get(0));
+        VulkanSync.pipelineBarrier(commandBuffer, VkDependencyInfo.calloc(stack).sType$Default().pMemoryBarriers(memory).pImageMemoryBarriers(images));
+        if (timed)
+            GpuProfiler.endFlush(commandBuffer);
+    }
+
+    /**
+     * Makes a finished pass's attachment writes visible to every later use. Nothing else is written inside a pass, since
+     * copies carry their own barrier and only Iris and Vitrail bind storage resources. The source stages also wait for
+     * the pass's vertex and fragment reads, so a later upload cannot overtake them.
+     *
+     * @return false if the pass needs the full barrier
+     */
+    public static boolean narrowPassEndBarrier(VkCommandBuffer commandBuffer, MemoryStack stack) {
+        if (VITRAIL || !notNvidia() || irisPack()) {
+            return false;
+        }
+        boolean timed = GpuProfileFlag.ENABLED && GpuProfiler.beginFlush(commandBuffer, GpuProfiler.OP_BARRIER);
+        VkMemoryBarrier2.Buffer memory = VkMemoryBarrier2.calloc(1, stack);
+        attachmentWrites(memory.get(0));
+        VulkanSync.pipelineBarrier(commandBuffer, VkDependencyInfo.calloc(stack).sType$Default().pMemoryBarriers(memory));
+        if (timed)
+            GpuProfiler.endFlush(commandBuffer);
+        return true;
+    }
+
+    private static void attachmentWrites(VkMemoryBarrier2 barrier) {
+        barrier.sType$Default()
+            .srcStageMask(VITRAIL ? KHRSynchronization2.VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT_KHR : COLOR_STAGE | DEPTH_STAGES)
+            .srcAccessMask(VITRAIL ? KHRSynchronization2.VK_ACCESS_2_MEMORY_WRITE_BIT_KHR : KHRSynchronization2.VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT_KHR | KHRSynchronization2.VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT_KHR)
+            .dstStageMask(KHRSynchronization2.VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT_KHR)
+            .dstAccessMask(VITRAIL ? KHRSynchronization2.VK_ACCESS_2_MEMORY_READ_BIT_KHR | KHRSynchronization2.VK_ACCESS_2_MEMORY_WRITE_BIT_KHR : COLOR_ACCESS | DEPTH_ACCESS | KHRSynchronization2.VK_ACCESS_2_SHADER_READ_BIT_KHR
+                | KHRSynchronization2.VK_ACCESS_2_TRANSFER_READ_BIT_KHR | KHRSynchronization2.VK_ACCESS_2_TRANSFER_WRITE_BIT_KHR);
+    }
+
+    private static long stages(int layout) {
+        return switch (layout) {
+            case VK10.VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL -> COLOR_STAGE;
+            case VK10.VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL -> DEPTH_STAGES;
+            case VK10.VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, VK10.VK_IMAGE_LAYOUT_DEPTH_STENCIL_READ_ONLY_OPTIMAL ->
+                KHRSynchronization2.VK_PIPELINE_STAGE_2_VERTEX_SHADER_BIT_KHR | KHRSynchronization2.VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT_KHR;
+            default -> KHRSynchronization2.VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT_KHR;
+        };
+    }
+
+    private static long access(int layout) {
+        return switch (layout) {
+            case VK10.VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL -> COLOR_ACCESS;
+            case VK10.VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL -> DEPTH_ACCESS;
+            case VK10.VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, VK10.VK_IMAGE_LAYOUT_DEPTH_STENCIL_READ_ONLY_OPTIMAL ->
+                KHRSynchronization2.VK_ACCESS_2_SHADER_READ_BIT_KHR;
+            default -> KHRSynchronization2.VK_ACCESS_2_MEMORY_READ_BIT_KHR | KHRSynchronization2.VK_ACCESS_2_MEMORY_WRITE_BIT_KHR;
+        };
+    }
+
+    // An image in an optimal layout only allows that layout's accesses, so they are all a transition has to wait for.
+    private static void layoutBarrier(VkImageMemoryBarrier2 barrier, GpuTexture texture, int current, boolean discard, int newLayout) {
+        // Cached descriptors compare view and sampler only, and the layout is part of what was written.
+        if (readOnly(current) || readOnly(newLayout)) {
+            VulkanDynamicState.forgetDescriptors();
+        }
         int aspect = texture.getFormat().hasColorAspect()
             ? VK10.VK_IMAGE_ASPECT_COLOR_BIT
             : VK10.VK_IMAGE_ASPECT_DEPTH_BIT | (hasStencil(texture) ? VK10.VK_IMAGE_ASPECT_STENCIL_BIT : 0);
         barrier.sType$Default()
-            .srcStageMask(KHRSynchronization2.VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT_KHR)
-            .srcAccessMask(KHRSynchronization2.VK_ACCESS_2_MEMORY_READ_BIT_KHR | KHRSynchronization2.VK_ACCESS_2_MEMORY_WRITE_BIT_KHR)
-            .dstStageMask(KHRSynchronization2.VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT_KHR)
-            .dstAccessMask(KHRSynchronization2.VK_ACCESS_2_MEMORY_READ_BIT_KHR | KHRSynchronization2.VK_ACCESS_2_MEMORY_WRITE_BIT_KHR)
-            .oldLayout(oldLayout)
+            .srcStageMask(stages(current))
+            .srcAccessMask(access(current))
+            .dstStageMask(stages(newLayout))
+            .dstAccessMask(access(newLayout))
+            .oldLayout(discard ? VK10.VK_IMAGE_LAYOUT_UNDEFINED : current)
             .newLayout(newLayout)
             .srcQueueFamilyIndex(VK10.VK_QUEUE_FAMILY_IGNORED)
             .dstQueueFamilyIndex(VK10.VK_QUEUE_FAMILY_IGNORED)
@@ -840,7 +981,7 @@ public final class VulkanDeferral {
         this.barrierPending = false;
         this.pendingRanges.clear();
         try (MemoryStack stack = MemoryStack.stackPush()) {
-            VulkanCommandEncoder.memoryBarrier(commandBuffer, stack);
+            memoryBarrier(commandBuffer, stack);
         }
     }
 

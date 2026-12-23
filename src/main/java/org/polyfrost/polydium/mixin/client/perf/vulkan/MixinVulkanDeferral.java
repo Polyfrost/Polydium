@@ -25,6 +25,7 @@ import org.polyfrost.polydium.client.perf.VulkanLegacyRendering;
 *///?}
 import org.polyfrost.polydium.client.perf.IrisShaders;
 import org.polyfrost.polydium.client.perf.VulkanDeferral;
+import org.polyfrost.polydium.mixin.PolydiumMixinPlugin;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -39,6 +40,11 @@ import java.nio.ByteBuffer;
 
 @Mixin(VulkanCommandEncoder.class)
 public abstract class MixinVulkanDeferral implements VulkanDeferral.Host {
+    @Unique
+    private static final String polydium$DESCRIPTOR_WRITE = "org.polyfrost.polydium.mixin.client.perf.vulkan.MixinVulkanDescriptorWrite";
+    @Unique
+    private static final boolean polydium$READ_ONLY_SAMPLING = !PolydiumMixinPlugin.isDisabled(polydium$DESCRIPTOR_WRITE) && !PolydiumMixinPlugin.standsDown(polydium$DESCRIPTOR_WRITE);
+
     @Shadow
     private VkCommandBuffer currentCommandBuffer;
 
@@ -154,7 +160,24 @@ public abstract class MixinVulkanDeferral implements VulkanDeferral.Host {
     public void polydium$beginLegacyRenderPass(MemoryStack stack, RenderPassDescriptor descriptor, VkRect2D renderArea) {
         VulkanLegacyRendering.beginRenderPass(this.device, (VulkanCommandEncoder) (Object) this, this.currentCommandBuffer, descriptor, renderArea);
     }
+
+    @Override
+    public boolean polydium$readOnlySampling() {
+        return polydium$READ_ONLY_SAMPLING;
+    }
+
+    @Override
+    public int polydium$sampledLayout(GpuTexture texture) {
+        return this.polydium$deferral.sampledLayout(texture);
+    }
     *///?}
+
+    @WrapOperation(method = "submitRenderPass", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/vulkan/VulkanCommandEncoder;memoryBarrier(Lorg/lwjgl/system/MemoryStack;)V"))
+    private void polydium$passEndBarrier(VulkanCommandEncoder encoder, MemoryStack stack, Operation<Void> original) {
+        if (!VulkanDeferral.narrowPassEndBarrier(this.commandBuffer(), stack)) {
+            original.call(encoder, stack);
+        }
+    }
 
     @Inject(method = "commandBuffer", at = @At("HEAD"))
     private void polydium$flushBeforeCommand(CallbackInfoReturnable<VkCommandBuffer> cir) {

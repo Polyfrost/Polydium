@@ -32,7 +32,6 @@ import java.util.Set;
 
 public final class VulkanDescriptorWrites {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final int IMAGE_LAYOUT = 1;
     private static final Set<String> WARNED_CLOSED_TEXTURES = new HashSet<>();
 
     private VulkanDescriptorWrites() {
@@ -74,11 +73,11 @@ public final class VulkanDescriptorWrites {
         MemoryUtil.memPutAddress(write + VkWriteDescriptorSet.PBUFFERINFO, info);
     }
 
-    public static void imageSampler(MemoryStack stack, long write, long sampler, long imageView) {
+    public static void imageSampler(MemoryStack stack, long write, long sampler, long imageView, int imageLayout) {
         long info = stack.ncalloc(VkDescriptorImageInfo.ALIGNOF, 1, VkDescriptorImageInfo.SIZEOF);
         VkDescriptorImageInfo.nsampler(info, sampler);
         VkDescriptorImageInfo.nimageView(info, imageView);
-        VkDescriptorImageInfo.nimageLayout(info, IMAGE_LAYOUT);
+        VkDescriptorImageInfo.nimageLayout(info, imageLayout);
         VkWriteDescriptorSet.ndescriptorType(write, VK10.VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER);
         MemoryUtil.memPutAddress(write + VkWriteDescriptorSet.PIMAGEINFO, info);
     }
