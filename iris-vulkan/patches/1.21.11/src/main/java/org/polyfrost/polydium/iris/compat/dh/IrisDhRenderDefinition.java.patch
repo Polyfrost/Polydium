@@ -1,0 +1,20 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/compat/dh/IrisDhRenderDefinition.java b/src/main/java/org/polyfrost/polydium/iris/compat/dh/IrisDhRenderDefinition.java
+--- a/src/main/java/org/polyfrost/polydium/iris/compat/dh/IrisDhRenderDefinition.java
++++ b/src/main/java/org/polyfrost/polydium/iris/compat/dh/IrisDhRenderDefinition.java
+@@ -1,6 +1,6 @@
+ package org.polyfrost.polydium.iris.compat.dh;
+ 
+-import com.mojang.blaze3d.systems.RenderSystem;
++import org.polyfrost.polydium.vulkan.VulkanActive;
+ import com.seibel.distanthorizons.api.enums.config.EDhApiDepthDirection;
+ import com.seibel.distanthorizons.api.enums.config.EDhApiDepthRange;
+ import com.seibel.distanthorizons.api.enums.config.EDhApiRenderingApi;
+@@ -134,7 +134,7 @@ public class IrisDhRenderDefinition extends AbstractDhApiRenderDefinition {
+ 
+ 	@Override
+ 	public EDhApiDepthRange getDepthRange() {
+-		return RenderSystem.getDevice().isZZeroToOne() ? EDhApiDepthRange.ZERO_TO_POS_ONE : EDhApiDepthRange.NEG_ONE_TO_POS_ONE;
++		return VulkanActive.zZeroToOne() ? EDhApiDepthRange.ZERO_TO_POS_ONE : EDhApiDepthRange.NEG_ONE_TO_POS_ONE;
+ 	}
+ 
+ 	@Override

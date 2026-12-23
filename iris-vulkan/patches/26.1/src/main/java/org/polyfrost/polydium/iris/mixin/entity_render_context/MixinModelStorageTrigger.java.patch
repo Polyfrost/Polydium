@@ -1,0 +1,79 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_context/MixinModelStorageTrigger.java b/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_context/MixinModelStorageTrigger.java
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_context/MixinModelStorageTrigger.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_context/MixinModelStorageTrigger.java
+@@ -1,35 +1,20 @@
+ package org.polyfrost.polydium.iris.mixin.entity_render_context;
+ 
+ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+-import com.llamalad7.mixinextras.sugar.Local;
+-import com.mojang.blaze3d.vertex.PoseStack;
+ import org.polyfrost.polydium.iris.layer.BlockEntityRenderStateShard;
+ import org.polyfrost.polydium.iris.layer.OuterWrappedRenderType;
+ import org.polyfrost.polydium.iris.mixinterface.ModelStorage;
+ import org.polyfrost.polydium.iris.vertices.ImmediateState;
+-import net.minecraft.client.model.Model;
+ import net.minecraft.client.renderer.SubmitNodeCollection;
+-import net.minecraft.client.renderer.feature.BlockModelFeatureRenderer;
+-import net.minecraft.client.renderer.feature.ItemFeatureRenderer;
+-import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+-import net.minecraft.client.renderer.feature.TextFeatureRenderer;
+-import net.minecraft.client.renderer.item.ItemStackRenderState;
+ import net.minecraft.client.renderer.rendertype.RenderType;
+-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+-import net.minecraft.client.resources.model.geometry.BakedQuad;
+-import net.minecraft.world.item.ItemDisplayContext;
+-import org.jspecify.annotations.Nullable;
++import net.minecraft.client.renderer.SubmitNodeStorage;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.injection.At;
+-import org.spongepowered.asm.mixin.injection.Inject;
+ import org.spongepowered.asm.mixin.injection.ModifyVariable;
+-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+-
+-import java.util.List;
+ 
+ @Mixin(SubmitNodeCollection.class)
+ public class MixinModelStorageTrigger {
+-	@ModifyVariable(method = { "submitModel", "submitCustomGeometry" }, at = @At("HEAD"), argsOnly = true)
++	@ModifyVariable(method = { "submitModel", "submitCustomGeometry", "submitModelPart" }, at = @At("HEAD"), argsOnly = true)
+ 	private RenderType iris$changeRenderType(RenderType renderType) {
+ 		if (ImmediateState.isRenderingBEs) {
+ 			return OuterWrappedRenderType.wrapExactlyOnce("polydium_iris:block_entity", renderType, BlockEntityRenderStateShard.INSTANCE);
+@@ -38,26 +23,26 @@ public class MixinModelStorageTrigger {
+ 		return renderType;
+ 	}
+ 
+-	@Inject(method = "submitModel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/rendertype/RenderTypes;waterMask()Lnet/minecraft/client/renderer/rendertype/RenderType;"))
+-	private <S> void iris$capture(Model<? super S> model, S state, PoseStack poseStack, RenderType renderType, int lightCoords,
+-		int overlayCoords, int tintedColor, @Nullable TextureAtlasSprite sprite, int outlineColor,
+-		ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay, CallbackInfo ci, @Local ModelFeatureRenderer.Submit<S> submit) {
++	@ModifyExpressionValue(method = "submitModel", at = @At(value = "NEW", target = "Lnet/minecraft/client/renderer/SubmitNodeStorage$ModelSubmit;"))
++	private SubmitNodeStorage.ModelSubmit<?> iris$capture(SubmitNodeStorage.ModelSubmit<?> submit) {
+ 		((ModelStorage) (Object) submit).iris$capture();
++		return submit;
+ 	}
+ 
+-	@Inject(method = "submitBlockModel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/rendertype/RenderType;hasBlending()Z"))
+-	private void iris$capture6(CallbackInfo ci, @Local BlockModelFeatureRenderer.Submit submit) {
++	@ModifyExpressionValue(method = "submitModelPart", at = @At(value = "NEW", target = "Lnet/minecraft/client/renderer/SubmitNodeStorage$ModelPartSubmit;"))
++	private SubmitNodeStorage.ModelPartSubmit iris$capture3(SubmitNodeStorage.ModelPartSubmit submit) {
+ 		((ModelStorage) (Object) submit).iris$capture();
++		return submit;
+ 	}
+ 
+-	@Inject(method = "submitItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/feature/ItemFeatureRenderer$Submit;hasTranslucency()Z"))
+-	private void iris$capture4(PoseStack poseStack, ItemDisplayContext displayContext, int lightCoords, int overlayCoords, int outlineColor,
+-		int[] tintLayers, List<BakedQuad> quads, ItemStackRenderState.FoilType foilType, CallbackInfo ci, @Local ItemFeatureRenderer.Submit submit) {
++	@ModifyExpressionValue(method = "submitItem", at = @At(value = "NEW", target = "Lnet/minecraft/client/renderer/SubmitNodeStorage$ItemSubmit;"))
++	private SubmitNodeStorage.ItemSubmit iris$capture4(SubmitNodeStorage.ItemSubmit submit) {
+ 		((ModelStorage) (Object) submit).iris$capture();
++		return submit;
+ 	}
+ 
+-	@ModifyExpressionValue(method = "submitText", at = @At(value = "NEW", target = "Lnet/minecraft/client/renderer/feature/TextFeatureRenderer$Submit;"))
+-	private TextFeatureRenderer.Submit iris$capture5(TextFeatureRenderer.Submit submit) {
++	@ModifyExpressionValue(method = "submitText", at = @At(value = "NEW", target = "Lnet/minecraft/client/renderer/SubmitNodeStorage$TextSubmit;"))
++	private SubmitNodeStorage.TextSubmit iris$capture5(SubmitNodeStorage.TextSubmit submit) {
+ 		((ModelStorage) (Object) submit).iris$capture();
+ 		return submit;
+ 	}

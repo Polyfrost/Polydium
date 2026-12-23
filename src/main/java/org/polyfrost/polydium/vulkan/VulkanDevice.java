@@ -17,6 +17,7 @@ import org.polyfrost.polydium.vulkan.compat.DeviceFeatures;
 import org.polyfrost.polydium.vulkan.compat.DeviceInfo;
 import org.polyfrost.polydium.vulkan.compat.DeviceLimits;
 import com.mojang.renderpearl.backend.api.GpuDeviceBackend;
+import org.polyfrost.polydium.vulkan.compat.GpuFormat;
 import org.polyfrost.polydium.vulkan.compat.GpuQueryPool;
 import org.polyfrost.polydium.vulkan.compat.GpuSurfaceBackend;
 import org.polyfrost.polydium.vulkan.compat.HintsAndWorkarounds;
@@ -46,8 +47,7 @@ import java.util.Set;
 import java.util.function.Supplier;
 import java.util.regex.Pattern;
 //? if < 26.1 {
-/*import java.util.regex.Matcher;
-import net.minecraft.util.Mth;
+/*import net.minecraft.util.Mth;
 *///?}
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ShaderDefines;
@@ -280,6 +280,18 @@ public class VulkanDevice implements GpuDeviceBackend {
     return new VulkanGpuTexture(this, usage, this.isDebuggingEnabled() && label != null ? label : "", format, width, height, depthOrLayers, maxMipLevels(width, height, mipLevels));
   }
 
+  public GpuTexture createTexture(
+    final @Nullable Supplier<String> label,
+    final @GpuTexture.Usage int usage,
+    final GpuFormat format,
+    final int width,
+    final int height,
+    final int depthOrLayers,
+    final int mipLevels
+  ) {
+    return new VulkanGpuTexture(this, usage, this.isDebuggingEnabled() && label != null ? label.get() : "", format, width, height, depthOrLayers, maxMipLevels(width, height, mipLevels));
+  }
+
   private static int maxMipLevels(final int width, final int height, final int mipLevels) {
     //? if >= 26.1 {
     return mipLevels;
@@ -347,19 +359,6 @@ public class VulkanDevice implements GpuDeviceBackend {
   }
 
   private static final Pattern RESERVED_SAMPLER = Pattern.compile("\\bsampler\\b");
-  //? if < 26.1 {
-  /*private static final Pattern VERTEX_MAIN = Pattern.compile("\\bvoid\\s+main\\s*\\(\\s*(void)?\\s*\\)");
-
-  private static String glToVulkanDepth(final String source) {
-    Matcher main = VERTEX_MAIN.matcher(source);
-    if (!main.find()) {
-      return source;
-    }
-    return main.replaceFirst("void polydium_glMain()")
-      + "\nvoid main() {\n  polydium_glMain();\n  gl_Position.z = (gl_Position.z + gl_Position.w) * 0.5;\n}\n";
-  }
-  *///?}
-
   private IntermediaryShaderModule compileShader(final VulkanDevice.ShaderCompilationKey key, final ShaderSource shaderSource) {
     String source = ShineVulkan.shader(key.id, key.type, DistantHorizonsVulkan.shader(key.id, shaderSource.get(key.id, key.type)));
     if (source == null) {
@@ -367,12 +366,6 @@ public class VulkanDevice implements GpuDeviceBackend {
       return IntermediaryShaderModule.INVALID;
     } else {
       String sourceWithDefines = GlslPreprocessor.injectDefines(RESERVED_SAMPLER.matcher(source).replaceAll("sampler_"), key.defines);
-      //? if < 26.1 {
-      /*if (key.type == ShaderType.VERTEX) {
-        sourceWithDefines = glToVulkanDepth(sourceWithDefines);
-      }
-      *///?}
-
       try {
         return this.glslCompiler.createIntermediary(key.id.toDebugFileName(), sourceWithDefines, key.type);
       } catch (ShaderCompileException var6) {
