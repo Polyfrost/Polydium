@@ -37,7 +37,7 @@
     "accessWidener": "${mod_id}.ct",
     "depends": {
         "minecraft": "${minecraft_version_range}",
-        "fabric-api": ">=${fabric_api_version}",
+        "fabric-api": "*",
         "fabricloader": ">=${loader_version}",
         "java": ">=21",
         "fabric-language-kotlin": ">=1.13.13",

@@ -18,7 +18,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fewer framebuffer switches on OpenGL with NVIDIA GPUs on Minecraft 1.21.11 and newer
 - Updated to OneConfig 1.12.1
 - Raised the minimum Fabric Loader version to 0.19.5, and to 0.20.1 on Minecraft 26.4
-- Raised the minimum Fabric API version to the one each Minecraft version is built against
 
 ### Fixed
 

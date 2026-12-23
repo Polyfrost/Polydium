@@ -47,7 +47,6 @@ polyfrost {
         javaPackages("org.polyfrost.polydium.early")
     }
     modJson {
-        property("fabric_api_version", polyfrost.prop("deps.fabric_api"))
         property("breaks", breaksJson)
         property("recommends", recommendsJson)
     }
