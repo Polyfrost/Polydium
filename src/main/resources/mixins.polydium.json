@@ -18,6 +18,8 @@
     //"client.perf.MixinYieldSkip",
     //? if < 26.1
     //"client.perf.MixinAnimateTickRandom",
+    //? if >= 26.1
+    "client.perf.MixinFramerateLimiterSchedule",
     "client.perf.MixinBufferGrowth",
     "client.perf.MixinCutoutTypeCache",
     "client.perf.MixinCutoutTypeCacheClear",
