@@ -163,6 +163,8 @@ mutable field net/minecraft/client/renderer/entity/state/ItemFrameRenderState fr
 accessible class net/minecraft/client/renderer/feature/FeatureRenderDispatcher$PreparedGroup
 accessible class net/minecraft/client/renderer/feature/RenderTypeFeatureRenderer$Group
 accessible field net/minecraft/client/Minecraft profileFuture Ljava/util/concurrent/CompletableFuture;
+accessible field net/minecraft/client/model/geom/ModelPart children Ljava/util/Map;
+accessible field net/minecraft/client/model/geom/ModelPart cubes Ljava/util/List;
 accessible field net/minecraft/client/renderer/MappableRingBuffer current I
 accessible field net/minecraft/client/renderer/StagedVertexBuffer draws Ljava/util/List;
 accessible field net/minecraft/client/renderer/StagedVertexBuffer lastBuildingDraw Lnet/minecraft/client/renderer/StagedVertexBuffer$Draw;
@@ -180,6 +182,8 @@ accessible field net/minecraft/client/renderer/feature/FeatureRenderDispatcher$P
 accessible field net/minecraft/client/renderer/feature/FeatureRenderDispatcher$PreparedGroup featureGroupIndex I
 accessible field net/minecraft/client/renderer/feature/FeatureRenderDispatcher$PreparedGroup featureType Lnet/minecraft/client/renderer/feature/FeatureRendererType;
 accessible field net/minecraft/client/renderer/feature/RenderTypeFeatureRenderer groups Ljava/util/List;
+accessible field net/minecraft/client/renderer/feature/RenderTypeFeatureRenderer$Group lastDraw Lnet/minecraft/client/renderer/StagedVertexBuffer$Draw;
+accessible field net/minecraft/client/renderer/feature/RenderTypeFeatureRenderer$Group lastRenderType Lnet/minecraft/client/renderer/rendertype/RenderType;
 accessible field net/minecraft/client/renderer/gizmos/DrawableGizmoPrimitives isEmpty Z
 accessible field net/minecraft/world/entity/Leashable$LeashData delayedLeashHolderId I
 accessible method net/minecraft/client/renderer/StagedVertexBuffer$Draw freeVertexData ()V
@@ -246,10 +250,15 @@ inject-interface net/minecraft/client/renderer/ProjectionMatrixBuffer org/polyfr
 #? if >= 26.2 {
 inject-interface com/mojang/renderpearl/backend/vulkan/VulkanGpuBuffer$Direct org/polyfrost/polydium/client/perf/VulkanBufferMapping
 inject-interface com/mojang/renderpearl/backend/vulkan/VulkanQueue$Submission org/polyfrost/polydium/client/perf/VulkanFrontSubmission
+inject-interface net/minecraft/client/model/Model org/polyfrost/polydium/client/perf/ModelInstancingModelCache
 inject-interface net/minecraft/client/renderer/StagedVertexBuffer org/polyfrost/polydium/client/perf/VertexCopyOwner
+inject-interface net/minecraft/client/renderer/StagedVertexBuffer$Draw org/polyfrost/polydium/client/perf/InstancedDraw
 inject-interface net/minecraft/client/renderer/StagedVertexBuffer$Draw org/polyfrost/polydium/client/perf/OutlineScissorDraw
+inject-interface net/minecraft/client/renderer/feature/ModelFeatureRenderer$Submit org/polyfrost/polydium/client/perf/ModelInstancingLayer
+inject-interface net/minecraft/client/renderer/feature/RenderTypeFeatureRenderer org/polyfrost/polydium/client/perf/ModelInstancingRenderer
 inject-interface net/minecraft/client/renderer/feature/RenderTypeFeatureRenderer$Group org/polyfrost/polydium/client/perf/OutlineScissorDrawGroup
 inject-interface net/minecraft/client/renderer/rendertype/PreparedRenderType org/polyfrost/polydium/client/perf/OutlineScissorModelView
+inject-interface net/minecraft/client/renderer/rendertype/RenderType org/polyfrost/polydium/client/perf/ModelInstancingTypeCache
 #?}
 #? if >= 26.2 && < 26.4 {
 #inject-interface com/mojang/renderpearl/backend/vulkan/VulkanCommandEncoder org/polyfrost/polydium/client/perf/VulkanLegacyEncoder
