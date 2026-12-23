@@ -24,7 +24,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/pathways/HandRenderer.jav
  	}
  
  	public static HandRenderer getInstance() {
-@@ -60,7 +58,6 @@ public class HandRenderer {
+@@ -64,7 +62,6 @@ public class HandRenderer {
  		}
  
  		instance.featureRenderDispatcher.close();
@@ -32,7 +32,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/pathways/HandRenderer.jav
  		instance.cachedProjectionMatrixBuffer.close();
  		instance = null;
  	}
-@@ -70,8 +67,7 @@ public class HandRenderer {
+@@ -74,8 +71,7 @@ public class HandRenderer {
  
  		// We need to scale the matrix by 0.125 so the hand doesn't clip through blocks.
  		Matrix4f scaleMatrix = new Matrix4f().m22(DEPTH).m32((1.0F - DEPTH) * 0.5F);
@@ -42,7 +42,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/pathways/HandRenderer.jav
  		scaleMatrix.mul(this.projection.getMatrix(new Matrix4f()));
  
  		poseStack.pushPose();
-@@ -86,7 +82,12 @@ public class HandRenderer {
+@@ -90,7 +86,12 @@ public class HandRenderer {
  	}
  
  	private boolean canRender(Camera camera, GameRenderer gameRenderer) {
@@ -56,7 +56,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/pathways/HandRenderer.jav
  	}
  
  	public boolean isHandTranslucent(ItemStack itemStack) {
-@@ -123,7 +124,6 @@ public class HandRenderer {
+@@ -127,7 +128,6 @@ public class HandRenderer {
  		RenderSystem.getModelViewStack().set(poseStack.last().pose());
  
  		gameRenderer.itemInHandRenderer.iris$renderHandsWithCustomRenderer(this, tickDelta, new PoseStack(), this.submitNodeCollector, Minecraft.getInstance().player, Minecraft.getInstance().getEntityRenderDispatcher().getPackedLightCoords(camera.entity(), tickDelta));
@@ -64,7 +64,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/pathways/HandRenderer.jav
  
  		Profiler.get().pop();
  
-@@ -131,6 +131,7 @@ public class HandRenderer {
+@@ -135,6 +135,7 @@ public class HandRenderer {
  
  		poseStack.popPose();
  		RenderSystem.getModelViewStack().popMatrix();
@@ -72,7 +72,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/pathways/HandRenderer.jav
  		renderingSolid = false;
  
  		pipeline.setPhase(WorldRenderingPhase.NONE);
-@@ -139,8 +140,8 @@ public class HandRenderer {
+@@ -143,8 +144,8 @@ public class HandRenderer {
  	}
  
  	public void renderTranslucent(Matrix4fc modelMatrix, float tickDelta, Camera camera, CameraRenderState cameraState, GameRenderer gameRenderer, WorldRenderingPipeline pipeline) {
@@ -83,7 +83,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/pathways/HandRenderer.jav
  			return;
  		}
  
-@@ -160,12 +161,11 @@ public class HandRenderer {
+@@ -164,12 +165,11 @@ public class HandRenderer {
  		RenderSystem.getModelViewStack().set(poseStack.last().pose());
  
  		gameRenderer.itemInHandRenderer.iris$renderHandsWithCustomRenderer(this, tickDelta, new PoseStack(), submitNodeCollector, Minecraft.getInstance().player, Minecraft.getInstance().getEntityRenderDispatcher().getPackedLightCoords(camera.entity(), tickDelta));
@@ -97,7 +97,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/pathways/HandRenderer.jav
  
  		RenderSystem.restoreProjectionMatrix();
  
-@@ -173,7 +173,6 @@ public class HandRenderer {
+@@ -177,7 +177,6 @@ public class HandRenderer {
  
  		pipeline.setPhase(WorldRenderingPhase.NONE);
  
@@ -105,7 +105,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/pathways/HandRenderer.jav
  		ACTIVE = false;
  	}
  
-@@ -188,4 +187,9 @@ public class HandRenderer {
+@@ -192,4 +191,9 @@ public class HandRenderer {
  	public void destroy() {
  
  	}

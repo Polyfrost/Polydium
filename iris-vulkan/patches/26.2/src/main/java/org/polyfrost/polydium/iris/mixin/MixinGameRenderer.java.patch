@@ -27,7 +27,19 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinGameRenderer.j
  import net.minecraft.client.resources.model.ModelManager;
  import net.minecraft.util.Util;
  import org.spongepowered.asm.mixin.Final;
-@@ -34,24 +34,23 @@ public class MixinGameRenderer {
+@@ -22,10 +22,9 @@ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.Shadow;
+ import org.spongepowered.asm.mixin.injection.At;
+ import org.spongepowered.asm.mixin.injection.Inject;
+-import org.spongepowered.asm.mixin.injection.ModifyArgs;
++import org.spongepowered.asm.mixin.injection.ModifyArg;
+ import org.spongepowered.asm.mixin.injection.Redirect;
+ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+-import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
+ 
+ @Mixin(GameRenderer.class)
+ public class MixinGameRenderer {
+@@ -34,45 +33,55 @@ public class MixinGameRenderer {
  	private Minecraft minecraft;
  
  	@Inject(method = "render", at = @At("HEAD"))
@@ -53,12 +65,17 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinGameRenderer.j
  	}
  
 -	@ModifyArgs(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GlobalSettingsUniform;update" + "(IIDJFILnet/minecraft/world/phys/Vec3;Z)V"))
-+	@ModifyArgs(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GlobalSettingsUniform;update(IIDJLnet/minecraft/client/DeltaTracker;ILnet/minecraft/world/phys/Vec3;Z)V"))
- 	private void iris$modifyBlur(Args args) {
+-	private void iris$modifyBlur(Args args) {
++	@ModifyArg(method = "render", index = 5, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GlobalSettingsUniform;update(IIDJLnet/minecraft/client/DeltaTracker;ILnet/minecraft/world/phys/Vec3;Z)V"))
++	private int iris$modifyBlur(int blurRadius) {
  		if (this.minecraft.gui.screen() instanceof ShaderPackScreen sps) {
  			// TODO 1.21.6
-@@ -60,19 +59,28 @@ public class MixinGameRenderer {
+ 			float f = Math.min(this.minecraft.options.getMenuBackgroundBlurriness(), sps.blurTransition.getAsFloat());
+-			args.set(5, (int) f); // TODO what?
++			return (int) f;
  		}
++
++		return blurRadius;
  	}
  
 -	@Redirect(method = "renderItemInHand", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer" + "/FirstPersonHandsAndItemsRenderer;submitHandsWithItems(FLcom/mojang/blaze3d/vertex/PoseStack;" + "Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/PlayerRenderState;" + "Lnet/minecraft/client/renderer/state/level/FirstPersonHandsAndItemsRenderState;)V"))
