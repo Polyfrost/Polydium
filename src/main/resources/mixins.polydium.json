@@ -1140,6 +1140,8 @@
     //"client.compat.flashback.MixinFlashbackEmptyScissor",
     //? if < 26.4
     //"client.compat.krypton.MixinKryptonNullSessionKey",
+    //? if >= 1.21.11
+    "client.compat.fastnoise.MixinFastNoiseOldChunkBiomes",
     //? if >= 26.2
     "client.compat.gnetum.MixinGnetumHandDepth",
     "client.compat.indigo.MixinIndigoMalformedConfig",

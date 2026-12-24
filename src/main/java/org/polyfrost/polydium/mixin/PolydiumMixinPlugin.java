@@ -642,6 +642,9 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.contains(".compat.krypton.") && !kryptonE4mcConflict())
             return false;
 
+        if (mixinClassName.contains(".compat.fastnoise.") && !Mods.loaded("zfastnoise"))
+            return false;
+
         if (mixinClassName.contains(".compat.optigui.") && (!Mods.loaded("optigui") || !optiGuiIniFilterMatches(targetClassName)))
             return false;
 
