@@ -41,29 +41,29 @@ public abstract class MixinNametagRenderType implements NametagType {
     ^///?}
 
     @Override
-    public RenderType polydium$forNametag(boolean seeThrough) {
+    public RenderType polydium$forNametag() {
         if (polydium$nametagType == null) {
             polydium$nametagType = (RenderType) (Object) this;
             //? if >= 1.21.11 {
-            if (name.startsWith("text")) {
-                polydium$nametagType = create(name, state);
-                RenderSetup.TextureBinding texture = state.textures.get("Sampler0");
-                polydium$rank(texture == null ? null : texture.location(), seeThrough);
-            }
+            RenderSetup.TextureBinding texture = name.startsWith("text") ? state.textures.get("Sampler0") : null;
+            if (texture != null && polydium$drawsBackground(texture.location())) polydium$rank(create(name, state), name);
             //?} else {
-            /^if ((Object) this instanceof RenderType.CompositeRenderType type && type.name.startsWith("text")) {
-                polydium$nametagType = create(type.name, type.format(), type.mode(), type.bufferSize(), type.affectsCrumbling(), type.sortOnUpload(), type.state());
-                polydium$rank(type.state().textureState.cutoutTexture().orElse(null), seeThrough);
-            }
+            /^if ((Object) this instanceof RenderType.CompositeRenderType type && type.name.startsWith("text") && polydium$drawsBackground(type.state().textureState.cutoutTexture().orElse(null)))
+                polydium$rank(create(type.name, type.format(), type.mode(), type.bufferSize(), type.affectsCrumbling(), type.sortOnUpload(), type.state()), type.name);
             ^///?}
         }
         return polydium$nametagType;
     }
 
     @Unique
-    private void polydium$rank(Object texture, boolean seeThrough) {
-        int rank = (seeThrough ? 1 : 3) + ("minecraft:default/0".equals(String.valueOf(texture)) ? 0 : 1);
-        ((NametagType) polydium$nametagType).polydium$setNametagRank(rank);
+    private static boolean polydium$drawsBackground(Object texture) {
+        return "minecraft:default/0".equals(String.valueOf(texture));
+    }
+
+    @Unique
+    private void polydium$rank(RenderType type, String name) {
+        ((NametagType) type).polydium$setNametagRank(name.contains("see_through") ? 1 : 2);
+        polydium$nametagType = type;
     }
 
     @Override

@@ -35,8 +35,12 @@ public abstract class MixinNametagText {
     /^@ModifyArg(method = "renderNameTag", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Font;drawInBatch(Lnet/minecraft/network/chat/Component;FFIZLorg/joml/Matrix4f;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/client/gui/Font$DisplayMode;II)I"), index = 6)
     private MultiBufferSource polydium$nametagTypes(Component text, float x, float y, int color, boolean shadow, Matrix4f pose, MultiBufferSource buffers, Font.DisplayMode mode, int background, int light) {
     ^///?}
-        boolean seeThrough = mode == Font.DisplayMode.SEE_THROUGH;
-        return seeThrough || background != 0 ? NametagBuffers.wrap(buffers, seeThrough) : buffers;
+        //? if >= 1.21.11 {
+        return background != 0 ? NametagBuffers.wrap(buffers) : buffers;
+        //?} else {
+        /^// A sneaking name's background is in front of its text here and writes depth, so it has to stay last
+        return background != 0 && mode == Font.DisplayMode.SEE_THROUGH ? NametagBuffers.wrap(buffers) : buffers;
+        ^///?}
     }
 }
 *///?}

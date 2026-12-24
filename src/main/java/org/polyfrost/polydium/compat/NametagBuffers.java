@@ -10,25 +10,21 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 ^///?}
 
 public final class NametagBuffers implements MultiBufferSource {
-    private static final NametagBuffers SEE_THROUGH = new NametagBuffers(true);
-    private static final NametagBuffers SNEAKING = new NametagBuffers(false);
+    private static final NametagBuffers INSTANCE = new NametagBuffers();
 
-    private final boolean seeThrough;
     private MultiBufferSource buffers;
 
-    private NametagBuffers(boolean seeThrough) {
-        this.seeThrough = seeThrough;
+    private NametagBuffers() {
     }
 
-    public static MultiBufferSource wrap(MultiBufferSource buffers, boolean seeThrough) {
-        NametagBuffers wrapper = seeThrough ? SEE_THROUGH : SNEAKING;
-        wrapper.buffers = buffers;
-        return wrapper;
+    public static MultiBufferSource wrap(MultiBufferSource buffers) {
+        INSTANCE.buffers = buffers;
+        return INSTANCE;
     }
 
     @Override
     public VertexConsumer getBuffer(RenderType type) {
-        return buffers.getBuffer(((NametagType) type).polydium$forNametag(seeThrough));
+        return buffers.getBuffer(((NametagType) type).polydium$forNametag());
     }
 }
 *///?}

@@ -28,8 +28,8 @@ public abstract class MixinBatchedNametagOrder {
     ^///?}
 
     // ImmediatelyFast draws text in custom fonts (1) before text in minecraft fonts (2). A nametag's background is
-    // minecraft font text, so it covers names in a custom font. The spacing makes room to draw nametags before all
-    // other text, and keeps ImmediatelyFast's order for everything else.
+    // minecraft font text, so it covers names in a custom font. The spacing makes room to draw the backgrounds before
+    // all other text, and keeps ImmediatelyFast's order for everything else.
     @ModifyReturnValue(method = {"getRenderTypeOrder", "getLayerOrder"}, at = @At("RETURN"), remap = false, require = 0)
     private int polydium$nametagsFirst(int order, @Local(argsOnly = true) RenderType type) {
         if (order == Integer.MAX_VALUE) return order;

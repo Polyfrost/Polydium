@@ -8,7 +8,7 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 ^///?}
 
 public interface NametagType {
-    RenderType polydium$forNametag(boolean seeThrough);
+    RenderType polydium$forNametag();
 
     void polydium$setNametagRank(int rank);
 
