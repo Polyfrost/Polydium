@@ -1107,6 +1107,7 @@
     "client.perf.wwaypoints.MixinEssentialSharingContextResolver",
     "client.perf.punchy.MixinPunchyBlacklistCache",
     "client.perf.tiertagger.MixinTierTaggerModeCache",
+    "client.perf.phonelink.MixinPhoneLinkAlarmFileCheck",
     "client.perf.tiertagger.MixinTierTaggerKeepMode",
     //? if modmenu
     "client.perf.modmenu.MixinModMenuUpdateBadge",
