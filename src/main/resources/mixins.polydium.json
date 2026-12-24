@@ -1019,6 +1019,7 @@
     "client.perf.MixinBlockEntityLightCache",
     "client.compat.bobby.MixinBobbyLightTaintStarlight",
     "client.compat.bobby.MixinBobbyLightTaintVanilla",
+    "client.compat.bobby.MixinBobbyMaxRenderDistance",
     "client.compat.bobby.MixinBobbyMergePin",
     "client.compat.bobby.MixinBobbyMergeWorld",
     //? if >= 26.2
@@ -1143,6 +1144,7 @@
     //? if >= 26.2
     "client.compat.gnetum.MixinGnetumHandDepth",
     "client.compat.indigo.MixinIndigoMalformedConfig",
+    "client.compat.sodium.MixinForestCapacity",
     "client.compat.cwb.MixinCwbWindowedName",
     //? if sodium && >= 1.21.11
     "client.compat.sspb.MixinSspbVanillaCalcInit",
