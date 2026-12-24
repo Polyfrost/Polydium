@@ -437,7 +437,7 @@ public final class VersefallVulkan {
     int indexOffset = fan ? ImmediateDrawRing.upload(indexHost, 4) : -1;
     GpuBuffer indexBuffer = !fan ? sequential.getBuffer(indices) : indexOffset < 0 ? Format.FORMAT.uploadImmediateIndexBuffer(indexHost) : ImmediateDrawRing.buffer();
     GpuBufferSlice uniforms = program.size == 0 ? null : VulkanDevice.active.createCommandEncoder().transientMemory()
-      .uploadStaging(program.write(values), device.getUniformOffsetAlignment(), GpuBuffer.USAGE_UNIFORM);
+      .uploadGpu(program.write(values), device.getUniformOffsetAlignment(), GpuBuffer.USAGE_UNIFORM);
     for (int i = 0; i < program.units.length; i++) {
       if (views[i] != null && !views[i].isClosed()) continue;
       views[i] = black();
