@@ -19,6 +19,7 @@ publish.modrinth = "hbSfT032"
 publish.curseforge = "1740837"
 
 ["1.21.1"]
+deps.languagereload = "lLMGPiZe"
 deps.xaerominimap = "ZD6hK4GV"
 deps.xaeroworldmap = "XIR7GzC3"
 mod.mc_compat = "1.21.1"
@@ -29,6 +30,7 @@ mod.sodium_min = "0.6.9"
 deps.iris = "1.8.14-beta.1+1.21.1-fabric"
 
 ["1.21.11"]
+deps.languagereload = "rJRsdV10"
 deps.modmenu = "17.1.0-beta.2"
 deps.xaerominimap = "VNYP3B0c"
 deps.xaeroworldmap = "ksfmc45B"
@@ -44,6 +46,7 @@ deps.skyboxify = "kANba6Nw"
 mod.asyncparticles_min = "21.11.2.6"
 
 ["26.1"]
+deps.languagereload = "czZ5NaSe"
 deps.modmenu = "18.1.0-beta.2"
 deps.xaerominimap = "kWf58HtH"
 deps.xaeroworldmap = "ZpUBkoFm"
@@ -58,6 +61,7 @@ deps.skyboxify = "3bBTLzlD"
 mod.asyncparticles_min = "26.1.2.8"
 
 ["26.2"]
+deps.languagereload = "doGx6rSt"
 deps.xaerominimap = "VlMbRW2O"
 deps.xaeroworldmap = "W8qSt5Gs"
 mod.mc_compat = "~26.2"
@@ -71,6 +75,7 @@ deps.skyboxify = "XPGqw2i5"
 mod.asyncparticles_min = "26.2.0c-alpha.4"
 
 ["26.3"]
+deps.languagereload = "QVn4cccd"
 deps.modmenu = "21.0.3"
 deps.xaerominimap = "MfxfgXaO"
 deps.xaeroworldmap = "VM8lNSSM"

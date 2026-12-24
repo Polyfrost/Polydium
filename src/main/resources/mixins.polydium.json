@@ -1130,6 +1130,7 @@
     //? if >= 1.21.11
     "client.compat.capes.MixinCapesValidProfile",
     "client.compat.flashback.MixinReplayUI",
+    "client.compat.languagereload.MixinLanguageReloadSync",
     "client.compat.flashback.BlockableEventLoopAccessor",
     "client.compat.flashback.MixinReplayServerDrainTasks",
     //? if >= 1.21.11
