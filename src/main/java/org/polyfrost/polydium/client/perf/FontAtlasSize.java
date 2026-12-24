@@ -4,6 +4,8 @@ package org.polyfrost.polydium.client.perf;
 public final class FontAtlasSize {
     public static final int UNLIMITED = Integer.MAX_VALUE;
     private static final int[] SIZES = {256, 512, 1024};
+    // Vanilla's packer leaves gaps between glyphs of different sizes
+    private static final double USABLE = 0.9;
 
     public static int limit = UNLIMITED;
 
@@ -32,7 +34,7 @@ public final class FontAtlasSize {
     }
 
     public boolean tooBig() {
-        return colored[SIZES.length - 1] > 1;
+        return colored[SIZES.length - 1] > USABLE;
     }
 
     /** Vanilla always opens a coloured texture first, so greyscale glyphs start in the second one. Any other texture means the estimate was too low. */
@@ -40,7 +42,7 @@ public final class FontAtlasSize {
         if (textureIndex != (colored ? 0 : 1) || tooBig()) return UNLIMITED;
         double[] used = colored ? this.colored : this.greyscale;
         for (int i = 0; i < SIZES.length; i++)
-            if (used[i] <= 1) return SIZES[i];
+            if (used[i] <= USABLE) return SIZES[i];
         return UNLIMITED;
     }
 }
