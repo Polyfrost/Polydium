@@ -1,5 +1,5 @@
 //? if languagereload {
-package org.polyfrost.polydium.compat;
+/*package org.polyfrost.polydium.compat;
 
 import jerozgen.languagereload.LanguageReload;
 import jerozgen.languagereload.config.Config;
@@ -27,4 +27,4 @@ public final class LanguageReloadSync {
             config.fallbacks.add(Language.DEFAULT);
     }
 }
-//?}
+*///?}

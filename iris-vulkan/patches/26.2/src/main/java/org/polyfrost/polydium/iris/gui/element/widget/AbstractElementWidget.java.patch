@@ -1,0 +1,20 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/element/widget/AbstractElementWidget.java b/src/main/java/org/polyfrost/polydium/iris/gui/element/widget/AbstractElementWidget.java
+--- a/src/main/java/org/polyfrost/polydium/iris/gui/element/widget/AbstractElementWidget.java
++++ b/src/main/java/org/polyfrost/polydium/iris/gui/element/widget/AbstractElementWidget.java
+@@ -8,7 +8,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
+ import net.minecraft.client.gui.components.events.GuiEventListener;
+ import net.minecraft.client.gui.narration.NarratableEntry;
+ import net.minecraft.client.gui.narration.NarrationElementOutput;
+-import net.minecraft.client.gui.narration.NarrationTrigger;
+ import net.minecraft.client.gui.navigation.FocusNavigationEvent;
+ import net.minecraft.client.gui.navigation.ScreenRectangle;
+ import net.minecraft.client.input.KeyEvent;
+@@ -82,7 +81,7 @@ public abstract class AbstractElementWidget<T extends OptionMenuElement> impleme
+ 	}
+ 
+ 	@Override
+-	public NarrationPriority narrationPriority(NarrationTrigger narrationTrigger) {
++	public NarrationPriority narrationPriority() {
+ 		return NarrationPriority.NONE;
+ 	}
+ 

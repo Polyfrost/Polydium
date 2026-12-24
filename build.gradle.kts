@@ -45,6 +45,7 @@ stonecutter constants {
     put("languagereload", optionalProperty("deps.languagereload") != null)
     put("xaerominimap", optionalProperty("deps.xaerominimap") != null)
     put("xaeroworldmap", optionalProperty("deps.xaeroworldmap") != null)
+    put("modmenu", optionalProperty("deps.modmenu") != null)
 }
 
 val minecraftPredicate = property("mod.mc_compat") as String
@@ -115,11 +116,11 @@ if (stonecutter.current.parsed < "26.3") {
 }
 
 val vulkanBackport = stonecutter.current.parsed >= "1.21.11" && stonecutter.current.parsed < "26.2"
-if (stonecutter.current.parsed < "1.21.11") sourceSets.test { kotlin.exclude("**/RawGlTest.kt") }
-if (!vulkanBackport) sourceSets.test { kotlin.exclude("**/GlslRelaxerTest.kt") }
+if (stonecutter.current.parsed < "1.21.11") sourceSets.test { kotlin.exclude("**/RawGlTest.kt", "**/ReservedWordRetryTest.kt") }
+if (!vulkanBackport) sourceSets.test { kotlin.exclude("**/GlslRelaxerTest.kt", "**/IrisMixinTweaksTest.kt", "**/VulkanBlendOpTest.kt", "**/GlslDepthRemapTest.kt", "**/SpirvReflectionTest.kt") }
 if (!vulkanBackport) sourceSets.main {
+    java.exclude { it.path.startsWith("org/polyfrost/polydium/vulkan/") && !(mcVersion == "26.2" && it.name == "IrisVulkanGate.java") }
     java.exclude(
-        "org/polyfrost/polydium/vulkan/**",
         "org/polyfrost/polydium/mixin/client/perf/vulkan/backport/**",
         "org/polyfrost/polydium/mixin/client/perf/sodium/vulkan/**",
         "org/polyfrost/polydium/mixin/late/**",
@@ -127,6 +128,8 @@ if (!vulkanBackport) sourceSets.main {
     resources.exclude(
         "mixins.polydium.late.json",
         "assets/polydium/shaders/core/imgui.*",
+        "assets/polydium/shaders/core/melinoe_*",
+        "assets/polydium/shaders/include/melinoe_*",
         "assets/polydium/shaders/include/sodium/**",
         "assets/polydium/shaders/sodium/**",
     )
@@ -141,6 +144,11 @@ if (!iris) {
 }
 
 if (stonecutter.current.parsed < "1.21.8") sourceSets.main { resources.exclude("assets/polydium/shaders/core/gui_item_glint*") }
+if (stonecutter.current.parsed < "26.2") sourceSets.main { resources.exclude("assets/polydium/shaders/core/entity_instanced*") }
+
+if (vulkanBackport && stonecutter.current.parsed < "26.1") sourceSets.main {
+    resources.exclude("assets/polydium/shaders/core/melinoe_*", "assets/polydium/shaders/include/melinoe_*")
+}
 
 if (vulkanBackport) {
     val moltenVk = configurations.detachedConfiguration(*listOf("macos", "macos-arm64").map {
@@ -197,6 +205,15 @@ dependencies {
     }
     optionalProperty("deps.xaeroworldmap")?.let {
         modCompileOnly("maven.modrinth:xaeros-world-map:$it") { isTransitive = false }
+    }
+    optionalProperty("deps.modmenu")?.let {
+        modCompileOnly("com.terraformersmc:modmenu:$it") { isTransitive = false }
+    }
+
+    when (mcVersion) {
+        "1.21.11" -> include(project(":iris-vulkan-1.21.11"))
+        "26.1" -> include(project(":iris-vulkan-26.1"))
+        "26.2" -> include(project(":iris-vulkan"))
     }
 
     if (vulkanBackport) {
@@ -266,14 +283,43 @@ val sodiumTestClasses = tasks.register<Sync>("sodiumTestClasses") {
     val sodium = sourceSets.main.get().compileClasspath.filter { it.name.startsWith("sodium-") }
 
     from({ sodium.map { zipTree(it) } }) {
-        include("net/caffeinemc/mods/sodium/**")
+        include("net/caffeinemc/mods/sodium/**", "assets/sodium/shaders/**")
     }
     into(layout.buildDirectory.dir("sodium-test-classes"))
 }
 
+val bypassTest = sourceSets.create("bypassTest") {
+    java.setSrcDirs(listOf(rootProject.file("src/bypassTest/java")))
+    resources.setSrcDirs(listOf(rootProject.file("src/bypassTest/resources")))
+    compileClasspath = sourceSets.test.get().compileClasspath
+}
+
+tasks.named<JavaCompile>(bypassTest.compileJavaTaskName) {
+    options.compilerArgs.add("-proc:none")
+}
+
+val bypassMods = listOf("CancelGuard", "CancelClient").map { mixin ->
+    tasks.register<Jar>("bypassMod$mixin") {
+        archiveFileName.set("$mixin.jar")
+        destinationDirectory.set(layout.buildDirectory.dir("bypass-mod"))
+        from(bypassTest.output)
+        filesMatching("bypass-test.mixins.json") {
+            expand("mixin" to mixin)
+        }
+    }
+}
+
 tasks.test {
+    inputs.files(bypassMods)
     workingDir = layout.buildDirectory.dir("test-run").get().asFile
-    doFirst { workingDir.mkdirs() }
+    systemProperty("polydium.bypassMods", layout.buildDirectory.dir("bypass-mod").get().asFile.absolutePath)
+    doFirst {
+        workingDir.mkdirs()
+        val args = temporaryDir.resolve("classpath.args")
+        val paths = classpath.filter { it.exists() }.asPath.replace('\\', '/')
+        args.writeText("-cp \"$paths\"")
+        systemProperty("polydium.testArgs", args.absolutePath)
+    }
     classpath += files(sodiumTestClasses)
     useJUnitPlatform()
     systemProperty("fabric.classPathGroups", modOutputGroup)
@@ -299,12 +345,15 @@ tasks.withType<ProcessResources>().configureEach {
     inputs.property("irisMin", irisMin).optional(true)
     val breaks = buildMap {
         put("gpu_booster", "*")
+        put("ichor", "*")
+        put("lunarclient", "*")
         if (sodiumMin != null) put("sodium", "<$sodiumMin")
         if (irisMin != null) put("iris", "<$irisMin")
         if (asyncParticlesMin != null) {
             put("asyncparticles", "<${asyncParticlesMin}")
         }
     }
+    inputs.property("breaks", breaks)
     val recommends = if (sodiumMin != null) mapOf("sodium" to ">=$sodiumMin") else emptyMap()
     filesMatching("fabric.mod.json") {
         // the source quotes `${deps}` to stay valid JSON, since Loom parses it unexpanded
@@ -343,13 +392,25 @@ val curseforgeId = listOf("oneconfig.publish.curseforge", "publish.curseforge").
 val curseforgeToken = listOf("oneconfig.publish.curseforge.token", "publish.curseforge.token", "curseforge.token")
     .firstNotNullOfOrNull(::optionalProperty)
 
-val changelogs = rootProject.file("CHANGELOG.md").takeIf { it.exists() }?.readText() ?: "No changelog provided."
+val changelogFile = rootProject.file("CHANGELOG.md")
+
+fun currentChangelogSection(): String? {
+    if (!changelogFile.exists()) return null
+    val headingPattern = Regex("^##\\s+\\[?v?" + Regex.escape(modVersion) + "]?(\\s.*)?$")
+    val lines = changelogFile.readLines()
+    val start = lines.indexOfFirst { headingPattern.matches(it.trimEnd()) }
+    if (start < 0) return null
+    val end = (start + 1 until lines.size).firstOrNull { lines[it].startsWith("## ") } ?: lines.size
+    val section = lines.subList(start + 1, end)
+    if (section.none { it.isNotBlank() && !it.trimStart().startsWith("#") }) return null
+    return section.joinToString("\n").trim()
+}
 
 val validateChangelog = tasks.register("validateChangelog") {
     description = "Validates that the changelog is written for the current version."
     group = "publishing"
     doLast {
-        if (!changelogs.contains(modVersion)) {
+        if (currentChangelogSection() == null) {
             throw GradleException("Changelog for version $modVersion not found.")
         }
     }
@@ -377,7 +438,7 @@ publishMods {
 
     displayName = modVersion
     version = "v$modVersion"
-    changelog = changelogs
+    changelog = providers.provider { currentChangelogSection() ?: throw GradleException("Changelog for version $modVersion not found.") }
     type = STABLE
 
     modLoaders.add("fabric")
