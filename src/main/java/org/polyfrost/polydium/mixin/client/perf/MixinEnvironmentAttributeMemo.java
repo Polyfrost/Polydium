@@ -25,7 +25,7 @@ public class MixinEnvironmentAttributeMemo {
     private Object polydium$memoResult;
 
     @WrapMethod(method = "get")
-    private Object polydium$memoGet(EnvironmentAttribute<?> attribute, float partialTicks, Operation<Object> original) {
+    private Object polydium$inline$memoGet(EnvironmentAttribute<?> attribute, float partialTicks, Operation<Object> original) {
         Object next = this.newValue;
         if (next != null && next == this.polydium$memoNew && this.lastValue == this.polydium$memoLast && partialTicks == this.polydium$memoPartialTick) {
             return this.polydium$memoResult;

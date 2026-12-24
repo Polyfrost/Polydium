@@ -1,0 +1,163 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/screen/ShaderPackScreen.java b/src/main/java/org/polyfrost/polydium/iris/gui/screen/ShaderPackScreen.java
+--- a/src/main/java/org/polyfrost/polydium/iris/gui/screen/ShaderPackScreen.java
++++ b/src/main/java/org/polyfrost/polydium/iris/gui/screen/ShaderPackScreen.java
+@@ -1,9 +1,8 @@
+ package org.polyfrost.polydium.iris.gui.screen;
+ 
+-import com.mojang.blaze3d.Blaze3D;
+ import com.mojang.blaze3d.platform.InputConstants;
+ import org.polyfrost.polydium.iris.Iris;
+-import net.irisshaders.iris.api.v0.IrisApi;
++import org.polyfrost.polydium.iris.apiimpl.IrisApiV0Impl;
+ import org.polyfrost.polydium.iris.gui.GuiUtil;
+ import org.polyfrost.polydium.iris.gui.NavigationController;
+ import org.polyfrost.polydium.iris.gui.OldImageButton;
+@@ -31,10 +30,13 @@ import net.minecraft.network.chat.Component;
+ import net.minecraft.network.chat.MutableComponent;
+ import net.minecraft.resources.Identifier;
+ import net.minecraft.util.FormattedCharSequence;
++import net.minecraft.util.Util;
+ import org.jetbrains.annotations.Nullable;
++import org.lwjgl.glfw.GLFW;
+ 
+ import java.io.IOException;
+ import java.io.InputStream;
++import java.net.URI;
+ import java.nio.file.FileAlreadyExistsException;
+ import java.nio.file.Files;
+ import java.nio.file.Path;
+@@ -56,6 +58,9 @@ public class ShaderPackScreen extends Screen implements HudHideable {
+ 
+ 	private static final Component SELECT_TITLE = Component.translatable("pack.iris.select.title")
+ 		.withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
++	// Iris skips loading packs without a backend, so say why instead of applying nothing
++	private static final Component NO_BACKEND = Component.translatable("options.iris.shaderPackSelection.noBackend")
++		.withStyle(ChatFormatting.RED);
+ 	private static final Component CONFIGURE_TITLE = Component.translatable("pack.iris.configure.title")
+ 		.withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
+ 	private static final int COMMENT_PANEL_WIDTH = 314;
+@@ -141,11 +146,11 @@ public class ShaderPackScreen extends Screen implements HudHideable {
+ 	}
+ 
+ 	@Override
+-	public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
++	public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
+ 		notifier.onNewFrame();
+ 		backgroundInit = 1.0f;
+ 
+-		if (Minecraft.getInstance().hasControlDown() && InputConstants.isKeyDown(InputConstants.KEY_D)) {
++		if (Minecraft.getInstance().hasControlDown() && InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), GLFW.GLFW_KEY_D)) {
+ 			Minecraft.getInstance().gui.setScreen(new ConfirmScreen((option) -> {
+ 				Iris.setDebug(option);
+ 				Minecraft.getInstance().gui.setScreen(this);
+@@ -154,7 +159,7 @@ public class ShaderPackScreen extends Screen implements HudHideable {
+ 				Component.literal("Yes"), Component.literal("No")));
+ 		}
+ 
+-		if (Minecraft.getInstance().hasControlDown() && InputConstants.isKeyDown(InputConstants.KEY_G)) {
++		if (Minecraft.getInstance().hasControlDown() && InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), GLFW.GLFW_KEY_G)) {
+ 			Minecraft.getInstance().gui.setScreen(new ConfirmScreen((option) -> {
+ 				try {
+ 					Iris.getIrisConfig().setUnknown(option);
+@@ -168,12 +173,11 @@ public class ShaderPackScreen extends Screen implements HudHideable {
+ 
+ 		if (this.draggedButton != null) {
+ 			// only render dragged button from realtime settings, everything else is hidden
+-			this.draggedButton.render(guiGraphics, guiGraphics.mouseX(), guiGraphics.mouseY(),
+-				guiGraphics.deltaTracker().getGameTimeDeltaPartialTick(false), false);
++			this.draggedButton.render(guiGraphics, mouseX, mouseY, delta, false);
+ 		} else if (!this.guiHidden) {
+-			super.extractRenderState(guiGraphics);
++			super.extractRenderState(guiGraphics, mouseX, mouseY, delta);
+ 		} else {
+-			this.showHideButton.extractRenderState(guiGraphics);
++			this.showHideButton.extractRenderState(guiGraphics, mouseX, mouseY, delta);
+ 		}
+ 
+ 		float previousHoverTimer = this.guiButtonHoverTimer;
+@@ -186,6 +190,8 @@ public class ShaderPackScreen extends Screen implements HudHideable {
+ 
+ 			if (notificationDialog != null && notificationDialogTimer > 0) {
+ 				guiGraphics.centeredText(this.font, notificationDialog, (int) (this.width * 0.5), 21, 0xFFFFFFFF);
++			} else if (!Iris.hasRenderBackend()) {
++				guiGraphics.centeredText(this.font, NO_BACKEND, (int) (this.width * 0.5), 21, 0xFFFFFFFF);
+ 			} else {
+ 				if (optionMenuOpen) {
+ 					guiGraphics.centeredText(this.font, CONFIGURE_TITLE, (int) (this.width * 0.5), 21, 0xFFFFFFFF);
+@@ -229,9 +235,9 @@ public class ShaderPackScreen extends Screen implements HudHideable {
+ 
+ 
+ 	@Override // remove the darkening background
+-	public void extractBackground(GuiGraphicsExtractor guiGraphics) {
++	public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
+ 		if (this.draggedButton == null) {
+-			super.extractBackground(guiGraphics);
++			super.extractBackground(guiGraphics, mouseX, mouseY, delta);
+ 		}
+ 	}
+ 
+@@ -243,10 +249,10 @@ public class ShaderPackScreen extends Screen implements HudHideable {
+ 		if (this.updateComponent != null && x < widthValue && y > (this.height - 10) && y < this.height) {
+ 			this.minecraft.gui.setScreen(new ConfirmLinkScreen(bl -> {
+ 				if (bl) {
+-					Iris.getUpdateChecker().getUpdateLink().ifPresent(Blaze3D::openUri);
++					Iris.getUpdateChecker().getUpdateLink().ifPresent(Util.getPlatform()::openUri);
+ 				}
+ 				this.minecraft.gui.setScreen(this);
+-			}, Iris.getUpdateChecker().getUpdateLink().orElse(null), true));
++			}, Iris.getUpdateChecker().getUpdateLink().map(URI::toString).orElse(""), true));
+ 		}
+ 		return super.mouseClicked(event, bl2);
+ 	}
+@@ -438,7 +444,7 @@ public class ShaderPackScreen extends Screen implements HudHideable {
+ 			}
+ 		} else if (event.isCycleFocus()) {
+ 			if (!optionMenuOpen) {
+-				shaderPackList.keyPressed(new KeyEvent(InputConstants.KEY_RETURN, 0, 0, false));
++				shaderPackList.keyPressed(new KeyEvent(GLFW.GLFW_KEY_ENTER, 0, 0));
+ 			}
+ 
+ 			this.optionMenuOpen = !this.optionMenuOpen;
+@@ -453,7 +459,7 @@ public class ShaderPackScreen extends Screen implements HudHideable {
+ 			this.init();
+ 
+ 			this.setFocused(null);
+-		} else if (event.key() == InputConstants.KEY_F1 && this.showHideButton != null) {
++		} else if (event.key() == GLFW.GLFW_KEY_F1 && this.showHideButton != null) {
+ 			this.guiHidden = !guiHidden;
+ 			this.init();
+ 		}
+@@ -607,12 +613,14 @@ public class ShaderPackScreen extends Screen implements HudHideable {
+ 	}
+ 
+ 	public void applyChanges() {
++		if (!Iris.hasRenderBackend()) return;
++
+ 		ShaderPackSelectionList.BaseEntry base = this.shaderPackList.getSelected();
+ 		boolean enabled = this.shaderPackList.getTopButtonRow().shadersEnabled;
+ 		boolean previousShadersEnabled = Iris.getIrisConfig().areShadersEnabled();
+ 
+ 		if (enabled != previousShadersEnabled) {
+-			IrisApi.getInstance().getConfig().setShadersEnabledAndApply(enabled);
++			IrisApiV0Impl.INSTANCE.getConfig().setShadersEnabledAndApply(enabled);
+ 		}
+ 
+ 		if (!(base instanceof ShaderPackSelectionList.ShaderPackEntry entry)) {
+@@ -636,7 +644,7 @@ public class ShaderPackScreen extends Screen implements HudHideable {
+ 		if (!name.equals(previousPackName) || !Iris.getShaderPackOptionQueue()
+ 			.isEmpty() || Iris.shouldResetShaderPackOptionsOnNextReload()) {
+ 			Iris.getIrisConfig().setShaderPackName(name);
+-			IrisApi.getInstance().getConfig().setShadersEnabledAndApply(enabled);
++			IrisApiV0Impl.INSTANCE.getConfig().setShadersEnabledAndApply(enabled);
+ 		}
+ 
+ 		refreshForChangedPack();
+@@ -647,7 +655,7 @@ public class ShaderPackScreen extends Screen implements HudHideable {
+ 	}
+ 
+ 	private void openShaderPackFolder() {
+-		CompletableFuture.runAsync(() -> Blaze3D.openUri(Iris.getShaderpacksDirectoryManager().getDirectoryUri()));
++		CompletableFuture.runAsync(() -> Util.getPlatform().openUri(Iris.getShaderpacksDirectoryManager().getDirectoryUri()));
+ 	}
+ 
+ 	// Let the screen know if an element is hovered or not, allowing for accurately updating which element is hovered

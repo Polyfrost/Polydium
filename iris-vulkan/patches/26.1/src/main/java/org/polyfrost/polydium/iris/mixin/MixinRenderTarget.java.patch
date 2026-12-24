@@ -1,0 +1,12 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinRenderTarget.java b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinRenderTarget.java
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinRenderTarget.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinRenderTarget.java
+@@ -43,7 +43,7 @@ public class MixinRenderTarget implements Blaze3dRenderTargetExt, RenderTargetIn
+ 		var pipeline = Iris.getPipelineManager().getPipelineNullable();
+ 
+ 		if (pipeline != null) {
+-			pipeline.setIsMainBound((Object) this == Minecraft.getInstance().gameRenderer.mainRenderTarget());
++			pipeline.setIsMainBound((Object) this == Minecraft.getInstance().getMainRenderTarget());
+ 		}
+ 	}
+ }

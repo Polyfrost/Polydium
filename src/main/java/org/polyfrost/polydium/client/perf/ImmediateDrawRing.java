@@ -92,6 +92,7 @@ public final class ImmediateDrawRing {
 
     public static void close() {
         if (ring != null) {
+            PersistentRingBuffer.release(ring);
             ring.close();
             ring = null;
         }

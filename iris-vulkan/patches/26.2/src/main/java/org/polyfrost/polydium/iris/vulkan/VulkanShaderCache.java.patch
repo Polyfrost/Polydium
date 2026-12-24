@@ -1,0 +1,46 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanShaderCache.java b/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanShaderCache.java
+--- a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanShaderCache.java
++++ b/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanShaderCache.java
+@@ -2,9 +2,12 @@ package org.polyfrost.polydium.iris.vulkan;
+ 
+ import com.google.common.hash.HashCode;
+ import com.google.common.hash.Hashing;
++import it.unimi.dsi.fastutil.objects.Object2LongMap;
++import it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap;
+ import org.polyfrost.polydium.iris.backend.CompileTask;
+ import org.polyfrost.polydium.iris.pipeline.transform.PatchShaderType;
+ import org.lwjgl.system.MemoryUtil;
++import org.lwjgl.vulkan.VK10;
+ import org.lwjgl.vulkan.VkDevice;
+ 
+ import java.nio.ByteBuffer;
+@@ -35,6 +38,9 @@ public class VulkanShaderCache implements AutoCloseable {
+ 	private final Map<LibraryKey, CompletableFuture<VulkanGraphicsPipeline.ShaderLibrary>> libraries = new LinkedHashMap<>(16, 0.75f, true);
+ 	private final Map<PipelineLibraryKey, CompletableFuture<VulkanGraphicsPipeline.PipelineLibrary>> pipelineLibraries = new LinkedHashMap<>(
+ 		16, 0.75f, true);
++	// Cached pipelines outlive the pack's heap, so the set layouts they reference must too
++	final Object2LongMap<List<VulkanShaderBindings.LayoutBinding>> drawLayouts = new Object2LongOpenHashMap<>();
++	long heapLayout;
+ 	private final Set<CompletableFuture<?>> pending = ConcurrentHashMap.newKeySet();
+ 	private final Set<VulkanShaderCompiler> compilers = ConcurrentHashMap.newKeySet();
+ 	private final ThreadLocal<VulkanShaderCompiler> compiler = ThreadLocal.withInitial(() -> {
+@@ -151,7 +157,7 @@ public class VulkanShaderCache implements AutoCloseable {
+ 							spirv.put(entry.getKey(), this.compile(name + entry.getKey().extension, entry.getKey(), entry.getValue()));
+ 						}
+ 
+-						var library = new VulkanGraphicsPipeline.ShaderLibrary(this, key.sources(), this.device, heap, spirv, drawLayout);
++						var library = new VulkanGraphicsPipeline.ShaderLibrary(this, key, this.device, heap, spirv, drawLayout);
+ 
+ 						synchronized (this) {
+ 							created.complete(library);
+@@ -334,6 +340,10 @@ public class VulkanShaderCache implements AutoCloseable {
+ 		this.spirvBytes = 0;
+ 		this.compilers.forEach(VulkanShaderCompiler::close);
+ 		this.compilers.clear();
++		VK10.vkDestroyDescriptorSetLayout(this.device, this.heapLayout, null);
++		this.drawLayouts.values().forEach(layout -> VK10.vkDestroyDescriptorSetLayout(this.device, layout, null));
++		this.drawLayouts.clear();
++		this.heapLayout = 0;
+ 	}
+ 
+ 	public record PipelineLibraryKey(Map<PatchShaderType, HashCode> sources, List<VulkanShaderBindings.LayoutBinding> drawLayout, Object state) {

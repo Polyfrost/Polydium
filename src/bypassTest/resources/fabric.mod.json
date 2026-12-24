@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "id": "polydium-bypass-test",
+  "version": "1",
+  "environment": "client",
+  "mixins": ["bypass-test.mixins.json"]
+}

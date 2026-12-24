@@ -63,7 +63,7 @@ public abstract class MixinTextEffectMerge {
     }
 
     @WrapMethod(method = "addEffect")
-    private void polydium$replaceExtendedEffect(TextRenderable effect, Operation<Void> original) {
+    private void polydium$inline$replaceExtendedEffect(TextRenderable effect, Operation<Void> original) {
         TextEffectRun run = this.polydium$pending;
         this.polydium$pending = null;
         if (run != null && run.extended) {
@@ -80,7 +80,7 @@ public abstract class MixinTextEffectMerge {
     /*@Shadow private List<BakedGlyph.Effect> effects;
 
     @WrapMethod(method = "addEffect")
-    private void polydium$extendPreviousEffect(BakedGlyph.Effect effect, Operation<Void> original) {
+    private void polydium$inline$extendPreviousEffect(BakedGlyph.Effect effect, Operation<Void> original) {
         List<BakedGlyph.Effect> effects = this.effects;
         BakedGlyphEffectAccessor next = (BakedGlyphEffectAccessor) (Object) effect;
         if (effects != null && PolydiumToggles.textEffectMerge && next.polydium$a() == 1.0F) {

@@ -21,6 +21,16 @@ public final class PrecipitationCache {
         PrecipitationCache polydium$precipitationCache();
     }
 
+    private static ClientLevel activeLevel;
+
+    public static void begin(ClientLevel level) {
+        activeLevel = level;
+    }
+
+    public static ClientLevel activeLevel() {
+        return activeLevel;
+    }
+
     private final Long2ObjectOpenHashMap<Holder<Biome>> biomes = new Long2ObjectOpenHashMap<>();
     private final Long2ObjectOpenHashMap<Holder<Biome>[]> sections = new Long2ObjectOpenHashMap<>();
     private final Long2ObjectOpenHashMap<PrecipitationColumn> columns = new Long2ObjectOpenHashMap<>();

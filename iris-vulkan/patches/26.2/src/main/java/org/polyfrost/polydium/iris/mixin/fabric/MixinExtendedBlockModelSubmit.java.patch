@@ -1,0 +1,36 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/fabric/MixinExtendedBlockModelSubmit.java b/src/main/java/org/polyfrost/polydium/iris/mixin/fabric/MixinExtendedBlockModelSubmit.java
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/fabric/MixinExtendedBlockModelSubmit.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/fabric/MixinExtendedBlockModelSubmit.java
+@@ -1,20 +1,21 @@
+ package org.polyfrost.polydium.iris.mixin.fabric;
+ 
+ import com.mojang.blaze3d.vertex.PoseStack;
++import net.fabricmc.fabric.api.client.renderer.v1.mesh.Mesh;
++import net.fabricmc.fabric.api.client.renderer.v1.render.submit.ExtendedBlockModelSubmit;
+ import org.polyfrost.polydium.iris.mixinterface.ModelStorage;
+ import org.polyfrost.polydium.iris.uniforms.CapturedRenderingState;
+ import org.polyfrost.polydium.iris.vertices.ImmediateState;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.Unique;
+ import org.spongepowered.asm.mixin.injection.At;
+-import org.spongepowered.asm.mixin.injection.Coerce;
+ import org.spongepowered.asm.mixin.injection.Inject;
+ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+ 
+ import java.util.List;
+ import java.util.function.Function;
+ 
+-@Mixin(targets = "net.fabricmc.fabric.api.client.renderer.v1.render.submit.ExtendedBlockModelSubmit")
++@Mixin(ExtendedBlockModelSubmit.class)
+ public class MixinExtendedBlockModelSubmit implements ModelStorage {
+ 	@Unique
+ 	private int entityId, beId, itemId;
+@@ -23,7 +24,7 @@ public class MixinExtendedBlockModelSubmit implements ModelStorage {
+ 	private boolean isRenderingBEs;
+ 
+ 	@Inject(method = "<init>", at = @At("RETURN"))
+-	private void iris$c(PoseStack.Pose pose, Function renderTypeFunction, List modelParts, @Coerce Object mesh, int[] tintLayers, int lightCoords, int overlayCoords, int tintColor, PoseStack.Pose sheetedDecalPose, CallbackInfo ci) {
++	private void iris$c(PoseStack.Pose pose, Function renderTypeFunction, List modelParts, Mesh mesh, int[] tintLayers, int lightCoords, int overlayCoords, int tintColor, PoseStack.Pose sheetedDecalPose, CallbackInfo ci) {
+ 		iris$capture();
+ 	}
+ 

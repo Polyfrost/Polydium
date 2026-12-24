@@ -15,15 +15,12 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.TypeInsnNode;
 import org.objectweb.asm.tree.VarInsnNode;
-import org.spongepowered.asm.mixin.MixinEnvironment;
-import org.spongepowered.asm.mixin.transformer.ext.IExtension;
 import org.spongepowered.asm.mixin.transformer.ext.ITargetClassContext;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 
-public final class OperationInliner implements IExtension {
+public final class OperationInliner extends LateExtension {
     private static final String OPERATION = "com/llamalad7/mixinextras/injector/wrapoperation/Operation";
     private static final String SUGAR_BRIDGE = "$mixinextras$bridge$";
     private static final String OPERATION_CALL_DESC = "([Ljava/lang/Object;)Ljava/lang/Object;";
@@ -38,25 +35,12 @@ public final class OperationInliner implements IExtension {
     }
 
     @Override
-    public boolean checkActive(MixinEnvironment environment) {
-        return true;
-    }
-
-    @Override
-    public void preApply(ITargetClassContext context) {
-    }
-
-    @Override
     public void postApply(ITargetClassContext context) {
         ClassNode target = context.getClassNode();
         for (MethodNode method : new ArrayList<>(target.methods))
             for (String mod : mods)
                 if (method.name.contains(mod) && !method.name.contains(SUGAR_BRIDGE))
                     inline(target, method);
-    }
-
-    @Override
-    public void export(MixinEnvironment env, String name, boolean force, ClassNode classNode) {
     }
 
     private static void inline(ClassNode owner, MethodNode handler) {
@@ -136,8 +120,6 @@ public final class OperationInliner implements IExtension {
                     || !(next.getNext() instanceof MethodInsnNode unbox) || !unbox.owner.equals(box) || !unbox.name.equals(result.getClassName() + "Value"))
                 return;
             last = unbox;
-        } else if (next instanceof TypeInsnNode cast && cast.getOpcode() == Opcodes.CHECKCAST) {
-            last = cast;
         }
 
         LabelNode slow = new LabelNode(), done = new LabelNode();

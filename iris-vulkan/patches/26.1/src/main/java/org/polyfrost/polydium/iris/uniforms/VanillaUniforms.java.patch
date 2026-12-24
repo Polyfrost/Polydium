@@ -1,0 +1,13 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/uniforms/VanillaUniforms.java b/src/main/java/org/polyfrost/polydium/iris/uniforms/VanillaUniforms.java
+--- a/src/main/java/org/polyfrost/polydium/iris/uniforms/VanillaUniforms.java
++++ b/src/main/java/org/polyfrost/polydium/iris/uniforms/VanillaUniforms.java
+@@ -10,7 +10,7 @@ public class VanillaUniforms {
+ 		Vector2f cachedScreenSize = new Vector2f();
+ 		// TODO 1.21.5: Not correct. Should be using viewport size.
+ 		uniforms.uniform2f(UniformUpdateFrequency.PER_FRAME, "iris_ScreenSize",
+-			() -> cachedScreenSize.set(Minecraft.getInstance().gameRenderer.mainRenderTarget().width,
+-				Minecraft.getInstance().gameRenderer.mainRenderTarget().height));
++			() -> cachedScreenSize.set(Minecraft.getInstance().getMainRenderTarget().width,
++				Minecraft.getInstance().getMainRenderTarget().height));
+ 	}
+ }

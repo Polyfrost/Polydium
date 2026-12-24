@@ -18,7 +18,7 @@ public class MixinIrisVulkanConfig {
 
     @WrapMethod(method = "registerConfigLate")
     private void polydium$vulkan(ConfigBuilder builder, Operation<Void> original) {
-        if (!IrisVulkanGate.applied) {
+        if (!IrisVulkanGate.placeholder()) {
             original.call(builder);
             return;
         }

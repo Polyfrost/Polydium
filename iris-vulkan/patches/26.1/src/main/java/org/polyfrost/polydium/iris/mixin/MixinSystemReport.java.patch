@@ -1,0 +1,29 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinSystemReport.java b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinSystemReport.java
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinSystemReport.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinSystemReport.java
+@@ -1,7 +1,6 @@
+ package org.polyfrost.polydium.iris.mixin;
+ 
+ import org.polyfrost.polydium.iris.Iris;
+-import net.minecraft.CrashReportDetail;
+ import net.minecraft.SystemReport;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.Shadow;
+@@ -9,14 +8,15 @@ import org.spongepowered.asm.mixin.injection.At;
+ import org.spongepowered.asm.mixin.injection.Inject;
+ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+ 
++import java.util.function.Supplier;
++
+ /**
+  * Adds the current shaderpack and number of changed options to crash reports
+  */
+ @Mixin(SystemReport.class)
+ public abstract class MixinSystemReport {
+-
+ 	@Shadow
+-	public abstract void setDetail(String key, CrashReportDetail<Object> valueSupplier);
++	public abstract void setDetail(String string, Supplier<String> supplier);
+ 
+ 	@Inject(at = @At("RETURN"), method = "<init>")
+ 	private void fillSystemDetails(CallbackInfo ci) {

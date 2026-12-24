@@ -25,10 +25,8 @@ public final class RenderTypeEquality {
 
     public static boolean same(PreparedRenderType a, PreparedRenderType b) {
         //? if >= 26.4 {
-        return Objects.equals(a.pipelineProvider(), b.pipelineProvider())
-            && Objects.equals(a.dynamicTransforms(), b.dynamicTransforms())
-            && Objects.equals(a.name(), b.name())
-            && Objects.equals(a.textures(), b.textures());
+        // Iris extends equals with its render wrapper
+        return a.equals(b);
         //?} else {
         /*return a.pipeline() == b.pipeline()
             && sameScissor(a.scissorState(), b.scissorState())

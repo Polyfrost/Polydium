@@ -1,0 +1,139 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/element/ShaderPackSelectionList.java b/src/main/java/org/polyfrost/polydium/iris/gui/element/ShaderPackSelectionList.java
+--- a/src/main/java/org/polyfrost/polydium/iris/gui/element/ShaderPackSelectionList.java
++++ b/src/main/java/org/polyfrost/polydium/iris/gui/element/ShaderPackSelectionList.java
+@@ -4,10 +4,11 @@ import org.polyfrost.polydium.iris.Iris;
+ import org.polyfrost.polydium.iris.gui.GuiUtil;
+ import org.polyfrost.polydium.iris.gui.screen.ShaderPackScreen;
+ import net.minecraft.ChatFormatting;
++import net.minecraft.util.Util;
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.gui.ComponentPath;
+ import net.minecraft.client.gui.Font;
+-import net.minecraft.client.gui.GuiGraphicsExtractor;
++import net.minecraft.client.gui.GuiGraphics;
+ import net.minecraft.client.gui.components.AbstractSelectionList;
+ import net.minecraft.client.gui.navigation.FocusNavigationEvent;
+ import net.minecraft.client.gui.navigation.ScreenRectangle;
+@@ -88,7 +89,7 @@ public class ShaderPackSelectionList extends IrisObjectSelectionList<ShaderPackS
+ 	}
+ 
+ 	@Override
+-	public void extractWidgetRenderState(GuiGraphicsExtractor pAbstractSelectionList0, int pInt1, int pInt2, float pFloat3) {
++	public void renderWidget(GuiGraphics pAbstractSelectionList0, int pInt1, int pInt2, float pFloat3) {
+ 		if (keyValid) {
+ 			for (WatchEvent<?> event : key.pollEvents()) {
+ 				if (event.kind() == StandardWatchEventKinds.OVERFLOW)
+@@ -101,7 +102,7 @@ public class ShaderPackSelectionList extends IrisObjectSelectionList<ShaderPackS
+ 			keyValid = key.reset();
+ 		}
+ 
+-		super.extractWidgetRenderState(pAbstractSelectionList0, pInt1, pInt2, pFloat3);
++		super.renderWidget(pAbstractSelectionList0, pInt1, pInt2, pFloat3);
+ 	}
+ 
+ 	public void close() throws IOException {
+@@ -115,7 +116,7 @@ public class ShaderPackSelectionList extends IrisObjectSelectionList<ShaderPackS
+ 	}
+ 
+ 	@Override
+-	protected void extractListBackground(GuiGraphicsExtractor pAbstractSelectionList0) {
++	protected void renderListBackground(GuiGraphics pAbstractSelectionList0) {
+ 		float transition = screen.listTransition.getAsFloat();
+ 		if (transition < 0.02f)
+ 			return;
+@@ -125,7 +126,7 @@ public class ShaderPackSelectionList extends IrisObjectSelectionList<ShaderPackS
+ 	}
+ 
+ 	@Override
+-	protected void extractListSeparators(GuiGraphicsExtractor pAbstractSelectionList0) {
++	protected void renderListSeparators(GuiGraphics pAbstractSelectionList0) {
+ 		float transition = screen.listTransition.getAsFloat();
+ 		if (transition < 0.02f)
+ 			return;
+@@ -256,14 +257,14 @@ public class ShaderPackSelectionList extends IrisObjectSelectionList<ShaderPackS
+ 		}
+ 
+ 		@Override
+-		public void extractContent(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, boolean isHovered, float tickDelta) {
++		public void renderContent(GuiGraphics guiGraphics, int mouseX, int mouseY, boolean isHovered, float tickDelta) {
+ 			// Draw dividing line
+ 			int x = getContentX();
+ 			int y = getContentY();
+ 			int entryWidth = getContentWidth();
+ 			int entryHeight = getContentHeight();
+ 
+-			guiGraphics.centeredText(Minecraft.getInstance().font, label, (x + entryWidth / 2) - 2, y + (entryHeight - 11) / 2, 0xFFC2C2C2);
++			guiGraphics.drawCenteredString(Minecraft.getInstance().font, label, (x + entryWidth / 2) - 2, y + (entryHeight - 11) / 2, 0xFFC2C2C2);
+ 		}
+ 	}
+ 
+@@ -289,7 +290,7 @@ public class ShaderPackSelectionList extends IrisObjectSelectionList<ShaderPackS
+ 		}
+ 
+ 		@Override
+-		public void extractContent(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, boolean isHovered, float tickDelta) {
++		public void renderContent(GuiGraphics guiGraphics, int mouseX, int mouseY, boolean isHovered, float tickDelta) {
+ 			// Draw dividing line
+ 			int x = getContentX();
+ 			int y = getContentY();
+@@ -298,8 +299,7 @@ public class ShaderPackSelectionList extends IrisObjectSelectionList<ShaderPackS
+ 
+ 			GuiUtil.bindIrisWidgetsTexture();
+ 			GuiUtil.drawButton(guiGraphics, x - 2, y - 2, entryWidth, entryHeight + 2, isHovered, !allowEnableShadersButton);
+-			guiGraphics.centeredText(Minecraft.getInstance().font, getEnableDisableLabel(), (x + entryWidth / 2) - 2,
+-				y + (entryHeight - 11) / 2, 0xFFFFFFFF);
++			guiGraphics.drawCenteredString(Minecraft.getInstance().font, getEnableDisableLabel(), (x + entryWidth / 2) - 2, y + (entryHeight - 11) / 2, 0xFFFFFFFF);
+ 		}
+ 
+ 		private Component getEnableDisableLabel() {
+@@ -350,12 +350,11 @@ public class ShaderPackSelectionList extends IrisObjectSelectionList<ShaderPackS
+ 			}
+ 
+ 			@Override
+-			public void renderLabel(GuiGraphicsExtractor guiGraphics, int x, int y, int width, int height, int mouseX, int mouseY,
+-				float tickDelta, boolean hovered) {
++			public void renderLabel(GuiGraphics guiGraphics, int x, int y, int width, int height, int mouseX, int mouseY, float tickDelta, boolean hovered) {
+ 				int textX = this.centerX - (int) (this.font.width(this.text) * 0.5);
+ 				int textY = y + (int) ((height - 8) * 0.5);
+ 
+-				guiGraphics.text(this.font, this.text, textX, textY, 0xFFFFFFFF);
++				guiGraphics.drawString(this.font, this.text, textX, textY, 0xFFFFFFFF);
+ 			}
+ 		}
+ 	}
+@@ -371,7 +370,7 @@ public class ShaderPackSelectionList extends IrisObjectSelectionList<ShaderPackS
+ 		}
+ 
+ 		@Override
+-		public void extractContent(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, boolean isHovered, float tickDelta) {
++		public void renderContent(GuiGraphics guiGraphics, int mouseX, int mouseY, boolean isHovered, float tickDelta) {
+ 			// Draw dividing line
+ 			int x = getContentX();
+ 			int y = getContentY();
+@@ -380,7 +379,7 @@ public class ShaderPackSelectionList extends IrisObjectSelectionList<ShaderPackS
+ 
+ 			GuiUtil.bindIrisWidgetsTexture();
+ 			GuiUtil.drawButton(guiGraphics, x - 2, y - 2, entryWidth, entryHeight + 2, isHovered, !allowPressButton);
+-			guiGraphics.centeredText(Minecraft.getInstance().font, label, (x + entryWidth / 2) - 2, y + (entryHeight - 11) / 2, 0xFFFFFFFF);
++			guiGraphics.drawCenteredString(Minecraft.getInstance().font, label, (x + entryWidth / 2) - 2, y + (entryHeight - 11) / 2, 0xFFFFFFFF);
+ 		}
+ 
+ 		@Override
+@@ -440,7 +439,7 @@ public class ShaderPackSelectionList extends IrisObjectSelectionList<ShaderPackS
+ 		}
+ 
+ 		@Override
+-		public void extractContent(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, boolean isHovered, float tickDelta) {
++		public void renderContent(GuiGraphics guiGraphics, int mouseX, int mouseY, boolean isHovered, float tickDelta) {
+ 			// Draw dividing line
+ 			int x = getContentX();
+ 			int y = getContentY();
+@@ -477,7 +476,7 @@ public class ShaderPackSelectionList extends IrisObjectSelectionList<ShaderPackS
+ 				color = 0xFFA2A2A2;
+ 			}
+ 
+-			guiGraphics.centeredText(font, text, (x + entryWidth / 2) - 2, y + (entryHeight - 11) / 2, color);
++			guiGraphics.drawCenteredString(font, text, (x + entryWidth / 2) - 2, y + (entryHeight - 11) / 2, color);
+ 		}
+ 
+ 		@Override

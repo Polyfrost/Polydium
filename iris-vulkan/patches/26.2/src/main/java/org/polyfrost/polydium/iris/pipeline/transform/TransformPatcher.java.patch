@@ -1,0 +1,15 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/TransformPatcher.java b/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/TransformPatcher.java
+--- a/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/TransformPatcher.java
++++ b/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/TransformPatcher.java
+@@ -384,9 +384,9 @@ public class TransformPatcher {
+ 
+ 	public static Map<PatchShaderType, String> patchSodium(String name, String vertex, String geometry, String tessControl, String tessEval,
+ 		String fragment, AlphaTest alpha, Object2ObjectMap<Tri<String, TextureType, TextureStage>, String> textureMap,
+-		Set<String> textureOverrides, boolean shadow, boolean translucent) {
++		Set<String> textureOverrides, boolean shadow) {
+ 		return transform(name, vertex, geometry, tessControl, tessEval, fragment,
+-			new SodiumParameters(Patch.SODIUM, textureMap, textureOverrides, alpha, shadow, translucent));
++			new SodiumParameters(Patch.SODIUM, textureMap, textureOverrides, alpha, shadow));
+ 	}
+ 
+ 	public static Map<PatchShaderType, String> patchComposite(String name, String vertex, String geometry, String fragment,

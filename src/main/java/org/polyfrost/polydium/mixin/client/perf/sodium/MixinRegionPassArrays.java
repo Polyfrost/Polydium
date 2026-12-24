@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.Map;
 
 @Pseudo
-@Mixin(targets = "net.caffeinemc.mods.sodium.client.render.chunk.region.RenderRegion", remap = false)
+@Mixin(targets = "net.caffeinemc.mods.sodium.client.render.chunk.region.RenderRegion", priority = 1100, remap = false)
 public abstract class MixinRegionPassArrays {
     @Unique
     private final SodiumRegionPassCache polydium$storages = new SodiumRegionPassCache();

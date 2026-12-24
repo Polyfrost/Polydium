@@ -16,6 +16,9 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.LoadingOverlay;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.server.packs.resources.ReloadInstance;
+//? if < 26.4 {
+/*import net.minecraft.util.Mth;
+*///?}
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -45,9 +48,24 @@ public abstract class MixinHideReloadOverlay implements HiddenReloadOverlay {
     @Shadow
     private long fadeOutStart;
 
+    //? if < 26.4 {
+    /*@Shadow
+    private float currentProgress;
+    *///?}
+
+    //? if >= 26.1 {
+    @Shadow
+    private void extractProgressBar(GuiGraphicsExtractor graphics, int x0, int y0, int x1, int y1, float fade) {
+    }
+    //?} else {
+    /*@Shadow
+    private void drawProgressBar(GuiGraphics graphics, int x0, int y0, int x1, int y1, float fade) {
+    }
+    *///?}
+
     @WrapMethod(method = /*? if >= 26.1 {*/"extractRenderState"/*?} else {*//*"render"*//*?}*/)
     private void polydium$skipReloadRender(/*? if >= 26.1 {*/GuiGraphicsExtractor/*?} else {*//*GuiGraphics*//*?}*/ graphics/*? if < 26.4 {*//*, int mouseX, int mouseY, float partialTick*//*?}*/, Operation<Void> original) {
-        if (!PolydiumToggles.hideReloadOverlay || !this.fadeIn) {
+        if (!PolydiumToggles.hideReloadOverlay || !this.fadeIn || !this.polydium$isShown()) {
             original.call(graphics/*? if < 26.4 {*//*, mouseX, mouseY, partialTick*//*?}*/);
             return;
         }
@@ -58,6 +76,7 @@ public abstract class MixinHideReloadOverlay implements HiddenReloadOverlay {
         if (this.polydium$screen() != null) {
             this.polydium$screen()./*? if >= 26.1 {*/extractRenderStateWithTooltipAndSubtitles/*?} else if >= 1.21.10 {*//*renderWithTooltipAndSubtitles*//*?} else {*//*renderWithTooltip*//*?}*/(graphics/*? if < 26.4 {*//*, mouseX, mouseY, partialTick*//*?}*/);
         }
+        this.polydium$drawProgressBar(graphics);
         if (!this.reload.isDone()) {
             return;
         }
@@ -83,6 +102,31 @@ public abstract class MixinHideReloadOverlay implements HiddenReloadOverlay {
     }
 
     @Unique
+    private void polydium$drawProgressBar(/*? if >= 26.1 {*/GuiGraphicsExtractor/*?} else {*//*GuiGraphics*//*?}*/ graphics) {
+        //? if < 26.4 {
+        /*this.currentProgress = Mth.clamp(this.currentProgress * 0.95F + this.reload.getActualProgress() * 0.050000012F, 0.0F, 1.0F);
+        *///?}
+        int width = graphics.guiWidth();
+        int height = graphics.guiHeight();
+        int halfWidth = (int) (Math.min(width * 0.75, height) * 0.5);
+        int barY = (int) (height * 0.8325);
+        //? if >= 1.21.8
+        graphics.nextStratum();
+        //? if < 1.21.8 {
+        /*graphics.pose().pushPose();
+        graphics.pose().translate(0.0F, 0.0F, 600.0F);
+        *///?}
+        //? if >= 26.1 {
+        this.extractProgressBar(graphics, width / 2 - halfWidth, barY - 5, width / 2 + halfWidth, barY + 5, 1.0F);
+        //?} else {
+        /*this.drawProgressBar(graphics, width / 2 - halfWidth, barY - 5, width / 2 + halfWidth, barY + 5, 1.0F);
+        *///?}
+        //? if < 1.21.8 {
+        /*graphics.pose().popPose();
+        *///?}
+    }
+
+    @Unique
     private Screen polydium$screen() {
         //? if >= 26.2 {
         return this.minecraft.gui.screen();
@@ -92,15 +136,21 @@ public abstract class MixinHideReloadOverlay implements HiddenReloadOverlay {
     }
 
     @Unique
-    private void polydium$closeOverlay() {
+    private boolean polydium$isShown() {
         //? if >= 26.2 {
-        if (this.minecraft.gui.overlay() == (Object) this) {
-            this.minecraft.gui.setOverlay(null);
-        }
+        return this.minecraft.gui.overlay() == (Object) this;
         //?} else {
-        /*if (this.minecraft.getOverlay() == (Object) this) {
-            this.minecraft.setOverlay(null);
-        }
+        /*return this.minecraft.getOverlay() == (Object) this;
+        *///?}
+    }
+
+    @Unique
+    private void polydium$closeOverlay() {
+        if (!this.polydium$isShown()) return;
+        //? if >= 26.2 {
+        this.minecraft.gui.setOverlay(null);
+        //?} else {
+        /*this.minecraft.setOverlay(null);
         *///?}
     }
 }

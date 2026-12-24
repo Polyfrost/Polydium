@@ -1,6 +1,7 @@
 package org.polyfrost.polydium.client.perf;
 
 //? if >= 1.21.10 {
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.fabric.api.client.rendering.v1.FabricRenderState;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -31,6 +32,10 @@ public final class EntityStateReuse {
         Object polydium$etfState();
 
         void polydium$setEtfState(Object state);
+
+        byte polydium$etfIdleKind();
+
+        void polydium$setEtfIdleKind(byte kind);
     }
 
     public static void begin() {
@@ -38,6 +43,7 @@ public final class EntityStateReuse {
             active = true;
             pass++;
             EtfStateReuse.install();
+            EtfIdle.begin();
         }
     }
 
@@ -46,11 +52,12 @@ public final class EntityStateReuse {
         EtfStateReuse.clear();
     }
 
-    public static EntityRenderState create(EntityRenderer<?, ?> renderer, Entity entity) {
+    public static EntityRenderState create(EntityRenderer<?, ?> renderer, Entity entity, Operation<EntityRenderState> original) {
         if (!active || !RenderSystem.isOnRenderThread()) {
-            return renderer.createRenderState();
+            return original.call(renderer);
         }
         Holder holder = (Holder) entity;
+        EtfStateReuse.expectIdle(EtfIdle.skips(entity, holder) ? entity : null);
         EntityRenderState state = holder.polydium$reusedState();
         if (state != null && holder.polydium$reusedStateOwner() == renderer && holder.polydium$reusedStatePass() != pass) {
             holder.polydium$setReusedState(state, renderer, pass);
@@ -64,7 +71,7 @@ public final class EntityStateReuse {
             EtfStateReuse.expect(entity, true);
             return state;
         }
-        state = renderer.createRenderState();
+        state = original.call(renderer);
         Class<?> cls = state.getClass();
         // Exact classes only: a state can be reused when its renderer rewrites every field on each extract
         if (cls == SlimeRenderState.class || cls == SheepRenderState.class || cls == VillagerRenderState.class

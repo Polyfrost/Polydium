@@ -17,7 +17,7 @@ public abstract class MixinModelVectorInterner {
     private final VectorInterner polydium$vectors = new VectorInterner();
 
     @WrapOperation(method = "vector", at = @At(value = "INVOKE", target = "Lcom/google/common/collect/Interner;intern(Ljava/lang/Object;)Ljava/lang/Object;"))
-    private Object polydium$internVector(Interner<Object> interner, Object vector, Operation<Object> original) {
+    private Object polydium$inline$internVector(Interner<Object> interner, Object vector, Operation<Object> original) {
         if (vector.getClass() != Vector3f.class) return original.call(interner, vector);
         return polydium$vectors.intern((Vector3fc) vector);
     }

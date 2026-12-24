@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.sodium;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.caffeinemc.mods.sodium.client.render.chunk.translucent_sorting.quad.FullTQuad;
 import net.caffeinemc.mods.sodium.client.render.chunk.vertex.format.ChunkVertexEncoder;
 import org.spongepowered.asm.mixin.Final;
@@ -10,7 +12,6 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -28,9 +29,9 @@ public abstract class MixinFullTQuadPackedVertices {
     @Unique
     private int[] polydium$packed;
 
-    @SuppressWarnings("checkstyle:NoRedirect") // TODO: needed?
-    @Redirect(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/caffeinemc/mods/sodium/client/render/chunk/vertex/format/ChunkVertexEncoder$Vertex;uninitializedQuad()[Lnet/caffeinemc/mods/sodium/client/render/chunk/vertex/format/ChunkVertexEncoder$Vertex;"))
-    private ChunkVertexEncoder.Vertex[] polydium$deferVertices() {
+    // Skips original on purpose: vertices are packed in initVertices and only unpacked on demand
+    @WrapOperation(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/caffeinemc/mods/sodium/client/render/chunk/vertex/format/ChunkVertexEncoder$Vertex;uninitializedQuad()[Lnet/caffeinemc/mods/sodium/client/render/chunk/vertex/format/ChunkVertexEncoder$Vertex;"))
+    private ChunkVertexEncoder.Vertex[] polydium$deferVertices(Operation<ChunkVertexEncoder.Vertex[]> original) {
         return null;
     }
 
@@ -71,29 +72,25 @@ public abstract class MixinFullTQuadPackedVertices {
         self.polydium$setVertexPositions(positions);
     }
 
-    @SuppressWarnings("checkstyle:NoRedirect") // TODO: needed?
-    @Redirect(method = {"initVertices", "writeToBuffer", "getVertexPositions", "getVeryAccurateNormal", "getVertices", "updateSplitQuadAfterVertexModification"},
+    @WrapOperation(method = {"initVertices", "writeToBuffer", "getVertexPositions", "getVeryAccurateNormal", "getVertices", "updateSplitQuadAfterVertexModification"},
             at = @At(value = "FIELD", target = "Lnet/caffeinemc/mods/sodium/client/render/chunk/translucent_sorting/quad/FullTQuad;vertices:[Lnet/caffeinemc/mods/sodium/client/render/chunk/vertex/format/ChunkVertexEncoder$Vertex;", opcode = 180))
-    private ChunkVertexEncoder.Vertex[] polydium$vertices(FullTQuad quad) {
-        return polydium$unpack(quad);
+    private ChunkVertexEncoder.Vertex[] polydium$vertices(FullTQuad quad, Operation<ChunkVertexEncoder.Vertex[]> original) {
+        ChunkVertexEncoder.Vertex[] vertices = original.call(quad);
+        return vertices != null ? vertices : polydium$unpack(quad);
     }
 
-    @SuppressWarnings("checkstyle:NoRedirect") // TODO: needed?
-    @Redirect(method = "splittingCopy",
+    @WrapOperation(method = "splittingCopy",
             at = @At(value = "FIELD", target = "Lnet/caffeinemc/mods/sodium/client/render/chunk/translucent_sorting/quad/FullTQuad;vertices:[Lnet/caffeinemc/mods/sodium/client/render/chunk/vertex/format/ChunkVertexEncoder$Vertex;", opcode = 180))
-    private static ChunkVertexEncoder.Vertex[] polydium$copySourceVertices(FullTQuad quad) {
-        return polydium$unpack(quad);
+    private static ChunkVertexEncoder.Vertex[] polydium$copySourceVertices(FullTQuad quad, Operation<ChunkVertexEncoder.Vertex[]> original) {
+        ChunkVertexEncoder.Vertex[] vertices = original.call(quad);
+        return vertices != null ? vertices : polydium$unpack(quad);
     }
 
     @Unique
     private static ChunkVertexEncoder.Vertex[] polydium$unpack(FullTQuad quad) {
         MixinFullTQuadPackedVertices self = (MixinFullTQuadPackedVertices) (Object) quad;
-        ChunkVertexEncoder.Vertex[] vertices = self.vertices;
-        if (vertices != null) {
-            return vertices;
-        }
         int[] packed = self.polydium$packed;
-        vertices = ChunkVertexEncoder.Vertex.uninitializedQuad();
+        ChunkVertexEncoder.Vertex[] vertices = ChunkVertexEncoder.Vertex.uninitializedQuad();
         for (int i = 0, o = 0; i < 4; i++, o += STRIDE) {
             ChunkVertexEncoder.Vertex v = vertices[i];
             v.x = Float.intBitsToFloat(packed[o]);

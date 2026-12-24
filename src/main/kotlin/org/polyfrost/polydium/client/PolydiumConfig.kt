@@ -6,7 +6,7 @@ import org.polyfrost.oneconfig.api.config.v1.collect.impl.OneConfigCollector
 //? if >= 1.21.11
 import org.polyfrost.polydium.compat.CwbBorderlessPresent
 
-object PolydiumConfig : Config("polydium.json", "Polydium", Category.PERFORMANCE) {
+object PolydiumConfig : Config("polydium.json", "/assets/polydium/polydium_dark.svg", "Polydium", Category.PERFORMANCE) {
     //? if >= 1.21.11 {
     init {
         addCallback("captureFriendlyBorderless", Runnable { CwbBorderlessPresent.invalidateSurface() })

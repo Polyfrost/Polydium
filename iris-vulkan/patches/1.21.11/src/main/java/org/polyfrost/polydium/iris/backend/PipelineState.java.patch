@@ -1,0 +1,31 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/backend/PipelineState.java b/src/main/java/org/polyfrost/polydium/iris/backend/PipelineState.java
+--- a/src/main/java/org/polyfrost/polydium/iris/backend/PipelineState.java
++++ b/src/main/java/org/polyfrost/polydium/iris/backend/PipelineState.java
+@@ -2,7 +2,8 @@ package org.polyfrost.polydium.iris.backend;
+ 
+ import org.polyfrost.polydium.vulkan.compat.GpuFormat;
+ import com.mojang.blaze3d.buffers.GpuBuffer;
+-import com.mojang.blaze3d.pipeline.DepthStencilState;
++import org.polyfrost.polydium.vulkan.VulkanRenderPipeline;
++import org.polyfrost.polydium.vulkan.compat.DepthStencilState;
+ import com.mojang.blaze3d.pipeline.RenderPipeline;
+ import com.mojang.blaze3d.vertex.VertexFormat;
+ import org.polyfrost.polydium.iris.gl.blending.BlendMode;
+@@ -37,7 +38,7 @@ public record PipelineState(FramebufferDescription framebuffer, List<BlendMode>
+ 	}
+ 
+ 	public static DepthStencilState depthState(RenderPipeline pipeline, boolean hasDepth) {
+-		return pipeline == null || !hasDepth ? null : pipeline.getDepthStencilState();
++		return pipeline == null || !hasDepth ? null : VulkanRenderPipeline.depthState(pipeline);
+ 	}
+ 
+ 	public static boolean cull(RenderPipeline pipeline, boolean shadow) {
+@@ -49,7 +50,7 @@ public record PipelineState(FramebufferDescription framebuffer, List<BlendMode>
+ 			return 0;
+ 		}
+ 
+-		return pipeline == null ? 15 : pipeline.getColorTargetState().writeMask() & 15;
++		return pipeline == null ? 15 : VulkanRenderPipeline.colorState(pipeline).writeMask() & 15;
+ 	}
+ 
+ 	public static boolean isInteger(GpuFormat format) {

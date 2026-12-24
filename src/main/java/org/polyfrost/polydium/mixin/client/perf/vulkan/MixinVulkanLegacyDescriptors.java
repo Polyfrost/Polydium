@@ -35,7 +35,7 @@ public abstract class MixinVulkanLegacyDescriptors {
         method = "pushDescriptors()V",
         at = @At(value = "INVOKE", target = "Lorg/lwjgl/vulkan/KHRPushDescriptor;vkCmdPushDescriptorSetKHR(Lorg/lwjgl/vulkan/VkCommandBuffer;IJILorg/lwjgl/vulkan/VkWriteDescriptorSet$Buffer;)V")
     )
-    private void polydium$bindDescriptorSet(VkCommandBuffer commandBuffer, int bindPoint, long layout, int set, VkWriteDescriptorSet.Buffer writes, Operation<Void> original) {
+    private void polydium$inline$bindDescriptorSet(VkCommandBuffer commandBuffer, int bindPoint, long layout, int set, VkWriteDescriptorSet.Buffer writes, Operation<Void> original) {
         if (((VulkanLegacyRendering.Device) this.device).polydium$pushDescriptors()) {
             original.call(commandBuffer, bindPoint, layout, set, writes);
             return;

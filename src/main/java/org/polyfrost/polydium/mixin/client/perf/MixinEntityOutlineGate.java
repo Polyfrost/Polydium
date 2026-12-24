@@ -61,6 +61,7 @@ public abstract class MixinEntityOutlineGate {
 }
 *///?} else if < 1.21.4 {
 /*import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -86,6 +87,7 @@ public abstract class MixinEntityOutlineGate {
             return false;
         }
         if (!this.polydium$outlineDirty) {
+            GlStateManager._clearDepth(1.0);
             Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
             return false;
         }

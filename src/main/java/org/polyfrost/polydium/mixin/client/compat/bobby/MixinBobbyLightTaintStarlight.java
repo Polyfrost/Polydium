@@ -19,7 +19,7 @@ public abstract class MixinBobbyLightTaintStarlight {
     private boolean polydium$layerPrepared;
 
     @WrapOperation(method = "bobby_setTainted", at = @At(value = "NEW", target = "()Lnet/minecraft/world/level/chunk/DataLayer;", remap = true), remap = false, require = 0)
-    private DataLayer polydium$taintWithLookup(Operation<DataLayer> original, @Local(ordinal = 0) DataLayer source, @Local(argsOnly = true) int delta) {
+    private DataLayer polydium$taintWithLookup(Operation<DataLayer> original, long pos, int delta, @Local(ordinal = 0) DataLayer source) {
         this.polydium$layerPrepared = true;
         return BobbyLightTaint.applyDelta(source, delta);
     }

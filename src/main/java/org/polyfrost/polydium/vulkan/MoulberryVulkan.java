@@ -54,6 +54,7 @@ import org.lwjgl.vulkan.VK12;
 import org.lwjgl.vulkan.VkCommandBuffer;
 import org.lwjgl.vulkan.VkQueryPoolCreateInfo;
 import org.polyfrost.polydium.compat.Mods;
+import org.polyfrost.polydium.vulkan.compat.GpuDeviceLossException;
 import org.polyfrost.polydium.vulkan.compat.GpuFormat;
 
 public final class MoulberryVulkan {
@@ -405,13 +406,22 @@ public final class MoulberryVulkan {
     long bytes = 4L * width * height;
     GpuBuffer buffer = device.createBuffer(() -> "Axiom depth readback", GpuBuffer.USAGE_COPY_DST | GpuBuffer.USAGE_MAP_READ, bytes);
     CommandEncoder encoder = device.createCommandEncoder();
-    encoder.copyTextureToBuffer(((RenderTarget) target).getDepthTexture(), buffer, 0L, () -> {
-      try (GpuBuffer.MappedView view = encoder.mapBuffer(buffer.slice(0L, bytes), true, false)) {
-        float[] pixels = new float[width * height];
-        view.data().asFloatBuffer().get(pixels);
-        future.complete(pixels);
-      } finally {
+    encoder.copyTextureToBuffer(((RenderTarget) target).getDepthTexture(), buffer, 0L, new VulkanCommandEncoder.LossAwareCallback() {
+      @Override
+      public void run() {
+        try (GpuBuffer.MappedView view = encoder.mapBuffer(buffer.slice(0L, bytes), true, false)) {
+          float[] pixels = new float[width * height];
+          view.data().asFloatBuffer().get(pixels);
+          future.complete(pixels);
+        } finally {
+          buffer.close();
+        }
+      }
+
+      @Override
+      public void onDeviceLost() {
         buffer.close();
+        future.completeExceptionally(new GpuDeviceLossException("Vulkan device lost before Axiom depth readback completed"));
       }
     }, 0, x, y, width, height);
     return future;

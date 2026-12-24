@@ -21,7 +21,7 @@ public abstract class MixinAnimatedSpriteMarksManager {
     private long polydium$markedVersion = -1L;
 
     @WrapMethod(method = "tickVisibleRenders")
-    private void polydium$skipRepeatedMarks(Operation<Void> original) {
+    private void polydium$inline$skipRepeatedMarks(Operation<Void> original) {
         long version = SpriteMarkVersion.current();
         if (this.renderLists == this.polydium$markedLists
                 && version == this.polydium$markedVersion) {

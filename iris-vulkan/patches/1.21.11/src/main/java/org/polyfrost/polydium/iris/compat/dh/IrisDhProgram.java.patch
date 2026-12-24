@@ -1,0 +1,29 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/compat/dh/IrisDhProgram.java b/src/main/java/org/polyfrost/polydium/iris/compat/dh/IrisDhProgram.java
+--- a/src/main/java/org/polyfrost/polydium/iris/compat/dh/IrisDhProgram.java
++++ b/src/main/java/org/polyfrost/polydium/iris/compat/dh/IrisDhProgram.java
+@@ -2,8 +2,6 @@ package org.polyfrost.polydium.iris.compat.dh;
+ 
+ import com.mojang.blaze3d.systems.RenderSystem;
+ import com.mojang.blaze3d.buffers.GpuBuffer;
+-import com.mojang.blaze3d.pipeline.ColorTargetState;
+-import com.mojang.blaze3d.pipeline.DepthStencilState;
+ import org.polyfrost.polydium.iris.backend.IrisGpuFormats;
+ import org.polyfrost.polydium.vulkan.compat.IndexType;
+ import com.mojang.blaze3d.pipeline.RenderPipeline;
+@@ -101,7 +99,7 @@ public class IrisDhProgram implements AutoCloseable {
+ 
+ 			this.resources = new ProgramSamplers(parent.getPackSamplers(), layout);
+ 			this.resources.setExternalBindings(
+-				unit -> new TextureBinding("dh/lightmap", () -> Minecraft.getInstance().gameRenderer.levelLightmap(), () -> GlSampler.NEAREST));
++				unit -> new TextureBinding("dh/lightmap", () -> Minecraft.getInstance().gameRenderer.lightTexture().getTextureView(), () -> GlSampler.NEAREST));
+ 			parent.addGbufferOrShadowSamplers(this.resources, this.resources,
+ 				shadow ? parent::getFlippedBeforeShadow : translucent ? parent::getFlippedAfterTranslucent : parent::getFlippedAfterPrepare,
+ 				shadow, false, true, false, shadow ? WorldRenderTargets.Phase.SHADOW
+@@ -134,7 +132,6 @@ public class IrisDhProgram implements AutoCloseable {
+ 			this.uniforms.resolveLayout(shader.getSource().layout());
+ 			var fixedState = RenderPipeline.builder().withLocation("iris/" + this.name).withVertexShader("core/screenquad")
+ 				.withFragmentShader("core/blit_screen").withVertexFormat(this.vertexFormat, VertexFormat.Mode.TRIANGLES).withCull(!this.translucent && !this.generic)
+-				.withColorTargetState(ColorTargetState.DEFAULT).withDepthStencilState(DepthStencilState.DEFAULT)
+ 				.build();
+ 			var description = new FramebufferDescription(this.framebuffer.getColorViews(),
+ 				IrisGpuFormats.of(this.framebuffer.getDepthView().texture()));

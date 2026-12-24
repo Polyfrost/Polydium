@@ -1,0 +1,50 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanRenderBackend.java b/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanRenderBackend.java
+--- a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanRenderBackend.java
++++ b/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanRenderBackend.java
+@@ -1,13 +1,13 @@
+ package org.polyfrost.polydium.iris.vulkan;
+ 
+-import com.mojang.renderpearl.api.GpuFormat;
+-import com.mojang.renderpearl.api.buffers.GpuBuffer;
+-import com.mojang.renderpearl.api.commands.RenderPass.RenderArea;
+-import com.mojang.renderpearl.api.commands.RenderPassDescriptor;
+-import com.mojang.renderpearl.api.textures.GpuTexture;
+-import com.mojang.renderpearl.api.textures.GpuTextureView;
+-import com.mojang.renderpearl.backend.api.RenderPassBackend;
+-import com.mojang.renderpearl.backend.vulkan.VulkanConst;
++import com.mojang.blaze3d.GpuFormat;
++import com.mojang.blaze3d.buffers.GpuBuffer;
++import com.mojang.blaze3d.systems.RenderPass.RenderArea;
++import com.mojang.blaze3d.systems.RenderPassDescriptor;
++import com.mojang.blaze3d.textures.GpuTexture;
++import com.mojang.blaze3d.textures.GpuTextureView;
++import com.mojang.blaze3d.systems.RenderPassBackend;
++import com.mojang.blaze3d.vulkan.VulkanConst;
+ import org.polyfrost.polydium.iris.Iris;
+ import org.polyfrost.polydium.iris.backend.ComputePipeline;
+ import org.polyfrost.polydium.iris.backend.GraphicsShader;
+@@ -81,7 +81,7 @@ public class VulkanRenderBackend implements RenderBackend {
+ 		}
+ 	}
+ 
+-	private VulkanShaderCache getShaderCache() {
++	VulkanShaderCache getShaderCache() {
+ 		if (this.shaderCache == null) {
+ 			this.shaderCache = new VulkanShaderCache(VulkanCommandBridge.getDevice().vkDevice());
+ 		}
+@@ -135,6 +135,15 @@ public class VulkanRenderBackend implements RenderBackend {
+ 		this.synchronization.sync(stage, reads, writes);
+ 	}
+ 
++	// Vanilla commands bring their own barriers, so without a pack they only need separating from earlier Iris commands
++	public void syncVanilla(long stage, long reads, long writes) {
++		if (Iris.isPackInUseQuick()) {
++			this.synchronization.sync(stage, reads, writes);
++		} else {
++			this.synchronization.suspend();
++		}
++	}
++
+ 	@Override
+ 	public void generateMipmaps(GpuTexture texture, boolean linear) {
+ 		if (texture.getMipLevels() <= 1) {

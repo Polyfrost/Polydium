@@ -2,6 +2,7 @@ package org.polyfrost.polydium.mixin.client.perf.lambdynlights;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.core.BlockPos;
 //? if >= 26.1 {
 import net.minecraft.world.level.BlockAndLightGetter;
@@ -13,7 +14,6 @@ import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Redirect;
 
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.concurrent.locks.StampedLock;
@@ -34,25 +34,23 @@ public abstract class MixinDynamicLightOptimisticRead {
     @Shadow(remap = false)
     public abstract int getLightmapWithDynamicLight(double dynamicLightLevel, int lightmap);
 
-    @SuppressWarnings("checkstyle:NoRedirect") // TODO: needed?
-    @Redirect(method = "*", at = @At(value = "INVOKE", target = "Ljava/util/concurrent/locks/ReentrantReadWriteLock$WriteLock;lock()V"), remap = false, require = 0)
-    private void polydium$stampWrite(ReentrantReadWriteLock.WriteLock lock) {
-        lock.lock();
+    @WrapOperation(method = "*", at = @At(value = "INVOKE", target = "Ljava/util/concurrent/locks/ReentrantReadWriteLock$WriteLock;lock()V"), remap = false, require = 0)
+    private void polydium$stampWrite(ReentrantReadWriteLock.WriteLock lock, Operation<Void> original) {
+        original.call(lock);
         if (lock.getHoldCount() == 1) {
             polydium$writeStamp = polydium$sourcesStamp.writeLock();
             polydium$writesStamped = true;
         }
     }
 
-    @SuppressWarnings("checkstyle:NoRedirect") // TODO: needed?
-    @Redirect(method = "*", at = @At(value = "INVOKE", target = "Ljava/util/concurrent/locks/ReentrantReadWriteLock$WriteLock;unlock()V"), remap = false, require = 0)
-    private void polydium$unstampWrite(ReentrantReadWriteLock.WriteLock lock) {
+    @WrapOperation(method = "*", at = @At(value = "INVOKE", target = "Ljava/util/concurrent/locks/ReentrantReadWriteLock$WriteLock;unlock()V"), remap = false, require = 0)
+    private void polydium$unstampWrite(ReentrantReadWriteLock.WriteLock lock, Operation<Void> original) {
         long stamp = polydium$writeStamp;
         if (stamp != 0 && lock.getHoldCount() == 1) {
             polydium$writeStamp = 0;
             polydium$sourcesStamp.unlockWrite(stamp);
         }
-        lock.unlock();
+        original.call(lock);
     }
 
     @WrapMethod(

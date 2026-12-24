@@ -1,0 +1,25 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/compat/dh/LodRendererEvents.java b/src/main/java/org/polyfrost/polydium/iris/compat/dh/LodRendererEvents.java
+--- a/src/main/java/org/polyfrost/polydium/iris/compat/dh/LodRendererEvents.java
++++ b/src/main/java/org/polyfrost/polydium/iris/compat/dh/LodRendererEvents.java
+@@ -13,12 +13,10 @@ import com.seibel.distanthorizons.api.methods.events.sharedParameterObjects.DhAp
+ import com.seibel.distanthorizons.api.methods.events.sharedParameterObjects.DhApiRenderParam;
+ import com.seibel.distanthorizons.api.objects.DhApiResult;
+ import com.seibel.distanthorizons.api.objects.math.DhApiMat4f;
+-import net.caffeinemc.mods.sodium.client.util.GameRendererStorage;
+ import org.polyfrost.polydium.iris.Iris;
+ import org.polyfrost.polydium.iris.shadows.ShadowRenderer;
+ import org.polyfrost.polydium.iris.shadows.ShadowRenderingState;
+ import org.polyfrost.polydium.iris.uniforms.CapturedRenderingState;
+-import net.minecraft.client.Minecraft;
+ import org.joml.Matrix4fc;
+ 
+ import java.io.IOException;
+@@ -141,7 +139,7 @@ public class LodRendererEvents {
+ 		var state = CapturedRenderingState.INSTANCE;
+ 		var modelView = shadow ? ShadowRenderer.MODELVIEW : state.getGbufferModelView();
+ 		var projection = shadow ? ShadowRenderer.PROJECTION
+-			: ((GameRendererStorage) Minecraft.getInstance().gameRenderer).sodium$getProjectionMatrix();
++			: state.getGbufferProjection();
+ 		DhApi.Delayed.renderProxy.renderLodPass(toDhMatrix(modelView), toDhMatrix(projection), state.getRealTickDelta(), level, deferred);
+ 	}
+ 
