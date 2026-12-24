@@ -269,7 +269,7 @@ val sodiumTestClasses = tasks.register<Sync>("sodiumTestClasses") {
     val sodium = sourceSets.main.get().compileClasspath.filter { it.name.startsWith("sodium-") }
 
     from({ sodium.map { zipTree(it) } }) {
-        include("net/caffeinemc/mods/sodium/**")
+        include("net/caffeinemc/mods/sodium/**", "assets/sodium/shaders/**")
     }
     into(layout.buildDirectory.dir("sodium-test-classes"))
 }
