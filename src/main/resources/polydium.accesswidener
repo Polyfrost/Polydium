@@ -12,3 +12,8 @@ accessible class net/minecraft/client/renderer/feature/RenderTypeFeatureRenderer
 accessible field net/minecraft/tags/TagNetworkSerialization$NetworkPayload tags Ljava/util/Map;
 accessible method net/minecraft/tags/TagNetworkSerialization$NetworkPayload <init> (Ljava/util/Map;)V
 #?}
+#? if >= 26.2 {
+accessible class net/minecraft/client/gui/font/providers/BitmapProvider$Glyph
+accessible class net/minecraft/client/gui/font/providers/BitmapProvider$ImageDataHolder
+accessible field net/minecraft/client/gui/font/providers/BitmapProvider$ImageDataHolder image Lcom/mojang/blaze3d/platform/NativeImage;
+#?}

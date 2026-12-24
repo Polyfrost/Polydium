@@ -1269,6 +1269,8 @@
     "client.perf.punchy.MixinPunchyMixOptionCache",
     "client.perf.punchy.MixinPunchySlimeCheckCache",
     "client.fix.MixinMovingPistonFullBlock",
+    //? if >= 26.2
+    "client.fix.MixinBitmapGlyphIntelUpload",
     "client.fix.MixinVehicleRiderTeleport",
     //? if >= 1.21.10
     "client.fix.MixinMouseToggleRestore",
