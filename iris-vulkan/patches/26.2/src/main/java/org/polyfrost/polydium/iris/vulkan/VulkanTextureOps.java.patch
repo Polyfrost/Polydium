@@ -1,7 +1,7 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanTextureOps.java b/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanTextureOps.java
 --- a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanTextureOps.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanTextureOps.java
-@@ -1,10 +1,10 @@
+@@ -1,10 +1,9 @@
  package org.polyfrost.polydium.iris.vulkan;
  
 -import com.mojang.renderpearl.api.GpuFormat;
@@ -11,9 +11,44 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanTextureOps.j
 -import com.mojang.renderpearl.backend.vulkan.VulkanGpuTexture;
 +import com.mojang.blaze3d.GpuFormat;
 +import com.mojang.blaze3d.textures.GpuTexture;
-+import com.mojang.blaze3d.textures.GpuTextureView;
 +import com.mojang.blaze3d.vulkan.VulkanConst;
 +import com.mojang.blaze3d.vulkan.VulkanGpuTexture;
  import org.polyfrost.polydium.iris.Iris;
  import org.joml.Vector4fc;
  import org.lwjgl.system.MemoryStack;
+@@ -14,27 +13,29 @@ import org.lwjgl.vulkan.VkFormatProperties;
+ import org.lwjgl.vulkan.VkImageBlit;
+ import org.lwjgl.vulkan.VkImageSubresourceRange;
+ 
+-import java.util.List;
++import java.util.Collection;
+ 
+ import static org.lwjgl.vulkan.KHRSynchronization2.*;
+ 
+ public class VulkanTextureOps {
+-	public static void clearColors(List<GpuTextureView> views, Vector4fc color) {
+-		if (views.isEmpty()) {
++	/** Every clear must target a different image: nothing orders clears within one call. */
++	public static void clearColors(Collection<VulkanTextureState.Clear> clears) {
++		if (clears.isEmpty()) {
+ 			return;
+ 		}
+ 
+ 		var command = VulkanCommandBridge.commandBuffer();
++		Iris.getRenderBackend().sync(VK_PIPELINE_STAGE_2_CLEAR_BIT_KHR, 0, VK_ACCESS_2_TRANSFER_WRITE_BIT_KHR);
+ 
+ 		try (var stack = MemoryStack.stackPush()) {
+ 			var value = VkClearColorValue.calloc(stack);
+ 			var range = VkImageSubresourceRange.calloc(1, stack).aspectMask(VK10.VK_IMAGE_ASPECT_COLOR_BIT);
+ 
+-			for (var view : views) {
+-				Iris.getRenderBackend().sync(VK_PIPELINE_STAGE_2_CLEAR_BIT_KHR, 0, VK_ACCESS_2_TRANSFER_WRITE_BIT_KHR);
++			for (var clear : clears) {
++				var view = clear.view();
+ 				var texture = (VulkanGpuTexture) view.texture();
+ 
+-				clearValue(value, texture.getFormat(), color);
++				clearValue(value, texture.getFormat(), clear.color());
+ 
+ 				range.baseMipLevel(view.baseMipLevel()).levelCount(view.mipLevels()).baseArrayLayer(0)
+ 					.layerCount(texture.getDepthOrLayers());

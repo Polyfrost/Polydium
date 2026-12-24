@@ -13,3 +13,69 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanPackResource
  import it.unimi.dsi.fastutil.ints.Int2IntLinkedOpenHashMap;
  import it.unimi.dsi.fastutil.ints.Int2IntMap;
  import it.unimi.dsi.fastutil.ints.Int2IntMaps;
+@@ -81,7 +81,7 @@ public class VulkanPackResources implements PackResources {
+ 				Comparator.<Map.Entry<SamplerHeapLayout.Slot, TextureBinding>>comparingInt(entry -> samplerOrder(entry.getKey(), entry.getValue()))
+ 					.thenComparingInt(entry -> entry.getKey().type().ordinal()).thenComparingInt(entry -> entry.getKey().index())).toList();
+ 			for (var entry : ordered) {
+-				var sampled = this.resolve(entry.getValue().resolve(entry.getKey().type()));
++				var sampled = this.resolve(entry.getValue(), entry.getKey().type());
+ 				this.descriptors.put(entry.getKey(), new DescriptorIndices(this.heap.addImage(sampled), this.heap.addSampler(sampled.sampler())));
+ 			}
+ 			this.storageBuffers.values().forEach(buffer -> this.buffers.put(buffer, this.heap.addBuffer(buffer)));
+@@ -148,32 +148,42 @@ public class VulkanPackResources implements PackResources {
+ 		return Map.copyOf(bindings);
+ 	}
+ 
+-	public void update(Map<SamplerHeapLayout.Slot, VulkanSamplerHeap.Entry> entries) {
+-		for (var entry : entries.entrySet()) {
+-			if (this.getLayout().isDraw(entry.getKey())) continue;
+-			this.heap.update(this.descriptors.get(entry.getKey()), (VulkanSamplerHeap.ImageSampler) entry.getValue());
++	/** The sampler that fills each slot a program uses. */
++	Map<SamplerHeapLayout.Slot, ProgramSamplers.SamplerBinding> samplersBySlot(ProgramSamplers samplers) {
++		var bindings = new LinkedHashMap<SamplerHeapLayout.Slot, ProgramSamplers.SamplerBinding>();
++		for (var sampler : samplers.getSamplers().values()) {
++			bindings.putIfAbsent(this.pack.getSlot(sampler.reference()), sampler);
+ 		}
++		return bindings;
+ 	}
+ 
+-	public Map<SamplerHeapLayout.Slot, VulkanSamplerHeap.Entry> resolve(ProgramSamplers samplers) {
+-		this.getSamplerHeap();
+-		var entries = new LinkedHashMap<SamplerHeapLayout.Slot, VulkanSamplerHeap.Entry>();
+-		for (var sampler : samplers.getSamplers().values()) {
+-			var reference = sampler.reference();
+-			entries.computeIfAbsent(this.pack.getSlot(reference), slot -> sampler.texture() == null
+-				? new VulkanSamplerHeap.TexelBuffer(sampler.texelBuffer().getAsLong())
+-				: this.resolve(sampler.texture().resolve(reference.type())));
++	HeapSampler[] heapSamplers(Map<SamplerHeapLayout.Slot, ProgramSamplers.SamplerBinding> samplers) {
++		return samplers.entrySet().stream().filter(entry -> !this.getLayout().isDraw(entry.getKey()))
++			.map(entry -> new HeapSampler(entry.getValue().texture(), entry.getKey().type(), this.descriptors.get(entry.getKey())))
++			.toArray(HeapSampler[]::new);
++	}
++
++	// Views and samplers can be replaced between draws, so they are read again on every bind
++	void update(HeapSampler[] samplers) {
++		var frame = this.getSamplerHeap().frame();
++		for (var sampler : samplers) {
++			var resolved = this.resolve(sampler.texture(), sampler.type());
++			frame.writeImage(sampler.indices().image(), resolved);
++			frame.writeSampler(sampler.indices().sampler(), resolved.sampler());
+ 		}
+-		return entries;
+ 	}
+ 
+-	private VulkanSamplerHeap.ImageSampler resolve(TextureBinding.Resolved binding) {
++	VulkanSamplerHeap.ImageSampler resolve(TextureBinding texture, SamplerHeapLayout.Type type) {
++		var binding = texture.resolve(type);
+ 		long view = binding.image() == null ? ((VulkanGpuTextureView) binding.texture()).vkImageView() : binding.image().getView();
+ 		long sampler = binding.nativeSampler() == null ? this.heap.sampler(
+ 			binding.sampler()) : ((VulkanGpuSampler) binding.nativeSampler()).vkSampler();
+ 		return new VulkanSamplerHeap.ImageSampler(view, sampler, VK10.VK_IMAGE_LAYOUT_GENERAL);
+ 	}
+ 
++	record HeapSampler(TextureBinding texture, SamplerHeapLayout.Type type, DescriptorIndices indices) {
++	}
++
+ 	@Override
+ 	public void close() {
+ 		if (this.closed) return;

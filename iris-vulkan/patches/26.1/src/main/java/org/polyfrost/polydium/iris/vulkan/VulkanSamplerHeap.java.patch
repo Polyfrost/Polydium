@@ -13,7 +13,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanSamplerHeap.
  import it.unimi.dsi.fastutil.longs.Long2IntMap;
  import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
  import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
-@@ -44,7 +45,8 @@ public class VulkanSamplerHeap implements AutoCloseable {
+@@ -43,7 +44,8 @@ public class VulkanSamplerHeap implements AutoCloseable {
  	private GpuBufferSlice frameUniforms;
  	private VulkanStorageBuffer mipmapCounter;
  	private int mipmapCounterIndex;
@@ -23,7 +23,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanSamplerHeap.
  	private long setLayout;
  	private long graphicsLayout;
  	private long computeLayout;
-@@ -161,7 +163,7 @@ public class VulkanSamplerHeap implements AutoCloseable {
+@@ -160,7 +162,7 @@ public class VulkanSamplerHeap implements AutoCloseable {
  			Math.min(Integer.toUnsignedLong(indexing.maxPerStageDescriptorUpdateAfterBindStorageBuffers()),
  				Integer.toUnsignedLong(indexing.maxDescriptorSetUpdateAfterBindStorageBuffers())));
  		long resources = Math.min(Integer.toUnsignedLong(indexing.maxPerStageUpdateAfterBindResources()) - DRAW_DESCRIPTOR_HEADROOM,

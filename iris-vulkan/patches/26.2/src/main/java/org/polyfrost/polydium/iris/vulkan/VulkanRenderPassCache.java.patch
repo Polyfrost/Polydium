@@ -15,7 +15,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanRenderPassCa
  import it.unimi.dsi.fastutil.longs.LongArrayList;
  import it.unimi.dsi.fastutil.longs.LongImmutableList;
  import it.unimi.dsi.fastutil.longs.LongList;
-@@ -94,29 +94,24 @@ public class VulkanRenderPassCache {
+@@ -94,29 +94,26 @@ public class VulkanRenderPassCache {
  	}
  
  	public void begin(VkCommandBuffer command, MemoryStack stack, RenderPassDescriptor descriptor) {
@@ -30,6 +30,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanRenderPassCa
 +		var clearValues = VkClearValue.calloc(formats.length + (descriptor.depthAttachment() == null ? 0 : 1), stack);
  		int width = Integer.MAX_VALUE;
  		int height = Integer.MAX_VALUE;
++		boolean clears = false;
  
  		for (int i = 0; i < formats.length; i++) {
 -			int attachmentIndex = colorAttachments.getByte(i);
@@ -46,13 +47,14 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanRenderPassCa
 -			if (attachment.clearValue() != null) {
 -				VulkanTextureOps.clearValue(clearValues.get(views.size()).color(), view.texture().getFormat(), attachment.clearValue().color());
 -			}
++			clears |= attachment.clearValue().isPresent();
 +			loads[i] = attachment.clearValue().isPresent() ? VK10.VK_ATTACHMENT_LOAD_OP_CLEAR : VK10.VK_ATTACHMENT_LOAD_OP_LOAD;
 +			attachment.clearValue()
 +				.ifPresent(color -> VulkanTextureOps.clearValue(clearValues.get(views.size()).color(), view.texture().getFormat(), color));
  			views.add(view.vkImageView());
  			width = Math.clamp(view.getWidth(0), 1, width);
  			height = Math.clamp(view.getHeight(0), 1, height);
-@@ -124,13 +119,13 @@ public class VulkanRenderPassCache {
+@@ -124,13 +121,14 @@ public class VulkanRenderPassCache {
  
  		int depthFormat = VK10.VK_FORMAT_UNDEFINED;
  		int depthLoad = VK10.VK_ATTACHMENT_LOAD_OP_LOAD;
@@ -65,18 +67,21 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanRenderPassCa
 -			depthLoad = loadOp(attachment);
 -			if (attachment.clearValue() != null) {
 -				clearValues.get(views.size()).depthStencil().depth(attachment.clearValue().depth());
++			clears |= attachment.clearValue().isPresent();
 +			depthLoad = attachment.clearValue().isPresent() ? VK10.VK_ATTACHMENT_LOAD_OP_CLEAR : VK10.VK_ATTACHMENT_LOAD_OP_LOAD;
 +			if (attachment.clearValue().isPresent()) {
 +				clearValues.get(views.size()).depthStencil().depth((float) attachment.clearValue().getAsDouble());
  			}
  			views.add(depth.vkImageView());
  			width = Math.clamp(depth.getWidth(0), 1, width);
-@@ -139,17 +134,10 @@ public class VulkanRenderPassCache {
+@@ -138,18 +136,11 @@ public class VulkanRenderPassCache {
+ 		}
  
  		clearValues.limit(views.size());
- 		this.begin(command, stack, this.get(formats, depthFormat, loads, depthLoad, VK10.VK_IMAGE_LAYOUT_GENERAL),
+-		this.begin(command, stack, this.get(formats, depthFormat, loads, depthLoad, VK10.VK_IMAGE_LAYOUT_GENERAL),
 -			this.get(formats, depthFormat), views.toLongArray(), width, height, descriptor.renderArea(),
-+			this.get(formats, depthFormat), views.toLongArray(), width, height, descriptor.renderArea,
++		long renderPass = this.get(formats, depthFormat, loads, depthLoad, VK10.VK_IMAGE_LAYOUT_GENERAL);
++		this.begin(command, stack, renderPass, clears ? this.get(formats, depthFormat) : renderPass, views.toLongArray(), width, height, descriptor.renderArea,
  			clearValues);
  	}
  

@@ -1,14 +1,13 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanTextureOps.java b/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanTextureOps.java
 --- a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanTextureOps.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanTextureOps.java
-@@ -1,10 +1,11 @@
+@@ -1,9 +1,10 @@
  package org.polyfrost.polydium.iris.vulkan;
  
 -import com.mojang.blaze3d.GpuFormat;
 +import org.polyfrost.polydium.iris.backend.IrisGpuFormats;
 +import org.polyfrost.polydium.vulkan.compat.GpuFormat;
  import com.mojang.blaze3d.textures.GpuTexture;
- import com.mojang.blaze3d.textures.GpuTextureView;
 -import com.mojang.blaze3d.vulkan.VulkanConst;
 -import com.mojang.blaze3d.vulkan.VulkanGpuTexture;
 +import org.polyfrost.polydium.vulkan.VulkanConst;
@@ -16,16 +15,16 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanTextureOps.j
  import org.polyfrost.polydium.iris.Iris;
  import org.joml.Vector4fc;
  import org.lwjgl.system.MemoryStack;
-@@ -34,7 +35,7 @@ public class VulkanTextureOps {
- 				Iris.getRenderBackend().sync(VK_PIPELINE_STAGE_2_CLEAR_BIT_KHR, 0, VK_ACCESS_2_TRANSFER_WRITE_BIT_KHR);
+@@ -35,7 +36,7 @@ public class VulkanTextureOps {
+ 				var view = clear.view();
  				var texture = (VulkanGpuTexture) view.texture();
  
--				clearValue(value, texture.getFormat(), color);
-+				clearValue(value, IrisGpuFormats.of(texture), color);
+-				clearValue(value, texture.getFormat(), clear.color());
++				clearValue(value, IrisGpuFormats.of(texture), clear.color());
  
  				range.baseMipLevel(view.baseMipLevel()).levelCount(view.mipLevels()).baseArrayLayer(0)
  					.layerCount(texture.getDepthOrLayers());
-@@ -73,13 +74,13 @@ public class VulkanTextureOps {
+@@ -74,13 +75,13 @@ public class VulkanTextureOps {
  
  		try (var stack = MemoryStack.stackPush()) {
  			var properties = VkFormatProperties.calloc(stack);

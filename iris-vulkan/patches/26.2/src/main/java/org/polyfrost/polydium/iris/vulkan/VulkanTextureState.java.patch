@@ -22,6 +22,15 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanTextureState
  
  // this system batches clears into the first render pass. Somehow a performance win that is actually notable, even though I was sure it wasn't...
  public class VulkanTextureState {
+@@ -28,7 +29,7 @@ public class VulkanTextureState {
+ 				this.clears.put(((VulkanGpuTexture) view.texture()).vkImage(), new Clear(view, value));
+ 			} else {
+ 				this.flush();
+-				VulkanTextureOps.clearColors(List.of(view), color);
++				VulkanTextureOps.clearColors(List.of(new Clear(view, color)));
+ 			}
+ 		}
+ 	}
 @@ -37,40 +38,44 @@ public class VulkanTextureState {
  		if (this.clears.isEmpty()) {
  			return descriptor;
@@ -81,3 +90,15 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanTextureState
  	}
  
  	public void beforeAccess(GpuTexture texture) {
+@@ -91,10 +96,7 @@ public class VulkanTextureState {
+ 
+ 		var pending = new ArrayList<>(this.clears.values());
+ 		this.clears.clear();
+-
+-		for (var clear : pending) {
+-			VulkanTextureOps.clearColors(List.of(clear.view()), clear.color());
+-		}
++		VulkanTextureOps.clearColors(pending);
+ 	}
+ 
+ 	public record Clear(GpuTextureView view, Vector4fc color) {
