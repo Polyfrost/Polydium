@@ -26,6 +26,7 @@
 - Fixed Remember My Txt bringing back an old fullscreen resolution on every launch after picking "Current"
 - Fixed OptiGUI resource packs drawing server chests with the villager trade texture after right clicking a villager NPC
 - Fixed not being able to join singleplayer worlds with Krypton and e4mc installed together
+- Fixed a crash when pasting a Litematica schematic with an entity that has no saved rotation
 
 ## 1.5.0
 - Added support for Iris shader packs on Vulkan on Minecraft 1.21.11, 26.1 and 26.2 (needs Iris installed)
