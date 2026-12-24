@@ -2,6 +2,8 @@
 - Faster rendering of many mobs on Minecraft 26.2 and newer: their models stay on the GPU, and only one small matrix per body part is sent each frame
 - Improved FPS on macOS with OpenGL when GLA is installed
 - Fixed blurry block textures with shader packs on Vulkan on Minecraft 1.21.11, 26.1 and 26.2 when Sodium's Texel Interpolation is set to Linear
+- Faster distant terrain on the GPU with Sodium and RGSS texture filtering on Minecraft 1.21.11 and newer
+- The vignette is no longer drawn while it is fully black and changes nothing, on Minecraft 1.21.11 and newer
 
 ## 1.5.0
 - Added support for Iris shader packs on Vulkan on Minecraft 1.21.11, 26.1 and 26.2 (needs Iris installed)
