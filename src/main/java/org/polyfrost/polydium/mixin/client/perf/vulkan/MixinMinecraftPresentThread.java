@@ -137,15 +137,17 @@ public abstract class MixinMinecraftPresentThread {
         //? if >= 26.3 {
         boolean hidden = this.window.isIconified() && !this.polydium$frameAcquiredEarly;
         if (hidden && Platform.get() == Platform.WINDOWS && this.window.isExclusiveFullscreen())
-        //?} else {
-        /*boolean hidden = this.window.isMinimized() && !this.polydium$frameAcquiredEarly;
-        if (hidden && Platform.get() == Platform.WINDOWS && GLFW.glfwGetWindowMonitor(this.window.handle()) != 0L)
-        *///?}
             ((PresentThread.SwapchainRelease) this.windowSurface).polydium$releaseSwapchain();
-        //? if >= 26.3 {
         if (hidden)
             return true;
-        //?}
+        //?} else {
+        /*boolean hidden = this.window.isMinimized() && !this.polydium$frameAcquiredEarly;
+        if (hidden && Platform.get() == Platform.WINDOWS && GLFW.glfwGetWindowMonitor(this.window.handle()) != 0L) {
+            ((PresentThread.SwapchainRelease) this.windowSurface).polydium$releaseSwapchain();
+            this.surfaceIsInvalid = true;
+            return true;
+        }
+        *///?}
         return invalid || this.polydium$acquireDeferred;
     }
 

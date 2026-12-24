@@ -1,7 +1,17 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinFogRenderer.java b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinFogRenderer.java
 --- a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinFogRenderer.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinFogRenderer.java
-@@ -19,9 +19,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+@@ -7,9 +7,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
+ import net.minecraft.client.player.LocalPlayer;
+ import net.minecraft.client.renderer.fog.FogData;
+ import net.minecraft.client.renderer.fog.FogRenderer;
+-import net.minecraft.core.Holder;
+ import net.minecraft.world.entity.Entity;
+-import net.minecraft.world.level.biome.Biome;
+ import net.minecraft.world.level.material.FogType;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.injection.At;
+@@ -19,21 +17,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  @Mixin(FogRenderer.class)
  public class MixinFogRenderer {
  	@Inject(method = "setupFog", at = @At("HEAD"))
@@ -14,7 +24,19 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinFogRenderer.ja
  			Entity entity = camera.entity();
  
  			float density = 0.05F;
-@@ -43,8 +43,8 @@ public class MixinFogRenderer {
+ 
+ 			if (entity instanceof LocalPlayer localPlayer) {
+ 				density -= localPlayer.getWaterVision() * localPlayer.getWaterVision() * 0.03F;
+-				Holder<Biome> biome = localPlayer.level().getBiome(localPlayer.blockPosition());
+-
+-				// TODO: not supported (1.21.11+)
+-				//if (biome.is(BiomeTags.HAS_CLOSER_WATER_FOG)) {
+-				//	density += 0.005F;
+-				//}
+ 			}
+ 
+ 			CapturedRenderingState.INSTANCE.setFogDensity(density);
+@@ -43,8 +35,8 @@ public class MixinFogRenderer {
  	}
  
  	@Inject(method = "setupFog", at = @At("RETURN"))
