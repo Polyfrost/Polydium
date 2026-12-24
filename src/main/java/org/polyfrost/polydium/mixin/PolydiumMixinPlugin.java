@@ -285,7 +285,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             Map.entry("SpriteMipUpscale", new String[]{"SpriteContentsAccessor", "SpriteContentsUpscale"}),
             Map.entry("ItemModelUpscale", new String[]{"SpriteContentsUpscale"}),
             Map.entry("BobbySkyFog", new String[]{"BobbySkyFogUpdate"}),
-            Map.entry("VulkanBlendConstants", new String[]{"VulkanBlendConstantsPipeline"}),
+            Map.entry("VulkanBlendConstants", new String[]{"VulkanBlendConstantsPipeline", "VulkanBlendConstantsPassEnd"}),
             //? if >= 26.3 && < 26.4
             //Map.entry("DeferredSky", new String[]{"SkyRendererAccessor"}),
             //? if < 1.21.10 {
