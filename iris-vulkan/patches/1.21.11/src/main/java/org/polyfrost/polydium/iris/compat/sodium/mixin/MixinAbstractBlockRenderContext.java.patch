@@ -1,7 +1,7 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/MixinAbstractBlockRenderContext.java b/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/MixinAbstractBlockRenderContext.java
 --- a/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/MixinAbstractBlockRenderContext.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/MixinAbstractBlockRenderContext.java
-@@ -3,21 +3,24 @@ package org.polyfrost.polydium.iris.compat.sodium.mixin;
+@@ -4,21 +4,24 @@ import it.unimi.dsi.fastutil.objects.Object2IntMap;
  import com.llamalad7.mixinextras.sugar.Local;
  import net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.BlockRenderer;
  import net.caffeinemc.mods.sodium.client.render.model.AbstractBlockRenderContext;
@@ -30,7 +30,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/Mixin
  
  import java.util.function.Consumer;
  import java.util.function.Predicate;
-@@ -33,13 +36,8 @@ public class MixinAbstractBlockRenderContext {
+@@ -34,13 +37,8 @@ public class MixinAbstractBlockRenderContext {
  	@Shadow
  	protected BlockState state;
  
@@ -43,10 +43,10 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/Mixin
 -		CallbackInfo ci, @Local Direction cullFace) {
 +	@Inject(method = "bufferDefaultModel", at = @At(value = "INVOKE", target = "Lnet/caffeinemc/mods/sodium/client/services/PlatformModelAccess;getQuads(Lnet/minecraft/world/level/BlockAndTintGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/client/renderer/block/model/BlockModelPart;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/Direction;Lnet/minecraft/util/RandomSource;Lnet/minecraft/client/renderer/chunk/ChunkSectionLayer;)Ljava/util/List;"))
 +	private void checkDirectionNeo(BlockModelPart part, Predicate<Direction> cullTest, Consumer<MutableQuadViewImpl> emitter, CallbackInfo ci, @Local Direction cullFace) {
- 		if ((Object) this instanceof BlockRenderer r && WorldRenderingSettings.INSTANCE.getBlockStateIds() != null && cullFace != null) {
+ 		Object2IntMap<BlockState> blockStateIds = WorldRenderingSettings.INSTANCE.getBlockStateIds();
+ 		if ((Object) this instanceof BlockRenderer r && blockStateIds != null && cullFace != null) {
  			BlockState override = IrisModSupport.INSTANCE.getModelPartState(part);
- 			if (override != null) {
-@@ -49,8 +47,7 @@ public class MixinAbstractBlockRenderContext {
+@@ -51,8 +49,7 @@ public class MixinAbstractBlockRenderContext {
  	}
  
  	@Inject(method = "bufferDefaultModel", at = @At(value = "TAIL"))

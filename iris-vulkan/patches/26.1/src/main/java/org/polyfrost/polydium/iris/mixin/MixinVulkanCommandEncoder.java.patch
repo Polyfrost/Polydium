@@ -74,7 +74,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanCommandE
  	private void iris$prepareRenderPass(RenderPassDescriptor descriptor, CallbackInfoReturnable<RenderPassBackend> cir) {
  		if (this.iris$textures == null) {
  			return;
-@@ -151,16 +171,16 @@ public abstract class MixinVulkanCommandEncoder implements VulkanWorldPassAccess
+@@ -156,16 +176,16 @@ public abstract class MixinVulkanCommandEncoder implements VulkanWorldPassAccess
  		this.iris$worldPass = pass;
  	}
  
