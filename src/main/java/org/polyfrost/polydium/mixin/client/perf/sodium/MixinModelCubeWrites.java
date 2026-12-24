@@ -109,7 +109,7 @@ public abstract class MixinModelCubeWrites {
     private static void polydium$renderChild(ModelPart part, PoseStack poseStack, VertexConsumer buffer, int lightCoords, int overlayCoords, int color) {
         MixinModelCubeWrites self = (MixinModelCubeWrites) (Object) part;
         Map<String, ModelPart> children = self.children;
-        if (part.getClass() != ModelPart.class || children.getClass() != Object2ObjectArrayMap.class || SodiumModelParts.hasInjectedMesh(part)) {
+        if (part.getClass() != ModelPart.class || children.getClass() != Object2ObjectArrayMap.class || SodiumModelParts.needsFullRender(part)) {
             part.render(poseStack, buffer, lightCoords, overlayCoords, color);
             return;
         }

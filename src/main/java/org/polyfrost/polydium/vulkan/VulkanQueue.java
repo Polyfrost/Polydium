@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Objects;
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.system.MemoryStack;
+import org.lwjgl.vulkan.VK10;
 import org.lwjgl.vulkan.VK12;
 import org.lwjgl.vulkan.VkCommandBuffer;
 import org.lwjgl.vulkan.VkCommandBufferSubmitInfo;
@@ -15,9 +16,9 @@ import org.lwjgl.vulkan.VkSubmitInfo2.Buffer;
 import org.polyfrost.polydium.client.perf.VulkanHooks;
 import org.polyfrost.polydium.client.perf.VulkanSync;
 
-public record VulkanQueue(VkQueue vkQueue, int queueFamilyIndex) {
+public record VulkanQueue(VkQueue vkQueue, int queueFamilyIndex, VulkanDevice device) {
   public VulkanQueue(final VulkanDevice device, final int queueFamilyIndex, final int queueIndex) {
-    this(new VkQueue(fetchVkQueue(device, queueFamilyIndex, queueIndex), device.vkDevice()), queueFamilyIndex);
+    this(new VkQueue(fetchVkQueue(device, queueFamilyIndex, queueIndex), device.vkDevice()), queueFamilyIndex, device);
   }
 
   private static long fetchVkQueue(final VulkanDevice device, final int queueFamilyIndex, final int queueIndex) {
@@ -52,7 +53,7 @@ public record VulkanQueue(VkQueue vkQueue, int queueFamilyIndex) {
   }
 
   public void waitIdle() {
-    VK12.vkQueueWaitIdle(this.vkQueue);
+    VulkanUtils.markLostIfDeviceLost(this.device, VK12.vkQueueWaitIdle(this.vkQueue));
   }
 
   public class Submission implements AutoCloseable {
@@ -149,7 +150,10 @@ public record VulkanQueue(VkQueue vkQueue, int queueFamilyIndex) {
 
         submits.position(0);
         VulkanHooks.beforeQueueSubmit(VulkanQueue.this.vkQueue, submits, stack);
-        VulkanSync.queueSubmit(VulkanQueue.this.vkQueue, submits, 0L);
+        int result = VulkanSync.queueSubmit(VulkanQueue.this.vkQueue, submits, 0L);
+        if (result == VK10.VK_ERROR_DEVICE_LOST) {
+          VulkanUtils.crashIfFailure(VulkanQueue.this.device, result, "Failed to submit");
+        }
         this.closed = true;
       } catch (Throwable var9) {
         if (stack != null) {
