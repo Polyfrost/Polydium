@@ -65,7 +65,7 @@ public abstract class MixinHideReloadOverlay implements HiddenReloadOverlay {
 
     @WrapMethod(method = /*? if >= 26.1 {*/"extractRenderState"/*?} else {*//*"render"*//*?}*/)
     private void polydium$skipReloadRender(/*? if >= 26.1 {*/GuiGraphicsExtractor/*?} else {*//*GuiGraphics*//*?}*/ graphics/*? if < 26.4 {*//*, int mouseX, int mouseY, float partialTick*//*?}*/, Operation<Void> original) {
-        if (!PolydiumToggles.hideReloadOverlay || !this.fadeIn) {
+        if (!PolydiumToggles.hideReloadOverlay || !this.fadeIn || !this.polydium$isShown()) {
             original.call(graphics/*? if < 26.4 {*//*, mouseX, mouseY, partialTick*//*?}*/);
             return;
         }
@@ -136,15 +136,21 @@ public abstract class MixinHideReloadOverlay implements HiddenReloadOverlay {
     }
 
     @Unique
-    private void polydium$closeOverlay() {
+    private boolean polydium$isShown() {
         //? if >= 26.2 {
-        if (this.minecraft.gui.overlay() == (Object) this) {
-            this.minecraft.gui.setOverlay(null);
-        }
+        return this.minecraft.gui.overlay() == (Object) this;
         //?} else {
-        /*if (this.minecraft.getOverlay() == (Object) this) {
-            this.minecraft.setOverlay(null);
-        }
+        /*return this.minecraft.getOverlay() == (Object) this;
+        *///?}
+    }
+
+    @Unique
+    private void polydium$closeOverlay() {
+        if (!this.polydium$isShown()) return;
+        //? if >= 26.2 {
+        this.minecraft.gui.setOverlay(null);
+        //?} else {
+        /*this.minecraft.setOverlay(null);
         *///?}
     }
 }

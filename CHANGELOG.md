@@ -1,4 +1,19 @@
-## Unreleased changes
+## Unreleased
+- Faster rendering of many mobs on Minecraft 26.2 and newer: their models stay on the GPU, and only one small matrix per body part is sent each frame
+- Improved FPS on macOS with OpenGL when GLA is installed
+- Fixed invisible text and player names with resource packs that have outdated core shaders on Minecraft 1.21.11, 26.1 and 26.2
+- Faster distant terrain on the GPU with Sodium and RGSS texture filtering on Minecraft 1.21.11 and newer
+- The vignette is no longer drawn while it is fully black and changes nothing, on Minecraft 1.21.11 and newer
+- Faster rendering with many mobs, most of all with Entity Texture Features or Entity Model Features installed and no resource pack that uses them
+- Faster rendering with thousands of particles on screen on Minecraft 1.21.11 and newer
+- Fixed a crash on startup when Fabric API's Indigo config file is corrupted: it is reset, and a copy of the broken file is kept next to it
+- Fixed a crash when joining a world with Immersive Portals and Sodium installed, on OpenGL
+- Fixed a crash on Vulkan on Minecraft 1.21.11 and newer when a mod adds a chat message from another thread, such as Simple Voice Chat when it can't open a microphone
+- Fixed a crash with shader packs on Vulkan and mods that read the terrain draw list, such as PvPInsight, on Minecraft 1.21.11, 26.1 and 26.2
+- Fixed scrambled recordings with some game capture software on OpenGL on Minecraft 1.21.11 and newer
+- Fixed a crash when tabbing back into exclusive fullscreen on Vulkan on Minecraft 26.2
+- Fixed the game freezing for a moment on chat messages every couple of minutes when the chat block list could not be loaded
+- Fixed open screens being drawn twice after an in-game resource reload with Resource Pack Optimizer, which hid tooltips behind inventories and left OneConfig's menu blank
 - Fixed no progress bar showing during resource reloads when Hide Reload Overlay is on
 
 ## 1.5.0
