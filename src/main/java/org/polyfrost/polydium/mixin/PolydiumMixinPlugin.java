@@ -299,6 +299,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             Map.entry("CullTreeRelease", new String[]{"CullTaskTreePool"}),
             Map.entry("VignetteSkip", new String[]{"VignetteSkipReload"}),
             Map.entry("OitlessRenderTypeFallback", new String[]{"RenderTypeSetupAccessor", "RenderSetupOitAccessor"}),
+            Map.entry("MinecraftPresentThread", new String[]{"GpuSurfaceDiscard"}),
             Map.entry("VulkanDeferral", new String[]{"VulkanSampledAttachment", "VulkanBlitLayout", "VulkanTextureViewsAccessor"}),
             Map.entry("VulkanInitCommandBuffer", new String[]{"VulkanInitCommandBufferSubmission", "VulkanLazyTransientStageAccessor"}),
             Map.entry("GuiItemBake", new String[]{"GuiItemBakeState", "GuiItemBakeTick", "GuiItemBakeSlot", "GuiItemBakeAtlas", "GuiItemAtlasReuse", "GuiItemBakeSpecialModel"}),
