@@ -18,10 +18,16 @@ import java.util.OptionalInt;
 //? if >= 26.3 {
 import com.mojang.renderpearl.api.pipeline.UniformType;
 import org.lwjgl.opengl.GL;
-import org.lwjgl.system.MemoryStack;
 //?}
 //? if >= 26.4
 import com.mojang.renderpearl.api.pipeline.RenderPassLayout;
+import org.lwjgl.system.MemoryStack;
+import org.lwjgl.vulkan.VK11;
+import org.lwjgl.vulkan.VK12;
+import org.lwjgl.vulkan.VkPhysicalDevice;
+import org.lwjgl.vulkan.VkPhysicalDeviceDepthStencilResolveProperties;
+import org.lwjgl.vulkan.VkPhysicalDeviceDriverProperties;
+import org.lwjgl.vulkan.VkPhysicalDeviceProperties2;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
@@ -51,33 +57,14 @@ public final class OcclusionDepth {
     private static final BindGroupLayout SAMPLER = BindGroupLayout.builder().withUniform("DepthSampler", UniformType.COMBINED_IMAGE_SAMPLER).build();
     //? if >= 26.4
     private static final RenderPassLayout LAYOUT = RenderPassLayout.simple("Polydium depth downsample", GpuFormat.R32_FLOAT);
+    //?}
     private static final RenderPipeline PIPELINE = pipelineBuilder().withLocation(Identifier.fromNamespaceAndPath("polydium", "pipeline/occlusion_depth")).build();
     private static final RenderPipeline FETCH_PIPELINE = pipelineBuilder().withLocation(Identifier.fromNamespaceAndPath("polydium", "pipeline/occlusion_depth_fetch")).withShaderDefine("TEXEL_FETCH").build();
-    //?} else if >= 26.2 {
-    /*private static final RenderPipeline PIPELINE = RenderPipeline.builder()
-        .withLocation(Identifier.fromNamespaceAndPath("polydium", "pipeline/occlusion_depth"))
-        .withBindGroupLayout(BindGroupLayout.builder().withSampler("DepthSampler").build())
-        .withCull(false)
-        .withVertexShader(Identifier.fromNamespaceAndPath("polydium", "core/occlusion_depth_gl"))
-        .withFragmentShader(Identifier.fromNamespaceAndPath("polydium", "core/occlusion_depth_gl"))
-        .withColorTargetState(new ColorTargetState(Optional.empty(), GpuFormat.R32_FLOAT, ColorTargetState.WRITE_RED))
-        .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
-        .build();
-    *///?} else {
-    /*private static final RenderPipeline PIPELINE = RenderPipeline.builder()
-        .withLocation(Identifier.fromNamespaceAndPath("polydium", "pipeline/occlusion_depth"))
-        .withSampler("DepthSampler")
-        .withShaderDefine("PACKED_DEPTH")
-        .withCull(false)
-        .withVertexShader(Identifier.fromNamespaceAndPath("polydium", "core/occlusion_depth_gl"))
-        .withFragmentShader(Identifier.fromNamespaceAndPath("polydium", "core/occlusion_depth_gl"))
-        .withVertexFormat(DefaultVertexFormat.EMPTY, VertexFormat.Mode.TRIANGLES)
-        .build();
-    *///?}
     private static final Slot[] RING = new Slot[SLOTS];
     private static final float[] FRAME_MATRIX = new float[16];
     private static final float[] CAPTURED_MATRIX = new float[16];
     private static final float[] LATEST_DEPTH = new float[TEXELS];
+    private static volatile boolean gatherSwizzleEmulated;
     private static final float[] LATEST_MATRIX = new float[16];
     private static final IntArrayList FRAME_ANIMATED = new IntArrayList();
     private static final IntArrayList LATEST_EXCLUDED = new IntArrayList();
@@ -188,13 +175,13 @@ public final class OcclusionDepth {
         }
         //?} else if >= 26.2 {
         /*try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Polydium depth downsample", targetView, Optional.empty())) {
-            pass.setPipeline(PIPELINE);
+            pass.setPipeline(canGather() ? PIPELINE : FETCH_PIPELINE);
             pass.bindTexture("DepthSampler", mainTarget.getDepthTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
             pass.draw(3, 1, 0, 0);
         }
         *///?} else {
         /*try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Polydium depth downsample", targetView, OptionalInt.empty())) {
-            pass.setPipeline(PIPELINE);
+            pass.setPipeline(canGather() ? PIPELINE : FETCH_PIPELINE);
             pass.bindTexture("DepthSampler", mainTarget.getDepthTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
             pass.draw(0, 3);
         }
@@ -282,8 +269,8 @@ public final class OcclusionDepth {
         return latestZ;
     }
 
-    //? if >= 26.3 {
     private static RenderPipeline.Builder pipelineBuilder() {
+        //? if >= 26.3 {
         return RenderPipeline.builder()
             .withBindGroupLayout(SAMPLER)
             .withPushConstantSize(PUSH_CONSTANTS)
@@ -295,12 +282,45 @@ public final class OcclusionDepth {
             //?} else
             //.withColorTargetState(new ColorTargetState(Optional.empty(), GpuFormat.R32_FLOAT, WRITE_RED))
             .withPrimitiveTopology(PrimitiveTopology.TRIANGLES);
+        //?} else if >= 26.2 {
+        /*return RenderPipeline.builder()
+            .withBindGroupLayout(BindGroupLayout.builder().withSampler("DepthSampler").build())
+            .withCull(false)
+            .withVertexShader(Identifier.fromNamespaceAndPath("polydium", "core/occlusion_depth_gl"))
+            .withFragmentShader(Identifier.fromNamespaceAndPath("polydium", "core/occlusion_depth_gl"))
+            .withColorTargetState(new ColorTargetState(Optional.empty(), GpuFormat.R32_FLOAT, ColorTargetState.WRITE_RED))
+            .withPrimitiveTopology(PrimitiveTopology.TRIANGLES);
+        *///?} else {
+        /*return RenderPipeline.builder()
+            .withSampler("DepthSampler")
+            .withShaderDefine("PACKED_DEPTH")
+            .withCull(false)
+            .withVertexShader(Identifier.fromNamespaceAndPath("polydium", "core/occlusion_depth_gl"))
+            .withFragmentShader(Identifier.fromNamespaceAndPath("polydium", "core/occlusion_depth_gl"))
+            .withVertexFormat(DefaultVertexFormat.EMPTY, VertexFormat.Mode.TRIANGLES);
+        *///?}
     }
 
     private static boolean canGather() {
-        return !"OpenGL".equals(RenderSystem.getDevice().getDeviceInfo().backendName()) || GL.getCapabilities().GL_ARB_texture_gather;
+        //? if >= 26.3 {
+        if ("OpenGL".equals(RenderSystem.getDevice().getDeviceInfo().backendName()))
+            return GL.getCapabilities().GL_ARB_texture_gather;
+        //?}
+
+        return !gatherSwizzleEmulated;
     }
-    //?}
+
+    public static void detectGatherSupport(VkPhysicalDevice physicalDevice) {
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            VkPhysicalDeviceDriverProperties driver = VkPhysicalDeviceDriverProperties.calloc(stack).sType$Default();
+            VkPhysicalDeviceDepthStencilResolveProperties resolve = VkPhysicalDeviceDepthStencilResolveProperties.calloc(stack).sType$Default();
+            VkPhysicalDeviceProperties2 properties = VkPhysicalDeviceProperties2.calloc(stack).sType$Default().pNext(driver).pNext(resolve);
+
+            VK11.vkGetPhysicalDeviceProperties2(physicalDevice, properties);
+            gatherSwizzleEmulated = driver.driverID() == VK12.VK_DRIVER_ID_MOLTENVK
+                && (resolve.supportedDepthResolveModes() & VK12.VK_RESOLVE_MODE_MIN_BIT) == 0;
+        }
+    }
 
     private static void complete(Slot slot, long captureGeneration) {
         slot.pending = false;

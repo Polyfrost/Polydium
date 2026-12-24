@@ -1,5 +1,6 @@
 package org.polyfrost.polydium.vulkan;
 
+import org.polyfrost.polydium.client.perf.OcclusionDepth;
 import org.polyfrost.polydium.client.perf.RawGl;
 import org.polyfrost.polydium.client.perf.VulkanSync;
 import org.polyfrost.polydium.client.perf.gpuprofile.GpuProfileFlag;
@@ -163,6 +164,7 @@ public class VulkanDevice implements GpuDeviceBackend {
       && physicalDevice.vkPhysicalDeviceProperties().vendorID() == 32902
       && physicalDevice.vkPhysicalDeviceDriverProperties().driverID() == 14;
     VulkanActive.integrated = physicalDevice.vkPhysicalDeviceProperties().deviceType() == 1;
+    OcclusionDepth.detectGatherSupport(physicalDevice.vkPhysicalDevice());
     physicalDevice.close();
     this.commandEncoder = new VulkanCommandEncoder(this);
     active = this;
