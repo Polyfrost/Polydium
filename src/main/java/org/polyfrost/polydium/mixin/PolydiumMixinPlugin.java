@@ -292,6 +292,8 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             Map.entry("BobbySkyFog", new String[]{"BobbySkyFogUpdate"}),
             // Without the delete hook a deleted framebuffer's id could be cleared in after reuse.
             Map.entry("MixinGlPassDepthClear", new String[]{"MixinGlPassDepthClearDelete"}),
+            // The present framebuffer is made through the invoker.
+            Map.entry("MixinGlPresentCachedFbo", new String[]{"DirectStateAccessFboInvoker"}),
             //? if >= 26.3 && < 26.4
             //Map.entry("DeferredSky", new String[]{"SkyRendererAccessor"}),
             //? if < 1.21.10 {

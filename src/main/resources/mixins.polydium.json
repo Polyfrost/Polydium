@@ -873,6 +873,10 @@
     //"client.perf.opengl.MixinGlRenderPassDirty",
     //? if >= 1.21.8
     "client.perf.opengl.MixinGlTexBufferCache",
+    //? if >= 1.21.11
+    "client.perf.opengl.DirectStateAccessFboInvoker",
+    //? if >= 1.21.11
+    "client.perf.opengl.MixinGlPresentCachedFbo",
     //? if >= 26.2
     "client.perf.opengl.MixinGlFallbackBlockReuse",
     //? if >= 26.3 && < 26.4
