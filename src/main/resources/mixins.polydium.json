@@ -1132,9 +1132,9 @@
     //? if >= 26.3
     "client.compat.flashback.MixinImGuiWindowerSdl",
     "client.perf.immediatelyfast.MixinBatchableBufferSetPool",
-    //? if >= 1.21.11 && < 26.2
+    //? if < 26.2
     //"client.compat.immediatelyfast.RenderTypeNameAccessor",
-    //? if >= 1.21.11 && < 26.2
+    //? if < 26.2
     //"client.compat.immediatelyfast.MixinBatchedNametagOrder",
     "client.perf.polytone.MixinPolytoneTypelessMenu",
     "client.perf.MixinLinkFsExists",
