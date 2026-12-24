@@ -1,0 +1,12 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/backend/RenderBackend.java b/src/main/java/org/polyfrost/polydium/iris/backend/RenderBackend.java
+--- a/src/main/java/org/polyfrost/polydium/iris/backend/RenderBackend.java
++++ b/src/main/java/org/polyfrost/polydium/iris/backend/RenderBackend.java
+@@ -6,7 +6,7 @@ import org.polyfrost.polydium.vulkan.compat.RenderArea;
+ import org.polyfrost.polydium.vulkan.compat.RenderPassDescriptor;
+ import com.mojang.blaze3d.textures.GpuTexture;
+ import com.mojang.blaze3d.textures.GpuTextureView;
+-import com.mojang.blaze3d.systems.RenderPassBackend;
++import org.polyfrost.polydium.vulkan.compat.RenderPassBackend;
+ import org.polyfrost.polydium.iris.gl.texture.TextureType;
+ import org.polyfrost.polydium.iris.pipeline.transform.PatchedShader;
+ import org.polyfrost.polydium.iris.samplers.PackSamplers;

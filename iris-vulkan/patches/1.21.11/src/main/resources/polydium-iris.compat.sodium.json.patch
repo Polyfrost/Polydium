@@ -1,0 +1,25 @@
+diff --git a/src/main/resources/polydium-iris.compat.sodium.json b/src/main/resources/polydium-iris.compat.sodium.json
+--- a/src/main/resources/polydium-iris.compat.sodium.json
++++ b/src/main/resources/polydium-iris.compat.sodium.json
+@@ -10,7 +10,6 @@
+     "EnumOptionBuilderImplAccessor",
+     "IntegerOptionBuilderImplAccessor",
+     "MixinAbstractBlockRenderContext",
+-    "MixinArenaAggregator",
+     "MixinBlockRenderer",
+     "MixinChunkMeshBuildTask",
+     "MixinChunkVertex",
+@@ -21,12 +20,10 @@
+     "MixinRenderRegionManager",
+     "MixinRenderSectionManager",
+     "MixinRenderSectionManagerShadow",
+-    "MixinRenderSectionManagerSphericalFog",
+     "MixinSodiumGameOptions",
+     "MixinSodiumOptions",
+     "MixinSodiumVulkan",
+-    "MixinSodiumWorldRenderer",
+-    "MixinUniformData"
++    "MixinSodiumWorldRenderer"
+   ],
+   "injectors": {
+     "defaultRequire": 1

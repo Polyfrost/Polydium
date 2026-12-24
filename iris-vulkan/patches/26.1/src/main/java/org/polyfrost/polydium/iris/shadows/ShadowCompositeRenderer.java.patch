@@ -1,0 +1,24 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowCompositeRenderer.java b/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowCompositeRenderer.java
+--- a/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowCompositeRenderer.java
++++ b/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowCompositeRenderer.java
+@@ -2,10 +2,10 @@ package org.polyfrost.polydium.iris.shadows;
+ 
+ import com.google.common.collect.ImmutableList;
+ import com.google.common.collect.ImmutableSet;
+-import com.mojang.blaze3d.systems.RenderSystem;
+ import it.unimi.dsi.fastutil.ints.Int2BooleanMap;
+ import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+ import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
++import org.polyfrost.polydium.iris.backend.FramebufferDescription;
+ import org.polyfrost.polydium.iris.features.FeatureFlags;
+ import org.polyfrost.polydium.iris.gl.IrisRenderSystem;
+ import org.polyfrost.polydium.iris.gl.blending.BlendMode;
+@@ -118,7 +118,7 @@ public class ShadowCompositeRenderer {
+ 			}
+ 
+ 			var attachments = new ColorAttachmentPlan.Builder().program(source.getName(), drawBuffers, writesAlt)
+-				.build(RenderSystem.getDevice().getDeviceInfo().limits().maxColorAttachments());
++				.build(FramebufferDescription.MAX_COLOR_ATTACHMENTS);
+ 			RenderFramebuffer framebuffer = renderTargets.createMergedFramebuffer(attachments);
+ 			pass.program = this.createProgram(source, flipped, flippedAtLeastOnceSnapshot, renderTargets,
+ 				attachments.program(source.getName()), drawBuffers);

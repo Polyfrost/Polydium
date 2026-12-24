@@ -1,0 +1,101 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/TransformPatcher.java b/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/TransformPatcher.java
+--- a/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/TransformPatcher.java
++++ b/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/TransformPatcher.java
+@@ -9,7 +9,6 @@ import io.github.douira.glsl_transformer.ast.print.PrintType;
+ import io.github.douira.glsl_transformer.ast.query.Root;
+ import io.github.douira.glsl_transformer.ast.query.RootSupplier;
+ import io.github.douira.glsl_transformer.ast.transform.EnumASTTransformer;
+-import io.github.douira.glsl_transformer.ast.transform.SingleASTTransformer;
+ import io.github.douira.glsl_transformer.ast.transform.TransformationException;
+ import io.github.douira.glsl_transformer.parser.ParsingException;
+ import io.github.douira.glsl_transformer.token_filter.ChannelFilter;
+@@ -23,7 +22,6 @@ import org.polyfrost.polydium.iris.Iris;
+ import org.polyfrost.polydium.iris.gl.IrisLimits;
+ import org.polyfrost.polydium.iris.gl.blending.AlphaTest;
+ import org.polyfrost.polydium.iris.gl.shader.ShaderCompileException;
+-import org.polyfrost.polydium.iris.gl.shader.ShaderType;
+ import org.polyfrost.polydium.iris.gl.state.ShaderAttributeInputs;
+ import org.polyfrost.polydium.iris.gl.texture.TextureType;
+ import org.polyfrost.polydium.iris.helpers.Tri;
+@@ -40,7 +38,6 @@ import org.polyfrost.polydium.iris.pipeline.transform.transformer.CompositeCoreT
+ import org.polyfrost.polydium.iris.pipeline.transform.transformer.CompositeTransformer;
+ import org.polyfrost.polydium.iris.pipeline.transform.transformer.DHGenericTransformer;
+ import org.polyfrost.polydium.iris.pipeline.transform.transformer.DHTerrainTransformer;
+-import org.polyfrost.polydium.iris.pipeline.transform.transformer.DepthTransformer;
+ import org.polyfrost.polydium.iris.pipeline.transform.transformer.GlintTransformer;
+ import org.polyfrost.polydium.iris.pipeline.transform.transformer.LayoutTransformer;
+ import org.polyfrost.polydium.iris.pipeline.transform.transformer.SodiumCoreTransformer;
+@@ -55,6 +52,7 @@ import org.polyfrost.polydium.iris.samplers.SamplerBindingPlan;
+ import org.polyfrost.polydium.iris.shaderpack.texture.TextureStage;
+ import org.polyfrost.polydium.iris.targets.ColorAttachmentPlan;
+ import org.polyfrost.polydium.iris.uniforms.buffer.DrawUniforms;
++import org.polyfrost.polydium.iris.vulkan.VulkanPackResources;
+ import org.antlr.v4.runtime.Token;
+ import org.apache.logging.log4j.LogManager;
+ import org.apache.logging.log4j.Logger;
+@@ -211,7 +209,6 @@ public class TransformPatcher {
+ 					CommonTransformer.transformTextureFunctions(transformer, root);
+ 					GlintTransformer.transform(transformer, tree, root, parameters);
+ 					TextureTransformer.transform(transformer, tree, root, parameters.getTextureStage(), parameters.getTextureMap());
+-					CommonTransformer.transformDepth(transformer, tree, root, parameters);
+ 					CompatibilityTransformer.transformEach(transformer, tree, root, parameters);
+ 				});
+ 			}
+@@ -228,7 +225,7 @@ public class TransformPatcher {
+ 				LayoutTransformer.transformGrouped(transformer, trees, true);
+ 				VulkanResourceTransformer.transform(transformer, trees);
+ 			}
+-			CommonTransformer.transformDepthPosition(transformer, trees, parameters);
++			CommonTransformer.transformDepthPosition(transformer, trees);
+ 		});
+ 		transformer.setTokenFilter(parseTokenFilter);
+ 	}
+@@ -319,7 +316,7 @@ public class TransformPatcher {
+ 				inputs.put(stage, source);
+ 			}
+ 		});
+-		var pack = vulkan ? (org.polyfrost.polydium.iris.vulkan.VulkanPackResources) resources.getPackSamplers().getResources() : null;
++		var pack = vulkan ? (VulkanPackResources) resources.getPackSamplers().getResources() : null;
+ 		var samplers = pack == null ? null : pack.assign(resources);
+ 		var buffers = pack == null ? Int2IntMaps.EMPTY_MAP : pack.assignStorageBuffers(resources);
+ 		var storageImages = pack == null ? Map.<String, Integer>of() : pack.assignStorageImages(resources);
+@@ -334,30 +331,6 @@ public class TransformPatcher {
+ 		return result;
+ 	}
+ 
+-	public static String patchDepth(String input, ShaderType type) {
+-		if (input == null) {
+-			return null;
+-		}
+-
+-		Matcher matcher = versionPattern.matcher(input);
+-		if (!matcher.find()) {
+-			throw new IllegalArgumentException("No #version directive found in source code!");
+-		}
+-
+-		PatchShaderType patchType = PatchShaderType.fromGlShaderType(type)[0];
+-		boolean zZeroToOne = RenderSystem.getDevice().getDeviceInfo().isZZeroToOne();
+-		SingleASTTransformer<Parameters> depthTransformer = new SingleASTTransformer<>();
+-		depthTransformer.setRootSupplier(RootSupplier.PREFIX_UNORDERED_ED_EXACT);
+-		depthTransformer.setTokenFilter(parseTokenFilter);
+-		depthTransformer.setPrintType(PrintType.SIMPLE);
+-		depthTransformer.getLexer().version = Version.fromNumber(Integer.parseInt(matcher.group(1)));
+-		depthTransformer.setTransformation((tree, root) -> root.indexBuildSession(() -> {
+-			DepthTransformer.transform(depthTransformer, tree, root, patchType, false, zZeroToOne);
+-			DepthTransformer.transformPosition(depthTransformer, Map.of(patchType, tree), zZeroToOne, false);
+-		}));
+-		return depthTransformer.transform(input);
+-	}
+-
+ 	public static Map<PatchShaderType, String> patchVanilla(String name, String vertex, String geometry, String tessControl,
+ 		String tessEval, String fragment, AlphaTest alpha, boolean isLines, boolean isClouds, boolean hasChunkOffset,
+ 		ShaderAttributeInputs inputs, Object2ObjectMap<Tri<String, TextureType, TextureStage>, String> textureMap,
+@@ -406,7 +379,7 @@ public class TransformPatcher {
+ 	}
+ 
+ 	private static class CacheKey {
+-		final boolean zZeroToOne = RenderSystem.getDevice().getDeviceInfo().isZZeroToOne();
++		final boolean zZeroToOne = RenderSystem.getDevice().isZZeroToOne();
+ 		final boolean shadow;
+ 		final Parameters parameters;
+ 		final String vertex;
