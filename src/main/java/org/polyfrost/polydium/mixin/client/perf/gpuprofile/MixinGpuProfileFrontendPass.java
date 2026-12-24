@@ -6,7 +6,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline;
 import com.mojang.renderpearl.frontend.FrontendRenderPipeline;
 //?} else
-/*import com.mojang.renderpearl.api.pipeline.RenderPipeline;*/
+/*import com.mojang.blaze3d.pipeline.RenderPipeline;*/
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import org.lwjgl.PointerBuffer;
 import org.polyfrost.polydium.client.perf.gpuprofile.GpuProfiler;

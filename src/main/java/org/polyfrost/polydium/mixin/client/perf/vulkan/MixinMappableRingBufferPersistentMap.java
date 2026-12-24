@@ -5,7 +5,7 @@ import com.mojang.renderpearl.api.buffers.GpuBuffer;
 //? if >= 26.2 {
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice.MappedView;
 //?} else {
-/*import com.mojang.blaze3d.buffers.GpuBuffer.MappedView;
+/*import com.mojang.renderpearl.api.buffers.GpuBuffer.MappedView;
 import com.mojang.blaze3d.systems.RenderSystem;
 *///?}
 import com.mojang.renderpearl.backend.opengl.GlBuffer;
@@ -67,8 +67,8 @@ public abstract class MixinMappableRingBufferPersistentMap implements Persistent
         return view.data();
     }
 
-    @Inject(method = "close", at = @At("HEAD"))
-    private void polydium$closePersistentViews(CallbackInfo ci) {
+    @Override
+    public void polydium$releasePersistentViews() {
         MappedView[] views = this.polydium$views;
         if (views == null) {
             return;
@@ -79,6 +79,11 @@ public abstract class MixinMappableRingBufferPersistentMap implements Persistent
                 view.close();
             }
         }
+    }
+
+    @Inject(method = "close", at = @At("HEAD"))
+    private void polydium$closePersistentViews(CallbackInfo ci) {
+        this.polydium$releasePersistentViews();
     }
 }
 //?}

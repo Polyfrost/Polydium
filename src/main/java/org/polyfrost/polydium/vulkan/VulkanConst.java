@@ -2,22 +2,24 @@ package org.polyfrost.polydium.vulkan;
 
 import org.polyfrost.polydium.vulkan.compat.GpuFormat;
 import org.polyfrost.polydium.vulkan.compat.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.opengl.GlConst;
-import com.mojang.blaze3d.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.mojang.renderpearl.backend.opengl.GlConst;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import org.polyfrost.polydium.vulkan.compat.BlendFactor;
 import org.polyfrost.polydium.vulkan.compat.BlendOp;
-import com.mojang.blaze3d.platform.CompareOp;
+import com.mojang.renderpearl.api.pipeline.CompareOp;
 import com.mojang.blaze3d.platform.PolygonMode;
 import org.polyfrost.polydium.vulkan.compat.GpuSurface;
 import com.mojang.blaze3d.textures.AddressMode;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.renderpearl.api.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.mojang.blaze3d.textures.TextureFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormatElement;
 import org.lwjgl.opengl.GL33;
 import org.lwjgl.util.spvc.Spvc;
+
+import java.util.List;
 
 public final class VulkanConst {
   public VulkanConst() {
@@ -237,6 +239,10 @@ public final class VulkanConst {
       case D24_UNORM_S8_UINT -> 129;
       case D16_UNORM -> 124;
       case S8_UINT -> 127;
+      case IRIS_RGB565_UNORM -> 4;
+      case IRIS_RGB5A1_UNORM -> 8;
+      case IRIS_RGBA4_UNORM -> 2;
+      case IRIS_RGB9E5_FLOAT -> 123;
     };
   }
 
@@ -363,16 +369,29 @@ public final class VulkanConst {
     };
   }
 
+  /**
+   * Not registered: the game only has 32 element ids and mods like Distant Horizons hard-code some of them.
+   * Read offsets of formats that use these with {@link #vertexOffset}.
+   */
   public static VertexFormatElement vertexElement(VertexFormatElement.Type type, int count) {
-    for (int id = 0; id < VertexFormatElement.MAX_COUNT; id++) {
-      if (VertexFormatElement.byId(id) == null) {
-        //? if >= 26.1 {
-        return VertexFormatElement.register(id, 0, type, false, count);
-        //?} else {
-        /*return VertexFormatElement.register(id, 0, type, VertexFormatElement.Usage.GENERIC, count);
-        *///?}
-      }
+    int id = VertexFormatElement.MAX_COUNT - 1;
+    //? if >= 26.1 {
+    return new VertexFormatElement(id, 0, type, false, count);
+    //?} else {
+    /*return new VertexFormatElement(id, 0, type, VertexFormatElement.Usage.GENERIC, count);
+    *///?}
+  }
+
+  public static int vertexOffset(VertexFormat format, int index) {
+    List<VertexFormatElement> elements = format.getElements();
+    VertexFormatElement element = elements.get(index);
+    if (VertexFormatElement.byId(element.id()) == element) {
+      return format.getOffset(element);
     }
-    throw new IllegalStateException("No free vertex format element id");
+    int offset = 0;
+    for (int i = 0; i < index; i++) {
+      offset += elements.get(i).byteSize();
+    }
+    return offset;
   }
 }

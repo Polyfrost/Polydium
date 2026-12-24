@@ -1,5 +1,6 @@
 package org.polyfrost.polydium.client.perf;
 
+//? if sodium {
 import net.caffeinemc.mods.sodium.client.world.PalettedContainerROExtension;
 import net.caffeinemc.mods.sodium.client.world.cloned.ChunkRenderContext;
 import net.caffeinemc.mods.sodium.client.world.cloned.ClonedChunkSection;
@@ -120,3 +121,4 @@ public final class SectionStates {
         }
     }
 }
+//?}

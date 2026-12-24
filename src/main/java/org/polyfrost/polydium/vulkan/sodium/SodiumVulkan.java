@@ -1,18 +1,20 @@
 package org.polyfrost.polydium.vulkan.sodium;
 
-import com.mojang.blaze3d.textures.GpuTextureView;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
+import org.polyfrost.polydium.client.perf.IrisShaders;
 import org.polyfrost.polydium.vulkan.ShineVulkan;
 import org.polyfrost.polydium.vulkan.VulkanActive;
 import org.polyfrost.polydium.vulkan.VulkanConst;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.shaders.UniformType;
+import com.mojang.blaze3d.systems.RenderPassBackend;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuSampler;
+import com.mojang.renderpearl.api.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.GpuSampler;
 import com.mojang.blaze3d.textures.TextureFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormatElement;
@@ -84,7 +86,7 @@ public final class SodiumVulkan {
         PREPARE_CHUNK_DATA = prepare;
     }
 
-    private static final VertexFormat VERTEX_FORMAT = VertexFormat.builder()
+    public static final VertexFormat VERTEX_FORMAT = VertexFormat.builder()
             .add("a_Position", VulkanConst.vertexElement(VertexFormatElement.Type.UINT, 2))
             .add("a_Color", VertexFormatElement.COLOR)
             .add("a_TexCoord", VulkanConst.vertexElement(VertexFormatElement.Type.USHORT, 2))
@@ -215,7 +217,8 @@ public final class SodiumVulkan {
         RenderTarget target = renderPass.getTarget();
         VulkanDevice device = VulkanDevice.active;
         DeviceInfo info = device.getDeviceInfo();
-        boolean indirect = SodiumGlIndirect.allowsMultiDrawIndirect(info.features().multiDrawIndirect(), info.features().nonZeroFirstInstance(),
+        // A shader pack wraps the pass below and draws without indirect commands
+        boolean indirect = !IrisShaders.packInUse() && SodiumGlIndirect.allowsMultiDrawIndirect(info.features().multiDrawIndirect(), info.features().nonZeroFirstInstance(),
                 info.vendorName());
         boolean multiDraw = !indirect && info.features().multiDrawDirectInterleaved();
 
@@ -233,7 +236,9 @@ public final class SodiumVulkan {
 
         GpuBufferSlice saturation = SssVulkan.LOADED ? SssVulkan.slice() : null;
 
-        if (ShineVulkan.LOADED) {
+        // A shader pack replaces the terrain shader and its targets, and only hooks the plain pass below
+        boolean shine = ShineVulkan.LOADED && !IrisShaders.packInUse();
+        if (shine) {
             ShineVulkan.beginPass();
             Iterator<ChunkRenderList> regions = renderLists.iterator(renderPass.isTranslucent());
             while (regions.hasNext()) {
@@ -244,9 +249,14 @@ public final class SodiumVulkan {
             }
         }
 
-        VulkanRenderPass pass = ShineVulkan.LOADED ? ShineVulkan.createRenderPass(device, target)
-                : (VulkanRenderPass) device.createCommandEncoder().createRenderPass(() -> "Terrain",
+        RenderPassBackend pass = shine ? ShineVulkan.createRenderPass(device, target)
+                : device.createCommandEncoder().createRenderPass(() -> "Terrain",
                 target.getColorTextureView(), OptionalInt.empty(), target.getDepthTextureView(), OptionalDouble.empty());
+        VulkanRenderPass vk = pass instanceof VulkanRenderPass v ? v : null;
+        if (vk == null) {
+            indirect = false;
+            multiDraw = false;
+        }
         try (MemoryStack stack = MemoryStack.stackPush()) {
             pass.setPipeline(pipeline(renderPass));
 
@@ -268,8 +278,8 @@ public final class SodiumVulkan {
             *///?}
             pass.bindTexture("u_LightTex", lightmap, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
             pass.bindTexture("u_BlockTex", renderPass.getAtlas(), terrainSampler);
-            if (ShineVulkan.LOADED) {
-                ShineVulkan.bindPass(pass, renderPass.getAtlas(), terrainSampler);
+            if (shine && vk != null) {
+                ShineVulkan.bindPass(vk, renderPass.getAtlas(), terrainSampler);
             }
 
             long pushConstants = stack.nmalloc(VulkanRenderPipeline.SODIUM_PUSH_CONSTANT_RANGE);
@@ -312,20 +322,20 @@ public final class SodiumVulkan {
                     MemoryUtil.memPutInt(pushConstants + 16, region.getId());
                     //?}
                 }
-                pass.pushConstants(pushConstants, VulkanRenderPipeline.SODIUM_PUSH_CONSTANT_RANGE);
-                if (ShineVulkan.LOADED) {
-                    ShineVulkan.bindRegion(pass);
+                pushConstants(pass, pushConstants, VulkanRenderPipeline.SODIUM_PUSH_CONSTANT_RANGE);
+                if (shine && vk != null) {
+                    ShineVulkan.bindRegion(vk);
                 }
 
                 if (indirect) {
-                    drawBatchIndirect(pass, batch);
+                    drawBatchIndirect(vk, batch);
                 } else {
                     drawBatch(pass, batch, multiDraw);
                 }
             }
         } finally {
             pass.close();
-            if (ShineVulkan.LOADED) {
+            if (shine) {
                 ShineVulkan.endPass();
             }
         }
@@ -385,13 +395,17 @@ public final class SodiumVulkan {
         return (chunkBlockPos - cameraBlockPos) - cameraPos;
     }
 
-    private static void drawBatch(VulkanRenderPass pass, MultiDrawBatch batch, boolean multiDraw) {
+    private static void pushConstants(RenderPassBackend pass, long address, int size) {
+        ((VulkanRenderPass) pass).pushConstants(address, size);
+    }
+
+    private static void drawBatch(RenderPassBackend pass, MultiDrawBatch batch, boolean multiDraw) {
         int size = batch.size;
 
         if (!multiDraw) {
             for (int i = 0; i < size; i++) {
-                pass.drawIndexed(MemoryUtil.memGetInt(batch.pElementCount + ((long) i << 2)), 1, firstIndex(batch, i),
-                        MemoryUtil.memGetInt(batch.pBaseVertex + ((long) i << 2)), 0);
+                pass.drawIndexed(MemoryUtil.memGetInt(batch.pBaseVertex + ((long) i << 2)), firstIndex(batch, i),
+                        MemoryUtil.memGetInt(batch.pElementCount + ((long) i << 2)), 1);
             }
             return;
         }
@@ -408,7 +422,7 @@ public final class SodiumVulkan {
             MemoryUtil.memPutInt(command + VkMultiDrawIndexedInfoEXT.VERTEXOFFSET, MemoryUtil.memGetInt(batch.pBaseVertex + ((long) i << 2)));
         }
 
-        pass.multiDrawIndexed(MemoryUtil.memIntBuffer(multiDrawScratch, size * (VkMultiDrawIndexedInfoEXT.SIZEOF / 4)), 1, 0, size);
+        ((VulkanRenderPass) pass).multiDrawIndexed(MemoryUtil.memIntBuffer(multiDrawScratch, size * (VkMultiDrawIndexedInfoEXT.SIZEOF / 4)), 1, 0, size);
     }
 
     private static void drawBatchIndirect(VulkanRenderPass pass, MultiDrawBatch batch) {

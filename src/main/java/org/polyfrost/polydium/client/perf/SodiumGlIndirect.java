@@ -4,6 +4,7 @@ import java.util.Locale;
 import org.lwjgl.opengl.GL15C;
 import org.lwjgl.opengl.GL40C;
 import org.lwjgl.system.MemoryUtil;
+import org.lwjgl.system.Platform;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 //? if >= 26.2 {
@@ -25,6 +26,8 @@ import org.lwjgl.opengl.GLCapabilities;
 public final class SodiumGlIndirect {
     public static final int COMMAND_SIZE = 20;
     private static final long RING_SIZE = 4L << 20;
+    // Apple's OpenGL has no MDI. Layers that add it, like gla, split the render pass on every indirect draw.
+    private static final boolean LAYERED_MDI = Platform.get() == Platform.MACOSX;
     private static final Logger LOGGER = LoggerFactory.getLogger("polydium/perf");
 
     private static int supported = -1;
@@ -221,7 +224,7 @@ public final class SodiumGlIndirect {
 
     public static boolean supported() {
         if (supported < 0) {
-            supported = vanillaAllowsMultiDrawIndirect() ? 1 : 0;
+            supported = !LAYERED_MDI && vanillaAllowsMultiDrawIndirect() ? 1 : 0;
         }
 
         return supported == 1;
@@ -269,7 +272,10 @@ public final class SodiumGlIndirect {
             }
         }
 
-        GlStateManager._glBindBuffer(GL40C.GL_DRAW_INDIRECT_BUFFER, ((GlBuffer) ring).handle());
+        //? if >= 26.4 {
+        GL15C.glBindBuffer(GL40C.GL_DRAW_INDIRECT_BUFFER, ((GlBuffer) ring).handle());
+        //?} else
+        //GlStateManager._glBindBuffer(GL40C.GL_DRAW_INDIRECT_BUFFER, ((GlBuffer) ring).handle());
         GL15C.nglBufferSubData(GL40C.GL_DRAW_INDIRECT_BUFFER, offset, bytes, commands);
         GpuBufferSlice slice = ring.slice(offset, bytes);
         offset += bytes;
@@ -282,7 +288,7 @@ public final class SodiumGlIndirect {
     public static boolean supported() {
         if (supported < 0) {
             GLCapabilities caps = GL.getCapabilities();
-            supported = allowsMultiDrawIndirect(caps.OpenGL43 || caps.GL_ARB_multi_draw_indirect, caps.OpenGL42 || caps.GL_ARB_base_instance,
+            supported = !LAYERED_MDI && allowsMultiDrawIndirect(caps.OpenGL43 || caps.GL_ARB_multi_draw_indirect, caps.OpenGL42 || caps.GL_ARB_base_instance,
                     Objects.toString(GL11C.glGetString(GL11C.GL_VENDOR), "")) ? 1 : 0;
             LOGGER.info("Sodium GL indirect terrain: {}", supported == 1 ? "enabled" : "unsupported on this driver");
         }

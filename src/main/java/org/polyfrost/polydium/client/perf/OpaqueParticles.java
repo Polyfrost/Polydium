@@ -3,7 +3,7 @@ package org.polyfrost.polydium.client.perf;
 //? if < 26.1 {
 /*//? if >= 1.21.10 {
 import net.minecraft.client.particle.SingleQuadParticle;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 //?} else {
 /^import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;

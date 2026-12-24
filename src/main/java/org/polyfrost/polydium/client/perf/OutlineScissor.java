@@ -22,8 +22,8 @@ import org.lwjgl.system.MemoryUtil;
 import org.polyfrost.polydium.client.PolydiumToggles;
 import org.polyfrost.polydium.compat.Mods;
 //? if >= 26.2 {
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
-import net.minecraft.client.renderer.RenderPipelines;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.StagedVertexBuffer;
 import net.minecraft.client.renderer.SubmitNodeCollection;
 import net.minecraft.client.renderer.SubmitNodeStorage;
@@ -37,6 +37,9 @@ import net.minecraft.client.renderer.oit.OitStage;
 import net.minecraft.client.renderer.rendertype.PreparedRenderType;
 import org.polyfrost.polydium.mixin.client.perf.OutlineScissorGroupAccessor;
 import org.polyfrost.polydium.mixin.client.perf.OutlineScissorRendererAccessor;
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
+import java.util.Arrays;
 import java.util.Map;
 //?}
 
@@ -104,6 +107,9 @@ public final class OutlineScissor {
             }
         }
     };
+    private static final Field[] VANILLA_PHASES = Arrays.stream(SubmitNodeCollection.class.getFields())
+        .filter(field -> !Modifier.isStatic(field.getModifiers()) && FeatureRenderPhase.class.isAssignableFrom(field.getType()))
+        .toArray(Field[]::new);
     //?} else {
     /*private static final float[] BOX = new float[BOX_VALUES];
     *///?}
@@ -185,7 +191,7 @@ public final class OutlineScissor {
 
     public static void measure(SubmitNodeStorage storage, Map<FeatureRenderPhase<?>, ? extends List<?>> groupsByPhase, FeatureRendererMap renderers) {
         state = UNBOUNDED;
-        if (!active() || storage == null || RenderSystem.getProjectionMatrixBuffer() != projectionSlice)
+        if (!active() || storage == null || RenderSystem.getProjectionMatrixBuffer() != projectionSlice || hasModPhase(storage, groupsByPhase))
             return;
 
         resetBounds();
@@ -229,9 +235,14 @@ public final class OutlineScissor {
     public static void measureVertices(MeshData mesh, float[] boxes, int offset) {
         MeshData.DrawState drawState = mesh.drawState();
         ByteBuffer buffer = mesh.vertexBuffer();
-        int stride = drawState.format().getVertexSize();
         int count = drawState.vertexCount();
+        //? if >= 26.4 {
+        int stride = DefaultVertexFormat.POSITION_TEX_COLOR.getVertexSize();
+        if (buffer.remaining() != count * stride) {
+        //?} else {
+        /*int stride = drawState.format().getVertexSize();
         if (drawState.format() != DefaultVertexFormat.POSITION_TEX_COLOR || buffer.remaining() != count * stride) {
+        *///?}
             boxes[offset] = Float.NaN;
             return;
         }
@@ -326,6 +337,28 @@ public final class OutlineScissor {
     }
 
     //? if >= 26.2 {
+    private static boolean hasModPhase(SubmitNodeStorage storage, Map<FeatureRenderPhase<?>, ? extends List<?>> groupsByPhase) {
+        for (Map.Entry<FeatureRenderPhase<?>, ? extends List<?>> entry : groupsByPhase.entrySet()) {
+            if (!entry.getValue().isEmpty() && !isVanillaPhase(storage, entry.getKey()))
+                return true;
+        }
+        return false;
+    }
+
+    private static boolean isVanillaPhase(SubmitNodeStorage storage, FeatureRenderPhase<?> phase) {
+        try {
+            for (SubmitNodeCollection collection : storage.getSubmitsPerOrder().values()) {
+                for (Field field : VANILLA_PHASES) {
+                    if (field.get(collection) == phase)
+                        return true;
+                }
+            }
+        } catch (IllegalAccessException e) {
+            return false;
+        }
+        return false;
+    }
+
     private static boolean includeGroup(OutlineScissorGroupAccessor group, FeatureRendererMap renderers) {
         FeatureRenderer<?> renderer = renderers.getOrThrow(group.polydium$featureType());
         if (!(renderer instanceof RenderTypeFeatureRenderer<?> typed) || !PLAIN_EXECUTION.get(renderer.getClass()))
@@ -344,7 +377,11 @@ public final class OutlineScissor {
     private static boolean includeDraw(StagedVertexBuffer.Draw draw, PreparedRenderType type) {
         if (draw.isEmpty())
             return true;
-        RenderPipeline pipeline = type.pipeline();
+        //? if >= 26.4 {
+        RenderPipeline pipeline = type.pipelineProvider().apply(null);
+        //?} else {
+        /*RenderPipeline pipeline = type.pipeline();
+        *///?}
         if (pipeline != RenderPipelines.OUTLINE_CULL && pipeline != RenderPipelines.OUTLINE_NO_CULL)
             return false;
 

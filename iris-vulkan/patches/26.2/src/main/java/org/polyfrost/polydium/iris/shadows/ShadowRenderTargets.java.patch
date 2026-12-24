@@ -1,0 +1,30 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowRenderTargets.java b/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowRenderTargets.java
+--- a/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowRenderTargets.java
++++ b/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowRenderTargets.java
+@@ -2,14 +2,13 @@ package org.polyfrost.polydium.iris.shadows;
+ 
+ import com.google.common.collect.ImmutableSet;
+ import com.mojang.blaze3d.systems.RenderSystem;
+-import com.mojang.renderpearl.api.GpuFormat;
+-import com.mojang.renderpearl.api.textures.GpuTexture;
+-import com.mojang.renderpearl.api.textures.GpuTextureView;
++import com.mojang.blaze3d.GpuFormat;
++import com.mojang.blaze3d.textures.GpuTexture;
++import com.mojang.blaze3d.textures.GpuTextureView;
+ import it.unimi.dsi.fastutil.ints.IntArrayList;
+ import it.unimi.dsi.fastutil.ints.IntList;
+ import org.polyfrost.polydium.iris.Iris;
+ import org.polyfrost.polydium.iris.features.FeatureFlags;
+-import org.polyfrost.polydium.iris.gl.IrisLimits;
+ import org.polyfrost.polydium.iris.gl.sampler.GlSampler;
+ import org.polyfrost.polydium.iris.gl.texture.InternalTextureFormat;
+ import org.polyfrost.polydium.iris.pipeline.WorldRenderingPipeline;
+@@ -119,7 +118,7 @@ public class ShadowRenderTargets {
+ 	}
+ 
+ 	public int maxDrawBuffers() {
+-		return IrisLimits.maxColorAttachments();
++		return RenderSystem.getDevice().getDeviceInfo().limits().maxColorAttachments();
+ 	}
+ 
+ 	public GpuTextureView getDepthTextureView(int index) {

@@ -8,19 +8,20 @@ import org.polyfrost.polydium.client.perf.gpuprofile.GpuProfiler;
 import java.util.OptionalInt;
 import java.util.OptionalLong;
 import org.polyfrost.polydium.vulkan.compat.RenderArea;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.buffers.GpuFence;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
+import com.mojang.renderpearl.api.commands.GpuFence;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.CommandEncoderBackend;
 import com.mojang.blaze3d.systems.GpuQuery;
+import org.polyfrost.polydium.vulkan.compat.GpuFormat;
 import org.polyfrost.polydium.vulkan.compat.GpuQueryPool;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderPassBackend;
+import com.mojang.renderpearl.api.commands.RenderPass;
+import com.mojang.renderpearl.backend.api.RenderPassBackend;
 import org.polyfrost.polydium.vulkan.compat.RenderPassDescriptor;
 import org.polyfrost.polydium.vulkan.compat.TransientMemory;
-import com.mojang.blaze3d.textures.GpuTexture;
-import com.mojang.blaze3d.textures.GpuTextureView;
+import com.mojang.renderpearl.api.textures.GpuTexture;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import org.polyfrost.polydium.vulkan.checkpoints.CheckpointExtension;
 import java.nio.ByteBuffer;
 import java.nio.LongBuffer;
@@ -562,9 +563,10 @@ public class VulkanCommandEncoder implements CommandEncoderBackend, Destroyable 
 
   private long unusedAttachment(final GpuTexture like, final int width, final int height) {
     GpuTexture texture = this.unusedTexture;
-    if (texture == null || texture.getFormat() != like.getFormat() || texture.getWidth(0) != width || texture.getHeight(0) != height) {
+    GpuFormat format = ((VulkanGpuTexture) like).gpuFormat();
+    if (texture == null || ((VulkanGpuTexture) texture).gpuFormat() != format || texture.getWidth(0) != width || texture.getHeight(0) != height) {
       this.releaseUnusedAttachment();
-      texture = this.device.createTexture("Unused color attachment", GpuTexture.USAGE_RENDER_ATTACHMENT, like.getFormat(), width, height, 1, 1);
+      texture = this.device.createTexture(() -> "Unused color attachment", GpuTexture.USAGE_RENDER_ATTACHMENT, format, width, height, 1, 1);
       this.unusedTexture = texture;
       this.unusedView = this.device.createTextureView(texture);
     }

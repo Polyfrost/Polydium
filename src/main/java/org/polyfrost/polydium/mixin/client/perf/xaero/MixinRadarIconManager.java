@@ -1,7 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.xaero;
 
 //? if xaerominimap {
-import com.llamalad7.mixinextras.sugar.Local;
+/*import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.world.entity.Entity;
 import org.polyfrost.polydium.compat.XaeroRadarIconCache;
 import org.spongepowered.asm.mixin.Mixin;
@@ -36,4 +36,4 @@ public class MixinRadarIconManager {
         polydium$icons.clear();
     }
 }
-//?}
+*///?}

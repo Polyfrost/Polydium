@@ -1,0 +1,14 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinCamera.java b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinCamera.java
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinCamera.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinCamera.java
+@@ -23,8 +23,7 @@ public class MixinCamera {
+ 		} else {
+ 			frustum = original.call(modelViewMatrix, projectionMatrixForCulling);
+ 		}
+-
++		
+ 		return frustum;
+-	}
+-
++   }
+ }

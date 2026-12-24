@@ -2,10 +2,11 @@ package org.polyfrost.polydium.vulkan.glsl;
 
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.preprocessor.GlslPreprocessor;
-import com.mojang.blaze3d.shaders.ShaderType;
+import com.mojang.renderpearl.api.pipeline.ShaderType;
 import net.minecraft.client.renderer.ShaderDefines;
 import org.lwjgl.system.MemoryUtil;
 import org.lwjgl.util.shaderc.Shaderc;
+import org.polyfrost.polydium.client.ReservedWordRetry;
 import org.polyfrost.polydium.client.perf.SpirvCache;
 import org.polyfrost.polydium.vulkan.VulkanBindGroupLayout;
 import org.polyfrost.polydium.vulkan.VulkanConst;
@@ -74,8 +75,14 @@ public class GlslCompiler implements AutoCloseable {
     }
 
     public IntermediaryShaderModule createIntermediary(final String filename, String source, final ShaderType type) throws ShaderCompileException {
-        source = GlslPreprocessor.injectDefines(GlslRelaxer.relax(source), this.globalDefines);
         boolean vertex = type == ShaderType.VERTEX;
+        source = GlslRelaxer.relax(source);
+        //? if < 26.1 {
+        /*if (vertex) {
+            source = GlslDepthRemap.glToVulkanDepth(source);
+        }
+        *///?}
+        source = GlslPreprocessor.injectDefines(source, this.globalDefines);
         Path cacheFile = SpirvCache.file(filename, source, type);
         ByteBuffer cached = cacheFile == null ? null : SpirvCache.read(cacheFile);
         if (cached != null) {
@@ -89,7 +96,7 @@ public class GlslCompiler implements AutoCloseable {
         ByteBuffer sourceBuffer = MemoryUtil.memUTF8(source, false);
         ByteBuffer filenameBuffer = MemoryUtil.memUTF8(filename);
         ByteBuffer entrypointBuffer = MemoryUtil.memUTF8("main");
-        long result = Shaderc.shaderc_compile_into_spv(this.shaderCompiler, sourceBuffer, shaderType, filenameBuffer, entrypointBuffer, this.shaderOptions);
+        long result = ReservedWordRetry.compile(this.shaderOptions, options -> Shaderc.shaderc_compile_into_spv(this.shaderCompiler, sourceBuffer, shaderType, filenameBuffer, entrypointBuffer, options));
 
         IntermediaryShaderModule var13;
         try {
