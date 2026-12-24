@@ -138,6 +138,8 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             Map.entry("FenceBatch", new String[]{"vulkanmod"}),
             Map.entry("ImmediateDrawRing", new String[]{"vulkanmod"}),
             Map.entry("OutlineScissor", new String[]{"vulkanmod"}),
+            // VulkanMod overwrites RenderType.draw, where the capture redirects vanilla's glint draws
+            Map.entry("GuiItemGlintCapture", new String[]{"vulkanmod"}),
             Map.entry("SinglePassTextShadow", new String[]{"caxton"}),
             Map.entry("VulkanBackendList", new String[]{"vulkanmod", "modernui", "longview", "photonics", "physicsmod"}),
             Map.entry("GraphicsApiOption", new String[]{"vulkanmod", "modernui", "longview", "photonics", "physicsmod"}),
@@ -158,6 +160,9 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
     private static final String[] OPT_IN = {"UnfocusedFullscreenThrottle"};
 
     private static boolean sodiumVulkanWarned;
+
+    /** How many of the two GuiItemGlintCapture mixins and MixinDefaultTextureMatrix, which removes the captured scroll, were applied. */
+    public static volatile int glintCaptureMixins;
 
     //? if >= 1.21.11 && < 26.2 {
     /*public static final boolean SODIUM_BLOCKS_VULKAN = !SODIUM_VERSION.isEmpty() && !SODIUM_V08 && !SODIUM_PERF;
@@ -843,6 +848,9 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
+        if (mixinClassName.contains("GuiItemGlintCapture") || mixinClassName.endsWith(".MixinDefaultTextureMatrix"))
+            glintCaptureMixins++;
+
         if (mixinClassName.startsWith(SODIUM_PERF_PACKAGE))
             prefixSodiumWriterCalls(targetClass, sodiumWriterMethods());
 

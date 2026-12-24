@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.At;
 public class MixinGuiItemBakeSpecialModel {
     @WrapWithCondition(method = "update", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/item/ItemStackRenderState;setAnimated()V"))
     private boolean polydium$foil(ItemStackRenderState output) {
-        ((GuiItemBake.Access) output).polydium$bake(GuiItemBake.FOIL | GuiItemBake.SPRITE);
+        ((GuiItemBake.Access) output).polydium$bake(GuiItemBake.FOIL);
         return false;
     }
 }

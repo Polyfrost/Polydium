@@ -21,7 +21,7 @@ public class MixinGuiItemBakeModel {
     private ItemStackRenderState.FoilType polydium$bakeFoil(ItemStackRenderState.FoilType type, @Local(argsOnly = true) ItemStackRenderState output) {
         GuiItemBake.Access access = (GuiItemBake.Access) output;
         boolean overlaid = (access.polydium$baked() & GuiItemBake.GLINT) != 0;
-        // Block-lit models are 3D, which keep vanilla's foil
+        // Block-lit models are 3D, so their foil comes from vanilla's glint draw instead of the flat overlay
         if (!GuiItemBake.glint(type) || this.properties.usesBlockLight()) {
             access.polydium$bake(GuiItemBake.FOIL);
             return type;

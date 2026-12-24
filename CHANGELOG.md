@@ -1,5 +1,6 @@
 ## Unreleased
 - Faster rendering of many mobs on Minecraft 26.2 and newer: their models stay on the GPU, and only one small matrix per body part is sent each frame
+- Faster GUI rendering with enchanted shields, heads, tridents and 3D block items in the hotbar and inventory on Minecraft 1.21.11, 26.1 and 26.2
 - Improved FPS on macOS with OpenGL when GLA is installed
 - Fixed invisible text and player names with resource packs that have outdated core shaders on Minecraft 1.21.11, 26.1 and 26.2
 - Faster distant terrain on the GPU with Sodium and RGSS texture filtering on Minecraft 1.21.11 and newer

@@ -74,6 +74,19 @@ public final class GuiItemBake {
         return preparing && (((Access) state).polydium$baked() & (GLINT | FOIL)) == GLINT && !state.isAnimated();
     }
 
+    /** Foil that {@link GuiItemGlint} captures into the slot's glint UVs and draws on top. */
+    public static boolean foilOverlay(ItemStackRenderState state) {
+        return preparing && state instanceof TrackingItemStackRenderState item && foilCaptured(item, ((Access) state).polydium$baked()) && !state.isAnimated();
+    }
+
+    private static boolean foilCaptured(TrackingItemStackRenderState item, int reasons) {
+        //? if >= 1.21.11 && < 26.3 {
+        /*return (reasons & FOIL) != 0 && GLINT_MIXINS && PolydiumToggles.guiItemGlint
+            && PolydiumMixinPlugin.glintCaptureMixins == 3 && GuiItemGlint.capturable(item.getModelIdentity());
+        *///?} else
+        return false;
+    }
+
     //? if >= 26.1 {
     public static DynamicAtlasAllocator.SlotState refresh(DynamicAtlasAllocator.SlotState state, DynamicAtlasAllocator.Slot slot, TrackingItemStackRenderState item) {
         long stamp = stamp(item);
@@ -124,7 +137,7 @@ public final class GuiItemBake {
             return 0L;
         }
         long time = (reasons & SPRITE) != 0 ? textureTick : 0L;
-        long frame = (reasons & FOIL) != 0 ? glintFrame : 0L;
+        long frame = (reasons & FOIL) != 0 && !foilCaptured(item, reasons) ? glintFrame : 0L;
         return (time + frame) << 3 | reasons;
     }
 }
