@@ -355,6 +355,31 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         return false;
     }
 
+    // What these mixins shadow: a missing @Shadow member would crash the game, whatever require says
+    public static final String[] ETF_IDLE_MOUNT_MEMBERS = {"static stateStack Ljava/util/Deque;", "static renderLayerModifyStack Ljava/util/Deque;", "static currentModelPartDepth I"};
+    public static final String[] EMPTY_LOOKUP_MEMBERS = {"getLastEntryCount ()I"};
+
+    private static boolean targetHas(String targetClassName, String mixinClassName, String[] members) {
+        try {
+            if (hasMembers(xaeroNode(targetClassName), members))
+                return true;
+        } catch (Exception ignored) {
+        }
+
+        LoggerFactory.getLogger("polydium/perf").debug("{} stands down: {} has changed", mixinClassName, targetClassName);
+        return false;
+    }
+
+    /** Whether the class itself declares every one of these, each written as "[static ]name descriptor". */
+    public static boolean hasMembers(ClassNode target, String... members) {
+        Set<String> declared = new HashSet<>();
+        for (FieldNode field : target.fields)
+            declared.add(((field.access & Opcodes.ACC_STATIC) != 0 ? "static " : "") + field.name + " " + field.desc);
+        for (MethodNode method : target.methods)
+            declared.add(((method.access & Opcodes.ACC_STATIC) != 0 ? "static " : "") + method.name + " " + method.desc);
+        return declared.containsAll(Arrays.asList(members));
+    }
+
     private static boolean xaeroCompatible(String targetClassName, String mixinClassName) {
         boolean worldMap = mixinClassName.endsWith(".MixinMapProcessor");
         if (worldMap ? !Mods.loaded("xaeroworldmap") : !Mods.loaded("xaerominimap") && !Mods.loaded("xaerominimapfair")) return false;
@@ -498,6 +523,12 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             return false;
 
         if (mixinClassName.endsWith(".MixinDynamicLightOptimisticRead") && !Mods.loaded("lambdynlights"))
+            return false;
+
+        if (mixinClassName.endsWith(".MixinEtfIdleMount") && !targetHas(targetClassName, mixinClassName, ETF_IDLE_MOUNT_MEMBERS))
+            return false;
+
+        if (mixinClassName.endsWith(".MixinDynamicLightEmptyLookup") && (!Mods.loaded("lambdynlights") || !targetHas(targetClassName, mixinClassName, EMPTY_LOOKUP_MEMBERS)))
             return false;
 
         if (mixinClassName.endsWith(".MixinLightSourceSetRemove") && !Mods.loaded("lambdynlights"))

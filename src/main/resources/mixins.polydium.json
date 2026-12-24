@@ -200,6 +200,7 @@
     //? if >= 26.2
     "client.perf.MixinRenderTypeEquality",
     "client.perf.MixinSoundListenerThrottle",
+    "client.perf.MixinAngleWrapFastPath",
     //? if >= 1.21.10
     "client.perf.MixinSubmitCollectionReuse",
     //? if >= 1.21.10
@@ -210,6 +211,8 @@
     "client.perf.MixinEtfSubmitDataPool",
     //? if >= 1.21.10
     "client.perf.etf.MixinEtfSubmitDataMap",
+    //? if >= 1.21.10
+    "client.perf.etf.MixinEtfIdleMount",
     "client.perf.emf.MixinEmfTypeStringCache",
     //? if >= 1.21.2
     "client.perf.MixinTransitionRefHolder",
@@ -1130,6 +1133,7 @@
     "client.perf.ixeris.MixinIxerisSdlEventReuse",
     "client.perf.gammautils.MixinGammaOptionGate",
     "client.perf.lambdynlights.MixinDynamicLightOptimisticRead",
+    "client.perf.lambdynlights.MixinDynamicLightEmptyLookup",
     "client.perf.lambdynlights.MixinLightSourceSetRemove",
     "client.perf.lambdynlights.MixinLightEntryPosition",
     "client.perf.cullfewerleaves.MixinLeafCullScratchPos",
