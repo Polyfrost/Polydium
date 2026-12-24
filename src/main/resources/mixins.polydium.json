@@ -1246,6 +1246,8 @@
     //? if >= 1.21.11
     "client.fix.MixinFontObfuscatedShaking",
     "client.MixinAlertScreen",
+    //? if >= 1.21.11
+    "client.MixinChatComponentRenderThread",
     "client.MixinCommandSuggestionsRenderThread"
   ]
 }

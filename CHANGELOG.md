@@ -8,6 +8,7 @@
 - Faster rendering with thousands of particles on screen on Minecraft 1.21.11 and newer
 - Fixed a crash on startup when Fabric API's Indigo config file is corrupted: it is reset, and a copy of the broken file is kept next to it
 - Fixed a crash when joining a world with Immersive Portals and Sodium installed, on OpenGL
+- Fixed a crash on Vulkan on Minecraft 1.21.11 and newer when a mod adds a chat message from another thread, such as Simple Voice Chat when it can't open a microphone
 
 ## 1.5.0
 - Added support for Iris shader packs on Vulkan on Minecraft 1.21.11, 26.1 and 26.2 (needs Iris installed)
