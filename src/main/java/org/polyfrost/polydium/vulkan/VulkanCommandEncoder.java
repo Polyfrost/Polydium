@@ -663,56 +663,53 @@ public class VulkanCommandEncoder implements CommandEncoderBackend, Destroyable 
     final int regionWidth,
     final int regionHeight
   ) {
-    try (
-      GpuTextureView colorTextureView = this.device.createTextureView(colorTexture, 0, 1);
-      GpuTextureView depthTextureView = this.device.createTextureView(depthTexture, 0, 1);
-    ) {
-      MemoryStack stack = MemoryStack.stackPush();
+    GpuTextureView colorTextureView = ((VulkanGpuTexture)colorTexture).attachmentView();
+    GpuTextureView depthTextureView = ((VulkanGpuTexture)depthTexture).attachmentView();
+    MemoryStack stack = MemoryStack.stackPush();
 
-      try {
-        this.createRenderPass(
-          RenderPassDescriptor.create(() -> "ClearColorDepthTextures")
-            .withColorAttachment(colorTextureView)
-            .withDepthAttachment(depthTextureView)
-            .withRenderArea(new RenderArea(0, 0, colorTexture.getWidth(0), colorTexture.getHeight(0)))
-        );
+    try {
+      this.createRenderPass(
+        RenderPassDescriptor.create(() -> "ClearColorDepthTextures")
+          .withColorAttachment(colorTextureView)
+          .withDepthAttachment(depthTextureView)
+          .withRenderArea(new RenderArea(0, 0, colorTexture.getWidth(0), colorTexture.getHeight(0)))
+      );
 
-        assert this.currentRenderPass != null;
+      assert this.currentRenderPass != null;
 
-        org.lwjgl.vulkan.VkClearRect.Buffer rects = VkClearRect.calloc(1, stack);
-        rects.baseArrayLayer(0);
-        rects.layerCount(1);
-        rects.rect().offset().set(regionX, regionY);
-        rects.rect().extent().set(regionWidth, regionHeight);
-        org.lwjgl.vulkan.VkClearAttachment.Buffer attachments = VkClearAttachment.calloc(2, stack);
-        VkClearValue colorClearValue = VkClearValue.calloc(stack);
-        VulkanUtils.putArgb(colorClearValue.color(), clearColor);
-        attachments.aspectMask(1);
-        attachments.clearValue(colorClearValue);
-        VkClearValue depthClearValue = VkClearValue.calloc(stack);
-        VkClearDepthStencilValue clearValue = depthClearValue.depthStencil();
-        clearValue.depth((float)clearDepth);
-        attachments.position(1);
-        attachments.aspectMask(2);
-        attachments.clearValue(depthClearValue);
-        attachments.position(0);
-        VK12.vkCmdClearAttachments(this.commandBuffer(), attachments, rects);
-        this.submitRenderPass();
-      } catch (Throwable var21) {
-        if (stack != null) {
-          try {
-            stack.close();
-          } catch (Throwable var20) {
-            var21.addSuppressed(var20);
-          }
-        }
-
-        throw var21;
-      }
-
+      org.lwjgl.vulkan.VkClearRect.Buffer rects = VkClearRect.calloc(1, stack);
+      rects.baseArrayLayer(0);
+      rects.layerCount(1);
+      rects.rect().offset().set(regionX, regionY);
+      rects.rect().extent().set(regionWidth, regionHeight);
+      org.lwjgl.vulkan.VkClearAttachment.Buffer attachments = VkClearAttachment.calloc(2, stack);
+      VkClearValue colorClearValue = VkClearValue.calloc(stack);
+      VulkanUtils.putArgb(colorClearValue.color(), clearColor);
+      attachments.aspectMask(1);
+      attachments.clearValue(colorClearValue);
+      VkClearValue depthClearValue = VkClearValue.calloc(stack);
+      VkClearDepthStencilValue clearValue = depthClearValue.depthStencil();
+      clearValue.depth((float)clearDepth);
+      attachments.position(1);
+      attachments.aspectMask(2);
+      attachments.clearValue(depthClearValue);
+      attachments.position(0);
+      VK12.vkCmdClearAttachments(this.commandBuffer(), attachments, rects);
+      this.submitRenderPass();
+    } catch (Throwable var21) {
       if (stack != null) {
-        stack.close();
+        try {
+          stack.close();
+        } catch (Throwable var20) {
+          var21.addSuppressed(var20);
+        }
       }
+
+      throw var21;
+    }
+
+    if (stack != null) {
+      stack.close();
     }
   }
 

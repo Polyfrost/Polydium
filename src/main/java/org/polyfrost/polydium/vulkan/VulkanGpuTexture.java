@@ -22,6 +22,7 @@ public class VulkanGpuTexture extends GpuTexture implements Destroyable {
   private boolean closed = false;
   private int views = 0;
   private final GpuFormat gpuFormat;
+  private VulkanGpuTextureView attachmentView;
 
   public VulkanGpuTexture(
     final VulkanDevice device,
@@ -134,6 +135,11 @@ public class VulkanGpuTexture extends GpuTexture implements Destroyable {
   public void close() {
     if (!this.closed) {
       this.closed = true;
+      if (this.attachmentView != null) {
+        this.attachmentView.close();
+        this.attachmentView = null;
+      }
+
       this.removeViews();
     }
   }
@@ -141,6 +147,18 @@ public class VulkanGpuTexture extends GpuTexture implements Destroyable {
   @Override
   public boolean isClosed() {
     return this.closed;
+  }
+
+  public VulkanGpuTextureView attachmentView() {
+    if (this.closed) {
+      throw new IllegalStateException("Texture is closed");
+    }
+
+    if (this.attachmentView == null) {
+      this.attachmentView = new VulkanGpuTextureView(this.device, this, 0, 1);
+    }
+
+    return this.attachmentView;
   }
 
   public int views() {

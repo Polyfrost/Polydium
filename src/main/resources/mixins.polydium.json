@@ -553,6 +553,10 @@
     //"client.perf.vulkan.MixinVulkanPortabilityTriangleFans",
     //? if >= 26.2
     "client.perf.vulkan.MixinVulkanTexelViewCache",
+    //? if >= 26.2 && < 26.4
+    //"client.perf.vulkan.MixinVulkanClearViewCache",
+    //? if >= 26.2 && < 26.4
+    //"client.perf.vulkan.MixinVulkanRegionClearView",
     "client.perf.MixinSodiumExtraFrameCounter",
     "client.perf.MixinFpsLimitOptions",
     //? if >= 1.21.10
