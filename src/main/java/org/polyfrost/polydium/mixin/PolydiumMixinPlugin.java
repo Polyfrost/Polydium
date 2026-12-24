@@ -22,6 +22,7 @@ import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.TryCatchBlockNode;
 import org.objectweb.asm.tree.TypeInsnNode;
 import org.objectweb.asm.tree.VarInsnNode;
+import com.bawnorton.mixinsquared.adjuster.MixinAnnotationAdjusterRegistrar;
 import com.llamalad7.mixinextras.utils.MixinInternals;
 import org.spongepowered.asm.mixin.MixinEnvironment;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
@@ -638,6 +639,9 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.contains(".compat.cwb.") && !Mods.loaded("cwb"))
             return false;
 
+        if (mixinClassName.contains(".compat.krypton.") && !kryptonE4mcConflict())
+            return false;
+
         if (mixinClassName.contains(".compat.optigui.") && (!Mods.loaded("optigui") || !optiGuiIniFilterMatches(targetClassName)))
             return false;
 
@@ -731,9 +735,20 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         return !SODIUM_08 || !SODIUM_09_ONLY.contains(mixinClassName);
     }
 
+    private static boolean kryptonE4mcConflict() {
+        return Mods.loaded("e4mc") && Mods.loadedBefore("krypton", "0.3.3");
+    }
+
     @Override
     public void onLoad(String mixinPackage) {
         LunarGuard.check();
+        // e4mc and Krypton before 0.3.3 both redirect Crypt.getCipher in handleKey, so the second fails to apply and
+        // every login crashes. Krypton's redirect covers e4mc's case once it skips null keys (MixinKryptonNullSessionKey).
+        //? if < 26.4 {
+        /*if (kryptonE4mcConflict())
+            MixinAnnotationAdjusterRegistrar.register((targets, mixin, handler, annotation) ->
+                mixin.replace('/', '.').equals("link.e4mc.mixin.ServerLoginPacketListenerImplMixin") && handler.name.equals("getCipher") ? null : annotation);
+        *///?}
         MixinInternals.registerExtension(new StartupProtection());
         //? if >= 1.21.11 {
         new EarlyVulkanPreLaunch().beforeMixinSelection();

@@ -1138,6 +1138,8 @@
     "client.compat.flashback.MixinReplayMissingTags",
     //? if >= 26.2 && < 26.4
     //"client.compat.flashback.MixinFlashbackEmptyScissor",
+    //? if < 26.4
+    //"client.compat.krypton.MixinKryptonNullSessionKey",
     //? if >= 26.2
     "client.compat.gnetum.MixinGnetumHandDepth",
     "client.compat.indigo.MixinIndigoMalformedConfig",
