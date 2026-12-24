@@ -1,0 +1,19 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/VulkanDeviceAccessor.java b/src/main/java/org/polyfrost/polydium/iris/mixin/VulkanDeviceAccessor.java
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/VulkanDeviceAccessor.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/VulkanDeviceAccessor.java
+@@ -1,12 +1,9 @@
+ package org.polyfrost.polydium.iris.mixin;
+ 
+-import com.mojang.renderpearl.backend.vulkan.VulkanDevice;
+-import com.mojang.renderpearl.backend.vulkan.init.FeatureSet;
++import com.mojang.blaze3d.vulkan.VulkanDevice;
++import org.polyfrost.polydium.iris.vulkan.compat.VulkanEnabledFeatures;
+ import org.spongepowered.asm.mixin.Mixin;
+-import org.spongepowered.asm.mixin.gen.Accessor;
+ 
+ @Mixin(VulkanDevice.class)
+-public interface VulkanDeviceAccessor {
+-	@Accessor("enabledFeatures")
+-	FeatureSet iris$getEnabledFeatures();
++public interface VulkanDeviceAccessor extends VulkanEnabledFeatures {
+ }

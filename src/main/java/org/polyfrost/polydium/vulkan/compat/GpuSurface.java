@@ -36,6 +36,14 @@ public class GpuSurface implements AutoCloseable {
     }
   }
 
+  public void releaseSwapchain() {
+    if (this.hasImageAcquired) {
+      throw new IllegalStateException("Cannot release a surface while it is acquired");
+    } else {
+      this.backend.releaseSwapchain();
+    }
+  }
+
   public Optional<GpuSurface.Configuration> currentConfiguration() {
     return this.currentConfiguration;
   }

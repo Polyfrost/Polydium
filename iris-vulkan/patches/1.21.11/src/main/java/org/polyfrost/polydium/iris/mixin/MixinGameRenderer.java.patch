@@ -1,0 +1,37 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinGameRenderer.java b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinGameRenderer.java
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinGameRenderer.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinGameRenderer.java
+@@ -8,14 +8,14 @@ import org.polyfrost.polydium.iris.gui.screen.ShaderPackScreen;
+ import org.polyfrost.polydium.iris.pipeline.WorldRenderingPipeline;
+ import org.polyfrost.polydium.iris.uniforms.CapturedRenderingState;
+ import org.polyfrost.polydium.iris.uniforms.SystemTimeUniforms;
++import net.minecraft.util.Util;
+ import net.minecraft.client.DeltaTracker;
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.player.LocalPlayer;
+ import net.minecraft.client.renderer.GameRenderer;
+ import net.minecraft.client.renderer.ItemInHandRenderer;
+ import net.minecraft.client.renderer.SubmitNodeCollector;
+-import net.minecraft.client.resources.model.ModelManager;
+-import net.minecraft.util.Util;
++import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+ import org.spongepowered.asm.mixin.Final;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.Shadow;
+@@ -41,14 +41,14 @@ public class MixinGameRenderer {
+ 	}
+ 
+ 	@Inject(method = "<init>", at = @At("TAIL"))
+-	private void iris$logSystem(Minecraft minecraft, ItemInHandRenderer itemInHandRenderer, RenderBuffers renderBuffers, ModelManager modelManager, CallbackInfo ci) {
++	private void iris$logSystem(Minecraft minecraft, ItemInHandRenderer itemInHandRenderer, RenderBuffers renderBuffers, BlockRenderDispatcher blockRenderDispatcher, CallbackInfo ci) {
+ 		Iris.logger.info("Hardware information:");
+ 		Iris.logger.info("CPU: " + GLX._getCpuInfo());
+ 		Iris.logger.info("GPU: " + RenderSystem.getDevice().getRenderer() + " (" + RenderSystem.getDevice().getBackendName() + " " + RenderSystem.getDevice().getVersion() + ")");
+ 		Iris.logger.info("OS: " + System.getProperty("os.name") + " (" + System.getProperty("os.version") + ")");
+ 	}
+ 
+-	@ModifyArg(method = "render", index = 5, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GlobalSettingsUniform;update(IIDJLnet/minecraft/client/DeltaTracker;ILnet/minecraft/world/phys/Vec3;Z)V"))
++	@ModifyArg(method = "render", index = 5, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GlobalSettingsUniform;update(IIDJLnet/minecraft/client/DeltaTracker;ILnet/minecraft/client/Camera;Z)V"))
+ 	private int iris$modifyBlur(int blurRadius) {
+ 		if (this.minecraft.screen instanceof ShaderPackScreen sps) {
+ 			// TODO 1.21.6

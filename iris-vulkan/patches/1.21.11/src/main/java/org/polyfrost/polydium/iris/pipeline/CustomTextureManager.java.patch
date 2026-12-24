@@ -1,0 +1,12 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/CustomTextureManager.java b/src/main/java/org/polyfrost/polydium/iris/pipeline/CustomTextureManager.java
+--- a/src/main/java/org/polyfrost/polydium/iris/pipeline/CustomTextureManager.java
++++ b/src/main/java/org/polyfrost/polydium/iris/pipeline/CustomTextureManager.java
+@@ -98,7 +98,7 @@ public class CustomTextureManager {
+ 			return texture;
+ 		} else if (textureData instanceof CustomTextureData.LightmapMarker) {
+ 
+-			return new TextureWrapper(() -> Minecraft.getInstance().gameRenderer.levelLightmap(), TextureType.TEXTURE_2D);
++			return new TextureWrapper(() -> Minecraft.getInstance().gameRenderer.lightTexture().getTextureView(), TextureType.TEXTURE_2D);
+ 		} else if (textureData instanceof CustomTextureData.RawData1D rawData1D) {
+ 			RawTexture texture = new RawTexture(TextureType.TEXTURE_1D, rawData1D.getSizeX(), 0, 0, rawData1D.getInternalFormat(),
+ 				rawData1D.getPixelFormat(), rawData1D.getPixelType(), rawData1D.getContent(), rawData1D.getFilteringData());

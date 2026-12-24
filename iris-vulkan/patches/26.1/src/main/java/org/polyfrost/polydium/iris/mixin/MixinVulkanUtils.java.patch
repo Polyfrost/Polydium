@@ -1,0 +1,25 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanUtils.java b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanUtils.java
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanUtils.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanUtils.java
+@@ -1,9 +1,9 @@
+ package org.polyfrost.polydium.iris.mixin;
+ 
+-import com.mojang.blaze3d.vulkan.VulkanDevice;
+-import com.mojang.blaze3d.vulkan.VulkanUtils;
++import org.lwjgl.vulkan.VK10;
+ import org.polyfrost.polydium.iris.vulkan.IrisVKProtection;
+-import org.lwjgl.vulkan.VK13;
++import org.polyfrost.polydium.vulkan.VulkanDevice;
++import org.polyfrost.polydium.vulkan.VulkanUtils;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.injection.At;
+ import org.spongepowered.asm.mixin.injection.Inject;
+@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+ public class MixinVulkanUtils {
+ 	@Inject(method = "crashIfFailure", at = @At("HEAD"))
+ 	private static void iris$catchVKCrash(VulkanDevice device, int result, String message, CallbackInfo ci) {
+-		if (result == VK13.VK_ERROR_DEVICE_LOST) {
++		if (result == VK10.VK_ERROR_DEVICE_LOST) {
+ 			IrisVKProtection.onVKCrash();
+ 		}
+ 	}

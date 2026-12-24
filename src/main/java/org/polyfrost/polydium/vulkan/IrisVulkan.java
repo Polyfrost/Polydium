@@ -15,7 +15,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 import java.lang.reflect.Field;
-import java.lang.reflect.Proxy;
 
 public final class IrisVulkan {
     private static KeyMapping shaderpackScreenKeybind;
@@ -24,7 +23,7 @@ public final class IrisVulkan {
     }
 
     public static void init() {
-        if (!IrisVulkanGate.applied)
+        if (!IrisVulkanGate.placeholder())
             return;
         shaderpackScreenKeybind = /*? if >= 26.1 {*/KeyMappingHelper.registerKeyMapping/*?} else {*//*KeyBindingHelper.registerKeyBinding*//*?}*/(new KeyMapping("iris.keybind.shaderPackSelection", InputConstants.Type.KEYSYM, 73,
                 irisKeybindCategory()));
@@ -60,20 +59,9 @@ public final class IrisVulkan {
                 Component.literal("Switch"), Component.literal("Return"));
     }
 
-    public static Object modMenuFactory(ClassLoader loader) throws ClassNotFoundException {
-        Class<?> factory = Class.forName("com.terraformersmc.modmenu.api.ConfigScreenFactory", false, loader);
-        return Proxy.newProxyInstance(loader, new Class<?>[]{factory}, (proxy, method, args) -> switch (method.getName()) {
-            case "create" -> placeholder((Screen) args[0]);
-            case "hashCode" -> System.identityHashCode(proxy);
-            case "equals" -> proxy == args[0];
-            case "toString" -> "IrisVulkan placeholder factory";
-            default -> throw new UnsupportedOperationException(method.getName());
-        });
-    }
-
     public static void selectGraphicsApi(GraphicsApi value) {
         Minecraft mc = Minecraft.getInstance();
-        if (IrisVulkanGate.applied || VulkanActive.active || value != GraphicsApi.VULKAN || !FabricLoader.getInstance().isModLoaded("iris")) {
+        if (IrisVulkanGate.applied || VulkanActive.active || IrisVulkanGate.PORT || value != GraphicsApi.VULKAN || !FabricLoader.getInstance().isModLoaded("iris")) {
             GraphicsApi.OPTION.set(value);
             return;
         }

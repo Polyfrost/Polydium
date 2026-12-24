@@ -88,6 +88,8 @@ public final class VulkanDeferral {
     private RenderPassDescriptor openDescriptor;
     private boolean openPassContinued;
     private boolean openPassSampledAttachment;
+    private boolean endingSuspendedPass;
+    private boolean releasingLayouts;
     private final Reference2IntOpenHashMap<GpuTexture> layouts = new Reference2IntOpenHashMap<>();
 
     public interface Host {
@@ -109,6 +111,12 @@ public final class VulkanDeferral {
 
         void polydium$sampled(GpuTextureView view);
 
+        void polydium$endSuspendedPass();
+
+        void polydium$forgetOpenPass();
+
+        void polydium$submitRenderPass();
+
         //? if < 26.4 {
         /*boolean polydium$dynamicRendering();
 
@@ -129,9 +137,13 @@ public final class VulkanDeferral {
     }
 
     public void flushBeforeCommand() {
+        if (this.endingSuspendedPass || this.releasingLayouts) {
+            return;
+        }
         this.endSuspendedPass();
         if (this.deferDepth == 0) {
             if (!persistLayouts()) {
+                this.releaseLayouts();
                 this.flushClears();
             }
             this.flushBarrier();
@@ -337,9 +349,14 @@ public final class VulkanDeferral {
         }
     }
 
+    // Iris passes do their own barriers and can swap attachments behind our back, so they never take part in suspend/resume
+    public void forgetOpenPass() {
+        this.openDescriptor = null;
+    }
+
     public boolean suspendPass() {
         VulkanRenderPass current = this.host.polydium$currentRenderPass();
-        if (current == null || this.openDescriptor == null) {
+        if (current == null || this.openDescriptor == null || this.endingSuspendedPass) {
             return false;
         }
         if (this.openPassSampledAttachment) {
@@ -615,7 +632,6 @@ public final class VulkanDeferral {
         *///?}
     }
 
-    // Attachment-optimal layouts and held clears stay off NVIDIA, which keeps every image in GENERAL.
     private static boolean persistLayouts() {
         //? if >= 26.4 {
         return false;
@@ -627,7 +643,8 @@ public final class VulkanDeferral {
             }
             nvidia = vendor.toLowerCase(Locale.ROOT).contains("nvidia") ? 1 : -1;
         }
-        return nvidia < 0;
+        // Iris passes and raw commands expect every image in GENERAL
+        return nvidia < 0 && !IrisShaders.buildingPipeline && !IrisShaders.packInUse();
         *///?}
     }
 
@@ -672,13 +689,37 @@ public final class VulkanDeferral {
     }
     *///?}
 
+    // Switching a shader pack on leaves layouts behind that were tracked without it
+    private void releaseLayouts() {
+        if (this.layouts.isEmpty()) {
+            return;
+        }
+        VkCommandBuffer commandBuffer;
+        this.releasingLayouts = true;
+        try {
+            commandBuffer = this.host.polydium$commandBuffer();
+        } finally {
+            this.releasingLayouts = false;
+        }
+        this.layouts.reference2IntEntrySet().forEach(entry -> {
+            if (entry.getIntValue() != VK10.VK_IMAGE_LAYOUT_GENERAL && !released(entry.getKey())) {
+                transition(commandBuffer, entry.getKey(), entry.getIntValue(), VK10.VK_IMAGE_LAYOUT_GENERAL);
+            }
+        });
+        this.layouts.clear();
+    }
+
     public void toGeneral(GpuTexture texture, boolean discard) {
-        int current = this.layouts.getInt(texture);
+        if (this.layouts.getInt(texture) == VK10.VK_IMAGE_LAYOUT_GENERAL) {
+            return;
+        }
+        // Fetching the command buffer can flush a clear of this texture or release every layout
+        VkCommandBuffer commandBuffer = this.host.polydium$commandBuffer();
+        int current = this.layouts.removeInt(texture);
         if (current == VK10.VK_IMAGE_LAYOUT_GENERAL) {
             return;
         }
-        this.layouts.removeInt(texture);
-        transition(this.host.polydium$commandBuffer(), texture, discard && !hasStencil(texture) ? VK10.VK_IMAGE_LAYOUT_UNDEFINED : current, VK10.VK_IMAGE_LAYOUT_GENERAL);
+        transition(commandBuffer, texture, discard && !hasStencil(texture) ? VK10.VK_IMAGE_LAYOUT_UNDEFINED : current, VK10.VK_IMAGE_LAYOUT_GENERAL);
     }
 
     private static void transition(VkCommandBuffer commandBuffer, GpuTexture texture, int oldLayout, int newLayout) {
@@ -733,7 +774,7 @@ public final class VulkanDeferral {
         *///?}
     }
 
-    private void endSuspendedPass() {
+    public void endSuspendedPass() {
         VulkanRenderPass pass = this.suspendedPass;
         if (pass == null) {
             return;
@@ -741,14 +782,16 @@ public final class VulkanDeferral {
         if (RenderPassStats.ENABLED) {
             RenderPassStats.split(pass.getLabel());
         }
-        VkCommandBuffer commandBuffer = this.host.polydium$currentCommandBuffer();
         this.suspendedPass = null;
         this.suspendedDescriptor = null;
-        this.endRendering(commandBuffer);
-        this.host.polydium$device().instance().debug().endDebugGroup(commandBuffer);
-        this.host.polydium$checkpointStorage().recordCheckpoint(commandBuffer, CheckpointExtension.CheckpointType.END_RENDER_PASS, pass.getLabel());
-        try (MemoryStack stack = MemoryStack.stackPush()) {
-            VulkanCommandEncoder.memoryBarrier(commandBuffer, stack);
+        VulkanRenderPass open = this.host.polydium$currentRenderPass();
+        this.host.polydium$setCurrentRenderPass(pass);
+        this.endingSuspendedPass = true;
+        try {
+            this.host.polydium$submitRenderPass();
+        } finally {
+            this.endingSuspendedPass = false;
+            this.host.polydium$setCurrentRenderPass(open);
         }
     }
 

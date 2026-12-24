@@ -42,9 +42,6 @@ import org.spongepowered.asm.mixin.injection.At;
 //? if >= 26.4
 import org.joml.Vector4f;
 
-import java.util.Optional;
-import java.util.OptionalDouble;
-
 @Mixin(LevelRenderer.class)
 public abstract class MixinDeferredSky {
     //? if >= 26.4 {
@@ -93,7 +90,7 @@ public abstract class MixinDeferredSky {
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/SkyRenderer;render(Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;Lnet/minecraft/client/renderer/state/level/SkyRenderState;)V")
     )
     private void polydium$deferSky(SkyRenderer renderer, GpuBufferSlice fog, SkyRenderState state, Operation<Void> original) {
-        if (PolydiumToggles.deferredSky && SkyFarPlane.canDefer(state, this.gameRenderer.useImprovedTransparency())) {
+        if (PolydiumToggles.deferredSky && SkyFarPlane.canDefer(state, this.gameRenderer.useImprovedTransparency()) && SkyFarPlane.drawsIntoMain(renderer)) {
             SkyFarPlane.defer(renderer, fog, state, original);
         } else {
             original.call(renderer, fog, state);
@@ -117,9 +114,7 @@ public abstract class MixinDeferredSky {
         RenderTarget mainTarget = this.gameRenderer.mainRenderTarget();
         pass.close();
         SkyFarPlane.drawDeferred(null);
-        RenderPass afterSky = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Main", mainTarget.getColorTextureView(), Optional.empty(), mainTarget.getDepthTextureView(), OptionalDouble.empty());
-        RenderSystem.bindDefaultUniforms(afterSky);
-        MainPassSwap.reopened(pass, afterSky);
+        RenderPass afterSky = MainPassSwap.reopen(pass, mainTarget, null);
         original.call(frame, afterSky);
     }
 
