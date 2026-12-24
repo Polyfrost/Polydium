@@ -7,6 +7,7 @@
 - Faster rendering with many mobs, most of all with Entity Texture Features or Entity Model Features installed and no resource pack that uses them
 - Faster rendering with thousands of particles on screen on Minecraft 1.21.11 and newer
 - Fixed a crash on startup when Fabric API's Indigo config file is corrupted: it is reset, and a copy of the broken file is kept next to it
+- Fixed a crash when joining a world with Immersive Portals and Sodium installed, on OpenGL
 
 ## 1.5.0
 - Added support for Iris shader packs on Vulkan on Minecraft 1.21.11, 26.1 and 26.2 (needs Iris installed)
