@@ -1112,6 +1112,8 @@
     "client.perf.shieldstatus.MixinShieldStatusIdentityCheck",
     //? if >= 1.21.8
     "client.perf.shieldstatus.MixinShieldStatusGuiKey",
+    //? if < 26.1
+    //"client.compat.betternightvision.MixinCleanerNightVision",
     //? if >= 1.21.8
     "client.compat.mountopacity.MixinMountOpacityAlpha",
     //? if < 26.3
