@@ -7,6 +7,10 @@
     "authors": [
         "Polyfrost"
     ],
+    "contact": {
+        "sources": "https://github.com/Polyfrost/Polydium",
+        "issues": "https://github.com/Polyfrost/Polydium/issues"
+    },
     "environment": "client",
     "entrypoints": {
         "preLaunch": [
@@ -45,6 +49,11 @@
         "vulkanmod": "*"
     },
     "custom": {
+        "modmenu": {
+            "links": {
+                "modmenu.discord": "https://discord.gg/polyfrost"
+            }
+        },
         "dynamic_fps": {
             "optimized_overlay": false
         }
