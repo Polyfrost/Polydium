@@ -32,8 +32,6 @@ public final class VulkanActive {
 
   public static final Map<RenderPipeline, ColorTargetState[]> COLOR_TARGETS = new IdentityHashMap<>();
 
-  public static final Map<RenderPipeline, float[]> BLEND_CONSTANTS = new IdentityHashMap<>();
-
   public interface Scissor {
     int x();
 

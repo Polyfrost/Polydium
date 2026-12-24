@@ -58,7 +58,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.server.packs.resources.Resource;
 import org.joml.Matrix4f;
 import org.lwjgl.opengl.GL11;
-import org.lwjgl.opengl.GL14;
 import org.lwjgl.system.MemoryUtil;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.CompareOp;
@@ -95,7 +94,6 @@ public final class VersefallVulkan {
   private static boolean depthTest;
   private static boolean depthWrite = true;
   private static boolean cull;
-  private static final float[] blendColor = new float[4];
   private static RenderTarget target;
   private static RenderTarget readTarget;
 
@@ -214,17 +212,6 @@ public final class VersefallVulkan {
     if (!VulkanActive.active) GlStateManager._viewport(x, y, width, height);
   }
 
-  public static void glBlendColor(float r, float g, float b, float a) {
-    if (!VulkanActive.active) {
-      GL14.glBlendColor(r, g, b, a);
-      return;
-    }
-    blendColor[0] = r;
-    blendColor[1] = g;
-    blendColor[2] = b;
-    blendColor[3] = a;
-  }
-
   public static int[] saveState() {
     RenderTarget t = current();
     return new int[]{blend ? 1 : 0, srcRgb, dstRgb, srcAlpha, dstAlpha, depthTest ? 1 : 0, depthWrite ? 1 : 0, cull ? 1 : 0,
@@ -271,7 +258,7 @@ public final class VersefallVulkan {
   public static void clearAlpha(RenderTarget t, float a) {
     Versefall.bind(t);
     Map<String, float[]> values = Map.of("ColorModulator", new float[]{0.0F, 0.0F, 0.0F, a});
-    Key key = new Key(false, 0, 0, 0, 0, false, false, false, ColorTargetState.WRITE_ALPHA, 0);
+    Key key = new Key(false, 0, 0, 0, 0, false, false, false, ColorTargetState.WRITE_ALPHA, VertexFormat.Mode.QUADS);
     drawQuad(Internal.ALPHA, key, t, values, null, null, 0.0F, 0.0F, 1.0F, 1.0F);
   }
 
@@ -295,7 +282,7 @@ public final class VersefallVulkan {
   }
 
   private static void blit(RenderTarget from, RenderTarget to, boolean linear, float u0, float v0, float u1, float v1) {
-    Key key = new Key(false, 0, 0, 0, 0, false, false, false, ColorTargetState.WRITE_ALL, 0);
+    Key key = new Key(false, 0, 0, 0, 0, false, false, false, ColorTargetState.WRITE_ALL, VertexFormat.Mode.QUADS);
     GpuSampler sampler = RenderSystem.getSamplerCache().getClampToEdge(linear ? FilterMode.LINEAR : FilterMode.NEAREST);
     drawQuad(Internal.BLIT, key, to, Map.of(), from.getColorTextureView(), sampler, u0, v0, u1, v1);
   }
@@ -310,7 +297,7 @@ public final class VersefallVulkan {
     host.flip();
     GpuTextureView[] views = program.units.length == 0 ? new GpuTextureView[0] : new GpuTextureView[]{view};
     GpuSampler[] samplers = program.units.length == 0 ? new GpuSampler[0] : new GpuSampler[]{sampler};
-    submit(program, key, to, host, 4, VertexFormat.Mode.QUADS, values, views, samplers, null);
+    submit(program, key, to, host, 4, values, views, samplers, null);
   }
 
   private static void quadVertex(ByteBuffer host, float x, float y, float u, float v) {
@@ -327,9 +314,11 @@ public final class VersefallVulkan {
   }
 
   public static boolean load(Object shader) {
-    String name = Versefall.shaderName(shader);
-    if (FAILED.contains(name)) return false;
+    if (FAILED.contains(null)) return false;
+    String name = null;
     try {
+      name = Versefall.shaderName(shader);
+      if (FAILED.contains(name)) return false;
       boolean built = PROGRAMS.containsKey(name);
       if (built && DEFAULTS.contains(shader)) return true;
       JsonObject json = JsonParser.parseString(read("shaders/core/" + name + ".json")).getAsJsonObject();
@@ -341,7 +330,7 @@ public final class VersefallVulkan {
           fsh = fsh.replace(GL_DEPTH, ", d, 1.0)");
         }
         Program program = new Program(name, vsh, fsh);
-        Key key = new Key(false, 0, 0, 0, 0, false, false, false, ColorTargetState.WRITE_ALL, 0);
+        Key key = new Key(false, 0, 0, 0, 0, false, false, false, ColorTargetState.WRITE_ALL, VertexFormat.Mode.QUADS);
         if (!RenderSystem.getDevice().precompilePipeline(program.pipeline(key)).isValid()) {
           throw new IllegalStateException("pipeline did not compile");
         }
@@ -359,7 +348,7 @@ public final class VersefallVulkan {
       }
       DEFAULTS.add(shader);
       return true;
-    } catch (Exception e) {
+    } catch (Exception | LinkageError e) {
       FAILED.add(name);
       LOGGER.error("[Versefall] Shader {} could not be made on Vulkan", name, e);
       return false;
@@ -422,31 +411,27 @@ public final class VersefallVulkan {
         samplers[i] = RenderSystem.getSamplerCache().getSampler(address, address, filter, filter, false);
       }
 
-      boolean constant = isConstant(srcRgb) || isConstant(dstRgb) || isConstant(srcAlpha) || isConstant(dstAlpha);
-      Key key = new Key(blend, srcRgb, dstRgb, srcAlpha, dstAlpha, depthTest, depthTest && depthWrite, cull, ColorTargetState.WRITE_ALL,
-        blend && constant ? channel(blendColor[0]) << 24 | channel(blendColor[1]) << 16 | channel(blendColor[2]) << 8 | channel(blendColor[3]) : 0);
+      Key key = new Key(blend, srcRgb, dstRgb, srcAlpha, dstAlpha, depthTest, depthTest && depthWrite, cull, ColorTargetState.WRITE_ALL, Versefall.mode(mesh));
       FloatBuffer data = Versefall.data();
       data.flip();
       ByteBuffer bytes = MemoryUtil.memByteBuffer(MemoryUtil.memAddress(data), data.remaining() * 4);
       ArrayDeque<int[]> clips = Versefall.guiClips();
-      submit(program, key, current(), bytes, vertices, Versefall.mode(mesh), values, views, samplers, clips.isEmpty() ? null : clips.peek());
+      submit(program, key, current(), bytes, vertices, values, views, samplers, clips.isEmpty() ? null : clips.peek());
     } finally {
       Versefall.discard(mesh);
     }
   }
 
-  private static boolean isConstant(int factor) {
-    return factor >= 0x8001 && factor <= 0x8004;
-  }
-
-  private static void submit(Program program, Key key, RenderTarget to, ByteBuffer vertices, int count, VertexFormat.Mode mode,
+  private static void submit(Program program, Key key, RenderTarget to, ByteBuffer vertices, int count,
                              Map<String, float[]> values, GpuTextureView[] views, GpuSampler[] samplers, int[] scissor) {
-    int indices = indices(mode, count);
+    boolean fan = key.mode() == VertexFormat.Mode.TRIANGLE_FAN;
+    int indices = fan ? fanIndices(count) : key.mode().indexCount(count);
     if (indices == 0) return;
     GpuDevice device = RenderSystem.getDevice();
     CommandEncoder encoder = device.createCommandEncoder();
     GpuBuffer vertexBuffer = Format.FORMAT.uploadImmediateVertexBuffer(vertices);
-    GpuBuffer indexBuffer = Format.FORMAT.uploadImmediateIndexBuffer(indexHost);
+    RenderSystem.AutoStorageIndexBuffer sequential = fan ? null : RenderSystem.getSequentialBuffer(key.mode());
+    GpuBuffer indexBuffer = fan ? Format.FORMAT.uploadImmediateIndexBuffer(indexHost) : sequential.getBuffer(indices);
     if (program.size > 0) {
       if (uniforms == null || uniforms.size() < program.size) {
         if (uniforms != null) uniforms.close();
@@ -465,7 +450,7 @@ public final class VersefallVulkan {
       pass.setPipeline(pipeline);
       if (scissor != null) pass.enableScissor(scissor[0], scissor[1], scissor[2], scissor[3]);
       pass.setVertexBuffer(0, vertexBuffer);
-      pass.setIndexBuffer(indexBuffer, VertexFormat.IndexType.INT);
+      pass.setIndexBuffer(indexBuffer, fan ? VertexFormat.IndexType.INT : sequential.type());
       if (program.size > 0) pass.setUniform(BLOCK, uniforms.slice(0L, program.size));
       for (int i = 0; i < program.units.length; i++) {
         pass.bindTexture("Sampler" + program.units[i], views[i], samplers[i]);
@@ -485,40 +470,17 @@ public final class VersefallVulkan {
     return blackView;
   }
 
-  private static int indices(VertexFormat.Mode mode, int count) {
-    int indices = switch (mode) {
-      case QUADS -> count / 4 * 6;
-      case TRIANGLES -> count / 3 * 3;
-      case TRIANGLE_STRIP, TRIANGLE_FAN -> Math.max(0, count - 2) * 3;
-      default -> 0;
-    };
+  private static int fanIndices(int count) {
+    int indices = Math.max(0, count - 2) * 3;
     if (indexHost.capacity() < indices * 4) indexHost = MemoryUtil.memRealloc(indexHost, Math.max(indices * 4, indexHost.capacity() * 2));
     ByteBuffer out = indexHost.clear();
-    switch (mode) {
-      case QUADS -> {
-        for (int b = 0; b + 3 < count; b += 4) out.putInt(b).putInt(b + 1).putInt(b + 2).putInt(b + 2).putInt(b + 3).putInt(b);
-      }
-      case TRIANGLES -> {
-        for (int i = 0; i < indices; i++) out.putInt(i);
-      }
-      case TRIANGLE_STRIP -> {
-        for (int i = 0; i + 2 < count; i++) {
-          if ((i & 1) == 0) out.putInt(i).putInt(i + 1).putInt(i + 2);
-          else out.putInt(i + 1).putInt(i).putInt(i + 2);
-        }
-      }
-      case TRIANGLE_FAN -> {
-        for (int i = 1; i + 1 < count; i++) out.putInt(0).putInt(i).putInt(i + 1);
-      }
-      default -> {
-      }
-    }
+    for (int i = 1; i + 1 < count; i++) out.putInt(0).putInt(i).putInt(i + 1);
     out.flip();
     return indices;
   }
 
   private record Key(boolean blend, int srcRgb, int dstRgb, int srcAlpha, int dstAlpha, boolean depthTest, boolean depthWrite, boolean cull,
-                     int writeMask, int blendColor) {
+                     int writeMask, VertexFormat.Mode mode) {
   }
 
   private record Uniform(String name, String type, int offset, int floats) {
@@ -602,23 +564,18 @@ public final class VersefallVulkan {
     RenderPipeline pipeline(Key key) {
       return this.pipelines.computeIfAbsent(key, k -> {
         RenderPipeline.Builder builder = RenderPipeline.builder()
-          .withLocation(Identifier.fromNamespaceAndPath("polydium", "pipeline/versefall/" + this.name + "/" + Integer.toHexString(k.hashCode())))
+          .withLocation(Identifier.fromNamespaceAndPath("polydium", "pipeline/versefall/" + this.name + "/" + this.pipelines.size()))
           .withVertexShader(this.id)
           .withFragmentShader(this.id)
           .withCull(k.cull())
-          .withVertexFormat(Format.FORMAT, VertexFormat.Mode.TRIANGLES);
+          .withVertexFormat(Format.FORMAT, k.mode() == VertexFormat.Mode.TRIANGLE_FAN ? VertexFormat.Mode.TRIANGLES : k.mode());
         if (this.size > 0) builder.withUniform(BLOCK, UniformType.UNIFORM_BUFFER);
         for (int unit : this.units) builder.withSampler("Sampler" + unit);
         VulkanRenderPipeline.withDepth(builder, k.depthTest() ? new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, k.depthWrite(), 0.0F, 0.0F) : null);
         Optional<BlendFunction> blend = k.blend()
           ? Optional.of(new BlendFunction(source(k.srcRgb()), dest(k.dstRgb()), source(k.srcAlpha()), dest(k.dstAlpha())))
           : Optional.empty();
-        RenderPipeline pipeline = VulkanRenderPipeline.withColor(builder, new ColorTargetState(blend, k.writeMask())).build();
-        if (k.blendColor() != 0) {
-          int c = k.blendColor();
-          VulkanActive.BLEND_CONSTANTS.put(pipeline, new float[]{(c >>> 24) / 255.0F, (c >> 16 & 0xFF) / 255.0F, (c >> 8 & 0xFF) / 255.0F, (c & 0xFF) / 255.0F});
-        }
-        return pipeline;
+        return VulkanRenderPipeline.withColor(builder, new ColorTargetState(blend, k.writeMask())).build();
       });
     }
   }
@@ -636,10 +593,6 @@ public final class VersefallVulkan {
       case GL11.GL_DST_COLOR -> "DST_COLOR";
       case GL11.GL_ONE_MINUS_DST_COLOR -> "ONE_MINUS_DST_COLOR";
       case GL11.GL_SRC_ALPHA_SATURATE -> "SRC_ALPHA_SATURATE";
-      case GL14.GL_CONSTANT_COLOR -> "CONSTANT_COLOR";
-      case GL14.GL_ONE_MINUS_CONSTANT_COLOR -> "ONE_MINUS_CONSTANT_COLOR";
-      case GL14.GL_CONSTANT_ALPHA -> "CONSTANT_ALPHA";
-      case GL14.GL_ONE_MINUS_CONSTANT_ALPHA -> "ONE_MINUS_CONSTANT_ALPHA";
       default -> throw new IllegalStateException("Unknown blend factor " + gl);
     };
   }

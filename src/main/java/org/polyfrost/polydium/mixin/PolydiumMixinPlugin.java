@@ -1298,7 +1298,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
     private static final String SHINE_VULKAN = "org/polyfrost/polydium/vulkan/ShineVulkan";
     private static final Set<String> SHINE_GL = Set.of("glGetUniformLocation(ILjava/lang/CharSequence;)I", "glUniform1i(II)V", "glUniform4fv(ILjava/nio/FloatBuffer;)V");
     private static final String VERSEFALL_VULKAN = "org/polyfrost/polydium/vulkan/VersefallVulkan";
-    private static final Set<String> VERSEFALL_GL = Set.of("_viewport(IIII)V", "_glBindFramebuffer(II)V", "glReadPixels(IIIIIILjava/nio/ByteBuffer;)V", "glBlendColor(FFFF)V");
+    private static final Set<String> VERSEFALL_GL = Set.of("_viewport(IIII)V", "_glBindFramebuffer(II)V", "glReadPixels(IIIIIILjava/nio/ByteBuffer;)V");
     private static final Map<String, Set<String>> VERSEFALL_HEADS = Map.of(
         "Gpu", Set.of("enableBlend", "disableBlend", "blendFuncSeparate", "enableDepthTest", "disableDepthTest", "depthMask", "enableCull", "disableCull",
             "colorMaskRaw", "bindTextures", "track", "bindFramebuffer", "bindTexture", "fbo", "saveState", "blitRegion", "copy", "clear", "clearAlpha",

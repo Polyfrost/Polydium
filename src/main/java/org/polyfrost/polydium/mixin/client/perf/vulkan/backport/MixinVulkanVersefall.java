@@ -8,8 +8,7 @@ import org.spongepowered.asm.mixin.Pseudo;
     "com.spotifyclient.compat.Gpu",
     "com.spotifyclient.compat.Shader",
     "com.spotifyclient.compat.Mesh",
-    "com.spotifyclient.render.fx.HandFx",
-    "com.spotifyclient.render.GlassRenderer"
+    "com.spotifyclient.render.fx.HandFx"
 }, remap = false)
 public class MixinVulkanVersefall {
 }
