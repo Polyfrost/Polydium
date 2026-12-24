@@ -796,6 +796,8 @@
     "client.perf.MixinSoundDevicePoll",
     //? if >= 1.21.11
     "client.perf.MixinAtlasScratchView",
+    //? if >= 1.21.11
+    "client.perf.MixinAtlasUploadMemory",
     "client.perf.MixinModelWarningsBackground",
     "client.perf.MixinZipPackIndex",
     "client.perf.MixinHideReloadOverlay",
