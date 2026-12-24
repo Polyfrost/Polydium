@@ -1138,6 +1138,8 @@
     "client.fix.MixinMouseButtonResync",
     "client.fix.MixinContainerMouseKeys",
     "client.fix.MixinCreativeTabPageClamp",
+    //? if < 26.3
+    //"client.fix.MixinMacDesktopFullscreen",
     "client.MixinAlertScreen",
     "client.MixinCommandSuggestionsRenderThread"
   ]
