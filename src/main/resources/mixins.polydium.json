@@ -306,6 +306,12 @@
     "client.perf.iris.MixinIrisVkOnlyApiConfig",
     "client.perf.iris.MixinIrisVkOnlyModMenu",
     *///?}
+    "client.fix.iris.MixinIrisPaddedDrawBuffersDsa",
+    "client.fix.iris.MixinIrisPaddedDrawBuffersFallback",
+    //? if >= 26.3 {
+    "client.fix.iris.MixinIrisPaddedDrawBuffersRestore",
+    "client.fix.MixinGlPaddedDrawBuffers",
+    //?}
     //? if >= 1.21.10 && < 26.2 {
     /*"client.perf.iris.BufferSourceAccessor",
     //? if iris

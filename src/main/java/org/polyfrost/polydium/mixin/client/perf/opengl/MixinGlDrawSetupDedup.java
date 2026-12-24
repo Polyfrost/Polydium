@@ -6,9 +6,11 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.opengl.VertexArrayCache;
 import com.mojang.renderpearl.backend.opengl.GlProgram;
 import com.mojang.renderpearl.backend.opengl.Uniform;
+import org.lwjgl.opengl.GL20C;
 import org.polyfrost.polydium.client.perf.GlPassDirty;
 import org.polyfrost.polydium.client.perf.SodiumGlIndirect;
 import org.polyfrost.polydium.compat.Mods;
+import org.polyfrost.polydium.compat.PaddedDrawBuffers;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -123,7 +125,11 @@ public abstract class MixinGlDrawSetupDedup {
     private void polydium$inline$drawBuffersOnce(int[] buffers, Operation<Void> original) {
         if (polydium$IRIS || !polydium$drawBuffersDone) {
             polydium$drawBuffersDone = true;
-            original.call((Object) buffers);
+            long padded = polydium$IRIS ? 0L : PaddedDrawBuffers.fill(buffers);
+            if (padded == 0L)
+                original.call((Object) buffers);
+            else
+                GL20C.nglDrawBuffers(buffers.length, padded);
         }
     }
 
