@@ -32,6 +32,7 @@
 - Added a one-time popup and a "Try Vulkan" button in the shader menu for shader users on OpenGL
 - Fixed resource packs that replace the cloud shader (such as Faithless) failing to load on Vulkan on Minecraft 1.21.11
 - Fixed some Flashback replays failing to open or getting stuck on the loading screen
+- Fixed low FPS on Vulkan on Minecraft 26.2 and newer when many dropped items are in view and the discrete GPU is slow to write to directly on some machines
 - Fixed a freeze when leaving a Flashback replay
 - Fixed the Subtract, Darken and Lighten blend modes of PolyCrosshair, PolyHitbox and OverflowParticles looking additive on Vulkan on Minecraft 1.21.11 and 26.1
 - Improved performance on Vulkan with Iris installed and no shader pack on
