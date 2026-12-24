@@ -48,12 +48,12 @@ public class MixinGuiItemGlintCaptureAtlas {
             device.createCommandEncoder().clearColorAndDepthTextures(this.polydium$glintUvs, GuiRenderer.CLEAR_COLOR, this.depthTexture, 0.0,
                 slotX * this.slotTextureSize, this.textureSize - bottom, this.slotTextureSize, this.slotTextureSize);
         }
-        GuiItemGlint.capture = this.polydium$glintUvsView;
+        GuiItemGlint.beginCapture(this.polydium$glintUvsView);
     }
 
     @Inject(method = "drawToSlot", at = @At("RETURN"))
-    private void polydium$endCapture(CallbackInfo ci) {
-        GuiItemGlint.capture = null;
+    private void polydium$endCapture(int slotX, int slotY, boolean clear, ItemStackRenderState item, CallbackInfo ci) {
+        GuiItemGlint.endCapture(item);
     }
 
     @Inject(method = "getOrUpdate", at = @At("RETURN"))
@@ -70,6 +70,7 @@ public class MixinGuiItemGlintCaptureAtlas {
             this.polydium$glintUvsView.close();
             this.polydium$glintUvs.close();
         }
+        GuiItemGlint.forgetCaptures();
     }
 }
 *///?} else if >= 1.21.11 && < 26.1 {
@@ -116,12 +117,12 @@ public class MixinGuiItemGlintCaptureAtlas {
             device.createCommandEncoder().clearColorAndDepthTextures(glintUvs.texture(), GuiRenderer.CLEAR_COLOR, this.itemsAtlasDepth, 1.0,
                 x, atlasSize - y - size, size, size);
         }
-        GuiItemGlint.capture = glintUvs;
+        GuiItemGlint.beginCapture(glintUvs);
     }
 
     @Inject(method = "renderItemToAtlas", at = @At("RETURN"))
-    private void polydium$endCapture(CallbackInfo ci) {
-        GuiItemGlint.capture = null;
+    private void polydium$endCapture(TrackingItemStackRenderState item, PoseStack poseStack, int x, int y, int size, CallbackInfo ci) {
+        GuiItemGlint.endCapture(item);
     }
 
     @Inject(method = "submitBlitFromItemAtlas", at = @At("HEAD"))
@@ -142,6 +143,7 @@ public class MixinGuiItemGlintCaptureAtlas {
 
     @Unique
     private static void polydium$close(GpuTextureView glintUvs) {
+        GuiItemGlint.forgetCaptures();
         if (glintUvs == null) {
             return;
         }

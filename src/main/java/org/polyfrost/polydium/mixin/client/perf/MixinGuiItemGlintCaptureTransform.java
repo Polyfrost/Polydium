@@ -1,19 +1,29 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
 //? if >= 1.21.11 && < 26.3 {
-/*import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+/*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.TextureTransform;
 import org.joml.Matrix4f;
 import org.polyfrost.polydium.client.perf.GuiItemGlint;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 
-@Mixin(TextureTransform.class)
-public class MixinGuiItemGlintCaptureTransform {
-    // Captured glint UVs leave out the scroll, which the overlay adds back each frame
-    @ModifyReturnValue(method = "setupGlintTexturing", at = @At("RETURN"))
-    private static Matrix4f polydium$withoutScroll(Matrix4f matrix) {
-        return GuiItemGlint.capture != null ? matrix.m30(0.0F).m31(0.0F) : matrix;
+@Mixin(RenderType.class)
+public abstract class MixinGuiItemGlintCaptureTransform {
+    @Shadow
+    public abstract RenderPipeline pipeline();
+
+    //? if >= 26.2 {
+    @WrapOperation(method = "writeDynamicTransforms", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/rendertype/TextureTransform;createMatrix()Lorg/joml/Matrix4f;"))
+    //?} else
+    //@WrapOperation(method = "draw", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/rendertype/TextureTransform;getMatrix()Lorg/joml/Matrix4f;"))
+    private Matrix4f polydium$captureScroll(TextureTransform transform, Operation<Matrix4f> original) {
+        Matrix4f matrix = original.call(transform);
+        return GuiItemGlint.capture != null ? GuiItemGlint.captureMatrix(transform, this.pipeline(), matrix) : matrix;
     }
 }
 *///?}
