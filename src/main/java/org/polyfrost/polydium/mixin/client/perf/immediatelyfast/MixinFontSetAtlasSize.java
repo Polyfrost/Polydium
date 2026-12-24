@@ -9,8 +9,6 @@ import net.minecraft.client.gui.font.GlyphStitcher;
 //?} else
 //import com.mojang.blaze3d.font.GlyphInfo;
 import it.unimi.dsi.fastutil.ints.IntIterator;
-import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
-import it.unimi.dsi.fastutil.ints.IntSet;
 import net.minecraft.client.gui.font.FontOption;
 import net.minecraft.client.gui.font.FontSet;
 import net.minecraft.client.gui.font.glyphs.BakedGlyph;
@@ -67,13 +65,11 @@ public abstract class MixinFontSetAtlasSize {
             }
         };
         //?}
-        IntSet seen = new IntOpenHashSet();
         for (GlyphProvider.Conditional conditional : this.allProviders) {
             if (!conditional.filter().apply(options)) continue;
             GlyphProvider provider = conditional.provider();
             for (IntIterator codepoints = provider.getSupportedGlyphs().iterator(); codepoints.hasNext(); ) {
                 int codepoint = codepoints.nextInt();
-                if (!seen.add(codepoint)) continue;
                 //? if >= 1.21.10 {
                 UnbakedGlyph glyph = provider.getGlyph(codepoint);
                 if (glyph != null) glyph.bake(measure);

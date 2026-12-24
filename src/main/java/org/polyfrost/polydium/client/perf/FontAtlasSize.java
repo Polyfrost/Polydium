@@ -1,16 +1,14 @@
 package org.polyfrost.polydium.client.perf;
 
-/** Finds the smallest font texture that holds every glyph a font set can show, so none of its text spreads over more textures. */
+/** Picks a small font texture for a font set when every glyph the set can show fits with room to spare, so its text does not spread over more textures. */
 public final class FontAtlasSize {
     public static final int UNLIMITED = Integer.MAX_VALUE;
-    private static final int[] SIZES = {256, 512, 1024};
-    // Vanilla's packer leaves gaps between glyphs of different sizes
-    private static final double USABLE = 0.9;
+    private static final int[] SIZES = {256, 512};
 
     public static int limit = UNLIMITED;
 
-    private final double[] colored = new double[SIZES.length];
-    private final double[] greyscale = new double[SIZES.length];
+    private final long[] area = new long[2];
+    private final int[] longest = new int[2];
 
     public interface Holder {
         void polydium$setAtlasSize(FontAtlasSize size);
@@ -23,26 +21,24 @@ public final class FontAtlasSize {
     }
 
     public void add(int width, int height, boolean colored) {
-        double[] used = colored ? this.colored : this.greyscale;
-        for (int i = 0; i < SIZES.length; i++)
-            used[i] += share(SIZES[i], width) * share(SIZES[i], height);
-    }
-
-    // Glyphs are packed whole with a 1 px gap, so a texture only fits so many of them side by side
-    private static double share(int size, int length) {
-        return length > size ? Double.POSITIVE_INFINITY : 1.0 / ((size + 1) / (length + 1));
+        int kind = colored ? 0 : 1;
+        area[kind] += (width + 1L) * (height + 1L);
+        longest[kind] = Math.max(longest[kind], Math.max(width, height));
     }
 
     public boolean tooBig() {
-        return colored[SIZES.length - 1] > USABLE;
+        return sizeFor(0, 0) == UNLIMITED && sizeFor(1, 0) == UNLIMITED;
     }
 
-    /** Vanilla always opens a coloured texture first, so greyscale glyphs start in the second one. Any other texture means the estimate was too low. */
-    public int limitFor(int textureIndex, boolean colored) {
-        if (textureIndex != (colored ? 0 : 1) || tooBig()) return UNLIMITED;
-        double[] used = colored ? this.colored : this.greyscale;
-        for (int i = 0; i < SIZES.length; i++)
-            if (used[i] <= USABLE) return SIZES[i];
+    /** Vanilla always opens a coloured texture first, so greyscale glyphs start in the second one. Any other texture means the set did not fit after all. */
+    public int limitFor(int textureIndex, boolean colored, int width, int height) {
+        int kind = colored ? 0 : 1;
+        return textureIndex == kind ? sizeFor(kind, Math.max(width, height)) : UNLIMITED;
+    }
+
+    private int sizeFor(int kind, int side) {
+        for (int size : SIZES)
+            if (Math.max(longest[kind], side) <= size / 2 && area[kind] <= size * size / 4) return size;
         return UNLIMITED;
     }
 }
