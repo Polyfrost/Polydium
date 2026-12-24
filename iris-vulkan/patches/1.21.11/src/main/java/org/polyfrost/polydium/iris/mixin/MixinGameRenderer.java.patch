@@ -18,7 +18,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinGameRenderer.j
  import org.spongepowered.asm.mixin.Final;
  import org.spongepowered.asm.mixin.Mixin;
  import org.spongepowered.asm.mixin.Shadow;
-@@ -42,14 +42,14 @@ public class MixinGameRenderer {
+@@ -41,14 +41,14 @@ public class MixinGameRenderer {
  	}
  
  	@Inject(method = "<init>", at = @At("TAIL"))
@@ -30,8 +30,8 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinGameRenderer.j
  		Iris.logger.info("OS: " + System.getProperty("os.name") + " (" + System.getProperty("os.version") + ")");
  	}
  
--	@ModifyArgs(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GlobalSettingsUniform;update(IIDJLnet/minecraft/client/DeltaTracker;ILnet/minecraft/world/phys/Vec3;Z)V"))
-+	@ModifyArgs(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GlobalSettingsUniform;update(IIDJLnet/minecraft/client/DeltaTracker;ILnet/minecraft/client/Camera;Z)V"))
- 	private void iris$modifyBlur(Args args) {
+-	@ModifyArg(method = "render", index = 5, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GlobalSettingsUniform;update(IIDJLnet/minecraft/client/DeltaTracker;ILnet/minecraft/world/phys/Vec3;Z)V"))
++	@ModifyArg(method = "render", index = 5, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GlobalSettingsUniform;update(IIDJLnet/minecraft/client/DeltaTracker;ILnet/minecraft/client/Camera;Z)V"))
+ 	private int iris$modifyBlur(int blurRadius) {
  		if (this.minecraft.screen instanceof ShaderPackScreen sps) {
  			// TODO 1.21.6

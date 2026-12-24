@@ -115,7 +115,7 @@ if (stonecutter.current.parsed < "26.3") {
 
 val vulkanBackport = stonecutter.current.parsed >= "1.21.11" && stonecutter.current.parsed < "26.2"
 if (stonecutter.current.parsed < "1.21.11") sourceSets.test { kotlin.exclude("**/RawGlTest.kt", "**/ReservedWordRetryTest.kt") }
-if (!vulkanBackport) sourceSets.test { kotlin.exclude("**/GlslRelaxerTest.kt", "**/IrisMixinTweaksTest.kt", "**/VulkanBlendOpTest.kt", "**/GlslDepthRemapTest.kt") }
+if (!vulkanBackport) sourceSets.test { kotlin.exclude("**/GlslRelaxerTest.kt", "**/IrisMixinTweaksTest.kt", "**/VulkanBlendOpTest.kt", "**/GlslDepthRemapTest.kt", "**/SpirvReflectionTest.kt") }
 if (!vulkanBackport) sourceSets.main {
     java.exclude { it.path.startsWith("org/polyfrost/polydium/vulkan/") && !(mcVersion == "26.2" && it.name == "IrisVulkanGate.java") }
     java.exclude(
@@ -140,6 +140,7 @@ if (!iris) {
 }
 
 if (stonecutter.current.parsed < "1.21.8") sourceSets.main { resources.exclude("assets/polydium/shaders/core/gui_item_glint*") }
+if (stonecutter.current.parsed < "26.2") sourceSets.main { resources.exclude("assets/polydium/shaders/core/entity_instanced*") }
 
 if (vulkanBackport) {
     val moltenVk = configurations.detachedConfiguration(*listOf("macos", "macos-arm64").map {
@@ -268,7 +269,7 @@ val sodiumTestClasses = tasks.register<Sync>("sodiumTestClasses") {
     val sodium = sourceSets.main.get().compileClasspath.filter { it.name.startsWith("sodium-") }
 
     from({ sodium.map { zipTree(it) } }) {
-        include("net/caffeinemc/mods/sodium/**")
+        include("net/caffeinemc/mods/sodium/**", "assets/sodium/shaders/**")
     }
     into(layout.buildDirectory.dir("sodium-test-classes"))
 }
