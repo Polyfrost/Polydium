@@ -42,6 +42,7 @@ val recommendsJson: String = JsonOutput.toJson(if (sodiumMin != null) mapOf("sod
 
 polyfrost {
     oneconfig()
+    api()
     lint {
         // runs from the mixin config plugin before Mixin is set up, or transforms the classes Mixin applies to
         javaPackages("org.polyfrost.polydium.early")
@@ -171,8 +172,8 @@ dependencies {
     }
 }
 
-val modOutputGroup = sourceSets.main.get().output
-    .let { files(it.classesDirs, it.resourcesDir) }
+val modOutputGroup = listOf(sourceSets.main.get().output, sourceSets["api"].output)
+    .flatMap { files(it.classesDirs, it.resourcesDir) }
     .joinToString(File.pathSeparator) { it.absolutePath }
 
 loom.runConfigs.configureEach {

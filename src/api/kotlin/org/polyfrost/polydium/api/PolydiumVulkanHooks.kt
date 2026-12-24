@@ -16,7 +16,7 @@ import org.lwjgl.vulkan.VkSwapchainCreateInfoKHR
  * Implementations are listed under the [ENTRYPOINT] entrypoint in `fabric.mod.json`. Polydium loads them the first time it
  * needs them, so the entrypoint can be declared even when Polydium is an optional dependency.
  *
- * Polydium makes these calls in two places:
+ * The interface does not exist below Minecraft 1.21.11. Polydium makes these calls in two places:
  * - its backported Vulkan backend on Minecraft 1.21.11 and 26.1, where every callback fires;
  * - its present thread on every version with Vulkan, which submits and presents frames off the render thread. On Minecraft 26.2 and
  *   above, only [beforePresent], [afterPresent], [allowPresentThread], [frameHandedOff] and
@@ -25,70 +25,73 @@ import org.lwjgl.vulkan.VkSwapchainCreateInfoKHR
  * Callbacks run on the thread making the Vulkan call, which is the render thread unless stated otherwise. Structs passed in may be
  * extended with allocations from the given `stack`, which stays valid until the Vulkan call returns.
  */
-interface PolydiumVulkanHooks {
+public interface PolydiumVulkanHooks {
     /**
      * Before `vkCreateDevice`, to enable extra extensions or chain feature structs onto `info`.
      */
-    fun beforeCreateDevice(physicalDevice: VkPhysicalDevice, info: VkDeviceCreateInfo, stack: MemoryStack) {
+    public fun beforeCreateDevice(physicalDevice: VkPhysicalDevice, info: VkDeviceCreateInfo, stack: MemoryStack) {
     }
 
     /**
      * Before `vkCreateSwapchainKHR`.
      */
-    fun beforeCreateSwapchain(device: VkDevice, info: VkSwapchainCreateInfoKHR, stack: MemoryStack) {
+    public fun beforeCreateSwapchain(device: VkDevice, info: VkSwapchainCreateInfoKHR, stack: MemoryStack) {
     }
 
     /**
      * After `vkCreateSwapchainKHR` succeeded.
      */
-    fun afterCreateSwapchain(device: VkDevice, swapchain: Long, stack: MemoryStack) {
+    public fun afterCreateSwapchain(device: VkDevice, swapchain: Long, stack: MemoryStack) {
     }
 
     /**
      * Before `vkDestroySwapchainKHR`, once the device has finished using the swapchain.
      */
-    fun beforeDestroySwapchain(device: VkDevice, swapchain: Long) {
+    public fun beforeDestroySwapchain(device: VkDevice, swapchain: Long) {
     }
 
     /**
      * Before `vkQueueSubmit2KHR`. Runs on the present thread for frames handed off to it.
      */
-    fun beforeQueueSubmit(queue: VkQueue, submits: VkSubmitInfo2.Buffer, stack: MemoryStack) {
+    public fun beforeQueueSubmit(queue: VkQueue, submits: VkSubmitInfo2.Buffer, stack: MemoryStack) {
     }
 
     /**
      * Before `vkQueuePresentKHR`. Runs on the present thread for frames handed off to it.
      */
-    fun beforePresent(queue: VkQueue, info: VkPresentInfoKHR, stack: MemoryStack) {
+    public fun beforePresent(queue: VkQueue, info: VkPresentInfoKHR, stack: MemoryStack) {
     }
 
     /**
      * After `vkQueuePresentKHR` returned `result`. Runs on the present thread for frames handed off to it.
      */
-    fun afterPresent(queue: VkQueue, info: VkPresentInfoKHR, result: Int, stack: MemoryStack) {
+    public fun afterPresent(queue: VkQueue, info: VkPresentInfoKHR, result: Int, stack: MemoryStack) {
     }
 
     /**
      * Whether the frame about to be submitted may be handed off to the present thread. Returning `false` keeps its submit and present
      * on the render thread.
      */
-    fun allowPresentThread(): Boolean = true
+    public fun allowPresentThread(): Boolean = true
 
     /**
      * After the present thread has finished the previous frame, as the next frame's submit and present are handed off. The frame may still be
      * submitted and presented right after on the render thread instead.
      */
-    fun frameHandedOff() {
+    public fun frameHandedOff() {
     }
 
     /**
      * On the present thread, before it submits and presents the frame last handed off.
      */
-    fun presentingHandedOffFrame() {
+    public fun presentingHandedOffFrame() {
     }
 
-    companion object {
-        const val ENTRYPOINT = "polydium-vulkan"
+    public companion object {
+        /**
+         * The entrypoint key in `fabric.mod.json` that implementations are listed under.
+         */
+        public const val ENTRYPOINT: String = "polydium-vulkan"
     }
 }
 //?}

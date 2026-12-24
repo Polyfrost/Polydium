@@ -1,11 +1,11 @@
 package org.polyfrost.polydium.client.perf
 
-object FontGeneration {
-    @Volatile private var generation = 0
+import org.polyfrost.polydium.api.PolydiumText
 
-    @JvmStatic fun get(): Int = generation
+object FontGeneration {
+    @JvmStatic fun get(): Int = PolydiumText.generation()
 
     @JvmStatic fun bump() {
-        generation++
+        PolydiumText.advance()
     }
 }
