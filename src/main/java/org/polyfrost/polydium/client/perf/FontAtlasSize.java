@@ -1,18 +1,46 @@
 package org.polyfrost.polydium.client.perf;
 
-import net.minecraft.util.Mth;
-
+/** Finds the smallest font texture that holds every glyph a font set can show, so none of its text spreads over more textures. */
 public final class FontAtlasSize {
-    private static final int BASE = 256;
-    private static final int MAX_DOUBLINGS = 8;
+    public static final int UNLIMITED = Integer.MAX_VALUE;
+    private static final int[] SIZES = {256, 512, 1024};
 
-    public static int limit = Integer.MAX_VALUE;
+    public static int limit = UNLIMITED;
 
-    private FontAtlasSize() {
+    private final double[] used = new double[SIZES.length];
+
+    public interface Holder {
+        void polydium$setAtlasSize(int size);
     }
 
-    public static int limitFor(int textureIndex, int glyphWidth, int glyphHeight) {
-        int size = BASE << Math.min(textureIndex, MAX_DOUBLINGS);
-        return Math.max(size, Mth.smallestEncompassingPowerOfTwo(Math.max(glyphWidth, glyphHeight)));
+    public FontAtlasSize() {
+        // Vanilla puts its missing and white glyphs in every font set
+        add(5, 8);
+        add(5, 8);
+    }
+
+    public void add(int width, int height) {
+        for (int i = 0; i < SIZES.length; i++)
+            used[i] += share(SIZES[i], width) * share(SIZES[i], height);
+    }
+
+    // Glyphs are packed whole with a 1 px gap, so a texture only fits so many of them side by side
+    private static double share(int size, int length) {
+        return length > size ? Double.POSITIVE_INFINITY : 1.0 / ((size + 1) / (length + 1));
+    }
+
+    public boolean tooBig() {
+        return used[SIZES.length - 1] > 1;
+    }
+
+    public int size() {
+        for (int i = 0; i < SIZES.length; i++)
+            if (used[i] <= 1) return SIZES[i];
+        return UNLIMITED;
+    }
+
+    /** Vanilla always opens a coloured texture first, so greyscale glyphs start in the second one. Any other texture means the estimate was too low. */
+    public static int limitFor(int atlasSize, int textureIndex, boolean colored) {
+        return textureIndex == (colored ? 0 : 1) ? atlasSize : UNLIMITED;
     }
 }
