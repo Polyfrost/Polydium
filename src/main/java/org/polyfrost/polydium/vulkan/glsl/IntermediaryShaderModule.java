@@ -3,6 +3,7 @@ package org.polyfrost.polydium.vulkan.glsl;
 import org.polyfrost.polydium.vulkan.VulkanBindGroupLayout;
 import org.polyfrost.polydium.vulkan.VulkanDevice;
 import org.polyfrost.polydium.vulkan.VulkanUtils;
+import com.mojang.logging.LogUtils;
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
 import java.nio.LongBuffer;
@@ -31,12 +32,70 @@ public record IntermediaryShaderModule(
   public static final IntermediaryShaderModule INVALID = new IntermediaryShaderModule(
     "invalid", null, new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>()
   );
+  public static final boolean SPVC_LOADED = loadSpvc();
 
   public static IntermediaryShaderModule createFromSpirv(final String filename, final ByteBuffer spirv, final boolean vertex) throws ShaderCompileException {
     List<SpvUniformBuffer> uniformBuffers = new ArrayList<>();
     List<SpvSampler> samplers = new ArrayList<>();
     List<SpvVariable> outputs = new ArrayList<>();
     List<SpvVariable> inputs = new ArrayList<>();
+
+    if (SPVC_LOADED) {
+      reflectWithSpvc(spirv, uniformBuffers, samplers, outputs, inputs);
+    } else {
+      reflectInJava(spirv, uniformBuffers, samplers, outputs, inputs);
+    }
+
+    IntBuffer spvAsIntBuffer = spirv.asIntBuffer();
+
+    if (vertex) {
+      for (int i = 0; i < outputs.size(); i++) {
+        spvAsIntBuffer.put(outputs.get(i).locationOffset(), i);
+      }
+    }
+
+    return new IntermediaryShaderModule(filename, spirv, uniformBuffers, samplers, outputs, inputs);
+  }
+
+  private static boolean loadSpvc() {
+    try {
+      Spvc.getLibrary();
+      return true;
+    } catch (Throwable t) {
+      LogUtils.getLogger().warn("spirv-cross could not be loaded, reading shaders in Java instead: {}", t.toString());
+      return false;
+    }
+  }
+
+  private static void reflectInJava(
+    final ByteBuffer spirv, final List<SpvUniformBuffer> uniformBuffers, final List<SpvSampler> samplers,
+    final List<SpvVariable> outputs, final List<SpvVariable> inputs
+  ) throws ShaderCompileException {
+    SpirvReflection reflection = SpirvReflection.parse(spirv.asIntBuffer());
+
+    for (SpirvReflection.Resource resource : reflection.uniformBuffers) {
+      uniformBuffers.add(new SpvUniformBuffer(resource.name(), reflection.decorationOffset(resource, SpirvReflection.DECORATION_BINDING)));
+    }
+
+    for (SpirvReflection.Resource resource : reflection.sampledImages) {
+      int bindingOffset = reflection.decorationOffset(resource, SpirvReflection.DECORATION_BINDING);
+      samplers.add(new SpvSampler(resource.name(), bindingOffset, reflection.imageDimension(resource.typeId())));
+    }
+
+    for (SpirvReflection.Resource resource : reflection.stageOutputs) {
+      outputs.add(new SpvVariable(resource.name(), reflection.decorationOffset(resource, SpirvReflection.DECORATION_LOCATION), 0));
+    }
+
+    for (SpirvReflection.Resource resource : reflection.stageInputs) {
+      int locationOffset = reflection.decorationOffset(resource, SpirvReflection.DECORATION_LOCATION);
+      inputs.add(new SpvVariable(resource.name(), locationOffset, reflection.baseType(resource.typeId())));
+    }
+  }
+
+  private static void reflectWithSpvc(
+    final ByteBuffer spirv, final List<SpvUniformBuffer> uniformBuffers, final List<SpvSampler> samplers,
+    final List<SpvVariable> outputs, final List<SpvVariable> inputs
+  ) throws ShaderCompileException {
     MemoryStack stack = MemoryStack.stackPush();
 
     try {
@@ -120,16 +179,6 @@ public record IntermediaryShaderModule(
     if (stack != null) {
       stack.close();
     }
-
-    IntBuffer spvAsIntBuffer = spirv.asIntBuffer();
-
-    if (vertex) {
-      for (int i = 0; i < outputs.size(); i++) {
-        spvAsIntBuffer.put(outputs.get(i).locationOffset(), i);
-      }
-    }
-
-    return new IntermediaryShaderModule(filename, spirv, uniformBuffers, samplers, outputs, inputs);
   }
 
   @Override
