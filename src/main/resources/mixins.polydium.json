@@ -884,6 +884,12 @@
     "client.perf.opengl.MixinGlLazyFramebufferUnbind",
     //? if >= 1.21.11
     "client.perf.opengl.MixinGlReadbackRowLength",
+    //? if >= 1.21.11
+    "client.perf.opengl.MixinGlPassDepthClear",
+    //? if >= 1.21.11
+    "client.perf.opengl.MixinGlPassDepthClearDelete",
+    //? if >= 1.21.11 && < 26.2
+    //"client.perf.opengl.MixinGlPassDepthClearView",
     //? if >= 26.2 && < 26.3
     //"client.perf.opengl.MixinVertexArrayLookup",
     //? if >= 1.21.11
