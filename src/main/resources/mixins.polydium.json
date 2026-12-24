@@ -901,6 +901,8 @@
     "client.perf.vulkan.MixinVulkanTextureViewsAccessor",
     //? if >= 26.2
     "client.perf.vulkan.MixinGraphicsApiTooltip",
+    //? if >= 1.21.11 && < 26.3
+    //"client.MixinLooseUniformShaderFallback",
     //? if >= 1.21.11
     "client.MixinVulkanStartupProbe",
     //? if >= 26.3
@@ -1116,6 +1118,7 @@
     //"client.compat.flashback.MixinFlashbackEmptyScissor",
     //? if >= 26.2
     "client.compat.gnetum.MixinGnetumHandDepth",
+    "client.compat.indigo.MixinIndigoMalformedConfig",
     "client.compat.cwb.MixinCwbWindowedName",
     //? if >= 26.2
     "client.compat.cwb.MixinCwbVulkanBorderlessInstance",
@@ -1243,6 +1246,8 @@
     //? if >= 1.21.11
     "client.fix.MixinFontObfuscatedShaking",
     "client.MixinAlertScreen",
+    //? if >= 1.21.11
+    "client.MixinChatComponentRenderThread",
     "client.MixinCommandSuggestionsRenderThread"
   ]
 }
