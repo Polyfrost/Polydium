@@ -68,6 +68,7 @@ public abstract class MixinFontSetAtlasSize {
         for (GlyphProvider.Conditional conditional : this.allProviders) {
             if (!conditional.filter().apply(options)) continue;
             GlyphProvider provider = conditional.provider();
+            atlas.full = false;
             for (IntIterator codepoints = provider.getSupportedGlyphs().iterator(); codepoints.hasNext(); ) {
                 int codepoint = codepoints.nextInt();
                 //? if >= 1.21.10 {
@@ -80,7 +81,7 @@ public abstract class MixinFontSetAtlasSize {
                     return unused;
                 });
                 *///?}
-                if (atlas.tooBig()) return atlas;
+                if (atlas.full) break;
             }
         }
         return atlas;

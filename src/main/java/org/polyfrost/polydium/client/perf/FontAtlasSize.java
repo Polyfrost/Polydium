@@ -7,6 +7,8 @@ public final class FontAtlasSize {
 
     public static int limit = UNLIMITED;
 
+    /** The last added glyph's kind no longer fits a small texture, so more glyphs of that kind change nothing. */
+    public boolean full;
     private final long[] area = new long[2];
     private final int[] longest = new int[2];
 
@@ -24,10 +26,7 @@ public final class FontAtlasSize {
         int kind = colored ? 0 : 1;
         area[kind] += (width + 1L) * (height + 1L);
         longest[kind] = Math.max(longest[kind], Math.max(width, height));
-    }
-
-    public boolean tooBig() {
-        return sizeFor(0, 0) == UNLIMITED && sizeFor(1, 0) == UNLIMITED;
+        full = sizeFor(kind, 0) == UNLIMITED;
     }
 
     /** Vanilla always opens a coloured texture first, so greyscale glyphs start in the second one. Any other texture means the set did not fit after all. */

@@ -47,8 +47,8 @@ class FontAtlasSizeTest {
         val atlas = FontAtlasSize().apply { repeat(20000) { add(16, 16, false) } }
         assertEquals(256, atlas.limitFor(0, true, 8, 8))
         assertEquals(UNLIMITED, atlas.limitFor(1, false, 8, 8))
-        assertFalse(atlas.tooBig())
-        repeat(20000) { atlas.add(16, 16, true) }
-        assertTrue(atlas.tooBig())
+        assertTrue(atlas.full)
+        atlas.add(16, 16, true)
+        assertFalse(atlas.full)
     }
 }
