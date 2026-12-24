@@ -33,8 +33,9 @@ public final class NametagBuffers implements MultiBufferSource {
             backgroundNext = false;
             return getBackgroundBuffer(type);
         }
-        //?}
         return buffers.getBuffer(type);
+        //?} else
+        //return buffers.getBuffer(((NametagType) type).polydium$forLetters());
     }
 
     public VertexConsumer getBackgroundBuffer(RenderType type) {

@@ -17,14 +17,11 @@ import org.spongepowered.asm.mixin.Unique;
 @Mixin(RenderType.class)
 public abstract class MixinNametagRenderType implements NametagType {
     @Unique
-    private RenderType polydium$backgroundType;
+    private RenderType polydium$background;
     @Unique
-    private int polydium$backgroundRank;
+    private int polydium$nametagRank;
 
     //? if >= 1.21.11 {
-    @Unique
-    private static final int POLYDIUM$SNEAKING = 8;
-
     @Shadow
     @Final
     private RenderSetup state;
@@ -36,45 +33,56 @@ public abstract class MixinNametagRenderType implements NametagType {
     static RenderType create(String name, RenderSetup state) {
         throw new AssertionError();
     }
+
+    @Override
+    public RenderType polydium$forBackground() {
+        if (polydium$background == null) {
+            polydium$background = create(name, state);
+            ((NametagType) polydium$background).polydium$setNametagRank(name.contains("see_through") ? 7 : 8);
+        }
+        return polydium$background;
+    }
     //?} else {
-    /^// A sneaking name's background is in front of its text here and writes depth, so it goes after all text (9 and 10)
-    @Unique
-    private static final int POLYDIUM$SNEAKING = 11;
+    /^@Unique
+    private RenderType polydium$letters;
 
     @Shadow
     private static RenderType.CompositeRenderType create(String name, VertexFormat format, VertexFormat.Mode mode, int bufferSize, boolean affectsCrumbling, boolean sortOnUpload, RenderType.CompositeState state) {
         throw new AssertionError();
     }
-    ^///?}
 
     @Override
     public RenderType polydium$forBackground() {
-        if (polydium$backgroundType == null) {
-            polydium$backgroundType = (RenderType) (Object) this;
-            //? if >= 1.21.11 {
-            polydium$rank(create(name, state), name);
-            //?} else {
-            /^if ((Object) this instanceof RenderType.CompositeRenderType type)
-                polydium$rank(create(type.name, type.format(), type.mode(), type.bufferSize(), type.affectsCrumbling(), type.sortOnUpload(), type.state()), type.name);
-            ^///?}
-        }
-        return polydium$backgroundType;
+        if (polydium$background == null) polydium$background = polydium$copy(5, 9);
+        return polydium$background;
     }
 
+    @Override
+    public RenderType polydium$forLetters() {
+        if (polydium$letters == null) polydium$letters = polydium$copy(4, 8);
+        return polydium$letters;
+    }
+
+    // The rank is added to ImmediatelyFast's order (custom font 1, minecraft font and background 2). This gives the
+    // game's own order after mob layers (up to 4): faint letters 5 and 6, their background 7, letters 9 and 10, and
+    // a sneaking name's background 11, because it is in front of its letters and writes depth.
     @Unique
-    private void polydium$rank(RenderType type, String name) {
-        ((NametagType) type).polydium$setBackgroundRank(name.contains("see_through") ? 7 : POLYDIUM$SNEAKING);
-        polydium$backgroundType = type;
+    private RenderType polydium$copy(int seeThroughRank, int normalRank) {
+        if (!((Object) this instanceof RenderType.CompositeRenderType type)) return (RenderType) (Object) this;
+        RenderType copy = create(type.name, type.format(), type.mode(), type.bufferSize(), type.affectsCrumbling(), type.sortOnUpload(), type.state());
+        ((NametagType) copy).polydium$setNametagRank(type.name.contains("see_through") ? seeThroughRank : normalRank);
+        return copy;
+    }
+    ^///?}
+
+    @Override
+    public void polydium$setNametagRank(int rank) {
+        polydium$nametagRank = rank;
     }
 
     @Override
-    public void polydium$setBackgroundRank(int rank) {
-        polydium$backgroundRank = rank;
-    }
-
-    @Override
-    public int polydium$backgroundRank() {
-        return polydium$backgroundRank;
+    public int polydium$nametagRank() {
+        return polydium$nametagRank;
     }
 }
 *///?}

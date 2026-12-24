@@ -10,8 +10,11 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 public interface NametagType {
     RenderType polydium$forBackground();
 
-    void polydium$setBackgroundRank(int rank);
+    //? if < 1.21.11
+    //RenderType polydium$forLetters();
 
-    int polydium$backgroundRank();
+    void polydium$setNametagRank(int rank);
+
+    int polydium$nametagRank();
 }
 *///?}
