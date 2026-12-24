@@ -1,4 +1,5 @@
 ## Unreleased
+- Reduced the GPU cost of clearing textures with Vulkan on AMD GPUs
 - Faster rendering of many mobs on Minecraft 26.2 and newer: their models stay on the GPU, and only one small matrix per body part is sent each frame
 - Improved FPS on macOS with OpenGL when GLA is installed
 

@@ -32,6 +32,7 @@ import org.polyfrost.polydium.vulkan.compat.RenderPassDescriptor;
 *///?}
 import it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import org.joml.Vector4f;
 import org.joml.Vector4fc;
 import org.polyfrost.polydium.client.perf.gpuprofile.GpuProfileFlag;
@@ -75,6 +76,7 @@ public final class VulkanDeferral {
     private final PendingRanges pendingRanges = new PendingRanges();
     private int deferDepth;
     private final Reference2ObjectOpenHashMap<GpuTexture, Clear> clears = new Reference2ObjectOpenHashMap<>();
+    private final ReferenceOpenHashSet<GpuTexture> sampledClears = new ReferenceOpenHashSet<>();
     private boolean barrierPending;
     private long uploadBuffer;
     private long uploadStart;
@@ -144,7 +146,7 @@ public final class VulkanDeferral {
         }
         this.endSuspendedPass();
         if (this.deferDepth == 0) {
-            if (!persistLayouts()) {
+            if (!holdClears()) {
                 this.releaseLayouts();
                 this.flushClears();
             }
@@ -162,8 +164,9 @@ public final class VulkanDeferral {
         this.endSuspendedPass();
         // Later command buffers run after this one on the same queue, so a held clear can still fold into
         // the next frame's pass. Gnetum clears its back buffer after the last use in a frame.
-        if (persistLayouts()) {
+        if (holdClears()) {
             this.clears.keySet().removeIf(VulkanDeferral::released);
+            this.sampledClears.removeIf(VulkanDeferral::released);
         } else {
             this.flushClears();
         }
@@ -173,25 +176,32 @@ public final class VulkanDeferral {
     public void deferDepthClear(GpuTexture depthTexture, double clearDepth) {
         if (GpuProfileFlag.ENABLED)
             GpuProfiler.discard();
-        if (!persistLayouts()) {
+        if (!holdClears()) {
             this.flushClears();
         }
-        this.clears.put(depthTexture, new Clear(null, clearDepth));
+        this.holdClear(depthTexture, new Clear(null, clearDepth));
     }
 
     public void deferColorClear(GpuTexture colorTexture, Vector4fc clearColor) {
         if (GpuProfileFlag.ENABLED)
             GpuProfiler.discard();
-        if (!persistLayouts()) {
+        if (!holdClears()) {
             this.flushClears();
         }
-        this.clears.put(colorTexture, new Clear(new Vector4f(clearColor), 0.0));
+        this.holdClear(colorTexture, new Clear(new Vector4f(clearColor), 0.0));
     }
 
     public void deferPairedDepthClear(GpuTexture depthTexture, double clearDepth) {
         if (GpuProfileFlag.ENABLED)
             GpuProfiler.discard();
-        this.clears.put(depthTexture, new Clear(null, clearDepth));
+        this.holdClear(depthTexture, new Clear(null, clearDepth));
+    }
+
+    private void holdClear(GpuTexture texture, Clear clear) {
+        this.clears.put(texture, clear);
+        if (this.sampledClears.contains(texture)) {
+            this.touched(texture);
+        }
     }
 
     public RenderPassDescriptor clearOnLoad(RenderPassDescriptor descriptor) {
@@ -199,6 +209,10 @@ public final class VulkanDeferral {
             return descriptor;
         }
         if (this.canContinue(descriptor)) {
+            return descriptor;
+        }
+        boolean hold = holdClears() && restartable(descriptor);
+        if (hold && !this.attachesCleared(descriptor)) {
             return descriptor;
         }
 
@@ -243,16 +257,39 @@ public final class VulkanDeferral {
             this.clears.remove(depth.textureView().texture());
         }
         *///?}
-        if (!persistLayouts()) {
-            this.flushClears();
-        } else {
+        if (hold) {
             this.flushClears(texture -> attaches(descriptor, texture));
+        } else {
+            this.flushClears();
         }
         //? if >= 26.4 {
         return new RenderPassDescriptor(descriptor.label(), descriptor.layout(), attachments, area);
         //?} else {
         /*return replaced(descriptor, colors, depth, area);
         *///?}
+    }
+
+    private boolean attachesCleared(RenderPassDescriptor descriptor) {
+        for (GpuTexture texture : this.clears.keySet()) {
+            if (attaches(descriptor, texture)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean restartable(RenderPassDescriptor descriptor) {
+        //? if >= 26.4 {
+        if (descriptor.layout().subpasses().size() != 1) {
+            return false;
+        }
+        for (RenderPassDescriptor.Attachment attachment : descriptor.attachments()) {
+            if (!attachment.store()) {
+                return false;
+            }
+        }
+        //?}
+        return true;
     }
 
     //? if < 26.4 {
@@ -323,6 +360,9 @@ public final class VulkanDeferral {
     }
 
     public void rememberDescriptor(RenderPassDescriptor descriptor) {
+        if (!this.sampledClears.isEmpty()) {
+            this.sampledClears.removeIf(texture -> attaches(descriptor, texture));
+        }
         //? if >= 26.4 {
         this.openDescriptor = descriptor.layout().subpasses().size() == 1 ? descriptor : null;
         //?} else {
@@ -376,6 +416,9 @@ public final class VulkanDeferral {
         boolean general = this.layouts.getInt(texture) == VK10.VK_IMAGE_LAYOUT_GENERAL;
         if (attached && !pendingClear) {
             this.openPassSampledAttachment = true;
+        }
+        if (pendingClear) {
+            this.sampledClears.add(texture);
         }
         if (pendingClear || !general || attached && this.openPassContinued) {
             this.openPassContinued = false;
@@ -437,7 +480,7 @@ public final class VulkanDeferral {
         boolean depthClearElsewhere = true;
         if (!this.clears.isEmpty()) {
             for (var entry : this.clears.reference2ObjectEntrySet()) {
-                if (persistLayouts() && !attaches(descriptor, entry.getKey())) {
+                if (holdClears() && !attaches(descriptor, entry.getKey())) {
                     continue;
                 }
                 if (entry.getValue().color() != null) {
@@ -522,7 +565,7 @@ public final class VulkanDeferral {
         //? if >= 26.4 {
         List<RenderPassDescriptor.Attachment> attachments = new ArrayList<>(descriptor.attachments().size());
         for (RenderPassDescriptor.Attachment attachment : descriptor.attachments()) {
-            attachments.add(new RenderPassDescriptor.Attachment(attachment.textureView(), true, attachment.store(), null));
+            attachments.add(new RenderPassDescriptor.Attachment(attachment.textureView(), true, true, null));
         }
         RenderPassDescriptor loaded = new RenderPassDescriptor(descriptor.label(), descriptor.layout(), attachments, area);
         //?} else {
@@ -632,11 +675,8 @@ public final class VulkanDeferral {
         *///?}
     }
 
-    private static boolean persistLayouts() {
-        //? if >= 26.4 {
-        return false;
-        //?} else {
-        /*if (nvidia == 0) {
+    private static boolean holdClears() {
+        if (nvidia == 0) {
             String vendor = RawGl.vendor();
             if (vendor == null) {
                 return false;
@@ -645,7 +685,13 @@ public final class VulkanDeferral {
         }
         // Iris passes and raw commands expect every image in GENERAL
         return nvidia < 0 && !IrisShaders.buildingPipeline && !IrisShaders.packInUse();
-        *///?}
+    }
+
+    private static boolean persistLayouts() {
+        //? if >= 26.4 {
+        return false;
+        //?} else
+        //return holdClears();
     }
 
     //? if < 26.4 {
