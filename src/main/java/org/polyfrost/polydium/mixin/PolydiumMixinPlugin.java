@@ -557,6 +557,9 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.contains(".compat.flashback.") && !Mods.loaded("flashback"))
             return false;
 
+        if (mixinClassName.contains(".compat.indigo.") && !Mods.loaded("fabric-renderer-indigo"))
+            return false;
+
         if (mixinClassName.contains(".compat.cwb.") && !Mods.loaded("cwb"))
             return false;
 

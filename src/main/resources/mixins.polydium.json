@@ -1103,6 +1103,7 @@
     //"client.compat.flashback.MixinFlashbackEmptyScissor",
     //? if >= 26.2
     "client.compat.gnetum.MixinGnetumHandDepth",
+    "client.compat.indigo.MixinIndigoMalformedConfig",
     "client.compat.cwb.MixinCwbWindowedName",
     //? if >= 26.2
     "client.compat.cwb.MixinCwbVulkanBorderlessInstance",
