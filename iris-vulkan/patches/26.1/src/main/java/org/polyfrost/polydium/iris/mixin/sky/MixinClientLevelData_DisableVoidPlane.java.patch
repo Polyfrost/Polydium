@@ -1,0 +1,12 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/sky/MixinClientLevelData_DisableVoidPlane.java b/src/main/java/org/polyfrost/polydium/iris/mixin/sky/MixinClientLevelData_DisableVoidPlane.java
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/sky/MixinClientLevelData_DisableVoidPlane.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/sky/MixinClientLevelData_DisableVoidPlane.java
+@@ -20,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+ public class MixinClientLevelData_DisableVoidPlane {
+ 	@Inject(method = "getHorizonHeight", at = @At("HEAD"), cancellable = true)
+ 	private void iris$getHorizonHeight(CallbackInfoReturnable<Double> cir) {
+-		FogType fogType = Minecraft.getInstance().gameRenderer.mainCamera().getFluidInCamera();
++		FogType fogType = Minecraft.getInstance().gameRenderer.getMainCamera().getFluidInCamera();
+ 
+ 		if (fogType != FogType.NONE) {
+ 			cir.setReturnValue(Double.NEGATIVE_INFINITY);

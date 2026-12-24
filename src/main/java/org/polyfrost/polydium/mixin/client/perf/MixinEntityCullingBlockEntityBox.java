@@ -12,14 +12,13 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
-import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.AABB;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.Coerce;
-import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 //?}
 
 // Entity Culling builds two AABBs per block entity per frame for its frustum test
@@ -47,17 +46,16 @@ public abstract class MixinEntityCullingBlockEntityBox {
         return cached != null ? cached : original.call(mod, blockEntity, pos);
     }
 
-    @SuppressWarnings("checkstyle:NoRedirect") // TODO: needed?
+    // Skips original for cached boxes: they were stored already inflated
     @TargetHandler(mixin = POLYDIUM$MIXIN, name = "tryExtractRenderState")
-    @Redirect(method = "@MixinSquared:Handler", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/phys/AABB;inflate(D)Lnet/minecraft/world/phys/AABB;"), require = 0, expect = 0)
-    private AABB polydium$cachedInflate(AABB box, double amount) {
-        return this.polydium$cullTarget == null ? box : box.inflate(amount);
+    @WrapOperation(method = "@MixinSquared:Handler", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/phys/AABB;inflate(D)Lnet/minecraft/world/phys/AABB;"), require = 0, expect = 0)
+    private AABB polydium$inline$cachedInflate(AABB box, double amount, Operation<AABB> original) {
+        return this.polydium$cullTarget == null ? box : original.call(box, amount);
     }
 
-    @SuppressWarnings("checkstyle:NoRedirect") // TODO: needed?
     @TargetHandler(mixin = POLYDIUM$MIXIN, name = "tryExtractRenderState")
-    @Redirect(method = "@MixinSquared:Handler", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/culling/Frustum;isVisible(Lnet/minecraft/world/phys/AABB;)Z"), require = 0, expect = 0)
-    private boolean polydium$cacheTestedBox(Frustum frustum, AABB box) {
+    @ModifyArg(method = "@MixinSquared:Handler", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/culling/Frustum;isVisible(Lnet/minecraft/world/phys/AABB;)Z"), require = 0, expect = 0)
+    private AABB polydium$cacheTestedBox(AABB box) {
         BlockEntity blockEntity = this.polydium$cullTarget;
         if (blockEntity != null) {
             this.polydium$cullTarget = null;
@@ -68,7 +66,7 @@ public abstract class MixinEntityCullingBlockEntityBox {
                 holder.polydium$setCullBox(fixed ? box : null, epoch);
             }
         }
-        return frustum.isVisible(box);
+        return box;
     }
     //?}
 }

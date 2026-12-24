@@ -23,10 +23,7 @@ public class MixinGuiItemBakeModel {
         boolean overlaid = (access.polydium$baked() & GuiItemBake.GLINT) != 0;
         // Block-lit models are 3D, which keep vanilla's foil
         if (!GuiItemBake.glint(type) || this.properties.usesBlockLight()) {
-            // polydium$foil cancels vanilla's setAnimated once a layer took the overlay
-            if (overlaid) {
-                output.setAnimated();
-            }
+            access.polydium$bake(GuiItemBake.FOIL);
             return type;
         }
         if (!overlaid) {
@@ -39,7 +36,7 @@ public class MixinGuiItemBakeModel {
 
     @WrapWithCondition(method = "update", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/item/ItemStackRenderState;setAnimated()V", ordinal = 0))
     private boolean polydium$foil(ItemStackRenderState output) {
-        return (((GuiItemBake.Access) output).polydium$baked() & GuiItemBake.GLINT) == 0;
+        return (((GuiItemBake.Access) output).polydium$baked() & (GuiItemBake.GLINT | GuiItemBake.FOIL)) == 0;
     }
 
     @WrapWithCondition(method = "update", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/item/ItemStackRenderState;setAnimated()V", ordinal = 1))
