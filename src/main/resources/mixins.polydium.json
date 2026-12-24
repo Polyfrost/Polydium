@@ -1163,7 +1163,9 @@
     "client.compat.flashback.MixinImGuiWindowerSdl",
     "client.perf.immediatelyfast.MixinBatchableBufferSetPool",
     //? if < 26.2
-    //"client.compat.immediatelyfast.RenderTypeNameAccessor",
+    //"client.compat.immediatelyfast.MixinNametagRenderType",
+    //? if < 26.2
+    //"client.compat.immediatelyfast.MixinNametagText",
     //? if < 26.2
     //"client.compat.immediatelyfast.MixinBatchedNametagOrder",
     "client.perf.polytone.MixinPolytoneTypelessMenu",
