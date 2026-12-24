@@ -1,5 +1,6 @@
 package org.polyfrost.polydium.client.perf
 
+//? if >= 1.21.11 {
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -14,7 +15,7 @@ class VignetteSkipTest {
     @BeforeEach
     fun reload() = VignetteSkip.shadersReloaded()
 
-    private fun skip(color: Int, enabled: Boolean = true, packOf: (String) -> String? = vanilla) = VignetteSkip.skip(enabled, color, packOf)
+    private fun skip(color: Int, packOf: (String) -> String? = vanilla) = VignetteSkip.skip(color, packOf)
 
     /** ARGB.colorFromFloat on every version: each channel is floor(value * 255). */
     private fun color(red: Float, green: Float, blue: Float) =
@@ -33,13 +34,6 @@ class VignetteSkipTest {
         assertTrue(skip(0xFF000000.toInt()))
         for (color in listOf(0xFF000001, 0xFF000100, 0xFF010000, 0xFF010101, 0xFE000000, 0x00000000, 0xFFFFFFFF))
             assertFalse(skip(color.toInt()), color.toString(16))
-    }
-
-    @Test
-    fun `follows the switch from one frame to the next`() {
-        assertTrue(skip(VignetteSkip.INVISIBLE))
-        assertFalse(skip(VignetteSkip.INVISIBLE, enabled = false))
-        assertTrue(skip(VignetteSkip.INVISIBLE))
     }
 
     @Test
@@ -71,7 +65,7 @@ class VignetteSkipTest {
     }
 
     @Test
-    fun `vanilla's brightness reaches exact black in full light only`() {
+    fun `the vanilla brightness reaches exact black in full light only`() {
         var brightness = 1f
         var ticks = 0
         while (!skip(color(brightness, brightness, brightness))) {
@@ -92,3 +86,4 @@ class VignetteSkipTest {
         }
     }
 }
+//?}

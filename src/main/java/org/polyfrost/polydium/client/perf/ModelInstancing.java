@@ -42,6 +42,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.LongSupplier;
 import java.util.function.Predicate;
@@ -69,6 +70,7 @@ public final class ModelInstancing {
     private static final long REPORT_NANOS = 10_000_000_000L;
     private static final int REPORTED_REASONS = 5;
 
+    private static final String SHADER_PACK = "shader pack in use";
     private static final String TOO_FEW = "fewer than " + MIN_MOBS + " mobs";
     private static final String[] SHADERS = {"shaders/core/entity.vsh", "shaders/core/entity.fsh"};
     // Xaero's only watches the one mob it draws for a radar icon, too few to be instanced
@@ -133,8 +135,7 @@ public final class ModelInstancing {
     private static final List<Mob> MOBS = new ArrayList<>();
     private static final List<InstancedModel> UPLOADED = new ArrayList<>();
     private static final List<InstancedFrame> FRAMES = new ArrayList<>();
-    // Also takes the buffers of ItemMeshes, so both wait on one fence
-    static final FrameBufferPool<GpuBuffer> BUFFERS = new FrameBufferPool<>(
+    private static final FrameBufferPool<GpuBuffer> BUFFERS = new FrameBufferPool<>(
         size -> RenderSystem.getDevice().createBuffer(() -> "Polydium model instances", GpuBuffer.USAGE_COPY_DST | GpuBuffer.USAGE_VERTEX | GpuBuffer.USAGE_UNIFORM_TEXEL_BUFFER, size),
         () -> RenderSystem.getDevice().createCommandEncoder().createFence());
 
@@ -142,6 +143,7 @@ public final class ModelInstancing {
     static Predicate<RenderPipeline> compiler = InstancedPipelines::compiles;
     static Consumer<InstancedModel> uploader = InstancedModel::upload;
     static LongSupplier clock = System::nanoTime;
+    static BooleanSupplier shaderPackInUse = IrisShaders::packInUse;
 
     private static boolean on;
     private static boolean failed;
@@ -214,11 +216,13 @@ public final class ModelInstancing {
         }
         // Going by the last frame, so that a few mobs never compile a pipeline or upload a mesh
         String few = seen < MIN_MOBS ? TOO_FEW : null;
-        everything = IrisShaders.packInUse() ? "shader pack in use" : shaderPack != null ? shaderPack : modelMixin.isEmpty() ? few : modelMixin;
+        everything = shaderPackInUse.getAsBoolean() ? SHADER_PACK : shaderPack != null ? shaderPack : modelMixin.isEmpty() ? few : modelMixin;
     }
 
+    // Off until the next frame has checked the new shaders
     public static void resourcesReloaded() {
         epoch++;
+        on = false;
     }
 
     public static InstancedFrame newFrame() {
@@ -251,34 +255,30 @@ public final class ModelInstancing {
     }
 
     private static String shaderPack() {
-        return shaderPack("entity", SHADERS);
-    }
-
-    static String shaderPack(String kind, String... shaders) {
-        for (String shader : shaders) {
+        for (String shader : SHADERS) {
             String pack = Minecraft.getInstance().getResourceManager().getResource(Identifier.withDefaultNamespace(shader)).map(Resource::sourcePackId).orElse("nothing");
             if (!pack.equals(BuiltInPackSource.VANILLA_ID)) {
-                return kind + " shader from " + pack;
+                return "entity shader from " + pack;
             }
         }
         return null;
     }
 
-    // Another mod's hooks in ModelPart would not run on this path; empty if there are none we don't know
+    // Another mod's hooks in these classes would not run on this path; empty if there are none we don't know
     static String modelMixin() {
-        for (Class<?> type : new Class<?>[]{ModelPart.class, ModelPart.Cube.class}) {
+        for (Class<?> type : new Class<?>[]{Model.class, ModelPart.class, ModelPart.Cube.class}) {
             for (Method method : type.getDeclaredMethods()) {
                 MixinMerged merged = method.getAnnotation(MixinMerged.class);
                 if (merged != null && !isKnown(merged.mixin()) && !DirectVertexBuffers.harmless(merged.mixin(), method)) {
                     LOGGER.info("Mobs are not drawn from GPU meshes: {} is modified by {}", type.getSimpleName(), merged.mixin());
-                    return "model parts modified by " + merged.mixin();
+                    return "models modified by " + merged.mixin();
                 }
             }
         }
         return "";
     }
 
-    static boolean isKnown(String mixin) {
+    private static boolean isKnown(String mixin) {
         for (String known : KNOWN_MODEL_MIXINS) {
             if (mixin.startsWith(known)) {
                 return true;
@@ -297,6 +297,10 @@ public final class ModelInstancing {
     public static void beginEntity(EntityRenderState state) {
         if (state instanceof LivingEntityRenderState) {
             mobsSeen++;
+        }
+        // Asked again here: Iris may start its pack only as the level starts to render
+        if (on && everything == null && shaderPackInUse.getAsBoolean()) {
+            everything = SHADER_PACK;
         }
         // Once the report is out there is no reason left to look at mobs that all take the old path
         if (!on || everything != null && reported) {
@@ -564,8 +568,7 @@ public final class ModelInstancing {
     }
     *///?}
 
-    // What vanilla sets for the type besides its pipeline and vertices
-    static void bind(PreparedRenderType type, RenderPass renderPass) {
+    private static void drawBatches(InstancedFrame instanced, InstancedFrame.Batch first, PreparedRenderType type, RenderPass renderPass) {
         //? if < 26.4 {
         /*if (type.scissorState().enabled()) {
             renderPass.enableScissor(type.scissorState().x(), type.scissorState().y(), type.scissorState().width(), type.scissorState().height());
@@ -576,10 +579,6 @@ public final class ModelInstancing {
         for (PreparedRenderType.Texture texture : type.textures()) {
             renderPass./*? if >= 26.3 {*/setUniform/*?} else {*//*bindTexture*//*?}*/(texture.name(), texture.textureView(), texture.sampler());
         }
-    }
-
-    private static void drawBatches(InstancedFrame instanced, InstancedFrame.Batch first, PreparedRenderType type, RenderPass renderPass) {
-        bind(type, renderPass);
         renderPass.setUniform(InstancedPipelines.PARTS, instanced.matrixBuffer);
 
         RenderSystem.AutoStorageIndexBuffer indices = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);

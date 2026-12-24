@@ -8,9 +8,8 @@ import net.minecraft.client.renderer.ShaderManager;
 import net.minecraft.resources.Identifier;
 import org.polyfrost.polydium.client.perf.DhLodDepth;
 import org.polyfrost.polydium.client.perf.IrisShaders;
-//? if >= 26.2
-import org.polyfrost.polydium.client.perf.RgssFarSkip;
 import org.polyfrost.polydium.client.perf.SkyFarPlane;
+import org.polyfrost.polydium.client.perf.TerrainRgss;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -19,10 +18,6 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class MixinShaderSourcePatch {
     @Unique
     private static final String polydium$RGSS_SHADER = "shaders/blocks/block_layer_opaque.fsh";
-    @Unique
-    private static final String polydium$RGSS_BLEND = "    float blendFactor = smoothstep(transitionStart, transitionEnd, maxTexelSize);\n";
-    @Unique
-    private static final String polydium$RGSS_SKIP = "    if (blendFactor == 0.0) {\n        return sampleNearest(source, uv, pixelSize, du, dv, texelScreenSize);\n    }\n";
 
     //? if >= 26.3 {
     @ModifyExpressionValue(method = "loadShader", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/packs/resources/Resource;readAllAsString()Ljava/lang/String;"))
@@ -41,16 +36,7 @@ public abstract class MixinShaderSourcePatch {
                 || IrisShaders.packInUse()) {
             return source;
         }
-        String normalized = source.replace("\r\n", "\n");
-        normalized = normalized.replace(polydium$RGSS_BLEND, polydium$RGSS_BLEND + polydium$RGSS_SKIP);
-        //? if >= 26.3 {
-        if (RgssFarSkip.includeRetypes())
-            normalized = RgssFarSkip.patch(normalized);
-        //?} else if >= 26.2 {
-        /*if (RgssFarSkip.blockUsable() && RgssFarSkip.includeRetypes())
-            normalized = RgssFarSkip.patch(normalized);
-        *///?}
-        return normalized;
+        return TerrainRgss.patch(source);
     }
 }
 //?}

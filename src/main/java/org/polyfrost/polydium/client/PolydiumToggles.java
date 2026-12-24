@@ -54,11 +54,6 @@ public class PolydiumToggles {
     public static boolean skipItemQuadStack = true;
     @Switch(title = "Entity Outline Scissor", description = "Runs the glowing outline post passes only over the screen area the outlines can reach.")
     public static boolean outlineScissor = true;
-    //? if >= 1.21.11
-    @Switch(title = "Skip Invisible Vignette", description = "Skips drawing the screen-edge vignette while it is fully black and changes nothing, which it is after about half a minute in full light.")
-    public static boolean vignetteSkip = true;
-    @Switch(title = "Skip Off-Screen Sun And Moon", description = "On OpenGL with an NVIDIA GPU, skips drawing the sun or the moon while it is entirely outside the view.")
-    public static boolean sunMoonCull = true;
     @Switch(title = "Idle Block Entity Ticks", description = "Skips client ticks of chests with resting lids and of spawners with no player nearby.")
     public static boolean idleBlockEntityTicks = true;
     //? if >= 1.21.11
@@ -69,13 +64,6 @@ public class PolydiumToggles {
     public static int framesInFlight = 2;
     @Switch(title = "Lock-free Dynamic Light Reads", description = "Lets chunk meshing read LambDynamicLights' light sources without taking its shared lock for every block, falling back to the lock only when the sources changed during the read.")
     public static boolean dynamicLightOptimisticRead = true;
-    @Switch(title = "Skip Empty Dynamic Light Lookups", description = "Answers LambDynamicLights' lookups with no light right away while there is no light source anywhere.")
-    public static boolean dynamicLightEmptySkip = true;
-    @Switch(title = "Fast Angle Wrapping", description = "Wraps angles that are within one turn without the slow remainder vanilla uses, with exactly the same result.")
-    public static boolean angleWrapFastPath = true;
-    //? if >= 1.21.10
-    @Switch(title = "Idle Entity Texture and Model Features", description = "Skips the work ETF and EMF do for each vanilla mob while no loaded resource pack or setting of theirs can change it.")
-    public static boolean etfIdle = true;
     @Switch(title = "Spread Light Updates", description = "Spreads ScalableLux's client light updates over a few frames instead of doing a whole burst of block changes in one frame, and keeps them out of frames that also ran a game tick.")
     public static boolean clientLightBudget = true;
     @Switch(title = "Mark Loaded Chunks Dirty Once", description = "Stops ScalableLux from marking a newly loaded chunk's sections for a rebuild several times over; the chunk is still marked once, as in vanilla.")
@@ -88,20 +76,11 @@ public class PolydiumToggles {
     //? if >= 1.21.10
     @Switch(title = "Parallel Particle Extraction", description = "Collects large particle groups for drawing on several threads.")
     public static boolean particleParallelExtract = true;
-    //? if >= 1.21.11
-    @Switch(title = "Sliced Particle Extraction", description = "Hands each Parallel Particle Extraction thread its share of particles as a range of one bulk copy instead of adding them one by one.")
-    public static boolean particleExtractSlices = true;
-    //? if >= 1.21.11
-    @Switch(title = "Overlapped Particle Extraction", description = "Lets Parallel Particle Extraction's threads keep extracting while the frame's other work goes on, joining them before the particles are submitted for drawing.")
-    public static boolean particleExtractOverlap = true;
     @Switch(title = "Direct Model Part Rendering", description = "Renders an entity model's child parts directly instead of through each part's full render call.")
     public static boolean modelFastChildren = true;
     //? if >= 26.2
     @Switch(title = "Mob Model Instancing", description = "Keeps mob models on the GPU and sends one small matrix per body part each frame instead of every vertex. Mobs with translucent, glinting or custom layers are drawn as before.")
     public static boolean modelInstancing = true;
-    //? if >= 26.2
-    @Switch(title = "Item Meshes", description = "Keeps the models of held, dropped, framed and displayed items on the GPU and sends one small record per item each frame instead of every vertex. Translucent, glowing and custom items are drawn as before.")
-    public static boolean itemMeshes = true;
     @Switch(title = "Synced Data Copies", description = "Reads entity flags, custom names and display view ranges from plain copies instead of the synced entity data table.")
     public static boolean syncedDataCopies = true;
     @Switch(title = "Parallel Block State Caches", description = "Builds the shape and light caches of all block states on all cores at startup.")
@@ -115,24 +94,12 @@ public class PolydiumToggles {
     public static boolean nearestPlaneQuadOrder = true;
     @Switch(title = "Indirect Terrain Draws", description = "With Sodium on OpenGL, has the GPU read terrain draw commands from a buffer instead of passing each one through the driver.")
     public static boolean glIndirectTerrain = true;
-    //? if >= 1.21.11
-    @Switch(title = "Skip Unused Distant Terrain Sample", description = "With Sodium and RGSS texture filtering, skips a texture sample on distant terrain that has no effect on the result.")
-    public static boolean rgssFarSkip = true;
-    //? if >= 1.21.11
-    @Switch(title = "Cached Present Framebuffer", description = "On OpenGL with an NVIDIA GPU, shows each frame from a framebuffer kept for that purpose instead of setting up a shared one again every frame.")
-    public static boolean glPresentCachedFbo = true;
-    //? if >= 1.21.11
-    @Switch(title = "Single-Call Framebuffer Switches", description = "On OpenGL with an NVIDIA GPU, switches the read and draw framebuffers with one driver call instead of two when both change.")
-    public static boolean glCombinedFramebufferBind = true;
     //? if >= 26.3
     @Switch(title = "NVIDIA Persistent Buffers", description = "On OpenGL with an NVIDIA GPU, keeps the persistently mapped buffers vanilla turns off there, so per-draw data is written straight into GPU memory. Off by default: vanilla turned it off there for lag spikes (MC-307596). Applies after restarting the game.")
     public static boolean glNvidiaBufferStorage = false;
     //? if >= 1.21.11
     @Switch(title = "Fewer Framebuffer Switches", description = "On OpenGL, stops clears and screenshots switching back to the screen's framebuffer when they finish; the next pass switches to its own anyway.")
     public static boolean glLazyFramebufferUnbind = true;
-    //? if >= 1.21.11
-    @Switch(title = "Depth Clears On Pass Framebuffer", description = "On OpenGL with an NVIDIA GPU, clears the depth buffer before the hand and the GUI in the framebuffer the world was drawn to instead of setting up a shared one each time.")
-    public static boolean glPassDepthClear = true;
     //? if >= 26.2
     @Switch(title = "Background Vertex Copy", description = "On Vulkan, copies the world's entity, text, item and particle vertices into GPU memory on a separate thread while terrain is prepared.")
     public static boolean backgroundVertexCopy = true;

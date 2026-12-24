@@ -31,7 +31,6 @@ public final class EtfStateReuse {
     private static MethodHandle originalMake;
     private static Entity reusedEntity;
     private static Entity trackedEntity;
-    private static Entity idleEntity;
 
     private EtfStateReuse() {
     }
@@ -45,12 +44,8 @@ public final class EtfStateReuse {
         trackedEntity = reused ? null : entity;
     }
 
-    static void expectIdle(Entity entity) {
-        idleEntity = entity;
-    }
-
     static void clear() {
-        reusedEntity = trackedEntity = idleEntity = null;
+        reusedEntity = trackedEntity = null;
     }
 
     static void install() {
@@ -82,10 +77,6 @@ public final class EtfStateReuse {
     }
 
     private static Object make(Object entity) throws Throwable {
-        if (entity != null && entity == idleEntity && RenderSystem.isOnRenderThread()) {
-            reusedEntity = trackedEntity = idleEntity = null;
-            return EtfIdle.placeholder();
-        }
         if (entity == null || (entity != reusedEntity && entity != trackedEntity) || !RenderSystem.isOnRenderThread())
             return originalMake.invokeExact(original, entity);
         boolean reused = entity == reusedEntity;

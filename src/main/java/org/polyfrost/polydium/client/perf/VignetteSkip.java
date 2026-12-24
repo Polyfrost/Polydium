@@ -1,10 +1,10 @@
 //~ identifier
 package org.polyfrost.polydium.client.perf;
 
+//? if >= 1.21.11 {
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
-import org.polyfrost.polydium.client.PolydiumToggles;
 
 import java.util.function.Function;
 
@@ -13,7 +13,7 @@ import java.util.function.Function;
  * and vanilla's shader multiplies the texture by the vertex color, so an opaque black vertex color writes back every
  * pixel's own color: a fullscreen draw that shows nothing. Any other color, even one step from black, is drawn.
  *
- * Only what the draw does to the frame's alpha is lost, which is what turning vanilla's Vignette option off does too.
+ * On 1.21.11 the draw also changes the frame's alpha. Skipping it leaves that as with vanilla's Vignette option off.
  * A pack's own position_tex_color may ignore the vertex color, so the vignette is always drawn then. Render thread only.
  */
 public final class VignetteSkip {
@@ -30,12 +30,12 @@ public final class VignetteSkip {
     }
 
     public static boolean skip(int color) {
-        return skip(PolydiumToggles.vignetteSkip, color, VignetteSkip::packOf);
+        return skip(color, VignetteSkip::packOf);
     }
 
     /** packOf: the pack a shader file comes from, or null when it is missing. Asked once per shader reload. */
-    static boolean skip(boolean enabled, int color, Function<String, String> packOf) {
-        if (!enabled || color != INVISIBLE)
+    static boolean skip(int color, Function<String, String> packOf) {
+        if (color != INVISIBLE)
             return false;
         if (vanillaShaders == null)
             vanillaShaders = allVanilla(packOf);
@@ -59,3 +59,4 @@ public final class VignetteSkip {
                 .map(Resource::sourcePackId).orElse(null);
     }
 }
+//?}

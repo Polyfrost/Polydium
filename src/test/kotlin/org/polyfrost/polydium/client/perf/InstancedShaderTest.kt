@@ -95,30 +95,6 @@ class InstancedShaderTest {
         }
     }
 
-    //? if >= 26.2 {
-    @Test
-    fun `the item shader compiles too`() {
-        val path = ItemMeshPipelines.VERTEX_SHADER.let { "assets/${it.namespace}/shaders/${it.path}.vsh" }
-        for (defines in itemMeshPipelines().map { it.shaderDefines }) {
-            for (vulkan in listOf(true, false)) {
-                // The game does this before 26.3
-                val source = source(path)/*? if < 26.3 {*//*.replace("gl_VertexID", "gl_VertexIndex")*//*?}*/
-                compile(source, Shaderc.shaderc_vertex_shader, defines, vulkan) {
-                    val glsl = toOpenGl(it)
-                    assertTrue("invariant gl_Position" in glsl, glsl)
-                    assertTrue("isamplerBuffer ItemQuads" in glsl, glsl)
-                }
-            }
-        }
-    }
-
-    @Test
-    fun `the item shader hands over what the vanilla one does`() {
-        fun outputs(path: String) = read(path).lines().map { it.trim() }.filter(OUTPUT::matches).toSet()
-        assertEquals(outputs("assets/minecraft/shaders/core/item.vsh"), outputs(ItemMeshPipelines.VERTEX_SHADER.let { "assets/${it.namespace}/shaders/${it.path}.vsh" }))
-    }
-    //?}
-
     @Test
     fun `hands the fragment shader what the vanilla vertex shader does`() {
         fun outputs(path: String) = read(path).lines().map { it.trim() }.filter(OUTPUT::matches)

@@ -75,17 +75,16 @@ vec4 sampleRGSS(sampler2D source, vec2 uv, vec2 pixelSize) {
     }
     rgssColor *= 0.25;
 
-    if (u_UseRGSS == 2u && blendFactor == 1.0) {
+    if (blendFactor == 1.0) {
         return rgssColor;
     }
-
     vec4 nearestColor = sampleNearest(source, uv, pixelSize, du, dv, texelScreenSize);
 
     return mix(nearestColor, rgssColor, blendFactor);
 }
 
 void main() {
-    vec4 color = u_UseRGSS != 0u ? sampleRGSS(u_BlockTex, v_TexCoord, u_TexelSize) : sampleNearest(u_BlockTex, v_TexCoord, u_TexelSize);
+    vec4 color = u_UseRGSS ? sampleRGSS(u_BlockTex, v_TexCoord, u_TexelSize) : sampleNearest(u_BlockTex, v_TexCoord, u_TexelSize);
     color *= v_Color; // Apply per-vertex color modulator
 
 #ifdef ALPHA_CUTOUT

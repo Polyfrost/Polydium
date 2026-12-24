@@ -2,7 +2,6 @@ package org.polyfrost.polydium.client
 
 import net.fabricmc.api.ClientModInitializer
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
-import org.polyfrost.polydium.client.perf.AngleWrap
 import org.polyfrost.polydium.client.perf.PerfClock
 import org.polyfrost.polydium.client.perf.gpuprofile.GpuProfileCommand
 import org.polyfrost.polydium.client.perf.gpuprofile.GpuProfileFlag
@@ -15,7 +14,6 @@ class PolydiumClient : ClientModInitializer {
         LunarGuard.check()
         ClientTickEvents.END_CLIENT_TICK.register {
             PerfClock.tick += 1
-            AngleWrap.logOnce()
             VulkanPrompt.tick(it)
         }
 
