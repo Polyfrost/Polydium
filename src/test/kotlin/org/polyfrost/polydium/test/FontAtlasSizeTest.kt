@@ -7,7 +7,7 @@ import org.polyfrost.polydium.client.perf.FontAtlasSize.UNLIMITED
 
 class FontAtlasSizeTest {
     private fun sizeOf(count: Int, width: Int, height: Int) =
-        FontAtlasSize().apply { repeat(count) { add(width, height) } }.size()
+        FontAtlasSize().apply { repeat(count) { add(width, height, true) } }.limitFor(0, true)
 
     @Test
     fun `picks the smallest texture that holds the whole set`() {
@@ -29,9 +29,23 @@ class FontAtlasSizeTest {
 
     @Test
     fun `only the first texture of each kind is limited`() {
-        assertEquals(256, FontAtlasSize.limitFor(256, 0, true))
-        assertEquals(256, FontAtlasSize.limitFor(256, 1, false))
-        assertEquals(UNLIMITED, FontAtlasSize.limitFor(256, 1, true))
-        assertEquals(UNLIMITED, FontAtlasSize.limitFor(256, 2, false))
+        val atlas = FontAtlasSize()
+        assertEquals(256, atlas.limitFor(0, true))
+        assertEquals(256, atlas.limitFor(1, false))
+        assertEquals(UNLIMITED, atlas.limitFor(1, true))
+        assertEquals(UNLIMITED, atlas.limitFor(2, false))
+    }
+
+    @Test
+    fun `greyscale glyphs do not grow the coloured texture`() {
+        val atlas = FontAtlasSize().apply { repeat(20000) { add(16, 16, false) } }
+        assertEquals(256, atlas.limitFor(0, true))
+        assertEquals(UNLIMITED, atlas.limitFor(1, false))
+    }
+
+    @Test
+    fun `an unfinished scan limits nothing`() {
+        val atlas = FontAtlasSize().apply { repeat(20000) { add(16, 16, true) } }
+        assertEquals(UNLIMITED, atlas.limitFor(1, false))
     }
 }

@@ -33,10 +33,10 @@ public abstract class MixinGlyphStitcherSize implements FontAtlasSize.Holder {
     private List<FontTexture> textures;
 
     @Unique
-    private int polydium$atlasSize = FontAtlasSize.UNLIMITED;
+    private FontAtlasSize polydium$atlasSize;
 
     @Override
-    public void polydium$setAtlasSize(int size) {
+    public void polydium$setAtlasSize(FontAtlasSize size) {
         this.polydium$atlasSize = size;
     }
 
@@ -50,7 +50,7 @@ public abstract class MixinGlyphStitcherSize implements FontAtlasSize.Holder {
     /*@WrapOperation(method = "stitch", at = @At(value = "NEW", target = "(Lnet/minecraft/client/gui/font/GlyphRenderTypes;Z)Lnet/minecraft/client/gui/font/FontTexture;"))
     private FontTexture polydium$limitSize(GlyphRenderTypes renderTypes, boolean colored, Operation<FontTexture> original) {
     *///?}
-        FontAtlasSize.limit = FontAtlasSize.limitFor(this.polydium$atlasSize, this.textures.size(), colored);
+        if (this.polydium$atlasSize != null) FontAtlasSize.limit = this.polydium$atlasSize.limitFor(this.textures.size(), colored);
         try {
             //? if >= 26.4 {
             return original.call(textureManager, textureId, renderTypes, colored);

@@ -46,7 +46,7 @@ public abstract class MixinFontSetAtlasSize {
         Object holder = this.stitcher;
         //?} else
         //Object holder = this;
-        ((FontAtlasSize.Holder) holder).polydium$setAtlasSize(this.polydium$measure(options).size());
+        ((FontAtlasSize.Holder) holder).polydium$setAtlasSize(this.polydium$measure(options));
     }
 
     @Unique
@@ -57,7 +57,7 @@ public abstract class MixinFontSetAtlasSize {
         UnbakedGlyph.Stitcher measure = new UnbakedGlyph.Stitcher() {
             @Override
             public BakedGlyph stitch(GlyphInfo info, GlyphBitmap glyph) {
-                atlas.add(glyph.getPixelWidth(), glyph.getPixelHeight());
+                atlas.add(glyph.getPixelWidth(), glyph.getPixelHeight(), glyph.isColored());
                 return unused;
             }
 
@@ -80,7 +80,7 @@ public abstract class MixinFontSetAtlasSize {
                 //?} else {
                 /*GlyphInfo glyph = provider.getGlyph(codepoint);
                 if (glyph != null) glyph.bake(sheet -> {
-                    atlas.add(sheet.getPixelWidth(), sheet.getPixelHeight());
+                    atlas.add(sheet.getPixelWidth(), sheet.getPixelHeight(), sheet.isColored());
                     return unused;
                 });
                 *///?}
