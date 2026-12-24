@@ -487,6 +487,9 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         if ((mixinClassName.contains("MixinOcclusion") || mixinClassName.contains("WaitMeter")) && isDisabled("OcclusionCull"))
             return false;
 
+        if (mixinClassName.endsWith(".MixinOcclusionPortalViews") && !Mods.loaded("immersive_portals"))
+            return false;
+
         if (mixinClassName.contains("ParticleCollisionReach") && isDisabled("ParticleAirCollision"))
             return false;
 

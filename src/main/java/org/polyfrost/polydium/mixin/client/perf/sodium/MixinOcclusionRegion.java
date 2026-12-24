@@ -27,9 +27,6 @@ public abstract class MixinOcclusionRegion implements RegionOcclusion {
     @Final
     private Map<TerrainRenderPass, MultiDrawBatch> cachedBatches;
 
-    @Shadow
-    public abstract void clearAllCachedBatches();
-
     @Unique
     private final long[] polydium$hiddenSections = new long[RenderRegion.REGION_SIZE / Long.SIZE];
     @Unique
@@ -103,7 +100,9 @@ public abstract class MixinOcclusionRegion implements RegionOcclusion {
                 culled |= 1 << index;
         }
 
-        this.clearAllCachedBatches();
+        for (MultiDrawBatch batch : this.cachedBatches.values())
+            batch.clear();
+
         this.polydium$culledPasses = culled;
     }
 

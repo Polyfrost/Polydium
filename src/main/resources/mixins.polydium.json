@@ -1000,6 +1000,8 @@
     //? if sodium && >= 1.21.8
     "client.perf.sodium.MixinOcclusionListAccessor",
     //? if sodium && >= 1.21.8
+    "client.perf.sodium.MixinOcclusionPortalViews",
+    //? if sodium && >= 1.21.8
     "client.perf.sodium.MixinOcclusionRegion",
     //? if sodium && >= 1.21.8
     "client.perf.sodium.MixinOcclusionReset",

@@ -95,6 +95,7 @@ public final class OcclusionCuller {
     private static final IntArrayList UNTESTED_SECTIONS = new IntArrayList();
     private static final OcclusionSectionIterator FILTERED = new OcclusionSectionIterator();
 
+    private static boolean nestedView;
     private static boolean culling;
     private static boolean sectionsChanged;
     private static boolean retestPending;
@@ -121,8 +122,12 @@ public final class OcclusionCuller {
     private OcclusionCuller() {
     }
 
+    public static void nestedView(boolean nested) {
+        nestedView = nested;
+    }
+
     public static ByteIterator filter(ChunkRenderList list, ByteIterator sections) {
-        if (sections == null || !CULLED_REGIONS.contains(list.getRegion()))
+        if (sections == null || nestedView || !CULLED_REGIONS.contains(list.getRegion()))
             return sections;
 
         long start = System.nanoTime();
@@ -144,7 +149,7 @@ public final class OcclusionCuller {
     }
 
     public static void filling(RenderRegion region, TerrainRenderPass pass) {
-        if (((RegionOcclusion) region).polydium$takeRefill(pass))
+        if (!nestedView && ((RegionOcclusion) region).polydium$takeRefill(pass))
             fillStart = System.nanoTime();
     }
 
@@ -157,6 +162,9 @@ public final class OcclusionCuller {
     }
 
     public static void cull(ChunkRenderListIterable lists, ChunkRenderMatrices matrices, double cameraX, double cameraY, double cameraZ) {
+        if (nestedView)
+            return;
+
         VIEW_PROJECTION.set(matrices.projection()).mul(matrices.modelView()).get(MATRIX);
 
         if (!ENABLED)
