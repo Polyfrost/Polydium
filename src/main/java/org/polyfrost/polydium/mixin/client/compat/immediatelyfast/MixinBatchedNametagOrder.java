@@ -21,14 +21,15 @@ public abstract class MixinBatchedNametagOrder {
     @Unique
     private static final int POLYDIUM$MINECRAFT_FONT = 2;
 
-    // ImmediatelyFast draws all custom font text before all minecraft font text. A nametag's background is
-    // see-through minecraft font text, so it would cover the normal text of names in a custom font.
+    // ImmediatelyFast draws text in custom fonts (1) before text in minecraft fonts (2). A nametag's background is
+    // see-through minecraft font text, so it covers names in a custom font. See-through text only comes from nametags
+    // and see-through text displays: it goes below all normal text, background first. Normal text keeps its order.
     @ModifyReturnValue(method = {"getRenderTypeOrder", "getLayerOrder"}, at = @At("RETURN"), remap = false, require = 0)
-    private int polydium$normalTextAfterSeeThrough(int order, @Local(argsOnly = true) RenderType type) {
+    private int polydium$seeThroughTextFirst(int order, @Local(argsOnly = true) RenderType type) {
         int font = order % POLYDIUM$SORTED_ON_UPLOAD;
         if (font <= 0 || font > POLYDIUM$MINECRAFT_FONT) return order;
-        String name = ((RenderTypeNameAccessor) type).polydium$name();
-        return name.startsWith("text") && !name.endsWith("see_through") ? order + POLYDIUM$MINECRAFT_FONT : order;
+        boolean seeThrough = ((RenderTypeNameAccessor) type).polydium$name().endsWith("see_through");
+        return order - font + (seeThrough ? POLYDIUM$MINECRAFT_FONT + 1 - font : POLYDIUM$MINECRAFT_FONT + font);
     }
 }
 *///?}
