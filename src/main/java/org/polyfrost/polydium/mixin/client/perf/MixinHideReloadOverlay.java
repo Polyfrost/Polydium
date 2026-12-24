@@ -23,6 +23,9 @@ import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -63,13 +66,23 @@ public abstract class MixinHideReloadOverlay implements HiddenReloadOverlay {
     }
     *///?}
 
+    /**
+     * Listeners apply on the main thread before a frame starts, but the overlay renders after the level is extracted.
+     * Finishing with the last listener makes that frame drop chunk meshes that still point into the replaced atlas.
+     */
+    @Inject(method = "<init>", at = @At("TAIL"))
+    private void polydium$finishWithReload(CallbackInfo ci) {
+        if (!this.fadeIn) return;
+        this.reload.done().whenCompleteAsync((result, error) -> {
+            if (this.polydium$isHidden()) {
+                this.polydium$finishReload();
+            }
+        }, this.minecraft);
+    }
+
     @WrapMethod(method = /*? if >= 26.1 {*/"extractRenderState"/*?} else {*//*"render"*//*?}*/)
     private void polydium$skipReloadRender(/*? if >= 26.1 {*/GuiGraphicsExtractor/*?} else {*//*GuiGraphics*//*?}*/ graphics/*? if < 26.4 {*//*, int mouseX, int mouseY, float partialTick*//*?}*/, Operation<Void> original) {
-        if (!PolydiumToggles.hideReloadOverlay || !this.fadeIn || !this.polydium$isShown()) {
-            original.call(graphics/*? if < 26.4 {*//*, mouseX, mouseY, partialTick*//*?}*/);
-            return;
-        }
-        if (this.minecraft.level == null && this.polydium$screen() == null) {
+        if (!this.polydium$isHidden()) {
             original.call(graphics/*? if < 26.4 {*//*, mouseX, mouseY, partialTick*//*?}*/);
             return;
         }
@@ -77,9 +90,19 @@ public abstract class MixinHideReloadOverlay implements HiddenReloadOverlay {
             this.polydium$screen()./*? if >= 26.1 {*/extractRenderStateWithTooltipAndSubtitles/*?} else if >= 1.21.10 {*//*renderWithTooltipAndSubtitles*//*?} else {*//*renderWithTooltip*//*?}*/(graphics/*? if < 26.4 {*//*, mouseX, mouseY, partialTick*//*?}*/);
         }
         this.polydium$drawProgressBar(graphics);
-        if (!this.reload.isDone()) {
-            return;
+        if (this.reload.isDone()) {
+            this.polydium$finishReload();
         }
+    }
+
+    @Unique
+    private boolean polydium$isHidden() {
+        return PolydiumToggles.hideReloadOverlay && this.fadeIn && this.polydium$isShown()
+                && (this.minecraft.level != null || this.polydium$screen() != null);
+    }
+
+    @Unique
+    private void polydium$finishReload() {
         if (this.fadeOutStart == -1L) {
             try {
                 this.reload.checkExceptions();
