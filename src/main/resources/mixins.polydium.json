@@ -691,6 +691,10 @@
     "client.perf.nuit.MixinNuitSkyDisc",
     //? if >= 1.21.10
     "client.perf.voxy.MixinVoxyShaderLoader",
+    "client.perf.dh.MixinDhSharedApi",
+    "client.perf.dh.MixinDhPriorityTaskPicker",
+    "client.perf.dh.MixinDhLodQuadTree",
+    "client.perf.dh.MixinDhLodRenderSection",
     //? if >= 1.21.10
     "client.perf.dh.MixinDhBlazeMetaRenderer",
     //? if >= 1.21.10
