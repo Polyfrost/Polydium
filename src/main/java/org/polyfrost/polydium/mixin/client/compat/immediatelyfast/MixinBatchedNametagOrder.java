@@ -19,13 +19,6 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class MixinBatchedNametagOrder {
     @Unique
     private static final int POLYDIUM$SPACING = 8;
-    //? if >= 1.21.11 {
-    @Unique
-    private static final int POLYDIUM$NAMETAGS = 0;
-    //?} else {
-    /^@Unique
-    private static final int POLYDIUM$NAMETAGS = 100_000_000 * POLYDIUM$SPACING;
-    ^///?}
 
     // ImmediatelyFast draws text in custom fonts (1) before text in minecraft fonts (2). A nametag's background is
     // minecraft font text, so it covers names in a custom font. The spacing makes room to draw the backgrounds before
@@ -34,7 +27,7 @@ public abstract class MixinBatchedNametagOrder {
     private int polydium$nametagsFirst(int order, @Local(argsOnly = true) RenderType type) {
         if (order == Integer.MAX_VALUE) return order;
         int rank = ((NametagType) type).polydium$nametagRank();
-        return rank != 0 ? POLYDIUM$NAMETAGS + rank : order * POLYDIUM$SPACING;
+        return rank != 0 ? rank : order * POLYDIUM$SPACING;
     }
 }
 *///?}
