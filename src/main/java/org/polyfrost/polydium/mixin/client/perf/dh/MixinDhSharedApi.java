@@ -5,7 +5,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
 
-/** Forces a full GC on the render thread, which stops the game for longer the bigger the heap is. */
+/** Forces a full GC on the render thread, which waits for it. */
 @Pseudo
 @Mixin(targets = "com.seibel.distanthorizons.core.api.internal.SharedApi", remap = false)
 public class MixinDhSharedApi {
