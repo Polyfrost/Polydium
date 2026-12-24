@@ -1122,6 +1122,8 @@
     //"client.compat.betternightvision.MixinCleanerNightVision",
     //? if >= 1.21.8
     "client.compat.mountopacity.MixinMountOpacityAlpha",
+    //? if >= 1.21.11 && < 26.4
+    //"client.compat.malilib.MixinDebugHudUnregisterSave",
     //? if < 26.3
     //"client.compat.polytone.MixinPolytoneFluidExtraModifiers",
     //? if >= 1.21.11

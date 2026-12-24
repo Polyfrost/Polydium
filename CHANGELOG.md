@@ -22,6 +22,7 @@
 - Fixed animated textures turned off in Sodium Extra being redrawn every tick on Minecraft 1.21.11 and newer
 - Stopped the Capes mod from re-reading player profiles every frame on Minecraft 1.21.11 to 26.3
 - Fixed a crash with Better Night Vision when the camera has night vision and you do not, such as when opening a ReplayMod replay, on Minecraft 1.21.1 and 1.21.11
+- Fixed stutters with Litematica from saving the debug HUD profile to disk when nothing changed
 
 ## 1.5.0
 - Added support for Iris shader packs on Vulkan on Minecraft 1.21.11, 26.1 and 26.2 (needs Iris installed)
