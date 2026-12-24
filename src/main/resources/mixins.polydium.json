@@ -234,6 +234,10 @@
     //? if >= 1.21.8 && < 26.2
     //"client.perf.MixinTransformSharedDefaults",
     "client.perf.MixinTranslationTemplateCache",
+    //? if >= 1.21.11
+    "client.perf.MixinVignetteSkip",
+    //? if >= 1.21.11
+    "client.perf.MixinVignetteSkipReload",
     "client.perf.MixinTranslucentSortCentroids",
     //? if >= 1.21.10 && < 26.2
     //"client.perf.MixinTranslucentModelSortKeys",
