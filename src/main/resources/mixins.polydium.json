@@ -958,8 +958,6 @@
     //"client.perf.MixinImmediateDrawRingClose",
     //? if >= 1.21.8 && < 26.2
     //"client.perf.MixinFenceBatchRingBuffer",
-    //? if >= 1.21.8 && < 26.2
-    //"client.perf.opengl.MixinGlFenceFlush",
     //? if >= 26.2
     "client.perf.MixinGlPresentWaitMeter",
     //? if >= 26.2

@@ -135,7 +135,6 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             Map.entry("PreparedLanguage", new String[]{"languagereload"}),
             Map.entry("ParticleRotationReuse", new String[]{"vulkanmod"}),
             Map.entry("FenceBatch", new String[]{"vulkanmod"}),
-            Map.entry("GlFenceFlush", new String[]{"vulkanmod"}),
             Map.entry("ImmediateDrawRing", new String[]{"vulkanmod"}),
             Map.entry("OutlineScissor", new String[]{"vulkanmod"}),
             Map.entry("SinglePassTextShadow", new String[]{"caxton"}),
