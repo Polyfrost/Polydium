@@ -1,0 +1,45 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinMinecraft_Images.java b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinMinecraft_Images.java
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinMinecraft_Images.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinMinecraft_Images.java
+@@ -1,15 +1,14 @@
+ package org.polyfrost.polydium.iris.mixin;
+ 
+-import com.mojang.blaze3d.platform.NativeImage;
+ import org.polyfrost.polydium.iris.Iris;
+-import org.polyfrost.polydium.iris.gui.GuiUtil;
+ import org.polyfrost.polydium.iris.platform.IrisPlatformHelpers;
++import org.polyfrost.polydium.iris.shaderpack.texture.CustomTextureData;
++import org.polyfrost.polydium.iris.shaderpack.texture.TextureFilteringData;
++import org.polyfrost.polydium.iris.targets.backed.NativeImageBackedCustomTexture;
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.main.GameConfig;
+-import net.minecraft.client.renderer.texture.TextureContents;
+-import net.minecraft.client.renderer.texture.TextureProvider2d;
+ import net.minecraft.resources.Identifier;
+-import net.minecraft.server.packs.resources.ResourceManager;
++import org.apache.commons.io.IOUtils;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.injection.At;
+ import org.spongepowered.asm.mixin.injection.Inject;
+@@ -26,14 +25,13 @@ public class MixinMinecraft_Images {
+ 	@Inject(method = "<init>", at = @At("TAIL"))
+ 	private void iris$setupImages(GameConfig arg, CallbackInfo ci) {
+ 		if (!IrisPlatformHelpers.getInstance().isModLoaded("fabric-resource-loader-v0")) {
+-			Minecraft.getInstance().getTextureManager().registerProvider(GuiUtil.IRIS_WIDGETS_TEX, new TextureProvider2d() {
+-				@Override
+-				public TextureContents prepareState(ResourceManager resourceManager, Identifier identifier) throws IOException {
+-					try (var stream = Iris.class.getResourceAsStream("/assets/polydium_iris/textures/gui/widgets.png")) {
+-						return new TextureContents(NativeImage.read(stream), null);
+-					}
+-				}
+-			});
++			try {
++				Minecraft.getInstance().getTextureManager().register(Identifier.fromNamespaceAndPath("polydium_iris", "textures/gui/widgets.png"),
++					new NativeImageBackedCustomTexture(new CustomTextureData.PngData(new TextureFilteringData(false, false),
++						IOUtils.toByteArray(Iris.class.getResourceAsStream("/assets/polydium_iris/textures/gui/widgets.png")))));
++			} catch (IOException e) {
++				throw new RuntimeException(e);
++			}
+ 		}
+ 	}
+ }

@@ -37,7 +37,7 @@ import org.polyfrost.polydium.early.EarlyVulkanPreLaunch;
 import org.polyfrost.polydium.early.LocalRefHoister;
 import org.polyfrost.polydium.early.LunarGuard;
 import org.polyfrost.polydium.early.OperationInliner;
-//? if >= 1.21.11 && < 26.2
+//? if >= 1.21.11 && < 26.3
 /*import org.polyfrost.polydium.vulkan.IrisVulkanGate;*/
 import org.slf4j.LoggerFactory;
 //? if sodium && >= 26.3 {
@@ -236,7 +236,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         return false;
     }
 
-    private static boolean standsDown(String mixinClassName) {
+    public static boolean standsDown(String mixinClassName) {
         if ((mixinClassName.contains("VulkanBackendList") || mixinClassName.contains("GraphicsApiOption")) && FabricLoader.getInstance().getModContainer("distanthorizons")
                 .map(mod -> mod.getMetadata().getVersion().getFriendlyString().startsWith("2.")).orElse(false))
             return true;
@@ -297,6 +297,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             Map.entry("GlIndirectTerrainPrepare", new String[]{"GlIndirectTerrainBatch"}),
             Map.entry("GlIndirectTerrainQueue", new String[]{"GlIndirectTerrainPrepare", "GlIndirectTerrainBatch", "GlRenderPassIrisTessellation"}),
             Map.entry("CullTreeRelease", new String[]{"CullTaskTreePool"}),
+            Map.entry("VignetteSkip", new String[]{"VignetteSkipReload"}),
             Map.entry("OitlessRenderTypeFallback", new String[]{"RenderTypeSetupAccessor", "RenderSetupOitAccessor"}),
             Map.entry("VulkanDeferral", new String[]{"VulkanSampledAttachment", "VulkanBlitLayout", "VulkanTextureViewsAccessor"}),
             Map.entry("VulkanInitCommandBuffer", new String[]{"VulkanInitCommandBufferSubmission", "VulkanLazyTransientStageAccessor"}),
@@ -352,6 +353,31 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         }
 
         return false;
+    }
+
+    // What these mixins shadow: a missing @Shadow member would crash the game, whatever require says
+    public static final String[] ETF_IDLE_MOUNT_MEMBERS = {"static stateStack Ljava/util/Deque;", "static renderLayerModifyStack Ljava/util/Deque;", "static currentModelPartDepth I"};
+    public static final String[] EMPTY_LOOKUP_MEMBERS = {"getLastEntryCount ()I"};
+
+    private static boolean targetHas(String targetClassName, String mixinClassName, String[] members) {
+        try {
+            if (hasMembers(xaeroNode(targetClassName), members))
+                return true;
+        } catch (Exception ignored) {
+        }
+
+        LoggerFactory.getLogger("polydium/perf").debug("{} stands down: {} has changed", mixinClassName, targetClassName);
+        return false;
+    }
+
+    /** Whether the class itself declares every one of these, each written as "[static ]name descriptor". */
+    public static boolean hasMembers(ClassNode target, String... members) {
+        Set<String> declared = new HashSet<>();
+        for (FieldNode field : target.fields)
+            declared.add(((field.access & Opcodes.ACC_STATIC) != 0 ? "static " : "") + field.name + " " + field.desc);
+        for (MethodNode method : target.methods)
+            declared.add(((method.access & Opcodes.ACC_STATIC) != 0 ? "static " : "") + method.name + " " + method.desc);
+        return declared.containsAll(Arrays.asList(members));
     }
 
     private static boolean xaeroCompatible(String targetClassName, String mixinClassName) {
@@ -499,6 +525,12 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.endsWith(".MixinDynamicLightOptimisticRead") && !Mods.loaded("lambdynlights"))
             return false;
 
+        if (mixinClassName.endsWith(".MixinEtfIdleMount") && !targetHas(targetClassName, mixinClassName, ETF_IDLE_MOUNT_MEMBERS))
+            return false;
+
+        if (mixinClassName.endsWith(".MixinDynamicLightEmptyLookup") && (!Mods.loaded("lambdynlights") || !targetHas(targetClassName, mixinClassName, EMPTY_LOOKUP_MEMBERS)))
+            return false;
+
         if (mixinClassName.endsWith(".MixinLightSourceSetRemove") && !Mods.loaded("lambdynlights"))
             return false;
 
@@ -517,7 +549,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         if ((mixinClassName.endsWith(".MixinExpandedCylindricalGate") || mixinClassName.endsWith(".MixinSodiumExtraAnimationLookup")) && !Mods.loaded("sodium-extra"))
             return false;
 
-        if (mixinClassName.endsWith(".MixinTierTaggerModeCache") && !Mods.loaded("tiertagger") && !Mods.loaded("tier-tagger"))
+        if (mixinClassName.contains(".perf.tiertagger.") && !Mods.loaded("tiertagger") && !Mods.loaded("tier-tagger"))
             return false;
 
         if (mixinClassName.contains(".perf.shieldstatus.") && !Mods.loaded("shieldstatus"))
@@ -595,6 +627,12 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         if ((mixinClassName.endsWith("MixinIrisUppercasePaths") || mixinClassName.endsWith("MixinIrisForeignProgramBind") || mixinClassName.contains(".MixinIrisVkOnly")) && !Mods.loaded("iris"))
             return false;
 
+        //? if >= 26.3 && < 26.4 {
+        /*if (mixinClassName.contains(".MixinIrisVkProtection") && (!Mods.loaded("iris")
+                || PolydiumMixinPlugin.class.getClassLoader().getResource("net/irisshaders/iris/vulkan/IrisVKProtection.class") != null))
+            return false;
+        *///?}
+
         if (mixinClassName.endsWith("MixinBlocksParallelCache") && Mods.loaded("modernfix")
                 && PolydiumMixinPlugin.class.getClassLoader().getResource("org/embeddedt/modernfix/common/mixin/perf/reduce_blockstate_cache_rebuilds/BlocksMixin.class") != null)
             return false;
@@ -663,6 +701,9 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
                 .anyMatch(line -> line.startsWith("preferredGraphicsBackend:") && line.toLowerCase(Locale.ROOT).contains("vulkan"));
             MixinService.getService().getClassProvider().findClass("net.irisshaders.iris.mixin.IrisMixinPlugin", true)
                 .getField("usingVulkan").setBoolean(null, vulkan);
+            // the nested polydium-iris-vulkan mod takes over, so stock Iris's Vulkan placeholders must not apply
+            if (vulkan && IrisVulkanGate.PORT)
+                IrisVulkanGate.apply();
         } catch (ClassNotFoundException ignored) {
         } catch (Throwable t) {
             LoggerFactory.getLogger("polydium/perf").warn("Couldn't sync Iris graphics backend", t);
@@ -718,7 +759,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public List<String> getMixins() {
-        return null;
+        return /*? if >= 26.1 && < 26.2 {*//*List.of("client.perf.MixinParticleExtractJoinAllChanged")*//*?} else {*/null/*?}*/;
     }
 
     @Override

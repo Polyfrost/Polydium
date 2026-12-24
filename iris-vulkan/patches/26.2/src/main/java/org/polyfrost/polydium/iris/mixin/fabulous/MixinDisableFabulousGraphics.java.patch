@@ -1,0 +1,12 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/fabulous/MixinDisableFabulousGraphics.java b/src/main/java/org/polyfrost/polydium/iris/mixin/fabulous/MixinDisableFabulousGraphics.java
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/fabulous/MixinDisableFabulousGraphics.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/fabulous/MixinDisableFabulousGraphics.java
+@@ -29,7 +29,7 @@ public class MixinDisableFabulousGraphics {
+ 	private void iris$disableFabulousGraphics() {
+ 		Options options = Minecraft.getInstance().options;
+ 
+-		if (!Iris.getIrisConfig().areShadersEnabled()) {
++		if (!Iris.hasRenderBackend() || !Iris.getIrisConfig().areShadersEnabled()) {
+ 			// Nothing to do here, shaders are disabled.
+ 			return;
+ 		}
