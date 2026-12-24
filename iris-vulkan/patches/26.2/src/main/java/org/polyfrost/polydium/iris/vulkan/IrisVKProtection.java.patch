@@ -1,0 +1,120 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/IrisVKProtection.java b/src/main/java/org/polyfrost/polydium/iris/vulkan/IrisVKProtection.java
+--- a/src/main/java/org/polyfrost/polydium/iris/vulkan/IrisVKProtection.java
++++ b/src/main/java/org/polyfrost/polydium/iris/vulkan/IrisVKProtection.java
+@@ -1,71 +1,66 @@
+ package org.polyfrost.polydium.iris.vulkan;
+ 
++import com.mojang.blaze3d.platform.MessageBox;
++import org.polyfrost.polydium.early.EarlyVulkan;
++import org.polyfrost.polydium.iris.Iris;
+ import org.polyfrost.polydium.iris.platform.IrisPlatformHelpers;
+-import org.lwjgl.sdl.SDLMessageBox;
+-import org.lwjgl.sdl.SDL_MessageBoxButtonData;
+-import org.lwjgl.sdl.SDL_MessageBoxData;
+-import org.lwjgl.system.MemoryUtil;
+ 
+ import java.io.IOException;
+ import java.nio.file.Files;
++import java.nio.file.Path;
+ 
+ public class IrisVKProtection {
+-	public static void check() {
+-		if (Files.exists(IrisPlatformHelpers.getInstance().getGameDir().resolve("iris_vkcrash"))) {
+-			try {
+-				if (Integer.parseInt(Files.readString(IrisPlatformHelpers.getInstance().getGameDir().resolve("iris_vkcrash"))) >= 2) {
+-					var data = SDL_MessageBoxData.calloc();
+-					var buttons = SDL_MessageBoxButtonData.calloc(2);
+-					buttons.get(0).buttonID(0).text(MemoryUtil.memUTF8("Keep Vulkan")).flags(SDLMessageBox.SDL_MESSAGEBOX_BUTTON_ESCAPEKEY_DEFAULT);
+-					buttons.get(1).buttonID(1).text(MemoryUtil.memUTF8("Switch to OpenGL")).flags(SDLMessageBox.SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT);
+-					data.buttons(buttons);
+-					data.flags(SDLMessageBox.SDL_MESSAGEBOX_ERROR);
+-					data.message(MemoryUtil.memUTF8("Iris has detected multiple crashes caused by your GPU on Vulkan. Would you like to switch to OpenGL, to attempt to solve this?"));
+-					data.title(MemoryUtil.memUTF8("Vulkan crashed!"));
+-					var buff = MemoryUtil.memAllocInt(1);
+-					if (!SDLMessageBox.SDL_ShowMessageBox(data, buff)) {
+-						throw new IllegalStateException("how?");
+-					}
++	private static boolean counted;
++
++	private static Path gameFile(String name) {
++		return IrisPlatformHelpers.getInstance().getGameDir().resolve(name);
++	}
++
++	private static int crashes() throws IOException {
++		if (!Files.exists(gameFile("iris_vkcrash"))) return 0;
++		try {
++			return Integer.parseInt(Files.readString(gameFile("iris_vkcrash")).strip());
++		} catch (NumberFormatException e) {
++			// The game can die while the count is being written.
++			return 0;
++		}
++	}
+ 
+-					if (buff.get(0) == 1) {
+-						var lines = Files.readAllLines(IrisPlatformHelpers.getInstance().getGameDir().resolve("options.txt"));
+-						lines.replaceAll(line -> line.startsWith("preferredGraphicsBackend:")
+-							? "preferredGraphicsBackend:\"opengl\""
+-							: line);
+-						Files.write(IrisPlatformHelpers.getInstance().getGameDir().resolve("options.txt"), lines);
+-						weAreSafeNow();
+-					} else {
+-						weAreSafeNow();
+-						return;
+-					}
+-				}
+-			} catch (IOException e) {
+-				throw new RuntimeException(e);
+-			}
++	public static void check() {
++		try {
++			if (crashes() < 2) return;
++			boolean useOpenGl = MessageBox.errorWithContinue("Iris has detected multiple crashes caused by your GPU on Vulkan. Would you like to switch to OpenGL, to attempt to solve this? The game will close, start it again afterwards.");
++			weAreSafeNow();
++			if (!useOpenGl) return;
++			var lines = Files.readAllLines(gameFile("options.txt"));
++			lines.replaceAll(line -> line.startsWith("preferredGraphicsBackend:") ? "preferredGraphicsBackend:\"opengl\"" : line);
++			Files.write(gameFile("options.txt"), lines);
++			EarlyVulkan.playerPickedGraphicsApi();
++			EarlyVulkan.setGraphicsApi("opengl");
++		} catch (IOException e) {
++			Iris.logger.warn("Couldn't offer OpenGL after repeated Vulkan crashes", e);
++			return;
+ 		}
++		// These mixins only support Vulkan and are already applied, so OpenGL needs a new process.
++		System.exit(0);
+ 	}
+ 
+-	public static void onVKCrash() {
+-		if (!Files.exists(IrisPlatformHelpers.getInstance().getGameDir().resolve("iris_vkcrash"))) {
+-			try {
+-				Files.writeString(IrisPlatformHelpers.getInstance().getGameDir().resolve("iris_vkcrash"), "1");
+-			} catch (IOException e) {
+-				throw new RuntimeException(e);
+-			}
+-		} else {
+-			try {
+-				Files.writeString(IrisPlatformHelpers.getInstance().getGameDir().resolve("iris_vkcrash"), String.valueOf(Integer.parseInt(Files.readString(IrisPlatformHelpers.getInstance().getGameDir().resolve("iris_vkcrash"))) + 1));
+-			} catch (IOException e) {
+-				throw new RuntimeException(e);
+-			}
++	public static synchronized void onVKCrash() {
++		// Every Vulkan call after the first loss fails too.
++		if (counted) return;
++		counted = true;
++		try {
++			Files.writeString(gameFile("iris_vkcrash"), String.valueOf(crashes() + 1));
++		} catch (IOException e) {
++			Iris.logger.warn("Couldn't record the Vulkan crash", e);
+ 		}
+ 	}
+ 
+ 	public static void weAreSafeNow() {
+ 		try {
+-			Files.deleteIfExists(IrisPlatformHelpers.getInstance().getGameDir().resolve("iris_vkcrash"));
++			Files.deleteIfExists(gameFile("iris_vkcrash"));
+ 		} catch (IOException e) {
+-			throw new RuntimeException(e);
++			Iris.logger.warn("Couldn't reset the Vulkan crash count", e);
+ 		}
+ 	}
+ }

@@ -1,3 +1,60 @@
+## Unreleased
+- Faster rendering of many mobs on Minecraft 26.2 and newer: their models stay on the GPU, and only one small matrix per body part is sent each frame
+- Improved FPS on macOS with OpenGL when GLA is installed
+- Fixed invisible text and player names with resource packs that have outdated core shaders on Minecraft 1.21.11, 26.1 and 26.2
+- Faster distant terrain on the GPU with Sodium and RGSS texture filtering on Minecraft 1.21.11 and newer
+- The vignette is no longer drawn while it is fully black and changes nothing, on Minecraft 1.21.11 and newer
+- Faster rendering with many mobs, most of all with Entity Texture Features or Entity Model Features installed and no resource pack that uses them
+- Faster rendering with thousands of particles on screen on Minecraft 1.21.11 and newer
+- Fixed a crash on startup when Fabric API's Indigo config file is corrupted: it is reset, and a copy of the broken file is kept next to it
+- Fixed a crash when joining a world with Immersive Portals and Sodium installed, on OpenGL
+- Fixed a crash on Vulkan on Minecraft 1.21.11 and newer when a mod adds a chat message from another thread, such as Simple Voice Chat when it can't open a microphone
+- Fixed a crash with shader packs on Vulkan and mods that read the terrain draw list, such as PvPInsight, on Minecraft 1.21.11, 26.1 and 26.2
+- Fixed scrambled recordings with some game capture software on OpenGL on Minecraft 1.21.11 and newer
+- Fixed a crash when tabbing back into exclusive fullscreen on Vulkan on Minecraft 26.2
+- Fixed the game freezing for a moment on chat messages every couple of minutes when the chat block list could not be loaded
+- Fixed open screens being drawn twice after an in-game resource reload with Resource Pack Optimizer, which hid tooltips behind inventories and left OneConfig's menu blank
+- Fixed no progress bar showing during resource reloads when Hide Reload Overlay is on
+- Fixed a "Network Protocol Error" when joining servers such as Hypixel with the F3 TPS line on, on Minecraft 26.4 (MC-313899)
+- Fixed the game crashing at Vulkan startup on Minecraft 1.21.11 and 26.1 when Windows Smart App Control blocks spirv-cross.dll; Vulkan now also works without it
+- The game now falls back to OpenGL on Minecraft 1.21.11 and 26.1 when one of the other Vulkan libraries is blocked
+- Fixed Crystal Glow end crystal effects not showing with Direct Model Part Rendering on
+- Fixed animated textures turned off in Sodium Extra being redrawn every tick on Minecraft 1.21.11 and newer
+- Stopped the Capes mod from re-reading player profiles every frame on Minecraft 1.21.11 to 26.3
+- Fixed a crash with Better Night Vision when the camera has night vision and you do not, such as when opening a ReplayMod replay, on Minecraft 1.21.1 and 1.21.11
+- Fixed stutters with Litematica from saving the debug HUD profile to disk when nothing changed
+- Fixed Remember My Txt bringing back an old fullscreen resolution on every launch after picking "Current"
+
+## 1.5.0
+- Added support for Iris shader packs on Vulkan on Minecraft 1.21.11, 26.1 and 26.2 (needs Iris installed)
+- Added a one-time popup and a "Try Vulkan" button in the shader menu for shader users on OpenGL
+- Fixed resource packs that replace the cloud shader (such as Faithless) failing to load on Vulkan on Minecraft 1.21.11
+- Fixed some Flashback replays failing to open or getting stuck on the loading screen
+- Fixed a freeze when leaving a Flashback replay
+- Fixed the Subtract, Darken and Lighten blend modes of PolyCrosshair, PolyHitbox and OverflowParticles looking additive on Vulkan on Minecraft 1.21.11 and 26.1
+- Improved performance on Vulkan with Iris installed and no shader pack on
+- Fixed shader packs using deleted Vulkan objects after being turned off and on, reloaded or switched on Minecraft 1.21.11, 26.1 and 26.2
+- Fixed shader packs drawing decorated pots with the entity shader on Vulkan on Minecraft 1.21.11
+- Fixed the first person hand disappearing with Gnetum and no shader pack on Minecraft 26.2 and newer
+- Fixed the game getting stuck on launch when TierTagger can't reach its tierlist server
+- Shorter freezes when many chunks load or unload at once, such as with Bobby
+
+## 1.4.48
+- Fixed a crash on startup with Cubes Without Borders on Vulkan on Minecraft 26.4.1
+
+## 1.4.47
+- Added support for Minecraft 26.4.1
+- Fixed a crash with Iris 1.12.5 when many particles are on screen, and particles showing as the wrong type to shader packs
+- Fixed a crash on startup with AsyncParticles and Iris on Vulkan on Minecraft 1.21.11 and 26.1
+- Fixed nearby terrain, the hand and the HUD disappearing with Distant Horizons and no shaderpack on Minecraft 1.21.1
+- Fixed resource packs being removed on Vulkan when a shader uses a reserved GLSL word such as `active`, `filter` or `input` as a variable name
+- Fixed a possible crash when scrolling on Minecraft 26.4
+- Fixed a crash when it rains with Serene Seasons on Minecraft 1.21.1
+- Fixed Iris shaders crashing on Vulkan when the system language uses non-Latin digits
+- Fixed a crash with Bobby's Dynamic Multi World when several worlds merge into each other
+- Fixed a Flashback crash from zero-size UI areas on Minecraft 26.2 and 26.3
+- Faster entity culling with Sodium on Minecraft 26.3 and newer
+
 ## 1.4.46
 - Fixed fog, stars and comets from Atmospherics drawing over terrain
 - Fixed obfuscated text shaking (MC-302569)

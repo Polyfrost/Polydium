@@ -44,6 +44,7 @@ stonecutter constants {
     put("skyboxify", optionalProperty("deps.skyboxify") != null)
     put("xaerominimap", optionalProperty("deps.xaerominimap") != null)
     put("xaeroworldmap", optionalProperty("deps.xaeroworldmap") != null)
+    put("modmenu", optionalProperty("deps.modmenu") != null)
 }
 
 val minecraftPredicate = property("mod.mc_compat") as String
@@ -114,11 +115,11 @@ if (stonecutter.current.parsed < "26.3") {
 }
 
 val vulkanBackport = stonecutter.current.parsed >= "1.21.11" && stonecutter.current.parsed < "26.2"
-if (stonecutter.current.parsed < "1.21.11") sourceSets.test { kotlin.exclude("**/RawGlTest.kt") }
-if (!vulkanBackport) sourceSets.test { kotlin.exclude("**/GlslRelaxerTest.kt") }
+if (stonecutter.current.parsed < "1.21.11") sourceSets.test { kotlin.exclude("**/RawGlTest.kt", "**/ReservedWordRetryTest.kt") }
+if (!vulkanBackport) sourceSets.test { kotlin.exclude("**/GlslRelaxerTest.kt", "**/IrisMixinTweaksTest.kt", "**/VulkanBlendOpTest.kt", "**/GlslDepthRemapTest.kt", "**/SpirvReflectionTest.kt") }
 if (!vulkanBackport) sourceSets.main {
+    java.exclude { it.path.startsWith("org/polyfrost/polydium/vulkan/") && !(mcVersion == "26.2" && it.name == "IrisVulkanGate.java") }
     java.exclude(
-        "org/polyfrost/polydium/vulkan/**",
         "org/polyfrost/polydium/mixin/client/perf/vulkan/backport/**",
         "org/polyfrost/polydium/mixin/client/perf/sodium/vulkan/**",
         "org/polyfrost/polydium/mixin/late/**",
@@ -126,6 +127,8 @@ if (!vulkanBackport) sourceSets.main {
     resources.exclude(
         "mixins.polydium.late.json",
         "assets/polydium/shaders/core/imgui.*",
+        "assets/polydium/shaders/core/melinoe_*",
+        "assets/polydium/shaders/include/melinoe_*",
         "assets/polydium/shaders/include/sodium/**",
         "assets/polydium/shaders/sodium/**",
     )
@@ -140,6 +143,11 @@ if (!iris) {
 }
 
 if (stonecutter.current.parsed < "1.21.8") sourceSets.main { resources.exclude("assets/polydium/shaders/core/gui_item_glint*") }
+if (stonecutter.current.parsed < "26.2") sourceSets.main { resources.exclude("assets/polydium/shaders/core/entity_instanced*") }
+
+if (vulkanBackport && stonecutter.current.parsed < "26.1") sourceSets.main {
+    resources.exclude("assets/polydium/shaders/core/melinoe_*", "assets/polydium/shaders/include/melinoe_*")
+}
 
 if (vulkanBackport) {
     val moltenVk = configurations.detachedConfiguration(*listOf("macos", "macos-arm64").map {
@@ -193,6 +201,15 @@ dependencies {
     }
     optionalProperty("deps.xaeroworldmap")?.let {
         modCompileOnly("maven.modrinth:xaeros-world-map:$it") { isTransitive = false }
+    }
+    optionalProperty("deps.modmenu")?.let {
+        modCompileOnly("com.terraformersmc:modmenu:$it") { isTransitive = false }
+    }
+
+    when (mcVersion) {
+        "1.21.11" -> include(project(":iris-vulkan-1.21.11"))
+        "26.1" -> include(project(":iris-vulkan-26.1"))
+        "26.2" -> include(project(":iris-vulkan"))
     }
 
     if (vulkanBackport) {
@@ -262,7 +279,7 @@ val sodiumTestClasses = tasks.register<Sync>("sodiumTestClasses") {
     val sodium = sourceSets.main.get().compileClasspath.filter { it.name.startsWith("sodium-") }
 
     from({ sodium.map { zipTree(it) } }) {
-        include("net/caffeinemc/mods/sodium/**")
+        include("net/caffeinemc/mods/sodium/**", "assets/sodium/shaders/**")
     }
     into(layout.buildDirectory.dir("sodium-test-classes"))
 }
