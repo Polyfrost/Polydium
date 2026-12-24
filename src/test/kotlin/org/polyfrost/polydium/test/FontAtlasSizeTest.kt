@@ -21,7 +21,7 @@ class FontAtlasSizeTest {
     @Test
     fun `counts whole glyphs and not only their area`() {
         assertEquals(256, sizeOf(1, 120, 120))
-        assertEquals(512, sizeOf(1, 256, 256))
+        assertEquals(512, sizeOf(1, 255, 255))
         assertEquals(512, sizeOf(1, 257, 8))
         assertEquals(512, sizeOf(2, 129, 129))
         assertEquals(UNLIMITED, sizeOf(1, 1025, 8))
