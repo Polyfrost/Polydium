@@ -75,6 +75,12 @@ public final class PresentThread {
         void polydium$discardAcquired();
     }
 
+    public interface EarlyAcquire {
+        void polydium$acquireEarly();
+
+        boolean polydium$hasEarlyAcquire();
+    }
+
     public interface SwapchainRelease {
         void polydium$releaseSwapchain();
     }

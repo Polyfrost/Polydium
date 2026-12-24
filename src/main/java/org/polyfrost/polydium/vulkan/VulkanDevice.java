@@ -427,6 +427,8 @@ public class VulkanDevice implements GpuDeviceBackend {
   private boolean surfaceNeedsReconfiguring = true;
   private boolean surfaceIsInvalid = true;
   private boolean wasIconified;
+  private @Nullable GpuTextureView pendingPresent;
+  private boolean frameSubmitted;
 
   public void initSurface(final long window) {
     this.window = window;
@@ -448,6 +450,10 @@ public class VulkanDevice implements GpuDeviceBackend {
       throw new IllegalStateException("Close the existing render pass before presenting with a command encoder");
     }
 
+    this.pendingPresent = texture;
+  }
+
+  private void acquireAndBlit(final GpuTextureView texture) {
     boolean iconified = Minecraft.getInstance().getWindow().isIconified();
     if (iconified != this.wasIconified) {
       this.wasIconified = iconified;
@@ -497,7 +503,13 @@ public class VulkanDevice implements GpuDeviceBackend {
   @Override
   public void presentFrame() {
     this.commandEncoder.closeLeakedRenderPass();
+    GpuTextureView texture = this.pendingPresent;
+    this.pendingPresent = null;
+    if (texture != null) {
+      this.acquireAndBlit(texture);
+    }
     this.commandEncoder.submit();
+    this.frameSubmitted = true;
     if (this.surface.isAcquired()) {
       this.surface.present();
     }
@@ -506,6 +518,16 @@ public class VulkanDevice implements GpuDeviceBackend {
       this.surfaceIsInvalid = true;
       this.surfaceNeedsReconfiguring = true;
     }
+  }
+
+  /** Submits the frame when another mod skipped {@link #presentFrame()}. */
+  public void finishFrame() {
+    if (!this.frameSubmitted) {
+      this.pendingPresent = null;
+      this.commandEncoder.closeLeakedRenderPass();
+      this.commandEncoder.submit();
+    }
+    this.frameSubmitted = false;
   }
 
   @Override
