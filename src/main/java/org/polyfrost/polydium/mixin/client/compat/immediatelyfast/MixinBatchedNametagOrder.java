@@ -6,7 +6,8 @@ import com.llamalad7.mixinextras.sugar.Local;
 //? if >= 1.21.11 {
 import net.minecraft.client.renderer.rendertype.RenderType;
 //?} else {
-/^import net.minecraft.client.renderer.RenderType;
+/^import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import net.minecraft.client.renderer.RenderType;
 ^///?}
 import org.polyfrost.polydium.compat.NametagType;
 import org.spongepowered.asm.mixin.Mixin;
@@ -31,7 +32,7 @@ public abstract class MixinBatchedNametagOrder {
         //? if >= 1.21.11 {
         return order == 0 ? 0 : order + POLYDIUM$TEXT_SHIFT;
         //?} else
-        //return order == 0 || !type.name.startsWith("text") ? order : order + POLYDIUM$TEXT_SHIFT;
+        //return order == 0 || type.format() != DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP ? order : order + POLYDIUM$TEXT_SHIFT;
     }
 }
 *///?}
