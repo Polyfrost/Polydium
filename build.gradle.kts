@@ -44,6 +44,7 @@ stonecutter constants {
     put("skyboxify", optionalProperty("deps.skyboxify") != null)
     put("xaerominimap", optionalProperty("deps.xaerominimap") != null)
     put("xaeroworldmap", optionalProperty("deps.xaeroworldmap") != null)
+    put("modmenu", optionalProperty("deps.modmenu") != null)
 }
 
 val minecraftPredicate = property("mod.mc_compat") as String
@@ -200,6 +201,9 @@ dependencies {
     }
     optionalProperty("deps.xaeroworldmap")?.let {
         modCompileOnly("maven.modrinth:xaeros-world-map:$it") { isTransitive = false }
+    }
+    optionalProperty("deps.modmenu")?.let {
+        modCompileOnly("com.terraformersmc:modmenu:$it") { isTransitive = false }
     }
 
     when (mcVersion) {

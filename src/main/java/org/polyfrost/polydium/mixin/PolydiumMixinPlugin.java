@@ -563,6 +563,9 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.contains(".perf.shieldstatus.") && !Mods.loaded("shieldstatus"))
             return false;
 
+        if (mixinClassName.contains(".perf.modmenu.") && !Mods.loaded("modmenu"))
+            return false;
+
         if (mixinClassName.contains(".perf.atmospherics.") && !Mods.loaded("atmospherics"))
             return false;
 
