@@ -15,6 +15,7 @@ import net.minecraft.client.renderer.ProjectionMatrixBuffer;
 import org.joml.Matrix4f;
 import org.lwjgl.system.MemoryStack;
 import org.polyfrost.polydium.client.perf.LevelProjectionRing;
+import org.polyfrost.polydium.client.perf.PersistentRingBuffer;
 import org.polyfrost.polydium.client.perf.UniformRing;
 import org.spongepowered.asm.mixin.Mixin;
 //? if >= 26.1
@@ -67,13 +68,17 @@ public abstract class MixinLevelProjectionRing implements LevelProjectionRing {
             this.polydium$ring = new MappableRingBuffer(() -> "Level Projection UBO", GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_MAP_WRITE, RenderSystem.PROJECTION_MATRIX_UBO_SIZE);
         }
         try (MemoryStack stack = MemoryStack.stackPush()) {
-            cir.setReturnValue(UniformRing.write(this.polydium$ring, Std140Builder.onStack(stack, RenderSystem.PROJECTION_MATRIX_UBO_SIZE).putMat4f(projectionMatrix).get()).slice());
+            GpuBuffer written = UniformRing.write(this.polydium$ring, Std140Builder.onStack(stack, RenderSystem.PROJECTION_MATRIX_UBO_SIZE).putMat4f(projectionMatrix).get());
+            if (written != null) {
+                cir.setReturnValue(written.slice());
+            }
         }
     }
 
     @Inject(method = "close", at = @At("RETURN"))
     private void polydium$closeRing(CallbackInfo ci) {
         if (this.polydium$ring != null) {
+            PersistentRingBuffer.release(this.polydium$ring);
             this.polydium$ring.close();
             this.polydium$ring = null;
         }

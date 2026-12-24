@@ -8,7 +8,6 @@ import java.util.Optional;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -16,17 +15,14 @@ import org.spongepowered.asm.mixin.injection.At;
 @Pseudo
 @Mixin(targets = "com.wwaypoints.client.sharing.SharingContextResolver", remap = false)
 public abstract class MixinSharingContextResolver {
-    /**
-     * Same as matching {@code [A-Za-z0-9_]{3,16}}.
-     *
-     * @author Polydium
-     * @reason regex per player per tick
-     */
-    @SuppressWarnings("checkstyle:NoOverwrite") // TODO: needed?
-    @Overwrite
-    private static boolean validUsername(String value) {
-        if (value == null)
-            return false;
+    @Unique
+    private static final String USERNAME_REGEX = "[A-Za-z0-9_]{3,16}";
+
+    // String.matches compiles the regex per player per tick
+    @WrapOperation(method = "validUsername", at = @At(value = "INVOKE", target = "Ljava/lang/String;matches(Ljava/lang/String;)Z"), require = 0)
+    private static boolean polydium$matchUsername(String value, String regex, Operation<Boolean> original) {
+        if (!USERNAME_REGEX.equals(regex))
+            return original.call(value, regex);
         int length = value.length();
         if (length < 3 || length > 16)
             return false;
@@ -45,7 +41,7 @@ public abstract class MixinSharingContextResolver {
     @WrapOperation(method = {"lambda$visiblePlayers$0", "lambda$visiblePlayers$1"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/network/chat/Component;getString()Ljava/lang/String;", remap = true), require = 0)
     private static String polydium$usernameOrNull(Component component, Operation<String> original) {
         StringBuilder builder = new StringBuilder(16);
-        Optional<?> stopped = component.visit(contents -> {
+        Optional<?> stopped = component./*? if >= 26.4 {*/visitUnbounded/*?} else {*//*visit*//*?}*/(contents -> {
             if (builder.length() + contents.length() > 16)
                 return FormattedText.STOP_ITERATION;
             for (int i = 0; i < contents.length(); i++) {

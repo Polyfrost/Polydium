@@ -2,13 +2,15 @@ package org.polyfrost.polydium.vulkan.compat;
 
 import com.mojang.blaze3d.systems.*;
 
-import com.mojang.blaze3d.textures.GpuTextureView;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import java.util.Collection;
 
 public interface GpuSurfaceBackend extends AutoCloseable {
   void configure(GpuSurface.Configuration config) throws SurfaceException;
 
   boolean isSuboptimal();
+
+  void releaseSwapchain();
 
   void acquireNextTexture() throws SurfaceException;
 

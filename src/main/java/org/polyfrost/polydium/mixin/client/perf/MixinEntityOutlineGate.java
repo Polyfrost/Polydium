@@ -59,38 +59,10 @@ public abstract class MixinEntityOutlineGate {
         return show && this.polydium$anyOutline;
     }
 }
-*///?} else if >= 1.21.4 && < 1.21.10 {
-/*import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-import net.minecraft.client.renderer.LevelRenderer;
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Unique;
-import org.spongepowered.asm.mixin.injection.At;
-
-@Mixin(LevelRenderer.class)
-public abstract class MixinEntityOutlineGate {
-
-    @Unique
-    private boolean polydium$anyOutline;
-
-    @ModifyReturnValue(method = "collectVisibleEntities", at = @At("RETURN"))
-    private boolean polydium$captureGlowing(boolean glowing) {
-        this.polydium$anyOutline = glowing;
-        return glowing;
-    }
-
-    @ModifyExpressionValue(method = "method_62214", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;shouldShowEntityOutlines()Z"))
-    private boolean polydium$clearOnlyWithOutlines(boolean show) {
-        return show && this.polydium$anyOutline;
-    }
-
-    @ModifyExpressionValue(method = "doEntityOutline", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;shouldShowEntityOutlines()Z"))
-    private boolean polydium$blitOnlyWithOutlines(boolean show) {
-        return show && this.polydium$anyOutline;
-    }
-}
 *///?} else if < 1.21.4 {
 /*import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
 import org.spongepowered.asm.mixin.Mixin;
@@ -115,6 +87,7 @@ public abstract class MixinEntityOutlineGate {
             return false;
         }
         if (!this.polydium$outlineDirty) {
+            GlStateManager._clearDepth(1.0);
             Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
             return false;
         }
@@ -130,6 +103,11 @@ public abstract class MixinEntityOutlineGate {
 
     @ModifyExpressionValue(method = "doEntityOutline", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;shouldShowEntityOutlines()Z"))
     private boolean polydium$blitOnlyWithOutlines(boolean show) {
+        if (show && !this.polydium$anyOutline) {
+            // the skipped blit leaves depth and color writes on, which the next frame's clears rely on after Iris's final pass turns depth writes off
+            RenderSystem.depthMask(true);
+            RenderSystem.colorMask(true, true, true, true);
+        }
         return show && this.polydium$anyOutline;
     }
 }

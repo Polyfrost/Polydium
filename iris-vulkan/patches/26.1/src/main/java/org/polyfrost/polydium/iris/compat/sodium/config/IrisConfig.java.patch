@@ -1,0 +1,21 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/compat/sodium/config/IrisConfig.java b/src/main/java/org/polyfrost/polydium/iris/compat/sodium/config/IrisConfig.java
+--- a/src/main/java/org/polyfrost/polydium/iris/compat/sodium/config/IrisConfig.java
++++ b/src/main/java/org/polyfrost/polydium/iris/compat/sodium/config/IrisConfig.java
+@@ -39,7 +39,7 @@ public class IrisConfig implements ConfigEntryPoint {
+ 		var modOptions = builder.registerOwnModOptions().setName("Iris").setIcon(MONO)
+ 			.setColorTheme(builder.createColorTheme().setBaseThemeRGB(0xFFf556e2)).setVersion(Iris.getVersionSimple()).addPage(
+ 				builder.createExternalPage().setName(Component.translatable("options.iris.shaderPackSelection.title"))
+-					.setScreenConsumer(i -> Minecraft.getInstance().gui.setScreen(new ShaderPackScreen(i))));
++					.setScreenConsumer(i -> Minecraft.getInstance().setScreen(new ShaderPackScreen(i))));
+ 		modOptions.addPage(this.createSettingsPage(builder));
+ 
+ 		modOptions.registerOptionOverlay(Identifier.parse("sodium:quality.filtering_mode"),
+@@ -70,7 +70,7 @@ public class IrisConfig implements ConfigEntryPoint {
+ 		return builder.createOptionPage().setName(Component.literal("Settings")).addOptionGroup(builder.createOptionGroup().addOption(
+ 			builder.createExternalButtonOption(Identifier.fromNamespaceAndPath("polydium_iris", "settings")).setTooltip(Component.literal("Packs"))
+ 				.setName(Component.translatable("options.iris.shaderPackList"))
+-				.setScreenConsumer(i -> Minecraft.getInstance().gui.setScreen(new ShaderPackScreen(i))))).addOptionGroup(
++				.setScreenConsumer(i -> Minecraft.getInstance().setScreen(new ShaderPackScreen(i))))).addOptionGroup(
+ 			builder.createOptionGroup().addOption(createColorSpaceOption(builder)).addOption(createShadowDistanceOption(builder)));
+ 	}
+ 

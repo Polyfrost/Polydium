@@ -2,7 +2,7 @@ package org.polyfrost.polydium.vulkan;
 
 import org.polyfrost.polydium.client.perf.VmaPolicy;
 import org.polyfrost.polydium.vulkan.compat.GpuFormat;
-import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.mojang.blaze3d.textures.TextureFormat;
 import java.nio.LongBuffer;
 import org.lwjgl.PointerBuffer;
@@ -33,9 +33,35 @@ public class VulkanGpuTexture extends GpuTexture implements Destroyable {
     final int depthOrLayers,
     final int mipLevels
   ) {
+    this(device, usage, label, textureFormat, VulkanConst.toGpuFormat(textureFormat), width, height, depthOrLayers, mipLevels);
+  }
+
+  public VulkanGpuTexture(
+    final VulkanDevice device,
+    final @GpuTexture.Usage int usage,
+    final String label,
+    final GpuFormat format,
+    final int width,
+    final int height,
+    final int depthOrLayers,
+    final int mipLevels
+  ) {
+    this(device, usage, label, format.hasColorAspect() ? TextureFormat.RGBA8 : TextureFormat.DEPTH32, format, width, height, depthOrLayers, mipLevels);
+  }
+
+  private VulkanGpuTexture(
+    final VulkanDevice device,
+    final @GpuTexture.Usage int usage,
+    final String label,
+    final TextureFormat textureFormat,
+    final GpuFormat format,
+    final int width,
+    final int height,
+    final int depthOrLayers,
+    final int mipLevels
+  ) {
     super(usage, label, textureFormat, width, height, depthOrLayers, mipLevels);
     this.device = device;
-    final GpuFormat format = VulkanConst.toGpuFormat(textureFormat);
     this.gpuFormat = format;
     MemoryStack stack = MemoryStack.stackPush();
 

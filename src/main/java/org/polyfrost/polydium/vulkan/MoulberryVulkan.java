@@ -1,10 +1,10 @@
 package org.polyfrost.polydium.vulkan;
 
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.opengl.GlStateManager;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.mojang.renderpearl.backend.opengl.GlStateManager;
 import com.mojang.blaze3d.opengl.GlTexture;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
@@ -13,14 +13,14 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.platform.SourceFactor;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.shaders.UniformType;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.GpuDevice;
-import com.mojang.blaze3d.systems.RenderPass;
+import com.mojang.renderpearl.api.commands.CommandEncoder;
+import com.mojang.renderpearl.api.device.GpuDevice;
+import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuSampler;
-import com.mojang.blaze3d.textures.GpuTexture;
-import com.mojang.blaze3d.textures.GpuTextureView;
+import com.mojang.renderpearl.api.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.GpuSampler;
+import com.mojang.renderpearl.api.textures.GpuTexture;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import com.mojang.blaze3d.textures.TextureFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormatElement;
@@ -54,6 +54,7 @@ import org.lwjgl.vulkan.VK12;
 import org.lwjgl.vulkan.VkCommandBuffer;
 import org.lwjgl.vulkan.VkQueryPoolCreateInfo;
 import org.polyfrost.polydium.compat.Mods;
+import org.polyfrost.polydium.vulkan.compat.GpuDeviceLossException;
 import org.polyfrost.polydium.vulkan.compat.GpuFormat;
 
 public final class MoulberryVulkan {
@@ -405,13 +406,22 @@ public final class MoulberryVulkan {
     long bytes = 4L * width * height;
     GpuBuffer buffer = device.createBuffer(() -> "Axiom depth readback", GpuBuffer.USAGE_COPY_DST | GpuBuffer.USAGE_MAP_READ, bytes);
     CommandEncoder encoder = device.createCommandEncoder();
-    encoder.copyTextureToBuffer(((RenderTarget) target).getDepthTexture(), buffer, 0L, () -> {
-      try (GpuBuffer.MappedView view = encoder.mapBuffer(buffer.slice(0L, bytes), true, false)) {
-        float[] pixels = new float[width * height];
-        view.data().asFloatBuffer().get(pixels);
-        future.complete(pixels);
-      } finally {
+    encoder.copyTextureToBuffer(((RenderTarget) target).getDepthTexture(), buffer, 0L, new VulkanCommandEncoder.LossAwareCallback() {
+      @Override
+      public void run() {
+        try (GpuBuffer.MappedView view = encoder.mapBuffer(buffer.slice(0L, bytes), true, false)) {
+          float[] pixels = new float[width * height];
+          view.data().asFloatBuffer().get(pixels);
+          future.complete(pixels);
+        } finally {
+          buffer.close();
+        }
+      }
+
+      @Override
+      public void onDeviceLost() {
         buffer.close();
+        future.completeExceptionally(new GpuDeviceLossException("Vulkan device lost before Axiom depth readback completed"));
       }
     }, 0, x, y, width, height);
     return future;

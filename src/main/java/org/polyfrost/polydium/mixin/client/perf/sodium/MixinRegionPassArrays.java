@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.Map;
 
 @Pseudo
-@Mixin(targets = "net.caffeinemc.mods.sodium.client.render.chunk.region.RenderRegion", remap = false)
+@Mixin(targets = "net.caffeinemc.mods.sodium.client.render.chunk.region.RenderRegion", priority = 1100, remap = false)
 public abstract class MixinRegionPassArrays {
     @Unique
     private final SodiumRegionPassCache polydium$storages = new SodiumRegionPassCache();
@@ -29,7 +29,6 @@ public abstract class MixinRegionPassArrays {
         return this.polydium$lookup(this.polydium$storages, map, pass, original);
     }
 
-    //? if >= 1.21.8 || < 1.21.4 {
     @WrapOperation(
             method = "getCachedBatch",
             at = @At(value = "INVOKE", target = "Ljava/util/Map;get(Ljava/lang/Object;)Ljava/lang/Object;")
@@ -37,7 +36,6 @@ public abstract class MixinRegionPassArrays {
     private Object polydium$batchByPass(Map<?, ?> map, Object pass, Operation<Object> original) {
         return this.polydium$lookup(this.polydium$batches, map, pass, original);
     }
-    //?}
 
     @Inject(method = "delete", at = @At("TAIL"))
     private void polydium$forgetPasses(CallbackInfo ci) {

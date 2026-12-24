@@ -6,10 +6,10 @@ import org.polyfrost.polydium.client.perf.VulkanSync;
 import org.polyfrost.polydium.compat.CwbBorderlessPresent;
 import com.mojang.blaze3d.GLFWErrorCapture;
 import com.mojang.blaze3d.shaders.GpuDebugOptions;
-import com.mojang.blaze3d.shaders.ShaderSource;
-import com.mojang.blaze3d.systems.BackendCreationException;
-import com.mojang.blaze3d.systems.GpuBackend;
-import com.mojang.blaze3d.systems.GpuDevice;
+import com.mojang.renderpearl.api.pipeline.ShaderSource;
+import com.mojang.renderpearl.api.device.BackendCreationException;
+import com.mojang.renderpearl.api.device.GpuBackend;
+import com.mojang.renderpearl.api.device.GpuDevice;
 import org.polyfrost.polydium.vulkan.checkpoints.AmdCheckpointExtension;
 import org.polyfrost.polydium.vulkan.checkpoints.CheckpointExtension;
 import org.polyfrost.polydium.vulkan.checkpoints.NoopCheckpointExtension;
@@ -27,12 +27,14 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Set;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.glfw.GLFWVulkan;
 import org.lwjgl.system.MemoryStack;
+import org.lwjgl.util.shaderc.Shaderc;
 import org.lwjgl.util.vma.Vma;
 import org.lwjgl.util.vma.VmaAllocatorCreateInfo;
 import org.lwjgl.util.vma.VmaVulkanFunctions;
@@ -138,9 +140,31 @@ public class VulkanBackend implements GpuBackend {
     }
   }
 
+  private static @Nullable BackendCreationException loadNativeLibraries() {
+    try {
+      Objects.requireNonNull(Shaderc.getLibrary());
+    } catch (Throwable t) {
+      return new BackendCreationException("Failed to load shaderc: " + t);
+    }
+
+    try {
+      Vma.vmaDestroyAllocator(0L);
+    } catch (NullPointerException ignored) {
+    } catch (Throwable t) {
+      return new BackendCreationException("Failed to load vma: " + t);
+    }
+
+    return null;
+  }
+
   public static @Nullable BackendCreationException checkBackendAvailable() {
     if (!isVulkanLoaderAvailable()) {
       return new BackendCreationException("Vulkan loader library is missing");
+    }
+
+    BackendCreationException nativeFailure = loadNativeLibraries();
+    if (nativeFailure != null) {
+      return nativeFailure;
     } else if (!GLFWVulkan.glfwVulkanSupported()) {
       return new BackendCreationException("Vulkan is not supported");
     } else {

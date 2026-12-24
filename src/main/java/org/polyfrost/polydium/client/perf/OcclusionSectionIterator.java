@@ -1,6 +1,6 @@
 package org.polyfrost.polydium.client.perf;
 
-//? if >= 1.21.8 {
+//? if >= 1.21.8 && sodium {
 
 import net.caffeinemc.mods.sodium.client.util.iterator.ByteIterator;
 

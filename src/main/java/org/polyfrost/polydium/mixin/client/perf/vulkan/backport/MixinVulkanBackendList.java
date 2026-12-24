@@ -1,6 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan.backport;
 
-import com.mojang.blaze3d.systems.GpuBackend;
+import com.mojang.logging.LogUtils;
+import com.mojang.renderpearl.api.device.GpuBackend;
 import net.minecraft.client.Minecraft;
 import org.polyfrost.polydium.client.VulkanAvailability;
 import org.polyfrost.polydium.vulkan.EssentialVulkan;
@@ -17,8 +18,11 @@ public class MixinVulkanBackendList {
 
     @ModifyVariable(method = "<init>", at = @At(value = "STORE", ordinal = 0))
     private GpuBackend[] polydium$tryVulkanFirst(GpuBackend[] backends) {
-        if (VulkanAvailability.probe() != null)
+        String unavailable = VulkanAvailability.probe();
+        if (unavailable != null) {
+            LogUtils.getLogger().info("Vulkan backend unavailable, using OpenGL: {}", unavailable);
             return backends;
+        }
 
         EssentialVulkan.registerMixins();
         GpuBackend[] withVulkan = new GpuBackend[backends.length + 1];

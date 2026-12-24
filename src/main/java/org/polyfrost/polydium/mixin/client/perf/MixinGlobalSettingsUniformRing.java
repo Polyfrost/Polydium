@@ -8,6 +8,7 @@ import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.commands.CommandEncoder;
 import net.minecraft.client.renderer.GlobalSettingsUniform;
 import net.minecraft.client.renderer.MappableRingBuffer;
+import org.polyfrost.polydium.client.perf.PersistentRingBuffer;
 import org.polyfrost.polydium.client.perf.UniformRing;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -32,6 +33,9 @@ public abstract class MixinGlobalSettingsUniformRing {
             this.polydium$ring = new MappableRingBuffer(() -> "Global Settings UBO", GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_MAP_WRITE, GlobalSettingsUniform.UBO_SIZE);
         }
         this.polydium$written = UniformRing.write(this.polydium$ring, data);
+        if (this.polydium$written == null) {
+            original.call(encoder, slice, data);
+        }
     }
 
     @ModifyArg(method = "update", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;setGlobalSettingsUniform(Lcom/mojang/renderpearl/api/buffers/GpuBuffer;)V"))
@@ -44,6 +48,7 @@ public abstract class MixinGlobalSettingsUniformRing {
     @Inject(method = "close", at = @At("RETURN"))
     private void polydium$closeRing(CallbackInfo ci) {
         if (this.polydium$ring != null) {
+            PersistentRingBuffer.release(this.polydium$ring);
             this.polydium$ring.close();
             this.polydium$ring = null;
         }

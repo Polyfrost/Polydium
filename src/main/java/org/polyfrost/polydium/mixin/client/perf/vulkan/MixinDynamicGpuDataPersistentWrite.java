@@ -10,7 +10,7 @@ import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.backend.opengl.GlBuffer;
 //? if >= 26.2 {
 import com.mojang.renderpearl.backend.vulkan.VulkanGpuBuffer;
-//?} else if >= 1.21.11 {
+//?} else {
 /*import org.polyfrost.polydium.vulkan.VulkanGpuBuffer;
 *///?}
 //? if >= 26.3 {
@@ -90,24 +90,22 @@ public abstract class MixinDynamicGpuDataPersistentWrite {
     @Unique
     private GpuBufferSlice polydium$lastSlice;
 
-    //? if >= 1.21.11 {
     @WrapOperation(
         method = POLYDIUM$WRITE_DATA,
         at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/buffers/GpuBuffer;slice(JJ)Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;")
     )
     private GpuBufferSlice polydium$reuseSlice(GpuBuffer buffer, long offset, long length, Operation<GpuBufferSlice> original) {
-    //?} else {
-    /*@WrapOperation(
-        method = POLYDIUM$WRITE_DATA,
-        at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/buffers/GpuBuffer;slice(II)Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;")
-    )
-    private GpuBufferSlice polydium$reuseSlice(GpuBuffer buffer, int offset, int length, Operation<GpuBufferSlice> original) {
-    *///?}
         GpuBufferSlice last = this.polydium$lastSlice;
         if (last != null && last.buffer() == buffer && last.offset() == offset && last.length() == length) {
             return last;
         }
         return this.polydium$lastSlice = original.call(buffer, offset, length);
+    }
+
+    @WrapOperation(method = {"endFrame", "close"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/MappableRingBuffer;close()V"))
+    private void polydium$releaseBeforeClose(MappableRingBuffer ring, Operation<Void> original) {
+        PersistentRingBuffer.release(ring);
+        original.call(ring);
     }
 
     //? if >= 26.2 {
@@ -119,7 +117,7 @@ public abstract class MixinDynamicGpuDataPersistentWrite {
         *///?}
         at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;map(ZZ)Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice$MappedView;")
     )
-    private GpuBufferSlice.MappedView polydium$writeThroughPersistentView(GpuBufferSlice slice, boolean read, boolean write, Operation<GpuBufferSlice.MappedView> original) {
+    private GpuBufferSlice.MappedView polydium$inline$writeThroughPersistentView(GpuBufferSlice slice, boolean read, boolean write, Operation<GpuBufferSlice.MappedView> original) {
         if ((slice.buffer() instanceof VulkanGpuBuffer.Direct || slice.buffer() instanceof GlBuffer.Direct) && !slice.buffer().isClosed()) {
             ByteBuffer data = PersistentRingBuffer.persistentData(this.ringBuffer, slice.buffer());
             if (data != null) {
@@ -161,15 +159,13 @@ public abstract class MixinDynamicGpuDataPersistentWrite {
         method = {POLYDIUM$WRITE_DATA, POLYDIUM$WRITE_DATA_ARRAY},
         at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/commands/CommandEncoder;mapBuffer(Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;ZZ)Lcom/mojang/renderpearl/api/buffers/GpuBuffer$MappedView;")
     )
-    private GpuBuffer.MappedView polydium$writeThroughPersistentView(CommandEncoder encoder, GpuBufferSlice slice, boolean read, boolean write, Operation<GpuBuffer.MappedView> original) {
-        //? if >= 1.21.11 {
+    private GpuBuffer.MappedView polydium$inline$writeThroughPersistentView(CommandEncoder encoder, GpuBufferSlice slice, boolean read, boolean write, Operation<GpuBuffer.MappedView> original) {
         if (slice.buffer() instanceof VulkanGpuBuffer.Direct buffer && !buffer.isClosed()) {
             ByteBuffer data = PersistentRingBuffer.persistentData(this.ringBuffer, buffer);
             if (data != null) {
                 return this.polydium$view.over(buffer, data, slice);
             }
         }
-        //?}
         if (slice.buffer() instanceof GlBuffer buffer && !buffer.isClosed() && (buffer.usage() & GpuBuffer.USAGE_MAP_WRITE) != 0) {
             ByteBuffer data = ((GlBufferAccessor) buffer).polydium$persistentBuffer();
             if (data != null) {

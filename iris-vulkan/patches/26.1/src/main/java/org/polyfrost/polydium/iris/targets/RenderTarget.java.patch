@@ -1,0 +1,24 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/targets/RenderTarget.java b/src/main/java/org/polyfrost/polydium/iris/targets/RenderTarget.java
+--- a/src/main/java/org/polyfrost/polydium/iris/targets/RenderTarget.java
++++ b/src/main/java/org/polyfrost/polydium/iris/targets/RenderTarget.java
+@@ -4,6 +4,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
+ import com.mojang.blaze3d.textures.GpuTexture;
+ import com.mojang.blaze3d.textures.GpuTextureView;
+ import org.polyfrost.polydium.iris.Iris;
++import org.polyfrost.polydium.iris.backend.IrisGpuFormats;
+ import org.polyfrost.polydium.iris.gl.sampler.GlSampler;
+ import org.polyfrost.polydium.iris.gl.texture.InternalTextureFormat;
+ import org.polyfrost.polydium.iris.gl.texture.PixelFormat;
+@@ -82,10 +83,8 @@ public class RenderTarget {
+ 		GpuTextureView newMainView = null, newAltView = null, newMainMips = null, newAltMips = null;
+ 
+ 		try {
+-			newMain = RenderSystem.getDevice()
+-				.createTexture(this.name + " main", usage, targetFormat, width, height, 1, levels);
+-			newAlt = RenderSystem.getDevice()
+-				.createTexture(this.name + " alt", usage, targetFormat, width, height, 1, levels);
++			newMain = IrisGpuFormats.createTexture(this.name + " main", usage, targetFormat, width, height, 1, levels);
++			newAlt = IrisGpuFormats.createTexture(this.name + " alt", usage, targetFormat, width, height, 1, levels);
+ 
+ 			newMainView = RenderSystem.getDevice().createTextureView(newMain, 0, 1);
+ 			newAltView = RenderSystem.getDevice().createTextureView(newAlt, 0, 1);

@@ -27,21 +27,21 @@ public class MixinTransformEquality {
         method = "writeData(Lnet/minecraft/client/renderer/DynamicGpuDataStorage$DynamicGpuData;)Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;",
         at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/DynamicGpuDataStorage$DynamicGpuData;equals(Ljava/lang/Object;)Z")
     )
-    private boolean polydium$sameTransform(DynamicGpuDataStorage.DynamicGpuData last, Object data, Operation<Boolean> original) {
+    private boolean polydium$inline$sameTransform(DynamicGpuDataStorage.DynamicGpuData last, Object data, Operation<Boolean> original) {
         if (last instanceof DynamicGpuData.Transform a && data instanceof DynamicGpuData.Transform b) {
     //?} else {
     /*@WrapOperation(
         method = "writeUniform",
         at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/DynamicUniformStorage$DynamicUniform;equals(Ljava/lang/Object;)Z")
     )
-    private boolean polydium$sameTransform(DynamicUniformStorage.DynamicUniform last, Object data, Operation<Boolean> original) {
+    private boolean polydium$inline$sameTransform(DynamicUniformStorage.DynamicUniform last, Object data, Operation<Boolean> original) {
         if (last instanceof DynamicUniforms.Transform a && data instanceof DynamicUniforms.Transform b) {
     *///?}
             return a == b
                 || Objects.equals(a.modelOffset(), b.modelOffset())
                 && Objects.equals(a.colorModulator(), b.colorModulator())
                 && Objects.equals(a.modelView(), b.modelView())
-                && Objects.equals(a.textureMatrix(), b.textureMatrix())/*? if < 1.21.11 {*//* && Float.compare(a.lineWidth(), b.lineWidth()) == 0*//*?}*/;
+                && Objects.equals(a.textureMatrix(), b.textureMatrix());
         }
         return original.call(last, data);
     }
