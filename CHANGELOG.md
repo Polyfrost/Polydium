@@ -19,6 +19,7 @@
 - Fixed the game crashing at Vulkan startup on Minecraft 1.21.11 and 26.1 when Windows Smart App Control blocks spirv-cross.dll; Vulkan now also works without it
 - The game now falls back to OpenGL on Minecraft 1.21.11 and 26.1 when one of the other Vulkan libraries is blocked
 - Fixed Crystal Glow end crystal effects not showing with Direct Model Part Rendering on
+- Fixed animated textures turned off in Sodium Extra being redrawn every tick on Minecraft 1.21.11 and newer
 
 ## 1.5.0
 - Added support for Iris shader packs on Vulkan on Minecraft 1.21.11, 26.1 and 26.2 (needs Iris installed)

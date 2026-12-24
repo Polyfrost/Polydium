@@ -1170,6 +1170,10 @@
     //? if sodium
     "client.perf.sodiumextra.MixinExpandedCylindricalGate",
     "client.perf.sodiumextra.MixinSodiumExtraAnimationLookup",
+    //? if >= 1.21.11
+    "client.perf.sodiumextra.MixinFrozenSpriteAtlas",
+    //? if >= 1.21.11
+    "client.perf.sodiumextra.MixinFrozenSpriteState",
     "client.perf.MixinTextureTickDefer",
     "client.perf.scalablelux.MixinLightNibbleView",
     //? if sodium
