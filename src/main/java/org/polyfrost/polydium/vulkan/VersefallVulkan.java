@@ -60,7 +60,7 @@ import net.minecraft.server.packs.resources.Resource;
 import org.joml.Matrix4f;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.system.MemoryUtil;
-import org.polyfrost.polydium.client.perf.ImmediateDrawRing;
+import org.polyfrost.polydium.vulkan.compat.TransientMemory;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.CompareOp;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
@@ -431,13 +431,12 @@ public final class VersefallVulkan {
     if (indices == 0) return;
     GpuDevice device = RenderSystem.getDevice();
     CommandEncoder encoder = device.createCommandEncoder();
-    int vertexOffset = ImmediateDrawRing.upload(vertices, Format.STRIDE);
-    GpuBuffer vertexBuffer = vertexOffset < 0 ? Format.FORMAT.uploadImmediateVertexBuffer(vertices) : ImmediateDrawRing.buffer();
+    TransientMemory memory = VulkanDevice.active.createCommandEncoder().transientMemory();
+    GpuBufferSlice vertexData = memory.uploadGpu(vertices, Format.STRIDE, GpuBuffer.USAGE_VERTEX);
     RenderSystem.AutoStorageIndexBuffer sequential = fan ? null : RenderSystem.getSequentialBuffer(key.mode());
-    int indexOffset = fan ? ImmediateDrawRing.upload(indexHost, 4) : -1;
-    GpuBuffer indexBuffer = !fan ? sequential.getBuffer(indices) : indexOffset < 0 ? Format.FORMAT.uploadImmediateIndexBuffer(indexHost) : ImmediateDrawRing.buffer();
-    GpuBufferSlice uniforms = program.size == 0 ? null : VulkanDevice.active.createCommandEncoder().transientMemory()
-      .uploadGpu(program.write(values), device.getUniformOffsetAlignment(), GpuBuffer.USAGE_UNIFORM);
+    GpuBufferSlice fanData = fan ? memory.uploadGpu(indexHost, 4, GpuBuffer.USAGE_INDEX) : null;
+    GpuBuffer indexBuffer = fan ? fanData.buffer() : sequential.getBuffer(indices);
+    GpuBufferSlice uniforms = program.size == 0 ? null : memory.uploadGpu(program.write(values), device.getUniformOffsetAlignment(), GpuBuffer.USAGE_UNIFORM);
     for (int i = 0; i < program.units.length; i++) {
       if (views[i] != null && !views[i].isClosed()) continue;
       views[i] = black();
@@ -448,13 +447,13 @@ public final class VersefallVulkan {
     try (RenderPass pass = encoder.createRenderPass(() -> "Versefall " + program.name, to.getColorTextureView(), OptionalInt.empty(), depth, OptionalDouble.empty())) {
       pass.setPipeline(pipeline);
       if (scissor != null) pass.enableScissor(scissor[0], scissor[1], scissor[2], scissor[3]);
-      pass.setVertexBuffer(0, vertexBuffer);
+      pass.setVertexBuffer(0, vertexData.buffer());
       pass.setIndexBuffer(indexBuffer, fan ? VertexFormat.IndexType.INT : sequential.type());
       if (uniforms != null) pass.setUniform(BLOCK, uniforms);
       for (int i = 0; i < program.units.length; i++) {
         pass.bindTexture("Sampler" + program.units[i], views[i], samplers[i]);
       }
-      pass.drawIndexed(Math.max(vertexOffset, 0) / Format.STRIDE, Math.max(indexOffset, 0) / 4, indices, 1);
+      pass.drawIndexed((int) (vertexData.offset() / Format.STRIDE), fan ? (int) (fanData.offset() / 4) : 0, indices, 1);
     }
   }
 
