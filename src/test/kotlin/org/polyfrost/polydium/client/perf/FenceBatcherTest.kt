@@ -4,6 +4,7 @@ package org.polyfrost.polydium.client.perf
 /*import com.mojang.renderpearl.api.commands.GpuFence
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.util.function.Supplier
 
@@ -20,6 +21,14 @@ class FenceBatcherTest {
             waits++
             return true
         }
+    }
+
+    @BeforeEach
+    fun reset() {
+        FenceBatcher.factory = Supplier { FakeFence() }
+        FenceBatcher.glFlush = Runnable {}
+        FenceBatcher.endFrame()
+        FenceBatcher.endFrame()
     }
 
     @Test
@@ -83,11 +92,11 @@ class FenceBatcherTest {
         val first = FenceBatcher.defer(ring)
         assertEquals(0, created.size)
         val second = FenceBatcher.defer(ring)
-        assertEquals(1, created.size)
+        assertEquals(2, created.size)
 
         assertTrue(first.awaitCompletion(Long.MAX_VALUE))
         assertTrue(other.awaitCompletion(Long.MAX_VALUE))
-        assertEquals(1, created.size)
+        assertEquals(2, created.size)
         assertEquals(1, created[0].waits)
 
         FenceBatcher.flush()
@@ -99,6 +108,63 @@ class FenceBatcherTest {
         second.close()
         assertEquals(1, created[0].closes)
         assertEquals(1, created[1].closes)
+    }
+
+    @Test
+    fun `gives a ring that rotated twice in one frame its own fence at every later rotate`() {
+        val created = mutableListOf<FakeFence>()
+        FenceBatcher.factory = Supplier { FakeFence().also(created::add) }
+        FenceBatcher.glFlush = Runnable {}
+        FenceBatcher.flush()
+        created.clear()
+
+        val ring = Any()
+        FenceBatcher.defer(ring)
+        FenceBatcher.defer(ring)
+        FenceBatcher.endFrame()
+        created.clear()
+
+        val other = FenceBatcher.defer(Any())
+        val next = FenceBatcher.defer(ring)
+        assertEquals(1, created.size)
+        val again = FenceBatcher.defer(ring)
+        assertEquals(2, created.size)
+        FenceBatcher.endFrame()
+        assertEquals(3, created.size)
+
+        assertTrue(next.awaitCompletion(Long.MAX_VALUE))
+        assertEquals(1, created[0].waits)
+        next.close()
+        assertEquals(1, created[0].closes)
+        again.close()
+        other.close()
+        assertEquals(1, created[1].closes)
+        assertEquals(1, created[2].closes)
+    }
+
+    @Test
+    fun `batches a ring again after a frame where it rotated once`() {
+        val created = mutableListOf<FakeFence>()
+        FenceBatcher.factory = Supplier { FakeFence().also(created::add) }
+
+        val ring = Any()
+        FenceBatcher.defer(ring).close()
+        FenceBatcher.defer(ring).close()
+        FenceBatcher.endFrame()
+
+        FenceBatcher.defer(ring).close()
+        assertEquals(2, created.size)
+        FenceBatcher.endFrame()
+        assertEquals(2, created.size)
+
+        val batched = FenceBatcher.defer(ring)
+        val other = FenceBatcher.defer(Any())
+        assertEquals(2, created.size)
+        FenceBatcher.endFrame()
+        assertEquals(3, created.size)
+        batched.close()
+        other.close()
+        assertEquals(1, created[2].closes)
     }
 
     @Test
