@@ -110,8 +110,6 @@ public abstract class MixinHideReloadOverlay implements HiddenReloadOverlay {
     @Override
     public void polydium$finishBeforeNextFrame() {
         if (!this.polydium$isHidden() || this.reload.isDone()) return;
-        // Listeners may hop threads between apply steps, so an empty task queue does not mean the reload is done.
-        // Queued instead of run here because the reload can't move on until the atlas upload returns.
         this.minecraft./*? if >= 1.21.4 {*/schedule/*?} else {*//*tell*//*?}*/(() -> {
             this.minecraft.managedBlock(this.reload::isDone);
             if (this.polydium$isHidden()) {

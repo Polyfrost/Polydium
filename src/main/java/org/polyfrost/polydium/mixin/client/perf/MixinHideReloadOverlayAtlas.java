@@ -11,9 +11,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(TextureAtlas.class)
 public abstract class MixinHideReloadOverlayAtlas {
-    /**
-     * Chunk meshes keep pointing into the replaced block atlas until the reload finishes, so no frame may render before that.
-     */
     @Inject(method = "upload", at = @At("TAIL"))
     private void polydium$finishReloadBeforeNextFrame(CallbackInfo ci) {
         if (!TextureAtlas.LOCATION_BLOCKS.equals(((TextureAtlas) (Object) this).location())) return;
