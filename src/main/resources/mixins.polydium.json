@@ -1248,6 +1248,12 @@
     "client.fix.MixinContainerMouseKeys",
     "client.fix.MixinCreativeTabPageClamp",
     //? if >= 26.4
+    "client.fix.AbstractContainerScreenAccessor",
+    //? if >= 26.4
+    "client.fix.MixinKeyboardHotbarInputType",
+    //? if >= 26.4
+    "client.fix.MixinScreenSwapKeyNavigation",
+    //? if >= 26.4
     "client.fix.MixinDebugFactNullValue",
     //? if >= 1.21.11
     "client.fix.MixinFontObfuscatedShaking",
