@@ -877,6 +877,8 @@
     "client.perf.opengl.MixinGlNvidiaBufferStorage",
     //? if >= 1.21.11
     "client.perf.opengl.MixinGlLazyFramebufferUnbind",
+    //? if >= 1.21.11
+    "client.perf.opengl.MixinGlReadbackRowLength",
     //? if >= 26.2 && < 26.3
     //"client.perf.opengl.MixinVertexArrayLookup",
     //? if >= 1.21.11
