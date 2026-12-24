@@ -315,6 +315,8 @@
     *///?}
     //? if iris
     "client.perf.iris.MixinLevelRenderer",
+    //? if iris && >= 26.4
+    "client.perf.iris.MixinIrisSubmergedSky",
     //? if iris && >= 1.21.10
     "client.perf.iris.MixinIrisParticleIdPerThread",
     //? if iris && >= 1.21.4
