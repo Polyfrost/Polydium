@@ -877,6 +877,8 @@
     "client.perf.opengl.DirectStateAccessFboInvoker",
     //? if >= 1.21.11
     "client.perf.opengl.MixinGlPresentCachedFbo",
+    //? if >= 1.21.11
+    "client.perf.opengl.MixinGlCombinedFramebufferBind",
     //? if >= 26.2
     "client.perf.opengl.MixinGlFallbackBlockReuse",
     //? if >= 26.3 && < 26.4
