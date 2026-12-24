@@ -1,0 +1,12 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/uniforms/CameraUniforms.java b/src/main/java/org/polyfrost/polydium/iris/uniforms/CameraUniforms.java
+--- a/src/main/java/org/polyfrost/polydium/iris/uniforms/CameraUniforms.java
++++ b/src/main/java/org/polyfrost/polydium/iris/uniforms/CameraUniforms.java
+@@ -36,7 +36,7 @@ public class CameraUniforms {
+ 	}
+ 
+ 	public static Vector3d getUnshiftedCameraPosition() {
+-		return JomlConversions.fromVec3(client.gameRenderer.mainCamera().position());
++		return JomlConversions.fromVec3(client.gameRenderer.getMainCamera().position());
+ 	}
+ 
+ 	public static Vector3f getCameraPositionFract(Vector3d originalPos) {

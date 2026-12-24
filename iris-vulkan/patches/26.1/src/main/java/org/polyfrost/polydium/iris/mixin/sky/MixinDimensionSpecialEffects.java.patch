@@ -1,0 +1,12 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/sky/MixinDimensionSpecialEffects.java b/src/main/java/org/polyfrost/polydium/iris/mixin/sky/MixinDimensionSpecialEffects.java
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/sky/MixinDimensionSpecialEffects.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/sky/MixinDimensionSpecialEffects.java
+@@ -27,7 +27,7 @@ public class MixinDimensionSpecialEffects {
+ 			ci.cancel();
+ 		}
+ 
+-		FogType fogType = Minecraft.getInstance().gameRenderer.mainCamera().getFluidInCamera();
++		FogType fogType = Minecraft.getInstance().gameRenderer.getMainCamera().getFluidInCamera();
+ 
+ 		if (fogType != FogType.NONE) {
+ 			ci.cancel();

@@ -1,0 +1,17 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/fantastic/FeatureRenderDispatcherAccessor.java b/src/main/java/org/polyfrost/polydium/iris/mixin/fantastic/FeatureRenderDispatcherAccessor.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/fantastic/FeatureRenderDispatcherAccessor.java
+@@ -0,0 +1,12 @@
++package org.polyfrost.polydium.iris.mixin.fantastic;
++
++import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
++import net.minecraft.client.renderer.feature.ParticleFeatureRenderer;
++import org.spongepowered.asm.mixin.Mixin;
++import org.spongepowered.asm.mixin.gen.Accessor;
++
++@Mixin(FeatureRenderDispatcher.class)
++public interface FeatureRenderDispatcherAccessor {
++	@Accessor
++	ParticleFeatureRenderer getParticleFeatureRenderer();
++}
