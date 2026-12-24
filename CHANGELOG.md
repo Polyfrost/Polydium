@@ -14,6 +14,7 @@
 - Fixed a crash when tabbing back into exclusive fullscreen on Vulkan on Minecraft 26.2
 - Fixed the game freezing for a moment on chat messages every couple of minutes when the chat block list could not be loaded
 - Fixed open screens being drawn twice after an in-game resource reload with Resource Pack Optimizer, which hid tooltips behind inventories and left OneConfig's menu blank
+- Fixed no progress bar showing during resource reloads when Hide Reload Overlay is on
 
 ## 1.5.0
 - Added support for Iris shader packs on Vulkan on Minecraft 1.21.11, 26.1 and 26.2 (needs Iris installed)
