@@ -901,6 +901,8 @@
     "client.perf.vulkan.MixinVulkanTextureViewsAccessor",
     //? if >= 26.2
     "client.perf.vulkan.MixinGraphicsApiTooltip",
+    //? if >= 1.21.11 && < 26.3
+    //"client.MixinLooseUniformShaderFallback",
     //? if >= 1.21.11
     "client.MixinVulkanStartupProbe",
     //? if >= 26.3
