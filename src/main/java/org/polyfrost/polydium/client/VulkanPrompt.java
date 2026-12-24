@@ -287,13 +287,16 @@ public final class VulkanPrompt {
         boolean general = !EarlyVulkan.switched() && !exists("vulkan-prompt");
         boolean shaders = shadersRunOnVulkan() && !EarlyVulkan.failed() && !"vulkan".equals(requestedBackend(preference))
                 && EarlyVulkan.irisPackPicked() && !exists("vulkan-shaders-prompt");
-        if (!general && !shaders || exists("vulkan-probe"))
+        boolean integrated = "opengl".equalsIgnoreCase(preference) && !Mods.loaded("streamproof") && EarlyVulkan.integratedLanding();
+        if (!general && !shaders && !integrated || exists("vulkan-probe"))
             return;
         // Java can't catch a native crash in the probe; the marker left behind keeps it from repeating every launch
         Path guard = writeMarker("vulkan-probe");
         if (guard == null)
             return;
         VulkanAvailability.probe();
+        if (integrated)
+            EarlyVulkan.retryIntegratedLanding(VulkanAvailability.discreteGpuAvailable());
         pending = general;
         shadersPending = shaders && VulkanAvailability.available();
         shadersOn = EarlyVulkan.irisShadersOn();

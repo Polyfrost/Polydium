@@ -1,5 +1,6 @@
 package org.polyfrost.polydium.vulkan;
 
+import org.polyfrost.polydium.client.VulkanAvailability;
 import org.polyfrost.polydium.client.perf.VmaPolicy;
 import org.polyfrost.polydium.client.perf.VulkanHooks;
 import org.polyfrost.polydium.client.perf.VulkanSync;
@@ -410,7 +411,9 @@ public class VulkanBackend implements GpuBackend {
         assert false;
       }
 
-      return new VulkanPhysicalDevice(selectedDevice);
+      VulkanPhysicalDevice physicalDevice = new VulkanPhysicalDevice(selectedDevice);
+      VulkanAvailability.recordDevice(physicalDevice.vkPhysicalDeviceProperties().deviceType());
+      return physicalDevice;
     }
   }
 

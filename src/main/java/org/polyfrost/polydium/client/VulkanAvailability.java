@@ -5,6 +5,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
+import org.lwjgl.vulkan.VK10;
 //? if >= 26.2 {
 import com.mojang.renderpearl.backend.vulkan.VulkanBackend;
 //?} else
@@ -15,6 +16,7 @@ import com.mojang.renderpearl.backend.vulkan.VulkanBackend;
 public final class VulkanAvailability {
     private static boolean checked;
     private static @Nullable String unavailableReason;
+    private static boolean discrete;
 
     private VulkanAvailability() {
     }
@@ -44,6 +46,14 @@ public final class VulkanAvailability {
         }
 
         return unavailableReason;
+    }
+
+    public static void recordDevice(int vkDeviceType) {
+        discrete = vkDeviceType == VK10.VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU;
+    }
+
+    public static boolean discreteGpuAvailable() {
+        return available() && discrete;
     }
 
     public static boolean available() {
