@@ -94,6 +94,8 @@
     //? if >= 26.3
     "client.perf.MixinWindowMinimizedPoll",
     //? if >= 26.3
+    "client.MixinMacExclusiveFocusGuard",
+    //? if >= 26.3
     "client.perf.MixinMainPassExpose",
     //? if >= 26.3
     "client.perf.MixinMainPassSuspend",
