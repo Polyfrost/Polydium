@@ -39,6 +39,7 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.polyfrost.polydium.client.PolydiumToggles
 import java.nio.ByteOrder
+import java.util.function.BooleanSupplier
 
 // Every vanilla render type made from just a texture
 internal fun texturedTypes(): Map<String, RenderType> = RenderTypes::class.java.methods
@@ -85,6 +86,7 @@ class ModelInstancingTest {
     @AfterEach
     fun reset() {
         ModelInstancing.closed = false
+        ModelInstancing.shaderPackInUse = BooleanSupplier { false }
         PolydiumToggles.modelInstancing = true
         ModelInstancing.beginFrame()
         ModelInstancing.beginPrepare()
@@ -281,6 +283,34 @@ class ModelInstancingTest {
     }
 
     @Test
+    fun `a shader pack that starts after the frame began keeps every mob, without compiling anything`() {
+        ModelInstancing.beginFrame()
+        ModelInstancing.shaderPackInUse = BooleanSupplier { true }
+        ModelInstancing.compiler = { throw AssertionError("compiled with a shader pack on") }
+        crowd()
+        assertEquals(listOf(false), answers(mob(RenderTypes.entityCutout(Identifier.withDefaultNamespace("textures/entity/pack.png")))))
+        ModelInstancing.shaderPackInUse = BooleanSupplier { false }
+        ModelInstancing.compiler = { true }
+        assertEquals(listOf(true), drawn { mob(solid) })
+    }
+
+    @Test
+    fun `nothing is drawn or compiled between a resource reload and the next frame`() {
+        val type = RenderTypes.entityCutout(Identifier.withDefaultNamespace("textures/entity/reload.png"))
+        ModelInstancing.beginFrame()
+        crowd()
+        val before = mob(solid)
+        ModelInstancing.resourcesReloaded()
+        ModelInstancing.compiler = { throw AssertionError("compiled before the shaders were checked") }
+        crowd()
+        assertEquals(listOf(false, false), answers(before + mob(type)))
+        ModelInstancing.compiler = { true }
+        ModelInstancing.checkedEpoch = ModelInstancing.epoch
+        repeat(3) { drawn { mob(solid) } }
+        assertEquals(listOf(true), drawn { mob(solid) })
+    }
+
+    @Test
     fun `a model is uploaded once, after a few frames`() {
         uploads.clear()
         val fresh = cow()
@@ -323,7 +353,7 @@ class ModelInstancingTest {
     }
 
     @Test
-    fun `the changes Polydium makes to model parts do not turn it off`() {
+    fun `the changes Polydium makes to models do not turn it off`() {
         assertEquals("", ModelInstancing.modelMixin())
     }
 
