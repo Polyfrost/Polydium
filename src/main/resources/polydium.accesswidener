@@ -17,11 +17,4 @@ accessible method net/minecraft/tags/TagNetworkSerialization$NetworkPayload <ini
 #accessible class net/minecraft/client/renderer/RenderType$CompositeState
 #accessible method net/minecraft/client/renderer/RenderType$CompositeRenderType state ()Lnet/minecraft/client/renderer/RenderType$CompositeState;
 #accessible field net/minecraft/client/renderer/RenderStateShard name Ljava/lang/String;
-#accessible field net/minecraft/client/renderer/RenderType$CompositeState textureState Lnet/minecraft/client/renderer/RenderStateShard$EmptyTextureStateShard;
-#accessible class net/minecraft/client/renderer/RenderStateShard$EmptyTextureStateShard
-#accessible method net/minecraft/client/renderer/RenderStateShard$EmptyTextureStateShard cutoutTexture ()Ljava/util/Optional;
-#?}
-#? if >= 1.21.11 && < 26.2 {
-#accessible class net/minecraft/client/renderer/rendertype/RenderSetup$TextureBinding
-#accessible field net/minecraft/client/renderer/rendertype/RenderSetup textures Ljava/util/Map;
 #?}

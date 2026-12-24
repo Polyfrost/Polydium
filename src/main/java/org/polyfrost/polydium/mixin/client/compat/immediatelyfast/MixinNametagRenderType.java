@@ -17,9 +17,9 @@ import org.spongepowered.asm.mixin.Unique;
 @Mixin(RenderType.class)
 public abstract class MixinNametagRenderType implements NametagType {
     @Unique
-    private RenderType polydium$nametagType;
+    private RenderType polydium$backgroundType;
     @Unique
-    private int polydium$nametagRank;
+    private int polydium$backgroundRank;
 
     //? if >= 1.21.11 {
     @Unique
@@ -48,39 +48,33 @@ public abstract class MixinNametagRenderType implements NametagType {
     ^///?}
 
     @Override
-    public RenderType polydium$forNametag() {
-        if (polydium$nametagType == null) {
-            polydium$nametagType = (RenderType) (Object) this;
+    public RenderType polydium$forBackground() {
+        if (polydium$backgroundType == null) {
+            polydium$backgroundType = (RenderType) (Object) this;
             //? if >= 1.21.11 {
-            RenderSetup.TextureBinding texture = name.startsWith("text") ? state.textures.get("Sampler0") : null;
-            if (texture != null && polydium$drawsBackground(texture.location())) polydium$rank(create(name, state), name);
+            polydium$rank(create(name, state), name);
             //?} else {
-            /^if ((Object) this instanceof RenderType.CompositeRenderType type && type.name.startsWith("text") && polydium$drawsBackground(type.state().textureState.cutoutTexture().orElse(null)))
+            /^if ((Object) this instanceof RenderType.CompositeRenderType type)
                 polydium$rank(create(type.name, type.format(), type.mode(), type.bufferSize(), type.affectsCrumbling(), type.sortOnUpload(), type.state()), type.name);
             ^///?}
         }
-        return polydium$nametagType;
-    }
-
-    @Unique
-    private static boolean polydium$drawsBackground(Object texture) {
-        return "minecraft:default/0".equals(String.valueOf(texture));
+        return polydium$backgroundType;
     }
 
     @Unique
     private void polydium$rank(RenderType type, String name) {
-        ((NametagType) type).polydium$setNametagRank(name.contains("see_through") ? 1 : POLYDIUM$SNEAKING);
-        polydium$nametagType = type;
+        ((NametagType) type).polydium$setBackgroundRank(name.contains("see_through") ? 1 : POLYDIUM$SNEAKING);
+        polydium$backgroundType = type;
     }
 
     @Override
-    public void polydium$setNametagRank(int rank) {
-        polydium$nametagRank = rank;
+    public void polydium$setBackgroundRank(int rank) {
+        polydium$backgroundRank = rank;
     }
 
     @Override
-    public int polydium$nametagRank() {
-        return polydium$nametagRank;
+    public int polydium$backgroundRank() {
+        return polydium$backgroundRank;
     }
 }
 *///?}

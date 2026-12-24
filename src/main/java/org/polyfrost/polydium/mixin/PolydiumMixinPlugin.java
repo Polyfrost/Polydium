@@ -292,6 +292,8 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             Map.entry("BobbySkyFog", new String[]{"BobbySkyFogUpdate"}),
             Map.entry("MixinNametagText", new String[]{"NametagRenderType"}),
             Map.entry("BatchedNametagOrder", new String[]{"NametagRenderType"}),
+            //? if < 1.21.11
+            //Map.entry("MixinNametagBackground", new String[]{"NametagRenderType"}),
             //? if >= 26.3 && < 26.4
             //Map.entry("DeferredSky", new String[]{"SkyRendererAccessor"}),
             //? if < 1.21.10 {

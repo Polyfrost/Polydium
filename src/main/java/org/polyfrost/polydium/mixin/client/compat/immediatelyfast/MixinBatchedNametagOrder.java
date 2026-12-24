@@ -26,7 +26,7 @@ public abstract class MixinBatchedNametagOrder {
     @ModifyReturnValue(method = {"getRenderTypeOrder", "getLayerOrder"}, at = @At("RETURN"), remap = false, require = 0)
     private int polydium$nametagsFirst(int order, @Local(argsOnly = true) RenderType type) {
         if (order == Integer.MAX_VALUE) return order;
-        int rank = ((NametagType) type).polydium$nametagRank();
+        int rank = ((NametagType) type).polydium$backgroundRank();
         return rank != 0 ? rank : order * POLYDIUM$SPACING;
     }
 }

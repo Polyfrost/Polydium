@@ -8,10 +8,10 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 ^///?}
 
 public interface NametagType {
-    RenderType polydium$forNametag();
+    RenderType polydium$forBackground();
 
-    void polydium$setNametagRank(int rank);
+    void polydium$setBackgroundRank(int rank);
 
-    int polydium$nametagRank();
+    int polydium$backgroundRank();
 }
 *///?}

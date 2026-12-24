@@ -1166,6 +1166,8 @@
     //"client.compat.immediatelyfast.MixinNametagRenderType",
     //? if < 26.2
     //"client.compat.immediatelyfast.MixinNametagText",
+    //? if < 1.21.11
+    //"client.compat.immediatelyfast.MixinNametagBackground",
     //? if < 26.2
     //"client.compat.immediatelyfast.MixinBatchedNametagOrder",
     "client.perf.polytone.MixinPolytoneTypelessMenu",
