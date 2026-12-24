@@ -6,6 +6,8 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.TextureTransform;
 import org.joml.Matrix4f;
+//? if < 26.3
+//import org.polyfrost.polydium.client.perf.GuiItemGlint;
 //? if < 26.2 {
 /*import org.joml.Vector3f;
 import org.joml.Vector4f;
@@ -31,10 +33,21 @@ public class MixinDefaultTextureMatrix {
         *///?}
     )
     private Matrix4f polydium$inline$sharedIdentity(TextureTransform transform, Operation<Matrix4f> original) {
-        if (transform == TextureTransform.DEFAULT_TEXTURING) {
+        //? if < 26.3 {
+        /*boolean capturing = GuiItemGlint.capture != null;
+        *///?} else
+        boolean capturing = false;
+        if (transform == TextureTransform.DEFAULT_TEXTURING && !capturing) {
             return POLYDIUM_IDENTITY;
         }
-        return original.call(transform);
+        // One call to original, so OperationInliner can still inline this handler
+        Matrix4f matrix = original.call(transform);
+        //? if < 26.3 {
+        /*if (capturing) {
+            matrix = GuiItemGlint.captureMatrix(transform, ((RenderType) (Object) this).pipeline(), matrix);
+        }
+        *///?}
+        return matrix;
     }
 
     //? if < 26.2 {

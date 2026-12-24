@@ -160,7 +160,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
 
     private static boolean sodiumVulkanWarned;
 
-    /** How many of the three GuiItemGlintCapture mixins were applied. */
+    /** How many of the two GuiItemGlintCapture mixins and MixinDefaultTextureMatrix, which removes the captured scroll, were applied. */
     public static volatile int glintCaptureMixins;
 
     //? if >= 1.21.11 && < 26.2 {
@@ -743,7 +743,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
-        if (mixinClassName.contains("GuiItemGlintCapture"))
+        if (mixinClassName.contains("GuiItemGlintCapture") || mixinClassName.endsWith(".MixinDefaultTextureMatrix"))
             glintCaptureMixins++;
 
         if (mixinClassName.startsWith(SODIUM_PERF_PACKAGE))
