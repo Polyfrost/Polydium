@@ -22,7 +22,7 @@ void main() {
     ivec2 end = (target + 1) * sourceSize / TARGET_SIZE;
     float farthest = NEAREST_DEPTH;
 
-#ifdef GL_ARB_texture_gather
+#if defined(GL_ARB_texture_gather) && defined(GL_ARB_gpu_shader5)
     vec2 texel = 1.0 / vec2(sourceSize);
 
     for (int y = start.y; y < end.y; y += 2) {

@@ -18,6 +18,7 @@ import java.util.OptionalInt;
 //? if >= 26.3 {
 import com.mojang.renderpearl.api.pipeline.UniformType;
 import org.lwjgl.opengl.GL;
+import org.lwjgl.opengl.GLCapabilities;
 import org.lwjgl.system.MemoryStack;
 //?}
 //? if >= 26.4
@@ -298,7 +299,12 @@ public final class OcclusionDepth {
     }
 
     private static boolean canGather() {
-        return !"OpenGL".equals(RenderSystem.getDevice().getDeviceInfo().backendName()) || GL.getCapabilities().GL_ARB_texture_gather;
+        if (!"OpenGL".equals(RenderSystem.getDevice().getDeviceInfo().backendName()))
+            return true;
+
+        GLCapabilities caps = GL.getCapabilities();
+
+        return caps.GL_ARB_texture_gather && caps.GL_ARB_gpu_shader5;
     }
     //?}
 
