@@ -799,6 +799,7 @@
     "client.perf.MixinModelWarningsBackground",
     "client.perf.MixinZipPackIndex",
     "client.perf.MixinHideReloadOverlay",
+    "client.perf.MixinHideReloadOverlayAtlas",
     "client.perf.MixinHideReloadOverlayMouse",
     "client.perf.MixinHideReloadOverlayKeyboard",
     "client.perf.MixinHideReloadOverlayKeybinds",

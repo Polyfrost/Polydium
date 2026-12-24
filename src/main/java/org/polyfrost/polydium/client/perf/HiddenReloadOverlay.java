@@ -6,6 +6,8 @@ import org.jetbrains.annotations.Nullable;
 public interface HiddenReloadOverlay {
     boolean polydium$passesInput();
 
+    void polydium$finishBeforeNextFrame();
+
     static @Nullable Overlay forInput(@Nullable Overlay overlay) {
         return overlay instanceof HiddenReloadOverlay hidden && hidden.polydium$passesInput() ? null : overlay;
     }

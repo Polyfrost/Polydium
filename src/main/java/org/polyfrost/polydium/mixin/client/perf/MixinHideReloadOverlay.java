@@ -23,9 +23,6 @@ import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -65,20 +62,6 @@ public abstract class MixinHideReloadOverlay implements HiddenReloadOverlay {
     private void drawProgressBar(GuiGraphics graphics, int x0, int y0, int x1, int y1, float fade) {
     }
     *///?}
-
-    /**
-     * Listeners apply on the main thread before a frame starts, but the overlay renders after the level is extracted.
-     * Finishing with the last listener makes that frame drop chunk meshes that still point into the replaced atlas.
-     */
-    @Inject(method = "<init>", at = @At("TAIL"))
-    private void polydium$finishWithReload(CallbackInfo ci) {
-        if (!this.fadeIn) return;
-        this.reload.done().whenCompleteAsync((result, error) -> {
-            if (this.polydium$isHidden()) {
-                this.polydium$finishReload();
-            }
-        }, this.minecraft);
-    }
 
     @WrapMethod(method = /*? if >= 26.1 {*/"extractRenderState"/*?} else {*//*"render"*//*?}*/)
     private void polydium$skipReloadRender(/*? if >= 26.1 {*/GuiGraphicsExtractor/*?} else {*//*GuiGraphics*//*?}*/ graphics/*? if < 26.4 {*//*, int mouseX, int mouseY, float partialTick*//*?}*/, Operation<Void> original) {
@@ -122,6 +105,19 @@ public abstract class MixinHideReloadOverlay implements HiddenReloadOverlay {
     public boolean polydium$passesInput() {
         return PolydiumToggles.hideReloadOverlay && this.fadeIn && this.fadeOutStart == -1L
                 && (this.minecraft.level != null || this.polydium$screen() != null);
+    }
+
+    @Override
+    public void polydium$finishBeforeNextFrame() {
+        if (!this.polydium$isHidden() || this.reload.isDone()) return;
+        // Listeners may hop threads between apply steps, so an empty task queue does not mean the reload is done.
+        // Queued instead of run here because the reload can't move on until the atlas upload returns.
+        this.minecraft./*? if >= 1.21.4 {*/schedule/*?} else {*//*tell*//*?}*/(() -> {
+            this.minecraft.managedBlock(this.reload::isDone);
+            if (this.polydium$isHidden()) {
+                this.polydium$finishReload();
+            }
+        });
     }
 
     @Unique
