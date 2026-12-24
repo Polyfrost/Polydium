@@ -3,13 +3,13 @@ package org.polyfrost.polydium.mixin.client.perf.opengl;
 //? if >= 1.21.8 {
 import com.google.common.collect.MapMaker;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.ModifyReceiver;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.backend.opengl.Uniform;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.Slice;
 
 import java.util.Map;
@@ -24,11 +24,10 @@ public abstract class MixinGlTexBufferCache {
     @Unique
     private GpuBuffer polydium$buffer;
 
-    @SuppressWarnings("checkstyle:NoRedirect") // TODO: needed?
-    @Redirect(method = {"trySetup", "setupDraw"}, at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/opengl/Uniform$Utb;texture()I"))
-    private int polydium$captureUtb(Uniform.Utb utb) {
+    @ModifyReceiver(method = {"trySetup", "setupDraw"}, at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/opengl/Uniform$Utb;texture()I"))
+    private Uniform.Utb polydium$captureUtb(Uniform.Utb utb) {
         polydium$utb = utb;
-        return utb.texture();
+        return utb;
     }
 
     @ModifyExpressionValue(method = {"trySetup", "setupDraw"}, slice = @Slice(from = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/opengl/Uniform$Utb;texture()I")), at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;buffer()Lcom/mojang/renderpearl/api/buffers/GpuBuffer;", ordinal = 0))
