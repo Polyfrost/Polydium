@@ -9,6 +9,7 @@ import net.minecraft.resources.Identifier;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.backend.opengl.GlStateManager;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
@@ -34,8 +35,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import java.lang.ref.WeakReference;
-import java.lang.reflect.Field;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
@@ -59,6 +60,7 @@ import net.minecraft.server.packs.resources.Resource;
 import org.joml.Matrix4f;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.system.MemoryUtil;
+import org.polyfrost.polydium.client.perf.ImmediateDrawRing;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.CompareOp;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
@@ -112,7 +114,6 @@ public final class VersefallVulkan {
   private static ByteBuffer vertexHost = MemoryUtil.memAlloc(48 * 64);
   private static ByteBuffer indexHost = MemoryUtil.memAlloc(4 * 96);
   private static ByteBuffer uniformHost = MemoryUtil.memAlloc(256);
-  private static GpuBuffer uniforms;
   private static GpuBuffer readback;
   private static GpuTexture black;
   private static GpuTextureView blackView;
@@ -242,8 +243,8 @@ public final class VersefallVulkan {
     }
   }
 
-  public static void clear(RenderTarget t, float r, float g, float b, float a) {
-    Versefall.bind(t);
+  public static void clear(RenderTarget t, float r, float g, float b, float a) throws Throwable {
+    Versefall.BIND.invokeExact(t);
     depthWrite = true;
     int argb = channel(a) << 24 | channel(r) << 16 | channel(g) << 8 | channel(b);
     CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
@@ -255,8 +256,8 @@ public final class VersefallVulkan {
     return Math.round(Math.clamp(v, 0.0F, 1.0F) * 255.0F);
   }
 
-  public static void clearAlpha(RenderTarget t, float a) {
-    Versefall.bind(t);
+  public static void clearAlpha(RenderTarget t, float a) throws Throwable {
+    Versefall.BIND.invokeExact(t);
     Map<String, float[]> values = Map.of("ColorModulator", new float[]{0.0F, 0.0F, 0.0F, a});
     Key key = new Key(false, 0, 0, 0, 0, false, false, false, ColorTargetState.WRITE_ALPHA, VertexFormat.Mode.QUADS);
     drawQuad(Internal.ALPHA, key, t, values, null, null, 0.0F, 0.0F, 1.0F, 1.0F);
@@ -313,11 +314,12 @@ public final class VersefallVulkan {
     return vertexHost.clear();
   }
 
+  @SuppressWarnings("unchecked")
   public static boolean load(Object shader) {
     if (FAILED.contains(null)) return false;
     String name = null;
     try {
-      name = Versefall.shaderName(shader);
+      name = (String) Versefall.SHADER_NAME.invokeExact(shader);
       if (FAILED.contains(name)) return false;
       boolean built = PROGRAMS.containsKey(name);
       if (built && DEFAULTS.contains(shader)) return true;
@@ -336,7 +338,7 @@ public final class VersefallVulkan {
         }
         PROGRAMS.put(name, program);
       }
-      Map<String, float[]> values = Versefall.values(shader);
+      Map<String, float[]> values = (Map<String, float[]>) Versefall.SHADER_VALUES.invokeExact(shader);
       values.clear();
       if (json.has("uniforms")) {
         for (JsonElement element : json.getAsJsonArray("uniforms")) {
@@ -348,15 +350,15 @@ public final class VersefallVulkan {
       }
       DEFAULTS.add(shader);
       return true;
-    } catch (Exception | LinkageError e) {
+    } catch (Throwable e) {
       FAILED.add(name);
       LOGGER.error("[Versefall] Shader {} could not be made on Vulkan", name, e);
       return false;
     }
   }
 
-  public static void release(Object shader) {
-    String name = Versefall.shaderName(shader);
+  public static void release(Object shader) throws Throwable {
+    String name = (String) Versefall.SHADER_NAME.invokeExact(shader);
     PROGRAMS.remove(name);
     FAILED.remove(name);
     DEFAULTS.remove(shader);
@@ -375,50 +377,50 @@ public final class VersefallVulkan {
     }
   }
 
-  public static void draw(Object mesh) {
-    Versefall.flush(mesh);
+  @SuppressWarnings("unchecked")
+  public static void draw(Object mesh) throws Throwable {
+    Versefall.MESH_FLUSH.invokeExact(mesh);
     try {
-      int vertices = Versefall.vertices(mesh);
-      Object shader = Versefall.currentShader();
-      if (vertices == 0 || shader == null || !Versefall.ready(shader)) return;
-      Program program = PROGRAMS.get(Versefall.shaderName(shader));
+      int vertices = (int) Versefall.MESH_VERTICES.invokeExact(mesh);
+      Object shader = Versefall.SHADER_CURRENT.invokeExact();
+      if (vertices == 0 || shader == null || !(boolean) Versefall.SHADER_READY.invokeExact(shader)) return;
+      Program program = PROGRAMS.get((String) Versefall.SHADER_NAME.invokeExact(shader));
       if (program == null) return;
-      if (Versefall.guiMode()) {
+      if ((boolean) Versefall.GUI_MODE.invokeExact()) {
         int[] saved = saveState();
-        if (Versefall.drawCollectedGuiUnder(mesh)) Versefall.restoreState(saved);
+        boolean drawn = (boolean) Versefall.DRAW_GUI_UNDER.invokeExact((float) Versefall.MESH_MIN_X.invokeExact(mesh), (float) Versefall.MESH_MIN_Y.invokeExact(mesh),
+          (float) Versefall.MESH_MAX_X.invokeExact(mesh), (float) Versefall.MESH_MAX_Y.invokeExact(mesh));
+        if (drawn) Versefall.RESTORE_STATE.invokeExact(saved);
       }
 
-      Map<String, float[]> values = Versefall.values(shader);
-      float[] color = Versefall.color();
-      values.put("ColorModulator", new float[]{color[0], color[1], color[2], color[3]});
-      values.put("ProjMat", Versefall.projection().get(new float[16]));
-      values.put("ModelViewMat", Versefall.modelView().get(new float[16]));
+      Map<String, float[]> values = (Map<String, float[]>) Versefall.SHADER_VALUES.invokeExact(shader);
+      values.put("ColorModulator", Versefall.COLOR.clone());
+      values.put("ProjMat", Versefall.PROJECTION.get(new float[16]));
+      values.put("ModelViewMat", Versefall.MODEL_VIEW.get(new float[16]));
       RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
       values.put("ScreenSize", new float[]{main.width, main.height});
 
       GpuTextureView[] views = new GpuTextureView[program.units.length];
       GpuSampler[] samplers = new GpuSampler[program.units.length];
-      int[] textures = Versefall.textures();
-      Map<Integer, Integer> sampling = Versefall.sampling();
       for (int i = 0; i < program.units.length; i++) {
-        int id = textures[program.units[i]];
+        int id = Versefall.TEXTURES[program.units[i]];
         GpuTexture texture = TEXTURES.get(id);
         if (texture == null || texture.isClosed()) continue;
         views[i] = VIEWS.computeIfAbsent(texture, RenderSystem.getDevice()::createTextureView);
-        int mode = sampling.getOrDefault(id, 0);
+        int mode = Versefall.SAMPLING.getOrDefault(id, 0);
         AddressMode address = (mode & 2) != 0 ? AddressMode.REPEAT : AddressMode.CLAMP_TO_EDGE;
         FilterMode filter = (mode & 1) != 0 ? FilterMode.LINEAR : FilterMode.NEAREST;
         samplers[i] = RenderSystem.getSamplerCache().getSampler(address, address, filter, filter, false);
       }
 
-      Key key = new Key(blend, srcRgb, dstRgb, srcAlpha, dstAlpha, depthTest, depthTest && depthWrite, cull, ColorTargetState.WRITE_ALL, Versefall.mode(mesh));
-      FloatBuffer data = Versefall.data();
+      Key key = new Key(blend, srcRgb, dstRgb, srcAlpha, dstAlpha, depthTest, depthTest && depthWrite, cull, ColorTargetState.WRITE_ALL,
+        (VertexFormat.Mode) Versefall.MESH_MODE.invokeExact(mesh));
+      FloatBuffer data = (FloatBuffer) Versefall.MESH_DATA.invokeExact();
       data.flip();
       ByteBuffer bytes = MemoryUtil.memByteBuffer(MemoryUtil.memAddress(data), data.remaining() * 4);
-      ArrayDeque<int[]> clips = Versefall.guiClips();
-      submit(program, key, current(), bytes, vertices, values, views, samplers, clips.isEmpty() ? null : clips.peek());
+      submit(program, key, current(), bytes, vertices, values, views, samplers, Versefall.GUI_CLIPS.peek());
     } finally {
-      Versefall.discard(mesh);
+      Versefall.MESH_DISCARD.invokeExact(mesh);
     }
   }
 
@@ -429,16 +431,13 @@ public final class VersefallVulkan {
     if (indices == 0) return;
     GpuDevice device = RenderSystem.getDevice();
     CommandEncoder encoder = device.createCommandEncoder();
-    GpuBuffer vertexBuffer = Format.FORMAT.uploadImmediateVertexBuffer(vertices);
+    int vertexOffset = ImmediateDrawRing.upload(vertices, Format.STRIDE);
+    GpuBuffer vertexBuffer = vertexOffset < 0 ? Format.FORMAT.uploadImmediateVertexBuffer(vertices) : ImmediateDrawRing.buffer();
     RenderSystem.AutoStorageIndexBuffer sequential = fan ? null : RenderSystem.getSequentialBuffer(key.mode());
-    GpuBuffer indexBuffer = fan ? Format.FORMAT.uploadImmediateIndexBuffer(indexHost) : sequential.getBuffer(indices);
-    if (program.size > 0) {
-      if (uniforms == null || uniforms.size() < program.size) {
-        if (uniforms != null) uniforms.close();
-        uniforms = device.createBuffer(() -> "Versefall uniforms", GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_COPY_DST, Math.max(256L, program.size));
-      }
-      encoder.writeToBuffer(uniforms.slice(0L, program.size), program.write(values));
-    }
+    int indexOffset = fan ? ImmediateDrawRing.upload(indexHost, 4) : -1;
+    GpuBuffer indexBuffer = !fan ? sequential.getBuffer(indices) : indexOffset < 0 ? Format.FORMAT.uploadImmediateIndexBuffer(indexHost) : ImmediateDrawRing.buffer();
+    GpuBufferSlice uniforms = program.size == 0 ? null : VulkanDevice.active.createCommandEncoder().transientMemory()
+      .uploadStaging(program.write(values), device.getUniformOffsetAlignment(), GpuBuffer.USAGE_UNIFORM);
     for (int i = 0; i < program.units.length; i++) {
       if (views[i] != null && !views[i].isClosed()) continue;
       views[i] = black();
@@ -451,11 +450,11 @@ public final class VersefallVulkan {
       if (scissor != null) pass.enableScissor(scissor[0], scissor[1], scissor[2], scissor[3]);
       pass.setVertexBuffer(0, vertexBuffer);
       pass.setIndexBuffer(indexBuffer, fan ? VertexFormat.IndexType.INT : sequential.type());
-      if (program.size > 0) pass.setUniform(BLOCK, uniforms.slice(0L, program.size));
+      if (uniforms != null) pass.setUniform(BLOCK, uniforms);
       for (int i = 0; i < program.units.length; i++) {
         pass.bindTexture("Sampler" + program.units[i], views[i], samplers[i]);
       }
-      pass.drawIndexed(0, 0, indices, 1);
+      pass.drawIndexed(Math.max(vertexOffset, 0) / Format.STRIDE, Math.max(indexOffset, 0) / 4, indices, 1);
     }
   }
 
@@ -646,11 +645,16 @@ public final class VersefallVulkan {
       """);
   }
 
+  @SuppressWarnings("unchecked")
   private static final class Versefall {
-    private static final MethodHandle BIND, RESTORE_STATE, GUI_MODE, TEXTURES, SAMPLING, GUI_CLIPS, PROJECTION, MODEL_VIEW, COLOR;
-    private static final MethodHandle SHADER_NAME, SHADER_VALUES, SHADER_CURRENT, SHADER_READY;
-    private static final MethodHandle MESH_FLUSH, MESH_DISCARD, MESH_MODE, MESH_VERTICES, MESH_DATA, MESH_MIN_X, MESH_MIN_Y, MESH_MAX_X, MESH_MAX_Y;
-    private static final MethodHandle DRAW_GUI_UNDER;
+    static final int[] TEXTURES;
+    static final Map<Integer, Integer> SAMPLING;
+    static final ArrayDeque<int[]> GUI_CLIPS;
+    static final Matrix4f PROJECTION, MODEL_VIEW;
+    static final float[] COLOR;
+    static final MethodHandle BIND, RESTORE_STATE, GUI_MODE, DRAW_GUI_UNDER;
+    static final MethodHandle SHADER_NAME, SHADER_VALUES, SHADER_CURRENT, SHADER_READY;
+    static final MethodHandle MESH_FLUSH, MESH_DISCARD, MESH_MODE, MESH_VERTICES, MESH_DATA, MESH_MIN_X, MESH_MIN_Y, MESH_MAX_X, MESH_MAX_Y;
 
     static {
       try {
@@ -658,130 +662,54 @@ public final class VersefallVulkan {
         Class<?> shader = Class.forName("com.spotifyclient.compat.Shader");
         Class<?> mesh = Class.forName("com.spotifyclient.compat.Mesh");
         Class<?> compat = Class.forName("com.spotifyclient.compat.Compat");
-        MethodHandles.Lookup gpuLookup = MethodHandles.privateLookupIn(gpu, MethodHandles.lookup());
-        MethodHandles.Lookup shaderLookup = MethodHandles.privateLookupIn(shader, MethodHandles.lookup());
-        MethodHandles.Lookup meshLookup = MethodHandles.privateLookupIn(mesh, MethodHandles.lookup());
-        BIND = gpuLookup.unreflect(gpu.getDeclaredMethod("bind", RenderTarget.class));
-        RESTORE_STATE = gpuLookup.unreflect(gpu.getDeclaredMethod("restoreState", int[].class));
-        GUI_MODE = getter(gpuLookup, gpu, "guiMode");
-        TEXTURES = getter(gpuLookup, gpu, "textures");
-        SAMPLING = getter(gpuLookup, gpu, "sampling");
-        GUI_CLIPS = getter(gpuLookup, gpu, "guiClips");
-        PROJECTION = getter(gpuLookup, gpu, "projection");
-        MODEL_VIEW = getter(gpuLookup, gpu, "modelView");
-        COLOR = getter(gpuLookup, gpu, "color");
-        SHADER_NAME = getter(shaderLookup, shader, "name");
-        SHADER_VALUES = getter(shaderLookup, shader, "values");
-        SHADER_CURRENT = getter(shaderLookup, shader, "current");
-        SHADER_READY = shaderLookup.unreflect(shader.getDeclaredMethod("ready"));
-        MESH_FLUSH = meshLookup.unreflect(mesh.getDeclaredMethod("flush"));
-        MESH_DISCARD = meshLookup.unreflect(mesh.getDeclaredMethod("discard"));
-        MESH_MODE = getter(meshLookup, mesh, "mode");
-        MESH_VERTICES = getter(meshLookup, mesh, "vertices");
-        MESH_DATA = getter(meshLookup, mesh, "data");
-        MESH_MIN_X = getter(meshLookup, mesh, "minX");
-        MESH_MIN_Y = getter(meshLookup, mesh, "minY");
-        MESH_MAX_X = getter(meshLookup, mesh, "maxX");
-        MESH_MAX_Y = getter(meshLookup, mesh, "maxY");
-        DRAW_GUI_UNDER = MethodHandles.privateLookupIn(compat, MethodHandles.lookup())
-          .unreflect(compat.getDeclaredMethod("drawCollectedGuiUnder", float.class, float.class, float.class, float.class));
-      } catch (ReflectiveOperationException e) {
+        TEXTURES = (int[]) constant(gpu, "textures");
+        SAMPLING = (Map<Integer, Integer>) constant(gpu, "sampling");
+        GUI_CLIPS = (ArrayDeque<int[]>) constant(gpu, "guiClips");
+        PROJECTION = (Matrix4f) constant(gpu, "projection");
+        MODEL_VIEW = (Matrix4f) constant(gpu, "modelView");
+        COLOR = (float[]) constant(gpu, "color");
+        BIND = method(gpu, "bind", RenderTarget.class);
+        RESTORE_STATE = method(gpu, "restoreState", int[].class);
+        GUI_MODE = getter(gpu, "guiMode");
+        DRAW_GUI_UNDER = method(compat, "drawCollectedGuiUnder", float.class, float.class, float.class, float.class);
+        SHADER_NAME = getter(shader, "name");
+        SHADER_VALUES = getter(shader, "values");
+        SHADER_CURRENT = getter(shader, "current").asType(MethodType.methodType(Object.class));
+        SHADER_READY = method(shader, "ready");
+        MESH_FLUSH = method(mesh, "flush");
+        MESH_DISCARD = method(mesh, "discard");
+        MESH_MODE = getter(mesh, "mode");
+        MESH_VERTICES = getter(mesh, "vertices");
+        MESH_DATA = getter(mesh, "data");
+        MESH_MIN_X = getter(mesh, "minX");
+        MESH_MIN_Y = getter(mesh, "minY");
+        MESH_MAX_X = getter(mesh, "maxX");
+        MESH_MAX_Y = getter(mesh, "maxY");
+      } catch (Throwable e) {
         throw new IllegalStateException("Unsupported Versefall version for Vulkan", e);
       }
     }
 
-    private static MethodHandle getter(MethodHandles.Lookup lookup, Class<?> owner, String name) throws ReflectiveOperationException {
-      Field field = owner.getDeclaredField(name);
-      return lookup.unreflectGetter(field);
+    private static MethodHandle getter(Class<?> owner, String name) throws ReflectiveOperationException {
+      return erased(owner, lookup(owner).unreflectGetter(owner.getDeclaredField(name)));
     }
 
-    private static Object call(MethodHandle handle, Object... args) {
-      try {
-        return handle.invokeWithArguments(args);
-      } catch (RuntimeException | Error e) {
-        throw e;
-      } catch (Throwable t) {
-        throw new IllegalStateException(t);
-      }
+    private static MethodHandle method(Class<?> owner, String name, Class<?>... args) throws ReflectiveOperationException {
+      return erased(owner, lookup(owner).unreflect(owner.getDeclaredMethod(name, args)));
     }
 
-    static void bind(RenderTarget t) {
-      call(BIND, t);
+    private static Object constant(Class<?> owner, String name) throws Throwable {
+      return getter(owner, name).invoke();
     }
 
-    static void restoreState(int[] state) {
-      call(RESTORE_STATE, (Object) state);
+    private static MethodHandles.Lookup lookup(Class<?> owner) throws IllegalAccessException {
+      return MethodHandles.privateLookupIn(owner, MethodHandles.lookup());
     }
 
-    static boolean guiMode() {
-      return (boolean) call(GUI_MODE);
-    }
-
-    static int[] textures() {
-      return (int[]) call(TEXTURES);
-    }
-
-    @SuppressWarnings("unchecked")
-    static Map<Integer, Integer> sampling() {
-      return (Map<Integer, Integer>) call(SAMPLING);
-    }
-
-    @SuppressWarnings("unchecked")
-    static ArrayDeque<int[]> guiClips() {
-      return (ArrayDeque<int[]>) call(GUI_CLIPS);
-    }
-
-    static Matrix4f projection() {
-      return (Matrix4f) call(PROJECTION);
-    }
-
-    static Matrix4f modelView() {
-      return (Matrix4f) call(MODEL_VIEW);
-    }
-
-    static float[] color() {
-      return (float[]) call(COLOR);
-    }
-
-    static String shaderName(Object shader) {
-      return (String) call(SHADER_NAME, shader);
-    }
-
-    @SuppressWarnings("unchecked")
-    static Map<String, float[]> values(Object shader) {
-      return (Map<String, float[]>) call(SHADER_VALUES, shader);
-    }
-
-    static Object currentShader() {
-      return call(SHADER_CURRENT);
-    }
-
-    static boolean ready(Object shader) {
-      return (boolean) call(SHADER_READY, shader);
-    }
-
-    static void flush(Object mesh) {
-      call(MESH_FLUSH, mesh);
-    }
-
-    static void discard(Object mesh) {
-      call(MESH_DISCARD, mesh);
-    }
-
-    static VertexFormat.Mode mode(Object mesh) {
-      return (VertexFormat.Mode) call(MESH_MODE, mesh);
-    }
-
-    static int vertices(Object mesh) {
-      return (int) call(MESH_VERTICES, mesh);
-    }
-
-    static FloatBuffer data() {
-      return (FloatBuffer) call(MESH_DATA);
-    }
-
-    static boolean drawCollectedGuiUnder(Object mesh) {
-      return (boolean) call(DRAW_GUI_UNDER, call(MESH_MIN_X, mesh), call(MESH_MIN_Y, mesh), call(MESH_MAX_X, mesh), call(MESH_MAX_Y, mesh));
+    // The mod's own types can't be named here, so its receivers are passed as Object.
+    private static MethodHandle erased(Class<?> owner, MethodHandle handle) {
+      MethodType type = handle.type();
+      return type.parameterCount() > 0 && type.parameterType(0) == owner ? handle.asType(type.changeParameterType(0, Object.class)) : handle;
     }
   }
   *///?}
