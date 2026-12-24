@@ -3,6 +3,8 @@
 - Improved FPS on macOS with OpenGL when GLA is installed
 - Faster distant terrain on the GPU with Sodium and RGSS texture filtering on Minecraft 1.21.11 and newer
 - The vignette is no longer drawn while it is fully black and changes nothing, on Minecraft 1.21.11 and newer
+- Faster rendering with many mobs, most of all with Entity Texture Features or Entity Model Features installed and no resource pack that uses them
+- Faster rendering with thousands of particles on screen on Minecraft 1.21.11 and newer
 - Fixed resource packs with many small fonts using several times more video memory with ImmediatelyFast
 
 ## 1.5.0
