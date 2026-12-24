@@ -26,12 +26,12 @@ import org.objectweb.asm.tree.VarInsnNode;
 import com.bawnorton.mixinsquared.adjuster.MixinAnnotationAdjusterRegistrar;
 import com.llamalad7.mixinextras.utils.MixinInternals;
 import org.spongepowered.asm.mixin.MixinEnvironment;
-import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.transformer.ext.IExtension;
 import org.spongepowered.asm.mixin.transformer.ext.ITargetClassContext;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 import org.spongepowered.asm.service.MixinService;
 
+import org.polyfrost.mixin.PolyfrostMixinPlugin;
 import org.polyfrost.polydium.compat.Mods;
 import org.polyfrost.polydium.early.EarlyVulkan;
 //? if >= 1.21.11
@@ -64,7 +64,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-public class PolydiumMixinPlugin implements IMixinConfigPlugin {
+public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
     //? if >= 26.1 {
     private static final String GL_TEXTURE = "com/mojang/blaze3d/opengl/GlTexture", GL_ID = "glId", RENDER_TARGET = "Lcom/mojang/blaze3d/pipeline/RenderTarget;";
     //?} else
@@ -500,6 +500,11 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+        return allows(targetClassName, mixinClassName) && super.shouldApplyMixin(targetClassName, mixinClassName);
+    }
+
+    // @Pseudo mixins into mods that aren't installed need no check here, PolyfrostMixinPlugin leaves them out
+    private static boolean allows(String targetClassName, String mixinClassName) {
         if (!GPU_PROFILER && (mixinClassName.contains(".gpuprofile.") || mixinClassName.contains("MixinGpuProfile")))
             return false;
 
@@ -540,14 +545,8 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.endsWith(".MixinGammaOptionGate") && !Mods.loaded("gammautils"))
             return false;
 
-        if (mixinClassName.contains(".perf.immediatelyfast.") && !Mods.loaded("immediatelyfast"))
-            return false;
-
-        if (mixinClassName.contains(".perf.polytone.") && !Mods.loaded("polytone"))
-            return false;
-
         if (mixinClassName.endsWith(".MixinPolytoneFluidExtraModifiers")
-                && (!Mods.loaded("polytone") || (POLYTONE_FLUID_FIXED != null && !Mods.loadedBefore("polytone", POLYTONE_FLUID_FIXED))))
+                && POLYTONE_FLUID_FIXED != null && !Mods.loadedBefore("polytone", POLYTONE_FLUID_FIXED))
             return false;
 
         if (mixinClassName.contains(".compat.betternightvision.") && !Mods.loadedBefore("betternightvision", "1.0.7"))
@@ -556,31 +555,13 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.contains(".compat.mountopacity.") && (!Mods.loaded("mountopacity") || Mods.loadedBefore("mountopacity", "1.1.0") || !Mods.loadedBefore("mountopacity", "1.2.6")))
             return false;
 
-        if (mixinClassName.contains(".perf.ixeris.") && !Mods.loaded("ixeris"))
-            return false;
-
-        if (mixinClassName.endsWith(".MixinDynamicLightOptimisticRead") && !Mods.loaded("lambdynlights"))
-            return false;
-
         if (mixinClassName.endsWith(".MixinEtfIdleMount") && !targetHas(targetClassName, mixinClassName, ETF_IDLE_MOUNT_MEMBERS))
             return false;
 
         if (mixinClassName.endsWith(".MixinDynamicLightEmptyLookup") && (!Mods.loaded("lambdynlights") || !targetHas(targetClassName, mixinClassName, EMPTY_LOOKUP_MEMBERS)))
             return false;
 
-        if (mixinClassName.endsWith(".MixinLightSourceSetRemove") && !Mods.loaded("lambdynlights"))
-            return false;
-
-        if (mixinClassName.endsWith(".MixinLightEntryPosition") && !Mods.loaded("lambdynlights"))
-            return false;
-
         if (mixinClassName.contains(".MixinBlockEntityLightCache") && Mods.DYNAMIC_LIGHTS)
-            return false;
-
-        if (mixinClassName.endsWith(".MixinLeafCullScratchPos") && !Mods.loaded("cull-fewer-leaves"))
-            return false;
-
-        if (mixinClassName.contains(".lambdabettergrass.") && !Mods.loaded("lambdabettergrass"))
             return false;
 
         if (mixinClassName.contains(".perf.sodiumextra.") && !Mods.loaded("sodium-extra"))
@@ -590,9 +571,6 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             return false;
 
         if (mixinClassName.contains(".perf.shieldstatus.") && !Mods.loaded("shieldstatus"))
-            return false;
-
-        if (mixinClassName.contains(".perf.phonelink.") && !Mods.loaded("phonelink"))
             return false;
 
         if (mixinClassName.contains(".perf.modmenu.") && !Mods.loaded("modmenu"))
@@ -626,21 +604,6 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
                 && !(Mods.loaded("lambdynlights") && Mods.loaded("particle_core")))
             return false;
 
-        if (mixinClassName.endsWith(".MixinC2meSamplePoolKeep") && !Mods.loaded("c2me-opts-allocs"))
-            return false;
-
-        if (mixinClassName.contains(".compat.capes.") && !Mods.loaded("capes"))
-            return false;
-
-        if (mixinClassName.contains(".compat.flashback.") && !Mods.loaded("flashback"))
-            return false;
-
-        if (mixinClassName.contains(".compat.malilib.") && !Mods.loaded("malilib"))
-            return false;
-
-        if (mixinClassName.contains(".compat.indigo.") && !Mods.loaded("fabric-renderer-indigo"))
-            return false;
-
         if (mixinClassName.contains(".compat.cwb.") && !Mods.loaded("cwb"))
             return false;
 
@@ -662,16 +625,10 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.contains(".compat.remembermytxt.") && !Mods.loaded("remember-my-txt"))
             return false;
 
-        if (mixinClassName.endsWith(".MixinReplayEntityTickets") && !Mods.loaded("flashback"))
-            return false;
-
         if (mixinClassName.contains(".MixinBobbySkyFog") && !Mods.loaded("bobby"))
             return false;
 
         if (mixinClassName.contains(".compat.bobby.") && !Mods.loaded("bobby"))
-            return false;
-
-        if (mixinClassName.endsWith(".MixinBobbyLightTaintStarlight") && !Mods.loaded("scalablelux") && !Mods.loaded("starlight"))
             return false;
 
         if ((mixinClassName.endsWith(".MixinEntityCullingBlockEntityBox") || mixinClassName.endsWith(".MixinBlockEntityCullBox") || mixinClassName.contains(".MixinEntityCullingPrefetch")) && !Mods.loaded("entityculling"))
@@ -715,9 +672,6 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.endsWith("MixinVulkanBackendListImGui") && !Mods.loaded("flashback") && !Mods.loaded("axiom"))
             return false;
 
-        if (mixinClassName.endsWith("MixinVulkanBackendListFlashbackExport") && !Mods.loaded("flashback"))
-            return false;
-
         if (mixinClassName.startsWith(SODIUM_VULKAN_PACKAGE))
             return SODIUM_V08 ? !Arrays.asList(SODIUM_VULKAN_09_ONLY).contains(mixinClassName.substring(SODIUM_VULKAN_PACKAGE.length()))
                     : SODIUM_PERF && !mixinClassName.contains("Sodium08");
@@ -746,6 +700,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public void onLoad(String mixinPackage) {
+        super.onLoad(mixinPackage);
         LunarGuard.check();
         // e4mc and Krypton before 0.3.3 both redirect Crypt.getCipher in handleKey, so the second fails to apply and
         // every login crashes. Krypton's redirect covers e4mc's case once it skips null keys (MixinKryptonNullSessionKey).
@@ -791,12 +746,8 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
     *///?}
 
     @Override
-    public @Nullable String getRefMapperConfig() {
-        return null;
-    }
-
-    @Override
     public void acceptTargets(Set<String> myTargets, Set<String> otherTargets) {
+        super.acceptTargets(myTargets, otherTargets);
         for (String target : otherTargets)
             StartupProtection.checkTarget(target);
     }
@@ -836,20 +787,12 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         }
     }
 
-    @Override
-    public @Nullable List<String> getMixins() {
-        return null;
-    }
-
-    @Override
-    public void preApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
-    }
-
     private static final String[] SODIUM_GL_HANDLERS = {"sodium$preRender", "sodium$postRender", "sodium$preSwapBuffers", "sodium$postContextReady"};
 
     @SuppressWarnings("RedundantControlFlow") // the continue keeps the pattern-matched guards readable
     @Override
     public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
+        super.postApply(targetClassName, targetClass, mixinClassName, mixinInfo);
         if (mixinClassName.startsWith(SODIUM_PERF_PACKAGE))
             prefixSodiumWriterCalls(targetClass, sodiumWriterMethods());
 

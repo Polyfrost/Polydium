@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Faster rendering with many mobs, most of all with Entity Texture Features or Entity Model Features installed and no resource pack that uses them
 - Faster rendering with thousands of particles on screen on Minecraft 1.21.11 and newer
 - Fewer framebuffer switches on OpenGL with NVIDIA GPUs on Minecraft 1.21.11 and newer
+- Stopped logging warnings about mods that aren't installed
 - Updated to OneConfig 1.12.1
 - Raised the minimum Fabric Loader version to 0.19.5, and to 0.20.1 on Minecraft 26.4
 
