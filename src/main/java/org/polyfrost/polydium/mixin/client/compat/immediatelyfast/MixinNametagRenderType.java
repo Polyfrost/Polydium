@@ -19,7 +19,7 @@ public abstract class MixinNametagRenderType implements NametagType {
     @Unique
     private RenderType polydium$nametagType;
     @Unique
-    private int polydium$pass;
+    private int polydium$nametagRank;
 
     //? if >= 1.21.11 {
     @Shadow
@@ -41,32 +41,39 @@ public abstract class MixinNametagRenderType implements NametagType {
     ^///?}
 
     @Override
-    public RenderType polydium$forNametag(int pass) {
+    public RenderType polydium$forNametag(boolean seeThrough) {
         if (polydium$nametagType == null) {
             polydium$nametagType = (RenderType) (Object) this;
             //? if >= 1.21.11 {
             if (name.startsWith("text")) {
                 polydium$nametagType = create(name, state);
-                ((NametagType) polydium$nametagType).polydium$setPass(pass);
+                RenderSetup.TextureBinding texture = state.textures.get("Sampler0");
+                polydium$rank(texture == null ? null : texture.location(), seeThrough);
             }
             //?} else {
             /^if ((Object) this instanceof RenderType.CompositeRenderType type && type.name.startsWith("text")) {
                 polydium$nametagType = create(type.name, type.format(), type.mode(), type.bufferSize(), type.affectsCrumbling(), type.sortOnUpload(), type.state());
-                ((NametagType) polydium$nametagType).polydium$setPass(pass);
+                polydium$rank(type.state().textureState.cutoutTexture().orElse(null), seeThrough);
             }
             ^///?}
         }
         return polydium$nametagType;
     }
 
-    @Override
-    public void polydium$setPass(int pass) {
-        polydium$pass = pass;
+    @Unique
+    private void polydium$rank(Object texture, boolean seeThrough) {
+        int rank = (seeThrough ? 1 : 3) + ("minecraft:default/0".equals(String.valueOf(texture)) ? 0 : 1);
+        ((NametagType) polydium$nametagType).polydium$setNametagRank(rank);
     }
 
     @Override
-    public int polydium$pass() {
-        return polydium$pass;
+    public void polydium$setNametagRank(int rank) {
+        polydium$nametagRank = rank;
+    }
+
+    @Override
+    public int polydium$nametagRank() {
+        return polydium$nametagRank;
     }
 }
 *///?}

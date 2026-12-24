@@ -8,14 +8,10 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 ^///?}
 
 public interface NametagType {
-    int NONE = 0;
-    int SEE_THROUGH = 1;
-    int SNEAKING = 3;
+    RenderType polydium$forNametag(boolean seeThrough);
 
-    RenderType polydium$forNametag(int pass);
+    void polydium$setNametagRank(int rank);
 
-    void polydium$setPass(int pass);
-
-    int polydium$pass();
+    int polydium$nametagRank();
 }
 *///?}

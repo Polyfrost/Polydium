@@ -18,22 +18,23 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(targets = "net.raphimc.immediatelyfast.feature.core.BatchableBufferSource", remap = false)
 public abstract class MixinBatchedNametagOrder {
     @Unique
-    private static final int POLYDIUM$TEXT = 100_000_000;
-    @Unique
-    private static final int POLYDIUM$MINECRAFT_FONT = 2;
-    @Unique
     private static final int POLYDIUM$SPACING = 8;
+    //? if >= 1.21.11 {
+    @Unique
+    private static final int POLYDIUM$NAMETAGS = 0;
+    //?} else {
+    /^@Unique
+    private static final int POLYDIUM$NAMETAGS = 100_000_000 * POLYDIUM$SPACING;
+    ^///?}
 
     // ImmediatelyFast draws text in custom fonts (1) before text in minecraft fonts (2). A nametag's background is
     // minecraft font text, so it covers names in a custom font. The spacing makes room to draw nametags before all
-    // other text, background first, and keeps ImmediatelyFast's order for everything else.
+    // other text, and keeps ImmediatelyFast's order for everything else.
     @ModifyReturnValue(method = {"getRenderTypeOrder", "getLayerOrder"}, at = @At("RETURN"), remap = false, require = 0)
     private int polydium$nametagsFirst(int order, @Local(argsOnly = true) RenderType type) {
         if (order == Integer.MAX_VALUE) return order;
-        int font = order - POLYDIUM$TEXT;
-        int pass = ((NametagType) type).polydium$pass();
-        if (pass == NametagType.NONE || font <= 0) return order * POLYDIUM$SPACING;
-        return POLYDIUM$TEXT * POLYDIUM$SPACING + pass + POLYDIUM$MINECRAFT_FONT - font;
+        int rank = ((NametagType) type).polydium$nametagRank();
+        return rank != 0 ? POLYDIUM$NAMETAGS + rank : order * POLYDIUM$SPACING;
     }
 }
 *///?}
