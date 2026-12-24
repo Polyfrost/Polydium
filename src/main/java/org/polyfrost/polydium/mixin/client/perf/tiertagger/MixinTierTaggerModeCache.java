@@ -5,6 +5,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Cancellable;
 import net.minecraft.client.Minecraft;
+import org.polyfrost.polydium.compat.TierTaggerNametagCache;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Shadow;
@@ -59,6 +60,7 @@ public class MixinTierTaggerModeCache {
     private static Object polydium$landLater(CompletableFuture<?> fetch, Operation<Object> original, @Cancellable CallbackInfo ci) {
         if (fetch.isDone()) return original.call(fetch);
         polydium$modes = new ConcurrentHashMap<>();
+        TierTaggerNametagCache.invalidate();
         fetch.whenComplete((modes, error) -> Minecraft.getInstance().execute(() -> polydium$land(fetch)));
         ci.cancel();
         return null;
@@ -78,5 +80,6 @@ public class MixinTierTaggerModeCache {
     @Inject(method = "init", at = @At("RETURN"), remap = false, require = 0)
     private static void polydium$resetModes(CallbackInfo ci) {
         polydium$modes = new ConcurrentHashMap<>();
+        TierTaggerNametagCache.invalidate();
     }
 }

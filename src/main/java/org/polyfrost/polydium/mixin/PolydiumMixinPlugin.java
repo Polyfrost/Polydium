@@ -22,6 +22,7 @@ import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.TryCatchBlockNode;
 import org.objectweb.asm.tree.TypeInsnNode;
 import org.objectweb.asm.tree.VarInsnNode;
+import com.bawnorton.mixinsquared.adjuster.MixinAnnotationAdjusterRegistrar;
 import com.llamalad7.mixinextras.utils.MixinInternals;
 import org.spongepowered.asm.mixin.MixinEnvironment;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
@@ -253,6 +254,10 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
 
             for (String mod : entry.getValue()) {
                 if (Mods.loaded(mod)) {
+                    if (mod.equals("modernui")
+                            && (entry.getKey().equals("VulkanBackendList") || entry.getKey().equals("GraphicsApiOption"))
+                            && Mods.modernUiSupportsPolydiumVulkan())
+                        continue;
                     LoggerFactory.getLogger("polydium/perf").debug("{} stands down: {} is loaded", mixinClassName, mod);
                     return true;
                 }
@@ -301,6 +306,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             Map.entry("OitlessRenderTypeFallback", new String[]{"RenderTypeSetupAccessor", "RenderSetupOitAccessor"}),
             Map.entry("VulkanDeferral", new String[]{"VulkanSampledAttachment", "VulkanBlitLayout", "VulkanTextureViewsAccessor"}),
             Map.entry("VulkanInitCommandBuffer", new String[]{"VulkanInitCommandBufferSubmission", "VulkanLazyTransientStageAccessor"}),
+            Map.entry("FrozenSpriteAtlas", new String[]{"FrozenSpriteState"}),
             Map.entry("GuiItemBake", new String[]{"GuiItemBakeState", "GuiItemBakeTick", "GuiItemBakeSlot", "GuiItemBakeAtlas", "GuiItemAtlasReuse", "GuiItemBakeSpecialModel"}),
             Map.entry("ParticleAirCollision", new String[]{"ParticleCollisionReach", "ParticleCollisionReachSection", "ParticleCollisionReachChunk", "ParticleCollisionReachViewRadius"}),
             //? if >= 1.21.4 {
@@ -436,6 +442,29 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         //?}
     }
 
+    private static boolean optiGuiIniFilterMatches(String targetClassName) {
+        boolean compatible;
+        try {
+            ClassNode target = xaeroNode(targetClassName);
+            compatible = target.methods.stream().anyMatch(m -> m.name.equals("getReplaceableTextures") && m.desc.equals("()Ljava/util/Set;"))
+                && target.methods.stream().anyMatch(m -> m.name.equals("getRawSelectorData") && m.desc.equals("()Ljava/lang/Iterable;"));
+        } catch (Exception e) {
+            compatible = false;
+        }
+        if (!compatible) LoggerFactory.getLogger("polydium/compat").warn("Installed OptiGUI doesn't match {}, skipping it", targetClassName);
+        return compatible;
+    }
+
+    private static boolean sspbHasVanillaCalcInit() {
+        if (!Mods.loaded("sspb")) return false;
+        try {
+            ClassNode mixin = xaeroNode("rynnavinx.sspb.common.mixin.sodium.SmoothLightPipelineMixin");
+            return mixin.methods.stream().anyMatch(m -> m.name.equals("sspb$initVanillaCalc") && m.desc.equals("()V"));
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     private static ClassNode xaeroNode(String name) throws Exception {
         return MixinService.getService().getBytecodeProvider().getClassNode(name);
     }
@@ -516,6 +545,9 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
                 && (!Mods.loaded("polytone") || POLYTONE_FLUID_FIXED != null && !Mods.loadedBefore("polytone", POLYTONE_FLUID_FIXED)))
             return false;
 
+        if (mixinClassName.contains(".compat.betternightvision.") && !Mods.loadedBefore("betternightvision", "1.0.7"))
+            return false;
+
         if (mixinClassName.contains(".compat.mountopacity.") && (!Mods.loaded("mountopacity") || Mods.loadedBefore("mountopacity", "1.1.0") || !Mods.loadedBefore("mountopacity", "1.2.6")))
             return false;
 
@@ -546,13 +578,19 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.contains(".lambdabettergrass.") && !Mods.loaded("lambdabettergrass"))
             return false;
 
-        if ((mixinClassName.endsWith(".MixinExpandedCylindricalGate") || mixinClassName.endsWith(".MixinSodiumExtraAnimationLookup")) && !Mods.loaded("sodium-extra"))
+        if (mixinClassName.contains(".perf.sodiumextra.") && !Mods.loaded("sodium-extra"))
             return false;
 
         if (mixinClassName.contains(".perf.tiertagger.") && !Mods.loaded("tiertagger") && !Mods.loaded("tier-tagger"))
             return false;
 
         if (mixinClassName.contains(".perf.shieldstatus.") && !Mods.loaded("shieldstatus"))
+            return false;
+
+        if (mixinClassName.contains(".perf.phonelink.") && !Mods.loaded("phonelink"))
+            return false;
+
+        if (mixinClassName.contains(".perf.modmenu.") && !Mods.loaded("modmenu"))
             return false;
 
         if (mixinClassName.contains(".perf.atmospherics.") && !Mods.loaded("atmospherics"))
@@ -586,13 +624,37 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.endsWith(".MixinC2meSamplePoolKeep") && !Mods.loaded("c2me-opts-allocs"))
             return false;
 
+        if (mixinClassName.contains(".compat.capes.") && !Mods.loaded("capes"))
+            return false;
+
         if (mixinClassName.contains(".compat.flashback.") && !Mods.loaded("flashback"))
+            return false;
+
+        if (mixinClassName.contains(".compat.malilib.") && !Mods.loaded("malilib"))
+            return false;
+
+        if (mixinClassName.contains(".compat.indigo.") && !Mods.loaded("fabric-renderer-indigo"))
             return false;
 
         if (mixinClassName.contains(".compat.cwb.") && !Mods.loaded("cwb"))
             return false;
 
+        if (mixinClassName.contains(".compat.krypton.") && !kryptonE4mcConflict())
+            return false;
+
+        if (mixinClassName.contains(".compat.optigui.") && (!Mods.loaded("optigui") || !optiGuiIniFilterMatches(targetClassName)))
+            return false;
+
+        if (mixinClassName.contains(".compat.languagereload.") && !Mods.loaded("languagereload"))
+            return false;
+
+        if (mixinClassName.contains(".compat.sspb.") && !sspbHasVanillaCalcInit())
+            return false;
+
         if (mixinClassName.endsWith(".MixinFlashbackEmptyScissor") && !Mods.loadedBefore("flashback", "0.43.7"))
+            return false;
+
+        if (mixinClassName.contains(".compat.remembermytxt.") && !Mods.loaded("remember-my-txt"))
             return false;
 
         if (mixinClassName.endsWith(".MixinReplayEntityTickets") && !Mods.loaded("flashback"))
@@ -676,9 +738,20 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         return !SODIUM_08 || !SODIUM_09_ONLY.contains(mixinClassName);
     }
 
+    private static boolean kryptonE4mcConflict() {
+        return Mods.loaded("e4mc") && Mods.loadedBefore("krypton", "0.3.3");
+    }
+
     @Override
     public void onLoad(String mixinPackage) {
         LunarGuard.check();
+        // e4mc and Krypton before 0.3.3 both redirect Crypt.getCipher in handleKey, so the second fails to apply and
+        // every login crashes. Krypton's redirect covers e4mc's case once it skips null keys (MixinKryptonNullSessionKey).
+        //? if < 26.4 {
+        /*if (kryptonE4mcConflict())
+            MixinAnnotationAdjusterRegistrar.register((targets, mixin, handler, annotation) ->
+                mixin.replace('/', '.').equals("link.e4mc.mixin.ServerLoginPacketListenerImplMixin") && handler.name.equals("getCipher") ? null : annotation);
+        *///?}
         MixinInternals.registerExtension(new StartupProtection());
         //? if >= 1.21.11 {
         new EarlyVulkanPreLaunch().beforeMixinSelection();
@@ -995,6 +1068,22 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
             return;
         }
 
+        if (mixinClassName.endsWith("MixinVulkanMelinoe")) {
+            boolean companion = targetClass.name.endsWith("$Companion");
+            for (MethodNode method : targetClass.methods) {
+                for (AbstractInsnNode insn : method.instructions)
+                    if (insn instanceof MethodInsnNode call && call.owner.startsWith("org/lwjgl/nanovg/NanoVG") && MELINOE_NVG.contains(call.name + call.desc))
+                        call.owner = MELINOE_VULKAN;
+
+                if ((method.access & (Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC)) != Opcodes.ACC_PUBLIC || method.name.equals("<init>")
+                    || (companion ? !method.name.equals("draw") : MELINOE_KEEP.contains(method.name)))
+                    continue;
+                method.instructions.insert(vulkanReturn(melinoeVulkan(targetClass.name, method)));
+                method.maxStack = Math.max(method.maxStack, (Type.getArgumentsAndReturnSizes(method.desc) >> 2) + 1);
+            }
+            return;
+        }
+
         if (mixinClassName.endsWith("MixinVulkanShine")) {
             for (MethodNode method : targetClass.methods)
                 for (AbstractInsnNode insn : method.instructions.toArray())
@@ -1276,6 +1365,41 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         method.maxStack = Math.max(method.maxStack, slot + 1);
         body.add(new MethodInsnNode(Opcodes.INVOKESTATIC, VERSEFALL_VULKAN, method.name, instance ? "(Ljava/lang/Object;" + method.desc.substring(1) : method.desc));
         body.add(new InsnNode(Type.getReturnType(method.desc).getOpcode(Opcodes.IRETURN)));
+        return body;
+    }
+
+    private static final String MELINOE_VULKAN = "org/polyfrost/polydium/vulkan/MelinoeVulkan";
+    private static final String MELINOE_IMAGE = "Lme/melinoe/utils/ui/rendering/Image;";
+    private static final Set<String> MELINOE_NVG = Set.of("nvgCreate(I)J", "nvgCreateImageRGBA(JIIILjava/nio/ByteBuffer;)I", "nvgDeleteImage(JI)V");
+    private static final Set<String> MELINOE_KEEP = Set.of("createImage", "deleteImage", "devicePixelRatio", "getDefaultFont", "hasDrawableSize");
+    private static final Set<String> MELINOE_NOOP = Set.of("beginFrame(FF)V", "endFrame()V", "createNVGImage(III)I", "image(IIIIIIIFFFFF)V");
+
+    private static InsnList melinoeVulkan(String owner, MethodNode method) {
+        InsnList body = new InsnList();
+        Type ret = Type.getReturnType(method.desc);
+        if (MELINOE_NOOP.contains(method.name + method.desc)) {
+            if (ret.getSort() == Type.INT) body.add(new InsnNode(Opcodes.ICONST_0));
+            body.add(new InsnNode(ret.getOpcode(Opcodes.IRETURN)));
+            return body;
+        }
+
+        StringBuilder desc = new StringBuilder("(");
+        int slot = 1;
+        for (Type arg : Type.getArgumentTypes(method.desc)) {
+            if (arg.getDescriptor().equals(MELINOE_IMAGE)) {
+                body.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                body.add(new VarInsnNode(Opcodes.ALOAD, slot));
+                body.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, owner, "getImage", "(" + MELINOE_IMAGE + ")I"));
+                desc.append('I');
+            } else {
+                body.add(new VarInsnNode(arg.getOpcode(Opcodes.ILOAD), slot));
+                boolean foreign = arg.getSort() == Type.OBJECT && !arg.getInternalName().startsWith("java/") && !arg.getInternalName().startsWith("net/minecraft/");
+                desc.append(foreign ? "Ljava/lang/Object;" : arg.getDescriptor());
+            }
+            slot += arg.getSize();
+        }
+        body.add(new MethodInsnNode(Opcodes.INVOKESTATIC, MELINOE_VULKAN, method.name, desc.append(')').append(ret.getDescriptor()).toString()));
+        body.add(new InsnNode(ret.getOpcode(Opcodes.IRETURN)));
         return body;
     }
 
