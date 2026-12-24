@@ -759,7 +759,7 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public List<String> getMixins() {
-        return null;
+        return /*? if >= 26.1 && < 26.2 {*//*List.of("client.perf.MixinParticleExtractJoinAllChanged")*//*?} else {*/null/*?}*/;
     }
 
     @Override
