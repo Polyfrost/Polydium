@@ -1123,6 +1123,8 @@
     //? if >= 26.3
     "client.compat.flashback.MixinImGuiWindowerSdl",
     "client.perf.immediatelyfast.MixinBatchableBufferSetPool",
+    "client.perf.immediatelyfast.MixinFontTextureSize",
+    "client.perf.immediatelyfast.MixinGlyphStitcherSize",
     "client.perf.polytone.MixinPolytoneTypelessMenu",
     "client.perf.MixinLinkFsExists",
     "client.perf.MixinLinkFsExistsPath",

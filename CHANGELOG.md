@@ -3,6 +3,7 @@
 - Improved FPS on macOS with OpenGL when GLA is installed
 - Faster distant terrain on the GPU with Sodium and RGSS texture filtering on Minecraft 1.21.11 and newer
 - The vignette is no longer drawn while it is fully black and changes nothing, on Minecraft 1.21.11 and newer
+- Fixed resource packs with many small fonts using several times more video memory with ImmediatelyFast
 
 ## 1.5.0
 - Added support for Iris shader packs on Vulkan on Minecraft 1.21.11, 26.1 and 26.2 (needs Iris installed)
