@@ -23,7 +23,7 @@ public abstract class MixinNametagRenderType implements NametagType {
 
     //? if >= 1.21.11 {
     @Unique
-    private static final int POLYDIUM$SNEAKING = 2;
+    private static final int POLYDIUM$SNEAKING = 8;
 
     @Shadow
     @Final
@@ -37,9 +37,9 @@ public abstract class MixinNametagRenderType implements NametagType {
         throw new AssertionError();
     }
     //?} else {
-    /^// A sneaking name's background is in front of its text here and writes depth, so it goes after all text (8 and 16)
+    /^// A sneaking name's background is in front of its text here and writes depth, so it goes after all text (9 and 10)
     @Unique
-    private static final int POLYDIUM$SNEAKING = 17;
+    private static final int POLYDIUM$SNEAKING = 11;
 
     @Shadow
     private static RenderType.CompositeRenderType create(String name, VertexFormat format, VertexFormat.Mode mode, int bufferSize, boolean affectsCrumbling, boolean sortOnUpload, RenderType.CompositeState state) {
@@ -63,7 +63,7 @@ public abstract class MixinNametagRenderType implements NametagType {
 
     @Unique
     private void polydium$rank(RenderType type, String name) {
-        ((NametagType) type).polydium$setBackgroundRank(name.contains("see_through") ? 1 : POLYDIUM$SNEAKING);
+        ((NametagType) type).polydium$setBackgroundRank(name.contains("see_through") ? 7 : POLYDIUM$SNEAKING);
         polydium$backgroundType = type;
     }
 
