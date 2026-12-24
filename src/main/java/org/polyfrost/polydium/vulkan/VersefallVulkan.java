@@ -82,6 +82,8 @@ public final class VersefallVulkan {
   /*private static final Logger LOGGER = LogUtils.getLogger();
   private static final String BLOCK = "VersefallUniforms";
   private static final Pattern UNIFORM = Pattern.compile("\\buniform\\s+(\\w+)\\s+(\\w+)\\s*;");
+  private static final Set<String> UNPROJECTS_DEPTH = Set.of("fx_storm", "fx_motion");
+  private static final String GL_DEPTH = ", d * 2.0 - 1.0, 1.0)";
   private static final Pattern SAMPLER = Pattern.compile("Sampler(\\d+)");
   private static final int GL_READ_FRAMEBUFFER = 0x8CA8;
   private static final int GL_COLOR_BUFFER_BIT = 0x4000;
@@ -170,15 +172,13 @@ public final class VersefallVulkan {
   public static int track(GpuTexture texture) {
     Integer id = TEXTURE_IDS.get(texture);
     if (id != null) return id;
-    if (TEXTURES.size() > 256) {
-      TEXTURES.values().removeIf(GpuTexture::isClosed);
-      TEXTURE_IDS.keySet().removeIf(GpuTexture::isClosed);
-      VIEWS.entrySet().removeIf(e -> {
-        if (!e.getKey().isClosed()) return false;
-        e.getValue().close();
-        return true;
-      });
-    }
+    TEXTURES.values().removeIf(GpuTexture::isClosed);
+    TEXTURE_IDS.keySet().removeIf(GpuTexture::isClosed);
+    VIEWS.entrySet().removeIf(e -> {
+      if (!e.getKey().isClosed()) return false;
+      e.getValue().close();
+      return true;
+    });
     int next = nextTexture++;
     TEXTURE_IDS.put(texture, next);
     TEXTURES.put(next, texture);
@@ -336,6 +336,10 @@ public final class VersefallVulkan {
       if (!built) {
         String vsh = read("shaders/core/" + path(json.get("vertex").getAsString()) + ".vsh");
         String fsh = read("shaders/core/" + path(json.get("fragment").getAsString()) + ".fsh");
+        if (VulkanActive.zZeroToOne() && UNPROJECTS_DEPTH.contains(name)) {
+          if (!fsh.contains(GL_DEPTH)) throw new IllegalStateException("Unsupported Versefall version, missing '" + GL_DEPTH + "'");
+          fsh = fsh.replace(GL_DEPTH, ", d, 1.0)");
+        }
         Program program = new Program(name, vsh, fsh);
         Key key = new Key(false, 0, 0, 0, 0, false, false, false, ColorTargetState.WRITE_ALL, 0);
         if (!RenderSystem.getDevice().precompilePipeline(program.pipeline(key)).isValid()) {
@@ -450,7 +454,6 @@ public final class VersefallVulkan {
       }
       encoder.writeToBuffer(uniforms.slice(0L, program.size), program.write(values));
     }
-    // Before the pass opens, making the black texture clears it and that needs its own pass
     for (int i = 0; i < program.units.length; i++) {
       if (views[i] != null && !views[i].isClosed()) continue;
       views[i] = black();
