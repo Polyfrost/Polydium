@@ -45,6 +45,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed not being able to join singleplayer worlds with Krypton and e4mc installed together
 - Fixed AsyncParticles versions older than 21.11.2.6 (1.21.11) and 26.1.2.8 (26.1) not being marked as incompatible
 - Fixed changes by other mods being skipped in some methods that Polydium replaces
+- Fixed missing terrain with Voxy and Indirect Terrain Draws on Mesa OpenGL drivers on Minecraft 26.2 and newer
 
 ## [1.5.0] - 2026-12-22
 
@@ -62,7 +63,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Fixed resource packs that replace the cloud shader (such as Faithless) failing to load on Vulkan on Minecraft 1.21.11
 - Fixed some Flashback replays failing to open or getting stuck on the loading screen
-- Fixed missing terrain with Voxy and Indirect Terrain Draws on Mesa OpenGL drivers on Minecraft 26.2 and later
 - Fixed a freeze when leaving a Flashback replay
 - Fixed the Subtract, Darken, and Lighten blend modes of PolyCrosshair, PolyHitbox, and OverflowParticles looking additive on Vulkan on Minecraft 1.21.11 and 26.1
 - Fixed shader packs using deleted Vulkan objects after being turned off and on, reloaded, or switched on Minecraft 1.21.11, 26.1, and 26.2
