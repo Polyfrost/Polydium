@@ -12,8 +12,8 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(targets = "net.minecraft.client.renderer.StagedVertexBuffer$GpuBufferPool$PendingRecycle")
 public class MixinStagedRecyclePoll {
     @WrapOperation(
-        method = "tryRecycle()Ljava/util/List;",
-        at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/commands/GpuFence;awaitCompletion(J)Z")
+            method = "tryRecycle()Ljava/util/List;",
+            at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/commands/GpuFence;awaitCompletion(J)Z")
     )
     private boolean polydium$skipKnownPending(GpuFence fence, long timeout, Operation<Boolean> original) {
         if (!(fence instanceof MixinVulkanFencePollAccessor vulkanFence)) {

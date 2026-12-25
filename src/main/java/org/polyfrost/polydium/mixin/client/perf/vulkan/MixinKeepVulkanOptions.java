@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 26.2 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -22,6 +24,7 @@ import java.io.File;
 
 @Mixin(value = Options.class, priority = 900)
 public abstract class MixinKeepVulkanOptions {
+    @Unique
     private static final String KEY = "preferredGraphicsBackend";
 
     @Shadow
@@ -37,6 +40,7 @@ public abstract class MixinKeepVulkanOptions {
         return fixed;
     }
 
+    @SuppressWarnings("UnusedVariable") // only read on some Minecraft versions
     @Unique
     private static boolean polydium$resetByFix(int version, String backend) {
         if (version < EarlyVulkan.BACKEND_FIX_VERSION)
@@ -49,7 +53,7 @@ public abstract class MixinKeepVulkanOptions {
     }
 
     @Unique
-    private PreferredGraphicsApi polydium$sharedBackend;
+    private @Nullable PreferredGraphicsApi polydium$sharedBackend;
 
     @Inject(method = "<init>", at = @At("TAIL"))
     private void polydium$removeCreatedOptions(Minecraft minecraft, File gameDirectory, CallbackInfo ci) {

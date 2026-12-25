@@ -79,7 +79,7 @@ public abstract class MixinAutoVulkan {
 
     //? if >= 26.4 {
     @WrapOperation(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/PreferredGraphicsApi;getBackendsToTry()[Lcom/mojang/renderpearl/api/device/GpuBackend;"))
-    private GpuBackend[] polydium$chooseBackends(PreferredGraphicsApi api, Operation<GpuBackend[]> original, @Local(argsOnly = true) GameConfig config) {
+    private GpuBackend[] polydium$chooseBackends(PreferredGraphicsApi api, Operation<GpuBackend[]> original, GameConfig config) {
         boolean vulkanUnfinished = false;
         if (config.game.forcedGraphicsApi == null) {
             if (EarlyVulkan.vulkanStartUnfinished()) {
@@ -97,8 +97,9 @@ public abstract class MixinAutoVulkan {
             if (api == PreferredGraphicsApi.DEFAULT && EarlyVulkan.failed())
                 EarlyVulkan.openGlOnce = true;
             // EarlyVulkan has not written explicit OpenGL for this iGPU yet (unclean start or old options version)
-            else if (api == PreferredGraphicsApi.DEFAULT && !EarlyVulkan.switched() && Boolean.FALSE.equals(EarlyVulkan.vulkanEligible()))
-                api = PreferredGraphicsApi.OPENGL;
+            else
+                if (api == PreferredGraphicsApi.DEFAULT && !EarlyVulkan.switched() && Boolean.FALSE.equals(EarlyVulkan.vulkanEligible()))
+                    api = PreferredGraphicsApi.OPENGL;
         }
         if (EarlyVulkan.openGlOnce)
             api = PreferredGraphicsApi.OPENGL;
@@ -123,7 +124,7 @@ public abstract class MixinAutoVulkan {
     }
 
     @WrapOperation(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/PreferredGraphicsApi;getBackendsToTry()[Lcom/mojang/renderpearl/api/device/GpuBackend;"))
-    private GpuBackend[] polydium$chooseBackends(PreferredGraphicsApi api, Operation<GpuBackend[]> original, @Local(argsOnly = true) GameConfig config) {
+    private GpuBackend[] polydium$chooseBackends(PreferredGraphicsApi api, Operation<GpuBackend[]> original, GameConfig config) {
         if (EarlyVulkan.openGlOnce)
             api = PreferredGraphicsApi.OPENGL;
         GpuBackend[] backends = original.call(api);

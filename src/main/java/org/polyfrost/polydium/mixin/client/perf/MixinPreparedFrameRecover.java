@@ -32,8 +32,8 @@ public abstract class MixinPreparedFrameRecover {
 
     @Inject(method = "prepareFrameWithContext", at = @At("HEAD"))
     private void polydium$closeAbandonedFrame(FeatureFrameContext context, SubmitNodeStorage storage, CallbackInfoReturnable<FeatureRenderDispatcher.PreparedFrame> cir) {
-        PreparedFrameAccessor frame = (PreparedFrameAccessor) (Object) this.preparedFrame;
-        if (frame.polydium$context() != null) {
+        FeatureRenderDispatcher.PreparedFrame frame = this.preparedFrame;
+        if (frame.context != null) {
             LoggerFactory.getLogger("polydium/perf").warn("Closing a feature frame left open by an earlier render error");
             try {
                 this.preparedFrame.close();
@@ -41,8 +41,7 @@ public abstract class MixinPreparedFrameRecover {
                 LoggerFactory.getLogger("polydium/perf").warn("Failed to fully close the abandoned feature frame", e);
             }
         }
-        StagedVertexBufferAccessor staged = (StagedVertexBufferAccessor) this.stagedVertexBuffer;
-        if (!frame.polydium$allSubmits().isEmpty() || !staged.polydium$draws().isEmpty()) {
+        if (!frame.allSubmits.isEmpty() || !this.stagedVertexBuffer.draws.isEmpty()) {
             for (FeatureRenderer<?> renderer : this.featureRenderers.values()) {
                 try {
                     renderer.finishExecute(context);
@@ -51,15 +50,15 @@ public abstract class MixinPreparedFrameRecover {
                 }
             }
             this.stagedVertexBuffer.endDraw();
-            frame.polydium$allSubmits().clear();
-            frame.polydium$groupsByPhase().clear();
-            frame.polydium$groupsByFeature().clear();
+            frame.allSubmits.clear();
+            frame.groupsByPhase.clear();
+            frame.groupsByFeature.clear();
         }
 
-        ByteBufferBuilder staging = staged.polydium$stagingBuffer();
-        if (staged.polydium$lastVertexBuilder() != null) {
-            staged.polydium$setLastVertexBuilder(null);
-            staged.polydium$setLastBuildingDraw(null);
+        ByteBufferBuilder staging = this.stagedVertexBuffer.stagingBuffer;
+        if (this.stagedVertexBuffer.lastVertexBuilder != null) {
+            this.stagedVertexBuffer.lastVertexBuilder = null;
+            this.stagedVertexBuffer.lastBuildingDraw = null;
             ByteBufferBuilder.Result partial = staging.build();
             if (partial != null)
                 partial.close();

@@ -21,8 +21,14 @@ base.archivesName = "polydium-iris-vulkan"
 
 repositories {
     mavenCentral()
-    maven("https://maven.fabricmc.net/")
-    maven("https://maven.caffeinemc.net/releases")
+    exclusiveContent {
+        forRepository { maven("https://maven.fabricmc.net/") }
+        filter { includeGroupAndSubgroups("net.fabricmc") }
+    }
+    exclusiveContent {
+        forRepository { maven("https://maven.caffeinemc.net/releases") }
+        filter { includeGroupAndSubgroups("net.caffeinemc") }
+    }
     exclusiveContent {
         forRepository { maven("https://api.modrinth.com/maven") }
         filter { includeGroup("maven.modrinth") }
@@ -56,7 +62,8 @@ dependencies {
     )) compileOnly(fabricApi.module(module, fabricApiVersion))
 
     compileOnly("net.caffeinemc:sodium-fabric:0.9.4-beta.1+mc26.2") { isTransitive = false }
-    compileOnly(files(rootDir.resolve("versions/26.2-fabric/build/classes/java/main")).builtBy(":26.2-fabric:compileJava"))
+    val polydiumClasses = rootDir.resolve("versions/26.2-fabric/build/classes")
+    compileOnly(files(polydiumClasses.resolve("java/main"), polydiumClasses.resolve("kotlin/main")).builtBy(":26.2-fabric:compileJava"))
     compileOnly("maven.modrinth:iris:1.11.4+26.2-fabric") { isTransitive = false }
     compileOnly("org.antlr:antlr4-runtime:4.13.1")
     compileOnly("io.github.douira:glsl-transformer:3.0.0-pre3")
@@ -70,6 +77,7 @@ tasks.withType<JavaCompile>().configureEach {
 }
 
 tasks.processResources {
-    inputs.property("version", version)
-    filesMatching("fabric.mod.json") { expand("version" to version) }
+    val properties = mapOf("version" to project.version.toString())
+    inputs.properties(properties)
+    filesMatching("fabric.mod.json") { expand(properties) }
 }

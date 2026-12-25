@@ -1,6 +1,7 @@
 package org.polyfrost.polydium.mixin.client.compat.flashback;
 
 import java.util.Queue;
+import net.minecraft.util.thread.BlockableEventLoop;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
@@ -12,11 +13,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class MixinReplayServerDrainTasks {
     @Inject(method = /*? if >= 26.1 {*/"stopServer"/*?} else {*//*{"stopServer", "method_3782"}*//*?}*/, at = {@At("HEAD"), @At("RETURN")}, remap = false, require = 0)
     private void polydium$runPendingTasks(CallbackInfo ci) {
-        BlockableEventLoopAccessor server = (BlockableEventLoopAccessor) this;
-        Queue<Runnable> pending = server.polydium$getPendingRunnables();
+        @SuppressWarnings("unchecked") // ReplayServer extends MinecraftServer, whose queued tasks are run without looking at their type
+        BlockableEventLoop<Runnable> server = (BlockableEventLoop<Runnable>) (Object) this;
+        Queue<Runnable> pending = server.pendingRunnables;
         Runnable task;
         while ((task = pending.poll()) != null) {
-            server.polydium$doRunTask(task);
+            server.doRunTask(task);
         }
     }
 }

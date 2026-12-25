@@ -18,7 +18,7 @@ class TierTaggerNametagCacheTest {
 
     private class Player(@JvmField val level: Level)
 
-    private class TextDisplay : TierTaggerNametagCache.Holder {
+    private class TextDisplay : TierTaggerNametagHolder {
         private var entry: TierTaggerNametagCache.Entry? = null
         override fun `polydium$tierEntry`() = entry
         override fun `polydium$setTierEntry`(entry: TierTaggerNametagCache.Entry?) {
