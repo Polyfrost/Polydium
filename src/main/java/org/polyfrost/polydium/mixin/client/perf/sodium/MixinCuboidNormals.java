@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.sodium;
 
+import org.jspecify.annotations.Nullable;
+
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.caffeinemc.mods.sodium.api.util.NormI8;
@@ -14,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(targets = "net.caffeinemc.mods.sodium.client.render.immediate.model.EntityRenderer", remap = false)
 public abstract class MixinCuboidNormals {
     @Unique
-    private static Direction polydium$lastDirection;
+    private static @Nullable Direction polydium$lastDirection;
     @Unique
     private static int polydium$lastNormal;
 

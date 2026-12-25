@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 26.2 && < 26.3 {
 /*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -38,7 +40,7 @@ public abstract class MixinTransientHeapPlacement {
     private boolean useDeviceMemoryForMappedGpuStaging;
 
     @Unique
-    private TransientHeapPlacement polydium$placement;
+    private @Nullable TransientHeapPlacement polydium$placement;
 
     @Unique
     private int polydium$memoryType = -1;

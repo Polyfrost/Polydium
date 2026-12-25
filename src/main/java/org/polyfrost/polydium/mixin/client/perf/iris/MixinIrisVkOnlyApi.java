@@ -1,20 +1,22 @@
 package org.polyfrost.polydium.mixin.client.perf.iris;
 
 //? if = 26.2 {
-/*import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import net.irisshaders.iris.mixin.IrisMixinPlugin;
+/*import net.irisshaders.iris.mixin.IrisMixinPlugin;
 import net.irisshaders.iris.apiimpl.IrisApiV0Impl;
 import net.irisshaders.iris.compat.sodium.config.ShaderPackScreenPlaceholder;
 import net.minecraft.client.gui.screens.Screen;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(value = IrisApiV0Impl.class, remap = false)
 public class MixinIrisVkOnlyApi {
 
-    @WrapMethod(method = "openMainIrisScreenObj")
-    private Object polydium$vkOnly(Object parent, Operation<Object> original) {
-        return IrisMixinPlugin.usingVulkan ? new ShaderPackScreenPlaceholder((Screen) parent) : original.call(parent);
+    @Inject(method = "openMainIrisScreenObj", at = @At("HEAD"), cancellable = true)
+    private void polydium$vkOnly(Object parent, CallbackInfoReturnable<Object> cir) {
+        if (IrisMixinPlugin.usingVulkan)
+            cir.setReturnValue(new ShaderPackScreenPlaceholder((Screen) parent));
     }
 }
 *///?}

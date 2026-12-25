@@ -25,14 +25,14 @@ public class MixinIrisWrappedTypeBatching {
     @WrapOperation(method = "prepare", at = @At(value = "INVOKE", target = "Lnet/irisshaders/iris/layer/WrappedPreparedRenderType;setRenderWrapper(Lnet/irisshaders/iris/layer/RenderingWrapper;)V"), require = 0)
     private void polydium$nameAfterWrapper(WrappedPreparedRenderType prepared, RenderingWrapper wrapper, Operation<Void> original) {
         original.call(prepared, wrapper);
-        if (wrapper != null && (Object) prepared instanceof PreparedRenderType type && prepared instanceof PreparedRenderTypeNameAccessor accessor) {
+        if (wrapper != null && (Object) prepared instanceof PreparedRenderType type) {
             Map<String, String> names = polydium$names.computeIfAbsent(wrapper.getClass(), key -> new ConcurrentHashMap<>());
             String name = names.get(type.name());
             if (name == null) {
                 name = wrapper.getClass().getName() + ':' + type.name();
                 names.put(type.name(), name);
             }
-            accessor.polydium$setName(name);
+            type.name = name;
         }
     }
 }

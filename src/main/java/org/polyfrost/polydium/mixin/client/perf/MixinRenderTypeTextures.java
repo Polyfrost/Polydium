@@ -1,5 +1,6 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
 //? if >= 1.21.11 {
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -28,10 +29,12 @@ import net.minecraft.client.renderer.texture.TextureHandle;
 *///?}
 import net.minecraft.client.renderer.texture.TextureManager;
 import org.spongepowered.asm.mixin.Final;
+import org.polyfrost.lint.annotations.AllowInjector;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 
+@SuppressWarnings("ReferenceEquality") // identity comparison on purpose
 @Mixin(RenderSetup.class)
 public abstract class MixinRenderTypeTextures {
 
@@ -48,26 +51,27 @@ public abstract class MixinRenderTypeTextures {
     boolean useOverlay;
 
     @Unique
-    private /*? if >= 26.2 {*/TextureList/*?} else {*//*Map<String, RenderSetup.TextureAndSampler>*//*?}*/ polydium$prepared;
+    private /*? if >= 26.2 {*/@Nullable TextureList/*?} else {*//*@Nullable Map<String, RenderSetup.TextureAndSampler>*//*?}*/ polydium$prepared;
 
     @Unique
-    private String[] polydium$names;
+    private String @Nullable [] polydium$names;
 
     @Unique
-    private RenderSetupBindingAccessor[] polydium$bindings;
+    private RenderSetup.TextureBinding @Nullable [] polydium$bindings;
 
     //? if < 26.4 {
     /*@Unique
-    private AbstractTexture[] polydium$textures;
+    private AbstractTexture @Nullable [] polydium$textures;
 
     @Unique
-    private TextureManager polydium$texturesOwner;
+    private @Nullable TextureManager polydium$texturesOwner;
 
     @Unique
     private int polydium$texturesVersion;
     *///?}
 
     //? if >= 26.2 {
+    @AllowInjector.OriginalCall(reason = "Caches the whole result, so other mods' changes to it are in the cached value")
     @WrapMethod(method = "prepareTextures")
     private List<PreparedRenderType.Texture> polydium$reuseTextures(TextureManager textureManager, SamplerCache samplerCache, GpuTextureView overlayTexture, GpuTextureView lightmapTexture, Operation<List<PreparedRenderType.Texture>> original) {
 
@@ -93,12 +97,12 @@ public abstract class MixinRenderTypeTextures {
     @Unique
     private void polydium$readBindings() {
         String[] names = new String[this.textures.size()];
-        RenderSetupBindingAccessor[] bindings = new RenderSetupBindingAccessor[names.length];
+        RenderSetup.TextureBinding[] bindings = new RenderSetup.TextureBinding[names.length];
         int index = 0;
 
         for (Map.Entry<String, Object> entry : this.textures.entrySet()) {
             names[index] = entry.getKey();
-            bindings[index] = (RenderSetupBindingAccessor) entry.getValue();
+            bindings[index] = (RenderSetup.TextureBinding) entry.getValue();
             index++;
         }
 
@@ -107,7 +111,8 @@ public abstract class MixinRenderTypeTextures {
     }
 
     //? if < 26.4 {
-    /*@Unique
+    /*@SuppressWarnings("NullAway") // polydium$readBindings has filled both arrays by the time this runs
+    @Unique
     private AbstractTexture[] polydium$resolve(TextureManager textureManager) {
         TextureManagerVersion version = (TextureManagerVersion) textureManager;
         AbstractTexture[] textures = this.polydium$textures;
@@ -118,7 +123,7 @@ public abstract class MixinRenderTypeTextures {
         textures = new AbstractTexture[this.polydium$names.length];
 
         for (int binding = 0; binding < textures.length; binding++)
-            textures[binding] = textureManager.getTexture(this.polydium$bindings[binding].polydium$location());
+            textures[binding] = textureManager.getTexture(this.polydium$bindings[binding].location());
 
         this.polydium$textures = textures;
         this.polydium$texturesOwner = textureManager;
@@ -129,6 +134,7 @@ public abstract class MixinRenderTypeTextures {
     *///?}
 
     //? if >= 26.2 {
+    @SuppressWarnings("NullAway") // polydium$readBindings has filled both arrays by the time this runs
     @Unique
     private boolean polydium$matches(TextureList prepared, TextureManager textureManager, SamplerCache samplerCache, GpuTextureView overlayTexture, GpuTextureView lightmapTexture) {
         if (prepared.size() != this.polydium$names.length + (this.useOverlay ? 1 : 0) + (this.useLightmap ? 1 : 0))
@@ -145,8 +151,8 @@ public abstract class MixinRenderTypeTextures {
         //? if >= 26.4 {
         // Handles are replaced on every resource reload, so they are looked up each time instead of cached.
         for (int binding = 0; binding < this.polydium$names.length; binding++) {
-            TextureHandle texture = textureManager.getTexture(this.polydium$bindings[binding].polydium$location());
-            GpuSampler samplerOverride = this.polydium$bindings[binding].polydium$sampler().get();
+            TextureHandle texture = textureManager.getTexture(this.polydium$bindings[binding].location());
+            GpuSampler samplerOverride = this.polydium$bindings[binding].sampler().get();
 
             if (!polydium$same(prepared.get(index++), this.polydium$names[binding], texture.textureView(), samplerOverride != null ? samplerOverride : texture.sampler()))
                 return false;
@@ -156,7 +162,7 @@ public abstract class MixinRenderTypeTextures {
 
         for (int binding = 0; binding < this.polydium$names.length; binding++) {
             AbstractTexture texture = textures[binding];
-            GpuSampler samplerOverride = this.polydium$bindings[binding].polydium$sampler().get();
+            GpuSampler samplerOverride = this.polydium$bindings[binding].sampler().get();
 
             if (!polydium$same(prepared.get(index++), this.polydium$names[binding], texture.getTextureView(), samplerOverride != null ? samplerOverride : texture.getSampler()))
                 return false;
@@ -166,12 +172,14 @@ public abstract class MixinRenderTypeTextures {
         return true;
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @Unique
     private static boolean polydium$same(PreparedRenderType.Texture texture, String name, GpuTextureView textureView, GpuSampler sampler) {
         return texture.name().equals(name) && texture.textureView() == textureView && texture.sampler() == sampler;
     }
     //?} else {
-    /*@WrapMethod(method = "getTextures")
+    /*@AllowInjector.OriginalCall(reason = "Caches the whole result, so other mods' changes to it are in the cached value")
+    @WrapMethod(method = "getTextures")
     private Map<String, RenderSetup.TextureAndSampler> polydium$reuseTextures(Operation<Map<String, RenderSetup.TextureAndSampler>> original) {
         if (this.textures.isEmpty() && !this.useOverlay && !this.useLightmap)
             return original.call();
@@ -190,6 +198,7 @@ public abstract class MixinRenderTypeTextures {
         return prepared;
     }
 
+    @SuppressWarnings("NullAway") // polydium$readBindings has filled both arrays by the time this runs
     @Unique
     private boolean polydium$matches(Map<String, RenderSetup.TextureAndSampler> prepared) {
         Minecraft minecraft = Minecraft.getInstance();
@@ -205,7 +214,7 @@ public abstract class MixinRenderTypeTextures {
 
         for (int binding = 0; binding < this.polydium$names.length; binding++) {
             AbstractTexture texture = textures[binding];
-            GpuSampler samplerOverride = this.polydium$bindings[binding].polydium$sampler().get();
+            GpuSampler samplerOverride = this.polydium$bindings[binding].sampler().get();
 
             if (!polydium$same(prepared.get(this.polydium$names[binding]), texture.getTextureView(), samplerOverride != null ? samplerOverride : texture.getSampler()))
                 return false;
@@ -215,8 +224,8 @@ public abstract class MixinRenderTypeTextures {
     }
 
     @Unique
-    private static boolean polydium$same(RenderSetup.TextureAndSampler texture, GpuTextureView textureView, GpuSampler sampler) {
-        return texture.textureView() == textureView && texture.sampler() == sampler;
+    private static boolean polydium$same(RenderSetup.@Nullable TextureAndSampler texture, GpuTextureView textureView, GpuSampler sampler) {
+        return texture != null && texture.textureView() == textureView && texture.sampler() == sampler;
     }
     *///?}
 }

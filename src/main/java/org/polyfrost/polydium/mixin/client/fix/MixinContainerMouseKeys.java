@@ -18,6 +18,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.polyfrost.lint.annotations.AllowInjector;
 
 @Mixin(AbstractContainerScreen.class)
 public abstract class MixinContainerMouseKeys {
@@ -28,6 +29,7 @@ public abstract class MixinContainerMouseKeys {
     @Shadow
     protected abstract void slotClicked(SlotWidget slot, int slotId, int buttonNum, ContainerInput input);
 
+    @AllowInjector.CancellableInject(reason = "Runs after vanilla's own mouse handling and before the slot click, so it must cancel there")
     @Inject(method = "mouseClicked", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;getHoveredSlot()Lnet/minecraft/client/gui/components/inventory/SlotWidget;"), cancellable = true)
     private void polydium$mouseBoundKeys(MouseButtonEvent event, boolean doubleClick, CallbackInfoReturnable<Boolean> cir) {
         Minecraft minecraft = Minecraft.getInstance();
@@ -60,7 +62,8 @@ public abstract class MixinContainerMouseKeys {
     *///?}
 
     //? if >= 1.21.10 && < 26.4 {
-    /*@Inject(method = "mouseClicked", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;getHoveredSlot(DD)Lnet/minecraft/world/inventory/Slot;"), cancellable = true)
+    /*@AllowInjector.CancellableInject(reason = "Runs after vanilla's own mouse handling and before the slot click, so it must cancel there")
+    @Inject(method = "mouseClicked", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;getHoveredSlot(DD)Lnet/minecraft/world/inventory/Slot;"), cancellable = true)
     private void polydium$mouseBoundKeys(MouseButtonEvent event, boolean doubleClick, CallbackInfoReturnable<Boolean> cir) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.options.keyInventory.matchesMouse(event)) {
@@ -77,7 +80,8 @@ public abstract class MixinContainerMouseKeys {
     *///?}
 
     //? if < 1.21.10 {
-    /*@Inject(method = "mouseClicked", at = @At(value = "INVOKE", target = /^? if >= 1.21.4 {^/"Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;getHoveredSlot(DD)Lnet/minecraft/world/inventory/Slot;"/^?} else {^//^"Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;findSlot(DD)Lnet/minecraft/world/inventory/Slot;"^//^?}^/), cancellable = true)
+    /*@AllowInjector.CancellableInject(reason = "Runs after vanilla's own mouse handling and before the slot click, so it must cancel there")
+    @Inject(method = "mouseClicked", at = @At(value = "INVOKE", target = /^? if >= 1.21.4 {^/"Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;getHoveredSlot(DD)Lnet/minecraft/world/inventory/Slot;"/^?} else {^//^"Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;findSlot(DD)Lnet/minecraft/world/inventory/Slot;"^//^?}^/), cancellable = true)
     private void polydium$mouseBoundKeys(double mouseX, double mouseY, int button, CallbackInfoReturnable<Boolean> cir) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.options.keyInventory.matchesMouse(button)) {
