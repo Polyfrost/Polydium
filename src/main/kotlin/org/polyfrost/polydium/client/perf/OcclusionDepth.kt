@@ -52,6 +52,7 @@ object OcclusionDepth {
 
     //? if >= 26.4
     private val LAYOUT = RenderPassLayout.simple("Polydium depth downsample", GpuFormat.R32_FLOAT)
+
     //?}
     private val PIPELINE = pipelineBuilder().withLocation(Identifier.fromNamespaceAndPath("polydium", "pipeline/occlusion_depth")).build()
     private val FETCH_PIPELINE = pipelineBuilder().withLocation(Identifier.fromNamespaceAndPath("polydium", "pipeline/occlusion_depth_fetch")).withShaderDefine("TEXEL_FETCH").build()
