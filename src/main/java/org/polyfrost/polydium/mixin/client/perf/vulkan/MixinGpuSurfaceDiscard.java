@@ -96,7 +96,8 @@ public abstract class MixinGpuSurfaceDiscard implements PresentThread.Discard, P
         if (!this.polydium$hasEarlyAcquire())
             return;
 
-        @Nullable SurfaceException failure = this.polydium$earlyFailure;
+        @Nullable
+        SurfaceException failure = this.polydium$earlyFailure;
 
         this.polydium$holdsEarlyImage = false;
         this.polydium$earlyFailure = null;
