@@ -199,6 +199,7 @@ public final class EarlyVulkan implements LanguageAdapter {
             Files.writeString(marker(), "opengl");
             LoggerFactory.getLogger("polydium/vulkan").info("Vulkan now finds a discrete GPU: switching to it on the next launch");
         } catch (IOException ignored) {
+            // best effort: an unreadable or missing file keeps the default behaviour
         }
     }
 
@@ -669,6 +670,7 @@ public final class EarlyVulkan implements LanguageAdapter {
             Files.writeString(integratedRetryFile(), "");
             Files.writeString(marker(), "vulkan-failed");
         } catch (IOException ignored) {
+            // best effort: an unreadable or missing file keeps the default behaviour
         }
     }
 
