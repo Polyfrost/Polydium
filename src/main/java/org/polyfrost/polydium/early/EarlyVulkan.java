@@ -284,7 +284,7 @@ public final class EarlyVulkan implements LanguageAdapter {
     }
 
     public static void vulkanStartReached() {
-        if (vulkanStartPending())
+        if (Boolean.TRUE.equals(vulkanAtStartup) && vulkanStartPending())
             markVulkanStart(true);
     }
 
@@ -366,7 +366,7 @@ public final class EarlyVulkan implements LanguageAdapter {
                 }
             }
             vulkanAtStartup = vulkan && (!unclean || vulkanStartPending());
-            if (vulkanAtStartup)
+            if (vulkanAtStartup && !vulkanStartPending())
                 try {
                     writeVulkanStart(PENDING);
                 } catch (IOException ignored) {

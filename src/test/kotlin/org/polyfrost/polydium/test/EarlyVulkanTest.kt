@@ -433,9 +433,12 @@ class EarlyVulkanTest {
         assertTrue(EarlyVulkan.vulkanStartPending())
         assertFalse(EarlyVulkan.vulkanStartUnfinished())
 
+        val written = FileTime.fromMillis(0)
+        Files.setLastModifiedTime(polydiumDir.resolve("vulkan-start"), written)
         resetStartupCheck()
         Files.writeString(options, unclean)
         assertTrue(EarlyVulkan.vulkanAtStartup())
+        assertEquals(written, Files.getLastModifiedTime(polydiumDir.resolve("vulkan-start")))
         assertFalse(EarlyVulkan.openGlOnce)
         assertFalse(EarlyVulkan.failed())
         assertEquals("vulkan", EarlyVulkan.graphicsApi())
@@ -451,6 +454,17 @@ class EarlyVulkanTest {
     fun reachingVulkanOnAnotherBackendMarksNothing() {
         EarlyVulkan.vulkanStartReached()
 
+        assertFalse(EarlyVulkan.vulkanStartUnfinished())
+
+        resetStartupCheck()
+        EarlyVulkan.setGraphicsApi("vulkan")
+        assertTrue(EarlyVulkan.vulkanAtStartup())
+        resetStartupCheck()
+        EarlyVulkan.setGraphicsApi("opengl")
+        assertFalse(EarlyVulkan.vulkanAtStartup())
+        EarlyVulkan.vulkanStartReached()
+
+        assertTrue(EarlyVulkan.vulkanStartPending())
         assertFalse(EarlyVulkan.vulkanStartUnfinished())
     }
 
