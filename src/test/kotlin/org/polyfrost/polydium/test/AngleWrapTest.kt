@@ -5,7 +5,9 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
 class AngleWrapTest {
-    /** Vanilla's method, the same in every version. */
+    /**
+     * Vanilla's method, the same in every version.
+     */
     private fun vanilla(angle: Float): Float {
         var wrapped = angle % 360f
         if (wrapped >= 180f) wrapped -= 360f

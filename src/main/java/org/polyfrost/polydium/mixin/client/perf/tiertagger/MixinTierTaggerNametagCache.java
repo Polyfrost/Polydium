@@ -27,7 +27,7 @@ public abstract class MixinTierTaggerNametagCache {
         if (state.cachedInfo == null || !(entity.getVehicle() instanceof Player player)) {
             return;
         }
-        Object cached = TierTaggerNametagCache.cached((TierTaggerNametagCache.Holder) entity, player, player.getUUID(), state.cachedInfo);
+        Object cached = TierTaggerNametagCache.cached(entity, player, player.getUUID(), state.cachedInfo);
         if (cached != null) {
             state.cachedInfo = (Display.TextDisplay.CachedInfo) cached;
             ci.cancel();
@@ -37,7 +37,7 @@ public abstract class MixinTierTaggerNametagCache {
     @TargetHandler(mixin = POLYDIUM$TIER_MIXIN, name = "addTier")
     @Inject(method = "@MixinSquared:Handler", at = @At("RETURN"), require = 0, expect = 0)
     private void polydium$storeTier(Display.TextDisplay entity, TextDisplayEntityRenderState state, float partialTick, CallbackInfo tierCi, CallbackInfo ci) {
-        TierTaggerNametagCache.store((TierTaggerNametagCache.Holder) entity, state.cachedInfo);
+        TierTaggerNametagCache.store(entity, state.cachedInfo);
     }
 }
 //?}

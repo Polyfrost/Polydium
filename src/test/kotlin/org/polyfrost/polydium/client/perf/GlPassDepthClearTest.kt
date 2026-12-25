@@ -35,7 +35,7 @@ class GlPassDepthClearTest {
     }
 
     //? if < 26.2 {
-    /*/^* A color view as the game has it: it finds its framebuffers by the depth texture's GL id alone. ^/
+    /*// A color view as the game has it: it finds its framebuffers by the depth texture's GL id alone.
     private class View(private var next: Int) {
         private val fbos = HashMap<Int, Int>()
 

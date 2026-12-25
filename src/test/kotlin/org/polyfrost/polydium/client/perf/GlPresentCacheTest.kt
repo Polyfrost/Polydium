@@ -11,9 +11,11 @@ class GlPresentCacheTest {
     private val delete = { fbo: Int -> deleted += fbo; Unit }
     private val frame = Any()
 
-    /** One present: begin, then the hooks that ran. Returns (attach target or null, blit source or null). */
+    /**
+     * One present: begin, then the hooks that ran. Returns (attach target or null, blit source or null).
+     */
     private fun GlPresentCache.present(texture: Any = frame, enabled: Boolean = true, color: Int = 9, level: Int = 0,
-                                       attachHook: Boolean = true, blitHook: Boolean = true): Pair<Int?, Int?> {
+        attachHook: Boolean = true, blitHook: Boolean = true): Pair<Int?, Int?> {
         begin()
         val target = if (attachHook) attach(enabled, drawFbo, texture, color, level, create) else null
         val source = if (blitHook) blitSource(drawFbo) else null

@@ -14,6 +14,7 @@ import com.mojang.renderpearl.backend.opengl.FrameBufferAttachment;
 import com.mojang.renderpearl.backend.opengl.FrameBufferCache;
 //?}
 import com.mojang.renderpearl.backend.opengl.GlStateManager;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.opengl.GL33C;
 import org.polyfrost.polydium.client.PolydiumToggles;
 import org.polyfrost.polydium.client.perf.GlPassDepthClear;
@@ -21,6 +22,7 @@ import org.polyfrost.polydium.client.perf.NvidiaGl;
 import org.polyfrost.polydium.mixin.PolydiumMixinPlugin;
 //? if >= 26.4
 import org.spongepowered.asm.mixin.Final;
+import org.polyfrost.lint.annotations.AllowInjector;
 import org.spongepowered.asm.mixin.Mixin;
 //? if >= 26.4
 import org.spongepowered.asm.mixin.Shadow;
@@ -74,7 +76,7 @@ public abstract class MixinGlPassDepthClear {
 
     //? if >= 26.2 {
     @WrapOperation(method = /*? if >= 26.4 {*/"beginSubpass"/*?} else {*//*"createRenderPass"*//*?}*/, at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/opengl/FrameBufferCache;getFbo(Lcom/mojang/renderpearl/backend/opengl/DirectStateAccess;Ljava/util/List;Lcom/mojang/renderpearl/backend/opengl/FrameBufferAttachment;)I"), require = 0)
-    private int polydium$rememberPass(FrameBufferCache cache, DirectStateAccess dsa, List<FrameBufferAttachment> colors, FrameBufferAttachment depth, Operation<Integer> original) {
+    private int polydium$rememberPass(FrameBufferCache cache, DirectStateAccess dsa, List<@Nullable FrameBufferAttachment> colors, @Nullable FrameBufferAttachment depth, Operation<Integer> original) {
         int fbo = original.call(cache, dsa, colors, depth);
         if (NvidiaGl.active() && depth instanceof GpuTextureView view && depth.fboMipLevel() == 0 && polydium$covers(colors, view.getWidth(0), view.getHeight(0)))
             GlPassDepthClear.pass(this, fbo, view.texture());
@@ -82,7 +84,7 @@ public abstract class MixinGlPassDepthClear {
     }
 
     @Unique
-    private static boolean polydium$covers(List<FrameBufferAttachment> colors, int width, int height) {
+    private static boolean polydium$covers(List<@Nullable FrameBufferAttachment> colors, int width, int height) {
         for (FrameBufferAttachment color : colors) {
             if (color != null && !(color instanceof GpuTextureView view && view.getWidth(0) >= width && view.getHeight(0) >= height))
                 return false;
@@ -94,7 +96,7 @@ public abstract class MixinGlPassDepthClear {
     @WrapOperation(method = "createRenderPass(Ljava/util/function/Supplier;Lcom/mojang/blaze3d/textures/GpuTextureView;Ljava/util/OptionalInt;Lcom/mojang/blaze3d/textures/GpuTextureView;Ljava/util/OptionalDouble;)Lcom/mojang/blaze3d/systems/RenderPassBackend;", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/opengl/GlTextureView;getFbo(Lcom/mojang/blaze3d/opengl/DirectStateAccess;Lcom/mojang/blaze3d/textures/GpuTexture;)I"), require = 0)
     //?} else
     /^@WrapOperation(method = "createRenderPass(Ljava/util/function/Supplier;Lcom/mojang/blaze3d/textures/GpuTextureView;Ljava/util/OptionalInt;Lcom/mojang/blaze3d/textures/GpuTextureView;Ljava/util/OptionalDouble;)Lcom/mojang/blaze3d/systems/RenderPass;", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/opengl/GlTextureView;getFbo(Lcom/mojang/blaze3d/opengl/DirectStateAccess;Lcom/mojang/blaze3d/textures/GpuTexture;)I"), require = 0)^/
-    private int polydium$rememberPass(GlTextureView color, DirectStateAccess dsa, GpuTexture depth, Operation<Integer> original) {
+    private int polydium$rememberPass(GlTextureView color, DirectStateAccess dsa, @Nullable GpuTexture depth, Operation<Integer> original) {
         if (depth == null || !NvidiaGl.active()) return original.call(color, dsa, depth);
         int fbo;
         GlPassDepthClear.asks(depth);
@@ -110,6 +112,7 @@ public abstract class MixinGlPassDepthClear {
     }
     *///?}
 
+    @AllowInjector.CancellableInject(reason = "Clears in the pass's framebuffer; the rest of the method is the clear this replaces")
     //? if >= 26.4 {
     @Inject(method = "clearDepthTexture", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/opengl/GlDevice;ensureCurrent()V", shift = At.Shift.AFTER), cancellable = true, require = 0)
     //?} else if >= 26.1 {

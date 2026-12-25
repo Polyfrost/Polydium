@@ -30,10 +30,10 @@ public abstract class MixinShaderPackScreenVulkan extends Screen {
         if (this.guiHidden || !VulkanPrompt.canOfferShaders())
             return;
         this.addRenderableWidget(Button.builder(Component.translatable("polydium.shadersPrompt.button"), button -> {
-                    // Opening another screen would drop the pack picked in this one
-                    this.applyChanges();
-                    VulkanPrompt.openShadersPrompt(this.minecraft, this);
-                })
+            // Opening another screen would drop the pack picked in this one
+            this.applyChanges();
+            VulkanPrompt.openShadersPrompt(this.minecraft, this);
+        })
                 // Left side, because Resourcify puts its buttons at the top right
                 .bounds(4, 6, 80, 20).build());
     }

@@ -17,7 +17,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
-import org.polyfrost.polydium.client.perf.PrecipitationCache;
+import org.polyfrost.polydium.client.perf.PrecipitationCaches;
+import org.polyfrost.polydium.client.perf.PrecipitationCacheAccess;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 *///?}
@@ -35,7 +36,7 @@ public class MixinPrecipitationCacheWeather {
         if (!RenderSystem.isOnRenderThread() || !(level instanceof ClientLevel clientLevel)) {
             return original.call(level, pos);
         }
-        return ((PrecipitationCache.Access) clientLevel).polydium$precipitationCache().biome(clientLevel, pos, original);
+        return ((PrecipitationCacheAccess) clientLevel).polydium$precipitationCache().biome(clientLevel, pos, original);
     }
 
     @WrapOperation(method = "getPrecipitationAt", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/biome/Biome;getPrecipitationAt(Lnet/minecraft/core/BlockPos;I)Lnet/minecraft/world/level/biome/Biome$Precipitation;"))
@@ -43,7 +44,7 @@ public class MixinPrecipitationCacheWeather {
         if (!RenderSystem.isOnRenderThread() || !(level instanceof ClientLevel)) {
             return original.call(biome, pos, seaLevel);
         }
-        return ((PrecipitationCache.Access) level).polydium$precipitationCache().precipitation(biome, pos, seaLevel, original);
+        return ((PrecipitationCacheAccess) level).polydium$precipitationCache().precipitation(biome, pos, seaLevel, original);
     }
     *///?} else if < 1.21.4 {
     /*@Shadow
@@ -55,12 +56,12 @@ public class MixinPrecipitationCacheWeather {
             original.call(lightTexture, partialTick, camX, camY, camZ);
             return;
         }
-        ClientLevel previous = PrecipitationCache.activeLevel();
-        PrecipitationCache.begin(this.level);
+        ClientLevel previous = PrecipitationCaches.activeLevel();
+        PrecipitationCaches.begin(this.level);
         try {
             original.call(lightTexture, partialTick, camX, camY, camZ);
         } finally {
-            PrecipitationCache.begin(previous);
+            PrecipitationCaches.begin(previous);
         }
     }
 
@@ -70,12 +71,12 @@ public class MixinPrecipitationCacheWeather {
             original.call(camera);
             return;
         }
-        ClientLevel previous = PrecipitationCache.activeLevel();
-        PrecipitationCache.begin(this.level);
+        ClientLevel previous = PrecipitationCaches.activeLevel();
+        PrecipitationCaches.begin(this.level);
         try {
             original.call(camera);
         } finally {
-            PrecipitationCache.begin(previous);
+            PrecipitationCaches.begin(previous);
         }
     }
 
@@ -84,7 +85,7 @@ public class MixinPrecipitationCacheWeather {
         if (!RenderSystem.isOnRenderThread() || this.level == null) {
             return original.call(biome, pos);
         }
-        return ((PrecipitationCache.Access) this.level).polydium$precipitationCache().precipitation(biome, pos, 63, original);
+        return ((PrecipitationCacheAccess) this.level).polydium$precipitationCache().precipitation(biome, pos, 63, original);
     }
     *///?}
 }

@@ -5,6 +5,7 @@ package org.polyfrost.polydium.mixin.client.perf.gpuprofile;
 import com.mojang.blaze3d.systems.RenderSystem;
 import org.polyfrost.polydium.client.perf.gpuprofile.GpuProfiler;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -42,6 +43,7 @@ public abstract class MixinGpuProfileLegacyDraw {
             GpuProfiler.end(null);
     }
 
+    @Unique
     private static String polydium$label() {
         String label = GpuProfiler.legacyLabel();
 

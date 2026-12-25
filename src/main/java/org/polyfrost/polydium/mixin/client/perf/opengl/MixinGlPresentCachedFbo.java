@@ -3,7 +3,6 @@ package org.polyfrost.polydium.mixin.client.perf.opengl;
 //? if >= 1.21.11 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import com.mojang.renderpearl.backend.opengl.DirectStateAccess;
 import com.mojang.renderpearl.backend.opengl.GlStateManager;
@@ -58,7 +57,7 @@ public abstract class MixinGlPresentCachedFbo {
     /*@WrapOperation(method = "presentTexture", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/opengl/DirectStateAccess;bindFrameBufferTextures(IIIII)V"), require = 0)
     private void polydium$attachOnce(DirectStateAccess dsa, int fbo, int color, int depth, int mipLevel, int bindSlot, Operation<Void> original,
     *///?}
-                                     @Local(argsOnly = true) GpuTextureView view) {
+            /*? if >= 26.3 {*/long window, /*?}*/GpuTextureView view) {
         boolean enabled = NvidiaGl.active() && !polydium$slipstreamPresents && dsa instanceof DirectStateAccessFboInvoker;
         int target = this.polydium$present.attach(enabled, fbo, view.texture(), color, mipLevel,
                 () -> ((DirectStateAccessFboInvoker) dsa).polydium$createFrameBufferObject());
