@@ -17,9 +17,9 @@ import java.util.OptionalInt
 *///?}
 //? if >= 26.3 {
 import com.mojang.renderpearl.api.pipeline.UniformType
-import org.lwjgl.opengl.GL
 import org.lwjgl.system.MemoryStack
 //?}
+import org.lwjgl.opengl.GL
 //? if >= 26.4
 import com.mojang.renderpearl.api.pipeline.RenderPassLayout
 import com.mojang.renderpearl.api.buffers.GpuBuffer
@@ -52,30 +52,9 @@ object OcclusionDepth {
 
     //? if >= 26.4
     private val LAYOUT = RenderPassLayout.simple("Polydium depth downsample", GpuFormat.R32_FLOAT)
+    //?}
     private val PIPELINE = pipelineBuilder().withLocation(Identifier.fromNamespaceAndPath("polydium", "pipeline/occlusion_depth")).build()
     private val FETCH_PIPELINE = pipelineBuilder().withLocation(Identifier.fromNamespaceAndPath("polydium", "pipeline/occlusion_depth_fetch")).withShaderDefine("TEXEL_FETCH").build()
-
-    //?} else if >= 26.2 {
-    /*private val PIPELINE = RenderPipeline.builder()
-        .withLocation(Identifier.fromNamespaceAndPath("polydium", "pipeline/occlusion_depth"))
-        .withBindGroupLayout(BindGroupLayout.builder().withSampler("DepthSampler").build())
-        .withCull(false)
-        .withVertexShader(Identifier.fromNamespaceAndPath("polydium", "core/occlusion_depth_gl"))
-        .withFragmentShader(Identifier.fromNamespaceAndPath("polydium", "core/occlusion_depth_gl"))
-        .withColorTargetState(ColorTargetState(Optional.empty(), GpuFormat.R32_FLOAT, ColorTargetState.WRITE_RED))
-        .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
-        .build()
-    *///?} else {
-    /*private val PIPELINE = RenderPipeline.builder()
-        .withLocation(Identifier.fromNamespaceAndPath("polydium", "pipeline/occlusion_depth"))
-        .withSampler("DepthSampler")
-        .withShaderDefine("PACKED_DEPTH")
-        .withCull(false)
-        .withVertexShader(Identifier.fromNamespaceAndPath("polydium", "core/occlusion_depth_gl"))
-        .withFragmentShader(Identifier.fromNamespaceAndPath("polydium", "core/occlusion_depth_gl"))
-        .withVertexFormat(DefaultVertexFormat.EMPTY, VertexFormat.Mode.TRIANGLES)
-        .build()
-    *///?}
     private val RING = arrayOfNulls<Slot>(SLOTS)
     private val FRAME_MATRIX = FloatArray(16)
     private val CAPTURED_MATRIX = FloatArray(16)
@@ -183,7 +162,7 @@ object OcclusionDepth {
         //?} else if >= 26.2 {
         /*val pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass({ "Polydium depth downsample" }, targetView, Optional.empty())
         try {
-            pass.setPipeline(PIPELINE)
+            pass.setPipeline(if (canGather()) PIPELINE else FETCH_PIPELINE)
             pass.bindTexture("DepthSampler", mainTarget.depthTextureView, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST))
             pass.draw(3, 1, 0, 0)
         } finally {
@@ -192,7 +171,7 @@ object OcclusionDepth {
         *///?} else {
         /*val pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass({ "Polydium depth downsample" }, targetView, OptionalInt.empty())
         try {
-            pass.setPipeline(PIPELINE)
+            pass.setPipeline(if (canGather()) PIPELINE else FETCH_PIPELINE)
             pass.bindTexture("DepthSampler", mainTarget.depthTextureView, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST))
             pass.draw(0, 3)
         } finally {
@@ -264,8 +243,8 @@ object OcclusionDepth {
 
     @JvmStatic fun latestZ(): Double = latestZ
 
-    //? if >= 26.3 {
     @JvmStatic private fun pipelineBuilder(): RenderPipeline.Builder {
+        //? if >= 26.3 {
         return RenderPipeline.builder()
             .withBindGroupLayout(SAMPLER)
             .withPushConstantSize(PUSH_CONSTANTS)
@@ -277,17 +256,32 @@ object OcclusionDepth {
             //?} else
             //.withColorTargetState(ColorTargetState(Optional.empty(), GpuFormat.R32_FLOAT, WRITE_RED))
             .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
+        //?} else if >= 26.2 {
+        /*return RenderPipeline.builder()
+            .withBindGroupLayout(BindGroupLayout.builder().withSampler("DepthSampler").build())
+            .withCull(false)
+            .withVertexShader(Identifier.fromNamespaceAndPath("polydium", "core/occlusion_depth_gl"))
+            .withFragmentShader(Identifier.fromNamespaceAndPath("polydium", "core/occlusion_depth_gl"))
+            .withColorTargetState(ColorTargetState(Optional.empty(), GpuFormat.R32_FLOAT, ColorTargetState.WRITE_RED))
+            .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
+        *///?} else {
+        /*return RenderPipeline.builder()
+            .withSampler("DepthSampler")
+            .withShaderDefine("PACKED_DEPTH")
+            .withCull(false)
+            .withVertexShader(Identifier.fromNamespaceAndPath("polydium", "core/occlusion_depth_gl"))
+            .withFragmentShader(Identifier.fromNamespaceAndPath("polydium", "core/occlusion_depth_gl"))
+            .withVertexFormat(DefaultVertexFormat.EMPTY, VertexFormat.Mode.TRIANGLES)
+        *///?}
     }
 
     @JvmStatic private fun canGather(): Boolean {
-        if ("OpenGL" != RenderSystem.getDevice().deviceInfo.backendName())
-            return true
-
-        val caps = GL.getCapabilities()
-
-        return caps.GL_ARB_texture_gather && caps.GL_ARB_gpu_shader5
+        //? if >= 26.3 {
+        if ("OpenGL" == RenderSystem.getDevice().deviceInfo.backendName() && !GL.getCapabilities().GL_ARB_texture_gather)
+            return false
+        //?}
+        return !NvidiaGl.active() || GL.getCapabilities().GL_ARB_gpu_shader5
     }
-    //?}
 
     @JvmStatic private fun complete(slot: Slot, captureGeneration: Long) {
         slot.pending = false
