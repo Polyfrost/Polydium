@@ -1,12 +1,11 @@
 package org.polyfrost.polydium.client.fix;
 
 //? if >= 26.3 {
-import com.sun.jna.platform.win32.Kernel32;
-import com.sun.jna.platform.win32.Kernel32Util;
-import com.sun.jna.platform.win32.Tlhelp32.MODULEENTRY32W;
-import com.sun.jna.platform.win32.VerRsrc.VS_FIXEDFILEINFO;
-import com.sun.jna.platform.win32.VersionUtil;
-import com.sun.jna.platform.win32.Win32Exception;
+import net.caffeinemc.mods.sodium.client.compatibility.environment.probe.GraphicsAdapterInfo;
+import net.caffeinemc.mods.sodium.client.compatibility.environment.probe.GraphicsAdapterProbe;
+import net.caffeinemc.mods.sodium.client.compatibility.environment.probe.GraphicsAdapterVendor;
+import net.caffeinemc.mods.sodium.client.platform.windows.WindowsFileVersion;
+import net.caffeinemc.mods.sodium.client.platform.windows.api.d3dkmt.D3DKMT;
 import org.lwjgl.sdl.SDLError;
 import org.lwjgl.sdl.SDLProperties;
 import org.lwjgl.sdl.SDLVideo;
@@ -20,13 +19,10 @@ import org.lwjgl.system.windows.WinBase;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import java.nio.IntBuffer;
-import java.util.List;
-import java.util.regex.Pattern;
 
 public final class AmdGlWindow {
     private static final Logger LOGGER = LoggerFactory.getLogger("polydium/amd-gl-window");
     private static final String AMD_DRIVER = "atio6axx.dll";
-    private static final Pattern ANY_DRIVER = Pattern.compile("(?i)(atio6axx|nvoglv64|ig\\w*icd64)\\.dll");
 
     private static final int WGL_DRAW_TO_WINDOW = 0x2001;
     private static final int WGL_ACCELERATION = 0x2003;
@@ -58,14 +54,15 @@ public final class AmdGlWindow {
         if (driver == 0L)
             return 0L;
         try {
-            List<MODULEENTRY32W> drivers = loadedModules().stream()
-                    .filter(module -> ANY_DRIVER.matcher(module.szModule()).matches()).toList();
-            if (drivers.size() != 1)
-                return 0L;
-            VS_FIXEDFILEINFO version = VersionUtil.getFileVersionInfo(drivers.getFirst().szExePath());
-            LOGGER.info("AMD OpenGL driver {}.{}.{}.{}", version.getFileVersionMajor(), version.getFileVersionMinor(),
-                    version.getFileVersionRevision(), version.getFileVersionBuild());
-            boolean hangs = version.getFileVersionMajor() == 32 && version.getFileVersionMinor() == 0 && version.getFileVersionRevision() == 32029;
+            boolean hangs = false;
+            for (GraphicsAdapterInfo adapter : GraphicsAdapterProbe.getAdapters()) {
+                if (!(adapter instanceof D3DKMT.WDDMAdapterInfo info) || info.openglIcdFilePath() == null)
+                    continue;
+                if (info.vendor() == GraphicsAdapterVendor.AMD)
+                    hangs |= hangs(info.openglIcdVersion());
+                else if (WinBase.GetModuleHandle(null, info.getOpenGlIcdName()) != 0L)
+                    return 0L;
+            }
             return hangs ? driver : 0L;
         } catch (RuntimeException | LinkageError e) {
             LOGGER.warn("Could not read the AMD OpenGL driver version", e);
@@ -73,13 +70,8 @@ public final class AmdGlWindow {
         }
     }
 
-    private static List<MODULEENTRY32W> loadedModules() {
-        int process = Kernel32.INSTANCE.GetCurrentProcessId();
-        try {
-            return Kernel32Util.getModules(process);
-        } catch (Win32Exception e) {
-            return Kernel32Util.getModules(process);
-        }
+    private static boolean hangs(WindowsFileVersion version) {
+        return version != null && version.x() == 32 && version.y() == 0 && version.z() >= 32029 && version.z() <= 32031;
     }
 
     public static long createWindow(CharSequence title, int width, int height, long flags) {
