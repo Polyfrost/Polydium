@@ -59,6 +59,7 @@ public abstract class MixinHideReloadOverlay implements HiddenReloadOverlay {
     @Shadow
     private long fadeOutStart;
 
+    @SuppressWarnings("UnusedVariable") // write-only shadow: setting it updates the target's own state
     @Shadow
     private long fadeInStart;
 
@@ -128,6 +129,7 @@ public abstract class MixinHideReloadOverlay implements HiddenReloadOverlay {
      * Chunk meshes point into the replaced block atlas until the reload ends and rebuilds them.
      * Vanilla's overlay covers them once its fade-in is over.
      */
+    @SuppressWarnings("FutureReturnValueIgnored") // vanilla's overlay still ends the reload if this fails
     @Override
     public void polydium$coverStaleTerrain() {
         if (this.polydium$coversStaleTerrain || this.minecraft.level == null || !this.polydium$isHidden() || this.reload.isDone()) {
