@@ -633,6 +633,9 @@ public class PolydiumMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.contains(".compat.malilib.") && !Mods.loaded("malilib"))
             return false;
 
+        if (mixinClassName.contains(".compat.schematicindex.") && !Mods.loaded("schematicindex"))
+            return false;
+
         if (mixinClassName.contains(".compat.indigo.") && !Mods.loaded("fabric-renderer-indigo"))
             return false;
 
