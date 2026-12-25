@@ -336,17 +336,17 @@ open class VulkanDevice(private val defaultShaderSource: ShaderSource, private v
         )
         if (vertexShader === IntermediaryShaderModule.INVALID) {
             LOGGER.error("Couldn't compile pipeline {}: vertex shader {} was invalid", pipeline.location, pipeline.vertexShader)
-            return VulkanRenderPipeline(pipeline, depth, this, 0L, 0L, 0L, VulkanBindGroupLayout.INVALID_LAYOUT, 0L, 0L)
+            return VulkanRenderPipeline(pipeline, depth, this, 0L, 0L, VulkanBindGroupLayout.INVALID_LAYOUT, 0L, 0L)
         } else if (fragmentShader === IntermediaryShaderModule.INVALID) {
             LOGGER.error("Couldn't compile pipeline {}: fragment shader {} was invalid", pipeline.location, pipeline.fragmentShader)
-            return VulkanRenderPipeline(pipeline, depth, this, 0L, 0L, 0L, VulkanBindGroupLayout.INVALID_LAYOUT, 0L, 0L)
+            return VulkanRenderPipeline(pipeline, depth, this, 0L, 0L, VulkanBindGroupLayout.INVALID_LAYOUT, 0L, 0L)
         } else {
             try {
                 val modules = this.glslCompiler.compile(this, pipeline, vertexShader, fragmentShader)
                 return VulkanRenderPipeline.compile(this, modules.layout, pipeline, depth, modules.vertex, modules.fragment, modules.inputTypes)
             } catch (var6: ShaderCompileException) {
                 LOGGER.error("Couldn't compile pipeline {}: {}", pipeline.location, var6.message)
-                return VulkanRenderPipeline(pipeline, depth, this, 0L, 0L, 0L, VulkanBindGroupLayout.INVALID_LAYOUT, 0L, 0L)
+                return VulkanRenderPipeline(pipeline, depth, this, 0L, 0L, VulkanBindGroupLayout.INVALID_LAYOUT, 0L, 0L)
             }
         }
     }

@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Faster checks for the Dinnerbone, Grumm, jeb_, and Toast names on Minecraft 26.3 and older, most of all on 1.21.1
 - Faster ambient particle biome lookups on Minecraft 1.21.1
 - Faster resource reloads on Minecraft 26.3: shaders for video settings that are off are now compiled when they are first needed
+- Faster resource reloads on Vulkan on Minecraft 1.21.11 and 26.1
 
 ## [1.5.1] - 2026-12-26
 

@@ -38,12 +38,26 @@ import org.lwjgl.vulkan.VkVertexInputAttributeDescription
 import org.lwjgl.vulkan.VkVertexInputBindingDescription
 import org.lwjgl.vulkan.VkPipelineShaderStageCreateInfo.Buffer
 
-@JvmRecord data class VulkanRenderPipeline(val info: RenderPipeline, val depth: DepthStencilState?, val device: VulkanDevice, val withDepthPipeline: Long, val withoutDepthPipeline: Long, val pipelineLayout: Long, val layout: VulkanBindGroupLayout, val vertexModule: Long, val fragmentModule: Long) : CompiledRenderPipeline, Destroyable {
+class VulkanRenderPipeline(
+    val info: RenderPipeline, val depth: DepthStencilState?, private val device: VulkanDevice, val withDepthPipeline: Long, @get:JvmName("pipelineLayout") val pipelineLayout: Long, @get:JvmName("layout") val layout: VulkanBindGroupLayout,
+    private val vertexModule: Long, private val fragmentModule: Long, private val inputTypes: Map<String, Int> = mapOf()
+) : CompiledRenderPipeline, Destroyable {
+    private var lazyWithoutDepth = 0L
+
+    // built on first use: few passes have no depth attachment, but mods written against GL may use any pipeline in one
+    val withoutDepthPipeline: Long
+        get() {
+            if (this.lazyWithoutDepth == 0L && this.isValid()) {
+                this.lazyWithoutDepth = createPipeline(this.device, this.pipelineLayout, this.info, this.depth, this.vertexModule, this.fragmentModule, this.inputTypes, VK12.VK_FORMAT_UNDEFINED)
+            }
+            return this.lazyWithoutDepth
+        }
+
     override fun isValid(): Boolean = this.withDepthPipeline != 0L
 
     override fun destroy() {
         if (this.withDepthPipeline != 0L) {
-            VK12.vkDestroyPipeline(this.device.vkDevice(), this.withoutDepthPipeline, null)
+            VK12.vkDestroyPipeline(this.device.vkDevice(), this.lazyWithoutDepth, null)
             VK12.vkDestroyPipeline(this.device.vkDevice(), this.withDepthPipeline, null)
             VK12.vkDestroyPipelineLayout(this.device.vkDevice(), this.pipelineLayout, null)
             VK12.vkDestroyDescriptorSetLayout(this.device.vkDevice(), this.layout.handle, null)
@@ -121,7 +135,7 @@ import org.lwjgl.vulkan.VkPipelineShaderStageCreateInfo.Buffer
             device: VulkanDevice, layout: VulkanBindGroupLayout, pipeline: RenderPipeline, depth: DepthStencilState?,
             vertexModule: Long, fragmentModule: Long, inputTypes: Map<String, Int>
         ): VulkanRenderPipeline {
-            var stack = MemoryStack.stackPush()
+            val stack = MemoryStack.stackPush()
 
             val pipelineLayout: Long
             try {
@@ -139,9 +153,15 @@ import org.lwjgl.vulkan.VkPipelineShaderStageCreateInfo.Buffer
                 stack.close()
             }
 
-            stack = MemoryStack.stackPush()
+            val withDepthPipeline = createPipeline(device, pipelineLayout, pipeline, depth, vertexModule, fragmentModule, inputTypes, VK12.VK_FORMAT_D32_SFLOAT)
+            return VulkanRenderPipeline(pipeline, depth, device, withDepthPipeline, pipelineLayout, layout, vertexModule, fragmentModule, inputTypes)
+        }
 
-            val var38: VulkanRenderPipeline
+        private fun createPipeline(
+            device: VulkanDevice, pipelineLayout: Long, pipeline: RenderPipeline, depth: DepthStencilState?,
+            vertexModule: Long, fragmentModule: Long, inputTypes: Map<String, Int>, depthFormat: Int
+        ): Long {
+            val stack = MemoryStack.stackPush()
             try {
                 val shaderStages = VkPipelineShaderStageCreateInfo.calloc(2, stack)
                 val nameMain = stack.UTF8("main")
@@ -219,7 +239,7 @@ import org.lwjgl.vulkan.VkPipelineShaderStageCreateInfo.Buffer
                 val dynamicStateInfo = VkPipelineDynamicStateCreateInfo.calloc(stack).`sType$Default`().pDynamicStates(stack.ints(1, 0))
                 val renderingInfo = VkPipelineRenderingCreateInfoKHR.calloc(stack).`sType$Default`()
                 renderingInfo.pColorAttachmentFormats(colorAttachmentFormats)
-                renderingInfo.depthAttachmentFormat(126)
+                renderingInfo.depthAttachmentFormat(depthFormat)
                 val createInfo = VkGraphicsPipelineCreateInfo.calloc(1, stack)
                     .`sType$Default`()
                     .flags(0)
@@ -236,31 +256,18 @@ import org.lwjgl.vulkan.VkPipelineShaderStageCreateInfo.Buffer
                 if (device.dynamicRendering()) {
                     createInfo.pNext(renderingInfo)
                 } else {
-                    createInfo.renderPass(device.renderPassCache().getRenderPass(126, colorFormats)).subpass(0)
+                    createInfo.renderPass(device.renderPassCache().getRenderPass(depthFormat, colorFormats)).subpass(0)
                 }
                 val pointer = stack.callocLong(1)
                 VulkanUtils.crashIfFailure(
                     device, VK12.vkCreateGraphicsPipelines(device.vkDevice(), 0L, createInfo, null, pointer), "Can't compile pipeline ${pipeline.location}"
                 )
-                val withDepthPipeline = pointer.get(0)
-                device.instance().debug().setObjectName(device.vkDevice(), 19, withDepthPipeline) { "Pipeline ${pipeline.location}" }
-                // Built even for depth-tested pipelines: mods written against GL may use them in passes without a depth attachment
-                renderingInfo.depthAttachmentFormat(0)
-                if (!device.dynamicRendering()) {
-                    createInfo.renderPass(device.renderPassCache().getRenderPass(0, colorFormats))
-                }
-                VulkanUtils.crashIfFailure(
-                    device, VK12.vkCreateGraphicsPipelines(device.vkDevice(), 0L, createInfo, null, pointer), "Can't compile pipeline ${pipeline.location}"
-                )
-                val withoutDepthPipeline = pointer.get(0)
-                device.instance().debug().setObjectName(device.vkDevice(), 19, withoutDepthPipeline) { "Pipeline ${pipeline.location}" }
-
-                var38 = VulkanRenderPipeline(pipeline, depth, device, withDepthPipeline, withoutDepthPipeline, pipelineLayout, layout, vertexModule, fragmentModule)
+                val handle = pointer.get(0)
+                device.instance().debug().setObjectName(device.vkDevice(), 19, handle) { "Pipeline ${pipeline.location}" }
+                return handle
             } finally {
                 stack.close()
             }
-
-            return var38
         }
 
         // BlendFunction has no op before 26.2, so PolyCrosshair, PolyHitbox and OverflowParticles name it in the pipeline location
