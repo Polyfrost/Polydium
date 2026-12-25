@@ -21,7 +21,7 @@ import java.util.Map;
 @Mixin(GuiRenderer.class)
 public class MixinGuiSharedVertexMap {
     @Unique
-    private final Map<GpuBuffer, GpuBuffer.MappedView> polydium$mappings = new IdentityHashMap<>();
+    private final IdentityHashMap<GpuBuffer, GpuBuffer.MappedView> polydium$mappings = new IdentityHashMap<>();
     @Unique
     private final MappedSliceView polydium$slice = new MappedSliceView();
 

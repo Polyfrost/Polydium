@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.sodium;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 26.2 {
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import net.caffeinemc.mods.sodium.client.gpu.device.batch.MultiDrawBatch;
@@ -23,7 +25,7 @@ public abstract class MixinGlIndirectTerrainBatch implements SodiumGlIndirect.Ba
     private long polydium$commands;
 
     @Unique
-    private GpuBufferSlice polydium$prepared;
+    private @Nullable GpuBufferSlice polydium$prepared;
 
     @Unique
     private long polydium$preparedGeneration;
@@ -87,7 +89,7 @@ public abstract class MixinGlIndirectTerrainBatch implements SodiumGlIndirect.Ba
         boolean usable = prepared != null && polydium$preparedGeneration == SodiumGlIndirect.generation()
                 && prepared.length() == (long) count * COMMAND_SIZE && !prepared.buffer().isClosed();
         SodiumGlIndirect.countDraw(usable);
-        if (!usable) {
+        if (prepared == null || !usable) {
             prepared = SodiumGlIndirect.upload(commands, count * COMMAND_SIZE);
         }
 

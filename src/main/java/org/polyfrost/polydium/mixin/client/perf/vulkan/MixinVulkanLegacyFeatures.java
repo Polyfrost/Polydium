@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 26.4 {
 import com.mojang.renderpearl.backend.vulkan.VulkanFeatureSets;
 import com.mojang.renderpearl.backend.vulkan.init.FeatureSet;
@@ -41,7 +43,7 @@ public abstract class MixinVulkanLegacyFeatures {
     @Inject(method = "optionalFeatureSets", at = @At("RETURN"))
     private static void polydium$enableWhenPresent(CallbackInfoReturnable<Set<FeatureSet>> cir) {
         cir.getReturnValue().add(new FeatureSet(
-            "KHR Synchronization2", Set.of("VK_KHR_synchronization2"), Set.of(new VulkanFeature(SYNC2_FEATURES_STRUCT, "synchronization2"))
+                "KHR Synchronization2", Set.of("VK_KHR_synchronization2"), Set.of(new VulkanFeature(SYNC2_FEATURES_STRUCT, "synchronization2"))
         ));
     }
 }
@@ -141,10 +143,10 @@ public abstract class MixinVulkanLegacyFeatures {
     public static Set<VulkanFeature> REQUIRED_DEVICE_FEATURES;
 
     @Unique
-    private static VulkanFeature polydium$dynamicRenderingFeature;
+    private static @Nullable VulkanFeature polydium$dynamicRenderingFeature;
 
     @Unique
-    private static VulkanFeature polydium$sync2Feature;
+    private static @Nullable VulkanFeature polydium$sync2Feature;
 
     @Shadow
     private static boolean isFeatureSupported(VkPhysicalDevice vkPhysicalDevice, VulkanFeature feature) {
@@ -177,16 +179,18 @@ public abstract class MixinVulkanLegacyFeatures {
     )
     private VkDevice polydium$enableWhenPresent(Collection<String> extensions, VulkanPhysicalDevice physicalDevice, Set<VulkanFeature> features, Operation<VkDevice> original) {
         if (!VulkanLegacyRendering.FORCE) {
-            if (physicalDevice.hasDeviceExtension("VK_KHR_dynamic_rendering") && isFeatureSupported(physicalDevice.vkPhysicalDevice(), polydium$dynamicRenderingFeature)) {
+            VulkanFeature dynamicRendering = polydium$dynamicRenderingFeature;
+            VulkanFeature sync2 = polydium$sync2Feature;
+            if (dynamicRendering != null && physicalDevice.hasDeviceExtension("VK_KHR_dynamic_rendering") && isFeatureSupported(physicalDevice.vkPhysicalDevice(), dynamicRendering)) {
                 extensions.add("VK_KHR_dynamic_rendering");
-                features.add(polydium$dynamicRenderingFeature);
+                features.add(dynamicRendering);
             }
             if (physicalDevice.hasDeviceExtension("VK_KHR_push_descriptor")) {
                 extensions.add("VK_KHR_push_descriptor");
             }
-            if (physicalDevice.hasDeviceExtension("VK_KHR_synchronization2") && isFeatureSupported(physicalDevice.vkPhysicalDevice(), polydium$sync2Feature)) {
+            if (sync2 != null && physicalDevice.hasDeviceExtension("VK_KHR_synchronization2") && isFeatureSupported(physicalDevice.vkPhysicalDevice(), sync2)) {
                 extensions.add("VK_KHR_synchronization2");
-                features.add(polydium$sync2Feature);
+                features.add(sync2);
             }
         }
         return original.call(extensions, physicalDevice, features);

@@ -16,11 +16,10 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.Collection;
 import java.util.Set;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 
 @Mixin(VulkanBackend.class)
 public abstract class MixinVulkanPortabilityTriangleFans {
@@ -36,17 +35,18 @@ public abstract class MixinVulkanPortabilityTriangleFans {
         throw new AssertionError();
     }
 
-    @Inject(method = "isDeviceSuitable", at = @At("RETURN"), cancellable = true)
-    private static void polydium$requireTriangleFans(VkPhysicalDevice vkPhysicalDevice, CallbackInfoReturnable<Boolean> cir) throws BackendCreationException {
-        if (!cir.getReturnValue()) {
-            return;
+    @ModifyReturnValue(method = "isDeviceSuitable", at = @At("RETURN"))
+    private static boolean polydium$requireTriangleFans(boolean suitable, VkPhysicalDevice vkPhysicalDevice) throws BackendCreationException {
+        if (!suitable) {
+            return false;
         }
         try (VulkanPhysicalDevice physicalDevice = new VulkanPhysicalDevice(vkPhysicalDevice)) {
             if (physicalDevice.hasDeviceExtension("VK_KHR_portability_subset") && !isFeatureSupported(vkPhysicalDevice, polydium$TRIANGLE_FANS)) {
                 LogUtils.getLogger().warn("Device [{}] does not have required feature [triangleFans]", physicalDevice.deviceName());
-                cir.setReturnValue(false);
+                return false;
             }
         }
+        return true;
     }
 
     @WrapOperation(

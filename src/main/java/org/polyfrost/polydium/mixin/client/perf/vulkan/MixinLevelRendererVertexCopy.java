@@ -7,7 +7,7 @@ import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import org.polyfrost.polydium.client.PolydiumToggles;
-import org.polyfrost.polydium.client.perf.VertexCopy;
+import org.polyfrost.polydium.client.perf.VertexCopies;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
@@ -18,12 +18,12 @@ public abstract class MixinLevelRendererVertexCopy {
         if (!PolydiumToggles.backgroundVertexCopy)
             return original.call(dispatcher, storage);
 
-        VertexCopy.beginLevelPrepare();
+        VertexCopies.beginLevelPrepare();
 
         try {
             return original.call(dispatcher, storage);
         } finally {
-            VertexCopy.endLevelPrepare();
+            VertexCopies.endLevelPrepare();
         }
     }
 }
