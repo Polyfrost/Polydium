@@ -12,6 +12,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.polyfrost.lint.annotations.AllowInjector;
 
 @Mixin(value = SpriteContents.class, priority = 1500)
 public class MixinSpriteContents {
@@ -24,6 +25,7 @@ public class MixinSpriteContents {
     }
 
     @TargetHandler(mixin = "net.irisshaders.iris.mixin.texture.pbr.MixinSpriteContents", name = "iris$onTailMarkActive")
+    @AllowInjector.CancellableInject(reason = "Replaces one Iris handler with a version that skips sprites without PBR data")
     @Inject(method = "@MixinSquared:Handler", at = @At("HEAD"), cancellable = true, require = 0, expect = 0)
     private void polydium$markPbrSpritesActive(CallbackInfo ci) {
         ci.cancel();

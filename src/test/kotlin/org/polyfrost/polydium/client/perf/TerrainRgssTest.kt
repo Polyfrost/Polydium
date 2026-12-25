@@ -11,7 +11,9 @@ import org.lwjgl.util.shaderc.Shaderc
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
-/** Patches and compiles the real shaders: Sodium's from the jar Polydium builds against, and Polydium's own. */
+/**
+ * Patches and compiles the real shaders: Sodium's from the jar Polydium builds against, and Polydium's own.
+ */
 class TerrainRgssTest {
     private val sodium = resource("/assets/sodium/shaders/blocks/block_layer_opaque.fsh")
     private val nearestOnly = "    if (blendFactor == 0.0) {\n        return sampleNearest(source, uv, pixelSize, du, dv, texelScreenSize);\n    }\n"
@@ -88,7 +90,9 @@ class TerrainRgssTest {
         Regex.escapeReplacement(inline(resource("/assets/$namespace/shaders/$file"))).replace("\\$", "$").replace("\\\\", "\\") + "\n"
     }
 
-    /** To SPIR-V with the game's settings; Sodium 0.8's shader is GL-only, so it is compiled for OpenGL. */
+    /**
+     * To SPIR-V with the game's settings; Sodium 0.8's shader is GL-only, so it is compiled for OpenGL.
+     */
     private fun compile(source: String, defines: List<String>, vulkan: Boolean = "<sodium:globals.glsl>" in source): IntArray {
         val compiler = Shaderc.shaderc_compiler_initialize()
         val options = Shaderc.shaderc_compile_options_initialize()
@@ -111,7 +115,9 @@ class TerrainRgssTest {
         }
     }
 
-    /** Counts what needs neighbouring pixels: OpImageSample*Implicit* (87, 89, 91, 93) and OpDPdx..OpFwidthCoarse (207-215). */
+    /**
+     * Counts what needs neighbouring pixels: OpImageSample*Implicit* (87, 89, 91, 93) and OpDPdx..OpFwidthCoarse (207-215).
+     */
     private fun implicitOps(spirv: IntArray) = generateSequence(5) { at -> (at + (spirv[at] ushr 16)).takeIf { it < spirv.size } }
         .map { spirv[it] and 0xFFFF }.filter { it in setOf(87, 89, 91, 93) || it in 207..215 }.groupingBy { it }.eachCount()
 }

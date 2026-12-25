@@ -6,6 +6,7 @@ import com.mojang.renderpearl.api.commands.RenderPassDescriptor;
 import com.mojang.renderpearl.backend.api.CommandEncoderBackend;
 //?} else
 /*import com.mojang.blaze3d.systems.CommandEncoderBackend;*/
+import com.mojang.renderpearl.backend.vulkan.VulkanCommandEncoder;
 import org.lwjgl.vulkan.VkCommandBuffer;
 import org.polyfrost.polydium.client.perf.gpuprofile.GpuProfiler;
 import org.spongepowered.asm.mixin.Final;
@@ -25,8 +26,8 @@ public abstract class MixinGpuProfileFrontendEncoder {
 
     @Unique
     private Object polydium$clearContext() {
-        if (this.backend instanceof VulkanCommandEncoderInvoker vulkan) {
-            VkCommandBuffer buffer = vulkan.polydium$currentCommandBuffer();
+        if (this.backend instanceof VulkanCommandEncoder vulkan) {
+            VkCommandBuffer buffer = vulkan.currentCommandBuffer;
 
             if (buffer != null)
                 return buffer;
@@ -66,7 +67,7 @@ public abstract class MixinGpuProfileFrontendEncoder {
     }
 
     @Inject(method = {"writeToBuffer", "copyToBuffer", "writeToTexture", "copyBufferToTexture", "copyTextureToBuffer", "copyTextureToTexture"},
-        at = @At("RETURN"), require = 0)
+            at = @At("RETURN"), require = 0)
     private void polydium$profileOpEnd(CallbackInfo ci) {
         if (GpuProfiler.recording)
             GpuProfiler.end(this);

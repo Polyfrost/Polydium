@@ -1,5 +1,8 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
+//? if >= 1.21.11 {
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.AABB;
 import org.polyfrost.polydium.client.perf.BlockEntityCullBox;
@@ -9,12 +12,12 @@ import org.spongepowered.asm.mixin.Unique;
 @Mixin(BlockEntity.class)
 public abstract class MixinBlockEntityCullBox implements BlockEntityCullBox {
     @Unique
-    private AABB polydium$cullBox;
+    private @Nullable AABB polydium$cullBox;
     @Unique
     private int polydium$cullBoxEpoch;
 
     @Override
-    public AABB polydium$storedCullBox() {
+    public @Nullable AABB polydium$storedCullBox() {
         return this.polydium$cullBox;
     }
 
@@ -24,8 +27,9 @@ public abstract class MixinBlockEntityCullBox implements BlockEntityCullBox {
     }
 
     @Override
-    public void polydium$setCullBox(AABB box, int rendererEpoch) {
+    public void polydium$setCullBox(@Nullable AABB box, int rendererEpoch) {
         this.polydium$cullBox = box;
         this.polydium$cullBoxEpoch = rendererEpoch;
     }
 }
+//?}

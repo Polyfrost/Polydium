@@ -107,15 +107,17 @@ public abstract class MixinMinecraftPresentThread {
         //? if >= 26.3 {
         boolean hidden = this.window.isIconified() && !this.polydium$hasEarlyAcquire();
         if (hidden && Platform.get() == Platform.WINDOWS && this.window.isExclusiveFullscreen())
-        //?} else {
-        /*boolean hidden = this.window.isMinimized() && !this.polydium$hasEarlyAcquire();
-        if (hidden && Platform.get() == Platform.WINDOWS && GLFW.glfwGetWindowMonitor(this.window.handle()) != 0L)
-        *///?}
             ((PresentThread.SwapchainRelease) this.windowSurface).polydium$releaseSwapchain();
-        //? if >= 26.3 {
         if (hidden)
             return true;
-        //?}
+        //?} else {
+        /*boolean hidden = this.window.isMinimized() && !this.polydium$hasEarlyAcquire();
+        if (hidden && Platform.get() == Platform.WINDOWS && GLFW.glfwGetWindowMonitor(this.window.handle()) != 0L) {
+            ((PresentThread.SwapchainRelease) this.windowSurface).polydium$releaseSwapchain();
+            this.surfaceIsInvalid = true;
+            return true;
+        }
+        *///?}
         return invalid;
     }
 
@@ -193,7 +195,7 @@ public abstract class MixinMinecraftPresentThread {
     @Unique
     private void polydium$configureAndAcquire() {
         //? if >= 26.3 {
-        if ((this.windowSurfaceNeedsReconfiguring || this.windowSurface.isSuboptimal() && !this.surfaceIsInvalid) && !this.window.isIconified()) {
+        if ((this.windowSurfaceNeedsReconfiguring || (this.windowSurface.isSuboptimal() && !this.surfaceIsInvalid)) && !this.window.isIconified()) {
             Window.FramebufferSize framebufferSize = this.window.queryFramebufferSize();
             GpuSurface.PresentMode presentMode = GpuSurface.PresentMode.getSupportedVsyncMode(this.windowSurface.supportedPresentModes(), this.options.enableVsync().get());
             GpuSurface.Configuration config = new GpuSurface.Configuration(framebufferSize.width(), framebufferSize.height(), presentMode);
@@ -211,7 +213,7 @@ public abstract class MixinMinecraftPresentThread {
         if (this.surfaceIsInvalid || this.window.isIconified())
             return;
         //?} else {
-        /*if (this.windowSurfaceNeedsReconfiguring || this.windowSurface.isSuboptimal() && !this.surfaceIsInvalid) {
+        /*if (this.windowSurfaceNeedsReconfiguring || (this.windowSurface.isSuboptimal() && !this.surfaceIsInvalid)) {
             int[] width = new int[1];
             int[] height = new int[1];
 

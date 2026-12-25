@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.iris;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 1.21.8 && < 26.3 {
 /*import com.mojang.renderpearl.backend.opengl.GlRenderPipeline;
 import net.irisshaders.iris.pipeline.programs.IrisProgram;
@@ -13,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(targets = "com.mojang.renderpearl.backend.opengl.GlRenderPass")
 public abstract class MixinIrisForeignProgramBind {
     @Unique
-    private static IrisProgram polydium$current;
+    private static @Nullable IrisProgram polydium$current;
 
     @Shadow
     protected GlRenderPipeline pipeline;
@@ -23,6 +25,7 @@ public abstract class MixinIrisForeignProgramBind {
         polydium$switchTo(pipeline.program());
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @Unique
     private static void polydium$switchTo(Object program) {
         IrisProgram previous = polydium$current;

@@ -19,7 +19,12 @@ public class MixinAtmosphericsAfterSky {
     @TargetHandler(mixin = "com.beash.atmospherics.mixin.WorldRendererMixin", name = "atmospherics$renderSkyLayers")
     @WrapMethod(method = "@MixinSquared:Handler", require = 0, expect = 0)
     private void polydium$deferAtmosphericsSkyLayers(SkyRenderer renderer, SkyRenderState state, RenderPass pass, Vector4f fogColor, Operation<Void> sky, Operation<Void> original) {
-        SkyFarPlane.skyLayers(original, renderer, state, pass, fogColor, sky);
+        boolean deferredBefore = SkyFarPlane.hasDeferred();
+        SkyFarPlane.skyLayers(original, renderer, state, pass, fogColor, args -> {
+            sky.call(args);
+            SkyFarPlane.skyDrawn(deferredBefore);
+            return null;
+        });
     }
 
     @TargetHandler(mixin = "com.beash.atmospherics.mixin.WorldRendererMixin", name = "atmospherics$renderSkyLayers")
@@ -65,7 +70,7 @@ public class MixinAtmosphericsAfterSky {
     @WrapMethod(method = "@MixinSquared:Handler", require = 0, expect = 0)
     private void polydium$deferAtmosphericsHaze(GpuBufferSlice fog, SkyRenderState state, CallbackInfo ci, Operation<Void> original) {
         if (SkyFarPlane.hasDeferred() && !SkyFarPlane.isDrawing()) {
-            SkyFarPlane.afterSky(original, fog, state, ci);
+            SkyFarPlane.afterSky(() -> original.call(fog, state, ci));
         } else {
             original.call(fog, state, ci);
         }
@@ -75,7 +80,7 @@ public class MixinAtmosphericsAfterSky {
     @WrapMethod(method = "@MixinSquared:Handler", require = 0, expect = 0)
     private void polydium$deferAtmosphericsComets(GpuBufferSlice fog, SkyRenderState state, CallbackInfo ci, Operation<Void> original) {
         if (SkyFarPlane.hasDeferred() && !SkyFarPlane.isDrawing()) {
-            SkyFarPlane.afterSky(original, fog, state, ci);
+            SkyFarPlane.afterSky(() -> original.call(fog, state, ci));
         } else {
             original.call(fog, state, ci);
         }

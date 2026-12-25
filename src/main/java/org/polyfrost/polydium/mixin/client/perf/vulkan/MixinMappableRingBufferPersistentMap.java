@@ -1,5 +1,9 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan;
 
+import org.jspecify.annotations.Nullable;
+
+import org.polyfrost.lint.annotations.AllowInjector;
+
 //? if >= 1.21.8 {
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 //? if >= 26.2 {
@@ -12,7 +16,6 @@ import com.mojang.renderpearl.backend.opengl.GlBuffer;
 import net.minecraft.client.renderer.MappableRingBuffer;
 import org.polyfrost.polydium.client.perf.PersistentRingBuffer;
 import org.polyfrost.polydium.mixin.PolydiumMixinPlugin;
-import org.polyfrost.polydium.mixin.client.perf.GlBufferAccessor;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -23,6 +26,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.nio.ByteBuffer;
 
+@AllowInjector.DuckInterface(reason = "Mixin can stand down at runtime; callers check instanceof, which injection makes always true")
 @Mixin(MappableRingBuffer.class)
 public abstract class MixinMappableRingBufferPersistentMap implements PersistentRingBuffer {
     @Unique
@@ -36,10 +40,11 @@ public abstract class MixinMappableRingBufferPersistentMap implements Persistent
     private int current;
 
     @Unique
-    private MappedView[] polydium$views;
+    private MappedView @Nullable [] polydium$views;
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @Override
-    public ByteBuffer polydium$persistentData(GpuBuffer buffer) {
+    public @Nullable ByteBuffer polydium$persistentData(GpuBuffer buffer) {
         int index = this.current;
         if (this.buffers[index] != buffer) {
             return null;
@@ -52,13 +57,13 @@ public abstract class MixinMappableRingBufferPersistentMap implements Persistent
         if (view == null) {
             //? if >= 26.2 {
             if ((buffer.usage() & GpuBuffer.USAGE_MAP_WRITE) == 0 || buffer.size() > Integer.MAX_VALUE
-                || buffer instanceof GlBuffer && (POLYDIUM$GL_NEEDS_FLUSH || !((GlBufferAccessor) buffer).polydium$canPersistentMap())) {
+                    || (buffer instanceof GlBuffer gl && (POLYDIUM$GL_NEEDS_FLUSH || !gl.canPersistentMap))) {
                 return null;
             }
             view = views[index] = buffer.map(false, true);
             //?} else {
             /*if ((buffer.usage() & GpuBuffer.USAGE_MAP_WRITE) == 0 || buffer.size() > Integer.MAX_VALUE
-                || buffer instanceof GlBuffer && (POLYDIUM$GL_NEEDS_FLUSH || ((GlBufferAccessor) buffer).polydium$persistentBuffer() == null)) {
+                || (buffer instanceof GlBuffer gl && (POLYDIUM$GL_NEEDS_FLUSH || gl.persistentBuffer == null))) {
                 return null;
             }
             view = views[index] = RenderSystem.getDevice().createCommandEncoder().mapBuffer(buffer, false, true);
@@ -67,8 +72,8 @@ public abstract class MixinMappableRingBufferPersistentMap implements Persistent
         return view.data();
     }
 
-    @Inject(method = "close", at = @At("HEAD"))
-    private void polydium$closePersistentViews(CallbackInfo ci) {
+    @Override
+    public void polydium$releasePersistentViews() {
         MappedView[] views = this.polydium$views;
         if (views == null) {
             return;
@@ -79,6 +84,11 @@ public abstract class MixinMappableRingBufferPersistentMap implements Persistent
                 view.close();
             }
         }
+    }
+
+    @Inject(method = "close", at = @At("HEAD"))
+    private void polydium$closePersistentViews(CallbackInfo ci) {
+        this.polydium$releasePersistentViews();
     }
 }
 //?}

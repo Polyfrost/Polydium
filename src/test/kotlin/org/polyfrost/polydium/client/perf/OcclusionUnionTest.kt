@@ -38,7 +38,7 @@ class OcclusionUnionTest {
         val wall = wallDepth(60f)
 
         depth.fill(wall)
-        for (hole in 0 until 6) {
+        repeat(6) {
             val x = random.nextInt(OcclusionDepth.WIDTH - 20)
             val y = random.nextInt(OcclusionDepth.HEIGHT - 20)
             for (row in y until y + 4 + random.nextInt(16))

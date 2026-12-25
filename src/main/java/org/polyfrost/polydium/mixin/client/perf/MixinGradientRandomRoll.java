@@ -18,13 +18,13 @@ public abstract class MixinGradientRandomRoll {
     @Unique
     private float polydium$roll;
 
+    @SuppressWarnings("deprecation") // still the API this Minecraft version offers for it
     @WrapOperation(method = "compute", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/levelgen/PositionalRandomFactory;at(III)Lnet/minecraft/util/RandomSource;"))
     private RandomSource polydium$inline$at(PositionalRandomFactory factory, int x, int y, int z, Operation<RandomSource> original) {
-        if (!(factory instanceof XoroshiroRandomSource.XoroshiroPositionalRandomFactory)) {
+        if (!(factory instanceof XoroshiroRandomSource.XoroshiroPositionalRandomFactory seeds)) {
             return original.call(factory, x, y, z);
         }
-        XoroshiroPositionalFactoryAccessor seeds = (XoroshiroPositionalFactoryAccessor) factory;
-        this.polydium$roll = polydium$firstFloat(Mth.getSeed(x, y, z) ^ seeds.polydium$seedLo(), seeds.polydium$seedHi());
+        this.polydium$roll = polydium$firstFloat(Mth.getSeed(x, y, z) ^ seeds.seedLo, seeds.seedHi);
         return polydium$ROLLED;
     }
 
