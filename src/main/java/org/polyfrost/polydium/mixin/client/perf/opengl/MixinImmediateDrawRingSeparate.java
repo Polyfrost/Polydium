@@ -5,7 +5,6 @@ package org.polyfrost.polydium.mixin.client.perf.opengl;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import org.lwjgl.opengl.ARBVertexAttribBinding;
 import org.polyfrost.polydium.client.perf.ImmediateDrawRing;
-import org.polyfrost.polydium.mixin.client.perf.GlBufferAccessor;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -16,7 +15,7 @@ public abstract class MixinImmediateDrawRingSeparate {
     @Inject(method = "bindVertexArray", at = @At("RETURN"))
     private void polydium$bindRingOffset(VertexFormat format, GlBuffer buffer, CallbackInfo ci) {
         if (ImmediateDrawRing.holds(buffer)) {
-            ARBVertexAttribBinding.glBindVertexBuffer(0, ((GlBufferAccessor) buffer).polydium$handle(), ImmediateDrawRing.vertexOffset(), format.getVertexSize());
+            ARBVertexAttribBinding.glBindVertexBuffer(0, buffer.handle, ImmediateDrawRing.vertexOffset(), format.getVertexSize());
         }
     }
 }

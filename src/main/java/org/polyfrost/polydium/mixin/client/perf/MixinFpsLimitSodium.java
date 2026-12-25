@@ -1,6 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+//? if < 26.4 {
+/*import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import org.polyfrost.polydium.client.PolydiumConstants;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
@@ -22,3 +23,4 @@ public abstract class MixinFpsLimitSodium {
         return PolydiumConstants.UNLIMITED_FRAMERATE_CUTOFF;
     }
 }
+*///?}

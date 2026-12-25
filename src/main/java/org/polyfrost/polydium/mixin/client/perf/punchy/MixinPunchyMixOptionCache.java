@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.punchy;
 
+import org.jspecify.annotations.Nullable;
+
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -9,6 +11,7 @@ import java.util.Set;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
+import org.polyfrost.lint.annotations.AllowInjector;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Unique;
 
@@ -20,7 +23,7 @@ public class MixinPunchyMixOptionCache {
     @Unique
     private static final int POLYDIUM$SLOTS = 8;
     @Unique
-    private static Set<String> polydium$activeOptions;
+    private static @Nullable Set<String> polydium$activeOptions;
     @Unique
     private static long polydium$activeCheckedAt;
     @Unique
@@ -36,6 +39,7 @@ public class MixinPunchyMixOptionCache {
     @Unique
     private static int polydium$next;
 
+    @AllowInjector.OriginalCall(reason = "Caches the whole result, so other mods' changes to it are in the cached value")
     @WrapMethod(method = "getActiveMixPackOptionIds", remap = false, require = 0)
     private static Set<String> polydium$cachedActiveOptions(Operation<Set<String>> original) {
         if (!RenderSystem.isOnRenderThread()) {
@@ -54,6 +58,8 @@ public class MixinPunchyMixOptionCache {
         return result;
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
+    @AllowInjector.OriginalCall(reason = "Caches the whole result, so other mods' changes to it are in the cached value")
     @WrapMethod(method = "getMixPreferredOptionForType", remap = false, require = 0)
     private static String polydium$cachedOptionForType(ItemStack stack, String entryType, Operation<String> original) {
         if (stack == null || entryType == null || !RenderSystem.isOnRenderThread()) {
@@ -63,7 +69,7 @@ public class MixinPunchyMixOptionCache {
         Item item = stack.getItem();
         for (int i = 0; i < POLYDIUM$SLOTS; i++) {
             if (polydium$stack[i] == stack && polydium$item[i] == item && entryType.equals(polydium$type[i])
-                && now - polydium$checkedAt[i] < POLYDIUM$REFRESH_NANOS) {
+                    && now - polydium$checkedAt[i] < POLYDIUM$REFRESH_NANOS) {
                 return polydium$option[i];
             }
         }

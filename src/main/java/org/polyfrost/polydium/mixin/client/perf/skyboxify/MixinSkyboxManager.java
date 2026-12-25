@@ -22,6 +22,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.List;
 *///?}
+import org.polyfrost.lint.annotations.AllowInjector;
 
 @Pseudo
 @Mixin(targets = "btw.lowercase.skyboxify.skybox.SkyboxManager", remap = false)
@@ -29,6 +30,7 @@ public class MixinSkyboxManager {
     @Unique
     private final Matrix4f polydium$modelView = new Matrix4f();
 
+    @AllowInjector.OriginalCall(reason = "Returns a reused matrix; the call it replaces allocates one each frame")
     @WrapOperation(
             method = "extractSkyboxes",
             at = @At(value = "NEW", target = "()Lorg/joml/Matrix4f;"),
@@ -51,6 +53,7 @@ public class MixinSkyboxManager {
     }
 
     // same result as the original without streaming into a throwaway list
+    @AllowInjector.OriginalCall(reason = "Checks the active skies directly; the stream it replaces allocates each frame")
     @WrapMethod(method = "containsEnabled", require = 0)
     private boolean polydium$containsEnabled(ResourceKey<Level> resourceKey, Operation<Boolean> original) {
         for (Skybox skybox : this.activeSkies) {
