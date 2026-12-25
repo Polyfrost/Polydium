@@ -22,10 +22,11 @@ import java.util.Objects;
 /*@Mixin(DynamicUniformStorage.class)
 *///?}
 public class MixinTransformEquality {
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     //? if >= 26.3 {
     @WrapOperation(
-        method = "writeData(Lnet/minecraft/client/renderer/DynamicGpuDataStorage$DynamicGpuData;)Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/DynamicGpuDataStorage$DynamicGpuData;equals(Ljava/lang/Object;)Z")
+            method = "writeData(Lnet/minecraft/client/renderer/DynamicGpuDataStorage$DynamicGpuData;)Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/DynamicGpuDataStorage$DynamicGpuData;equals(Ljava/lang/Object;)Z")
     )
     private boolean polydium$inline$sameTransform(DynamicGpuDataStorage.DynamicGpuData last, Object data, Operation<Boolean> original) {
         if (last instanceof DynamicGpuData.Transform a && data instanceof DynamicGpuData.Transform b) {
@@ -38,10 +39,10 @@ public class MixinTransformEquality {
         if (last instanceof DynamicUniforms.Transform a && data instanceof DynamicUniforms.Transform b) {
     *///?}
             return a == b
-                || Objects.equals(a.modelOffset(), b.modelOffset())
-                && Objects.equals(a.colorModulator(), b.colorModulator())
-                && Objects.equals(a.modelView(), b.modelView())
-                && Objects.equals(a.textureMatrix(), b.textureMatrix());
+                    || (Objects.equals(a.modelOffset(), b.modelOffset())
+                            && Objects.equals(a.colorModulator(), b.colorModulator())
+                            && Objects.equals(a.modelView(), b.modelView())
+                            && Objects.equals(a.textureMatrix(), b.textureMatrix()));
         }
         return original.call(last, data);
     }

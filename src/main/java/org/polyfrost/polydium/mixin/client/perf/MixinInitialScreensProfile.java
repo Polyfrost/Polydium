@@ -25,7 +25,7 @@ public abstract class MixinInitialScreensProfile {
     private ProfileResult polydium$profileIfFetched(Minecraft minecraft, Operation<ProfileResult> original) {
         if (!PolydiumToggles.initialScreensProfile)
             return original.call(minecraft);
-        return (ProfileResult) ((MinecraftProfileFutureAccessor) minecraft).polydium$profileFuture().getNow(null);
+        return minecraft.profileFuture.getNow(null);
     }
     //?} else {
     /*@WrapOperation(method = "addInitialScreens", at = @At(value = "INVOKE", target = "Ljava/util/concurrent/CompletableFuture;join()Ljava/lang/Object;"))

@@ -1,5 +1,9 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
+import org.polyfrost.lint.annotations.AllowInjector;
+
 //? if >= 1.21.5 {
 import net.minecraft.world.entity.EntityEquipment;
 import net.minecraft.world.entity.LivingEntity;
@@ -14,6 +18,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+@AllowInjector.DuckInterface(reason = "Mixin can stand down at runtime; callers check instanceof, which injection makes always true")
 @Mixin(LivingEntity.class)
 public abstract class MixinLivingEntityCullingHead implements CullingHead {
     @Shadow
@@ -21,7 +26,7 @@ public abstract class MixinLivingEntityCullingHead implements CullingHead {
     protected EntityEquipment equipment;
 
     @Unique
-    private ItemStack polydium$cullingHead;
+    private @Nullable ItemStack polydium$cullingHead;
 
     @Inject(method = "<init>", at = @At("RETURN"))
     private void polydium$trackEquipment(CallbackInfo ci) {
@@ -32,7 +37,7 @@ public abstract class MixinLivingEntityCullingHead implements CullingHead {
     }
 
     @Override
-    public ItemStack polydium$getCullingHead() {
+    public @Nullable ItemStack polydium$getCullingHead() {
         return this.polydium$cullingHead;
     }
 

@@ -8,6 +8,7 @@ import net.minecraft.resources.Identifier;
 //?} else
 /*import net.minecraft.resources.ResourceLocation;*/
 import org.spongepowered.asm.mixin.Mixin;
+import org.polyfrost.lint.annotations.AllowInjector;
 import org.spongepowered.asm.mixin.Unique;
 
 import java.util.HashMap;
@@ -25,10 +26,12 @@ public abstract class MixinVillagerTextureCache {
 
     // Vanilla rebuilds the texture path for every villager layer each frame
     //? if >= 1.21.11 {
+    @AllowInjector.OriginalCall(reason = "Caches the whole result, so other mods' changes to it are in the cached value")
     @WrapMethod(method = "getIdentifier(Ljava/lang/String;Lnet/minecraft/resources/Identifier;)Lnet/minecraft/resources/Identifier;")
     private Identifier polydium$inline$cachedTexture(String type, Identifier key, Operation<Identifier> original) {
     //?} else {
-    /*@WrapMethod(method = "getResourceLocation(Ljava/lang/String;Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/resources/ResourceLocation;")
+    /*@AllowInjector.OriginalCall(reason = "Caches the whole result, so other mods' changes to it are in the cached value")
+    @WrapMethod(method = "getResourceLocation(Ljava/lang/String;Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/resources/ResourceLocation;")
     private ResourceLocation polydium$inline$cachedTexture(String type, ResourceLocation key, Operation<ResourceLocation> original) {
     *///?}
         var textures = this.polydium$textures.get(type);

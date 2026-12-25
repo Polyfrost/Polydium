@@ -1,0 +1,12 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/PipelineManager.java b/src/main/java/org/polyfrost/polydium/iris/pipeline/PipelineManager.java
+--- a/src/main/java/org/polyfrost/polydium/iris/pipeline/PipelineManager.java
++++ b/src/main/java/org/polyfrost/polydium/iris/pipeline/PipelineManager.java
+@@ -83,7 +83,7 @@ public class PipelineManager {
+ 	public void destroyPipeline() {
+ 		pipelinesPerDimension.forEach((dimensionId, pipeline) -> {
+ 			Iris.logger.info("Destroying pipeline {}", dimensionId);
+-			Iris.getRenderBackend().resetBindings();
++			if (Iris.hasRenderBackend()) Iris.getRenderBackend().resetBindings();
+ 			pipeline.destroy();
+ 		});
+ 

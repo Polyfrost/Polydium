@@ -28,6 +28,7 @@ public abstract class MixinSoundDevicePoll {
     @Unique
     private volatile int polydium$lostGeneration = -1;
 
+    @SuppressWarnings("NonAtomicVolatileUpdate") // only one thread writes it; readers just need visibility
     @Inject(method = "reload", at = @At("HEAD"))
     private void polydium$invalidateDevicePoll(CallbackInfo ci) {
         this.polydium$deviceGeneration++;

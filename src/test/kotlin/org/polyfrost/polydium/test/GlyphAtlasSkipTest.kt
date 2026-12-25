@@ -78,7 +78,7 @@ class GlyphAtlasSkipTest {
         for (size in listOf(256, 1024, 256, 1024)) {
             val vanilla = Vanilla(0, 0, size, size)
             val skipping = Atlas(size)
-            repeat(6_000) {
+            repeat(6_000) { _ ->
                 val large = random.nextInt(40) == 0
                 val w = 1 + random.nextInt(if (large) size else 24)
                 val h = 1 + random.nextInt(if (large) size else 24)
