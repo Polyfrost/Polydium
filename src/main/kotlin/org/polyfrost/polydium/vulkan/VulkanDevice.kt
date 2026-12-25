@@ -373,6 +373,8 @@ open class VulkanDevice(private val defaultShaderSource: ShaderSource, private v
     private var surfaceNeedsReconfiguring = true
     private var surfaceIsInvalid = true
     private var wasIconified = false
+    private var pendingPresent: GpuTextureView? = null
+    private var frameSubmitted = false
 
     fun initSurface(window: Long) {
         this.window = window
@@ -393,6 +395,10 @@ open class VulkanDevice(private val defaultShaderSource: ShaderSource, private v
             error("Close the existing render pass before presenting with a command encoder")
         }
 
+        this.pendingPresent = texture
+    }
+
+    private fun acquireAndBlit(texture: GpuTextureView) {
         val surface = this.surface ?: error("The device has no surface")
         val iconified = Minecraft.getInstance().window.isIconified
         if (iconified != this.wasIconified) {
@@ -442,7 +448,13 @@ open class VulkanDevice(private val defaultShaderSource: ShaderSource, private v
 
     override fun presentFrame() {
         this.commandEncoder.closeLeakedRenderPass()
+        val texture = this.pendingPresent
+        this.pendingPresent = null
+        if (texture != null) {
+            this.acquireAndBlit(texture)
+        }
         this.commandEncoder.submit()
+        this.frameSubmitted = true
         val surface = this.surface ?: error("The device has no surface")
         if (surface.isAcquired()) {
             surface.present()
@@ -452,6 +464,16 @@ open class VulkanDevice(private val defaultShaderSource: ShaderSource, private v
             this.surfaceIsInvalid = true
             this.surfaceNeedsReconfiguring = true
         }
+    }
+
+    /** Submits the frame when another mod skipped [presentFrame]. */
+    fun finishFrame() {
+        if (!this.frameSubmitted) {
+            this.pendingPresent = null
+            this.commandEncoder.closeLeakedRenderPass()
+            this.commandEncoder.submit()
+        }
+        this.frameSubmitted = false
     }
 
     override fun isZZeroToOne(): Boolean = true
