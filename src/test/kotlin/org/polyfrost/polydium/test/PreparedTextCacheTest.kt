@@ -24,6 +24,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.polyfrost.polydium.client.perf.PerfClock
 import org.polyfrost.polydium.client.perf.PreparedTextCache
+import org.polyfrost.polydium.client.perf.PreparedTextStyles
 
 class PreparedTextCacheTest {
     private fun lookup(cache: PreparedTextCache<String>, id: Int): String? {
@@ -128,6 +129,7 @@ class PreparedTextCacheTest {
 
     //? if >= 1.21.8 {
     private class UnhashableContents : ComponentContents {
+        @Suppress("ExceptionRaisedInUnexpectedLocation") // the test fails if anything hashes this component
         override fun hashCode(): Int = throw AssertionError("hover component was hashed")
 
         override fun equals(other: Any?): Boolean = this === other
@@ -152,8 +154,8 @@ class PreparedTextCacheTest {
         val steve = hover(Component.literal("Steve"))
         val alex = hover(Component.literal("Alex"))
         assertNotEquals(steve, alex)
-        assertTrue(PreparedTextCache.renderEquals(steve, alex))
-        assertEquals(PreparedTextCache.renderHash(steve), PreparedTextCache.renderHash(alex))
+        assertTrue(PreparedTextStyles.renderEquals(steve, alex))
+        assertEquals(PreparedTextStyles.renderHash(steve), PreparedTextStyles.renderHash(alex))
 
         val cache = PreparedTextCache<String>(16)
         PerfClock.frame++
@@ -168,7 +170,7 @@ class PreparedTextCacheTest {
         val styles = listOf(Style.EMPTY, Style.EMPTY.withColor(0xFF0000), Style.EMPTY.withBold(true), Style.EMPTY.withFont(uniform))
         for (i in styles.indices) {
             for (j in styles.indices) {
-                if (i != j) assertFalse(PreparedTextCache.renderEquals(styles[i], styles[j]))
+                if (i != j) assertFalse(PreparedTextStyles.renderEquals(styles[i], styles[j]))
             }
         }
 
@@ -181,9 +183,9 @@ class PreparedTextCacheTest {
     @Test
     fun `deep hover components are never hashed`() {
         val style = hover(MutableComponent.create(UnhashableContents()))
-        assertThrows(AssertionError::class.java) { style.hashCode() }
+        assertThrows(AssertionError::class.java) { val _ = style.hashCode() }
 
-        PreparedTextCache.renderHash(style)
+        PreparedTextStyles.renderHash(style)
         val cache = PreparedTextCache<String>(16)
         PerfClock.frame++
         assertNull(lookup(cache, style, "deep"))

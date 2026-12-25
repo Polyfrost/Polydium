@@ -13,7 +13,8 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 @Pseudo
 @Mixin(targets = "net.caffeinemc.mods.sodium.client.render.chunk.compile.buffers.ChunkVertexConsumer", remap = false)
 public abstract class MixinOcclusionBoundsConsumer {
-    @Shadow private Material material;
+    @Shadow
+    private Material material;
 
     //~ if >= 26.4 '"potentiallyEndVertex"' -> '"pushQuad"'
     @ModifyArg(method = "pushQuad", at = @At(value = "INVOKE", target = "Lnet/caffeinemc/mods/sodium/client/render/chunk/compile/buffers/ChunkModelBuilder;addSprite"))

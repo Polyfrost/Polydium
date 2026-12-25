@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 1.21.1 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -15,13 +17,14 @@ public class MixinGlowSpectatorCache {
     @Unique
     private long polydium$spectatorFrame = -1L;
     @Unique
-    private LocalPlayer polydium$spectatorPlayer;
+    private @Nullable LocalPlayer polydium$spectatorPlayer;
     @Unique
     private boolean polydium$spectator;
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @WrapOperation(
-        method = "shouldEntityAppearGlowing",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isSpectator()Z")
+            method = "shouldEntityAppearGlowing",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isSpectator()Z")
     )
     private boolean polydium$spectatorOncePerFrame(LocalPlayer player, Operation<Boolean> original) {
         if (!((Minecraft) (Object) this).isSameThread()) {

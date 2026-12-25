@@ -1,8 +1,6 @@
 package org.polyfrost.polydium.mixin.client.perf.sodium;
 
 //? if >= 1.21.10 {
-//? if >= 26.2
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -25,13 +23,13 @@ import org.joml.Vector3f;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
 import org.polyfrost.polydium.client.perf.ParticleQuadSupport;
-import org.polyfrost.polydium.mixin.client.perf.ParticleBufferBuilderAccessor;
-import org.polyfrost.polydium.mixin.client.perf.QuadParticleStorageAccessor;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.Map;
 
@@ -52,40 +50,41 @@ public abstract class MixinQuadParticleBatchWrite {
     private Map<SingleQuadParticle.Layer, ?> particles;
 
     //? if >= 26.2 {
-    @WrapMethod(method = "buildLayer")
-    private void polydium$buildLayerBatched(SingleQuadParticle.Layer layer, VertexConsumer builder, Operation<Void> original) {
-        if (!this.polydium$tryBuildBatched(layer, builder)) {
-            original.call(layer, builder);
+    @Inject(method = "buildLayer", at = @At("HEAD"), cancellable = true)
+    private void polydium$buildLayerBatched(SingleQuadParticle.Layer layer, VertexConsumer builder, CallbackInfo ci) {
+        if (this.polydium$tryBuildBatched(layer, builder)) {
+            ci.cancel();
         }
     }
     //?}
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @Unique
     private boolean polydium$tryBuildBatched(SingleQuadParticle.Layer layer, VertexConsumer builder) {
         if (builder.getClass() != BufferBuilder.class
                 || ((Object) this).getClass() != QuadParticleRenderState.class) {
             return false;
         }
+        BufferBuilder target = (BufferBuilder) builder;
         Object storage = this.particles.get(layer);
         if (storage == null
-                || ((ParticleBufferBuilderAccessor) builder).polydium$format() != ParticleVertex.FORMAT
+                || target.format != ParticleVertex.FORMAT
                 || !ParticleQuadSupport.canBatch(QuadParticleRenderState.class, storage.getClass())) {
             return false;
         }
         //~ if >= 26.4 'tryOf(' -> 'sodium$tryOf('
         VertexBufferWriter writer = VertexBufferWriter.sodium$tryOf(builder);
-        QuadParticleStorageAccessor stored = (QuadParticleStorageAccessor) storage;
-        int count = stored.polydium$particleCount();
+        QuadParticleRenderState.Storage stored = (QuadParticleRenderState.Storage) storage;
+        int count = stored.currentParticleIndex;
         if (writer == null || count <= 0 || count > POLYDIUM_MAX_BATCH) {
             return false;
         }
 
-        float[] floats = stored.polydium$floatValues();
-        int[] ints = stored.polydium$intValues();
-        ParticleBufferBuilderAccessor target = (ParticleBufferBuilderAccessor) builder;
+        float[] floats = stored.floatValues;
+        int[] ints = stored.intValues;
         int bytes = count * POLYDIUM_QUAD_BYTES;
-        boolean direct = target.polydium$vertexSize() == ParticleVertex.STRIDE && ParticleQuadSupport.canWriteDirect(BufferBuilder.class);
-        long buffer = direct ? target.polydium$buffer().reserve(bytes) : polydium$scratch(bytes);
+        boolean direct = target.vertexSize == ParticleVertex.STRIDE && ParticleQuadSupport.canWriteDirect(BufferBuilder.class);
+        long buffer = direct ? target.buffer.reserve(bytes) : polydium$scratch(bytes);
         long ptr = buffer;
 
         for (int particle = 0; particle < count; particle++) {
@@ -113,9 +112,9 @@ public abstract class MixinQuadParticleBatchWrite {
         }
 
         if (direct) {
-            target.polydium$setVertices(target.polydium$vertices() + count * 4);
-            target.polydium$setVertexPointer(buffer + bytes - ParticleVertex.STRIDE);
-            target.polydium$setElementsToFill(0);
+            target.vertices += count * 4;
+            target.vertexPointer = buffer + bytes - ParticleVertex.STRIDE;
+            target.elementsToFill = 0;
             return true;
         }
         try (MemoryStack stack = MemoryStack.stackPush()) {

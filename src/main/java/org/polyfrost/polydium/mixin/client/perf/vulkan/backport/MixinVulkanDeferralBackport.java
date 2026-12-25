@@ -1,5 +1,6 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan.backport;
 
+import org.jspecify.annotations.Nullable;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -14,6 +15,8 @@ import org.lwjgl.system.MemoryStack;
 import org.lwjgl.vulkan.VkCommandBuffer;
 import org.lwjgl.vulkan.VkRect2D;
 import org.lwjgl.vulkan.VkRenderingInfo;
+import org.polyfrost.lint.annotations.AllowInjector;
+import org.polyfrost.polydium.client.perf.IrisShaders;
 import org.polyfrost.polydium.client.perf.VulkanDeferral;
 import org.polyfrost.polydium.vulkan.VulkanCommandEncoder;
 import org.polyfrost.polydium.vulkan.VulkanDevice;
@@ -45,10 +48,10 @@ public abstract class MixinVulkanDeferralBackport implements VulkanDeferral.Host
     *///?}
 
     @Shadow
-    private VkCommandBuffer currentCommandBuffer;
+    private @Nullable VkCommandBuffer currentCommandBuffer;
 
     @Shadow
-    private VulkanRenderPass currentRenderPass;
+    private @Nullable VulkanRenderPass currentRenderPass;
 
     @Shadow
     @Final
@@ -58,6 +61,7 @@ public abstract class MixinVulkanDeferralBackport implements VulkanDeferral.Host
     @Final
     private CheckpointExtension.CheckpointStorage checkpointStorage;
 
+    @SuppressWarnings("this-escape") // the object only keeps the reference; it doesn't call back during construction
     @Unique
     private final VulkanDeferral polydium$deferral = new VulkanDeferral(this);
 
@@ -88,22 +92,22 @@ public abstract class MixinVulkanDeferralBackport implements VulkanDeferral.Host
     }
 
     @Shadow
-    private void beginLegacyRenderPass(MemoryStack stack, RenderPassDescriptor descriptor, VulkanGpuTextureView[] colorTextures, RenderPassDescriptor.Attachment<OptionalDouble> depthAttachment, VkRect2D renderArea, int width, int height) {
+    private void beginLegacyRenderPass(MemoryStack stack, RenderPassDescriptor descriptor, VulkanGpuTextureView[] colorTextures, RenderPassDescriptor.@Nullable Attachment<OptionalDouble> depthAttachment, VkRect2D renderArea, int width, int height) {
         throw new AssertionError();
     }
 
     @Override
-    public VkCommandBuffer polydium$currentCommandBuffer() {
+    public @Nullable VkCommandBuffer polydium$currentCommandBuffer() {
         return this.currentCommandBuffer;
     }
 
     @Override
-    public VulkanRenderPass polydium$currentRenderPass() {
+    public @Nullable VulkanRenderPass polydium$currentRenderPass() {
         return this.currentRenderPass;
     }
 
     @Override
-    public void polydium$setCurrentRenderPass(VulkanRenderPass pass) {
+    public void polydium$setCurrentRenderPass(@Nullable VulkanRenderPass pass) {
         this.currentRenderPass = pass;
     }
 
@@ -138,6 +142,16 @@ public abstract class MixinVulkanDeferralBackport implements VulkanDeferral.Host
     }
 
     @Override
+    public void polydium$endSuspendedPass() {
+        this.polydium$deferral.endSuspendedPass();
+    }
+
+    @Override
+    public void polydium$forgetOpenPass() {
+        this.polydium$deferral.forgetOpenPass();
+    }
+
+    @Override
     public void polydium$submitRenderPass() {
         ((VulkanCommandEncoder) (Object) this).submitRenderPass();
     }
@@ -167,24 +181,27 @@ public abstract class MixinVulkanDeferralBackport implements VulkanDeferral.Host
         this.polydium$deferral.flushBeforeEnd();
     }
 
-    @WrapOperation(method = "clearDepthTexture", at = @At(value = "INVOKE", target = "Lorg/polyfrost/polydium/vulkan/VulkanCommandEncoder;clearDepthTextureUnsynced(Lorg/lwjgl/system/MemoryStack;Lcom/mojang/renderpearl/api/textures/GpuTexture;D)V"))
-    private void polydium$deferDepthClear(VulkanCommandEncoder encoder, MemoryStack stack, GpuTexture depthTexture, double clearDepth, Operation<Void> original) {
+    @WrapWithCondition(method = "clearDepthTexture", at = @At(value = "INVOKE", target = "Lorg/polyfrost/polydium/vulkan/VulkanCommandEncoder;clearDepthTextureUnsynced(Lorg/lwjgl/system/MemoryStack;Lcom/mojang/renderpearl/api/textures/GpuTexture;D)V"))
+    private boolean polydium$deferDepthClear(VulkanCommandEncoder encoder, MemoryStack stack, GpuTexture depthTexture, double clearDepth) {
         this.polydium$deferral.deferDepthClear(depthTexture, clearDepth);
+        return false;
     }
 
-    @WrapOperation(method = {"clearColorTexture", "clearColorAndDepthTextures(Lcom/mojang/renderpearl/api/textures/GpuTexture;Lorg/joml/Vector4fc;Lcom/mojang/renderpearl/api/textures/GpuTexture;D)V"}, at = @At(value = "INVOKE", target = "Lorg/polyfrost/polydium/vulkan/VulkanCommandEncoder;clearColorTextureUnsynced(Lorg/lwjgl/system/MemoryStack;Lcom/mojang/renderpearl/api/textures/GpuTexture;Lorg/joml/Vector4fc;)V"))
-    private void polydium$deferColorClear(VulkanCommandEncoder encoder, MemoryStack stack, GpuTexture colorTexture, Vector4fc clearColor, Operation<Void> original) {
+    @WrapWithCondition(method = {"clearColorTexture", "clearColorAndDepthTextures(Lcom/mojang/renderpearl/api/textures/GpuTexture;Lorg/joml/Vector4fc;Lcom/mojang/renderpearl/api/textures/GpuTexture;D)V"}, at = @At(value = "INVOKE", target = "Lorg/polyfrost/polydium/vulkan/VulkanCommandEncoder;clearColorTextureUnsynced(Lorg/lwjgl/system/MemoryStack;Lcom/mojang/renderpearl/api/textures/GpuTexture;Lorg/joml/Vector4fc;)V"))
+    private boolean polydium$deferColorClear(VulkanCommandEncoder encoder, MemoryStack stack, GpuTexture colorTexture, Vector4fc clearColor) {
         this.polydium$deferral.deferColorClear(colorTexture, clearColor);
+        return false;
     }
 
-    @WrapOperation(method = "clearColorAndDepthTextures(Lcom/mojang/renderpearl/api/textures/GpuTexture;Lorg/joml/Vector4fc;Lcom/mojang/renderpearl/api/textures/GpuTexture;D)V", at = @At(value = "INVOKE", target = "Lorg/polyfrost/polydium/vulkan/VulkanCommandEncoder;clearDepthTextureUnsynced(Lorg/lwjgl/system/MemoryStack;Lcom/mojang/renderpearl/api/textures/GpuTexture;D)V"))
-    private void polydium$deferPairedDepthClear(VulkanCommandEncoder encoder, MemoryStack stack, GpuTexture depthTexture, double clearDepth, Operation<Void> original) {
+    @WrapWithCondition(method = "clearColorAndDepthTextures(Lcom/mojang/renderpearl/api/textures/GpuTexture;Lorg/joml/Vector4fc;Lcom/mojang/renderpearl/api/textures/GpuTexture;D)V", at = @At(value = "INVOKE", target = "Lorg/polyfrost/polydium/vulkan/VulkanCommandEncoder;clearDepthTextureUnsynced(Lorg/lwjgl/system/MemoryStack;Lcom/mojang/renderpearl/api/textures/GpuTexture;D)V"))
+    private boolean polydium$deferPairedDepthClear(VulkanCommandEncoder encoder, MemoryStack stack, GpuTexture depthTexture, double clearDepth) {
         this.polydium$deferral.deferPairedDepthClear(depthTexture, clearDepth);
+        return false;
     }
 
     @WrapWithCondition(method = {"clearColorTexture", "clearDepthTexture", "clearColorAndDepthTextures(Lcom/mojang/renderpearl/api/textures/GpuTexture;Lorg/joml/Vector4fc;Lcom/mojang/renderpearl/api/textures/GpuTexture;D)V"}, at = @At(value = "INVOKE", target = "Lorg/polyfrost/polydium/vulkan/VulkanCommandEncoder;memoryBarrier(Lorg/lwjgl/system/MemoryStack;)V"))
     private boolean polydium$deferClearBarrier(VulkanCommandEncoder encoder, MemoryStack stack) {
-        return false;
+        return IrisShaders.packInUse();
     }
 
     @Inject(method = {"writeToTexture", "copyBufferToTexture", "copyTextureToBuffer"}, at = @At("HEAD"))
@@ -211,6 +228,7 @@ public abstract class MixinVulkanDeferralBackport implements VulkanDeferral.Host
         return this.polydium$deferral.clearOnLoad(descriptor);
     }
 
+    @AllowInjector.OriginalCall(reason = "The open pass goes on, so hooks for starting one must not run")
     @WrapMethod(method = CREATE_RENDER_PASS)
     private RenderPassBackend polydium$continueSuspendedPass(RenderPassDescriptor descriptor, Operation<RenderPassBackend> original) {
         VulkanRenderPass pass = this.polydium$deferral.continueSuspendedPass(descriptor);
@@ -235,6 +253,7 @@ public abstract class MixinVulkanDeferralBackport implements VulkanDeferral.Host
         this.polydium$deferral.submitted();
     }
 
+    @AllowInjector.OriginalCall(reason = "The pass stays open, so hooks for ending one must not run")
     @WrapMethod(method = "submitRenderPass")
     private void polydium$suspendPass(Operation<Void> original) {
         if (!this.polydium$deferral.suspendPass()) {
@@ -262,8 +281,9 @@ public abstract class MixinVulkanDeferralBackport implements VulkanDeferral.Host
         this.polydium$deferral.endDeferred();
     }
 
-    @WrapOperation(method = {"writeToBuffer", "copyToBuffer"}, at = @At(value = "INVOKE", target = "Lorg/polyfrost/polydium/vulkan/VulkanCommandEncoder;memoryBarrier(Lorg/lwjgl/system/MemoryStack;)V"))
-    private void polydium$deferUploadBarrier(VulkanCommandEncoder encoder, MemoryStack stack, Operation<Void> original) {
+    @WrapWithCondition(method = {"writeToBuffer", "copyToBuffer"}, at = @At(value = "INVOKE", target = "Lorg/polyfrost/polydium/vulkan/VulkanCommandEncoder;memoryBarrier(Lorg/lwjgl/system/MemoryStack;)V"))
+    private boolean polydium$deferUploadBarrier(VulkanCommandEncoder encoder, MemoryStack stack) {
         this.polydium$deferral.deferUploadBarrier();
+        return false;
     }
 }
