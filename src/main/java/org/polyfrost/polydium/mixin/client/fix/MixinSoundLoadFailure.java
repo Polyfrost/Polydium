@@ -25,11 +25,6 @@ public abstract class MixinSoundLoadFailure {
     @Unique
     private static final Set<String> polydium$failedSounds = ConcurrentHashMap.newKeySet();
 
-    /**
-     * Vanilla only plays the channel once the sound file has loaded. When loading fails the channel stays in
-     * AL_INITIAL, which never counts as stopped, so it is never released. Playing a source without a buffer
-     * moves it straight to AL_STOPPED.
-     */
     @WrapOperation(method = "play", at = @At(value = "INVOKE", target = "Ljava/util/concurrent/CompletableFuture;thenAccept(Ljava/util/function/Consumer;)Ljava/util/concurrent/CompletableFuture;"))
     private CompletableFuture<Void> polydium$releaseChannelOnFailure(CompletableFuture<?> audio, Consumer<?> attach, Operation<CompletableFuture<Void>> original, @Local Sound sound, @Local ChannelAccess.ChannelHandle handle) {
         audio.exceptionally(error -> {
