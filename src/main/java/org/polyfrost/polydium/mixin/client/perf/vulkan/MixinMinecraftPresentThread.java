@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 26.2 {
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -62,7 +64,7 @@ public abstract class MixinMinecraftPresentThread {
     private boolean polydium$imageAcquiredEarly;
 
     @Unique
-    private SurfaceException polydium$earlyAcquireFailure;
+    private @Nullable SurfaceException polydium$earlyAcquireFailure;
 
     @Unique
     private boolean polydium$frameAcquiredEarly;
@@ -241,7 +243,7 @@ public abstract class MixinMinecraftPresentThread {
     @Unique
     private void polydium$configureAndAcquire() {
         //? if >= 26.3 {
-        if ((this.windowSurfaceNeedsReconfiguring || this.windowSurface.isSuboptimal() && !this.surfaceIsInvalid) && !this.window.isIconified()) {
+        if ((this.windowSurfaceNeedsReconfiguring || (this.windowSurface.isSuboptimal() && !this.surfaceIsInvalid)) && !this.window.isIconified()) {
             Window.FramebufferSize framebufferSize = this.window.queryFramebufferSize();
             GpuSurface.PresentMode presentMode = GpuSurface.PresentMode.getSupportedVsyncMode(this.windowSurface.supportedPresentModes(), this.options.enableVsync().get());
             GpuSurface.Configuration config = new GpuSurface.Configuration(framebufferSize.width(), framebufferSize.height(), presentMode);
@@ -259,7 +261,7 @@ public abstract class MixinMinecraftPresentThread {
         if (this.surfaceIsInvalid || this.window.isIconified())
             return;
         //?} else {
-        /*if (this.windowSurfaceNeedsReconfiguring || this.windowSurface.isSuboptimal() && !this.surfaceIsInvalid) {
+        /*if (this.windowSurfaceNeedsReconfiguring || (this.windowSurface.isSuboptimal() && !this.surfaceIsInvalid)) {
             int[] width = new int[1];
             int[] height = new int[1];
 

@@ -11,6 +11,8 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import com.mojang.renderpearl.backend.vulkan.VulkanInstance;
+import com.mojang.renderpearl.backend.vulkan.VulkanPhysicalDevice;
 
 @Mixin(VulkanDevice.class)
 public abstract class MixinVulkanLegacyDevice {
@@ -21,10 +23,10 @@ public abstract class MixinVulkanLegacyDevice {
     }
 
     @ModifyExpressionValue(
-        method = "<init>",
-        at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/vulkan/D3D12GpuSurface;available(Lorg/lwjgl/vulkan/VkPhysicalDevice;Lcom/mojang/renderpearl/backend/vulkan/init/FeatureSet;)Z")
+            method = "<init>",
+            at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/vulkan/D3D12GpuSurface;available(Lorg/lwjgl/vulkan/VkPhysicalDevice;Lcom/mojang/renderpearl/backend/vulkan/init/FeatureSet;)Z")
     )
-    private boolean polydium$dxgiNeedsSync2(boolean available, @Local(argsOnly = true) FeatureSet enabledFeatures) {
+    private boolean polydium$dxgiNeedsSync2(boolean available, VulkanInstance instance, VulkanPhysicalDevice physicalDevice, FeatureSet enabledFeatures) {
         return available && enabledFeatures.extensions().contains("VK_KHR_synchronization2");
     }
 }
@@ -35,6 +37,7 @@ import com.mojang.renderpearl.backend.vulkan.VulkanDevice;
 //? if >= 26.3
 import com.mojang.renderpearl.backend.vulkan.init.FeatureSet;
 import org.polyfrost.polydium.client.perf.VulkanLegacyRendering;
+import org.polyfrost.polydium.client.perf.VulkanLegacyDevice;
 import org.polyfrost.polydium.client.perf.VulkanSync;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -45,13 +48,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.Set;
 
 @Mixin(VulkanDevice.class)
-public abstract class MixinVulkanLegacyDevice implements VulkanLegacyRendering.Device {
+public abstract class MixinVulkanLegacyDevice implements VulkanLegacyDevice {
     @Unique
     private boolean polydium$dynamicRendering;
 
     @Unique
     private boolean polydium$pushDescriptors;
 
+    @SuppressWarnings("this-escape") // the object only keeps the reference; it doesn't call back during construction
     @Unique
     private final VulkanLegacyRendering.RenderPassCache polydium$renderPassCache = new VulkanLegacyRendering.RenderPassCache((VulkanDevice) (Object) this);
 

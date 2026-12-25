@@ -18,7 +18,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(GameRenderer.class)
 public abstract class MixinLevelProjectionRingOwner {
     //? if >= 26.1 {
-    @Shadow @Final
+    @Shadow
+    @Final
     private ProjectionMatrixBuffer levelProjectionMatrixBuffer;
     //?} else {
     /*@Shadow @Final

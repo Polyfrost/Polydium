@@ -1,12 +1,13 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 1.21.10 {
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Camera;
 import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.QuadParticleGroup;
+import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.renderer.culling.Frustum;
 //? if >= 26.1 {
 import net.minecraft.client.renderer.state.level.ParticleGroupRenderState;
@@ -22,6 +23,9 @@ import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.Arrays;
 import java.util.Queue;
@@ -51,25 +55,25 @@ public abstract class MixinQuadParticleParallelExtract {
     @Unique
     private boolean polydium$isShadow;
     @Unique
-    private QuadParticleGroup[] polydium$shadows;
+    private QuadParticleGroup @Nullable [] polydium$shadows;
     @Unique
-    private QuadParticleRenderState[] polydium$states;
+    private QuadParticleRenderState @Nullable [] polydium$states;
     @Unique
-    private Object[] polydium$snapshot;
+    private @Nullable Object @Nullable [] polydium$snapshot;
 
-    @WrapMethod(method = "extractRenderState")
-    private ParticleGroupRenderState polydium$extractParallel(Frustum frustum, Camera camera, float partialTick, Operation<ParticleGroupRenderState> original) {
+    @Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)
+    private void polydium$extractParallel(Frustum frustum, Camera camera, float partialTick, CallbackInfoReturnable<ParticleGroupRenderState> cir) {
         // A job left running is finished before any other extraction, parallel or not, so render states fill in extraction
         // order and shadows can be reused. Not on shadows: workers run those.
         boolean renderThread = RenderSystem.isOnRenderThread();
         if (!this.polydium$isShadow && renderThread) {
             ParticleParallelExtract.finishPending();
         }
-        Queue<Object> particles = ((ParticleGroupAccessor) this).polydium$particles();
+        Queue<SingleQuadParticle> particles = ((QuadParticleGroup) (Object) this).particles;
         int tasks = ParticleParallelExtract.tasks(particles.size());
         if (this.polydium$isShadow || tasks < 2 || !PolydiumToggles.particleParallelExtract || !renderThread
                 || !((Object) this instanceof ParticleTickOverlap.VanillaOnly flagged ? flagged.polydium$vanillaOnly() : ParticleParallelExtract.vanillaOnly(particles))) {
-            return original.call(frustum, camera, partialTick);
+            return;
         }
 
         // Small chunks claimed from a shared counter: the render thread keeps extracting while workers wake up, and only
@@ -83,10 +87,10 @@ public abstract class MixinQuadParticleParallelExtract {
         this.polydium$snapshot = snapshot;
         for (int t = 0; t < chunks; t++) {
             int from = Math.min(size, t * perChunk);
-            ((ParticleParallelExtract.Slice) ((ParticleGroupAccessor) shadows[t]).polydium$particles()).set(snapshot, from, Math.min(size, from + perChunk));
+            ((ParticleParallelExtract.Slice<SingleQuadParticle>) shadows[t].particles).set(snapshot, from, Math.min(size, from + perChunk));
         }
 
-        ParticleParallelExtract.Job job = new ParticleParallelExtract.Job(shadows, this.polydium$states, chunks, this.particleTypeRenderState,
+        ParticleParallelExtract.Job job = new ParticleParallelExtract.Job(shadows, this.polydium$states(shadows), chunks, this.particleTypeRenderState,
                 frustum, camera, partialTick, snapshot, size);
         ForkJoinPool pool = ParticleParallelExtract.pool();
         // Only the game's own group class: a subclass may read or change its state between extraction and submit.
@@ -96,11 +100,12 @@ public abstract class MixinQuadParticleParallelExtract {
             // still unclaimed then. The state is filled in at that point.
             job.launch(pool, Math.min(tasks, ParticleParallelExtract.WORKERS));
             ParticleParallelExtract.leavePending(job);
-            return this.particleTypeRenderState;
+            cir.setReturnValue(this.particleTypeRenderState);
+            return;
         }
         job.launch(pool, tasks - 1);
         job.finish();
-        return this.particleTypeRenderState;
+        cir.setReturnValue(this.particleTypeRenderState);
     }
 
     @Unique
@@ -110,19 +115,27 @@ public abstract class MixinQuadParticleParallelExtract {
             int had = shadows == null ? 0 : shadows.length;
             shadows = shadows == null ? new QuadParticleGroup[count] : Arrays.copyOf(shadows, count);
             for (int t = had; t < count; t++) {
-                QuadParticleGroup shadow = new QuadParticleGroup(((ParticleGroupAccessor) this).polydium$engine(), this.particleType);
+                QuadParticleGroup shadow = new QuadParticleGroup(((QuadParticleGroup) (Object) this).engine, this.particleType);
                 ((MixinQuadParticleParallelExtract) (Object) shadow).polydium$isShadow = true;
-                ((ParticleGroupAccessor) shadow).polydium$setParticles(new ParticleParallelExtract.Slice());
+                shadow.particles = new ParticleParallelExtract.Slice<>();
                 shadows[t] = shadow;
             }
             this.polydium$shadows = shadows;
-            QuadParticleRenderState[] states = new QuadParticleRenderState[shadows.length];
+        }
+        return shadows;
+    }
+
+    @Unique
+    private QuadParticleRenderState[] polydium$states(QuadParticleGroup[] shadows) {
+        QuadParticleRenderState[] states = this.polydium$states;
+        if (states == null || states.length < shadows.length) {
+            states = new QuadParticleRenderState[shadows.length];
             for (int t = 0; t < shadows.length; t++) {
                 states[t] = this.polydium$state(shadows[t]);
             }
             this.polydium$states = states;
         }
-        return shadows;
+        return states;
     }
 
     @Unique

@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan;
 
+import org.polyfrost.lint.annotations.AllowInjector;
+
 //? if >= 1.21.11 {
 //? if >= 26.3 {
 import com.mojang.renderpearl.backend.api.GpuSurfaceBackend;
@@ -16,6 +18,7 @@ import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 
+@AllowInjector.DuckInterface(reason = "Mixin can stand down at runtime; callers check instanceof, which injection makes always true")
 //? if >= 26.3 {
 @Mixin(FrontendGpuSurface.class)
 //?} else {

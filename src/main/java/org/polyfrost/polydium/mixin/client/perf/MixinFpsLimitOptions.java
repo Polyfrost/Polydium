@@ -31,8 +31,8 @@ public abstract class MixinFpsLimitOptions {
     private File optionsFile;
 
     @ModifyExpressionValue(method = "<init>", at = @At(value = "CONSTANT", args = "intValue=26"), slice = @Slice(
-        from = @At(value = "CONSTANT", args = "stringValue=options.framerateLimit"),
-        to = @At(value = "CONSTANT", args = "intValue=260")))
+            from = @At(value = "CONSTANT", args = "stringValue=options.framerateLimit"),
+            to = @At(value = "CONSTANT", args = "intValue=260")))
     private int polydium$sliderSteps(int original) {
         return PolydiumConstants.UNLIMITED_FRAMERATE_CUTOFF / 10;
     }
@@ -43,7 +43,7 @@ public abstract class MixinFpsLimitOptions {
     }
 
     @ModifyExpressionValue(method = "<init>", at = @At(value = "INVOKE", target = "Lcom/mojang/serialization/Codec;intRange(II)Lcom/mojang/serialization/Codec;", ordinal = 0), slice = @Slice(
-        from = @At(value = "CONSTANT", args = "stringValue=options.framerateLimit")))
+            from = @At(value = "CONSTANT", args = "stringValue=options.framerateLimit")))
     private Codec<Integer> polydium$storeVanillaLimit(Codec<Integer> original) {
         return original.xmap(value -> value, value -> Math.min(value, 260));
     }

@@ -4,7 +4,7 @@ package org.polyfrost.polydium.mixin.client.perf;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.font.FontManager;
-import org.polyfrost.polydium.client.perf.PreparedTextCache;
+import org.polyfrost.polydium.client.perf.PreparedTextCacheAccess;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
@@ -13,7 +13,7 @@ public abstract class MixinPreparedTextCacheManager {
     @ModifyReturnValue(method = {"createFont", "createFontFilterFishy"}, at = @At("RETURN"))
     private Font polydium$enablePreparedTextCache(Font font) {
         if (font.getClass() == Font.class) {
-            ((PreparedTextCache.Access) font).polydium$enablePreparedTextCache();
+            ((PreparedTextCacheAccess) font).polydium$enablePreparedTextCache();
         }
         return font;
     }

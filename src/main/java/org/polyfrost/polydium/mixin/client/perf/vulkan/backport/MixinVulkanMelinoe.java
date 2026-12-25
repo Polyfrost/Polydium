@@ -6,8 +6,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 
 @Pseudo
 @Mixin(targets = {
-    "me.melinoe.utils.ui.rendering.NVGRenderer",
-    "me.melinoe.utils.ui.rendering.NVGPIPRenderer$Companion"
+        "me.melinoe.utils.ui.rendering.NVGRenderer",
+        "me.melinoe.utils.ui.rendering.NVGPIPRenderer$Companion"
 }, remap = false)
 public class MixinVulkanMelinoe {
 }
