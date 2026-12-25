@@ -27,6 +27,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+// Applied first so other mods' wrappers stay outside ours: an acquire they skip must not be requested here
 @Mixin(value = Minecraft.class, priority = 900)
 public abstract class MixinMinecraftPresentThread {
 
