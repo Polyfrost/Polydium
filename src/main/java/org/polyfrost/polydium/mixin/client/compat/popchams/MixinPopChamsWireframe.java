@@ -21,10 +21,10 @@ import org.spongepowered.asm.mixin.injection.Slice;
 public abstract class MixinPopChamsWireframe {
     //? if >= 26.3 {
     @ModifyExpressionValue(
-        method = "<clinit>",
-        at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/pipeline/RenderPipeline$Builder;withLocation(Ljava/lang/String;)Lcom/mojang/blaze3d/pipeline/RenderPipeline$Builder;", ordinal = 0),
-        slice = @Slice(from = @At(value = "CONSTANT", args = "stringValue=wireframe_outline")),
-        remap = false, require = 0
+            method = "<clinit>",
+            at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/pipeline/RenderPipeline$Builder;withLocation(Ljava/lang/String;)Lcom/mojang/blaze3d/pipeline/RenderPipeline$Builder;", ordinal = 0),
+            slice = @Slice(from = @At(value = "CONSTANT", args = "stringValue=wireframe_outline")),
+            remap = false, require = 0
     )
     private static RenderPipeline.Builder polydium$addColorTarget(RenderPipeline.Builder builder) {
         return builder.withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT));
@@ -33,9 +33,9 @@ public abstract class MixinPopChamsWireframe {
 
     @AllowInjector.OriginalCall(reason = "The game throws when sorting anything but quads, and this render type draws lines")
     @WrapOperation(
-        method = "<clinit>",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/rendertype/RenderSetup$RenderSetupBuilder;sortOnUpload()Lnet/minecraft/client/renderer/rendertype/RenderSetup$RenderSetupBuilder;", ordinal = 1),
-        remap = false, require = 0
+            method = "<clinit>",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/rendertype/RenderSetup$RenderSetupBuilder;sortOnUpload()Lnet/minecraft/client/renderer/rendertype/RenderSetup$RenderSetupBuilder;", ordinal = 1),
+            remap = false, require = 0
     )
     private static RenderSetup.RenderSetupBuilder polydium$dontSortLines(RenderSetup.RenderSetupBuilder builder, Operation<RenderSetup.RenderSetupBuilder> original) {
         return builder;
