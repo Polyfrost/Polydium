@@ -11,8 +11,8 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 @Pseudo
 @Mixin(targets = {
-    "com.moulberry.flashback.playback.ReplayConfigurationPacketHandler",
-    "com.moulberry.flashback.playback.ReplayGamePacketHandler"
+        "com.moulberry.flashback.playback.ReplayConfigurationPacketHandler",
+        "com.moulberry.flashback.playback.ReplayGamePacketHandler"
 }, remap = false)
 public abstract class MixinReplayMissingTags {
     // method_11126 is the intermediary name, which Flashback's 1.21.11 jar uses

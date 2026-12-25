@@ -78,7 +78,7 @@ public abstract class MixinOcclusionDepthCapture {
     //?} else {
     /*@WrapOperation(method = "lambda$addMainPass$0", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;executeSolid(Lnet/minecraft/client/renderer/chunk/ChunkSectionsToRender;Lnet/minecraft/client/renderer/feature/FeatureRenderDispatcher$PreparedFrame;Lcom/mojang/renderpearl/api/commands/RenderPass;)V"))
     private void polydium$continueAfterCapture(LevelRenderer renderer, ChunkSectionsToRender sections, FeatureRenderDispatcher.PreparedFrame frame, RenderPass pass, Operation<Void> original, @Local LocalRef<RenderPass> mainPass) {
-        original.call(renderer, sections, frame, pass);
+    original.call(renderer, sections, frame, pass);
     *///?}
 
         RenderPass reopened = MainPassSwap.take();

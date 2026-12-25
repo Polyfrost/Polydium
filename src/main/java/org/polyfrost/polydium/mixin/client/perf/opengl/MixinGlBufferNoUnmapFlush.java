@@ -5,10 +5,12 @@ package org.polyfrost.polydium.mixin.client.perf.opengl;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.polyfrost.lint.annotations.AllowInjector;
 
 @Mixin(targets = {"com.mojang.renderpearl.backend.opengl.DirectStateAccess$Core", "com.mojang.renderpearl.backend.opengl.DirectStateAccess$Emulated"})
 public abstract class MixinGlBufferNoUnmapFlush {
 
+    @AllowInjector.CancellableInject(reason = "glFlushMappedNamedBufferRange spams GL errors on 26.2 (#10), so it must not reach the driver")
     @Inject(method = "flushMappedBufferRange", at = @At("HEAD"), cancellable = true)
     private void polydium$skipFlush(int handle, long offset, long length, int usage, CallbackInfo ci) {
         ci.cancel();

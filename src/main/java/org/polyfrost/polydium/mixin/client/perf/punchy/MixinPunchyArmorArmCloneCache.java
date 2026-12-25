@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.client.model.geom.ModelPart;
 import org.spongepowered.asm.mixin.Mixin;
+import org.polyfrost.lint.annotations.AllowInjector;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Unique;
 
@@ -16,6 +17,7 @@ public class MixinPunchyArmorArmCloneCache {
     @Unique
     private static final Map<ModelPart, ModelPart> polydium$clones = new WeakHashMap<>();
 
+    @AllowInjector.OriginalCall(reason = "Caches the whole result, so other mods' changes to it are in the cached value")
     @WrapMethod(method = "cloneModelPart", remap = false, require = 0)
     private static ModelPart polydium$cachedClone(ModelPart source, Operation<ModelPart> original) {
         if (source == null || !RenderSystem.isOnRenderThread()) return original.call(source);

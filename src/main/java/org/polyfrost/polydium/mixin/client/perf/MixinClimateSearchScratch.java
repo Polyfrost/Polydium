@@ -6,6 +6,7 @@ import net.minecraft.world.level.biome.Climate;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.polyfrost.lint.annotations.AllowInjector;
 
 @Mixin(targets = "net.minecraft.world.level.biome.Climate$RTree")
 public abstract class MixinClimateSearchScratch {
@@ -13,6 +14,7 @@ public abstract class MixinClimateSearchScratch {
     private static final ThreadLocal<long[]> polydium$target = ThreadLocal.withInitial(() -> new long[7]);
 
     // Skips original on purpose: toParameterArray is pure and its allocation is what this avoids
+    @AllowInjector.OriginalCall(reason = "Fills a reused scratch array; the call it replaces allocates a new one each time")
     @WrapOperation(method = "search", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/biome/Climate$TargetPoint;toParameterArray()[J"))
     private long[] polydium$scratchTarget(Climate.TargetPoint target, Operation<long[]> original) {
         long[] array = polydium$target.get();
