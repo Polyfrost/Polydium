@@ -63,6 +63,9 @@ public abstract class MixinHideReloadOverlay implements HiddenReloadOverlay {
     }
     *///?}
 
+    @Unique
+    private boolean polydium$hidden;
+
     @WrapMethod(method = /*? if >= 26.1 {*/"extractRenderState"/*?} else {*//*"render"*//*?}*/)
     private void polydium$skipReloadRender(/*? if >= 26.1 {*/GuiGraphicsExtractor/*?} else {*//*GuiGraphics*//*?}*/ graphics/*? if < 26.4 {*//*, int mouseX, int mouseY, float partialTick*//*?}*/, Operation<Void> original) {
         if (!PolydiumToggles.hideReloadOverlay || !this.fadeIn || !this.polydium$isShown()) {
@@ -73,6 +76,7 @@ public abstract class MixinHideReloadOverlay implements HiddenReloadOverlay {
             original.call(graphics/*? if < 26.4 {*//*, mouseX, mouseY, partialTick*//*?}*/);
             return;
         }
+        this.polydium$hidden = true;
         if (this.polydium$screen() != null) {
             this.polydium$screen()./*? if >= 26.1 {*/extractRenderStateWithTooltipAndSubtitles/*?} else if >= 1.21.10 {*//*renderWithTooltipAndSubtitles*//*?} else {*//*renderWithTooltip*//*?}*/(graphics/*? if < 26.4 {*//*, mouseX, mouseY, partialTick*//*?}*/);
         }
@@ -97,7 +101,7 @@ public abstract class MixinHideReloadOverlay implements HiddenReloadOverlay {
 
     @Override
     public boolean polydium$passesInput() {
-        return PolydiumToggles.hideReloadOverlay && this.fadeIn && this.fadeOutStart == -1L
+        return PolydiumToggles.hideReloadOverlay && this.polydium$hidden && this.fadeOutStart == -1L
                 && (this.minecraft.level != null || this.polydium$screen() != null);
     }
 

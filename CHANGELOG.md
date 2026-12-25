@@ -27,6 +27,7 @@
 - Fixed OptiGUI resource packs drawing server chests with the villager trade texture after right clicking a villager NPC
 - Fixed not being able to join singleplayer worlds with Krypton and e4mc installed together
 - Fixed Hide Reload Overlay doing nothing when Remove Reloading Screen (RRLS) is installed together with PolyPlus, which turns RRLS off
+- Fixed clicks and typed text reaching the screen behind PolyPlus's loading screen during a resource reload
 
 ## 1.5.0
 - Added support for Iris shader packs on Vulkan on Minecraft 1.21.11, 26.1 and 26.2 (needs Iris installed)
