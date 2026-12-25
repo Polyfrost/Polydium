@@ -4,7 +4,6 @@ package org.polyfrost.polydium.mixin.client.perf.sodiumextra;
 import java.util.List;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.TextureAtlas;
-import org.polyfrost.polydium.client.perf.FreezableSprite;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -19,7 +18,7 @@ public abstract class MixinFrozenSpriteAtlas {
     @Inject(method = "cycleAnimationFrames", at = @At("HEAD"))
     private void polydium$freezeUntilTicked(CallbackInfo ci) {
         for (SpriteContents.AnimationState state : this.animatedTexturesStates)
-            ((FreezableSprite) state).polydium$freeze();
+            state.polydium$freeze();
     }
 }
 //?}

@@ -11,7 +11,9 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** ETF mounts and unmounts "no state" around every model without one. On empty stacks that leaves everything as it was. */
+/**
+ * ETF mounts and unmounts "no state" around every model without one. On empty stacks that leaves everything as it was.
+ */
 @Pseudo
 @Mixin(targets = "traben.entity_texture_features.features.state.ETFState", remap = false)
 public abstract class MixinEtfIdleMount {

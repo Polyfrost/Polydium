@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 26.3 {
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
@@ -10,7 +12,7 @@ import org.spongepowered.asm.mixin.Unique;
 @Mixin(BaseGpuBuffer.class)
 public abstract class MixinWholeBufferSliceHolder implements GpuBuffer {
     @Unique
-    private GpuBufferSlice polydium$wholeSlice;
+    private @Nullable GpuBufferSlice polydium$wholeSlice;
 
     @Override
     public GpuBufferSlice slice() {

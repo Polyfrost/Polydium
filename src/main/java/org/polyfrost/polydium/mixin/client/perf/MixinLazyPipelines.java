@@ -49,8 +49,8 @@ public abstract class MixinLazyPipelines {
 
     //? if >= 26.4 {
     @WrapOperation(
-        method = "lambda$reload$1",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ShaderManager;compilePipelines(Lcom/mojang/blaze3d/pipeline/PipelineBuilder;Lcom/mojang/blaze3d/pipeline/ShaderSource;Ljava/util/List;Ljava/util/concurrent/Executor;Ljava/util/concurrent/Executor;)Ljava/util/concurrent/CompletableFuture;")
+            method = "lambda$reload$1",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ShaderManager;compilePipelines(Lcom/mojang/blaze3d/pipeline/PipelineBuilder;Lcom/mojang/blaze3d/pipeline/ShaderSource;Ljava/util/List;Ljava/util/concurrent/Executor;Ljava/util/concurrent/Executor;)Ljava/util/concurrent/CompletableFuture;")
     )
     private static CompletableFuture<List<CompiledRenderPipeline>> polydium$compileLazyPipelines(PipelineBuilder builder, ShaderSource source, List<PipelineCache.Key> required, Executor taskExecutor, Executor reloadExecutor, Operation<CompletableFuture<List<CompiledRenderPipeline>>> original) {
         CompletableFuture<List<CompiledRenderPipeline>> compiled = original.call(builder, source, required, taskExecutor, reloadExecutor);
@@ -59,10 +59,10 @@ public abstract class MixinLazyPipelines {
             return compiled;
         }
         List<CompletableFuture<CompiledRenderPipeline>> perKey = lazy.stream()
-            .map(key -> original.call(builder, source, List.of(key), taskExecutor, reloadExecutor)
-                .thenApply(List::getFirst)
-                .exceptionally(e -> null))
-            .toList();
+                .map(key -> original.call(builder, source, List.of(key), taskExecutor, reloadExecutor)
+                        .thenApply(List::getFirst)
+                        .exceptionally(e -> null))
+                .toList();
         CompletableFuture<Void> stashed = Util.sequence(perKey).thenAccept(pipelines -> LazyPipelines.stash(lazy, pipelines));
         return compiled.thenCombine(stashed, (result, ignored) -> result);
     }
