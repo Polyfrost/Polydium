@@ -257,7 +257,7 @@ public abstract class MixinAutoVulkan {
 
     @Inject(method = "saveReport(Ljava/io/File;Lnet/minecraft/CrashReport;)I", at = @At("HEAD"))
     private static void polydium$keepVulkanOnJavaCrash(CallbackInfoReturnable<Integer> cir, @Local(argsOnly = true) CrashReport crash) {
-        if (EarlyVulkan.renderCrash(crash.getException()))
+        if (!EarlyVulkan.vulkanStartPending() && EarlyVulkan.renderCrash(crash.getException()))
             return;
         Minecraft mc = Minecraft.getInstance();
         if (mc != null && mc.options != null)

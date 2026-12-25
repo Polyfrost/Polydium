@@ -49,6 +49,8 @@ public final class EarlyVulkan implements LanguageAdapter {
 
     private static final Pattern STACK_FRAME = Pattern.compile("^\\s+at (?:\\S*//)?([\\w.$]+)\\.([\\w$<>]+)\\(");
 
+    private static final String PENDING = "pending";
+
     private static Boolean vulkanAtStartup;
     public static boolean backendChanged;
     public static boolean openGlOnce;
@@ -257,7 +259,21 @@ public final class EarlyVulkan implements LanguageAdapter {
     }
 
     public static boolean vulkanStartUnfinished() {
-        return Files.exists(vulkanStartFile());
+        return Files.exists(vulkanStartFile()) && !vulkanStartPending();
+    }
+
+    // Vulkan is selected for this start, but nothing has used it yet, so it can't be what ends the start
+    public static boolean vulkanStartPending() {
+        try {
+            return PENDING.equals(Files.readString(vulkanStartFile()));
+        } catch (IOException e) {
+            return false;
+        }
+    }
+
+    public static void vulkanStartReached() {
+        if (vulkanStartPending())
+            markVulkanStart(true);
     }
 
     public static void markVulkanStart(boolean vulkan) {
@@ -266,10 +282,14 @@ public final class EarlyVulkan implements LanguageAdapter {
                 Files.deleteIfExists(vulkanStartFile());
                 return;
             }
-            Files.createDirectories(vulkanStartFile().getParent());
-            Files.writeString(vulkanStartFile(), "");
+            writeVulkanStart("");
         } catch (IOException ignored) {
         }
+    }
+
+    private static void writeVulkanStart(String state) throws IOException {
+        Files.createDirectories(vulkanStartFile().getParent());
+        Files.writeString(vulkanStartFile(), state);
     }
 
     private static Path vulkanWorkedFile() {
@@ -329,9 +349,12 @@ public final class EarlyVulkan implements LanguageAdapter {
                     setGraphicsApi("default");
                 }
             }
-            vulkanAtStartup = vulkan && !unclean;
+            vulkanAtStartup = vulkan && (!unclean || vulkanStartPending());
             if (vulkanAtStartup)
-                markVulkanStart(true);
+                try {
+                    writeVulkanStart(PENDING);
+                } catch (IOException ignored) {
+                }
         }
         return vulkanAtStartup;
     }
