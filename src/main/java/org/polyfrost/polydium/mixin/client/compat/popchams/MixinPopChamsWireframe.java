@@ -4,6 +4,7 @@ package org.polyfrost.polydium.mixin.client.compat.popchams;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
+import org.polyfrost.lint.annotations.AllowInjector;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
@@ -30,6 +31,7 @@ public abstract class MixinPopChamsWireframe {
     }
     //?}
 
+    @AllowInjector.OriginalCall(reason = "The game throws when sorting anything but quads, and this render type draws lines")
     @WrapOperation(
         method = "<clinit>",
         at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/rendertype/RenderSetup$RenderSetupBuilder;sortOnUpload()Lnet/minecraft/client/renderer/rendertype/RenderSetup$RenderSetupBuilder;", ordinal = 1),
