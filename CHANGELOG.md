@@ -45,7 +45,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed not being able to join singleplayer worlds with Krypton and e4mc installed together
 - Fixed AsyncParticles versions older than 21.11.2.6 (1.21.11) and 26.1.2.8 (26.1) not being marked as incompatible
 - Fixed changes by other mods being skipped in some methods that Polydium replaces
-- Fixed a crash when a player pops a totem with Totem Pop Chams on Minecraft 26.2 and newer
+- Fixed a crash when a player pops a totem with Totem Pop Chams on Minecraft 26.3 and newer
 
 ## [1.5.0] - 2026-12-22
 
