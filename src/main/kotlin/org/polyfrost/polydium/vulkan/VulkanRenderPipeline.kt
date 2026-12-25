@@ -42,13 +42,15 @@ class VulkanRenderPipeline(
     val info: RenderPipeline, val depth: DepthStencilState?, private val device: VulkanDevice, val withDepthPipeline: Long, @get:JvmName("pipelineLayout") val pipelineLayout: Long, @get:JvmName("layout") val layout: VulkanBindGroupLayout,
     private val vertexModule: Long, private val fragmentModule: Long, private val inputTypes: Map<String, Int> = mapOf()
 ) : CompiledRenderPipeline, Destroyable {
+    // Iris changes what the pipeline returns while it draws the level
+    private val vertexFormat: VertexFormat = info.vertexFormat
     private var lazyWithoutDepth = 0L
 
     // built on first use: few passes have no depth attachment, but mods written against GL may use any pipeline in one
     val withoutDepthPipeline: Long
         get() {
             if (this.lazyWithoutDepth == 0L && this.isValid()) {
-                this.lazyWithoutDepth = createPipeline(this.device, this.pipelineLayout, this.info, this.depth, this.vertexModule, this.fragmentModule, this.inputTypes, VK12.VK_FORMAT_UNDEFINED)
+                this.lazyWithoutDepth = createPipeline(this.device, this.pipelineLayout, this.info, this.vertexFormat, this.depth, this.vertexModule, this.fragmentModule, this.inputTypes, VK12.VK_FORMAT_UNDEFINED)
             }
             return this.lazyWithoutDepth
         }
@@ -153,12 +155,12 @@ class VulkanRenderPipeline(
                 stack.close()
             }
 
-            val withDepthPipeline = createPipeline(device, pipelineLayout, pipeline, depth, vertexModule, fragmentModule, inputTypes, VK12.VK_FORMAT_D32_SFLOAT)
+            val withDepthPipeline = createPipeline(device, pipelineLayout, pipeline, pipeline.vertexFormat, depth, vertexModule, fragmentModule, inputTypes, VK12.VK_FORMAT_D32_SFLOAT)
             return VulkanRenderPipeline(pipeline, depth, device, withDepthPipeline, pipelineLayout, layout, vertexModule, fragmentModule, inputTypes)
         }
 
         private fun createPipeline(
-            device: VulkanDevice, pipelineLayout: Long, pipeline: RenderPipeline, depth: DepthStencilState?,
+            device: VulkanDevice, pipelineLayout: Long, pipeline: RenderPipeline, vertexFormat: VertexFormat, depth: DepthStencilState?,
             vertexModule: Long, fragmentModule: Long, inputTypes: Map<String, Int>, depthFormat: Int
         ): Long {
             val stack = MemoryStack.stackPush()
@@ -172,7 +174,6 @@ class VulkanRenderPipeline(
                     .module(fragmentModule)
                     .pName(nameMain)
                 ((shaderStages.put(vertexStage)).put(fragmentStage)).flip()
-                val vertexFormat = pipeline.vertexFormat
                 val vertexAttributeDescriptions = VkVertexInputAttributeDescription.calloc(
                     vertexFormat.elements.size, stack
                 )
