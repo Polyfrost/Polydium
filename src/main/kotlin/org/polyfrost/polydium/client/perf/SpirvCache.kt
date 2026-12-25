@@ -41,6 +41,7 @@ object SpirvCache {
     private const val HEADER_SIZE = 8
     private const val SPIRV_MAGIC = 0x07230203
     private const val MIN_SPIRV_SIZE = 20
+    private val MOVE_LOCK = Any()
 
     private var warnedWrite = false
 
@@ -126,7 +127,9 @@ object SpirvCache {
             val temporary = Files.createTempFile(directory, "spv", ".tmp")
             try {
                 Files.write(temporary, bytes)
-                Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING)
+                synchronized(MOVE_LOCK) {
+                    Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING)
+                }
             } finally {
                 Files.deleteIfExists(temporary)
             }
