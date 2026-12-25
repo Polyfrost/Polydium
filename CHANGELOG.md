@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Faster ambient particle biome lookups on Minecraft 1.21.1
 - Faster resource reloads on Minecraft 26.3: shaders for video settings that are off are now compiled when they are first needed
 - Faster resource reloads on Vulkan on Minecraft 1.21.11 and 26.1
+- Vulkan no longer runs on the CPU when there is no supported GPU on Minecraft 1.21.11 to 26.3: the game falls back to OpenGL instead, like on 26.4
 
 ## [1.5.1] - 2026-12-26
 
