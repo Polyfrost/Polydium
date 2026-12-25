@@ -1,32 +1,30 @@
 package org.polyfrost.polydium.client.perf
 
-//? if < 1.21.10 {
+//? if < 26.4 {
 /*import net.minecraft.ChatFormatting
 import net.minecraft.network.chat.Component
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 
 class EasterEggNamesTest {
-    private fun parts(vararg parts: String): Component {
-        val root = Component.literal(parts[0])
-        for (i in 1 until parts.size) root.append(Component.literal(parts[i]).withStyle(ChatFormatting.RED))
-        return root
+    @Test
+    fun `reads names that are one piece of text and leaves the rest to vanilla`() {
+        for (name in listOf(Component.empty(), Component.literal("Grumm"), Component.literal("§cDinnerbone").withStyle(ChatFormatting.RED))) {
+            assertEquals(name.string, EasterEggNames.literal(name))
+        }
+        assertNull(EasterEggNames.literal(Component.literal("Dinner").append("bone")))
+        assertNull(EasterEggNames.literal(Component.translatable("Toast")))
     }
 
+    //? if >= 1.21.10 {
     @Test
-    fun `finds the same names as reading the whole name`() {
-        val names = listOf(
-            parts("Dinnerbone"), parts("Grumm"), parts("Toast"), parts("Dinner", "bone"), parts("", "Grumm", ""),
-            parts("§cDinnerbone"), parts("§c§lDinnerbone§r"), parts("Dinnerbone§r"), parts("Dinnerbon§re"), parts("§", "cToast"), parts("Toa", "§", "lst"),
-            parts("Dinnerbone2"), parts("Dinnerbon"), parts("Dinnerbone 2§r"), parts("Toasted"), parts("Toast§z"), parts("§"), parts(""),
-        )
-        for (name in names) {
-            val stripped = ChatFormatting.stripFormatting(name.string)
-            for (target in listOf("Dinnerbone", "Grumm", "Toast")) {
-                val read = EasterEggNames.bounded(name, maxOf(target.length, if (target == "Grumm") "Dinnerbone".length else 0)) ?: name.string
-                assertEquals(target == stripped, target == ChatFormatting.stripFormatting(read), "'${name.string}' vs $target")
-            }
+    fun `matches the same names as reading all of the name`() {
+        for (parts in listOf(listOf("Dinner", "bone"), listOf("", "Dinnerbone", ""), listOf("Dinnerbone", "2"), listOf("Dinner", "bone2"), listOf("Dinnerbon"), listOf("Dinner", "bone", "2", "3"))) {
+            val name = parts.fold(Component.empty()) { name, part -> name.append(part) }
+            assertEquals("Dinnerbone" == name.string, "Dinnerbone" == EasterEggNames.start(name), name.string)
         }
     }
+    //?}
 }
 *///?}

@@ -12,9 +12,9 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(RabbitRenderer.class)
 public abstract class MixinEasterEggNameRabbit {
     @WrapOperation(method = "getTextureLocation(Lnet/minecraft/world/entity/animal/Rabbit;)Lnet/minecraft/resources/ResourceLocation;", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/chat/Component;getString()Ljava/lang/String;"))
-    private String polydium$inline$boundedName(Component name, Operation<String> original) {
-        String start = EasterEggNames.bounded(name, "Toast".length());
-        return start != null ? start : original.call(name);
+    private String polydium$inline$literalName(Component name, Operation<String> original) {
+        String text = EasterEggNames.literal(name);
+        return text != null ? text : original.call(name);
     }
 }
 *///?}

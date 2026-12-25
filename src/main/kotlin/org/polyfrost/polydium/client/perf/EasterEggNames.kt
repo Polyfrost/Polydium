@@ -1,13 +1,36 @@
 package org.polyfrost.polydium.client.perf
 
-//? if < 1.21.10 {
+//? if < 26.4 {
 /*import net.minecraft.network.chat.Component
+import net.minecraft.network.chat.contents.PlainTextContents
+//? if >= 1.21.10 {
+import java.util.Optional
+import net.minecraft.network.chat.FormattedText
+//?}
 
 object EasterEggNames {
-    // color codes don't count toward the compared name, so a name with one near the start still needs all of its text
-    @JvmStatic fun bounded(name: Component, longestMatch: Int): String? {
-        val start = name.getString(longestMatch + 1)
-        return if (start.indexOf('§') < 0) start else null
+    // most names are one piece of text, which can be compared without building a new string
+    @JvmStatic fun literal(name: Component): String? {
+        val contents = name.contents
+        return if (contents is PlainTextContents && name.siblings.isEmpty()) contents.text() else null
     }
+
+    //? if >= 1.21.10 {
+    private const val LONGEST = "Dinnerbone".length
+
+    // stops at the first part that makes the name too long to match; 26.4's getString(limit) also copies a piece of that part
+    @JvmStatic fun start(name: Component): String {
+        val literal = literal(name)
+        if (literal != null) {
+            return literal
+        }
+        val text = StringBuilder()
+        name.visit { part ->
+            text.append(part)
+            if (text.length > LONGEST) FormattedText.STOP_ITERATION else Optional.empty()
+        }
+        return text.toString()
+    }
+    //?}
 }
 *///?}
