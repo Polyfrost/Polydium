@@ -199,6 +199,7 @@ object VulkanPrompt {
         return !backportBlocked()
     }
 
+    @Suppress("FunctionOnlyReturningConstant") // depends on the installed mods on older versions
     @JvmStatic private fun backportBlocked(): Boolean {
         //? if < 26.2 {
         /*return Mods.VULKANMOD || PolydiumMixinPlugin.SODIUM_BLOCKS_VULKAN || PolydiumMixinPlugin.standsDown("VulkanBackendList") || PolydiumMixinPlugin.isDisabled("VulkanBackendList")
