@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Faster checks for the Dinnerbone, Grumm, jeb_, and Toast names on Minecraft 26.3 and older, most of all on 1.21.1
+- Faster ambient particle biome lookups on Minecraft 1.21.1
 
 ## [1.5.1] - 2026-12-26
 
