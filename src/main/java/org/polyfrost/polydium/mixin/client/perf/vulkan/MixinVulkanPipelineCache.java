@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan;
 
+import org.polyfrost.lint.annotations.AllowInjector;
+
 //? if >= 26.2 {
 //? if >= 26.3 {
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
@@ -19,6 +21,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+@AllowInjector.DuckInterface(reason = "Mixin can stand down at runtime; callers check instanceof, which injection makes always true")
 @Mixin(VulkanDevice.class)
 public abstract class MixinVulkanPipelineCache implements VulkanPipelineCache.Holder {
     @Shadow

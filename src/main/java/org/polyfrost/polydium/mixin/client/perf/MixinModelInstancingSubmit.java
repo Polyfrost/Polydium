@@ -2,7 +2,9 @@ package org.polyfrost.polydium.mixin.client.perf;
 
 //? if >= 26.2 {
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import org.jspecify.annotations.Nullable;
 import org.polyfrost.polydium.client.perf.ModelInstancing;
+import org.polyfrost.polydium.client.perf.ModelInstancingLayer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -10,9 +12,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ModelFeatureRenderer.Submit.class)
-public abstract class MixinModelInstancingSubmit implements ModelInstancing.Layer {
+public abstract class MixinModelInstancingSubmit implements ModelInstancingLayer {
     @Unique
-    private ModelInstancing.Mob polydium$mob;
+    private ModelInstancing.@Nullable Mob polydium$mob;
     @Unique
     private int polydium$mobSerial;
 

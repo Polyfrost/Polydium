@@ -1,7 +1,5 @@
 package org.polyfrost.polydium.mixin.client.perf.sodium;
 
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Unique;
@@ -20,12 +18,11 @@ public abstract class MixinSodiumPerFrameChecksEstimator {
         this.polydium$hasNewData = true;
     }
 
-    @WrapMethod(method = "updateModels")
-    private void polydium$skipIdleUpdate(Operation<Void> original) {
+    @Inject(method = "updateModels", at = @At("HEAD"), cancellable = true)
+    private void polydium$skipIdleUpdate(CallbackInfo ci) {
         if (!this.polydium$hasNewData) {
-            return;
+            ci.cancel();
         }
         this.polydium$hasNewData = false;
-        original.call();
     }
 }

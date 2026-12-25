@@ -13,6 +13,7 @@ import java.util.function.Predicate;
 
 @Mixin(SubmitNodeStorage.class)
 public class MixinSubmitCollectionReuse {
+    @SuppressWarnings("ReturnValueIgnored") // called only for its side effect or to check that it exists
     @WrapOperation(
         method = /*? if >= 26.2 {*/"drainPhases"/*?} else {*//*"endFrame"*//*?}*/,
         at = @At(value = "INVOKE", target = "Lit/unimi/dsi/fastutil/objects/ObjectCollection;removeIf(Ljava/util/function/Predicate;)Z")
