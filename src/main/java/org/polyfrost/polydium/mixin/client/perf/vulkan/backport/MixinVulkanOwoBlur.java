@@ -1,5 +1,6 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan.backport;
 
+import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
@@ -15,6 +16,7 @@ import org.polyfrost.polydium.vulkan.VulkanActive;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.polyfrost.lint.annotations.AllowInjector;
 
 @Mixin(value = GuiRenderer.class, priority = 1500)
 public class MixinVulkanOwoBlur {
@@ -23,10 +25,11 @@ public class MixinVulkanOwoBlur {
     @Final
     private List<?> draws;
 
+    @AllowInjector.OriginalCall(reason = "Splits owo's draw range around blur draws, so each part is drawn by its own call")
     @WrapMethod(method = "executeDrawRange")
     private void polydium$splitAtBlur(
-        Supplier<String> label, RenderTarget mainRenderTarget, GpuBufferSlice fogBuffer, GpuBufferSlice dynamicTransforms, GpuBuffer indexBuffer,
-        VertexFormat.IndexType indexType, int startIndex, int endIndex, Operation<Void> original
+            Supplier<String> label, RenderTarget mainRenderTarget, GpuBufferSlice fogBuffer, GpuBufferSlice dynamicTransforms, GpuBuffer indexBuffer,
+            VertexFormat.IndexType indexType, int startIndex, int endIndex, Operation<Void> original
     ) {
         if (!VulkanActive.active) {
             original.call(label, mainRenderTarget, fogBuffer, dynamicTransforms, indexBuffer, indexType, startIndex, endIndex);
@@ -41,9 +44,11 @@ public class MixinVulkanOwoBlur {
                 original.call(label, mainRenderTarget, fogBuffer, dynamicTransforms, indexBuffer, indexType, segStart, i);
             }
 
-            RenderSystem.getDevice().createCommandEncoder().copyTextureToTexture(
-                mainRenderTarget.getColorTexture(), OwoVulkan.blurInput().getColorTexture(), 0, 0, 0, 0, 0, mainRenderTarget.width, mainRenderTarget.height
-            );
+            GpuTexture color = mainRenderTarget.getColorTexture();
+            GpuTexture blurred = OwoVulkan.blurInput().getColorTexture();
+            if (color != null && blurred != null) {
+                RenderSystem.getDevice().createCommandEncoder().copyTextureToTexture(color, blurred, 0, 0, 0, 0, 0, mainRenderTarget.width, mainRenderTarget.height);
+            }
             original.call(label, mainRenderTarget, fogBuffer, dynamicTransforms, indexBuffer, indexType, i, i + 1);
             segStart = i + 1;
         }

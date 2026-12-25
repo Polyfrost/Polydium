@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 26.3 {
 import com.mojang.renderpearl.frontend.FrontendRenderPipeline;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
@@ -16,10 +18,10 @@ public abstract class MixinFrontendRenderPipelineUniforms implements PipelineUni
     private Object2IntMap<String> uniformIndices;
 
     @Unique
-    private String[] polydium$names;
+    private String @Nullable [] polydium$names;
 
     @Unique
-    private int[] polydium$slots;
+    private int @Nullable [] polydium$slots;
 
     @Unique
     private long polydium$validatedPass;
@@ -34,6 +36,7 @@ public abstract class MixinFrontendRenderPipelineUniforms implements PipelineUni
         this.polydium$validatedPass = pass;
     }
 
+    @SuppressWarnings("NullAway") // polydium$flatten fills both arrays
     @Override
     public String[] polydium$uniformNames() {
         if (this.polydium$names == null) {
@@ -42,6 +45,7 @@ public abstract class MixinFrontendRenderPipelineUniforms implements PipelineUni
         return this.polydium$names;
     }
 
+    @SuppressWarnings("NullAway") // polydium$flatten fills both arrays
     @Override
     public int[] polydium$uniformSlots() {
         if (this.polydium$names == null) {

@@ -22,7 +22,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Pseudo
 @Mixin(targets = "net.caffeinemc.mods.sodium.client.render.chunk.compile.ChunkBuildBuffers", remap = false)
 public abstract class MixinSodiumNearestPlaneOrder {
-    @Shadow @Final private ChunkVertexType vertexType;
+    @Shadow
+    @Final
+    private ChunkVertexType vertexType;
 
     @Inject(method = "createMesh", at = @At("HEAD"))
     private void polydium$nearestPlaneFirst(TerrainRenderPass pass, int visibleSlices, boolean forceUnassigned, boolean sliceReordering, CallbackInfoReturnable<BuiltSectionMeshParts> cir) {

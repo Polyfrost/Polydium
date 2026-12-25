@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 26.2 {
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -63,7 +65,7 @@ public abstract class MixinMinecraftPresentThread {
     private boolean polydium$imageAcquiredEarly;
 
     @Unique
-    private SurfaceException polydium$earlyAcquireFailure;
+    private @Nullable SurfaceException polydium$earlyAcquireFailure;
 
     @Unique
     private boolean polydium$frameAcquiredEarly;
@@ -141,18 +143,20 @@ public abstract class MixinMinecraftPresentThread {
         if (minimized)
             BackgroundDestroyer.windowChanging();
         if (hidden && Platform.get() == Platform.WINDOWS && this.window.isExclusiveFullscreen())
+            ((PresentThread.SwapchainRelease) this.windowSurface).polydium$releaseSwapchain();
+        if (hidden)
+            return true;
         //?} else {
         /*boolean minimized = this.window.isMinimized();
         boolean hidden = minimized && !this.polydium$frameAcquiredEarly;
         if (minimized)
             BackgroundDestroyer.windowChanging();
-        if (hidden && Platform.get() == Platform.WINDOWS && GLFW.glfwGetWindowMonitor(this.window.handle()) != 0L)
-        *///?}
+        if (hidden && Platform.get() == Platform.WINDOWS && GLFW.glfwGetWindowMonitor(this.window.handle()) != 0L) {
             ((PresentThread.SwapchainRelease) this.windowSurface).polydium$releaseSwapchain();
-        //? if >= 26.3 {
-        if (hidden)
+            this.surfaceIsInvalid = true;
             return true;
-        //?}
+        }
+        *///?}
         return invalid || this.polydium$acquireDeferred;
     }
 
@@ -253,7 +257,7 @@ public abstract class MixinMinecraftPresentThread {
     @Unique
     private void polydium$configureAndAcquire() {
         //? if >= 26.3 {
-        if ((this.windowSurfaceNeedsReconfiguring || this.windowSurface.isSuboptimal() && !this.surfaceIsInvalid) && !this.window.isIconified()) {
+        if ((this.windowSurfaceNeedsReconfiguring || (this.windowSurface.isSuboptimal() && !this.surfaceIsInvalid)) && !this.window.isIconified()) {
             Window.FramebufferSize framebufferSize = this.window.queryFramebufferSize();
             GpuSurface.PresentMode presentMode = GpuSurface.PresentMode.getSupportedVsyncMode(this.windowSurface.supportedPresentModes(), this.options.enableVsync().get());
             GpuSurface.Configuration config = new GpuSurface.Configuration(framebufferSize.width(), framebufferSize.height(), presentMode);
@@ -271,7 +275,7 @@ public abstract class MixinMinecraftPresentThread {
         if (this.surfaceIsInvalid || this.window.isIconified())
             return;
         //?} else {
-        /*if (this.windowSurfaceNeedsReconfiguring || this.windowSurface.isSuboptimal() && !this.surfaceIsInvalid) {
+        /*if (this.windowSurfaceNeedsReconfiguring || (this.windowSurface.isSuboptimal() && !this.surfaceIsInvalid)) {
             int[] width = new int[1];
             int[] height = new int[1];
 

@@ -17,16 +17,16 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/vertices/MixinBuffe
  
  /**
   * Dynamically and transparently extends the vanilla vertex formats with additional data
-@@ -103,7 +103,7 @@ public abstract class MixinBufferBuilder implements VertexConsumer, BlockSensiti
+@@ -111,7 +111,7 @@ public abstract class MixinBufferBuilder implements VertexConsumer, BlockSensiti
  			iris$isTerrain = true;
  			injectNormalAndUV1 = false;
  			return IrisVertexFormats.TERRAIN;
 -		} else if (format == DefaultVertexFormat.ENTITY || format == IrisVertexFormats.ENTITY) {
 +		} else if (format == DefaultVertexFormat.NEW_ENTITY || format == IrisVertexFormats.ENTITY) {
- 			extending = true;
+ 			iris$startExtending();
  			iris$isTerrain = false;
  			injectNormalAndUV1 = false;
-@@ -127,22 +127,22 @@ public abstract class MixinBufferBuilder implements VertexConsumer, BlockSensiti
+@@ -135,22 +135,22 @@ public abstract class MixinBufferBuilder implements VertexConsumer, BlockSensiti
  	private void injectMidBlock(float x, float y, float z, CallbackInfoReturnable<VertexConsumer> cir) {
  		if ((this.elementsToFill & IrisVertexFormats.MID_BLOCK_ELEMENT.mask()) != 0) {
  			long midBlockOffset = this.beginElement(IrisVertexFormats.MID_BLOCK_ELEMENT);
@@ -56,7 +56,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/vertices/MixinBuffe
  		}
  	}
  
-@@ -229,14 +229,14 @@ public abstract class MixinBufferBuilder implements VertexConsumer, BlockSensiti
+@@ -237,14 +237,14 @@ public abstract class MixinBufferBuilder implements VertexConsumer, BlockSensiti
  
  			for (int vertex = 0; vertex < vertexAmount; vertex++) {
  				long newPointer = ((MojangBufferAccessor) buffer).getPointer() + vertexOffsets[vertex];
@@ -75,7 +75,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/vertices/MixinBuffe
  			}
  		} else {
  			// TODO: Temporary fix for EMI item batching
-@@ -251,12 +251,12 @@ public abstract class MixinBufferBuilder implements VertexConsumer, BlockSensiti
+@@ -259,12 +259,12 @@ public abstract class MixinBufferBuilder implements VertexConsumer, BlockSensiti
  			for (int vertex = 0; vertex < vertexAmount; vertex++) {
  				long newPointer = ((MojangBufferAccessor) buffer).getPointer() + vertexOffsets[vertex];
  

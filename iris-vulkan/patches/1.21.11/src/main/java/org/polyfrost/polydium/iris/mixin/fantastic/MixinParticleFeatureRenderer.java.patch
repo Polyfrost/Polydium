@@ -2,7 +2,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/fantastic/MixinPart
 new file mode 100644
 --- /dev/null
 +++ b/src/main/java/org/polyfrost/polydium/iris/mixin/fantastic/MixinParticleFeatureRenderer.java
-@@ -0,0 +1,74 @@
+@@ -0,0 +1,78 @@
 +package org.polyfrost.polydium.iris.mixin.fantastic;
 +
 +import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -52,6 +52,10 @@ new file mode 100644
 +		RenderTarget renderTarget = minecraft.getMainRenderTarget();
 +		RenderTarget renderTarget2 = phase == ParticleRenderingPhase.OPAQUE ? null : minecraft.levelRenderer.getParticlesTarget();
 +		GpuDevice gpuDevice = RenderSystem.getDevice();
++
++		if (particleGroupRenderer instanceof PhasedParticleEngine phased) {
++			phased.setParticleRenderingPhase(phase);
++		}
 +
 +		QuadParticleRenderState.PreparedBuffers preparedBuffers = original.call(particleGroupRenderer, particleBufferCache);
 +

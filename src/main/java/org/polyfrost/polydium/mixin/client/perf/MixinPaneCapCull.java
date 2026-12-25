@@ -1,5 +1,6 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
 //? if >= 1.21.1 {
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -35,7 +36,7 @@ public abstract class MixinPaneCapCull {
             /*at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/block/model/BlockElementFace;cullForDirection()Lnet/minecraft/core/Direction;")
             *///?}
     )
-    private /*? if >= 1.21.4 {*/static /*?}*/Direction polydium$capCullFace(Direction cullFace, @Local /*? if >= 26.1 {*/CuboidModelElement/*?} else {*//*BlockElement*//*?}*/ element, @Local Direction facing) {
+    private /*? if >= 1.21.4 {*/static /*?}*/@Nullable Direction polydium$capCullFace(@Nullable Direction cullFace, @Local /*? if >= 26.1 {*/CuboidModelElement/*?} else {*//*BlockElement*//*?}*/ element, @Local Direction facing) {
         //? if >= 1.21.5 {
         if (cullFace != null || element.rotation() != null) {
             return cullFace;

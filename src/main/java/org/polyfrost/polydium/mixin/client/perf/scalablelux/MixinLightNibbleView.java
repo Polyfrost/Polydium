@@ -38,6 +38,7 @@ public abstract class MixinLightNibbleView {
         }
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @Inject(method = "updateVisible", at = @At("HEAD"), require = 0)
     private void polydium$unshare(CallbackInfoReturnable<Boolean> cir) {
         if (!this.isDirty())

@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan.backport;
 
+import org.jspecify.annotations.Nullable;
+
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.Minecraft;
@@ -31,7 +33,7 @@ public abstract class MixinMinecraftPresentThreadBackport {
     private boolean polydium$imageAcquiredEarly;
 
     @Unique
-    private SurfaceException polydium$earlyAcquireFailure;
+    private @Nullable SurfaceException polydium$earlyAcquireFailure;
 
     @WrapOperation(method = "presentTexture", at = @At(value = "INVOKE", target = "Lorg/polyfrost/polydium/vulkan/compat/GpuSurface;configure(Lorg/polyfrost/polydium/vulkan/compat/GpuSurface$Configuration;)V"))
     private void polydium$dropEarlyBeforeConfigure(GpuSurface surface, GpuSurface.Configuration config, Operation<Void> original) {
@@ -120,7 +122,7 @@ public abstract class MixinMinecraftPresentThreadBackport {
 
     @WrapOperation(method = "presentFrame", at = @At(value = "INVOKE", target = "Lorg/polyfrost/polydium/vulkan/compat/GpuSurface;isAcquired()Z"))
     private boolean polydium$keepPresentCallSite(GpuSurface surface, Operation<Boolean> original) {
-        return PresentThread.isHandedOff() || !this.polydium$imageAcquiredEarly && original.call(surface);
+        return PresentThread.isHandedOff() || (!this.polydium$imageAcquiredEarly && original.call(surface));
     }
 
     @WrapOperation(method = "presentFrame", at = @At(value = "INVOKE", target = "Lorg/polyfrost/polydium/vulkan/compat/GpuSurface;present()V"))

@@ -5,6 +5,7 @@ import org.polyfrost.polydium.mixin.PolydiumMixinPlugin;
 
 import java.util.List;
 
+@SuppressWarnings("PreferKotlin") // cancels Sodium mixins while Mixin reads their configs
 public final class SodiumEntityCullSwap implements MixinCanceller {
     private static final String SODIUM_MIXIN = "net.caffeinemc.mods.sodium.mixin.features.render.entity.cull.EntityRendererMixin";
 
