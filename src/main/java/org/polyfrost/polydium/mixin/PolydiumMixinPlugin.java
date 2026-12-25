@@ -622,6 +622,9 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
         if (mixinClassName.endsWith(".MixinFlashbackEmptyScissor") && !Mods.loadedBefore("flashback", "0.43.7"))
             return false;
 
+        if (mixinClassName.contains(".compat.popchams.") && !Mods.loaded("walksypopchams"))
+            return false;
+
         if (mixinClassName.contains(".compat.remembermytxt.") && !Mods.loaded("remember-my-txt"))
             return false;
 
