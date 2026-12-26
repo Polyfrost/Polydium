@@ -414,10 +414,15 @@ class VulkanBackend : GpuBackend {
                     throw BackendCreationException("No Vulkan capable devices")
                 }
 
+                val allowCpuDevices = System.getProperty("renderpearl.vulkan.allowcpudevice") != null
                 for (i in 0 until numDevices) {
                     if (pPhysicalDevices.get(i) != 0L) {
                         val currentDevice = VkPhysicalDevice(pPhysicalDevices.get(i), instance.vkInstance())
                         LOGGER.info("Found Vulkan device: {}", getDeviceName(currentDevice))
+                        if (!allowCpuDevices && deviceType(currentDevice) == VK12.VK_PHYSICAL_DEVICE_TYPE_CPU) {
+                            LOGGER.info("Skipping CPU device: {}", getDeviceName(currentDevice))
+                            continue
+                        }
                         if (firstDevice == null) {
                             firstDevice = currentDevice
                         }
@@ -521,14 +526,16 @@ class VulkanBackend : GpuBackend {
             }
         }
 
-        private fun isDeviceDiscrete(vkPhysicalDevice: VkPhysicalDevice): Boolean {
+        private fun isDeviceDiscrete(vkPhysicalDevice: VkPhysicalDevice): Boolean = deviceType(vkPhysicalDevice) == VK12.VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU
+
+        private fun deviceType(vkPhysicalDevice: VkPhysicalDevice): Int {
             val stack = MemoryStack.stackPush()
 
-            val var3: Boolean
+            val var3: Int
             try {
                 val deviceProperties = VkPhysicalDeviceProperties2.calloc(stack).`sType$Default`()
                 VK12.vkGetPhysicalDeviceProperties2(vkPhysicalDevice, deviceProperties)
-                var3 = deviceProperties.properties().deviceType() == 2
+                var3 = deviceProperties.properties().deviceType()
             } finally {
                 stack.close()
             }
