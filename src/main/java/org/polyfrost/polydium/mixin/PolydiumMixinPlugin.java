@@ -1451,7 +1451,8 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
                 body.add(new InsnNode(Opcodes.RETURN));
             }
             case "glFenceSync(II)Ljava/lang/Long;" -> {
-                body.add(new MethodInsnNode(Opcodes.INVOKESTATIC, UC_VULKAN, "fenceCreate", "()Ljava/lang/Long;"));
+                body.add(new MethodInsnNode(Opcodes.INVOKESTATIC, UC_VULKAN, "fenceCreate", "()J"));
+                body.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "java/lang/Long", "valueOf", "(J)Ljava/lang/Long;"));
                 body.add(new InsnNode(Opcodes.ARETURN));
             }
             case "glClientWaitSync(JIJ)I" -> {
