@@ -10,7 +10,7 @@ import net.minecraft.client.renderer.rendertype.RenderType
 ^///?}
 
 object NametagBuffers : MultiBufferSource {
-    private lateinit var buffers: MultiBufferSource
+    private var buffers: MultiBufferSource? = null
     //? if >= 1.21.11
     private var backgroundNext = false
 
@@ -27,11 +27,11 @@ object NametagBuffers : MultiBufferSource {
             backgroundNext = false
             return getBackgroundBuffer(type)
         }
-        return buffers.getBuffer(type)
+        return checkNotNull(buffers).getBuffer(type)
         //?} else
-        //return buffers.getBuffer(type.`polydium$forLetters`())
+        //return checkNotNull(buffers).getBuffer(type.`polydium$forLetters`())
     }
 
-    fun getBackgroundBuffer(type: RenderType): VertexConsumer = buffers.getBuffer(type.`polydium$forBackground`())
+    fun getBackgroundBuffer(type: RenderType): VertexConsumer = checkNotNull(buffers).getBuffer(type.`polydium$forBackground`())
 }
 *///?}
