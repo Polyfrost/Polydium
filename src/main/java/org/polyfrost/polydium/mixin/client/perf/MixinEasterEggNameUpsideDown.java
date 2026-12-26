@@ -17,13 +17,18 @@ public abstract class MixinEasterEggNameUpsideDown {
     @AllowInjector.OriginalCall(reason = "Reads only as much of the same name as the check compares, like 26.4")
     @WrapOperation(method = "isEntityUpsideDown", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/chat/Component;getString()Ljava/lang/String;"))
     private String polydium$boundedName(Component name, Operation<String> original) {
-        return EasterEggNames.start(name);
+        return EasterEggNames.start(name, "Dinnerbone".length());
     }
     //?} else {
     /^@WrapOperation(method = "isEntityUpsideDown", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/chat/Component;getString()Ljava/lang/String;"))
     private static String polydium$inline$literalName(Component name, Operation<String> original) {
         String text = EasterEggNames.literal(name);
         return text != null ? text : original.call(name);
+    }
+
+    @WrapOperation(method = "isEntityUpsideDown", at = @At(value = "INVOKE", target = "Lnet/minecraft/ChatFormatting;stripFormatting(Ljava/lang/String;)Ljava/lang/String;"))
+    private static String polydium$inline$skipPlainStrip(String name, Operation<String> original) {
+        return name.indexOf('§') < 0 ? name : original.call(name);
     }
     ^///?}
 }

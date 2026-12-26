@@ -16,5 +16,10 @@ public abstract class MixinEasterEggNameRabbit {
         String text = EasterEggNames.literal(name);
         return text != null ? text : original.call(name);
     }
+
+    @WrapOperation(method = "getTextureLocation(Lnet/minecraft/world/entity/animal/Rabbit;)Lnet/minecraft/resources/ResourceLocation;", at = @At(value = "INVOKE", target = "Lnet/minecraft/ChatFormatting;stripFormatting(Ljava/lang/String;)Ljava/lang/String;"))
+    private String polydium$inline$skipPlainStrip(String name, Operation<String> original) {
+        return name.indexOf('§') < 0 ? name : original.call(name);
+    }
 }
 *///?}
