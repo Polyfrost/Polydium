@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Added support for Sodium 0.8.15 on Minecraft 1.21.1
+
 ### Changed
 
 - Faster checks for the Dinnerbone, Grumm, jeb_, and Toast names on Minecraft 26.3 and older, most of all on 1.21.1

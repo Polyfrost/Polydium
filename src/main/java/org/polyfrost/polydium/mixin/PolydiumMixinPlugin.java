@@ -79,7 +79,7 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
     *///?} else if >= 1.21.11 {
     /*private static final String[] SODIUM_PERF_VERSIONS = {"0.8.14", "0.8.15"};
     *///?} else {
-    /*private static final String[] SODIUM_PERF_VERSIONS = {"0.8.13", "0.8.14"};
+    /*private static final String[] SODIUM_PERF_VERSIONS = {"0.8.13", "0.8.14", "0.8.15"};
     *///?}
 
     //? if >= 26.3 {
