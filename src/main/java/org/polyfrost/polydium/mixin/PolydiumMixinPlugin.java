@@ -596,7 +596,7 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
         if ((mixinClassName.endsWith(".MixinLightNibbleView") || mixinClassName.endsWith(".MixinClonedLightView")) && !Mods.loaded("scalablelux"))
             return false;
 
-        if ((mixinClassName.endsWith(".MixinParticleCoreFinalizeCycle") || mixinClassName.endsWith(".MixinParticleCoreFinalizeDead") || mixinClassName.endsWith(".MixinParticleCoreLightCacheRead") || mixinClassName.endsWith(".MixinParticleTickOverlap") || mixinClassName.endsWith(".MixinParticleTickOverlapFrame") || mixinClassName.contains(".MixinParticleExtractDefer") || mixinClassName.endsWith(".MixinParticleCoreAsyncThreshold") || mixinClassName.endsWith(".MixinParticleGroupVanillaOnly")) && !Mods.loaded("particle_core"))
+        if ((mixinClassName.endsWith(".MixinParticleCoreFinalizeCycle") || mixinClassName.endsWith(".MixinParticleCoreFinalizeDead") || mixinClassName.endsWith(".MixinParticleCoreLightCacheRead") || mixinClassName.endsWith(".MixinParticleTickOverlap") || mixinClassName.endsWith(".MixinParticleTickOverlapFrame") || mixinClassName.contains(".MixinParticleExtractDefer") || mixinClassName.endsWith(".MixinParticleCoreAsyncThreshold") || mixinClassName.endsWith(".MixinParticleGroupVanillaOnly") || mixinClassName.endsWith(".MixinClientLevelTickWorkerRandom")) && !Mods.loaded("particle_core"))
             return false;
 
         if ((mixinClassName.endsWith(".MixinParticleTickOverlap") || mixinClassName.endsWith(".MixinParticleTickOverlapFrame") || mixinClassName.contains(".MixinParticleExtractDefer")) && Mods.loaded("smart_particles"))

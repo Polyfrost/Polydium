@@ -12,6 +12,7 @@ import net.minecraft.client.renderer.culling.Frustum
 import net.minecraft.client.renderer.state.level.ParticlesRenderState
 //?} else
 /*import net.minecraft.client.renderer.state.ParticlesRenderState*/
+import net.minecraft.util.RandomSource
 import net.minecraft.util.profiling.Profiler
 import net.minecraft.util.profiling.ProfilerFiller
 import org.lwjgl.system.JNI
@@ -82,7 +83,14 @@ object ParticleTickOverlap {
 
     @JvmStatic fun isTickPool(p: ForkJoinPool?): Boolean = p === pool && p != null
 
+    @JvmStatic fun workerRandom(level: RandomSource): RandomSource {
+        val thread = Thread.currentThread()
+        return if (thread is TickWorker) thread.random else level
+    }
+
     private class TickWorker(pool: ForkJoinPool) : ForkJoinWorkerThread(null, pool, true) {
+        val random: RandomSource = RandomSource.createThreadSafe()
+
         override fun onStart() {
             super.onStart()
             name = "Polydium Particle Tick $poolIndex"
