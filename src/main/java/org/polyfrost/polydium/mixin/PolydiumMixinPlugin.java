@@ -297,9 +297,7 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
             Map.entry("BobbySkyFog", new String[]{"BobbySkyFogUpdate"}),
             Map.entry("MixinNametagText", new String[]{"NametagRenderType"}),
             Map.entry("BatchedNametagOrder", new String[]{"NametagRenderType"}),
-            //? if < 1.21.11 {
-            /*Map.entry("MixinNametagBackground", new String[]{"NametagRenderType"}),
-            *///?}
+            Map.entry("MixinNametagBackground", new String[]{"NametagRenderType"}),
             // Without the delete hook a deleted framebuffer's id could be cleared in after reuse.
             Map.entry("MixinGlPassDepthClear", new String[]{"MixinGlPassDepthClearDelete"}),
             // The present framebuffer is made through the invoker.
