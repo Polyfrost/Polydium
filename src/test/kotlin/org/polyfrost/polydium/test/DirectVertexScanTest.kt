@@ -1,6 +1,5 @@
 package org.polyfrost.polydium.test
 
-//? if >= 1.21.11 {
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -18,6 +17,7 @@ class DirectVertexScanTest {
         val handler = String::class.java.getMethod("length")
         assertTrue(DirectVertexBuffers.harmless("xaeroplus.mixin.client.mc.MixinBufferBuilder", handler))
         assertTrue(DirectVertexBuffers.harmless("fi.dy.masa.litematica.mixin.render.MixinBufferBuilder", handler))
+        assertTrue(DirectVertexBuffers.harmless("org.polyfrost.compose.minecraft.mixin.host.Mixin_HudDrawCounter", handler))
     }
 
     @Test
@@ -27,4 +27,3 @@ class DirectVertexScanTest {
         assertFalse(DirectVertexBuffers.addsOnly("addVertex"))
     }
 }
-//?}

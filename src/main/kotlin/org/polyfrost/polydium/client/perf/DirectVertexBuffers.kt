@@ -13,7 +13,7 @@ object DirectVertexBuffers {
     private const val SODIUM_MIXINS = "net.caffeinemc.mods.sodium."
     private const val OWN_MIXINS = "org.polyfrost.polydium."
     private const val IRIS_MIXINS = "net.irisshaders.iris.mixin.vertices."
-    private val HARMLESS_MIXINS = setOf("xaeroplus.mixin.client.mc.MixinBufferBuilder", "net.diebuddies.mixins.iris.MixinBufferBuilder", "fi.dy.masa.litematica.mixin.render.MixinBufferBuilder")
+    private val HARMLESS_MIXINS = setOf("xaeroplus.mixin.client.mc.MixinBufferBuilder", "net.diebuddies.mixins.iris.MixinBufferBuilder", "fi.dy.masa.litematica.mixin.render.MixinBufferBuilder", "org.polyfrost.compose.minecraft.mixin.host.Mixin_HudDrawCounter")
 
     private val HANDLER = Pattern.compile("^\\w+\\$[a-z]{3}\\w{3}\\$.*")
 
