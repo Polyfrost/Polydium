@@ -17,7 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Fixed Vulkan removing all selected resource packs when a pack's core shader uses gl_FragDepth or gl_DepthRange
+- Fixed all selected resource packs being removed when a pack's core shader uses gl_FragDepth or gl_DepthRange, on Vulkan and on OpenGL on Minecraft 26.3 and newer
 
 ## [1.5.2] - 2026-12-26
 

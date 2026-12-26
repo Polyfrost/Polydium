@@ -1,19 +1,28 @@
 package org.polyfrost.polydium.test
 
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.polyfrost.polydium.client.VulkanGlslCompat
 
 class VulkanGlslCompatTest {
     @Test
-    fun `strips frag depth redeclarations with qualifiers`() {
-        assertEquals("\nvoid main() {}", VulkanGlslCompat.patch("out float gl_FragDepth;\nvoid main() {}"))
-        assertEquals("invariant gl_FragDepth;\nvoid main() {}", VulkanGlslCompat.patch("invariant out float gl_FragDepth;\nvoid main() {}"))
-        assertEquals("invariant gl_FragDepth;\nvoid main() {}", VulkanGlslCompat.patch("layout(depth_greater) invariant out highp float gl_FragDepth;\nvoid main() {}"))
-        assertEquals("invariant gl_FragDepth;\nvoid main() {}", VulkanGlslCompat.patch("invariant gl_FragDepth;\nvoid main() {}"))
-        assertEquals("gl_FragDepth = 0.5;", VulkanGlslCompat.patch("gl_FragDepth = 0.5;"))
+    fun `keeps frag depth redeclarations only for versions that accept them`() {
+        for (declaration in listOf("out float gl_FragDepth;", "layout(depth_greater) out highp float gl_FragDepth;")) {
+            assertEquals("\n#if __VERSION__ >= 420\n$declaration\n#endif\n\nvoid main() {}", VulkanGlslCompat.patch("$declaration\nvoid main() {}"))
+        }
+        for (declaration in listOf("invariant out float gl_FragDepth;", "layout(depth_greater) invariant out highp float gl_FragDepth;")) {
+            assertEquals(
+                "in vec2 uv; \n#if __VERSION__ >= 420\n$declaration\n#else\ninvariant gl_FragDepth;\n#endif\n\nvoid main() {}",
+                VulkanGlslCompat.patch("in vec2 uv; $declaration\nvoid main() {}")
+            )
+        }
+    }
+
+    @Test
+    fun `leaves other frag depth uses alone`() {
+        for (source in listOf("invariant gl_FragDepth;", "gl_FragDepth = 0.5;", "// out float gl_FragDepth;\n", " #define DEPTH out float gl_FragDepth;\n")) {
+            assertEquals(source, VulkanGlslCompat.patch(source))
+        }
     }
 
     @Test
@@ -22,21 +31,9 @@ class VulkanGlslCompatTest {
     }
 
     @Test
-    fun `declares depth range after the directive block for macro aliases`() {
-        val source = "#version 330\n#extension GL_ARB_x : enable\n#ifdef FOO\n#define DR gl_DepthRange\n#endif\n// c\nout vec4 c;\nvoid main() { c = vec4(DR.near); }\n"
-        val patched = VulkanGlslCompat.patch(source)
-        assertFalse(patched.contains("gl_DepthRange"), patched)
-        assertTrue(patched.contains("#define DR polydium_DepthRange"), patched)
-        assertTrue(patched.startsWith("#version 330\n#extension GL_ARB_x : enable\n#ifdef FOO\n#define DR polydium_DepthRange\n#endif\n// c\n#ifndef POLYDIUM_DEPTH_RANGE\n"), patched)
-        assertTrue(patched.endsWith("#endif\nout vec4 c;\nvoid main() { c = vec4(DR.near); }\n"), patched)
-    }
-
-    @Test
-    fun `declares depth range in include sources`() {
-        val patched = VulkanGlslCompat.patch("float near_plane() { return gl_DepthRange.near; }\nfloat range() { return f(gl_DepthRange); }\n")
-        assertTrue(patched.startsWith("#ifndef POLYDIUM_DEPTH_RANGE\n#define POLYDIUM_DEPTH_RANGE\n"), patched)
-        assertTrue(patched.contains("return 0.0;"), patched)
-        assertTrue(patched.contains("f(polydium_DepthRange)"), patched)
+    fun `leaves other depth range mentions alone`() {
+        val source = "#version 330\n#define near 0.05\n// gl_DepthRange is not used here\nvoid main() {}\n"
+        assertEquals(source, VulkanGlslCompat.patch(source))
     }
 
     @Test
