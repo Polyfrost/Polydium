@@ -1,7 +1,10 @@
 package org.polyfrost.polydium.mixin.client.compat.flashback;
 
 //? if >= 1.21.11 {
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import java.util.HashMap;
+import java.util.List;
+import net.minecraft.core.HolderLookup.RegistryLookup;
 import net.minecraft.network.protocol.common.ClientboundUpdateTagsPacket;
 import org.polyfrost.polydium.compat.FlashbackTags;
 import org.spongepowered.asm.mixin.Mixin;
@@ -22,6 +25,15 @@ public abstract class MixinReplayMissingTags {
         var tags = new HashMap<>(packet.tags());
         tags.replaceAll(FlashbackTags::addMissing);
         return new ClientboundUpdateTagsPacket(tags);
+    }
+
+    // class_3503.method_61313 is TagLoader.buildUpdatedLookups in intermediary
+    @ModifyExpressionValue(method = "tryUpdateRegistries", at = {
+            @At(value = "INVOKE", target = "Lnet/minecraft/tags/TagLoader;buildUpdatedLookups(Lnet/minecraft/core/RegistryAccess$Frozen;Ljava/util/List;)Ljava/util/List;"),
+            @At(value = "INVOKE", target = "Lnet/minecraft/class_3503;method_61313(Lnet/minecraft/class_5455$class_6890;Ljava/util/List;)Ljava/util/List;")
+    }, remap = false, require = 0)
+    private List<RegistryLookup<?>> polydium$createReferencedTags(List<RegistryLookup<?>> lookups) {
+        return lookups.stream().<RegistryLookup<?>>map(FlashbackTags::createMissing).toList();
     }
 }
 //?}
