@@ -100,6 +100,11 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
 
     public static final boolean SODIUM_PERF = Arrays.stream(SODIUM_PERF_VERSIONS).anyMatch(SODIUM_VERSION::startsWith);
 
+    static {
+        if (!SODIUM_VERSION.isEmpty() && !SODIUM_PERF)
+            LoggerFactory.getLogger("polydium/perf").warn("Polydium's Sodium optimizations are off: Sodium {} is not a supported version", SODIUM_VERSION);
+    }
+
     private static volatile @Nullable ClassNode skyboxifyRenderer;
     private static boolean skyboxifyFarSky;
     private static final String[] FAR_SKY_MIXINS = {".cirrus.MixinCirrusVertexBuffer", ".cirrus.MixinCirrusSkyRenderer", ".nuit.MixinNuitRenderBackend", ".nuit.MixinNuitSkyDisc", ".dh.MixinDhBlazeMetaRenderer", ".dh.MixinDhGlMetaRenderer", ".dh.MixinDhGlShader", ".atmospherics.MixinAtmosphericsSkyPipeline", ".atmospherics.MixinAtmosphericsSkyDome", ".atmospherics.MixinAtmosphericsAfterSky", ".atmospherics.MixinAtmosphericsComets", ".atmospherics.MixinAtmosphericsCelestial", ".atmospherics.MixinAtmosphericsSkyLayers", ".atmospherics.MixinAtmosphericsStars"};
