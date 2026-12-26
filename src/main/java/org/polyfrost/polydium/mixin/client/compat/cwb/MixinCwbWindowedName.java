@@ -6,6 +6,7 @@ import net.minecraft.util.Util;
 /*import net.minecraft.Util;*/
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
@@ -14,6 +15,7 @@ import java.util.Set;
 @Pseudo
 @Mixin(targets = "dev.kirant.cwb.util.Components", remap = false)
 public abstract class MixinCwbWindowedName {
+    @Unique
     private static final Set<String> polydium$RENAMED = Set.of(
             "cwb.fullscreenMode.windowed",
             "cwb.options.fullscreenMode.tooltip.windows",

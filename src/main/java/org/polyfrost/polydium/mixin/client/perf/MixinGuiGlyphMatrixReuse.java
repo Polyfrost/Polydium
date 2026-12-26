@@ -12,15 +12,17 @@ import org.joml.Matrix4f;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.polyfrost.lint.annotations.AllowInjector;
 
 @Mixin(GlyphRenderState.class)
 public class MixinGuiGlyphMatrixReuse {
     @Unique
-    private static final Matrix4f POLYDIUM_SCRATCH = new Matrix4f();
+    private static final Matrix4f polydium$SCRATCH = new Matrix4f();
 
+    @AllowInjector.OriginalCall(reason = "Returns a reused identity matrix; the call it replaces allocates one each time")
     @WrapOperation(method = "buildVertices", at = @At(value = "NEW", target = "()Lorg/joml/Matrix4f;"))
     private Matrix4f polydium$reuseMatrix(Operation<Matrix4f> original) {
-        return POLYDIUM_SCRATCH.identity();
+        return polydium$SCRATCH.identity();
     }
 }
 //?}

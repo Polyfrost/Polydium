@@ -1,7 +1,6 @@
 package org.polyfrost.polydium.mixin.client.perf.sodium;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
@@ -44,11 +43,11 @@ public abstract class MixinModelCubeWrites {
             expect = 0
     )
     private List<ModelPart.Cube> polydium$writeCuboids(List<ModelPart.Cube> cubes,
-                                                      @Local(argsOnly = true) PoseStack.Pose pose,
-                                                      @Local(argsOnly = true) VertexConsumer builder,
-                                                      @Local(argsOnly = true, ordinal = 0) int lightCoords,
-                                                      @Local(argsOnly = true, ordinal = 1) int overlayCoords,
-                                                      @Local(argsOnly = true, ordinal = 2) int color) {
+            PoseStack.Pose pose,
+            VertexConsumer builder,
+            int lightCoords,
+            int overlayCoords,
+            int color) {
         if (!SodiumModelParts.CUBOIDS) {
             return cubes;
         }
@@ -77,11 +76,11 @@ public abstract class MixinModelCubeWrites {
             expect = 0
     )
     private Collection<ModelPart> polydium$renderChildrenFromArray(Collection<ModelPart> values,
-                                                                   @Local(argsOnly = true) PoseStack poseStack,
-                                                                   @Local(argsOnly = true) VertexConsumer buffer,
-                                                                   @Local(argsOnly = true, ordinal = 0) int lightCoords,
-                                                                   @Local(argsOnly = true, ordinal = 1) int overlayCoords,
-                                                                   @Local(argsOnly = true, ordinal = 2) int color) {
+            PoseStack poseStack,
+            VertexConsumer buffer,
+            int lightCoords,
+            int overlayCoords,
+            int color) {
         if (!SodiumModelParts.CHILD_ARRAYS || this.children.getClass() != Object2ObjectArrayMap.class) {
             return values;
         }
@@ -109,11 +108,11 @@ public abstract class MixinModelCubeWrites {
     private static void polydium$renderChild(ModelPart part, PoseStack poseStack, VertexConsumer buffer, int lightCoords, int overlayCoords, int color) {
         MixinModelCubeWrites self = (MixinModelCubeWrites) (Object) part;
         Map<String, ModelPart> children = self.children;
-        if (part.getClass() != ModelPart.class || children.getClass() != Object2ObjectArrayMap.class || SodiumModelParts.hasInjectedMesh(part)) {
+        if (part.getClass() != ModelPart.class || children.getClass() != Object2ObjectArrayMap.class || SodiumModelParts.needsFullRender(part)) {
             part.render(poseStack, buffer, lightCoords, overlayCoords, color);
             return;
         }
-        if (!part.visible || self.cubes.isEmpty() && children.isEmpty()) {
+        if (!part.visible || (self.cubes.isEmpty() && children.isEmpty())) {
             return;
         }
         boolean identity = part.x == 0.0F && part.y == 0.0F && part.z == 0.0F

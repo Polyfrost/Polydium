@@ -1,0 +1,30 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinRenderType.java b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinRenderType.java
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinRenderType.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinRenderType.java
+@@ -4,6 +4,7 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
+ import com.mojang.blaze3d.pipeline.RenderPipeline;
+ import org.polyfrost.polydium.iris.mixinterface.RenderTypeInterface;
+ import net.minecraft.client.Minecraft;
++import net.minecraft.client.renderer.rendertype.RenderSetup;
+ import net.minecraft.client.renderer.rendertype.RenderType;
+ import org.spongepowered.asm.mixin.Final;
+ import org.spongepowered.asm.mixin.Mixin;
+@@ -13,15 +14,15 @@ import org.spongepowered.asm.mixin.Shadow;
+ public class MixinRenderType implements RenderTypeInterface {
+ 	@Shadow
+ 	@Final
+-	private RenderPipeline nonOitPipeline;
++	private RenderSetup state;
+ 
+ 	@Override
+ 	public RenderTarget iris$getRenderTarget() {
+-		return Minecraft.getInstance().gameRenderer.mainRenderTarget();
++		return this.state.outputTarget.getRenderTarget();
+ 	}
+ 
+ 	@Override
+ 	public RenderPipeline iris$getPipeline() {
+-		return this.nonOitPipeline;
++		return this.state.pipeline;
+ 	}
+ }

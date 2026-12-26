@@ -1,0 +1,43 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/gl/IrisRenderSystem.java b/src/main/java/org/polyfrost/polydium/iris/gl/IrisRenderSystem.java
+--- a/src/main/java/org/polyfrost/polydium/iris/gl/IrisRenderSystem.java
++++ b/src/main/java/org/polyfrost/polydium/iris/gl/IrisRenderSystem.java
+@@ -11,11 +11,10 @@ import org.polyfrost.polydium.iris.Iris;
+ import org.polyfrost.polydium.iris.gl.sampler.SamplerLimits;
+ import org.polyfrost.polydium.iris.gl.texture.TextureType;
+ import org.polyfrost.polydium.iris.mixin.GlStateManagerAccessor;
+-import org.polyfrost.polydium.iris.mixin.GpuDeviceAccessor;
+ import org.polyfrost.polydium.iris.pipeline.GraphicsBackend;
+ import org.polyfrost.polydium.iris.vulkan.VulkanShaderFeatures;
+ import net.minecraft.client.Minecraft;
+-import net.minecraft.client.renderer.ProjectionMatrixBuffer;
++import net.minecraft.client.renderer.PerspectiveProjectionMatrixBuffer;
+ import org.jetbrains.annotations.Nullable;
+ import org.joml.Matrix4f;
+ import org.joml.Vector3i;
+@@ -47,7 +46,7 @@ public class IrisRenderSystem {
+ 	private static final IntList textureToUnswizzle = new IntArrayList();
+ 	private static int[] emptyArray;
+ 	private static GpuBufferSlice backupProjection;
+-	private static ProjectionMatrixBuffer perspectiveProjectionMatrixBuffer;
++	private static PerspectiveProjectionMatrixBuffer perspectiveProjectionMatrixBuffer;
+ 	private static ProjectionType backupProjectionType;
+ 	private static DSAAccess dsaState;
+ 	private static boolean hasMultibind;
+@@ -87,7 +86,7 @@ public class IrisRenderSystem {
+ 			emptyArray = new int[maxTextureUnits];
+ 			samplers = new int[maxTextureUnits];
+ 		}
+-		perspectiveProjectionMatrixBuffer = new ProjectionMatrixBuffer("Iris shadow map projection");
++		perspectiveProjectionMatrixBuffer = new PerspectiveProjectionMatrixBuffer("Iris shadow map projection");
+ 	}
+ 
+ 	public static void destroyRenderer() {
+@@ -567,7 +566,7 @@ public class IrisRenderSystem {
+ 	}
+ 
+ 	public static GlDevice getGlDevice() {
+-		return (GlDevice) ((GpuDeviceAccessor) RenderSystem.getDevice()).getBackend();
++		return (GlDevice) RenderSystem.getDevice();
+ 	}
+ 
+ 	public interface DSAAccess {

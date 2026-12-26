@@ -9,6 +9,7 @@ import net.minecraft.network.chat.ComponentContents
 import net.minecraft.network.chat.HoverEvent
 import net.minecraft.network.chat.MutableComponent
 import net.minecraft.network.chat.Style
+import net.minecraft.util.FormattedCharSequence
 //? if >= 1.21.11 {
 import net.minecraft.resources.Identifier
 //?} else {
@@ -23,6 +24,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.polyfrost.polydium.client.perf.PerfClock
 import org.polyfrost.polydium.client.perf.PreparedTextCache
+import org.polyfrost.polydium.client.perf.PreparedTextStyles
 
 class PreparedTextCacheTest {
     private fun lookup(cache: PreparedTextCache<String>, id: Int): String? {
@@ -84,6 +86,37 @@ class PreparedTextCacheTest {
         (1 until 4).forEach { assertEquals("v$it", seen(cache, it)) }
     }
 
+    private fun seen(cache: PreparedTextCache<String>, text: Any): String? {
+        cache.begin(1)
+        return cache.seen(text, 0f, 0f, 0, 0, 0)
+    }
+
+    private fun warm(cache: PreparedTextCache<String>, texts: List<Any>) {
+        PerfClock.frame++
+        texts.forEach { seen(cache, it) }
+        PerfClock.frame++
+        texts.forEachIndexed { i, text -> if (seen(cache, text) == null) cache.remember("v$i") }
+    }
+
+    @Test
+    fun `foreign sequences never take a seen slot`() {
+        val cache = PreparedTextCache<String>(4)
+        val texts = (0 until 4).map { "t$it" }
+        warm(cache, texts)
+        PerfClock.frame++
+        repeat(8) { assertNull(seen(cache, FormattedCharSequence { true })) }
+        texts.forEachIndexed { i, text -> assertEquals("v$i", seen(cache, text)) }
+    }
+
+    @Test
+    fun `vanilla sequences still hit`() {
+        val cache = PreparedTextCache<String>(4)
+        val texts = (0 until 4).map { FormattedCharSequence.forward("t$it", Style.EMPTY) }
+        warm(cache, texts)
+        PerfClock.frame++
+        texts.forEachIndexed { i, text -> assertEquals("v$i", seen(cache, text)) }
+    }
+
     @Test
     fun `text from older frames still ages out`() {
         val cache = PreparedTextCache<String>(4)
@@ -96,6 +129,7 @@ class PreparedTextCacheTest {
 
     //? if >= 1.21.8 {
     private class UnhashableContents : ComponentContents {
+        @Suppress("ExceptionRaisedInUnexpectedLocation") // the test fails if anything hashes this component
         override fun hashCode(): Int = throw AssertionError("hover component was hashed")
 
         override fun equals(other: Any?): Boolean = this === other
@@ -120,8 +154,8 @@ class PreparedTextCacheTest {
         val steve = hover(Component.literal("Steve"))
         val alex = hover(Component.literal("Alex"))
         assertNotEquals(steve, alex)
-        assertTrue(PreparedTextCache.renderEquals(steve, alex))
-        assertEquals(PreparedTextCache.renderHash(steve), PreparedTextCache.renderHash(alex))
+        assertTrue(PreparedTextStyles.renderEquals(steve, alex))
+        assertEquals(PreparedTextStyles.renderHash(steve), PreparedTextStyles.renderHash(alex))
 
         val cache = PreparedTextCache<String>(16)
         PerfClock.frame++
@@ -136,7 +170,7 @@ class PreparedTextCacheTest {
         val styles = listOf(Style.EMPTY, Style.EMPTY.withColor(0xFF0000), Style.EMPTY.withBold(true), Style.EMPTY.withFont(uniform))
         for (i in styles.indices) {
             for (j in styles.indices) {
-                if (i != j) assertFalse(PreparedTextCache.renderEquals(styles[i], styles[j]))
+                if (i != j) assertFalse(PreparedTextStyles.renderEquals(styles[i], styles[j]))
             }
         }
 
@@ -149,9 +183,9 @@ class PreparedTextCacheTest {
     @Test
     fun `deep hover components are never hashed`() {
         val style = hover(MutableComponent.create(UnhashableContents()))
-        assertThrows(AssertionError::class.java) { style.hashCode() }
+        assertThrows(AssertionError::class.java) { val _ = style.hashCode() }
 
-        PreparedTextCache.renderHash(style)
+        PreparedTextStyles.renderHash(style)
         val cache = PreparedTextCache<String>(16)
         PerfClock.frame++
         assertNull(lookup(cache, style, "deep"))

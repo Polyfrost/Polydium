@@ -1,0 +1,12 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinMinecraft_PipelineManagement.java b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinMinecraft_PipelineManagement.java
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinMinecraft_PipelineManagement.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinMinecraft_PipelineManagement.java
+@@ -21,7 +21,7 @@ public class MixinMinecraft_PipelineManagement {
+ 		IrisRenderSystem.destroyRenderer();
+ 		HandRenderer.closeInstance();
+ 		IrisSamplers.closeTerrainSamplers();
+-		Iris.getRenderBackend().close();
++		if (Iris.hasRenderBackend()) Iris.getRenderBackend().close();
+ 	}
+ 
+ 	/**

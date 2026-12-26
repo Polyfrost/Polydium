@@ -14,8 +14,8 @@ import java.util.function.Supplier;
 @Mixin(targets = "net.minecraft.client.renderer.StagedVertexBuffer$GpuBufferPool")
 public abstract class MixinStagedPoolMappable {
     @WrapOperation(
-        method = "acquire",
-        at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/device/GpuDevice;createBuffer(Ljava/util/function/Supplier;IJ)Lcom/mojang/renderpearl/api/buffers/GpuBuffer;")
+            method = "acquire",
+            at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/device/GpuDevice;createBuffer(Ljava/util/function/Supplier;IJ)Lcom/mojang/renderpearl/api/buffers/GpuBuffer;")
     )
     private GpuBuffer polydium$createMappable(GpuDevice device, Supplier<String> label, int usage, long size, Operation<GpuBuffer> original) {
         boolean frameGeometry = usage == (GpuBuffer.USAGE_COPY_DST | GpuBuffer.USAGE_VERTEX) || usage == (GpuBuffer.USAGE_COPY_DST | GpuBuffer.USAGE_INDEX);

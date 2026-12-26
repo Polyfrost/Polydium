@@ -1,0 +1,21 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanBackend.java b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanBackend.java
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanBackend.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanBackend.java
+@@ -30,7 +30,7 @@ public class MixinVulkanBackend {
+ 	@Unique
+ 	private static final Logger IRIS_LOGGER = LogUtils.getLogger();
+ 
+-	@WrapOperation(method = "createDeviceChecked(JLcom/mojang/blaze3d/shaders/ShaderSource;Lcom/mojang/blaze3d/shaders/GpuDebugOptions;)Lcom/mojang/blaze3d/systems/GpuDevice;", at = @At(value = "INVOKE", target = "Lorg/polyfrost/polydium/vulkan/VulkanBackend;createDevice(Ljava/util/Collection;Lorg/polyfrost/polydium/vulkan/VulkanPhysicalDevice;Ljava/util/Set;)Lorg/lwjgl/vulkan/VkDevice;"))
++	@WrapOperation(method = "createDeviceChecked(JLcom/mojang/blaze3d/shaders/ShaderSource;Lorg/polyfrost/polydium/vulkan/compat/GpuDebugOptions;)Lcom/mojang/blaze3d/systems/GpuDevice;", at = @At(value = "INVOKE", target = "Lorg/polyfrost/polydium/vulkan/VulkanBackend;createDevice(Ljava/util/Collection;Lorg/polyfrost/polydium/vulkan/VulkanPhysicalDevice;Ljava/util/Set;)Lorg/lwjgl/vulkan/VkDevice;"))
+ 	private static VkDevice iris$enableShaderFeatures(VulkanBackend backend, Collection<String> extensions, VulkanPhysicalDevice physicalDevice, Set<VulkanFeature> features,
+ 		Operation<VkDevice> original, @Share("irisEnabledFeatures") LocalRef<FeatureSet> enabled) {
+ 		VkPhysicalDevice device = physicalDevice.vkPhysicalDevice();
+@@ -68,7 +68,7 @@ public class MixinVulkanBackend {
+ 		return original.call(backend, extensions, physicalDevice, features);
+ 	}
+ 
+-	@ModifyExpressionValue(method = "createDeviceChecked(JLcom/mojang/blaze3d/shaders/ShaderSource;Lcom/mojang/blaze3d/shaders/GpuDebugOptions;)Lcom/mojang/blaze3d/systems/GpuDevice;", at = @At(value = "NEW", target = "Lorg/polyfrost/polydium/vulkan/VulkanDevice;"))
++	@ModifyExpressionValue(method = "createDeviceChecked(JLcom/mojang/blaze3d/shaders/ShaderSource;Lorg/polyfrost/polydium/vulkan/compat/GpuDebugOptions;)Lcom/mojang/blaze3d/systems/GpuDevice;", at = @At(value = "NEW", target = "Lorg/polyfrost/polydium/vulkan/VulkanDevice;"))
+ 	private static VulkanDevice iris$recordEnabledFeatures(VulkanDevice device, @Share("irisEnabledFeatures") LocalRef<FeatureSet> enabled) {
+ 		((VulkanEnabledFeatures) device).iris$setEnabledFeatures(enabled.get());
+ 		return device;

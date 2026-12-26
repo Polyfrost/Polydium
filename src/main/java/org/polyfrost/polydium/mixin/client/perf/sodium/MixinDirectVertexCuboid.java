@@ -2,9 +2,9 @@ package org.polyfrost.polydium.mixin.client.perf.sodium;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.caffeinemc.mods.sodium.api.vertex.buffer.VertexBufferWriter;
 import net.caffeinemc.mods.sodium.api.vertex.format.common.EntityVertex;
@@ -19,10 +19,9 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(targets = "net.caffeinemc.mods.sodium.client.render.immediate.model.EntityRenderer", remap = false)
 public abstract class MixinDirectVertexCuboid {
     @WrapOperation(method = "renderCuboid", at = @At(value = "INVOKE", target = "Lorg/lwjgl/system/MemoryStack;nmalloc(II)J"))
-    private static long polydium$writeIntoTarget(MemoryStack stack, int alignment, int size, Operation<Long> original,
-                                                 @Local(argsOnly = true) VertexBufferWriter writer,
-                                                 @Local(argsOnly = true) ModelCuboid cuboid,
-                                                 @Share("polydium$direct") LocalBooleanRef direct) {
+    private static long polydium$inline$writeIntoTarget(MemoryStack stack, int alignment, int size, Operation<Long> original,
+            PoseStack.Pose pose, VertexBufferWriter writer, ModelCuboid cuboid,
+            @Share("polydium$direct") LocalBooleanRef direct) {
         int faces = 0;
         for (int face = 0; face < ModelCuboid.NUM_CUBE_FACES; face++) {
             if (cuboid.shouldDrawFace(face)) {
@@ -47,8 +46,8 @@ public abstract class MixinDirectVertexCuboid {
                     @At(value = "INVOKE", target = "Lnet/caffeinemc/mods/sodium/api/vertex/buffer/VertexBufferWriter;sodium$push(Lorg/lwjgl/system/MemoryStack;JILcom/mojang/blaze3d/vertex/VertexFormat;)V")
             }
     )
-    private static void polydium$skipCopy(VertexBufferWriter writer, MemoryStack stack, long source, int count, VertexFormat format, Operation<Void> original,
-                                          @Share("polydium$direct") LocalBooleanRef direct) {
+    private static void polydium$inline$skipCopy(VertexBufferWriter writer, MemoryStack stack, long source, int count, VertexFormat format, Operation<Void> original,
+            @Share("polydium$direct") LocalBooleanRef direct) {
         if (!direct.get()) {
             original.call(writer, stack, source, count, format);
         }

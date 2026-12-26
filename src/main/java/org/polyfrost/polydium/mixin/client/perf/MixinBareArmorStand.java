@@ -24,7 +24,7 @@ import java.util.List;
 @Mixin(LivingEntityRenderer.class)
 public abstract class MixinBareArmorStand {
     @Unique
-    private static final Class<?>[] POLYDIUM_VANILLA_LAYERS = {HumanoidArmorLayer.class, ItemInHandLayer.class, WingsLayer.class, CustomHeadLayer.class};
+    private static final Class<?>[] polydium$VANILLA_LAYERS = {HumanoidArmorLayer.class, ItemInHandLayer.class, WingsLayer.class, CustomHeadLayer.class};
 
     @Shadow
     @Final
@@ -38,7 +38,7 @@ public abstract class MixinBareArmorStand {
             *///?}
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/model/EntityModel;setupAnim(Ljava/lang/Object;)V")
     )
-    private void polydium$skipBareArmorStandPose(EntityModel<?> model, Object state, Operation<Void> original) {
+    private void polydium$inline$skipBareArmorStandPose(EntityModel<?> model, Object state, Operation<Void> original) {
         if (state instanceof ArmorStandRenderState stand
                 && ((Object) this).getClass() == ArmorStandRenderer.class
                 && model.root().getClass() == ModelPart.class
@@ -52,11 +52,11 @@ public abstract class MixinBareArmorStand {
     @Unique
     private boolean polydium$hasVanillaLayers() {
         List<RenderLayer<?, ?>> layers = this.layers;
-        if (layers.size() != POLYDIUM_VANILLA_LAYERS.length) {
+        if (layers.size() != polydium$VANILLA_LAYERS.length) {
             return false;
         }
-        for (int i = 0; i < POLYDIUM_VANILLA_LAYERS.length; i++) {
-            if (layers.get(i).getClass() != POLYDIUM_VANILLA_LAYERS[i]) {
+        for (int i = 0; i < polydium$VANILLA_LAYERS.length; i++) {
+            if (layers.get(i).getClass() != polydium$VANILLA_LAYERS[i]) {
                 return false;
             }
         }
