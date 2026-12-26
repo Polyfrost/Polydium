@@ -59,12 +59,11 @@ public abstract class MixinHideReloadOverlay implements HiddenReloadOverlay {
     @Shadow
     private long fadeOutStart;
 
-    @SuppressWarnings("UnusedVariable") // write-only shadow: setting it updates the target's own state
-    @Shadow
-    private long fadeInStart;
+    @Unique
+    private static final long POLYDIUM_MAX_HOLD_MILLIS = 1000L;
 
     @Unique
-    private boolean polydium$coversStaleTerrain;
+    private long polydium$holdUntil;
 
     //? if < 26.4 {
     /*@Shadow
@@ -83,7 +82,7 @@ public abstract class MixinHideReloadOverlay implements HiddenReloadOverlay {
 
     @Inject(method = /*? if >= 26.1 {*/"extractRenderState"/*?} else {*//*"render"*//*?}*/, at = @At("HEAD"), cancellable = true)
     private void polydium$skipReloadRender(/*? if >= 26.1 {*/GuiGraphicsExtractor/*?} else {*//*GuiGraphics*//*?}*/ graphics/*? if < 26.4 {*//*, int mouseX, int mouseY, float partialTick*//*?}*/, CallbackInfo ci) {
-        if (this.polydium$coversStaleTerrain || !this.polydium$isHidden()) {
+        if (!this.polydium$isHidden()) {
             return;
         }
         ci.cancel();
@@ -125,23 +124,29 @@ public abstract class MixinHideReloadOverlay implements HiddenReloadOverlay {
                 && (this.minecraft.level != null || this.polydium$screen() != null);
     }
 
-    /**
-     * Chunk meshes point into the replaced block atlas until the reload ends and rebuilds them.
-     * Vanilla's overlay covers them once its fade-in is over.
-     */
-    @SuppressWarnings("FutureReturnValueIgnored") // vanilla's overlay still ends the reload if this fails
     @Override
-    public void polydium$coverStaleTerrain() {
-        if (this.polydium$coversStaleTerrain || this.minecraft.level == null || !this.polydium$isHidden() || this.reload.isDone()) {
-            return;
-        }
-        this.polydium$coversStaleTerrain = true;
-        this.fadeInStart = Util.getMillis() - LoadingOverlay.FADE_IN_TIME;
+    public boolean polydium$canHoldFrame() {
+        return this.polydium$holdUntil == 0L && this.minecraft.level != null && this.polydium$isHidden() && !this.reload.isDone();
+    }
+
+    /**
+     * Chunk meshes point into the replaced block atlas until the reload ends and rebuilds them, so the last frame
+     * stays on screen until then. The time limit keeps a reload step that waits for a new frame from freezing the game.
+     */
+    @SuppressWarnings("FutureReturnValueIgnored") // drawing the hidden overlay still ends the reload if this fails
+    @Override
+    public void polydium$holdFrame() {
+        this.polydium$holdUntil = Util.getMillis() + POLYDIUM_MAX_HOLD_MILLIS;
         this.reload.done().whenCompleteAsync((result, error) -> {
             if (this.polydium$isHidden()) {
                 this.polydium$finishReload();
             }
         }, this.minecraft);
+    }
+
+    @Override
+    public boolean polydium$holdsFrame() {
+        return Util.getMillis() < this.polydium$holdUntil && this.polydium$isHidden();
     }
 
     @Unique
