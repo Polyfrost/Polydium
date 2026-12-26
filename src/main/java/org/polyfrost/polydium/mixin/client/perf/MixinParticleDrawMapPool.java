@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 1.21.10 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -66,13 +68,15 @@ public abstract class MixinParticleDrawMapPool {
     private static final int POLYDIUM_UNRESIZED_ENTRIES = 12;
 
     @Unique
-    private HashMap<?, ?> polydium$layers;
+    private @Nullable HashMap<?, ?> polydium$layers;
 
     @WrapOperation(method = "prepare", at = @At(value = "NEW", target = "()Ljava/util/HashMap;"))
+    @SuppressWarnings("NonApiType") // the wrapped constructor creates a HashMap
     private HashMap<?, ?> polydium$reuseMap(Operation<HashMap<?, ?>> original) {
         HashMap<?, ?> map = this.polydium$layers;
         if (map == null || map.size() > POLYDIUM_UNRESIZED_ENTRIES) {
-            return this.polydium$layers = original.call();
+            this.polydium$layers = original.call();
+        return this.polydium$layers;
         }
         map.clear();
         return map;

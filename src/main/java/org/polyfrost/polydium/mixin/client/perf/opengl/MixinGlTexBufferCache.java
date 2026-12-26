@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.opengl;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 1.21.8 {
 import com.google.common.collect.MapMaker;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -20,9 +22,9 @@ public abstract class MixinGlTexBufferCache {
     private static final Map<Uniform.Utb, GpuBuffer> polydium$attached = new MapMaker().weakKeys().makeMap();
 
     @Unique
-    private Uniform.Utb polydium$utb;
+    private Uniform.@Nullable Utb polydium$utb;
     @Unique
-    private GpuBuffer polydium$buffer;
+    private @Nullable GpuBuffer polydium$buffer;
 
     @ModifyReceiver(method = {"trySetup", "setupDraw"}, at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/opengl/Uniform$Utb;texture()I"))
     private Uniform.Utb polydium$captureUtb(Uniform.Utb utb) {
@@ -36,6 +38,7 @@ public abstract class MixinGlTexBufferCache {
         return buffer;
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @WrapWithCondition(method = {"trySetup", "setupDraw"}, at = {
             @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL33C;glTexBuffer(III)V"),
             @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL31;glTexBuffer(III)V")

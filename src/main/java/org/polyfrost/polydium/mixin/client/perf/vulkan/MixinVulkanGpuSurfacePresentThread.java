@@ -1,8 +1,8 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan;
 
+import org.polyfrost.lint.annotations.AllowInjector;
+
 //? if >= 26.2 {
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.renderpearl.api.device.GpuSurface;
 import com.mojang.renderpearl.api.device.SurfaceException;
@@ -25,6 +25,7 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+@AllowInjector.DuckInterface(reason = "Mixin can stand down at runtime; callers check instanceof, which injection makes always true")
 @Mixin(VulkanGpuSurface.class)
 public abstract class MixinVulkanGpuSurfacePresentThread implements PresentThread.Discard, PresentThread.SwapchainRelease {
 
@@ -52,9 +53,11 @@ public abstract class MixinVulkanGpuSurfacePresentThread implements PresentThrea
     @Shadow
     private int currentImageIndex;
 
+    @SuppressWarnings("UnusedVariable") // write-only shadow: setting it updates the target's own state
     @Shadow
     private SurfaceException eatenException;
 
+    @SuppressWarnings("UnusedVariable") // write-only shadow: setting it updates the target's own state
     @Shadow
     private boolean swapchainSuboptimal;
 
@@ -115,14 +118,13 @@ public abstract class MixinVulkanGpuSurfacePresentThread implements PresentThrea
         return imageCount + 1;
     }
 
-    @WrapMethod(method = "present")
-    private void polydium$handOffPresent(Operation<Void> original) {
+    @Inject(method = "present", at = @At("HEAD"), cancellable = true)
+    private void polydium$handOffPresent(CallbackInfo ci) {
         if (!PresentThread.isCapturing()) {
             PresentThread.drain();
-            original.call();
-
             return;
         }
+        ci.cancel();
 
         if (this.swapchainOutOfDate)
             throw new IllegalStateException("Attempt to use out of date swapchain");
