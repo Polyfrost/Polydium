@@ -572,6 +572,9 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
         if (mixinClassName.contains(".MixinBlockEntityLightCache") && Mods.DYNAMIC_LIGHTS)
             return false;
 
+        if (mixinClassName.contains(".perf.bettergrassify.") && (!Mods.loaded("bettergrass") || Mods.loadedBefore("bettergrass", "1.8.1") || !Mods.loadedBefore("bettergrass", "1.8.9")))
+            return false;
+
         if ((mixinClassName.contains(".perf.sodiumextra.") || mixinClassName.contains(".compat.sodiumextra.")) && !Mods.loaded("sodium-extra"))
             return false;
 
