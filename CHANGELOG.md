@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Faster resource reloads on Vulkan on Minecraft 1.21.11 and 26.1
 - Vulkan no longer runs on the CPU when there is no supported GPU on Minecraft 1.21.11 to 26.3: the game falls back to OpenGL instead, like on 26.4
 
+### Fixed
+
+- Fixed OneConfig turning off faster drawing of text, items, and entity models on Minecraft 1.21.1 (it is still off with Iris or Particle Core)
+
 ## [1.5.2] - 2026-12-26
 
 ### Fixed
