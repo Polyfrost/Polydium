@@ -9,7 +9,11 @@ import com.mojang.renderpearl.api.buffers.TransientMemory;
 *///?}
 import com.mojang.renderpearl.backend.opengl.DirectStateAccess;
 import com.mojang.renderpearl.backend.opengl.GlBuffer;
+import com.mojang.renderpearl.backend.opengl.GlTransientMemory;
 import net.minecraft.util.Mth;
+//? if >= 26.4 {
+import org.polyfrost.lint.annotations.AllowInjector;
+//?}
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -25,6 +29,7 @@ public abstract class MixinGlFallbackSubDataUpload {
     private static final long polydium$MAX_SUB_DATA_BYTES = 64 * 1024;
 
     //? if >= 26.4 {
+    @AllowInjector.CancellableInject(reason = "The rest of the method is the map/unmap upload this replaces, and the context must be current first")
     @Inject(method = "uploadGpu", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/opengl/GlDevice;ensureCurrent()V", shift = At.Shift.AFTER), cancellable = true)
     //?} else {
     /*@Inject(method = "uploadGpu", at = @At("HEAD"), cancellable = true)
@@ -39,7 +44,7 @@ public abstract class MixinGlFallbackSubDataUpload {
 
         GpuBufferSlice slice = ((TransientMemory) this).allocateGpu(totalSize, alignment, usage);
         int handle = ((GlBuffer) slice.buffer()).handle();
-        DirectStateAccess dsa = ((GlTransientMemoryAccessor) this).polydium$dsa();
+        DirectStateAccess dsa = ((GlTransientMemory) (Object) this).dsa;
         long offset = 0L;
         for (int i = 0; i < data.size(); i++) {
             ByteBuffer buffer = data.get(i);

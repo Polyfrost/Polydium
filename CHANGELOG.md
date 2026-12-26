@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Improved FPS on OpenGL with NVIDIA GPUs on Minecraft 26.3 and newer
+
 ## [1.5.2] - 2026-12-26
 
 ### Fixed

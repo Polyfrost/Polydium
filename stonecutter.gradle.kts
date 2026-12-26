@@ -65,6 +65,7 @@ val renderpearlRenames = mapOf(
     "renderpearl.backend.opengl.GlBuffer" to "blaze3d.opengl.GlBuffer",
     "renderpearl.backend.opengl.GlFence" to "blaze3d.opengl.GlFence",
     "renderpearl.backend.opengl.GlSurface" to "blaze3d.opengl.GlSurface",
+    "renderpearl.backend.opengl.GlTransientMemory" to "blaze3d.opengl.GlTransientMemory",
     "renderpearl.backend.opengl.GlRenderPass" to "blaze3d.opengl.GlRenderPass",
     "renderpearl.backend.opengl.GlRenderPipeline" to "blaze3d.opengl.GlRenderPipeline",
     "renderpearl.backend.opengl.GlStateManager" to "blaze3d.opengl.GlStateManager",

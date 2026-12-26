@@ -310,7 +310,6 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
             Map.entry("GlIndirectTerrainQueue", new String[]{"GlIndirectTerrainPrepare", "GlIndirectTerrainBatch", "GlRenderPassIrisTessellation"}),
             Map.entry("CullTreeRelease", new String[]{"CullTaskTreePool"}),
             Map.entry("VignetteSkip", new String[]{"VignetteSkipReload"}),
-            Map.entry("GlFallbackSubDataUpload", new String[]{"GlTransientMemoryAccessor"}),
             Map.entry("MinecraftPresentThread", new String[]{"GpuSurfaceDiscard"}),
             Map.entry("VulkanDeferral", new String[]{"VulkanSampledAttachment", "VulkanBlitLayout"}),
             Map.entry("FrozenSpriteAtlas", new String[]{"FrozenSpriteState"}),
