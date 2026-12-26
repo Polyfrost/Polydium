@@ -10,6 +10,8 @@ import com.mojang.renderpearl.backend.vulkan.VulkanBackend
 /*import org.polyfrost.polydium.vulkan.VulkanBackend*/
 //? if < 26.1
 /*import org.polyfrost.polydium.compat.Mods*/
+//? if < 26.2
+/*import org.polyfrost.polydium.early.EarlyVulkan*/
 
 object VulkanAvailability {
     private var checked = false
@@ -31,6 +33,8 @@ object VulkanAvailability {
                 return unavailableReason
             }
             *///?}
+            //? if < 26.2
+            /*EarlyVulkan.vulkanStartReached()*/
             try {
                 val unavailable = VulkanBackend.checkBackendAvailable()
                 record(if (unavailable == null) null else unavailable.message)

@@ -46,6 +46,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed Remember My Txt bringing back an old fullscreen resolution on every launch after picking "Current"
 - Fixed OptiGUI resource packs drawing server chests with the villager trade texture after right clicking a villager NPC
 - Fixed not being able to join singleplayer worlds with Krypton and e4mc installed together
+- Fixed the game starting on OpenGL after a crash that happened before Vulkan was used, on Minecraft 1.21.11 and 26.1
 - Fixed AsyncParticles versions older than 21.11.2.6 (1.21.11) and 26.1.2.8 (26.1) not being marked as incompatible
 - Fixed changes by other mods being skipped in some methods that Polydium replaces
 

@@ -53,6 +53,7 @@ class EarlyVulkanTest {
         Files.deleteIfExists(irisConfig)
         Files.deleteIfExists(gameDir.resolve("logs/debug-2026-11-12-1.log.gz"))
         EarlyVulkan::class.java.getDeclaredField("vulkanAtStartup").apply { isAccessible = true }.set(null, null)
+        EarlyVulkan.openGlOnce = false
         //? if >= 26.2 {
         EarlyVulkan::class.java.getDeclaredField("irisLoaded").apply { isAccessible = true }.set(null, false)
         Files.deleteIfExists(irisConfig)
@@ -413,12 +414,58 @@ class EarlyVulkanTest {
         resetStartupCheck()
         Files.writeString(options, "version:${EarlyVulkan.BACKEND_FIX_VERSION}\nfov:1.0\nstartedCleanly:true\n")
         assertTrue(EarlyVulkan.vulkanAtStartup())
+        EarlyVulkan.vulkanStartReached()
 
         resetStartupCheck()
         Files.writeString(options, unclean)
         assertFalse(EarlyVulkan.vulkanAtStartup())
         assertTrue(EarlyVulkan.failed())
         assertEquals("default", EarlyVulkan.graphicsApi())
+    }
+
+    @Test
+    fun startThatDiesBeforeVulkanIsUsedKeepsVulkan() {
+        val unclean = "version:${EarlyVulkan.BACKEND_FIX_VERSION}\nfov:1.0\nstartedCleanly:false\n"
+        Files.writeString(options, unclean.replace("false", "true"))
+        EarlyVulkan.setGraphicsApi("vulkan")
+        EarlyVulkan.markVulkanWorked()
+        assertTrue(EarlyVulkan.vulkanAtStartup())
+        assertTrue(EarlyVulkan.vulkanStartPending())
+        assertFalse(EarlyVulkan.vulkanStartUnfinished())
+
+        val written = FileTime.fromMillis(0)
+        Files.setLastModifiedTime(polydiumDir.resolve("vulkan-start"), written)
+        resetStartupCheck()
+        Files.writeString(options, unclean)
+        assertTrue(EarlyVulkan.vulkanAtStartup())
+        assertEquals(written, Files.getLastModifiedTime(polydiumDir.resolve("vulkan-start")))
+        assertFalse(EarlyVulkan.openGlOnce)
+        assertFalse(EarlyVulkan.failed())
+        assertEquals("vulkan", EarlyVulkan.graphicsApi())
+
+        EarlyVulkan.vulkanStartReached()
+        assertTrue(EarlyVulkan.vulkanStartUnfinished())
+        resetStartupCheck()
+        assertFalse(EarlyVulkan.vulkanAtStartup())
+        assertTrue(EarlyVulkan.openGlOnce)
+    }
+
+    @Test
+    fun reachingVulkanOnAnotherBackendMarksNothing() {
+        EarlyVulkan.vulkanStartReached()
+
+        assertFalse(EarlyVulkan.vulkanStartUnfinished())
+
+        resetStartupCheck()
+        EarlyVulkan.setGraphicsApi("vulkan")
+        assertTrue(EarlyVulkan.vulkanAtStartup())
+        resetStartupCheck()
+        EarlyVulkan.setGraphicsApi("opengl")
+        assertFalse(EarlyVulkan.vulkanAtStartup())
+        EarlyVulkan.vulkanStartReached()
+
+        assertTrue(EarlyVulkan.vulkanStartPending())
+        assertFalse(EarlyVulkan.vulkanStartUnfinished())
     }
 
     private fun resetStartupCheck() =
