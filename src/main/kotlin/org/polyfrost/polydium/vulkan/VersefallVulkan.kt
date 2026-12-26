@@ -13,6 +13,7 @@ import com.mojang.blaze3d.vertex.VertexFormat
 import com.mojang.blaze3d.vertex.VertexFormatElement
 import com.mojang.logging.LogUtils
 import com.mojang.renderpearl.api.buffers.GpuBuffer
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice
 import com.mojang.renderpearl.api.pipeline.BlendFunction
 import com.mojang.renderpearl.api.pipeline.ColorTargetState
 import com.mojang.renderpearl.api.pipeline.CompareOp
@@ -88,6 +89,7 @@ object VersefallVulkan {
     private var indexHost = MemoryUtil.memAlloc(4 * 96)
     private var uniformHost = MemoryUtil.memAlloc(256)
     private var readback: GpuBuffer? = null
+    private var uniformBuffer: GpuBuffer? = null
     private var blackView: GpuTextureView? = null
 
     @JvmStatic internal fun shader(id: Identifier, type: ShaderType, source: String?): String? {
@@ -396,7 +398,7 @@ object VersefallVulkan {
         val device = RenderSystem.getDevice()
         val memory = VulkanDevice.current().createCommandEncoder().transientMemory()
         val vertexData = memory.uploadGpu(vertices, Format.STRIDE.toLong(), GpuBuffer.USAGE_VERTEX)
-        val uniforms = if (program.size == 0) null else memory.uploadGpu(program.write(values), device.uniformOffsetAlignment.toLong(), GpuBuffer.USAGE_UNIFORM)
+        val uniforms = if (program.size == 0) null else uploadUniforms(program, values)
         for (i in program.units.indices) {
             if (views[i]?.isClosed == false) continue
             views[i] = black()
@@ -422,6 +424,20 @@ object VersefallVulkan {
                 pass.drawIndexed(baseVertex, 0, indices, 1)
             }
         }
+    }
+
+    private fun uploadUniforms(program: Program, values: Map<String, FloatArray>): GpuBufferSlice {
+        val device = RenderSystem.getDevice()
+        val size = program.size.toLong()
+        var buffer = uniformBuffer
+        if (buffer == null || buffer.size() < size) {
+            buffer?.close()
+            buffer = device.createBuffer({ "Versefall uniforms" }, GpuBuffer.USAGE_UNIFORM or GpuBuffer.USAGE_COPY_DST, Math.max(256L, size))
+            uniformBuffer = buffer
+        }
+        val slice = buffer.slice(0L, size)
+        device.createCommandEncoder().writeToBuffer(slice, program.write(values))
+        return slice
     }
 
     private fun black(): GpuTextureView {
