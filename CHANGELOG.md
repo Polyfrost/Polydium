@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed a crash on Vulkan when drawing Essential's cosmetics on Minecraft 1.21.11 and 26.1
+
 ## [1.5.1] - 2026-12-26
 
 ### Changed
