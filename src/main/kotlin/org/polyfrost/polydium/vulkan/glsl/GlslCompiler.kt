@@ -7,6 +7,7 @@ import net.minecraft.client.renderer.ShaderDefines
 import org.lwjgl.system.MemoryUtil
 import org.lwjgl.util.shaderc.Shaderc
 import org.polyfrost.polydium.client.ReservedWordRetry
+import org.polyfrost.polydium.client.VulkanGlslCompat
 import org.polyfrost.polydium.client.perf.SpirvCache
 import org.polyfrost.polydium.vulkan.VulkanBindGroupLayout
 import org.polyfrost.polydium.vulkan.VulkanConst
@@ -34,7 +35,7 @@ class GlslCompiler : AutoCloseable {
     fun createIntermediary(filename: String, initialSource: String, type: ShaderType): IntermediaryShaderModule {
         var source = initialSource
         val vertex = type == ShaderType.VERTEX
-        source = GlslRelaxer.relax(source)
+        source = GlslRelaxer.relax(VulkanGlslCompat.patch(source))
         //? if < 26.1 {
         /*if (vertex) {
             source = GlslDepthRemap.glToVulkanDepth(source)
