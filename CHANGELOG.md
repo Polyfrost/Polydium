@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed scrambled textures, such as chests, particles and paintings, on Vulkan with NVIDIA GTX 10 series and MX100 to MX300 GPUs on Minecraft 1.21.11 and newer
+
 ## [1.5.2] - 2026-12-26
 
 ### Fixed
