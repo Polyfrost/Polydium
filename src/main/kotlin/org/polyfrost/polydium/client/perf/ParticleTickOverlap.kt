@@ -89,7 +89,7 @@ object ParticleTickOverlap {
     }
 
     private class TickWorker(pool: ForkJoinPool) : ForkJoinWorkerThread(null, pool, true) {
-        val random: RandomSource = RandomSource.createThreadSafe()
+        val random: RandomSource = RandomSource.create()
 
         override fun onStart() {
             super.onStart()
