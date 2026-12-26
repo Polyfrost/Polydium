@@ -22,8 +22,9 @@ class EasterEggNamesTest {
     fun `matches the same names as reading all of the name`() {
         for (parts in listOf(listOf("Dinner", "bone"), listOf("", "Dinnerbone", ""), listOf("Dinnerbone", "2"), listOf("Dinner", "bone2"), listOf("Dinnerbon"), listOf("Dinner", "bone", "2", "3"))) {
             val name = parts.fold(Component.empty()) { name, part -> name.append(part) }
-            assertEquals("Dinnerbone" == name.string, "Dinnerbone" == EasterEggNames.start(name), name.string)
+            assertEquals("Dinnerbone" == name.string, "Dinnerbone" == EasterEggNames.start(name, "Dinnerbone".length), name.string)
         }
+        assertEquals("RainbowSheepX", EasterEggNames.start(Component.literal("RainbowSheep").append("X"), "RainbowSheep".length))
     }
     //?}
 }

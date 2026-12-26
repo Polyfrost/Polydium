@@ -19,10 +19,14 @@ object EasterEggNames {
     private const val LONGEST = "Dinnerbone".length
 
     // stops at the first part that makes the name too long to match; 26.4's getString(limit) also copies a piece of that part
-    @JvmStatic fun start(name: Component): String {
+    @JvmStatic fun start(name: Component, longestMatch: Int): String {
         val literal = literal(name)
         if (literal != null) {
             return literal
+        }
+        // only mods check for longer names
+        if (longestMatch > LONGEST) {
+            return name.string
         }
         val text = StringBuilder()
         name.visit { part ->
