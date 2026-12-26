@@ -43,6 +43,7 @@ public abstract class MixinRegionPassArrays {
         this.polydium$batches.clear();
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @Unique
     private Object polydium$lookup(SodiumRegionPassCache cache, Map<?, ?> map, Object pass, Operation<Object> original) {
         int index = pass == DefaultTerrainRenderPasses.SOLID ? 0

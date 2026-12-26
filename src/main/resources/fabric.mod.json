@@ -7,6 +7,7 @@
     "authors": [
         "Polyfrost"
     ],
+    "license": "PolyForm-Shield-1.0.0",
     "contact": {
         "sources": "https://github.com/Polyfrost/Polydium",
         "issues": "https://github.com/Polyfrost/Polydium/issues"
@@ -35,11 +36,11 @@
     "mixins": [
         "mixins.${mod_id}.json"
     ],
-    "accessWidener": "${mod_id}.accesswidener",
+    "accessWidener": "${mod_id}.ct",
     "depends": {
-        "minecraft": "${minor_mc_version}",
+        "minecraft": "${minecraft_version_range}",
         "fabric-api": "*",
-        "fabricloader": ">=0.16.0",
+        "fabricloader": ">=${loader_version}",
         "java": ">=21",
         "fabric-language-kotlin": ">=1.13.13",
         "oneconfigv1": ">=${oneconfig_version}"

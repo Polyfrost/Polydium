@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan.backport;
 
+import org.jspecify.annotations.Nullable;
+
 import org.polyfrost.polydium.client.perf.TexelViewCache;
 import org.polyfrost.polydium.vulkan.VulkanDevice;
 import org.polyfrost.polydium.vulkan.VulkanGpuBuffer;
@@ -18,7 +20,7 @@ public abstract class MixinVulkanTexelViewCacheBackport implements TexelViewCach
     protected VulkanDevice device;
 
     @Unique
-    private TexelViewCache.Views polydium$texelViews;
+    private TexelViewCache.@Nullable Views polydium$texelViews;
 
     @Override
     public TexelViewCache.Views polydium$texelViews() {

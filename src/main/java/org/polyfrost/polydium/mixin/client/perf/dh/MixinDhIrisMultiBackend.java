@@ -1,20 +1,18 @@
 package org.polyfrost.polydium.mixin.client.perf.dh;
 
 //? if >= 1.21.11 && < 26.3 {
-/*import org.polyfrost.polydium.vulkan.IrisVulkanGate;
+/*import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import org.polyfrost.polydium.vulkan.IrisVulkanGate;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Pseudo
 @Mixin(targets = "com.seibel.distanthorizons.fabric.wrappers.modAccessor.IrisAccessor", remap = false)
 public class MixinDhIrisMultiBackend {
-    @Inject(method = "supportsMultiBackend()Z", at = @At("HEAD"), cancellable = true, require = 0)
-    private void polydium$nestedIrisVulkan(CallbackInfoReturnable<Boolean> cir) {
-        if (IrisVulkanGate.portRuns())
-            cir.setReturnValue(true);
+    @ModifyReturnValue(method = "supportsMultiBackend()Z", at = @At("RETURN"), require = 0)
+    private boolean polydium$nestedIrisVulkan(boolean original) {
+        return original || IrisVulkanGate.portRuns();
     }
 }
 *///?}

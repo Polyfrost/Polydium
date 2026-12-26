@@ -1,8 +1,6 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
 //? if >= 1.21.1 {
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.network.chat.contents.TranslatableFormatException;
@@ -10,6 +8,9 @@ import org.polyfrost.polydium.client.perf.TranslationTemplate;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.function.Consumer;
 
@@ -24,13 +25,13 @@ public abstract class MixinTranslationTemplateCache {
         throw new AssertionError();
     }
 
-    @WrapMethod(method = "decomposeTemplate")
-    private void polydium$replayTemplate(String template, Consumer<FormattedText> decomposedParts, Operation<Void> original) {
+    @Inject(method = "decomposeTemplate", at = @At("HEAD"), cancellable = true)
+    private void polydium$replayTemplate(String template, Consumer<FormattedText> decomposedParts, CallbackInfo ci) {
         Object[] parts = TranslationTemplate.parts(template, TEXT_PERCENT, FormattedText::of);
         if (parts == null) {
-            original.call(template, decomposedParts);
             return;
         }
+        ci.cancel();
         try {
             for (Object part : parts) {
                 decomposedParts.accept(part instanceof Integer index ? this.getArgument(index) : (FormattedText) part);
