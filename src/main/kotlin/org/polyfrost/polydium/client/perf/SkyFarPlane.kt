@@ -79,7 +79,7 @@ object SkyFarPlane {
     private const val SKY_OCCLUDER_POSITION = "gl_Position = vec4(position, NEAR_PLANE_DEPTH, 1.0);"
 
     //?}
-    private val MOD_SHADERS = mapOf("nuit:shaders/core/mono_color_skybox.vsh" to POSITION, "nuit:shaders/core/textured_skybox.vsh" to POSITION, "nuit:shaders/core/multi_textured_skybox.vsh" to POSITION, "cirrus:shaders/core/cirrus_aurora.vsh" to CIRRUS_POSITION, CIRRUS_MASK_SHADER to CIRRUS_POSITION, "cirrus:shaders/core/cirrus_lightning_sky.vsh" to CIRRUS_POSITION, "cirrus:shaders/core/cirrus_milky_way.vsh" to CIRRUS_POSITION, "cirrus:shaders/core/cirrus_stars.vsh" to "gl_Position = ProjMat * ModelViewMat * vec4(expandedPosition, 1.0);", "atmospherics:shaders/core/atmospherics_smooth_sky.vsh" to POSITION, "atmospherics:shaders/core/colored_stars.vsh" to POSITION)
+    private val MOD_SHADERS = mapOf("nuit:shaders/core/mono_color_skybox.vsh" to POSITION, "nuit:shaders/core/textured_skybox.vsh" to POSITION, "nuit:shaders/core/multi_textured_skybox.vsh" to POSITION, "cirrus:shaders/core/cirrus_aurora.vsh" to CIRRUS_POSITION, CIRRUS_MASK_SHADER to CIRRUS_POSITION, "cirrus:shaders/core/cirrus_lightning_sky.vsh" to CIRRUS_POSITION, "cirrus:shaders/core/cirrus_milky_way.vsh" to CIRRUS_POSITION, "cirrus:shaders/core/cirrus_stars.vsh" to "gl_Position = ProjMat * ModelViewMat * vec4(expandedPosition, 1.0);", "atmospherics:shaders/core/atmospherics_smooth_sky.vsh" to POSITION, "atmospherics:shaders/core/colored_stars.vsh" to POSITION, "shine:shaders/core/shine_smooth_sky.vsh" to POSITION, "shine:shaders/core/night_sky_noise.vsh" to POSITION, "shine:shaders/core/world_haze.vsh" to "gl_Position = ProjMat * ModelViewMat * vec4(localPosition, 1.0);")
     private val PATCHED: MutableSet<String> = ConcurrentHashMap.newKeySet()
     private val SKYBOXIFY = FabricLoader.getInstance().isModLoaded("skyboxify")
     private const val SKYBOXIFY_SHADER = "skyboxify:shaders/core/custom_skybox.vsh"
@@ -129,6 +129,18 @@ object SkyFarPlane {
     *///?} else
     /*private val ATMOSPHERICS_HOOKS = arrayOf("polydium\$farAtmosphericsHaze", "polydium\$farAtmosphericsComets", "polydium\$farAtmosphericsStars")*/
     private var atmosphericsHooked: Boolean? = null
+
+    //? if >= 1.21.11 && < 26.1 || >= 26.2 && < 26.3 {
+    /*private val SHINE = FabricLoader.getInstance().getModContainer("shine").flatMap { it.findPath("assets/shine/shaders/core/shine_smooth_sky.vsh") }.isPresent
+    private val SHINE_HOOKS = arrayOf("polydium\$farShineSphere", "polydium\$farShineSky", "polydium\$farShineSun", "polydium\$farShineStars", "polydium\$farShineLayers")
+    private val SHINE_RENDERERS = arrayOf(
+        "com.bloom.client.experimental.render.ShineStarRenderer", "com.bloom.client.experimental.render.ShineNightSkyNoiseRenderer",
+        "com.bloom.client.experimental.render.ShineWorldHazeMesh", "com.bloom.client.experimental.render.ProceduralCloudVeilRenderer"
+    )
+    private val SHINE_SHADERS = MOD_SHADERS.keys.filter { it.startsWith("shine:") }
+    private var shineHooked: Boolean? = null
+    @Volatile private var shineShadersPatched = false
+    *///?}
     //? if >= 1.21.11 && < 26.2
     /*private var farDebugQuads: RenderType? = null*/
 
@@ -498,6 +510,11 @@ object SkyFarPlane {
         if (ATMOSPHERICS && !atmosphericsPatched()) {
             return false
         }
+        //? if >= 1.21.11 && < 26.1 || >= 26.2 && < 26.3 {
+        /*if (SHINE && !shinePatched()) {
+            return false
+        }
+        *///?}
         if (VOXY_CLAMP && !voxyClampPatched) {
             return false
         }
@@ -512,6 +529,22 @@ object SkyFarPlane {
         return PATCHED.containsAll(SHADERS)
     }
 
+    //? if >= 1.21.11 && < 26.1 || >= 26.2 && < 26.3 {
+    /*@JvmStatic private fun shinePatched(): Boolean {
+        if (shineHooked == null) {
+            SHINE_RENDERERS.forEach(::preload)
+            shineHooked = allHooked(SHINE_HOOKS)
+        }
+        return shineHooked == true && shineShadersPatched
+    }
+
+    @JvmStatic private fun shineShaderPatched(id: String) {
+        if (SHINE && id.startsWith("shine:")) {
+            shineShadersPatched = PATCHED.containsAll(SHINE_SHADERS)
+        }
+    }
+
+    *///?}
     @JvmStatic private fun atmosphericsPatched(): Boolean {
         if (atmosphericsHooked == null) {
             //? if >= 26.3
@@ -567,9 +600,13 @@ object SkyFarPlane {
         }
         if (!source.contains(position)) {
             PATCHED.remove(id)
+            //? if >= 1.21.11 && < 26.1 || >= 26.2 && < 26.3
+            /*shineShaderPatched(id)*/
             return source
         }
         PATCHED.add(id)
+        //? if >= 1.21.11 && < 26.1 || >= 26.2 && < 26.3
+        /*shineShaderPatched(id)*/
         val mask = CIRRUS_MASK_SHADER == id
         //? if >= 26.3 {
         return source.replace(position, position +
