@@ -411,7 +411,7 @@ object VersefallVulkan {
             pass.setVertexBuffer(0, vertexData.buffer())
             if (uniforms != null) pass.setUniform(BLOCK, uniforms)
             for (i in program.units.indices) {
-                pass.bindTexture("Sampler${program.units[i]}", views[i], samplers[i])
+                pass.bindTexture(program.samplerNames[i], views[i], samplers[i])
             }
             val baseVertex = (vertexData.offset() / Format.STRIDE).toInt()
             if (fan) {
@@ -471,6 +471,7 @@ object VersefallVulkan {
         private val pipelines: MutableMap<Key, RenderPipeline> = HashMap()
         val size: Int
         val units: IntArray
+        val samplerNames: List<String>
 
         init {
             val loose: MutableMap<String, String> = LinkedHashMap()
@@ -480,6 +481,7 @@ object VersefallVulkan {
             val block = StringBuilder()
             this.size = layout(loose, block)
             this.units = units.toIntArray()
+            this.samplerNames = units.map { "Sampler$it" }
             val header = if (this.size == 0) "" else "layout(std140) uniform $BLOCK {\n$block};\n"
             SOURCES[this.id.path + ".vsh"] = rewrite(vsh, header)
             SOURCES[this.id.path + ".fsh"] = rewrite(fsh, header)
@@ -546,7 +548,7 @@ object VersefallVulkan {
                 .withCull(k.cull)
                 .withVertexFormat(Format.VERTEX, if (k.mode == VertexFormat.Mode.TRIANGLE_FAN) VertexFormat.Mode.TRIANGLES else k.mode)
             if (this.size > 0) builder.withUniform(BLOCK, UniformType.UNIFORM_BUFFER)
-            for (unit in this.units) builder.withSampler("Sampler$unit")
+            for (name in this.samplerNames) builder.withSampler(name)
             VulkanRenderPipeline.withDepth(builder, if (k.depthTest) DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, k.depthWrite, 0.0F, 0.0F) else null)
             val blend = if (k.blend)
                 Optional.of(BlendFunction(source(k.srcRgb), dest(k.dstRgb), source(k.srcAlpha), dest(k.dstAlpha)))
