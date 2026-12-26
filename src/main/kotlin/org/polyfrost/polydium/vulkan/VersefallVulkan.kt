@@ -460,8 +460,16 @@ object VersefallVulkan {
             val units: MutableList<Int> = ArrayList()
             collect(vsh, loose, units)
             collect(fsh, loose, units)
-            var offset = 0
             val block = StringBuilder()
+            this.size = layout(loose, block)
+            this.units = units.toIntArray()
+            val header = if (this.size == 0) "" else "layout(std140) uniform $BLOCK {\n$block};\n"
+            SOURCES[this.id.path + ".vsh"] = rewrite(vsh, header)
+            SOURCES[this.id.path + ".fsh"] = rewrite(fsh, header)
+        }
+
+        private fun layout(loose: Map<String, String>, block: StringBuilder): Int {
+            var offset = 0
             for ((uniform, type) in loose) {
                 val (alignment, bytes, floats) = when (type) {
                     "float" -> intArrayOf(4, 4, 1)
@@ -476,11 +484,7 @@ object VersefallVulkan {
                 offset += bytes
                 block.append("    ").append(type).append(' ').append(uniform).append(";\n")
             }
-            this.size = (offset + 15) / 16 * 16
-            this.units = units.toIntArray()
-            val header = if (this.size == 0) "" else "layout(std140) uniform $BLOCK {\n$block};\n"
-            SOURCES[this.id.path + ".vsh"] = rewrite(vsh, header)
-            SOURCES[this.id.path + ".fsh"] = rewrite(fsh, header)
+            return (offset + 15) / 16 * 16
         }
 
         private fun collect(source: String, loose: MutableMap<String, String>, units: MutableList<Int>) {
