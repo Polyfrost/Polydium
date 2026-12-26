@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Added support for Sodium 0.8.15 on Minecraft 1.21.1
+- Added a warning to the log when Polydium's Sodium optimizations are off because the installed Sodium version isn't supported
 
 ### Changed
 
