@@ -33,7 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed open screens being drawn twice after an in-game resource reload with Resource Pack Optimizer, which hid tooltips behind inventories and left OneConfig's menu blank
 - Fixed no progress bar showing during resource reloads when Hide Reload Overlay is on
 - Fixed a "Network Protocol Error" when joining servers such as Hypixel with the F3 TPS line on, on Minecraft 26.4 (MC-313899)
-- Fixed the game freezing or crashing when switching window mode or alt-tabbing on Vulkan with Intel graphics on Windows, on Minecraft 1.21.11 and newer
+- Fixed the game freezing or crashing when switching window mode on Vulkan with Intel graphics on Windows, on Minecraft 1.21.11 and newer
 - Fixed the game crashing at Vulkan startup on Minecraft 1.21.11 and 26.1 when Windows Smart App Control blocks spirv-cross.dll; Vulkan now also works without it
 - The game now falls back to OpenGL on Minecraft 1.21.11 and 26.1 when one of the other Vulkan libraries is blocked
 - Fixed Crystal Glow end crystal effects not showing with Direct Model Part Rendering on
