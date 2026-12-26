@@ -9,12 +9,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.biome.Biome;
 import org.polyfrost.polydium.client.perf.PrecipitationCache;
+import org.polyfrost.polydium.client.perf.PrecipitationCacheAccess;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(ClientLevel.class)
-public class MixinPrecipitationCache implements PrecipitationCache.Access {
+public class MixinPrecipitationCache implements PrecipitationCacheAccess {
     @Unique
     private final PrecipitationCache polydium$precipitationCache = new PrecipitationCache();
 

@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 1.21.11 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -12,13 +14,13 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(LevelRenderer.class)
 public class MixinGizmoCollectionReuse {
     @Unique
-    private DrawableGizmoPrimitives polydium$standard;
+    private @Nullable DrawableGizmoPrimitives polydium$standard;
     @Unique
-    private DrawableGizmoPrimitives polydium$alwaysOnTop;
+    private @Nullable DrawableGizmoPrimitives polydium$alwaysOnTop;
 
     @WrapOperation(
-        method = "finalizeGizmoCollection",
-        at = @At(value = "NEW", target = "()Lnet/minecraft/client/renderer/gizmos/DrawableGizmoPrimitives;", ordinal = 0)
+            method = "finalizeGizmoCollection",
+            at = @At(value = "NEW", target = "()Lnet/minecraft/client/renderer/gizmos/DrawableGizmoPrimitives;", ordinal = 0)
     )
     private DrawableGizmoPrimitives polydium$reuseStandard(Operation<DrawableGizmoPrimitives> original) {
         DrawableGizmoPrimitives kept = this.polydium$standard;
@@ -29,8 +31,8 @@ public class MixinGizmoCollectionReuse {
     }
 
     @WrapOperation(
-        method = "finalizeGizmoCollection",
-        at = @At(value = "NEW", target = "()Lnet/minecraft/client/renderer/gizmos/DrawableGizmoPrimitives;", ordinal = 1)
+            method = "finalizeGizmoCollection",
+            at = @At(value = "NEW", target = "()Lnet/minecraft/client/renderer/gizmos/DrawableGizmoPrimitives;", ordinal = 1)
     )
     private DrawableGizmoPrimitives polydium$reuseAlwaysOnTop(Operation<DrawableGizmoPrimitives> original) {
         DrawableGizmoPrimitives kept = this.polydium$alwaysOnTop;
@@ -45,7 +47,7 @@ public class MixinGizmoCollectionReuse {
         //? if >= 26.3 || < 26.2 {
         return primitives.isEmpty();
         //?} else {
-        /*return ((DrawableGizmoPrimitivesAccessor) primitives).polydium$isEmpty();
+        /*return primitives.isEmpty;
         *///?}
     }
 }

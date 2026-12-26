@@ -8,12 +8,14 @@ import net.minecraft.client.renderer.texture.MipmapGenerator;
 import net.minecraft.util.ARGB;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
+import org.polyfrost.lint.annotations.AllowInjector;
 
 @Mixin(MipmapGenerator.class)
 public abstract class MixinMipmapCoverage {
     @Unique
     private static final float MARGIN = 1.0E-6F;
 
+    @AllowInjector.OriginalCall(reason = "Computes the same coverage faster; running the original too would double the work")
     @WrapMethod(method = "alphaTestCoverage")
     private static float polydium$alphaTestCoverage(NativeImage image, float alphaRef, float alphaScale, Operation<Float> original) {
         int width = image.getWidth();
@@ -37,10 +39,11 @@ public abstract class MixinMipmapCoverage {
                 int texelCoverage;
                 if (min - alphaRef > MARGIN)
                     texelCoverage = 16;
-                else if (alphaRef - max > MARGIN)
-                    texelCoverage = 0;
                 else
-                    texelCoverage = polydium$subsamples(alpha00, alpha10, alpha01, alpha11, alphaRef);
+                    if (alphaRef - max > MARGIN)
+                        texelCoverage = 0;
+                    else
+                        texelCoverage = polydium$subsamples(alpha00, alpha10, alpha01, alpha11, alphaRef);
                 coverage += texelCoverage / 16.0F;
             }
             float[] swap = top;

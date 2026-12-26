@@ -29,8 +29,7 @@ public abstract class MixinSpriteMipRelease {
             }
             *///?}
 
-            SpriteContentsMipAccessor accessor = (SpriteContentsMipAccessor) contents;
-            NativeImage[] levels = accessor.polydium$byMipLevel();
+            NativeImage[] levels = contents.byMipLevel;
 
             if (levels.length <= 1) {
                 continue;
@@ -40,7 +39,7 @@ public abstract class MixinSpriteMipRelease {
                 levels[level].close();
             }
 
-            accessor.polydium$setByMipLevel(new NativeImage[]{levels[0]});
+            contents.byMipLevel = new NativeImage[]{levels[0]};
         }
     }
 }

@@ -1,6 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan.backport;
 
-import com.mojang.logging.LogUtils;
+//? if = 26.1 {
+/*import com.mojang.logging.LogUtils;
 import com.mojang.renderpearl.api.device.GpuBackend;
 import net.minecraft.client.Minecraft;
 import org.polyfrost.polydium.client.VulkanAvailability;
@@ -38,3 +39,4 @@ public class MixinVulkanBackendList {
         }
     }
 }
+*///?}
