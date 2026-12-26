@@ -75,6 +75,12 @@ object PresentThread {
         fun `polydium$discardAcquired`()
     }
 
+    interface EarlyAcquire {
+        fun `polydium$acquireEarly`()
+
+        fun `polydium$hasEarlyAcquire`(): Boolean
+    }
+
     fun interface SwapchainRelease {
         fun `polydium$releaseSwapchain`()
     }
