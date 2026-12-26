@@ -46,6 +46,7 @@ import org.lwjgl.opengl.GL11
 import org.lwjgl.system.MemoryUtil
 import org.polyfrost.polydium.client.perf.uncheckedCast
 
+@Suppress("FunctionNaming") // the plugin points the mod's GlStateManager calls at functions of the same name
 object VersefallVulkan {
     private val LOGGER = LogUtils.getLogger()
     private const val BLOCK = "VersefallUniforms"
@@ -527,7 +528,7 @@ object VersefallVulkan {
                 .withVertexShader(this.id)
                 .withFragmentShader(this.id)
                 .withCull(k.cull)
-                .withVertexFormat(Format.FORMAT, if (k.mode == VertexFormat.Mode.TRIANGLE_FAN) VertexFormat.Mode.TRIANGLES else k.mode)
+                .withVertexFormat(Format.VERTEX, if (k.mode == VertexFormat.Mode.TRIANGLE_FAN) VertexFormat.Mode.TRIANGLES else k.mode)
             if (this.size > 0) builder.withUniform(BLOCK, UniformType.UNIFORM_BUFFER)
             for (unit in this.units) builder.withSampler("Sampler$unit")
             VulkanRenderPipeline.withDepth(builder, if (k.depthTest) DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, k.depthWrite, 0.0F, 0.0F) else null)
@@ -559,7 +560,7 @@ object VersefallVulkan {
 
     private object Format {
         const val STRIDE = 48
-        val FORMAT: VertexFormat = VertexFormat.builder()
+        val VERTEX: VertexFormat = VertexFormat.builder()
             .add("Position", VulkanConst.vertexElement(VertexFormatElement.Type.FLOAT, 3))
             .add("Color", VulkanConst.vertexElement(VertexFormatElement.Type.FLOAT, 4))
             .add("UV0", VulkanConst.vertexElement(VertexFormatElement.Type.FLOAT, 2))
