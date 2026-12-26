@@ -397,6 +397,7 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
         "MixinDhSharedApi", new DhHook("setDhWorld", null, true, List.of("java/lang/System.gc()V")),
         "MixinDhPriorityTaskPicker", new DhHook("shutdownNow", null, false,
             List.of("com/seibel/distanthorizons/core/util/threading/PriorityTaskPicker$Executor.awaitTermination(JLjava/util/concurrent/TimeUnit;)Z")),
+        "MixinDhRateLimitedThreadPool", new DhHook("afterExecute", null, false, List.of("java/lang/Thread.sleep(J)V")),
         "MixinDhLodQuadTree", new DhHook("lambda$tryRefreshRenderingBeaconsAsync$", null, false, List.of("java/lang/Thread.sleep(J)V")),
         "MixinDhLodRenderSection", new DhHook("lambda$uploadRenderDataToGpuAsync$", "(Ljava/util/concurrent/CompletableFuture;)V", false,
             List.of("java/util/concurrent/CompletableFuture.join()Ljava/lang/Object;",
