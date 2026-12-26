@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed WikiRenderer's area pictures showing mob shadows on blocks outside the area
+- Fixed the game crashing at startup with early alphas of AsyncParticles on Minecraft 26.1 and 26.2: 26.1.0b-alpha.1 to 26.1.0c-alpha.3 and 26.2.0c-alpha.1 to 26.2.0c-alpha.3 are now marked as incompatible
+
 ## [1.5.1] - 2026-12-26
 
 ### Changed

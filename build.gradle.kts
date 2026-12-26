@@ -27,15 +27,15 @@ group = polyfrost.prop("mod.group")
 
 val sodiumMin = polyfrost.propOrNull("mod.sodium_min")
 val irisMin = polyfrost.propOrNull("mod.iris_min")
-val asyncParticlesMin = polyfrost.propOrNull("mod.asyncparticles_min")
+val asyncParticlesBreaks = polyfrost.propOrNull("mod.asyncparticles_breaks")
 val breaksJson: String = JsonOutput.toJson(
-    buildMap {
+    buildMap<String, Any> {
         put("gpu_booster", "*")
         put("ichor", "*")
         put("lunarclient", "*")
         if (sodiumMin != null) put("sodium", "<$sodiumMin")
         if (irisMin != null) put("iris", "<$irisMin")
-        if (asyncParticlesMin != null) put("asyncparticles", "<$asyncParticlesMin")
+        if (asyncParticlesBreaks != null) put("asyncparticles", asyncParticlesBreaks.split(", "))
     },
 )
 val recommendsJson: String = JsonOutput.toJson(if (sodiumMin != null) mapOf("sodium" to ">=$sodiumMin") else emptyMap())
@@ -182,10 +182,11 @@ loom.runConfigs.configureEach {
 
 val sodiumTestClasses = tasks.register<Sync>("sodiumTestClasses") {
     val sodiumJars = sourceSets.main.get().compileClasspath.filter { it.name.startsWith("sodium-") }
+    val patterns = listOf("net/caffeinemc/mods/sodium/**", "assets/sodium/shaders/**")
 
-    from({ sodiumJars.map { zipTree(it) } }) {
-        include("net/caffeinemc/mods/sodium/**", "assets/sodium/shaders/**")
-    }
+    // Gradle only tracks the jar behind a zipTree, not which of its files are included
+    inputs.property("patterns", patterns)
+    from({ sodiumJars.map { zipTree(it) } }) { include(patterns) }
     into(layout.buildDirectory.dir("sodium-test-classes"))
 }
 
