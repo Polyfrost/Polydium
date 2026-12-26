@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed the game freezing or crashing when switching window mode on Vulkan with Intel graphics on Windows, on Minecraft 1.21.11 and newer
+
+## [1.5.1] - 2026-12-26
+
 ### Changed
 
 - Improved performance with many mobs on Minecraft 26.2 and newer: their models stay on the GPU, and only one small matrix per body part is sent each frame
@@ -28,12 +34,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed a crash on Vulkan on Minecraft 1.21.11 and newer when a mod adds a chat message from another thread, such as Simple Voice Chat when it can't open a microphone
 - Fixed a crash with shader packs on Vulkan and mods that read the terrain draw list, such as PvPInsight, on Minecraft 1.21.11, 26.1 and 26.2
 - Fixed scrambled recordings with some game capture software on OpenGL on Minecraft 1.21.11 and newer
+- Fixed a crash on Vulkan when another mod shows or skips a frame itself, such as Essential's screenshot frame or Flashback exporting, on Minecraft 1.21.11 and newer
 - Fixed a crash when tabbing back into exclusive fullscreen on Vulkan on Minecraft 26.2
 - Fixed the game freezing for a moment on chat messages every couple of minutes when the chat block list could not be loaded
 - Fixed open screens being drawn twice after an in-game resource reload with Resource Pack Optimizer, which hid tooltips behind inventories and left OneConfig's menu blank
 - Fixed no progress bar showing during resource reloads when Hide Reload Overlay is on
 - Fixed a "Network Protocol Error" when joining servers such as Hypixel with the F3 TPS line on, on Minecraft 26.4 (MC-313899)
-- Fixed the game freezing or crashing when switching window mode on Vulkan with Intel graphics on Windows, on Minecraft 1.21.11 and newer
 - Fixed the game crashing at Vulkan startup on Minecraft 1.21.11 and 26.1 when Windows Smart App Control blocks spirv-cross.dll; Vulkan now also works without it
 - The game now falls back to OpenGL on Minecraft 1.21.11 and 26.1 when one of the other Vulkan libraries is blocked
 - Fixed Crystal Glow end crystal effects not showing with Direct Model Part Rendering on
