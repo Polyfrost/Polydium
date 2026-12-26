@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed Iris and Particle Core turning off faster drawing of text, items, and entity models on Minecraft 1.21.1
+
 ## [1.5.3] - 2026-12-26
 
 ### Added
