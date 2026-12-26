@@ -8,6 +8,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import org.polyfrost.polydium.client.perf.EntityRendererCacheHolder;
+import org.polyfrost.polydium.client.perf.EntityRendererCache;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -21,16 +22,17 @@ public class MixinBlockEntityRendererCache {
     @Shadow
     private Map<BlockEntityType<?>, ?> renderers;
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @WrapOperation(
-        method = "getRenderer(Lnet/minecraft/world/level/block/entity/BlockEntity;)Lnet/minecraft/client/renderer/blockentity/BlockEntityRenderer;",
-        at = @At(value = "INVOKE", target = "Ljava/util/Map;get(Ljava/lang/Object;)Ljava/lang/Object;"),
-        require = 0
+            method = "getRenderer(Lnet/minecraft/world/level/block/entity/BlockEntity;)Lnet/minecraft/client/renderer/blockentity/BlockEntityRenderer;",
+            at = @At(value = "INVOKE", target = "Ljava/util/Map;get(Ljava/lang/Object;)Ljava/lang/Object;"),
+            require = 0
     )
     private Object polydium$cachedRenderer(Map<?, ?> map, Object type, Operation<Object> original) {
         if (map != this.renderers || !(type instanceof BlockEntityType<?>)) {
             return original.call(map, type);
         }
-        return EntityRendererCacheHolder.lookup(type, map, type, original);
+        return EntityRendererCache.lookup(type, map, type, original);
     }
 
     @Inject(method = "onResourceManagerReload", at = @At("TAIL"))

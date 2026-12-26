@@ -1,6 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan.backport;
 
-import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+//? if = 26.1 {
+/*import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import org.polyfrost.polydium.vulkan.SodiumExtraMac;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
@@ -14,3 +15,4 @@ public class MixinSodiumExtraMacReducedResolution {
         return original && SodiumExtraMac.window != 0L && SodiumExtraMac.isHighDpi(SodiumExtraMac.window);
     }
 }
+*///?}

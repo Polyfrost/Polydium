@@ -6,7 +6,7 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 
 import java.util.List;
 
-@Mixin(targets = "org.polyfrost.polydium.vulkan.VulkanQueue$Submission$SubmitStage")
+@Mixin(targets = "org.polyfrost.polydium.vulkan.VulkanQueue$SubmitStage")
 public interface MixinVulkanLazyTransientStageAccessorBackport {
     @Accessor("waits")
     List<?> polydium$waits();

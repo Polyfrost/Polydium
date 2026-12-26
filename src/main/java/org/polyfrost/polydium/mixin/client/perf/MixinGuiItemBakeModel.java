@@ -1,7 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
 //? if >= 1.21.8 {
-import com.llamalad7.mixinextras.injector.WrapWithCondition;
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.item.ModelRenderProperties;
@@ -15,7 +15,9 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 //~ if < 26.1 'CuboidItemModelWrapper' -> 'BlockModelWrapper'
 @Mixin(targets = "net.minecraft.client.renderer.item.CuboidItemModelWrapper")
 public class MixinGuiItemBakeModel {
-    @Shadow @Final private ModelRenderProperties properties;
+    @Shadow
+    @Final
+    private ModelRenderProperties properties;
 
     @ModifyArg(method = "update", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/item/ItemStackRenderState$LayerRenderState;setFoilType(Lnet/minecraft/client/renderer/item/ItemStackRenderState$FoilType;)V"))
     private ItemStackRenderState.FoilType polydium$bakeFoil(ItemStackRenderState.FoilType type, @Local(argsOnly = true) ItemStackRenderState output) {

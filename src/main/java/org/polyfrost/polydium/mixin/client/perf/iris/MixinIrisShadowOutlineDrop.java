@@ -3,6 +3,7 @@ package org.polyfrost.polydium.mixin.client.perf.iris;
 //? if >= 1.21.10 && < 26.2 {
 /*import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.MeshData;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.OutlineBufferSource;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -23,18 +24,15 @@ public abstract class MixinIrisShadowOutlineDrop {
 
     @Inject(method = "renderShadows", at = @At("RETURN"), require = 0)
     private void polydium$dropShadowOutlines(CallbackInfo ci) {
-        BufferSourceAccessor source = (BufferSourceAccessor) ((OutlineBufferSourceAccessor) this.outlineBuffers).polydium$bufferSource();
-        Map<?, BufferBuilder> started = source.polydium$startedBuilders();
+        MultiBufferSource.BufferSource source = this.outlineBuffers.outlineBufferSource;
+        Map<?, BufferBuilder> started = source.startedBuilders;
         for (BufferBuilder builder : started.values()) {
             MeshData mesh = builder.build();
             if (mesh != null)
                 mesh.close();
         }
         started.clear();
-        source.polydium$setLastSharedType(null);
+        source.lastSharedType = null;
     }
 }
-*///?} else {
-public abstract class MixinIrisShadowOutlineDrop {
-}
-//?}
+*///?}
