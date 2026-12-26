@@ -599,29 +599,29 @@ object VersefallVulkan {
     }
 
     private object Versefall {
-        @JvmField val TEXTURES: IntArray
-        @JvmField val SAMPLING: Map<Int, Int>
-        @JvmField val GUI_CLIPS: ArrayDeque<IntArray>
-        @JvmField val PROJECTION: Matrix4f
-        @JvmField val MODEL_VIEW: Matrix4f
-        @JvmField val COLOR: FloatArray
-        @JvmField val BIND: MethodHandle
-        @JvmField val RESTORE_STATE: MethodHandle
-        @JvmField val GUI_MODE: MethodHandle
-        @JvmField val DRAW_GUI_UNDER: MethodHandle
-        @JvmField val SHADER_NAME: MethodHandle
-        @JvmField val SHADER_VALUES: MethodHandle
-        @JvmField val SHADER_CURRENT: MethodHandle
-        @JvmField val SHADER_READY: MethodHandle
-        @JvmField val MESH_FLUSH: MethodHandle
-        @JvmField val MESH_DISCARD: MethodHandle
-        @JvmField val MESH_MODE: MethodHandle
-        @JvmField val MESH_VERTICES: MethodHandle
-        @JvmField val MESH_DATA: MethodHandle
-        @JvmField val MESH_MIN_X: MethodHandle
-        @JvmField val MESH_MIN_Y: MethodHandle
-        @JvmField val MESH_MAX_X: MethodHandle
-        @JvmField val MESH_MAX_Y: MethodHandle
+        val TEXTURES: IntArray
+        val SAMPLING: Map<Int, Int>
+        val GUI_CLIPS: ArrayDeque<IntArray>
+        val PROJECTION: Matrix4f
+        val MODEL_VIEW: Matrix4f
+        val COLOR: FloatArray
+        val BIND: MethodHandle
+        val RESTORE_STATE: MethodHandle
+        val GUI_MODE: MethodHandle
+        val DRAW_GUI_UNDER: MethodHandle
+        val SHADER_NAME: MethodHandle
+        val SHADER_VALUES: MethodHandle
+        val SHADER_CURRENT: MethodHandle
+        val SHADER_READY: MethodHandle
+        val MESH_FLUSH: MethodHandle
+        val MESH_DISCARD: MethodHandle
+        val MESH_MODE: MethodHandle
+        val MESH_VERTICES: MethodHandle
+        val MESH_DATA: MethodHandle
+        val MESH_MIN_X: MethodHandle
+        val MESH_MIN_Y: MethodHandle
+        val MESH_MAX_X: MethodHandle
+        val MESH_MAX_Y: MethodHandle
 
         init {
             try {
