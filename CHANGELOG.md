@@ -11,6 +11,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Fixed a crash with Versefall on Vulkan on Minecraft 1.21.11 and 26.1, its shaders and menus now render on Vulkan
 
+## [1.5.2] - 2026-12-26
+
+### Fixed
+
+- Fixed a crash on Vulkan when drawing Essential's cosmetics on Minecraft 1.21.11 and 26.1
+
 ## [1.5.1] - 2026-12-26
 
 ### Changed

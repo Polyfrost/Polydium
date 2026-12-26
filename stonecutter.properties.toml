@@ -1,6 +1,6 @@
 mod.name = "Polydium"
 mod.id = "polydium"
-mod.version = "1.5.1"
+mod.version = "1.5.2"
 mod.group = "org.polyfrost"
 mod.description = "Client performance optimizations for OneClient"
 
