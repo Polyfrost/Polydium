@@ -39,7 +39,7 @@ object VmaPolicy {
         if ((usage and (VK10.VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT or VK10.VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT)) == 0 || !nvidiaPascal(allocator)) {
             return create(allocator, bytes, flags, create)
         }
-        return withinBudgetFirst(allocator, flags) { budgetFlags -> createDedicated(allocator, budgetFlags, create) }
+        return createDedicated(allocator, flags) { dedicatedFlags -> withinBudgetFirst(allocator, dedicatedFlags, create) }
     }
 
     @JvmStatic private fun withinBudgetFirst(allocator: Long, flags: Int, create: IntUnaryOperator): Int {
