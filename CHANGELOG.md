@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.3] - 2026-12-26
+
 ### Added
 
 - Added support for Sodium 0.8.15 on Minecraft 1.21.1
