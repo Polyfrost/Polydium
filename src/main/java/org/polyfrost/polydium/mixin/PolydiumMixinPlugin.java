@@ -287,6 +287,8 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
             Map.entry("OcclusionBoundsConsumer", new String[]{"OcclusionBoundsVertex", "OcclusionBoundsBuffers"}),
             Map.entry("OcclusionCull", new String[]{"OcclusionRegion", "OcclusionListAccessor"}),
             Map.entry("ImmediateDrawRing", new String[]{"ImmediateDrawRingSeparate", "ImmediateDrawRingEmulated", "ImmediateDrawRingFrame", "ImmediateDrawRingClose"}),
+            // Ending a step early is only safe if the generator then throws, or DH keeps the unfinished chunks
+            Map.entry("DhGenerationSteps", new String[]{"DhChunkGenerator"}),
             Map.entry("BlockEntityRenderDistance", new String[]{"BlockEntityRenderDistanceCenter"}),
             Map.entry("EntityCullingBlockEntityBox", new String[]{"MixinBlockEntityCullBox"}),
             Map.entry("EntityCullingPrefetch", new String[]{"EntityCullingBlockEntityBox", "MixinBlockEntityCullBox", "EntityCullingPrefetchChunk"}),
@@ -393,6 +395,7 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
     private record DhHook(String method, @Nullable String desc, boolean isStatic, List<String> calls) {
     }
 
+    private static final String DH_CHUNK_GENERATOR = "com.seibel.distanthorizons.common.wrappers.worldGeneration.DhChunkGenerator";
     private static final Map<String, DhHook> DH_LEAVE_HOOKS = Map.of(
             "MixinDhSharedApi", new DhHook("setDhWorld", null, true, List.of("java/lang/System.gc()V")),
             "MixinDhPriorityTaskPicker", new DhHook("shutdownNow", null, false,
@@ -424,6 +427,10 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
                     return dhStandsDown(targetClassName, mixinClassName);
                 matches = true;
             }
+        } catch (ClassNotFoundException e) {
+            // Which generation steps exist depends on the DH version
+            if (targetClassName.contains(".worldGeneration.step."))
+                return false;
         } catch (Exception ignored) {
             // a class that can't be read counts as changed
         }
@@ -584,7 +591,8 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
 
         DhHook dhHook = DH_LEAVE_HOOKS.get(simpleName(mixinClassName));
         if (dhHook != null)
-            return Mods.loaded("distanthorizons") && dhMatches(dhHook, targetClassName, mixinClassName);
+            return Mods.loaded("distanthorizons") && dhMatches(dhHook, targetClassName, mixinClassName)
+                    && (!mixinClassName.endsWith(".MixinDhGenerationSteps") || dhMatches(DH_LEAVE_HOOKS.get("MixinDhChunkGenerator"), DH_CHUNK_GENERATOR, mixinClassName));
 
         if (mixinClassName.contains(".perf.etf.") && (!Mods.loaded("entity_texture_features") || Mods.loadedBefore("entity_texture_features", "7.2.0")))
             return false;
