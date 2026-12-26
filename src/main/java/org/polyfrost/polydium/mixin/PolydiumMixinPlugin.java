@@ -79,7 +79,7 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
     *///?} else if >= 1.21.11 {
     /*private static final String[] SODIUM_PERF_VERSIONS = {"0.8.14", "0.8.15"};
     *///?} else {
-    /*private static final String[] SODIUM_PERF_VERSIONS = {"0.8.13", "0.8.14"};
+    /*private static final String[] SODIUM_PERF_VERSIONS = {"0.8.13", "0.8.14", "0.8.15"};
     *///?}
 
     //? if >= 26.3 {
@@ -99,6 +99,11 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
             .orElse("");
 
     public static final boolean SODIUM_PERF = Arrays.stream(SODIUM_PERF_VERSIONS).anyMatch(SODIUM_VERSION::startsWith);
+
+    static {
+        if (!SODIUM_VERSION.isEmpty() && !SODIUM_PERF)
+            LoggerFactory.getLogger("polydium/perf").warn("Polydium's Sodium optimizations are off: Sodium {} is not a supported version", SODIUM_VERSION);
+    }
 
     private static volatile @Nullable ClassNode skyboxifyRenderer;
     private static boolean skyboxifyFarSky;
@@ -1445,7 +1450,8 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
                 body.add(new InsnNode(Opcodes.RETURN));
             }
             case "glFenceSync(II)Ljava/lang/Long;" -> {
-                body.add(new MethodInsnNode(Opcodes.INVOKESTATIC, UC_VULKAN, "fenceCreate", "()Ljava/lang/Long;"));
+                body.add(new MethodInsnNode(Opcodes.INVOKESTATIC, UC_VULKAN, "fenceCreate", "()J"));
+                body.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "java/lang/Long", "valueOf", "(J)Ljava/lang/Long;"));
                 body.add(new InsnNode(Opcodes.ARETURN));
             }
             case "glClientWaitSync(JIJ)I" -> {
