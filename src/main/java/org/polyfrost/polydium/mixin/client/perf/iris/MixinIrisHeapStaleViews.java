@@ -3,6 +3,7 @@ package org.polyfrost.polydium.mixin.client.perf.iris;
 //? if >= 26.3 {
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import net.irisshaders.iris.vulkan.VulkanSamplerHeap;
+import org.objectweb.asm.Opcodes;
 import org.polyfrost.polydium.client.perf.VulkanHeapHandles;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -21,17 +22,12 @@ public class MixinIrisHeapStaleViews {
     @Final
     private Long2ObjectMap<?> written;
 
-    @Shadow
-    private long submission;
-
     @Unique
     private int polydium$closes;
 
-    @Inject(method = "begin", at = @At("HEAD"), require = 0)
+    @Inject(method = "begin", at = @At(value = "FIELD", target = "Lnet/irisshaders/iris/vulkan/VulkanSamplerHeap$Frame;submission:J", opcode = Opcodes.PUTFIELD), require = 0)
     private void polydium$forgetWrittenHandles(long submission, CallbackInfo ci) {
-        if (this.submission != submission) {
-            polydium$closes = VulkanHeapHandles.forgetStale(this.written, polydium$closes);
-        }
+        polydium$closes = VulkanHeapHandles.forgetStale(this.written, polydium$closes);
     }
 
     @Inject(method = "write", at = @At(value = "INVOKE", target = "Lit/unimi/dsi/fastutil/longs/Long2ObjectMap;put(JLjava/lang/Object;)Ljava/lang/Object;"), require = 0)
