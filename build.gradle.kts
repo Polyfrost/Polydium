@@ -27,15 +27,15 @@ group = polyfrost.prop("mod.group")
 
 val sodiumMin = polyfrost.propOrNull("mod.sodium_min")
 val irisMin = polyfrost.propOrNull("mod.iris_min")
-val asyncParticlesMin = polyfrost.propOrNull("mod.asyncparticles_min")
+val asyncParticlesBreaks = polyfrost.propOrNull("mod.asyncparticles_breaks")
 val breaksJson: String = JsonOutput.toJson(
-    buildMap {
+    buildMap<String, Any> {
         put("gpu_booster", "*")
         put("ichor", "*")
         put("lunarclient", "*")
         if (sodiumMin != null) put("sodium", "<$sodiumMin")
         if (irisMin != null) put("iris", "<$irisMin")
-        if (asyncParticlesMin != null) put("asyncparticles", "<$asyncParticlesMin")
+        if (asyncParticlesBreaks != null) put("asyncparticles", asyncParticlesBreaks.split(", "))
     },
 )
 val recommendsJson: String = JsonOutput.toJson(if (sodiumMin != null) mapOf("sodium" to ">=$sodiumMin") else emptyMap())
