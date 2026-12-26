@@ -74,6 +74,7 @@ object LazyPipelines {
 //?} else {
 /*//? if >= 26.3 {
 import com.mojang.blaze3d.pipeline.PipelineCache
+import net.minecraft.client.Minecraft
 //?} else {
 /^import com.mojang.blaze3d.opengl.GlDevice
 ^///?}
@@ -116,6 +117,18 @@ object LazyPipelines {
         }
         remembered = lazy
     }
+
+    //? if >= 26.3 {
+    @JvmStatic fun needed(pipelines: List<RenderPipeline>): List<RenderPipeline> {
+        val oit = Minecraft.getInstance().options.improvedTransparency().get()
+        val info = RenderSystem.getDevice().deviceInfo
+        val multidraw = info.limits().maxDrawIndirectDrawCount() > 0 && info.features().nonZeroFirstInstance() && !info.hintsAndWorkarounds().multiDrawIndirectHasKnownIssues()
+        return pipelines.filter { pipeline ->
+            val path = pipeline.location.path
+            (oit || !path.startsWith("pipeline/oit_")) && (multidraw || !path.endsWith("_multidraw"))
+        }
+    }
+    //?}
 
     @JvmStatic fun forget() {
         remembered = listOf()
