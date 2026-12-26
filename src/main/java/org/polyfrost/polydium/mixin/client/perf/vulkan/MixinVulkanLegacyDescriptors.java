@@ -11,7 +11,9 @@ import org.lwjgl.system.MemoryStack;
 import org.lwjgl.vulkan.VK12;
 import org.lwjgl.vulkan.VkCommandBuffer;
 import org.lwjgl.vulkan.VkWriteDescriptorSet;
-import org.polyfrost.polydium.client.perf.VulkanLegacyRendering;
+import org.polyfrost.polydium.client.perf.VulkanLegacyPipeline;
+import org.polyfrost.polydium.client.perf.VulkanLegacyDevice;
+import org.polyfrost.polydium.client.perf.VulkanLegacyEncoder;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -36,12 +38,12 @@ public abstract class MixinVulkanLegacyDescriptors {
         at = @At(value = "INVOKE", target = "Lorg/lwjgl/vulkan/KHRPushDescriptor;vkCmdPushDescriptorSetKHR(Lorg/lwjgl/vulkan/VkCommandBuffer;IJILorg/lwjgl/vulkan/VkWriteDescriptorSet$Buffer;)V")
     )
     private void polydium$inline$bindDescriptorSet(VkCommandBuffer commandBuffer, int bindPoint, long layout, int set, VkWriteDescriptorSet.Buffer writes, Operation<Void> original) {
-        if (((VulkanLegacyRendering.Device) this.device).polydium$pushDescriptors()) {
+        if (((VulkanLegacyDevice) this.device).polydium$pushDescriptors()) {
             original.call(commandBuffer, bindPoint, layout, set, writes);
             return;
         }
 
-        long descriptorSet = ((VulkanLegacyRendering.Encoder) this.encoder).polydium$allocateDescriptorSet(((VulkanLegacyRendering.Pipeline) (Object) this.pipeline).polydium$descriptorSetLayout());
+        long descriptorSet = ((VulkanLegacyEncoder) this.encoder).polydium$allocateDescriptorSet(((VulkanLegacyPipeline) (Object) this.pipeline).polydium$descriptorSetLayout());
         for (int i = writes.position(); i < writes.limit(); i++) {
             writes.get(i).dstSet(descriptorSet);
         }

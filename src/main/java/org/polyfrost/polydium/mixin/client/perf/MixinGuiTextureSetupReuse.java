@@ -10,6 +10,7 @@ import com.mojang.renderpearl.api.textures.GpuTextureView;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.render.TextureSetup;
 import org.spongepowered.asm.mixin.Mixin;
+import org.polyfrost.lint.annotations.AllowInjector;
 import org.spongepowered.asm.mixin.Unique;
 
 @Mixin(TextureSetup.class)
@@ -22,6 +23,8 @@ public abstract class MixinGuiTextureSetupReuse {
     @Unique
     private static int polydium$nextSlot;
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
+    @AllowInjector.OriginalCall(reason = "Caches the whole result, so other mods' changes to it are in the cached value")
     @WrapMethod(method = "singleTextureWithLightmap")
     private static TextureSetup polydium$inline$reuseLastSetup(GpuTextureView texture, GpuSampler sampler, Operation<TextureSetup> original) {
 

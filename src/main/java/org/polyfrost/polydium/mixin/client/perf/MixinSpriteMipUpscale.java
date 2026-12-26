@@ -13,6 +13,7 @@ import net.minecraft.client.renderer.texture.StitcherException;
 import org.polyfrost.polydium.client.perf.UpscaledSprite;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
+import org.polyfrost.lint.annotations.AllowInjector;
 
 @Mixin(SpriteLoader.class)
 public abstract class MixinSpriteMipUpscale {
@@ -21,6 +22,7 @@ public abstract class MixinSpriteMipUpscale {
     @Unique
     private static final long MAX_SCALED_PIXELS = 1L << 26;
 
+    @AllowInjector.OriginalCall(reason = "Retries the stitch without upscaled sprites when the upscaled atlas doesn't fit")
     @WrapMethod(method = "stitch")
     private SpriteLoader.Preparations polydium$upscaleCappingSprites(List<SpriteContents> sprites, int maxMipmapLevels, Executor executor, Operation<SpriteLoader.Preparations> original) {
         int target = maxMipmapLevels;
@@ -57,10 +59,9 @@ public abstract class MixinSpriteMipUpscale {
                     continue;
 
                 int factor = needed / lowest;
-                SpriteContentsAccessor access = (SpriteContentsAccessor) sprite;
-                NativeImage source = access.polydium$originalImage();
+                NativeImage source = sprite.originalImage;
                 NativeImage scaled = new NativeImage(sprite.width() * factor, sprite.height() * factor, false);
-                polydium$setImage(access, scaled);
+                polydium$setImage(sprite, scaled);
                 ((UpscaledSprite) sprite).polydium$setUpscale(factor);
                 scaledSprites.add(sprite);
                 sources.add(source);
@@ -97,10 +98,10 @@ public abstract class MixinSpriteMipUpscale {
     @Unique
     private static void polydium$restore(List<SpriteContents> scaledSprites, List<NativeImage> sources) {
         for (int i = 0; i < scaledSprites.size(); i++) {
-            SpriteContentsAccessor access = (SpriteContentsAccessor) scaledSprites.get(i);
-            NativeImage scaled = access.polydium$originalImage();
-            polydium$setImage(access, sources.get(i));
-            ((UpscaledSprite) scaledSprites.get(i)).polydium$setUpscale(1);
+            SpriteContents sprite = scaledSprites.get(i);
+            NativeImage scaled = sprite.originalImage;
+            polydium$setImage(sprite, sources.get(i));
+            ((UpscaledSprite) sprite).polydium$setUpscale(1);
             scaled.close();
         }
     }
@@ -112,19 +113,18 @@ public abstract class MixinSpriteMipUpscale {
 
     @Unique
     private static int polydium$maxFactor(SpriteContents sprite) {
-        SpriteContentsAccessor access = (SpriteContentsAccessor) sprite;
-        NativeImage source = access.polydium$originalImage();
+        NativeImage source = sprite.originalImage;
         int size = Math.max(sprite.width(), sprite.height());
-        if (access.polydium$frameCount() > 1 || size > MAX_SIZE || source.getWidth() != sprite.width() || source.getHeight() != sprite.height() || source.format() != NativeImage.Format.RGBA)
+        if (sprite.getFrameCount() > 1 || size > MAX_SIZE || source.getWidth() != sprite.width() || source.getHeight() != sprite.height() || source.format() != NativeImage.Format.RGBA)
             return 1;
         return Integer.highestOneBit(MAX_SIZE / size);
     }
 
     @Unique
-    private static void polydium$setImage(SpriteContentsAccessor access, NativeImage image) {
-        access.polydium$setWidth(image.getWidth());
-        access.polydium$setHeight(image.getHeight());
-        access.polydium$setOriginalImage(image);
-        access.polydium$setByMipLevel(new NativeImage[]{image});
+    private static void polydium$setImage(SpriteContents sprite, NativeImage image) {
+        sprite.width = image.getWidth();
+        sprite.height = image.getHeight();
+        sprite.originalImage = image;
+        sprite.byMipLevel = new NativeImage[]{image};
     }
 }

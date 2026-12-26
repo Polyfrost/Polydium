@@ -1,6 +1,5 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
-
 //? if >= 26.2 && < 26.3 {
 /*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -14,7 +13,7 @@ public abstract class MixinUnfocusedFullscreenThrottle {
 
     @WrapOperation(method = "getThrottleReason", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/platform/Window;isIconified()Z"))
     private boolean polydium$unfocusedExclusiveFullscreen(Window window, Operation<Boolean> original) {
-        return original.call(window) || !window.isFocused() && window.isFullscreen() && ((WindowExclusiveFullscreenAccessor) (Object) window).polydium$exclusiveFullscreen();
+        return original.call(window) || (!window.isFocused() && window.isFullscreen() && window.exclusiveFullscreen);
     }
 }
 *///?} else if >= 26.1 && < 26.2 {
@@ -30,7 +29,7 @@ public abstract class MixinUnfocusedFullscreenThrottle {
 
     @WrapOperation(method = "getThrottleReason", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/platform/Window;isIconified()Z"))
     private boolean polydium$unfocusedExclusiveFullscreen(Window window, Operation<Boolean> original) {
-        return original.call(window) || !window.isFocused() && window.isFullscreen();
+        return original.call(window) || (!window.isFocused() && window.isFullscreen());
     }
 }
 *///?} else if >= 1.21.5 && < 26.1 {
@@ -47,7 +46,7 @@ public abstract class MixinUnfocusedFullscreenThrottle {
 
     @WrapOperation(method = "getThrottleReason", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/platform/Window;isIconified()Z"))
     private boolean polydium$unfocusedExclusiveFullscreen(Window window, Operation<Boolean> original) {
-        return original.call(window) || !Minecraft.getInstance().isWindowActive() && window.isFullscreen();
+        return original.call(window) || (!Minecraft.getInstance().isWindowActive() && window.isFullscreen());
     }
 }
 *///?} else if < 1.21.4 {

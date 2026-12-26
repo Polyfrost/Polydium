@@ -1,5 +1,6 @@
 package org.polyfrost.polydium.mixin.client.perf.sodium;
 
+import org.jspecify.annotations.Nullable;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.caffeinemc.mods.sodium.client.render.chunk.translucent_sorting.quad.FullTQuad;
@@ -14,6 +15,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.polyfrost.lint.annotations.AllowInjector;
 
 @Pseudo
 @Mixin(targets = "net.caffeinemc.mods.sodium.client.render.chunk.translucent_sorting.quad.FullTQuad", remap = false)
@@ -27,11 +29,12 @@ public abstract class MixinFullTQuadPackedVertices {
     private ChunkVertexEncoder.Vertex[] vertices;
 
     @Unique
-    private int[] polydium$packed;
+    private int @Nullable [] polydium$packed;
 
     // Skips original on purpose: vertices are packed in initVertices and only unpacked on demand
+    @AllowInjector.OriginalCall(reason = "Keeps vertices packed until something reads them; building them here is the cost")
     @WrapOperation(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/caffeinemc/mods/sodium/client/render/chunk/vertex/format/ChunkVertexEncoder$Vertex;uninitializedQuad()[Lnet/caffeinemc/mods/sodium/client/render/chunk/vertex/format/ChunkVertexEncoder$Vertex;"))
-    private ChunkVertexEncoder.Vertex[] polydium$deferVertices(Operation<ChunkVertexEncoder.Vertex[]> original) {
+    private ChunkVertexEncoder.Vertex @Nullable [] polydium$deferVertices(Operation<ChunkVertexEncoder.Vertex[]> original) {
         return null;
     }
 
@@ -86,6 +89,7 @@ public abstract class MixinFullTQuadPackedVertices {
         return vertices != null ? vertices : polydium$unpack(quad);
     }
 
+    @SuppressWarnings("NullAway") // a quad without vertices always has packed ones
     @Unique
     private static ChunkVertexEncoder.Vertex[] polydium$unpack(FullTQuad quad) {
         MixinFullTQuadPackedVertices self = (MixinFullTQuadPackedVertices) (Object) quad;

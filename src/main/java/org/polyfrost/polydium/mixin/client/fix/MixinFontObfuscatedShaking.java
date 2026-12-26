@@ -17,11 +17,11 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(Font.class)
 public abstract class MixinFontObfuscatedShaking {
     @ModifyExpressionValue(
-        method = "getGlyph",
-        at = @At(
-            value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/GlyphSource;getRandomGlyph(Lnet/minecraft/util/RandomSource;I)Lnet/minecraft/client/gui/font/glyphs/BakedGlyph;"
-        )
+            method = "getGlyph",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/client/gui/GlyphSource;getRandomGlyph(Lnet/minecraft/util/RandomSource;I)Lnet/minecraft/client/gui/font/glyphs/BakedGlyph;"
+            )
     )
     private BakedGlyph polydium$fixObfuscatedGlyph(BakedGlyph original, @Local(ordinal = 0) BakedGlyph glyph) {
         return new polydium$CustomBakedGlyph(original, glyph.info());
