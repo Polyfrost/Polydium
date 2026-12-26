@@ -5,12 +5,7 @@ plugins {
     id("dev.kikugie.loom-back-compat")
 }
 
-val irisPatches = rootDir.resolve("iris-vulkan/patches.sh").path
-providers.exec {
-    commandLine("bash", irisPatches, "apply", projectDir.path)
-    isIgnoreExitValue = true
-}.let { if (it.result.get().exitValue != 0) error(it.standardError.asText.get()) }
-tasks.register<Exec>("rebuildIrisPatches") { commandLine("bash", irisPatches, "rebuild", projectDir.path) }
+tasks.register<Exec>("rebuildIrisPatches") { commandLine("bash", rootDir.resolve("iris-vulkan/patches.sh").path, "rebuild", projectDir.path) }
 
 val minecraftVersion = "26.1.2"
 val fabricApiVersion = "0.155.2+26.1.2"
@@ -21,8 +16,10 @@ base.archivesName = "polydium-iris-vulkan"
 
 repositories {
     mavenCentral()
-    maven("https://maven.fabricmc.net/")
-    maven("https://maven.caffeinemc.net/releases")
+    exclusiveContent {
+        forRepository { maven("https://maven.fabricmc.net/") }
+        filter { includeGroupAndSubgroups("net.fabricmc") }
+    }
     exclusiveContent {
         forRepository { maven("https://api.modrinth.com/maven") }
         filter { includeGroup("maven.modrinth") }
@@ -56,7 +53,8 @@ dependencies {
     )) compileOnly(fabricApi.module(module, fabricApiVersion))
 
     compileOnly("maven.modrinth:sodium:mc26.1.2-0.9.2-fabric") { isTransitive = false }
-    compileOnly(files(rootDir.resolve("versions/26.1-fabric/build/classes/java/main")).builtBy(":26.1-fabric:compileJava"))
+    val polydiumClasses = rootDir.resolve("versions/26.1-fabric/build/classes")
+    compileOnly(files(polydiumClasses.resolve("java/main"), polydiumClasses.resolve("kotlin/main")).builtBy(":26.1-fabric:compileJava"))
     compileOnly("maven.modrinth:iris:1.11.4+26.1-fabric") { isTransitive = false }
     compileOnly("org.antlr:antlr4-runtime:4.13.1")
     compileOnly("io.github.douira:glsl-transformer:3.0.0-pre3")
@@ -75,6 +73,7 @@ tasks.withType<JavaCompile>().configureEach {
 }
 
 tasks.processResources {
-    inputs.property("version", version)
-    filesMatching("fabric.mod.json") { expand("version" to version) }
+    val properties = mapOf("version" to project.version.toString())
+    inputs.properties(properties)
+    filesMatching("fabric.mod.json") { expand(properties) }
 }

@@ -1,7 +1,5 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan.backport;
 
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.sugar.Local;
 import org.lwjgl.vulkan.KHRSwapchain;
 import org.lwjgl.vulkan.VK13;
@@ -51,9 +49,11 @@ public abstract class MixinVulkanGpuSurfacePresentThreadBackport implements Pres
     @Shadow
     private int currentImageIndex;
 
+    @SuppressWarnings("UnusedVariable") // write-only shadow: setting it updates the target's own state
     @Shadow
     private SurfaceException eatenException;
 
+    @SuppressWarnings("UnusedVariable") // write-only shadow: setting it updates the target's own state
     @Shadow
     private boolean swapchainSuboptimal;
 
@@ -100,14 +100,13 @@ public abstract class MixinVulkanGpuSurfacePresentThreadBackport implements Pres
         return imageCount + 1;
     }
 
-    @WrapMethod(method = "present")
-    private void polydium$handOffPresent(Operation<Void> original) {
+    @Inject(method = "present", at = @At("HEAD"), cancellable = true)
+    private void polydium$handOffPresent(CallbackInfo ci) {
         if (!PresentThread.isCapturing()) {
             PresentThread.drain();
-            original.call();
-
             return;
         }
+        ci.cancel();
 
         if (this.swapchainOutOfDate)
             throw new IllegalStateException("Attempt to use out of date swapchain");

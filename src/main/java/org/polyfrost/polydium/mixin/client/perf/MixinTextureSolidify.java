@@ -7,9 +7,11 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.platform.TextureUtil;
 import net.minecraft.util.ARGB;
 import org.spongepowered.asm.mixin.Mixin;
+import org.polyfrost.lint.annotations.AllowInjector;
 
 @Mixin(TextureUtil.class)
 public abstract class MixinTextureSolidify {
+    @AllowInjector.OriginalCall(reason = "Solidifies the image in one pass; running vanilla's version too would redo it")
     @WrapMethod(method = "solidify")
     private static void polydium$solidify(NativeImage image, Operation<Void> original) {
         int width = image.getWidth();

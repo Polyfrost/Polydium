@@ -8,6 +8,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import org.polyfrost.polydium.client.perf.ModelInstancing;
+import org.polyfrost.polydium.client.perf.ModelInstancingRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
@@ -16,8 +17,8 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class MixinModelInstancingPrepare {
     @WrapWithCondition(method = "prepareModel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/model/Model;renderToBuffer(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;III)V"))
     private boolean polydium$writeVertices(Model<?> model, PoseStack poseStack, VertexConsumer buffer, int light, int overlay, int color, @Local(argsOnly = true) ModelFeatureRenderer.Submit<?> submit) {
-        return !((ModelInstancing.Layer) (Object) submit).polydium$isInstanced()
-            || !ModelInstancing.add(submit, (ModelInstancing.Renderer) this, poseStack, light, overlay, color);
+        return !submit.polydium$isInstanced()
+                || !ModelInstancing.add(submit, (ModelInstancingRenderer) (Object) this, poseStack, light, overlay, color);
     }
 }
 //?}

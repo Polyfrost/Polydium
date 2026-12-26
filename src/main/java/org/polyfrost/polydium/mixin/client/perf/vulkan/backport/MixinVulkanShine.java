@@ -1,6 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan.backport;
 
-import org.spongepowered.asm.mixin.Mixin;
+//? if = 26.1 {
+/*import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 
 @Pseudo
@@ -12,3 +13,4 @@ import org.spongepowered.asm.mixin.Pseudo;
 }, remap = false)
 public class MixinVulkanShine {
 }
+*///?}

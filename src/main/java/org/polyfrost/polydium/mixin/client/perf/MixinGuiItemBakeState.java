@@ -1,5 +1,9 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
+import org.polyfrost.lint.annotations.AllowInjector;
+
 //? if >= 1.21.8 {
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
@@ -11,12 +15,13 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+@AllowInjector.DuckInterface(reason = "Mixin can stand down at runtime; callers check instanceof, which injection makes always true")
 @Mixin(ItemStackRenderState.class)
 public class MixinGuiItemBakeState implements GuiItemBake.Access {
     @Unique
     private int polydium$baked;
     @Unique
-    private TextureAtlasSprite polydium$glintSprite;
+    private @Nullable TextureAtlasSprite polydium$glintSprite;
 
     @Override
     public void polydium$bake(int reason) {
@@ -34,7 +39,7 @@ public class MixinGuiItemBakeState implements GuiItemBake.Access {
     }
 
     @Override
-    public TextureAtlasSprite polydium$glintSprite() {
+    public @Nullable TextureAtlasSprite polydium$glintSprite() {
         return this.polydium$glintSprite;
     }
 
@@ -45,7 +50,7 @@ public class MixinGuiItemBakeState implements GuiItemBake.Access {
 
     @ModifyReturnValue(method = "isAnimated", at = @At("RETURN"))
     private boolean polydium$bakedAnimated(boolean original) {
-        return original || this.polydium$baked != 0 && GuiItemBake.animated((ItemStackRenderState) (Object) this);
+        return original || (this.polydium$baked != 0 && GuiItemBake.animated((ItemStackRenderState) (Object) this));
     }
 }
 //?}
