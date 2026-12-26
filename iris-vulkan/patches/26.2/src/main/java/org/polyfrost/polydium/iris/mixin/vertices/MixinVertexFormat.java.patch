@@ -1,0 +1,24 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/vertices/MixinVertexFormat.java b/src/main/java/org/polyfrost/polydium/iris/mixin/vertices/MixinVertexFormat.java
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/vertices/MixinVertexFormat.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/vertices/MixinVertexFormat.java
+@@ -3,8 +3,8 @@ package org.polyfrost.polydium.iris.mixin.vertices;
+ import com.google.common.collect.ImmutableSet;
+ import com.mojang.blaze3d.vertex.VertexFormat;
+ import com.mojang.blaze3d.vertex.VertexFormatElement;
++import com.mojang.blaze3d.opengl.GlStateManager;
+ import org.polyfrost.polydium.iris.pipeline.programs.VertexFormatExtension;
+-import org.lwjgl.opengl.GL20C;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.Shadow;
+ import org.spongepowered.asm.mixin.Unique;
+@@ -28,8 +28,8 @@ public abstract class MixinVertexFormat implements VertexFormatExtension {
+ 		int j = 0;
+ 
+ 		for (VertexFormatElement x : this.getElements()) {
+-			String string = x.name();
+-			GL20C.glBindAttribLocation(i, j, ATTRIBUTE_LIST.contains(string) && !isFallback ? "iris_" + string : string);
++			var string = x.name();
++			GlStateManager._glBindAttribLocation(i, j, ATTRIBUTE_LIST.contains(string) && !isFallback ? "iris_" + string : string);
+ 			j++;
+ 		}
+ 	}

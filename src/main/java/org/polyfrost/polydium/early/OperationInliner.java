@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.early;
 
+import org.jspecify.annotations.Nullable;
+
 import org.objectweb.asm.Handle;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
@@ -15,15 +17,12 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.TypeInsnNode;
 import org.objectweb.asm.tree.VarInsnNode;
-import org.spongepowered.asm.mixin.MixinEnvironment;
-import org.spongepowered.asm.mixin.transformer.ext.IExtension;
 import org.spongepowered.asm.mixin.transformer.ext.ITargetClassContext;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 
-public final class OperationInliner implements IExtension {
+public final class OperationInliner extends LateExtension {
     private static final String OPERATION = "com/llamalad7/mixinextras/injector/wrapoperation/Operation";
     private static final String SUGAR_BRIDGE = "$mixinextras$bridge$";
     private static final String OPERATION_CALL_DESC = "([Ljava/lang/Object;)Ljava/lang/Object;";
@@ -38,15 +37,6 @@ public final class OperationInliner implements IExtension {
     }
 
     @Override
-    public boolean checkActive(MixinEnvironment environment) {
-        return true;
-    }
-
-    @Override
-    public void preApply(ITargetClassContext context) {
-    }
-
-    @Override
     public void postApply(ITargetClassContext context) {
         ClassNode target = context.getClassNode();
         for (MethodNode method : new ArrayList<>(target.methods))
@@ -55,10 +45,7 @@ public final class OperationInliner implements IExtension {
                     inline(target, method);
     }
 
-    @Override
-    public void export(MixinEnvironment env, String name, boolean force, ClassNode classNode) {
-    }
-
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     private static void inline(ClassNode owner, MethodNode handler) {
         Type[] params = Type.getArgumentTypes(handler.desc);
         boolean isStatic = (handler.access & Opcodes.ACC_STATIC) != 0;
@@ -78,7 +65,7 @@ public final class OperationInliner implements IExtension {
                     return;
             }
         }
-        if (call == null)
+        if (call == null || opLoad == null)
             return;
 
         Call caller = uniqueCall(owner, handler);
@@ -99,7 +86,7 @@ public final class OperationInliner implements IExtension {
             return;
         Type[] captured = Type.getArgumentTypes(indy.desc);
         boolean capturesThis = captured.length == 1 && captured[0].getInternalName().equals(owner.name);
-        if (captured.length > 1 || captured.length == 1 && (!capturesThis || isStatic) || (siteMethod.access & Opcodes.ACC_STATIC) != 0 && capturesThis)
+        if (captured.length > 1 || (captured.length == 1 && (!capturesThis || isStatic)) || ((siteMethod.access & Opcodes.ACC_STATIC) != 0 && capturesThis))
             return;
 
         MethodInsnNode original = bridgeTarget(owner, bridgeHandle);
@@ -136,8 +123,6 @@ public final class OperationInliner implements IExtension {
                     || !(next.getNext() instanceof MethodInsnNode unbox) || !unbox.owner.equals(box) || !unbox.name.equals(result.getClassName() + "Value"))
                 return;
             last = unbox;
-        } else if (next instanceof TypeInsnNode cast && cast.getOpcode() == Opcodes.CHECKCAST) {
-            last = cast;
         }
 
         LabelNode slow = new LabelNode(), done = new LabelNode();
@@ -171,7 +156,7 @@ public final class OperationInliner implements IExtension {
     private record Call(MethodNode method, MethodInsnNode insn) {
     }
 
-    private static Call uniqueCall(ClassNode owner, MethodNode target) {
+    private static @Nullable Call uniqueCall(ClassNode owner, MethodNode target) {
         Call site = null;
         for (MethodNode method : owner.methods)
             for (AbstractInsnNode insn : method.instructions)
@@ -193,14 +178,14 @@ public final class OperationInliner implements IExtension {
         return loads == 1;
     }
 
-    private static MethodInsnNode operationCall(VarInsnNode opLoad) {
+    private static @Nullable MethodInsnNode operationCall(VarInsnNode opLoad) {
         AbstractInsnNode insn = opLoad.getNext();
         while (insn != null && !(insn instanceof MethodInsnNode invoke && invoke.owner.equals(OPERATION)))
             insn = insn.getNext();
         return insn instanceof MethodInsnNode invoke && invoke.name.equals("call") && invoke.desc.equals(OPERATION_CALL_DESC) ? invoke : null;
     }
 
-    private static AbstractInsnNode arrayLoads(VarInsnNode opLoad, List<Type> types, InsnList out, Type[] params, boolean isStatic) {
+    private static @Nullable AbstractInsnNode arrayLoads(VarInsnNode opLoad, List<Type> types, InsnList out, Type[] params, boolean isStatic) {
         AbstractInsnNode insn = opLoad.getNext();
         if (intConst(insn) != types.size())
             return null;
@@ -233,7 +218,7 @@ public final class OperationInliner implements IExtension {
         return insn;
     }
 
-    private static Type paramAt(Type[] params, boolean isStatic, int var) {
+    private static @Nullable Type paramAt(Type[] params, boolean isStatic, int var) {
         int slot = isStatic ? 0 : 1;
         for (Type param : params) {
             if (slot == var)
@@ -243,7 +228,7 @@ public final class OperationInliner implements IExtension {
         return null;
     }
 
-    private static MethodInsnNode bridgeTarget(ClassNode owner, Handle handle) {
+    private static @Nullable MethodInsnNode bridgeTarget(ClassNode owner, Handle handle) {
         for (MethodNode method : owner.methods) {
             if (!method.name.equals(handle.getName()) || !method.desc.equals(handle.getDesc()))
                 continue;

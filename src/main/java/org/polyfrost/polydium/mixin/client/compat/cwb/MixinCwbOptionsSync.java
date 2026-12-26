@@ -1,5 +1,6 @@
 package org.polyfrost.polydium.mixin.client.compat.cwb;
 
+import org.jspecify.annotations.Nullable;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.client.OptionInstance;
@@ -14,12 +15,10 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.io.File;
-//? if < 26.1 {
-/*import java.io.IOException;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.StandardOpenOption;
-*///?}
 
 @Mixin(Options.class)
 public abstract class MixinCwbOptionsSync {
@@ -48,26 +47,27 @@ public abstract class MixinCwbOptionsSync {
             polydium$restore(options.exclusiveFullscreen(), liveExclusive);
             //?}
         }
-        //? if < 26.1 {
-        /*if (exclusive == null || !optionsFile.isFile()) return;
+        if (exclusive == null || !optionsFile.isFile()) return;
+        String lines = CwbFullscreenSync.SYNCED_KEY + "true" + System.lineSeparator();
+        //? if < 26.1
+        /*lines = CwbFullscreenSync.EXCLUSIVE_KEY + exclusive + System.lineSeparator() + lines;*/
         try {
-            Files.writeString(optionsFile.toPath(), CwbFullscreenSync.EXCLUSIVE_KEY + exclusive + System.lineSeparator(), StandardCharsets.UTF_8, StandardOpenOption.APPEND);
+            Files.writeString(optionsFile.toPath(), lines, StandardCharsets.UTF_8, StandardOpenOption.APPEND);
         } catch (IOException ignored) {
+            // best effort: an unreadable or missing file keeps the default behaviour
         }
-        *///?}
     }
 
     @Unique
-    private static Object polydium$swap(OptionInstance<Boolean> option, Boolean value) {
+    private static @Nullable Object polydium$swap(OptionInstance<Boolean> option, @Nullable Boolean value) {
         if (value == null) return null;
-        OptionInstanceValueAccessor accessor = (OptionInstanceValueAccessor) (Object) option;
-        Object live = accessor.polydium$getValue();
-        accessor.polydium$setValue(value);
+        Object live = option.value;
+        option.value = value;
         return live;
     }
 
     @Unique
-    private static void polydium$restore(OptionInstance<Boolean> option, Object live) {
-        if (live != null) ((OptionInstanceValueAccessor) (Object) option).polydium$setValue(live);
+    private static void polydium$restore(OptionInstance<Boolean> option, @Nullable Object live) {
+        if (live != null) option.value = (Boolean) live;
     }
 }

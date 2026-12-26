@@ -1,0 +1,12 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/element/ShaderPackOptionList.java b/src/main/java/org/polyfrost/polydium/iris/gui/element/ShaderPackOptionList.java
+--- a/src/main/java/org/polyfrost/polydium/iris/gui/element/ShaderPackOptionList.java
++++ b/src/main/java/org/polyfrost/polydium/iris/gui/element/ShaderPackOptionList.java
+@@ -394,7 +394,7 @@ public class ShaderPackOptionList extends IrisContainerObjectSelectionList<Shade
+ 						return;
+ 					}
+ 
+-					if (Minecraft.getInstance().gui.screen() == originalScreen) {
++					if (Minecraft.getInstance().screen == originalScreen) {
+ 						path.ifPresent(originalScreen::importPackOptions);
+ 					}
+ 				});

@@ -1,0 +1,57 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/transformer/SodiumTransformer.java b/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/transformer/SodiumTransformer.java
+--- a/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/transformer/SodiumTransformer.java
++++ b/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/transformer/SodiumTransformer.java
+@@ -10,7 +10,6 @@ import io.github.douira.glsl_transformer.ast.query.Root;
+ import io.github.douira.glsl_transformer.ast.transform.ASTInjectionPoint;
+ import io.github.douira.glsl_transformer.ast.transform.ASTParser;
+ import io.github.douira.glsl_transformer.util.Type;
+-import org.polyfrost.polydium.iris.compat.sodium.SodiumVersion;
+ import org.polyfrost.polydium.iris.gl.shader.ShaderType;
+ import org.polyfrost.polydium.iris.pipeline.transform.parameter.SodiumParameters;
+ 
+@@ -79,7 +78,7 @@ public class SodiumTransformer {
+ 					"vec4 ftransform() { return gl_ModelViewProjectionMatrix * gl_Vertex; }");
+ 			}
+ 			tree.parseAndInjectNodes(t, ASTInjectionPoint.BEFORE_DECLARATIONS,
+-				"vec4 getVertexPosition() { return vec4(" + cameraRelative("_vert_position + iris_RegionOffset + _get_draw_translation(_draw_id)") + ", 1.0); }");
++				"vec4 getVertexPosition() { return vec4(_vert_position + iris_RegionOffset + _get_draw_translation(_draw_id), 1.0); }");
+ 			root.replaceReferenceExpressions(t, "gl_Vertex", "getVertexPosition()");
+ 
+ 			// inject here so that _vert_position is available to the above. (injections
+@@ -98,10 +97,6 @@ public class SodiumTransformer {
+ 		CommonTransformer.applyIntelHd4000Workaround(root);
+ 	}
+ 
+-	static String cameraRelative(String position) {
+-		return SodiumVersion.AT_LEAST_0_9_3 ? "(" + position + ") - u_CameraOffset" : "(" + position + ")";
+-	}
+-
+ 	static void injectGlobals(ASTParser t, TranslationUnit tree) {
+ 		tree.parseAndInjectNode(t, ASTInjectionPoint.BEFORE_DECLARATIONS, """
+ 			layout(std140) uniform u_Globals {
+@@ -109,7 +104,6 @@ public class SodiumTransformer {
+ 			    mat4 u_ModelViewMatrix;
+ 
+ 			    vec4 u_FogColor;
+-			""" + (SodiumVersion.AT_LEAST_0_9_3 ? "    vec3 u_CameraOffset;\n" : "") + """
+ 			    vec2 u_EnvironmentFog;
+ 			    vec2 u_RenderFog;
+ 
+@@ -123,7 +117,7 @@ public class SodiumTransformer {
+ 
+ 	public static void injectVertInit(ASTParser t, TranslationUnit tree, Root root, SodiumParameters parameters, boolean needsNormal) {
+ 		String chunkFadeDeclaration = parameters.shadow ? "const float mc_chunkFade = -1.0;" : "float mc_chunkFade;";
+-		String chunkFadeSetup = parameters.shadow ? "" : "int chunkId = int(_draw_id);" + "int chunkFade = texelFetch(u_SectionTimeInfo, int((iris_RegionID * 256u) + uint(chunkId))).r;" + "float fade = clamp(float(iris_CurrentTime - chunkFade) * u_FadePeriodInv, 0.0, 1.0);" + "mc_chunkFade = (chunkFade < 0) ? 1.0 : fade;";
++		String chunkFadeSetup = parameters.shadow ? "" : "int chunkId = int(_draw_id);" + "int chunkFade = u_chunkFades[chunkId >> 2][chunkId & 3];" + "float fade = clamp(float(iris_CurrentTime - chunkFade) * u_FadePeriodInv, 0.0, 1.0);" + "mc_chunkFade = (chunkFade < 0) ? 1.0 : fade;";
+ 
+ 		tree.parseAndInjectNodes(t, ASTInjectionPoint.BEFORE_DECLARATIONS, """
+ 				layout(std140) uniform iris_SodiumPushConstants {
+@@ -197,7 +191,7 @@ public class SodiumTransformer {
+ 								}
+ 				""",
+ 			"float _material_mip_bias(uint material) {\n" + "    return ((material >> MATERIAL_USE_MIP_OFFSET) & 1u) != 0u ? 0.0f : -4.0f;\n" + "}",
+-			"uniform isamplerBuffer u_SectionTimeInfo;",
++			"layout(std140) uniform ChunkData { ivec4 u_chunkFades[64]; };",
+ 			"void _vert_init() {" + "_vert_position = ((_deinterleave_u20x3(a_Position) * VERTEX_SCALE) + VERTEX_OFFSET);" + "_vert_tex_diffuse_coord = _get_texcoord();" + "_vert_tex_diffuse_coord_bias = _get_texcoord_bias();" + "_vert_tex_light_coord = vec2(a_LightAndData.xy);" + "_vert_color = a_Color;" + (needsNormal ? "irs_Normal = decodeOct24(iris_Normal);" : "") + (needsNormal ? "irs_Tangent = decode_diamond_tangent_with_sign(irs_Normal, (int(iris_Normal >> 24u)), (a_LightAndData.z & 1u) != 0u);" : "") + "_draw_id = a_LightAndData[3];" + chunkFadeSetup + "}",
+ 
+ 			"uvec3 _get_relative_chunk_coord(uint pos) {\n" + "    // Packing scheme is defined by LocalSectionIndex\n" + "    return uvec3(pos) >> uvec3(5u, 0u, 2u) & uvec3(7u, 3u, 7u);\n" + "}",

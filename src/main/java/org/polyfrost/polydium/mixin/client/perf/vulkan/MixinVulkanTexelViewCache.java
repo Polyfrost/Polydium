@@ -1,5 +1,9 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan;
 
+import org.jspecify.annotations.Nullable;
+
+import org.polyfrost.lint.annotations.AllowInjector;
+
 //? if >= 26.2 {
 import com.mojang.renderpearl.backend.vulkan.VulkanDevice;
 import com.mojang.renderpearl.backend.vulkan.VulkanGpuBuffer;
@@ -12,6 +16,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+@AllowInjector.DuckInterface(reason = "Mixin can stand down at runtime; callers check instanceof, which injection makes always true")
 @Mixin(VulkanGpuBuffer.Direct.class)
 public abstract class MixinVulkanTexelViewCache implements TexelViewCache {
     @Shadow
@@ -19,7 +24,7 @@ public abstract class MixinVulkanTexelViewCache implements TexelViewCache {
     protected VulkanDevice device;
 
     @Unique
-    private TexelViewCache.Views polydium$texelViews;
+    private TexelViewCache.@Nullable Views polydium$texelViews;
 
     @Override
     public TexelViewCache.Views polydium$texelViews() {

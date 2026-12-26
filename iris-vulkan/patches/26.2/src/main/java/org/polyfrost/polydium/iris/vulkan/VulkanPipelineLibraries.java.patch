@@ -1,0 +1,57 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanPipelineLibraries.java b/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanPipelineLibraries.java
+--- a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanPipelineLibraries.java
++++ b/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanPipelineLibraries.java
+@@ -1,19 +1,17 @@
+ package org.polyfrost.polydium.iris.vulkan;
+ 
+-import com.mojang.renderpearl.api.device.BackendCreationException;
+-import com.mojang.renderpearl.backend.vulkan.VulkanDevice;
+-import com.mojang.renderpearl.backend.vulkan.init.FeatureSet;
+-import com.mojang.renderpearl.backend.vulkan.init.VulkanFeature;
+-import com.mojang.renderpearl.backend.vulkan.init.VulkanPNextStruct;
+-import com.mojang.renderpearl.util.PlatformUtil;
++import com.mojang.blaze3d.vulkan.VulkanDevice;
+ import org.polyfrost.polydium.iris.mixin.VulkanDeviceAccessor;
++import org.polyfrost.polydium.iris.vulkan.compat.FeatureSet;
++import org.polyfrost.polydium.iris.vulkan.compat.VkFeatures;
++import net.minecraft.util.Util;
+ import org.lwjgl.system.MemoryStack;
+ import org.lwjgl.vulkan.EXTGraphicsPipelineLibrary;
+ import org.lwjgl.vulkan.KHRPipelineLibrary;
+-import org.lwjgl.vulkan.VK13;
++import org.lwjgl.vulkan.VK10;
+ import org.lwjgl.vulkan.VkPhysicalDevice;
+ import org.lwjgl.vulkan.VkPhysicalDeviceGraphicsPipelineLibraryFeaturesEXT;
+-import org.lwjgl.vulkan.VkPhysicalDeviceProperties2;
++import org.lwjgl.vulkan.VkPhysicalDeviceProperties;
+ 
+ import java.util.Set;
+ 
+@@ -21,18 +19,16 @@ public class VulkanPipelineLibraries {
+ 	// GPL support; much faster pipeline loading :)
+ 	public static final FeatureSet FEATURES = new FeatureSet("Iris graphics pipeline libraries",
+ 		Set.of(EXTGraphicsPipelineLibrary.VK_EXT_GRAPHICS_PIPELINE_LIBRARY_EXTENSION_NAME,
+-			KHRPipelineLibrary.VK_KHR_PIPELINE_LIBRARY_EXTENSION_NAME), Set.of(
+-		new VulkanFeature(new VulkanPNextStruct(VkPhysicalDeviceGraphicsPipelineLibraryFeaturesEXT.class), "graphicsPipelineLibrary")), new FeatureSet.Condition() {
+-		@Override
+-		public boolean test(VkPhysicalDevice device) throws BackendCreationException {
+-			try (MemoryStack stack = MemoryStack.stackPush()) {
+-				var props = VkPhysicalDeviceProperties2.calloc(stack);
+-				VK13.vkGetPhysicalDeviceProperties2(device, props);
+-				if (PlatformUtil.IS_WINDOWS && props.properties().vendorID() == 0x1002) return false;
+-				return true;
+-			}
++			KHRPipelineLibrary.VK_KHR_PIPELINE_LIBRARY_EXTENSION_NAME),
++		Set.of(VkFeatures.feature(VkPhysicalDeviceGraphicsPipelineLibraryFeaturesEXT.class, "graphicsPipelineLibrary")));
++
++	public static boolean isAllowed(VkPhysicalDevice device) {
++		try (MemoryStack stack = MemoryStack.stackPush()) {
++			var props = VkPhysicalDeviceProperties.calloc(stack);
++			VK10.vkGetPhysicalDeviceProperties(device, props);
++			return Util.getPlatform() != Util.OS.WINDOWS || props.vendorID() != 0x1002;
+ 		}
+-	});
++	}
+ 
+ 	public static boolean isSupported(VulkanDevice device) {
+ 		return ((VulkanDeviceAccessor) device).iris$getEnabledFeatures().contains(FEATURES);

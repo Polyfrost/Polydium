@@ -9,3 +9,7 @@ run
 .DS_Store
 versions/*/*
 !versions/*/gradle.properties
+iris-vulkan*/src/main/
+iris-vulkan*/src/headers/
+iris-vulkan*/libs/
+iris-vulkan*/.iris-applied

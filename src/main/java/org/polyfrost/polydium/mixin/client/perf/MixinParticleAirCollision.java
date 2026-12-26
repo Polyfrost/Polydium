@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 1.21.1 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -21,7 +23,7 @@ import java.util.List;
 @Mixin(Particle.class)
 public abstract class MixinParticleAirCollision {
     @Unique
-    private ParticleAirCollision.Memo polydium$airMemo;
+    private ParticleAirCollision.@Nullable Memo polydium$airMemo;
 
     @WrapOperation(
             method = "move(DDD)V",
@@ -34,17 +36,17 @@ public abstract class MixinParticleAirCollision {
                     *///?}
             )
     )
-    private Vec3 polydium$skipAirCollision(/*? if >= 26.2 {*/CollisionContext/*?} else {*//*Entity*//*?}*/ context, Vec3 movement, AABB box, Level level, List<VoxelShape> colliders, Operation<Vec3> original) {
+    private Vec3 polydium$inline$skipAirCollision(/*? if >= 26.2 {*/CollisionContext/*?} else {*//*Entity*//*?}*/ context, Vec3 movement, AABB box, Level level, List<VoxelShape> colliders, Operation<Vec3> original) {
         ParticleAirCollision.Memo memo = this.polydium$airMemo;
         if (memo == null)
             this.polydium$airMemo = memo = new ParticleAirCollision.Memo();
         Vec3 resolved;
         if (colliders.isEmpty()
-            //? if >= 26.2 {
-            && (resolved = ParticleAirCollision.collide(level, context, box, movement, memo)) != null
-            //?} else {
-            /*&& context == null && (resolved = ParticleAirCollision.collide(level, CollisionContext.empty(), box, movement, memo)) != null
-            *///?}
+                //? if >= 26.2 {
+                && (resolved = ParticleAirCollision.collide(level, context, box, movement, memo)) != null
+                //?} else {
+                /*&& context == null && (resolved = ParticleAirCollision.collide(level, CollisionContext.empty(), box, movement, memo)) != null
+                *///?}
         ) {
             return resolved;
         }

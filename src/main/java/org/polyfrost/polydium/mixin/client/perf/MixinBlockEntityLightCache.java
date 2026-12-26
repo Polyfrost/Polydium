@@ -2,11 +2,11 @@ package org.polyfrost.polydium.mixin.client.perf;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.llamalad7.mixinextras.sugar.Local;
 //? if >= 1.21.10 {
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 //?} else {
 /*import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 *///?}
 import net.minecraft.core.BlockPos;
 //? if >= 26.1 {
@@ -40,13 +40,16 @@ public class MixinBlockEntityLightCache {
             *///?}
             require = 0
     )
-    private static int polydium$cachedLight(
+    private static int polydium$inline$cachedLight(
             //? if >= 26.1 {
             BlockAndLightGetter level,
             //?} else {
             /*BlockAndTintGetter level,
             *///?}
-            BlockPos pos, Operation<Integer> original, @Local(argsOnly = true) BlockEntity blockEntity
+            BlockPos pos, Operation<Integer> original,
+            //? if < 1.21.10
+            /*BlockEntityRenderer<?> renderer,*/
+            BlockEntity blockEntity
     ) {
         int generation = BlockEntityLight.generation(blockEntity);
         int light = BlockEntityLight.cached(blockEntity, generation);

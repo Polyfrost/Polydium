@@ -1,0 +1,19 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/FinalPassRenderer.java b/src/main/java/org/polyfrost/polydium/iris/pipeline/FinalPassRenderer.java
+--- a/src/main/java/org/polyfrost/polydium/iris/pipeline/FinalPassRenderer.java
++++ b/src/main/java/org/polyfrost/polydium/iris/pipeline/FinalPassRenderer.java
+@@ -148,13 +148,13 @@ public class FinalPassRenderer {
+ 				}
+ 			}
+ 		}
+-		var main = Minecraft.getInstance().gameRenderer.mainRenderTarget();
++		var main = Minecraft.getInstance().getMainRenderTarget();
+ 		var program = this.finalPass == null ? this.fallbackProgram : this.finalPass.program;
+ 		program.prepare(List.of(main.getColorTextureView()));
+ 	}
+ 
+ 	public void renderFinalPass() {
+-		var main = Minecraft.getInstance().gameRenderer.mainRenderTarget();
++		var main = Minecraft.getInstance().getMainRenderTarget();
+ 		var program = this.finalPass == null ? this.fallbackProgram : this.finalPass.program;
+ 
+ 		if (this.finalPass != null) {

@@ -1,0 +1,14 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinPipelineBuilder.java b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinPipelineBuilder.java
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinPipelineBuilder.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinPipelineBuilder.java
+@@ -4,8 +4,8 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+ import com.mojang.blaze3d.pipeline.RenderPipeline;
+ import com.mojang.blaze3d.shaders.ShaderSource;
+-import com.mojang.blaze3d.vulkan.VulkanDevice;
+-import com.mojang.blaze3d.vulkan.VulkanRenderPipeline;
++import org.polyfrost.polydium.vulkan.VulkanDevice;
++import org.polyfrost.polydium.vulkan.VulkanRenderPipeline;
+ import org.polyfrost.polydium.iris.pipeline.IrisPipelines;
+ import org.polyfrost.polydium.iris.vertices.ImmediateState;
+ import org.spongepowered.asm.mixin.Mixin;

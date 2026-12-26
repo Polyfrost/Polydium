@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.client.KeyboardHandler;
 import net.minecraft.client.gui.screens.Overlay;
@@ -18,7 +20,7 @@ public abstract class MixinHideReloadOverlayKeyboard {
     *///?} else {
     /*@ModifyExpressionValue(method = "charTyped", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;getOverlay()Lnet/minecraft/client/gui/screens/Overlay;"), require = 1)
     *///?}
-    private Overlay polydium$passHiddenReload(Overlay overlay) {
+    private @Nullable Overlay polydium$passHiddenReload(Overlay overlay) {
         return HiddenReloadOverlay.forInput(overlay);
     }
 }

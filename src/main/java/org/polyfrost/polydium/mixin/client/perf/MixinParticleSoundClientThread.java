@@ -18,6 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(value = ClientLevel.class, priority = 1100)
 public abstract class MixinParticleSoundClientThread {
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @Unique
     private boolean polydium$handOff(Runnable call) {
         Minecraft client = Minecraft.getInstance();

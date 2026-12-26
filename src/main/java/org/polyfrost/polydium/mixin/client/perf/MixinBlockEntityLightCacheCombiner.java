@@ -1,7 +1,6 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-import com.llamalad7.mixinextras.sugar.Local;
 import it.unimi.dsi.fastutil.ints.Int2IntFunction;
 import net.minecraft.client.renderer.blockentity.BrightnessCombiner;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -16,7 +15,7 @@ public class MixinBlockEntityLightCacheCombiner {
             at = @At("RETURN"),
             require = 0
     )
-    private Int2IntFunction polydium$cachedDouble(Int2IntFunction original, @Local(argsOnly = true, ordinal = 0) BlockEntity first, @Local(argsOnly = true, ordinal = 1) BlockEntity second) {
+    private Int2IntFunction polydium$cachedDouble(Int2IntFunction original, BlockEntity first, BlockEntity second) {
         return light -> {
             int a = BlockEntityLight.cached(first);
             int b = BlockEntityLight.cached(second);

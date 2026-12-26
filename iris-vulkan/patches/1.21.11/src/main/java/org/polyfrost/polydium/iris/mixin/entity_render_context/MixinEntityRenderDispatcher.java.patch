@@ -1,0 +1,12 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_context/MixinEntityRenderDispatcher.java b/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_context/MixinEntityRenderDispatcher.java
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_context/MixinEntityRenderDispatcher.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_context/MixinEntityRenderDispatcher.java
+@@ -15,7 +15,7 @@ import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+ import net.minecraft.client.renderer.entity.state.EntityRenderState;
+ import net.minecraft.client.renderer.entity.state.ZombieVillagerRenderState;
+-import net.minecraft.client.renderer.state.level.CameraRenderState;
++import net.minecraft.client.renderer.state.CameraRenderState;
+ import net.minecraft.core.registries.BuiltInRegistries;
+ import net.minecraft.resources.Identifier;
+ import net.minecraft.world.entity.Entity;

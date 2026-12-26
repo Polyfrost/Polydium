@@ -1,0 +1,21 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/programs/ShaderAccess.java b/src/main/java/org/polyfrost/polydium/iris/pipeline/programs/ShaderAccess.java
+--- a/src/main/java/org/polyfrost/polydium/iris/pipeline/programs/ShaderAccess.java
++++ b/src/main/java/org/polyfrost/polydium/iris/pipeline/programs/ShaderAccess.java
+@@ -1,7 +1,16 @@
+ package org.polyfrost.polydium.iris.pipeline.programs;
+ 
+-public class ShaderAccess {
++import com.mojang.blaze3d.vertex.VertexFormat;
++import com.mojang.blaze3d.vertex.VertexFormatElement;
+ 
++public class ShaderAccess {
++	public static final VertexFormat IE_FORMAT = VertexFormat.builder()
++		.add("Position", VertexFormatElement.POSITION)
++		.add("Color", VertexFormatElement.COLOR)
++		.add("UV0", VertexFormatElement.UV0)
++		.add("Normal", VertexFormatElement.NORMAL)
++		.padding(1)
++		.build();
+ 
+ 	// TODO SPS 1.21.2
+ }

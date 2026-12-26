@@ -1,0 +1,33 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanColorMipmaps.java b/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanColorMipmaps.java
+--- a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanColorMipmaps.java
++++ b/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanColorMipmaps.java
+@@ -1,11 +1,11 @@
+ package org.polyfrost.polydium.iris.vulkan;
+ 
+ import com.mojang.blaze3d.systems.RenderSystem;
+-import com.mojang.blaze3d.GpuFormat;
++import org.polyfrost.polydium.vulkan.compat.GpuFormat;
+ import com.mojang.blaze3d.textures.GpuTexture;
+ import com.mojang.blaze3d.textures.GpuTextureView;
+-import com.mojang.blaze3d.vulkan.VulkanConst;
+-import com.mojang.blaze3d.vulkan.VulkanGpuTextureView;
++import org.polyfrost.polydium.vulkan.VulkanConst;
++import org.polyfrost.polydium.vulkan.VulkanGpuTextureView;
+ import it.unimi.dsi.fastutil.objects.Object2BooleanAVLTreeMap;
+ import it.unimi.dsi.fastutil.objects.Object2BooleanMap;
+ import org.polyfrost.polydium.iris.Iris;
+@@ -212,12 +212,12 @@ public class VulkanColorMipmaps implements AutoCloseable {
+ 		}
+ 
+ 		if (texture.getDepthOrLayers() != 1 || (texture.usage() & RenderTarget.USAGE_STORAGE) == 0 || !this.supports(
+-			texture.getFormat())) {
++			IrisGpuFormats.of(texture))) {
+ 			return false;
+ 		}
+ 
+ 		var command = VulkanCommandBridge.commandBuffer();
+-		var programs = this.pipelines.computeIfAbsent(texture.getFormat(), format -> this.createPipelines(format, heap));
++		var programs = this.pipelines.computeIfAbsent(IrisGpuFormats.of(texture), format -> this.createPipelines(format, heap));
+ 		var sampler = heap.sampler(new GlSampler.Description(false, false, false, false, true));
+ 		var mipResources = this.resources.computeIfAbsent(texture, this::createResources);
+ 		var levels = mipResources.levels;

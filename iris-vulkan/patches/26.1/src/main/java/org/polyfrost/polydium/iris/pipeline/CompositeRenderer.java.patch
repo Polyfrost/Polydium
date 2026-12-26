@@ -1,0 +1,33 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/CompositeRenderer.java b/src/main/java/org/polyfrost/polydium/iris/pipeline/CompositeRenderer.java
+--- a/src/main/java/org/polyfrost/polydium/iris/pipeline/CompositeRenderer.java
++++ b/src/main/java/org/polyfrost/polydium/iris/pipeline/CompositeRenderer.java
+@@ -3,10 +3,10 @@ package org.polyfrost.polydium.iris.pipeline;
+ import com.google.common.collect.ImmutableList;
+ import com.google.common.collect.ImmutableSet;
+ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
++import com.mojang.blaze3d.vertex.VertexFormat;
+ import com.mojang.blaze3d.pipeline.ColorTargetState;
+ import com.mojang.blaze3d.platform.CompareOp;
+ import com.mojang.blaze3d.pipeline.DepthStencilState;
+-import com.mojang.blaze3d.PrimitiveTopology;
+ import com.mojang.blaze3d.pipeline.RenderPipeline;
+ import it.unimi.dsi.fastutil.ints.Int2BooleanMap;
+ import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+@@ -50,7 +50,6 @@ import org.polyfrost.polydium.iris.uniforms.SystemTimeUniforms;
+ import org.polyfrost.polydium.iris.uniforms.custom.CustomUniforms;
+ import org.polyfrost.polydium.iris.vertices.ImmediateState;
+ import net.minecraft.client.Minecraft;
+-import net.minecraft.client.renderer.BindGroupLayouts;
+ import net.minecraft.resources.Identifier;
+ import org.lwjgl.opengl.GL43C;
+ 
+@@ -66,8 +65,7 @@ public class CompositeRenderer {
+ 		.withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false)).withColorTargetState(ColorTargetState.DEFAULT)
+ 		.withLocation(Identifier.fromNamespaceAndPath("polydium_iris", "composite"))
+ 		.withVertexShader(Identifier.fromNamespaceAndPath("polydium_iris", "core/screenquad")).withFragmentShader("core/blit_screen")
+-		.withBindGroupLayout(BindGroupLayouts.IN_SAMPLER).withVertexBinding(0, DefaultVertexFormat.POSITION_TEX)
+-		.withPrimitiveTopology(PrimitiveTopology.QUADS).build();
++		.withSampler("InSampler").withVertexFormat(DefaultVertexFormat.POSITION_TEX, VertexFormat.Mode.QUADS).build();
+ 
+ 	private final RenderTargets renderTargets;
+ 

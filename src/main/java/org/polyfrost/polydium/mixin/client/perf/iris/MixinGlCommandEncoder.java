@@ -1,7 +1,9 @@
 package org.polyfrost.polydium.mixin.client.perf.iris;
 
-//? if >= 1.21.5 {
-import com.bawnorton.mixinsquared.TargetHandler;
+import org.jspecify.annotations.Nullable;
+
+//? if >= 1.21.5 && < 26.3 {
+/*import com.bawnorton.mixinsquared.TargetHandler;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.irisshaders.iris.mixinterface.CustomPass;
@@ -13,20 +15,12 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Coerce;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-//? if >= 26.3 {
-import com.mojang.renderpearl.backend.opengl.GlRenderPipeline;
-import net.irisshaders.iris.Iris;
-import org.polyfrost.polydium.compat.IrisTextureLookup;
-import net.irisshaders.iris.pipeline.IrisRenderingPipeline;
-import net.minecraft.client.renderer.texture.TextureAtlas;
-import org.spongepowered.asm.mixin.Shadow;
-//?}
-//? if < 26.3 {
-/*import java.util.Collection;
+import java.util.Collection;
 import net.irisshaders.iris.Iris;
 import net.irisshaders.iris.vertices.ImmediateState;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-*///?}
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+import org.polyfrost.lint.annotations.AllowInjector;
 
 @Mixin(targets = "com.mojang.renderpearl.backend.opengl.GlCommandEncoder", priority = 1500)
 public class MixinGlCommandEncoder {
@@ -38,22 +32,18 @@ public class MixinGlCommandEncoder {
     @Unique
     private static final String POLYDIUM$GET_CUSTOM_PASS = "Lcom/mojang/renderpearl/backend/opengl/GlRenderPass;iris$getCustomPass()Lnet/irisshaders/iris/mixinterface/CustomPass;";
     //?} else {
-    /*@Unique
+    /^@Unique
     private static final String POLYDIUM$LAST_PASS = "lastPass";
     @Unique
     private static final String POLYDIUM$GET_CUSTOM_PASS = "iris$getCustomPass()Lnet/irisshaders/iris/mixinterface/CustomPass;";
-    *///?}
+    ^///?}
 
     @Unique
-    private CustomPass polydium$customPass;
+    private @Nullable CustomPass polydium$customPass;
 
     @TargetHandler(mixin = POLYDIUM$IRIS_MIXIN, name = "iris$bypassSetup")
     @Inject(method = "@MixinSquared:Handler", at = @At("HEAD"), require = 0, expect = 0)
-    //? if >= 26.3 {
-    private void polydium$readCustomPass(@Coerce Object pass, CallbackInfo irisCi, CallbackInfo ci) {
-    //?} else {
-    /*private void polydium$readCustomPass(@Coerce Object pass, Collection<String> uniforms, CallbackInfoReturnable<Boolean> irisCir, CallbackInfo ci) {
-    *///?}
+    private void polydium$readCustomPass(@Coerce Object pass, Collection<String> uniforms, CallbackInfoReturnable<Boolean> irisCir, CallbackInfo ci) {
         polydium$customPass = ((RenderPassInterface) pass).iris$getCustomPass();
     }
 
@@ -65,39 +55,21 @@ public class MixinGlCommandEncoder {
     }
     //?}
 
+    @AllowInjector.OriginalCall(reason = "Returns the cached Iris pass; the lookup it replaces runs every draw")
     @TargetHandler(mixin = POLYDIUM$IRIS_MIXIN, name = "iris$bypassSetup")
     @WrapOperation(method = "@MixinSquared:Handler", at = @At(value = "INVOKE", target = POLYDIUM$GET_CUSTOM_PASS, remap = false), require = 0, expect = 0)
-    private CustomPass polydium$cachedCustomPass(@Coerce Object pass, Operation<CustomPass> original) {
+    private @Nullable CustomPass polydium$cachedCustomPass(@Coerce Object pass, Operation<CustomPass> original) {
         return polydium$customPass;
     }
 
     @TargetHandler(mixin = POLYDIUM$IRIS_MIXIN, name = "iris$bypassSetup")
-    @WrapOperation(method = "@MixinSquared:Handler", at = @At(value = "FIELD", target = POLYDIUM$LAST_PASS, opcode = Opcodes.PUTSTATIC, remap = false), require = 0, expect = 0)
-    private void polydium$dropLastPass(@Coerce Object pass, Operation<Void> original) {
+    @WrapWithCondition(method = "@MixinSquared:Handler", at = @At(value = "FIELD", target = POLYDIUM$LAST_PASS, opcode = Opcodes.PUTSTATIC, remap = false), require = 0, expect = 0)
+    private boolean polydium$dropLastPass(@Coerce Object pass) {
+        return false;
     }
-
-    //? if >= 26.3 {
-    @Shadow
-    private GlRenderPipeline lastPipeline;
-
-    @Unique
-    private TextureAtlas polydium$albedoAtlas;
-
-    @Inject(method = "setupDraw", at = @At("HEAD"))
-    private void polydium$rebindOnAtlasChange(CallbackInfo ci) {
-        if (!(Iris.getPipelineManager().getPipelineNullable() instanceof IrisRenderingPipeline pipeline)) {
-            return;
-        }
-        TextureAtlas atlas = IrisTextureLookup.albedo(pipeline.getAlbedoTex()) instanceof TextureAtlas bound ? bound : null;
-        if (atlas != polydium$albedoAtlas) {
-            polydium$albedoAtlas = atlas;
-            lastPipeline = null;
-        }
-    }
-    //?}
 
     //? if = 26.2 {
-    /*
+    /^
     @Unique
     private boolean polydium$drawBuffersSet;
 
@@ -119,6 +91,6 @@ public class MixinGlCommandEncoder {
     private void polydium$resetDrawBuffers(CallbackInfoReturnable<?> cir) {
         polydium$drawBuffersSet = false;
     }
-    *///?}
+    ^///?}
 }
-//?}
+*///?}

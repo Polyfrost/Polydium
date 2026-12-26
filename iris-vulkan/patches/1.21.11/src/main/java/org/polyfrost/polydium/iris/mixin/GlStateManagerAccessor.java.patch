@@ -1,0 +1,12 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/GlStateManagerAccessor.java b/src/main/java/org/polyfrost/polydium/iris/mixin/GlStateManagerAccessor.java
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/GlStateManagerAccessor.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/GlStateManagerAccessor.java
+@@ -12,7 +12,7 @@ public interface GlStateManagerAccessor {
+ 	}
+ 
+ 	@Accessor("COLOR_MASK")
+-	static int getCOLOR_MASK() {
++	static GlStateManager.ColorMask getCOLOR_MASK() {
+ 		throw new UnsupportedOperationException("Not accessed");
+ 	}
+ 

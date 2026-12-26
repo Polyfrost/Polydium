@@ -13,6 +13,7 @@ import org.lwjgl.system.SharedLibrary;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 
 import static org.lwjgl.system.MemoryUtil.memAddress;
 import static org.lwjgl.system.MemoryUtil.memFree;
@@ -23,6 +24,7 @@ import static org.lwjgl.system.MemoryUtil.memUTF16;
 public final class EarlyVulkanPreLaunch implements PreLaunchEntrypoint {
     @Override
     public void onPreLaunch() {
+        LunarGuard.check();
         //? if >= 1.21.11
         showSwitchableGpus();
         detect(/*? if >= 26.2 {*/true/*?} else {*//*false*//*?}*/);
@@ -32,6 +34,7 @@ public final class EarlyVulkanPreLaunch implements PreLaunchEntrypoint {
         detect(true);
     }
 
+    @SuppressWarnings("UnusedVariable") // only read on some Minecraft versions
     private void detect(boolean decide) {
         //? if >= 1.21.11 {
         if (EarlyVulkan.discreteGpuKnown())
@@ -45,6 +48,7 @@ public final class EarlyVulkanPreLaunch implements PreLaunchEntrypoint {
             if (decide)
                 new EarlyVulkan();
         } catch (Throwable ignored) {
+            // best effort: a failure here only means the optional feature stays off
         }
         //?}
     }
@@ -63,6 +67,7 @@ public final class EarlyVulkanPreLaunch implements PreLaunchEntrypoint {
             memFree(key);
             memFree(value);
         } catch (Throwable ignored) {
+            // best effort: a failure here only means the optional feature stays off
         }
     }
 
@@ -71,7 +76,7 @@ public final class EarlyVulkanPreLaunch implements PreLaunchEntrypoint {
         if (exe == null)
             return false;
         Process reg = new ProcessBuilder("reg", "query", "HKCU\\Software\\Microsoft\\DirectX\\UserGpuPreferences", "/v", exe).redirectErrorStream(true).start();
-        return new String(reg.getInputStream().readAllBytes()).contains("GpuPreference=1;");
+        return new String(reg.getInputStream().readAllBytes(), StandardCharsets.UTF_8).contains("GpuPreference=1;");
     }
     //?}
 }

@@ -75,6 +75,9 @@ vec4 sampleRGSS(sampler2D source, vec2 uv, vec2 pixelSize) {
     }
     rgssColor *= 0.25;
 
+    if (blendFactor == 1.0) {
+        return rgssColor;
+    }
     vec4 nearestColor = sampleNearest(source, uv, pixelSize, du, dv, texelScreenSize);
 
     return mix(nearestColor, rgssColor, blendFactor);
