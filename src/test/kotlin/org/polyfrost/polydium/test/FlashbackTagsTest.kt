@@ -93,6 +93,7 @@ class FlashbackTagsTest {
     @Test
     fun createsMissingTagsFromSeveralThreads() {
         val entities = BuiltInRegistries.ENTITY_TYPE
+
         @Suppress("UNCHECKED_CAST") // createMissing wraps the registry it is given, so the element type stays the same
         val lookup = FlashbackTags.createMissing(entities) as RegistryLookup<EntityType<*>>
         val keys = (0 until 200).map { TagKey.create(Registries.ENTITY_TYPE, Identifier.parse("nova_structures:tag_$it")) }
