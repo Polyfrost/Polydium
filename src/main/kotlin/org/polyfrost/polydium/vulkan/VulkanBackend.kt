@@ -1,5 +1,6 @@
 package org.polyfrost.polydium.vulkan
 
+import org.polyfrost.polydium.client.VulkanAvailability
 import org.polyfrost.polydium.client.perf.VmaPolicy
 import org.polyfrost.polydium.client.perf.VulkanHooks
 import org.polyfrost.polydium.client.perf.VulkanSync
@@ -440,7 +441,9 @@ class VulkanBackend : GpuBackend {
             if (firstDevice == null) {
                 throw BackendCreationException("No Vulkan capable devices")
             } else {
-                return VulkanPhysicalDevice(selectedDevice ?: throwForMissingRequrements(firstDevice))
+                val physicalDevice = VulkanPhysicalDevice(selectedDevice ?: throwForMissingRequrements(firstDevice))
+                VulkanAvailability.recordDevice(physicalDevice.vkPhysicalDeviceProperties().deviceType())
+                return physicalDevice
             }
         }
 

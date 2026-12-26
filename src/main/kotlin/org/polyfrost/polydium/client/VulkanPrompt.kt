@@ -196,11 +196,15 @@ object VulkanPrompt {
         /*if (!IrisVulkanGate.PORT)
             return false
         *///?}
+        return !backportBlocked()
+    }
+
+    @Suppress("FunctionOnlyReturningConstant") // depends on the installed mods on older versions
+    @JvmStatic private fun backportBlocked(): Boolean {
         //? if < 26.2 {
-        /*if (Mods.VULKANMOD || PolydiumMixinPlugin.SODIUM_BLOCKS_VULKAN || PolydiumMixinPlugin.standsDown("VulkanBackendList") || PolydiumMixinPlugin.isDisabled("VulkanBackendList"))
-            return false
-        *///?}
-        return true
+        /*return Mods.VULKANMOD || PolydiumMixinPlugin.SODIUM_BLOCKS_VULKAN || PolydiumMixinPlugin.standsDown("VulkanBackendList") || PolydiumMixinPlugin.isDisabled("VulkanBackendList")
+        *///?} else
+        return false
     }
 
     @JvmStatic fun loadFinished(vulkan: Boolean, preference: String) {
@@ -275,13 +279,16 @@ object VulkanPrompt {
         val general = !EarlyVulkan.switched() && !exists("vulkan-prompt")
         val shaders = shadersRunOnVulkan() && !EarlyVulkan.failed() && "vulkan" != requestedBackend(preference)
             && EarlyVulkan.irisPackPicked() && !exists("vulkan-shaders-prompt")
-        if (!general && !shaders || exists("vulkan-probe"))
+        val integrated = "opengl".equals(preference, ignoreCase = true) && !Mods.loaded("streamproof") && !backportBlocked() && EarlyVulkan.integratedLanding()
+        if (!general && !shaders && !integrated || exists("vulkan-probe"))
             return
         // Java can't catch a native crash in the probe; the marker left behind keeps it from repeating every launch
         val guard = writeMarker("vulkan-probe")
         if (guard == null)
             return
         VulkanAvailability.probe()
+        if (integrated)
+            EarlyVulkan.retryIntegratedLanding(VulkanAvailability.discreteGpuAvailable())
         pending = general
         shadersPending = shaders && VulkanAvailability.available()
         shadersOn = EarlyVulkan.irisShadersOn()

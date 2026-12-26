@@ -94,7 +94,7 @@ public final class EarlyVulkan implements LanguageAdapter {
     // "" = auto-switched, first launch not checked yet; "opengl" = no Vulkan-capable dGPU, OpenGL selected explicitly
     // "no" = not switched, left on Default by older builds; decided again once so it gets OpenGL selected explicitly
     // "checked" = checked, so a default backend is the user's own choice
-    // "vulkan-failed" = a Vulkan start failed and the backend was reset, not retried until the user picks Vulkan
+    // "vulkan-failed" = a Vulkan start failed and the backend was reset, not retried until the user picks Vulkan; "integrated" = the same after Vulkan picked the iGPU, retried once it lists a dGPU
     // "failed" = the same, written by builds that counted Sodium blocking Vulkan as a failure
     // "done" = checked, but vanilla's backend datafix may have reset it, so 26.2+ retries once
     // "sodium" = a failure that may have been Sodium blocking Vulkan or a crash outside rendering, decided again
@@ -110,7 +110,7 @@ public final class EarlyVulkan implements LanguageAdapter {
 
     public static boolean failed() {
         String state = markerState();
-        return "vulkan-failed".equals(state) || "failed".equals(state);
+        return "vulkan-failed".equals(state) || "failed".equals(state) || "integrated".equals(state);
     }
 
     private static boolean sodiumRetryPending() {
@@ -126,11 +126,19 @@ public final class EarlyVulkan implements LanguageAdapter {
     }
 
     public static void markFailed(String reason) {
+        markFailed(reason, "vulkan-failed");
+    }
+
+    public static void markIntegrated(String reason) {
+        markFailed(reason, Files.exists(integratedRetryFile()) ? "vulkan-failed" : "integrated");
+    }
+
+    private static void markFailed(String reason, String state) {
         backendChanged = true;
         LoggerFactory.getLogger("polydium/vulkan").warn("Undoing automatic Vulkan switch: {}", reason);
         try {
             Files.createDirectories(marker().getParent());
-            Files.writeString(marker(), "vulkan-failed");
+            Files.writeString(marker(), state);
             Files.writeString(marker().resolveSibling("iris-retry"), "");
             Files.writeString(crashRecheckFile(), "");
             Files.writeString(marker().resolveSibling("crash-recheck"), "");
@@ -157,6 +165,39 @@ public final class EarlyVulkan implements LanguageAdapter {
                 return;
             Files.writeString(marker(), "sodium");
             Files.writeString(sodiumRetryFile(), "");
+        } catch (IOException ignored) {
+            // best effort: an unreadable or missing file keeps the default behaviour
+        }
+    }
+
+    private static Path integratedRetryFile() {
+        return marker().resolveSibling("integrated-retry");
+    }
+
+    public static boolean integratedLanding() {
+        try {
+            if ("integrated".equals(markerState()))
+                return true;
+            if (!"vulkan-failed".equals(markerState()) || Files.exists(integratedRetryFile()) || !"opengl".equals(graphicsApi()))
+                return false;
+            Instant failedAt = Files.getLastModifiedTime(marker()).toInstant();
+            Instant apiAt = Files.getLastModifiedTime(graphicsApiFile()).toInstant();
+            if (apiAt.isBefore(failedAt) || apiAt.isAfter(failedAt.plus(Duration.ofSeconds(2))))
+                return false;
+            Files.writeString(marker(), "integrated");
+            return true;
+        } catch (IOException e) {
+            return false;
+        }
+    }
+
+    public static void retryIntegratedLanding(boolean vulkanFoundDiscrete) {
+        if (!vulkanFoundDiscrete || !"integrated".equals(markerState()))
+            return;
+        try {
+            Files.writeString(integratedRetryFile(), "");
+            Files.writeString(marker(), "opengl");
+            LoggerFactory.getLogger("polydium/vulkan").info("Vulkan now finds a discrete GPU: switching to it on the next launch");
         } catch (IOException ignored) {
             // best effort: an unreadable or missing file keeps the default behaviour
         }
@@ -620,8 +661,17 @@ public final class EarlyVulkan implements LanguageAdapter {
     }
 
     public static void playerPickedGraphicsApi() {
-        if ("opengl".equals(markerState()))
+        String state = markerState();
+        if ("opengl".equals(state))
             finishSwitch();
+        if (!"integrated".equals(state))
+            return;
+        try {
+            Files.writeString(integratedRetryFile(), "");
+            Files.writeString(marker(), "vulkan-failed");
+        } catch (IOException ignored) {
+            // best effort: an unreadable or missing file keeps the default behaviour
+        }
     }
 
     public static @Nullable Boolean vulkanEligible() {
