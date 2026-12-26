@@ -21,6 +21,11 @@ import net.minecraft.server.packs.resources.ReloadInstance;
 //? if < 26.4 {
 /*import net.minecraft.util.Mth;
 *///?}
+//? if >= 1.21.11 {
+import net.minecraft.util.Util;
+//?} else {
+/*import net.minecraft.Util;
+*///?}
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -54,6 +59,15 @@ public abstract class MixinHideReloadOverlay implements HiddenReloadOverlay {
     @Shadow
     private long fadeOutStart;
 
+    @Unique
+    private static final long POLYDIUM_MAX_HOLD_MILLIS = 10_000L;
+
+    @Unique
+    private boolean polydium$holdRequested;
+
+    @Unique
+    private long polydium$holdUntil;
+
     //? if < 26.4 {
     /*@Shadow
     private float currentProgress;
@@ -71,10 +85,7 @@ public abstract class MixinHideReloadOverlay implements HiddenReloadOverlay {
 
     @Inject(method = /*? if >= 26.1 {*/"extractRenderState"/*?} else {*//*"render"*//*?}*/, at = @At("HEAD"), cancellable = true)
     private void polydium$skipReloadRender(/*? if >= 26.1 {*/GuiGraphicsExtractor/*?} else {*//*GuiGraphics*//*?}*/ graphics/*? if < 26.4 {*//*, int mouseX, int mouseY, float partialTick*//*?}*/, CallbackInfo ci) {
-        if (!PolydiumToggles.hideReloadOverlay || !this.fadeIn || !this.polydium$isShown()) {
-            return;
-        }
-        if (this.minecraft.level == null && this.polydium$screen() == null) {
+        if (!this.polydium$isHidden()) {
             return;
         }
         ci.cancel();
@@ -82,9 +93,19 @@ public abstract class MixinHideReloadOverlay implements HiddenReloadOverlay {
             this.polydium$screen()./*? if >= 26.1 {*/extractRenderStateWithTooltipAndSubtitles/*?} else if >= 1.21.10 {*//*renderWithTooltipAndSubtitles*//*?} else {*//*renderWithTooltip*//*?}*/(graphics/*? if < 26.4 {*//*, mouseX, mouseY, partialTick*//*?}*/);
         }
         this.polydium$drawProgressBar(graphics);
-        if (!this.reload.isDone()) {
-            return;
+        if (this.reload.isDone()) {
+            this.polydium$finishReload();
         }
+    }
+
+    @Unique
+    private boolean polydium$isHidden() {
+        return PolydiumToggles.hideReloadOverlay && this.fadeIn && this.polydium$isShown()
+                && (this.minecraft.level != null || this.polydium$screen() != null);
+    }
+
+    @Unique
+    private void polydium$finishReload() {
         if (this.fadeOutStart == -1L) {
             try {
                 this.reload.checkExceptions();
@@ -104,6 +125,37 @@ public abstract class MixinHideReloadOverlay implements HiddenReloadOverlay {
     public boolean polydium$passesInput() {
         return PolydiumToggles.hideReloadOverlay && this.fadeIn && this.fadeOutStart == -1L
                 && (this.minecraft.level != null || this.polydium$screen() != null);
+    }
+
+    @Override
+    public boolean polydium$canHoldFrame() {
+        return !this.polydium$holdRequested && this.minecraft.level != null && this.polydium$isHidden() && !this.reload.isDone();
+    }
+
+    /**
+     * Chunk meshes point into the replaced block atlas until the reload ends and rebuilds them, so the last frame
+     * stays on screen until then. The time limit starts at the first held frame, so the atlas upload does not use it up,
+     * and keeps a reload step that waits for a new frame from freezing the game for good.
+     */
+    @SuppressWarnings("FutureReturnValueIgnored") // drawing the hidden overlay still ends the reload if this fails
+    @Override
+    public void polydium$holdFrame() {
+        this.polydium$holdRequested = true;
+        this.reload.done().whenCompleteAsync((result, error) -> {
+            if (this.polydium$isHidden()) {
+                this.polydium$finishReload();
+            }
+        }, this.minecraft);
+    }
+
+    @Override
+    public boolean polydium$holdsFrame() {
+        if (!this.polydium$holdRequested || !this.polydium$isHidden()) return false;
+        long now = Util.getMillis();
+        if (this.polydium$holdUntil == 0L) {
+            this.polydium$holdUntil = now + POLYDIUM_MAX_HOLD_MILLIS;
+        }
+        return now < this.polydium$holdUntil;
     }
 
     @Unique

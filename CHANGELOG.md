@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed terrain flashing with wrong textures when a resource pack loads while in a world with Hide Reload Overlay on
+
 ## [1.5.1] - 2026-12-26
 
 ### Changed
