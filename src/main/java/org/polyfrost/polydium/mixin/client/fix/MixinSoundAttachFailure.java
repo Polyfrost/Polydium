@@ -10,17 +10,22 @@ import org.slf4j.Logger;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+
 @Mixin(Channel.class)
 public abstract class MixinSoundAttachFailure {
     @Unique
     private static final Logger polydium$LOGGER = LogUtils.getLogger();
+    @Unique
+    private static final Set<String> polydium$warned = ConcurrentHashMap.newKeySet();
 
     @WrapMethod(method = "attachStaticBuffer")
     private void polydium$keepPlayingWithoutBuffer(SoundBuffer buffer, Operation<Void> original) {
         try {
             original.call(buffer);
         } catch (IllegalArgumentException e) {
-            polydium$LOGGER.warn("Could not play sound", e);
+            polydium$warnOnce(e);
         }
     }
 
@@ -29,7 +34,12 @@ public abstract class MixinSoundAttachFailure {
         try {
             original.call(stream);
         } catch (IllegalArgumentException e) {
-            polydium$LOGGER.warn("Could not play sound", e);
+            polydium$warnOnce(e);
         }
+    }
+
+    @Unique
+    private static void polydium$warnOnce(IllegalArgumentException e) {
+        if (polydium$warned.add(e.toString())) polydium$LOGGER.warn("Could not play sound", e);
     }
 }
