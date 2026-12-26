@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed names in a custom font looking dark behind their nametag backgrounds with ImmediatelyFast on Minecraft 1.21.1, 1.21.11 and 26.1
+
 ## [1.5.2] - 2026-12-26
 
 ### Fixed
