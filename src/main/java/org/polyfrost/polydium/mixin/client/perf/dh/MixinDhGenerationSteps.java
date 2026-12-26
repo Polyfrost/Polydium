@@ -11,6 +11,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(targets = {
         "com.seibel.distanthorizons.common.wrappers.worldGeneration.step.StepNoise",
         "com.seibel.distanthorizons.common.wrappers.worldGeneration.step.StepSurface",
+        "com.seibel.distanthorizons.common.wrappers.worldGeneration.step.StepTerrain",
         "com.seibel.distanthorizons.common.wrappers.worldGeneration.step.StepFeatures"
 }, remap = false)
 public class MixinDhGenerationSteps {
