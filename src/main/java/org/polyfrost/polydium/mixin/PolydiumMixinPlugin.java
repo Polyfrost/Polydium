@@ -421,17 +421,17 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
                     if (insn instanceof MethodInsnNode call)
                         calls.add(call.owner + "." + call.name + call.desc);
                 if (!calls.containsAll(hook.calls) || (method.access & Opcodes.ACC_STATIC) != 0 != hook.isStatic)
-                    return dhStandsDown(mixinClassName);
+                    return dhStandsDown(targetClassName, mixinClassName);
                 matches = true;
             }
         } catch (Exception ignored) {
             // a class that can't be read counts as changed
         }
-        return matches || dhStandsDown(mixinClassName);
+        return matches || dhStandsDown(targetClassName, mixinClassName);
     }
 
-    private static boolean dhStandsDown(String mixinClassName) {
-        LoggerFactory.getLogger("polydium/perf").warn("Installed Distant Horizons doesn't match {}, skipping it", mixinClassName);
+    private static boolean dhStandsDown(String targetClassName, String mixinClassName) {
+        LoggerFactory.getLogger("polydium/perf").warn("Installed Distant Horizons doesn't match {} on {}, skipping it there", mixinClassName, targetClassName);
         return false;
     }
 
