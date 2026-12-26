@@ -9,6 +9,7 @@ import java.util.List;
  * refuses such hooks with an error, which stops every world from loading. The overwrite has none of the calls VexBot
  * wraps, so nothing is lost without them.
  */
+@SuppressWarnings("PreferKotlin") // cancels a VexBot mixin while Mixin reads its config
 public final class VexBotTrackerRounds implements MixinCanceller {
     private static final String VEXBOT_MIXIN = "vexbot.fakeplayer.mixin.TrackerRoundsMixin";
 
