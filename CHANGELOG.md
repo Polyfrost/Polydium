@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed the game freezing or crashing when switching window mode on Vulkan with Intel graphics on Windows, on Minecraft 1.21.11 and newer
+
 ## [1.5.1] - 2026-12-26
 
 ### Changed

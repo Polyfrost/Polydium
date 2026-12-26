@@ -6,6 +6,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.Minecraft;
 import org.polyfrost.polydium.client.PolydiumToggles;
+import org.polyfrost.polydium.client.perf.BackgroundDestroyer;
 import org.polyfrost.polydium.client.perf.FramePath;
 import org.polyfrost.polydium.client.perf.PresentThread;
 import org.polyfrost.polydium.client.perf.VulkanHooks;
@@ -105,13 +106,16 @@ public abstract class MixinMinecraftPresentThreadBackport {
 
     @WrapOperation(method = "presentFrame", at = @At(value = "INVOKE", target = "Lorg/polyfrost/polydium/vulkan/VulkanCommandEncoder;submit()V"))
     private void polydium$presentOnPresentThread(VulkanCommandEncoder encoder, Operation<Void> original) {
+        if (Minecraft.getInstance().getWindow().isIconified())
+            BackgroundDestroyer.windowChanging();
         FramePath.beginFrame(PresentThread.canDeferAcquire(this.surface) && VulkanHooks.allowPresentThread());
-        if (this.surface.isAcquired() && !this.polydium$imageAcquiredEarly)
+        if (this.surface.isAcquired() && !this.polydium$imageAcquiredEarly && !BackgroundDestroyer.isVanillaFrame())
             PresentThread.arm(this.surface);
         try {
             original.call(encoder);
         } finally {
             PresentThread.disarm();
+            BackgroundDestroyer.frameSubmitted();
         }
         FramePath.frameSubmitted();
     }

@@ -15,6 +15,7 @@ import net.minecraft.client.Options;
 import org.lwjgl.system.Platform;
 import org.objectweb.asm.Opcodes;
 import org.polyfrost.polydium.client.PolydiumToggles;
+import org.polyfrost.polydium.client.perf.BackgroundDestroyer;
 import org.polyfrost.polydium.client.perf.FramePath;
 import org.polyfrost.polydium.client.perf.PresentThread;
 import org.polyfrost.polydium.client.perf.VulkanHooks;
@@ -106,13 +107,19 @@ public abstract class MixinMinecraftPresentThread {
     @ModifyExpressionValue(method = "renderFrame", at = @At(value = "FIELD", target = "Lnet/minecraft/client/Minecraft;surfaceIsInvalid:Z", opcode = Opcodes.GETFIELD))
     private boolean polydium$releaseWhileHidden(boolean invalid) {
         //? if >= 26.3 {
-        boolean hidden = this.window.isIconified() && !this.polydium$hasEarlyAcquire();
+        boolean minimized = this.window.isIconified();
+        boolean hidden = minimized && !this.polydium$hasEarlyAcquire();
+        if (minimized)
+            BackgroundDestroyer.windowChanging();
         if (hidden && Platform.get() == Platform.WINDOWS && this.window.isExclusiveFullscreen())
             ((PresentThread.SwapchainRelease) this.windowSurface).polydium$releaseSwapchain();
         if (hidden)
             return true;
         //?} else {
-        /*boolean hidden = this.window.isMinimized() && !this.polydium$hasEarlyAcquire();
+        /*boolean minimized = this.window.isMinimized();
+        boolean hidden = minimized && !this.polydium$hasEarlyAcquire();
+        if (minimized)
+            BackgroundDestroyer.windowChanging();
         if (hidden && Platform.get() == Platform.WINDOWS && GLFW.glfwGetWindowMonitor(this.window.handle()) != 0L) {
             ((PresentThread.SwapchainRelease) this.windowSurface).polydium$releaseSwapchain();
             this.surfaceIsInvalid = true;
@@ -134,8 +141,15 @@ public abstract class MixinMinecraftPresentThread {
 
     @WrapOperation(method = "renderFrame", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/commands/CommandEncoder;submit()V"))
     private void polydium$presentOnPresentThread(CommandEncoder encoder, Operation<Void> original) {
-        if (!this.polydium$presentThread) {
-            original.call(encoder);
+        if (!this.polydium$presentThread || BackgroundDestroyer.isVanillaFrame()) {
+            try {
+                original.call(encoder);
+            } finally {
+                BackgroundDestroyer.frameSubmitted();
+            }
+
+            if (this.polydium$presentThread)
+                FramePath.frameSubmitted();
 
             return;
         }
