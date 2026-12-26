@@ -60,7 +60,10 @@ public abstract class MixinHideReloadOverlay implements HiddenReloadOverlay {
     private long fadeOutStart;
 
     @Unique
-    private static final long POLYDIUM_MAX_HOLD_MILLIS = 1000L;
+    private static final long POLYDIUM_MAX_HOLD_MILLIS = 10_000L;
+
+    @Unique
+    private boolean polydium$holdRequested;
 
     @Unique
     private long polydium$holdUntil;
@@ -126,17 +129,18 @@ public abstract class MixinHideReloadOverlay implements HiddenReloadOverlay {
 
     @Override
     public boolean polydium$canHoldFrame() {
-        return this.polydium$holdUntil == 0L && this.minecraft.level != null && this.polydium$isHidden() && !this.reload.isDone();
+        return !this.polydium$holdRequested && this.minecraft.level != null && this.polydium$isHidden() && !this.reload.isDone();
     }
 
     /**
      * Chunk meshes point into the replaced block atlas until the reload ends and rebuilds them, so the last frame
-     * stays on screen until then. The time limit keeps a reload step that waits for a new frame from freezing the game.
+     * stays on screen until then. The time limit starts at the first held frame, so the atlas upload does not use it up,
+     * and keeps a reload step that waits for a new frame from freezing the game for good.
      */
     @SuppressWarnings("FutureReturnValueIgnored") // drawing the hidden overlay still ends the reload if this fails
     @Override
     public void polydium$holdFrame() {
-        this.polydium$holdUntil = Util.getMillis() + POLYDIUM_MAX_HOLD_MILLIS;
+        this.polydium$holdRequested = true;
         this.reload.done().whenCompleteAsync((result, error) -> {
             if (this.polydium$isHidden()) {
                 this.polydium$finishReload();
@@ -146,7 +150,12 @@ public abstract class MixinHideReloadOverlay implements HiddenReloadOverlay {
 
     @Override
     public boolean polydium$holdsFrame() {
-        return Util.getMillis() < this.polydium$holdUntil && this.polydium$isHidden();
+        if (!this.polydium$holdRequested || !this.polydium$isHidden()) return false;
+        long now = Util.getMillis();
+        if (this.polydium$holdUntil == 0L) {
+            this.polydium$holdUntil = now + POLYDIUM_MAX_HOLD_MILLIS;
+        }
+        return now < this.polydium$holdUntil;
     }
 
     @Unique
