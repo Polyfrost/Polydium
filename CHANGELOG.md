@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed WikiRenderer's area pictures showing mob shadows on blocks outside the area
+
 ## [1.5.1] - 2026-12-26
 
 ### Changed

@@ -147,6 +147,8 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
             Map.entry("WaitMeter", new String[]{"vulkanmod"}),
             Map.entry("GlIndirectLegacy", new String[]{"voxy"}),
             Map.entry("TransformSharedDefaults", new String[]{"zakoopt"}),
+            // WikiRenderer hides the shadows on blocks outside its picture by hooking the block lookup that the cache skips
+            Map.entry("EntityShadowBlockCache", new String[]{"wikirenderer"}),
             // Iris begins its own render passes from the descriptor it passed in, so a clear folded into the load op never runs and its shadow map keeps stale depth
             //? if = 26.3 {
             /*Map.entry("VulkanDeferral", new String[]{"iris"}),
