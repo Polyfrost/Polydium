@@ -1,7 +1,7 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/samplers/IrisSamplers.java b/src/main/java/org/polyfrost/polydium/iris/samplers/IrisSamplers.java
 --- a/src/main/java/org/polyfrost/polydium/iris/samplers/IrisSamplers.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/samplers/IrisSamplers.java
-@@ -35,7 +35,9 @@ public class IrisSamplers {
+@@ -37,7 +37,9 @@ public class IrisSamplers {
  	public static final ImmutableSet<Integer> WORLD_RESERVED_TEXTURE_UNITS = ImmutableSet.of(0, 1, 2);
  	public static final ImmutableSet<Integer> SODIUM_RESERVED_TEXTURE_UNITS = ImmutableSet.of(0, 2);
  
