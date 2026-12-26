@@ -8,6 +8,7 @@ import java.util.OptionalDouble
 import org.lwjgl.system.MemoryStack
 import org.lwjgl.vulkan.VK12
 import org.lwjgl.vulkan.VkSamplerCreateInfo
+import org.polyfrost.polydium.client.perf.VulkanHeapHandles
 
 class VulkanGpuSampler(private val device: VulkanDevice, private val addressModeU: AddressMode, private val addressModeV: AddressMode, private val minFilter: FilterMode, private val magFilter: FilterMode, private val maxAnisotropy: Int, private val maxLod: OptionalDouble) : GpuSampler(), Destroyable {
     private val vkSampler: Long
@@ -42,6 +43,7 @@ class VulkanGpuSampler(private val device: VulkanDevice, private val addressMode
     override fun close() {
         if (!this.closed) {
             this.closed = true
+            VulkanHeapHandles.closed(this.vkSampler)
             this.device.createCommandEncoder().queueForDestroy(this)
         }
     }

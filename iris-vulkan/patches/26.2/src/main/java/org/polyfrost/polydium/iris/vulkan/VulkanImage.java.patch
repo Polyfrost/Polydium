@@ -1,7 +1,7 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanImage.java b/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanImage.java
 --- a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanImage.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanImage.java
-@@ -1,10 +1,10 @@
+@@ -1,13 +1,14 @@
  package org.polyfrost.polydium.iris.vulkan;
  
 -import com.mojang.renderpearl.api.GpuFormat;
@@ -17,3 +17,15 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanImage.java b
  import org.polyfrost.polydium.iris.Iris;
  import org.polyfrost.polydium.iris.backend.IrisImage;
  import org.polyfrost.polydium.iris.gl.texture.TextureType;
++import org.polyfrost.polydium.client.perf.VulkanHeapHandles;
+ import org.lwjgl.system.MemoryStack;
+ import org.lwjgl.util.vma.Vma;
+ import org.lwjgl.util.vma.VmaAllocationCreateInfo;
+@@ -164,6 +165,7 @@ public class VulkanImage implements IrisImage {
+ 			return;
+ 		}
+ 
++		VulkanHeapHandles.closed(oldView);
+ 		this.device.createCommandEncoder().queueForDestroy(() -> {
+ 			if (oldView != 0) {
+ 				VK10.vkDestroyImageView(this.device.vkDevice(), oldView, null);

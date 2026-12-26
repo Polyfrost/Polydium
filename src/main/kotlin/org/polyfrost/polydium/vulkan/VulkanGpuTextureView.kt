@@ -8,6 +8,7 @@ import org.lwjgl.system.MemoryStack
 import org.lwjgl.vulkan.VK12
 import org.lwjgl.vulkan.VkImageSubresourceRange
 import org.lwjgl.vulkan.VkImageViewCreateInfo
+import org.polyfrost.polydium.client.perf.VulkanHeapHandles
 
 class VulkanGpuTextureView(private val device: VulkanDevice, texture: VulkanGpuTexture, baseMipLevel: Int, mipLevels: Int) : GpuTextureView(texture, baseMipLevel, mipLevels), Destroyable {
     private val vkImageView: Long
@@ -46,6 +47,7 @@ class VulkanGpuTextureView(private val device: VulkanDevice, texture: VulkanGpuT
     override fun close() {
         if (!this.closed) {
             this.closed = true
+            VulkanHeapHandles.closed(this.vkImageView)
             this.device.createCommandEncoder().queueForDestroy(this)
             this.texture().removeViews()
         }
