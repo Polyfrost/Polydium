@@ -396,12 +396,13 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
     }
 
     private static final String DH_CHUNK_GENERATOR = "com.seibel.distanthorizons.common.wrappers.worldGeneration.DhChunkGenerator";
+    private static final DhHook DH_CHUNK_GENERATOR_HOOK = new DhHook("throwIfThreadInterrupted", "()V", true, List.of("java/lang/Thread.interrupted()Z"));
     private static final Map<String, DhHook> DH_LEAVE_HOOKS = Map.of(
             "MixinDhSharedApi", new DhHook("setDhWorld", null, true, List.of("java/lang/System.gc()V")),
             "MixinDhPriorityTaskPicker", new DhHook("shutdownNow", null, false,
                     List.of("com/seibel/distanthorizons/core/util/threading/PriorityTaskPicker$Executor.awaitTermination(JLjava/util/concurrent/TimeUnit;)Z")),
             "MixinDhRateLimitedThreadPool", new DhHook("afterExecute", null, false, List.of("java/lang/Thread.sleep(J)V")),
-            "MixinDhChunkGenerator", new DhHook("throwIfThreadInterrupted", "()V", true, List.of("java/lang/Thread.interrupted()Z")),
+            "MixinDhChunkGenerator", DH_CHUNK_GENERATOR_HOOK,
             "MixinDhGenerationSteps", new DhHook("generateGroup", null, false, List.of("java/util/Iterator.hasNext()Z")),
             "MixinDhLodQuadTree", new DhHook("lambda$tryRefreshRenderingBeaconsAsync$", null, false, List.of("java/lang/Thread.sleep(J)V")),
             "MixinDhLodRenderSection", new DhHook("lambda$uploadRenderDataToGpuAsync$", "(Ljava/util/concurrent/CompletableFuture;)V", false,
@@ -592,7 +593,7 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
         DhHook dhHook = DH_LEAVE_HOOKS.get(simpleName(mixinClassName));
         if (dhHook != null)
             return Mods.loaded("distanthorizons") && dhMatches(dhHook, targetClassName, mixinClassName)
-                    && (!mixinClassName.endsWith(".MixinDhGenerationSteps") || dhMatches(DH_LEAVE_HOOKS.get("MixinDhChunkGenerator"), DH_CHUNK_GENERATOR, mixinClassName));
+                    && (!mixinClassName.endsWith(".MixinDhGenerationSteps") || dhMatches(DH_CHUNK_GENERATOR_HOOK, DH_CHUNK_GENERATOR, mixinClassName));
 
         if (mixinClassName.contains(".perf.etf.") && (!Mods.loaded("entity_texture_features") || Mods.loadedBefore("entity_texture_features", "7.2.0")))
             return false;
