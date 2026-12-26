@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Fixed geometry stretching across the screen with shader packs on Vulkan on Minecraft 1.21.11
 - Fixed invisible text and player names with resource packs that have outdated core shaders on Minecraft 1.21.11, 26.1 and 26.2
 - Fixed a crash on startup when Fabric API's Indigo config file is corrupted: it is reset, and a copy of the broken file is kept next to it
 - Fixed a crash when joining a world with Immersive Portals and Sodium installed, on OpenGL
