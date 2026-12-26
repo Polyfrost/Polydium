@@ -40,7 +40,8 @@ public class MixinDhLodRenderSection {
     @SuppressWarnings("FutureReturnValueIgnored") // closing is all that is left to do
     @WrapOperation(method = "/^lambda\\$uploadRenderDataToGpuAsync\\$\\d+$/ desc=/^\\(Ljava\\/util\\/concurrent\\/CompletableFuture;\\)V$/", at = @At(value = "INVOKE", target = "Lcom/seibel/distanthorizons/core/util/objects/pooling/PhantomArrayList/PhantomArrayListCheckout;close()V"), require = 0)
     private void polydium$closeAfterUpload(@Coerce Object checkout, Operation<Void> original, @Share("abandoned") LocalRef<CompletableFuture<?>> abandoned) {
-        @Nullable CompletableFuture<?> upload = abandoned.get();
+        @Nullable
+        CompletableFuture<?> upload = abandoned.get();
         if (upload == null)
             original.call(checkout);
         else
