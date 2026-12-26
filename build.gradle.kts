@@ -182,10 +182,11 @@ loom.runConfigs.configureEach {
 
 val sodiumTestClasses = tasks.register<Sync>("sodiumTestClasses") {
     val sodiumJars = sourceSets.main.get().compileClasspath.filter { it.name.startsWith("sodium-") }
+    val patterns = listOf("net/caffeinemc/mods/sodium/**", "assets/sodium/shaders/**")
 
-    from({ sodiumJars.map { zipTree(it) } }) {
-        include("net/caffeinemc/mods/sodium/**", "assets/sodium/shaders/**")
-    }
+    // Gradle only tracks the jar behind a zipTree, not which of its files are included
+    inputs.property("patterns", patterns)
+    from({ sodiumJars.map { zipTree(it) } }) { include(patterns) }
     into(layout.buildDirectory.dir("sodium-test-classes"))
 }
 
