@@ -8,7 +8,7 @@ import com.google.gson.stream.JsonReader
 import com.google.gson.stream.JsonWriter
 
 object EnumNameTypeAdapterFactory : TypeAdapterFactory {
-    @Suppress("UNCHECKED_CAST")
+    @Suppress("UNCHECKED_CAST") // T is the enum type that was just checked
     override fun <T> create(gson: Gson, type: TypeToken<T>): TypeAdapter<T>? {
         val rawType = type.rawType
         if (!Enum::class.java.isAssignableFrom(rawType) || rawType == Enum::class.java) return null
