@@ -9,6 +9,7 @@ import org.spongepowered.asm.mixin.Final;
 /^import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.renderer.RenderType;
 ^///?}
+import org.jspecify.annotations.Nullable;
 import org.polyfrost.polydium.compat.NametagType;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -17,7 +18,7 @@ import org.spongepowered.asm.mixin.Unique;
 @Mixin(RenderType.class)
 public abstract class MixinNametagRenderType implements NametagType {
     @Unique
-    private RenderType polydium$background;
+    private @Nullable RenderType polydium$background;
     @Unique
     private int polydium$nametagRank;
 
@@ -38,13 +39,13 @@ public abstract class MixinNametagRenderType implements NametagType {
     public RenderType polydium$forBackground() {
         if (polydium$background == null) {
             polydium$background = create(name, state);
-            ((NametagType) polydium$background).polydium$setNametagRank(name.contains("see_through") ? 7 : 8);
+            polydium$background.polydium$setNametagRank(name.contains("see_through") ? 7 : 8);
         }
         return polydium$background;
     }
     //?} else {
     /^@Unique
-    private RenderType polydium$letters;
+    private @Nullable RenderType polydium$letters;
 
     @Shadow
     private static RenderType.CompositeRenderType create(String name, VertexFormat format, VertexFormat.Mode mode, int bufferSize, boolean affectsCrumbling, boolean sortOnUpload, RenderType.CompositeState state) {
@@ -70,7 +71,7 @@ public abstract class MixinNametagRenderType implements NametagType {
     private RenderType polydium$copy(int seeThroughRank, int normalRank) {
         if (!((Object) this instanceof RenderType.CompositeRenderType type)) return (RenderType) (Object) this;
         RenderType copy = create(type.name, type.format(), type.mode(), type.bufferSize(), type.affectsCrumbling(), type.sortOnUpload(), type.state());
-        ((NametagType) copy).polydium$setNametagRank(type.name.contains("see_through") ? seeThroughRank : normalRank);
+        copy.polydium$setNametagRank(type.name.contains("see_through") ? seeThroughRank : normalRank);
         return copy;
     }
     ^///?}

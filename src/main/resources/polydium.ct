@@ -225,6 +225,12 @@ inject-interface net/minecraft/world/level/chunk/PalettedContainer org/polyfrost
 #inject-interface com/mojang/blaze3d/vulkan/VulkanBindGroupLayout org/polyfrost/polydium/client/perf/VulkanLayoutSlots
 #inject-interface com/mojang/renderpearl/backend/vulkan/VulkanCommandEncoder org/polyfrost/polydium/client/perf/VulkanInitCommandBuffer
 #?}
+#? if < 1.21.11 {
+#inject-interface net/minecraft/client/renderer/RenderType org/polyfrost/polydium/compat/NametagType
+#?}
+#? if >= 1.21.11 && < 26.2 {
+#inject-interface net/minecraft/client/renderer/rendertype/RenderType org/polyfrost/polydium/compat/NametagType
+#?}
 #? if = 1.21.11 {
 #inject-interface net/minecraft/client/renderer/PerspectiveProjectionMatrixBuffer org/polyfrost/polydium/client/perf/LevelProjectionRing
 #?}

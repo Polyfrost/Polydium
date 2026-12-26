@@ -8,7 +8,6 @@ import net.minecraft.client.renderer.rendertype.RenderType
 //?} else {
 /^import net.minecraft.client.renderer.RenderType
 ^///?}
-import org.polyfrost.polydium.client.perf.uncheckedCast
 
 object NametagBuffers : MultiBufferSource {
     private lateinit var buffers: MultiBufferSource
@@ -30,9 +29,9 @@ object NametagBuffers : MultiBufferSource {
         }
         return buffers.getBuffer(type)
         //?} else
-        //return buffers.getBuffer(type.uncheckedCast<NametagType>().`polydium$forLetters`())
+        //return buffers.getBuffer(type.`polydium$forLetters`())
     }
 
-    fun getBackgroundBuffer(type: RenderType): VertexConsumer = buffers.getBuffer(type.uncheckedCast<NametagType>().`polydium$forBackground`())
+    fun getBackgroundBuffer(type: RenderType): VertexConsumer = buffers.getBuffer(type.`polydium$forBackground`())
 }
 *///?}

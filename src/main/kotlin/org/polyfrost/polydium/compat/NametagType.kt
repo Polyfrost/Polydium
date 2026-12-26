@@ -8,13 +8,22 @@ import net.minecraft.client.renderer.rendertype.RenderType
 ^///?}
 
 interface NametagType {
-    fun `polydium$forBackground`(): RenderType
+    fun `polydium$forBackground`(): RenderType {
+        throw UnsupportedOperationException()
+    }
 
-    //? if < 1.21.11
-    //fun `polydium$forLetters`(): RenderType
+    //? if < 1.21.11 {
+    /^fun `polydium$forLetters`(): RenderType {
+        throw UnsupportedOperationException()
+    }
+    ^///?}
 
-    fun `polydium$setNametagRank`(rank: Int)
+    fun `polydium$setNametagRank`(rank: Int) {
+        throw UnsupportedOperationException()
+    }
 
-    fun `polydium$nametagRank`(): Int
+    fun `polydium$nametagRank`(): Int {
+        throw UnsupportedOperationException()
+    }
 }
 *///?}

@@ -8,7 +8,6 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 //?} else {
 /^import net.minecraft.client.renderer.RenderType;
 ^///?}
-import org.polyfrost.polydium.compat.NametagType;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Unique;
@@ -27,7 +26,7 @@ public abstract class MixinBatchedNametagOrder {
     @ModifyReturnValue(method = {"getRenderTypeOrder", "getLayerOrder"}, at = @At("RETURN"), remap = false, require = 0)
     private int polydium$nametagsFirst(int order, @Local(argsOnly = true) RenderType type) {
         if (order == Integer.MAX_VALUE) return order;
-        int rank = ((NametagType) type).polydium$nametagRank();
+        int rank = type.polydium$nametagRank();
         //? if >= 1.21.11 {
         if (rank != 0) return rank;
         return order == 0 ? 0 : order + POLYDIUM$TEXT_SHIFT;
