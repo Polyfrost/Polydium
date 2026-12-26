@@ -13,5 +13,6 @@ public class MixinDhLodQuadTree {
     @WrapOperation(method = "/^lambda\\$tryRefreshRenderingBeaconsAsync\\$/", at = @At(value = "INVOKE", target = "Ljava/lang/Thread;sleep(J)V"), require = 0)
     private void polydium$wakeOnShutdown(long millis, Operation<Void> original) throws InterruptedException {
         DhShutdown.sleep(millis);
+        original.call(0L);
     }
 }

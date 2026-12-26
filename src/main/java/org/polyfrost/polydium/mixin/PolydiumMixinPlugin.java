@@ -390,7 +390,7 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
         return declared.containsAll(members);
     }
 
-    private record DhHook(String method, String desc, boolean isStatic, List<String> calls) {
+    private record DhHook(String method, @Nullable String desc, boolean isStatic, List<String> calls) {
     }
 
     private static final Map<String, DhHook> DH_LEAVE_HOOKS = Map.of(
@@ -408,12 +408,11 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
     }
 
     // Leaving the upload wait without also holding back the buffer release would free memory that is still being read
-    private static boolean dhMatches(String targetClassName, String mixinClassName) {
-        DhHook hook = DH_LEAVE_HOOKS.get(simpleName(mixinClassName));
+    private static boolean dhMatches(DhHook hook, String targetClassName, String mixinClassName) {
         boolean matches = false;
         try {
             for (MethodNode method : xaeroNode(targetClassName).methods) {
-                if (!(hook.method.endsWith("$") ? method.name.startsWith(hook.method) : method.name.equals(hook.method)) || hook.desc != null && !method.desc.equals(hook.desc))
+                if (!(hook.method.endsWith("$") ? method.name.startsWith(hook.method) : method.name.equals(hook.method)) || (hook.desc != null && !method.desc.equals(hook.desc)))
                     continue;
                 Set<String> calls = new HashSet<>();
                 for (AbstractInsnNode insn : method.instructions)
@@ -424,6 +423,7 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
                 matches = true;
             }
         } catch (Exception ignored) {
+            // a class that can't be read counts as changed
         }
         return matches || dhStandsDown(mixinClassName);
     }
@@ -580,8 +580,9 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
         if (mixinClassName.endsWith(".MixinEtfSubmitDataPool") && !Mods.loadedBefore("entity_texture_features", "7.2.7"))
             return false;
 
-        if (DH_LEAVE_HOOKS.containsKey(simpleName(mixinClassName)))
-            return Mods.loaded("distanthorizons") && dhMatches(targetClassName, mixinClassName);
+        DhHook dhHook = DH_LEAVE_HOOKS.get(simpleName(mixinClassName));
+        if (dhHook != null)
+            return Mods.loaded("distanthorizons") && dhMatches(dhHook, targetClassName, mixinClassName);
 
         if (mixinClassName.contains(".perf.etf.") && (!Mods.loaded("entity_texture_features") || Mods.loadedBefore("entity_texture_features", "7.2.0")))
             return false;
