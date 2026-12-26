@@ -646,6 +646,9 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
         if (mixinClassName.contains("FenceBatch") && vulkanBackend())
             return false;
 
+        if (mixinClassName.endsWith("MixinVulkanVersefall") && !Mods.loaded("spotify_mod"))
+            return false;
+
         if (mixinClassName.endsWith("MixinVulkanOwoBlur") && !Mods.loaded("owo"))
             return false;
 
@@ -1048,6 +1051,19 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
             return;
         }
 
+        if (mixinClassName.endsWith("MixinVulkanVersefall")) {
+            Set<String> heads = VERSEFALL_HEADS.getOrDefault(targetClass.name.substring(targetClass.name.lastIndexOf('/') + 1), Set.of());
+            for (MethodNode method : targetClass.methods) {
+                for (AbstractInsnNode insn : method.instructions.toArray())
+                    if (insn instanceof MethodInsnNode call && (call.owner.startsWith("org/lwjgl/opengl/GL") || call.owner.equals("com/mojang/renderpearl/backend/opengl/GlStateManager"))
+                            && VERSEFALL_GL.contains(call.name + call.desc))
+                        call.owner = VERSEFALL_VULKAN;
+                if (heads.contains(method.name))
+                    method.instructions.insert(vulkanReturn(versefallCall(method)));
+            }
+            return;
+        }
+
         if (mixinClassName.endsWith("MixinVulkanReflex")) {
             for (MethodNode method : targetClass.methods)
                 for (AbstractInsnNode insn : method.instructions)
@@ -1246,6 +1262,14 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
     private static final String UC_VULKAN = "org/polyfrost/polydium/vulkan/UniversalCraftVulkan";
     private static final String SHINE_VULKAN = "org/polyfrost/polydium/vulkan/ShineVulkan";
     private static final Set<String> SHINE_GL = Set.of("glGetUniformLocation(ILjava/lang/CharSequence;)I", "glUniform1i(II)V", "glUniform4fv(ILjava/nio/FloatBuffer;)V");
+    private static final String VERSEFALL_VULKAN = "org/polyfrost/polydium/vulkan/VersefallVulkan";
+    private static final Set<String> VERSEFALL_GL = Set.of("_viewport(IIII)V", "_glBindFramebuffer(II)V", "glReadPixels(IIIIIILjava/nio/ByteBuffer;)V");
+    private static final Map<String, Set<String>> VERSEFALL_HEADS = Map.of(
+            "Gpu", Set.of("enableBlend", "disableBlend", "blendFuncSeparate", "enableDepthTest", "disableDepthTest", "depthMask", "enableCull", "disableCull",
+                    "colorMaskRaw", "bindTextures", "track", "bindFramebuffer", "bindTexture", "fbo", "saveState", "blitRegion", "copy", "clear", "clearAlpha",
+                    "beforeDraw", "afterDraw"),
+            "Shader", Set.of("load", "release"),
+            "Mesh", Set.of("draw"));
     private static final String REFLEX_VULKAN = "org/polyfrost/polydium/vulkan/ReflexVulkan";
     private static final Set<String> REFLEX_GL = Set.of("glGenQueries()I", "glDeleteQueries(I)V", "glQueryCounter(II)V", "glGetQueryObjecti64(II)J",
             "glGetInteger64v(I[J)V", "glGetQueryiv(II[I)V", "glFinish()V");
@@ -1291,6 +1315,21 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
         if (ret.getSort() == Type.BOOLEAN)
             body.add(new InsnNode(Opcodes.ICONST_1));
         body.add(new InsnNode(ret.getOpcode(Opcodes.IRETURN)));
+        return body;
+    }
+
+    private static InsnList versefallCall(MethodNode method) {
+        InsnList body = new InsnList();
+        boolean instance = (method.access & Opcodes.ACC_STATIC) == 0;
+        int slot = 0;
+        if (instance) body.add(new VarInsnNode(Opcodes.ALOAD, slot++));
+        for (Type arg : Type.getArgumentTypes(method.desc)) {
+            body.add(new VarInsnNode(arg.getOpcode(Opcodes.ILOAD), slot));
+            slot += arg.getSize();
+        }
+        method.maxStack = Math.max(method.maxStack, slot + 1);
+        body.add(new MethodInsnNode(Opcodes.INVOKESTATIC, VERSEFALL_VULKAN, method.name, instance ? "(Ljava/lang/Object;" + method.desc.substring(1) : method.desc));
+        body.add(new InsnNode(Type.getReturnType(method.desc).getOpcode(Opcodes.IRETURN)));
         return body;
     }
 
