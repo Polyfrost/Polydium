@@ -1,0 +1,17 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanShaderInterface.java b/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanShaderInterface.java
+--- a/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanShaderInterface.java
++++ b/src/main/java/org/polyfrost/polydium/iris/vulkan/VulkanShaderInterface.java
+@@ -8,11 +8,13 @@ import org.lwjgl.util.spvc.Spv;
+ import org.lwjgl.vulkan.VK10;
+ import org.lwjgl.vulkan.VkDevice;
+ import org.lwjgl.vulkan.VkPhysicalDeviceProperties;
++import org.polyfrost.polydium.vulkan.glsl.IntermediaryShaderModule;
+ 
+ import java.nio.ByteBuffer;
+ 
+ public class VulkanShaderInterface {
+ 	public static void validate(VkDevice device, String name, ByteBuffer spirv) {
++		if (!IntermediaryShaderModule.SPVC_LOADED) return;
+ 		try (var stack = MemoryStack.stackPush()) {
+ 			var pointer = stack.mallocPointer(1);
+ 			check(Spvc.spvc_context_create(pointer));

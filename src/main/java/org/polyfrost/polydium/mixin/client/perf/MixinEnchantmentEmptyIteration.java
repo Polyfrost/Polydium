@@ -21,7 +21,7 @@ public abstract class MixinEnchantmentEmptyIteration {
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/enchantment/ItemEnchantments;entrySet()Ljava/util/Set;")
     )
     private static Set<Object2IntMap.Entry<Holder<Enchantment>>> polydium$inline$skipEmptyEntries(ItemEnchantments enchantments,
-                                                                                         Operation<Set<Object2IntMap.Entry<Holder<Enchantment>>>> original) {
+            Operation<Set<Object2IntMap.Entry<Holder<Enchantment>>>> original) {
         if (enchantments.isEmpty()) {
             return ObjectSets.emptySet();
         }

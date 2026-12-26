@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.Map;
 
 @Pseudo
-@Mixin(targets = "net.caffeinemc.mods.sodium.client.render.chunk.region.RenderRegion", remap = false)
+@Mixin(targets = "net.caffeinemc.mods.sodium.client.render.chunk.region.RenderRegion", priority = 1100, remap = false)
 public abstract class MixinRegionPassArrays {
     @Unique
     private final SodiumRegionPassCache polydium$storages = new SodiumRegionPassCache();
@@ -43,6 +43,7 @@ public abstract class MixinRegionPassArrays {
         this.polydium$batches.clear();
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @Unique
     private Object polydium$lookup(SodiumRegionPassCache cache, Map<?, ?> map, Object pass, Operation<Object> original) {
         int index = pass == DefaultTerrainRenderPasses.SOLID ? 0

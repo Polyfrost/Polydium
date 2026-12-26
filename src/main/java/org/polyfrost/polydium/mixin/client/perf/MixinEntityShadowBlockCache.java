@@ -26,10 +26,15 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import org.polyfrost.polydium.client.perf.EntityShadowBlockCache;
 import org.spongepowered.asm.mixin.Mixin;
+import org.polyfrost.lint.annotations.AllowInjector;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(/*? if >= 1.21.10 {*/EntityRenderer/*?} else {*//*EntityRenderDispatcher*//*?}*/.class)
 public class MixinEntityShadowBlockCache {
     //? if >= 1.21.10 {
+    @AllowInjector.OriginalCall(reason = "Replaces the lookups that this repeats for every block under every entity each frame")
     @WrapMethod(method = "extractShadowPiece")
     private void polydium$inline$cachedShadowPiece(EntityRenderState state, Level level, float pow, BlockPos.MutableBlockPos pos, ChunkAccess chunk, Operation<Void> original) {
         if (!RenderSystem.isOnRenderThread()) {
@@ -57,12 +62,12 @@ public class MixinEntityShadowBlockCache {
         throw new AssertionError();
     }
 
-    @WrapMethod(method = "renderBlockShadow")
-    private static void polydium$inline$cachedBlockShadow(PoseStack.Pose pose, VertexConsumer buffer, ChunkAccess chunk, LevelReader level, BlockPos pos, double x, double y, double z, float radius, float pow, Operation<Void> original) {
+    @Inject(method = "renderBlockShadow", at = @At("HEAD"), cancellable = true)
+    private static void polydium$cachedBlockShadow(PoseStack.Pose pose, VertexConsumer buffer, ChunkAccess chunk, LevelReader level, BlockPos pos, double x, double y, double z, float radius, float pow, CallbackInfo ci) {
         if (!RenderSystem.isOnRenderThread()) {
-            original.call(pose, buffer, chunk, level, pos, x, y, z, radius, pow);
             return;
         }
+        ci.cancel();
         EntityShadowBlockCache.Entry entry = EntityShadowBlockCache.get(level, pos, chunk);
         if (entry == null) {
             return;

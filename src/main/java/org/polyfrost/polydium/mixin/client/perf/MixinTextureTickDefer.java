@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.Minecraft;
@@ -18,15 +20,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Minecraft.class)
 public abstract class MixinTextureTickDefer {
     @Unique
-    private Operation<Void> polydium$textureTick;
+    private @Nullable Operation<Void> polydium$textureTick;
 
     @Unique
-    private Object polydium$textureTickTarget;
+    private @Nullable Object polydium$textureTickTarget;
 
     @Inject(method = "runTick", at = @At("HEAD"))
     private void polydium$runDeferredTextureTick(boolean advanceGameTime, CallbackInfo ci) {
-        if (TextureTickDefer.takePending())
-            this.polydium$textureTick.call(this.polydium$textureTickTarget);
+        Operation<Void> tick = this.polydium$textureTick;
+        if (TextureTickDefer.takePending() && tick != null)
+            tick.call(this.polydium$textureTickTarget);
     }
 
     //? if >= 26.4 {

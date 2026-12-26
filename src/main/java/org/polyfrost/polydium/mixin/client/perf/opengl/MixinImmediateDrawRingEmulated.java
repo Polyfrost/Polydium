@@ -6,7 +6,6 @@ import com.mojang.renderpearl.backend.opengl.GlStateManager;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import org.lwjgl.opengl.GL15;
 import org.polyfrost.polydium.client.perf.ImmediateDrawRing;
-import org.polyfrost.polydium.mixin.client.perf.GlBufferAccessor;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -24,7 +23,7 @@ public abstract class MixinImmediateDrawRingEmulated {
     @Inject(method = "bindVertexArray", at = @At("RETURN"))
     private void polydium$bindRingOffset(VertexFormat format, GlBuffer buffer, CallbackInfo ci) {
         if (ImmediateDrawRing.holds(buffer)) {
-            GlStateManager._glBindBuffer(GL15.GL_ARRAY_BUFFER, ((GlBufferAccessor) buffer).polydium$handle());
+            GlStateManager._glBindBuffer(GL15.GL_ARRAY_BUFFER, buffer.handle);
             setupCombinedAttributes(format, false);
         }
     }

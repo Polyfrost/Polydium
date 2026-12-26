@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 1.21.11 {
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormatElement;
@@ -10,10 +12,10 @@ import org.spongepowered.asm.mixin.Unique;
 @Mixin(VertexFormat.class)
 public class MixinBufferBuilderElementsFormat implements BufferBuilderElements {
     @Unique
-    private volatile VertexFormatElement[] polydium$bufferElements;
+    private volatile VertexFormatElement @Nullable [] polydium$bufferElements;
 
     @Override
-    public VertexFormatElement[] polydium$getBufferElements() {
+    public VertexFormatElement @Nullable [] polydium$getBufferElements() {
         return this.polydium$bufferElements;
     }
 

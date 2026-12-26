@@ -3,7 +3,7 @@ package org.polyfrost.polydium.mixin.client.perf;
 //? if >= 1.21.11 {
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.client.renderer.texture.SpriteContents;
-import org.polyfrost.polydium.client.perf.AnimatedSpriteOrder;
+import org.polyfrost.polydium.client.perf.InterpolatedSprite;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -18,7 +18,7 @@ public abstract class MixinAnimatedSpriteOrderTexture {
     @ModifyReturnValue(method = "createAnimationState", at = @At("RETURN"))
     private SpriteContents.AnimationState polydium$markInterpolated(SpriteContents.AnimationState state) {
         if (state != null)
-            ((AnimatedSpriteOrder.Interpolated) state).polydium$interpolateFrames(this.interpolateFrames);
+            ((InterpolatedSprite) state).polydium$interpolateFrames(this.interpolateFrames);
 
         return state;
     }

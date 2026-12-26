@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.particle_core;
 
+import org.polyfrost.lint.annotations.AllowInjector;
+
 //? if >= 1.21.10 {
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleGroup;
@@ -17,11 +19,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.Queue;
 
+@AllowInjector.DuckInterface(reason = "Mixin can stand down at runtime; callers check instanceof, which injection makes always true")
 @Mixin(ParticleGroup.class)
 public abstract class MixinParticleGroupVanillaOnly implements ParticleTickOverlap.VanillaOnly {
-    @Shadow @Final protected Queue<? extends Particle> particles;
+    @Shadow
+    @Final
+    protected Queue<? extends Particle> particles;
 
-    @Unique private boolean polydium$mayHaveModded;
+    @Unique
+    private boolean polydium$mayHaveModded;
 
     @Inject(method = "add", at = @At("HEAD"))
     //? if >= 26.2 {

@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(/*? if >= 26.2 {*/LevelExtractor/*?} else {*//*LevelRenderer*//*?}*/.class)
 public abstract class MixinUnusedRegionCache {
     @Unique
-    private static final RenderRegionCache POLYDIUM_UNUSED = new RenderRegionCache();
+    private static final RenderRegionCache polydium$UNUSED = new RenderRegionCache();
 
     //? if >= 26.2 {
     @Shadow
@@ -33,7 +33,7 @@ public abstract class MixinUnusedRegionCache {
     @WrapOperation(method = /*? if >= 26.2 {*/"extract"/*?} else {*//*"compileSections"*//*?}*/, at = @At(value = "NEW", target = "()Lnet/minecraft/client/renderer/chunk/RenderRegionCache;"))
     private RenderRegionCache polydium$cacheOnlyWhenUsed(Operation<RenderRegionCache> original) {
         if (this./*? if >= 26.2 {*/levelRenderer.visibleSections()/*?} else {*//*visibleSections*//*?}*/.isEmpty()) {
-            return POLYDIUM_UNUSED;
+            return polydium$UNUSED;
         }
         return original.call();
     }

@@ -1,24 +1,27 @@
 package org.polyfrost.polydium.mixin.client.perf.iris;
 
 //? if = 26.2 {
-/*import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import net.irisshaders.iris.mixin.IrisMixinPlugin;
+/*import net.irisshaders.iris.mixin.IrisMixinPlugin;
 import net.irisshaders.iris.apiimpl.IrisApiV0ConfigImpl;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(value = IrisApiV0ConfigImpl.class, remap = false)
 public class MixinIrisVkOnlyApiConfig {
 
-    @WrapMethod(method = "areShadersEnabled")
-    private boolean polydium$vkOnly(Operation<Boolean> original) {
-        return !IrisMixinPlugin.usingVulkan && original.call();
+    @Inject(method = "areShadersEnabled", at = @At("HEAD"), cancellable = true)
+    private void polydium$vkOnly(CallbackInfoReturnable<Boolean> cir) {
+        if (IrisMixinPlugin.usingVulkan)
+            cir.setReturnValue(false);
     }
 
-    @WrapMethod(method = "setShadersEnabledAndApply")
-    private void polydium$vkOnly(boolean enabled, Operation<Void> original) {
-        if (!IrisMixinPlugin.usingVulkan)
-            original.call(enabled);
+    @Inject(method = "setShadersEnabledAndApply", at = @At("HEAD"), cancellable = true)
+    private void polydium$vkOnly(boolean enabled, CallbackInfo ci) {
+        if (IrisMixinPlugin.usingVulkan)
+            ci.cancel();
     }
 }
 *///?}

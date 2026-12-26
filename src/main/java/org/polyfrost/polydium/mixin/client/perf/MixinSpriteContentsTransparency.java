@@ -5,7 +5,7 @@ package org.polyfrost.polydium.mixin.client.perf;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.resources.metadata.animation.AnimationMetadataSection;
-import org.polyfrost.polydium.client.perf.SpriteTransparency;
+import org.polyfrost.polydium.client.perf.SpriteTransparencyHolder;
 //? if >= 1.21.11
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(SpriteContents.class)
-public abstract class MixinSpriteContentsTransparency implements SpriteTransparency.Holder {
+public abstract class MixinSpriteContentsTransparency implements SpriteTransparencyHolder {
     //? if >= 1.21.11 {
     @Shadow
     @Final

@@ -1,11 +1,13 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
+import org.polyfrost.lint.annotations.AllowInjector;
+
 import org.polyfrost.polydium.client.PolydiumToggles;
 import org.polyfrost.polydium.client.perf.HiddenReloadOverlay;
 
 //? if >= 1.21.1 {
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.mojang.blaze3d.platform.Window;
 import net.minecraft.client.Minecraft;
 //? if >= 26.1 {
@@ -16,14 +18,21 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.LoadingOverlay;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.server.packs.resources.ReloadInstance;
+//? if < 26.4 {
+/*import net.minecraft.util.Mth;
+*///?}
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.Optional;
 import java.util.function.Consumer;
 
+@AllowInjector.DuckInterface(reason = "Mixin can stand down at runtime; callers check instanceof, which injection makes always true")
 @Mixin(LoadingOverlay.class)
 public abstract class MixinHideReloadOverlay implements HiddenReloadOverlay {
     @Shadow
@@ -45,19 +54,34 @@ public abstract class MixinHideReloadOverlay implements HiddenReloadOverlay {
     @Shadow
     private long fadeOutStart;
 
-    @WrapMethod(method = /*? if >= 26.1 {*/"extractRenderState"/*?} else {*//*"render"*//*?}*/)
-    private void polydium$skipReloadRender(/*? if >= 26.1 {*/GuiGraphicsExtractor/*?} else {*//*GuiGraphics*//*?}*/ graphics/*? if < 26.4 {*//*, int mouseX, int mouseY, float partialTick*//*?}*/, Operation<Void> original) {
-        if (!PolydiumToggles.hideReloadOverlay || !this.fadeIn) {
-            original.call(graphics/*? if < 26.4 {*//*, mouseX, mouseY, partialTick*//*?}*/);
+    //? if < 26.4 {
+    /*@Shadow
+    private float currentProgress;
+    *///?}
+
+    //? if >= 26.1 {
+    @Shadow
+    private void extractProgressBar(GuiGraphicsExtractor graphics, int x0, int y0, int x1, int y1, float fade) {
+    }
+    //?} else {
+    /*@Shadow
+    private void drawProgressBar(GuiGraphics graphics, int x0, int y0, int x1, int y1, float fade) {
+    }
+    *///?}
+
+    @Inject(method = /*? if >= 26.1 {*/"extractRenderState"/*?} else {*//*"render"*//*?}*/, at = @At("HEAD"), cancellable = true)
+    private void polydium$skipReloadRender(/*? if >= 26.1 {*/GuiGraphicsExtractor/*?} else {*//*GuiGraphics*//*?}*/ graphics/*? if < 26.4 {*//*, int mouseX, int mouseY, float partialTick*//*?}*/, CallbackInfo ci) {
+        if (!PolydiumToggles.hideReloadOverlay || !this.fadeIn || !this.polydium$isShown()) {
             return;
         }
         if (this.minecraft.level == null && this.polydium$screen() == null) {
-            original.call(graphics/*? if < 26.4 {*//*, mouseX, mouseY, partialTick*//*?}*/);
             return;
         }
+        ci.cancel();
         if (this.polydium$screen() != null) {
             this.polydium$screen()./*? if >= 26.1 {*/extractRenderStateWithTooltipAndSubtitles/*?} else if >= 1.21.10 {*//*renderWithTooltipAndSubtitles*//*?} else {*//*renderWithTooltip*//*?}*/(graphics/*? if < 26.4 {*//*, mouseX, mouseY, partialTick*//*?}*/);
         }
+        this.polydium$drawProgressBar(graphics);
         if (!this.reload.isDone()) {
             return;
         }
@@ -83,7 +107,32 @@ public abstract class MixinHideReloadOverlay implements HiddenReloadOverlay {
     }
 
     @Unique
-    private Screen polydium$screen() {
+    private void polydium$drawProgressBar(/*? if >= 26.1 {*/GuiGraphicsExtractor/*?} else {*//*GuiGraphics*//*?}*/ graphics) {
+        //? if < 26.4 {
+        /*this.currentProgress = Mth.clamp(this.currentProgress * 0.95F + this.reload.getActualProgress() * 0.050000012F, 0.0F, 1.0F);
+        *///?}
+        int width = graphics.guiWidth();
+        int height = graphics.guiHeight();
+        int halfWidth = (int) (Math.min(width * 0.75, height) * 0.5);
+        int barY = (int) (height * 0.8325);
+        //? if >= 1.21.8
+        graphics.nextStratum();
+        //? if < 1.21.8 {
+        /*graphics.pose().pushPose();
+        graphics.pose().translate(0.0F, 0.0F, 600.0F);
+        *///?}
+        //? if >= 26.1 {
+        this.extractProgressBar(graphics, width / 2 - halfWidth, barY - 5, width / 2 + halfWidth, barY + 5, 1.0F);
+        //?} else {
+        /*this.drawProgressBar(graphics, width / 2 - halfWidth, barY - 5, width / 2 + halfWidth, barY + 5, 1.0F);
+        *///?}
+        //? if < 1.21.8 {
+        /*graphics.pose().popPose();
+        *///?}
+    }
+
+    @Unique
+    private @Nullable Screen polydium$screen() {
         //? if >= 26.2 {
         return this.minecraft.gui.screen();
         //?} else {
@@ -91,16 +140,23 @@ public abstract class MixinHideReloadOverlay implements HiddenReloadOverlay {
         *///?}
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
+    @Unique
+    private boolean polydium$isShown() {
+        //? if >= 26.2 {
+        return this.minecraft.gui.overlay() == (Object) this;
+        //?} else {
+        /*return this.minecraft.getOverlay() == (Object) this;
+        *///?}
+    }
+
     @Unique
     private void polydium$closeOverlay() {
+        if (!this.polydium$isShown()) return;
         //? if >= 26.2 {
-        if (this.minecraft.gui.overlay() == (Object) this) {
-            this.minecraft.gui.setOverlay(null);
-        }
+        this.minecraft.gui.setOverlay(null);
         //?} else {
-        /*if (this.minecraft.getOverlay() == (Object) this) {
-            this.minecraft.setOverlay(null);
-        }
+        /*this.minecraft.setOverlay(null);
         *///?}
     }
 }
