@@ -86,7 +86,6 @@ object VersefallVulkan {
     private val DEFAULTS: MutableSet<Any> = Collections.newSetFromMap(IdentityHashMap())
 
     private var vertexHost = MemoryUtil.memAlloc(48 * 64)
-    private var indexHost = MemoryUtil.memAlloc(4 * 96)
     private var uniformHost = MemoryUtil.memAlloc(256)
     private var readback: GpuBuffer? = null
     private var uniformBuffer: GpuBuffer? = null
@@ -392,12 +391,10 @@ object VersefallVulkan {
         program: Program, key: Key, to: RenderTarget, vertices: ByteBuffer, count: Int, values: Map<String, FloatArray>,
         views: Array<GpuTextureView?>, samplers: Array<GpuSampler?>, scissor: IntArray?
     ) {
-        val fan = key.mode == VertexFormat.Mode.TRIANGLE_FAN
-        val indices = if (fan) fanIndices(count) else key.mode.indexCount(count)
+        val indices = key.mode.indexCount(count)
         if (indices == 0) return
         val device = RenderSystem.getDevice()
-        val memory = VulkanDevice.current().createCommandEncoder().transientMemory()
-        val vertexData = memory.uploadGpu(vertices, Format.STRIDE.toLong(), GpuBuffer.USAGE_VERTEX)
+        val vertexData = VulkanDevice.current().createCommandEncoder().transientMemory().uploadGpu(vertices, Format.STRIDE.toLong(), GpuBuffer.USAGE_VERTEX)
         val uniforms = if (program.size == 0) null else uploadUniforms(program, values)
         for (i in program.units.indices) {
             if (views[i]?.isClosed == false) continue
@@ -414,15 +411,9 @@ object VersefallVulkan {
                 pass.bindTexture(program.samplerNames[i], views[i], samplers[i])
             }
             val baseVertex = (vertexData.offset() / Format.STRIDE).toInt()
-            if (fan) {
-                val fanData = memory.uploadGpu(indexHost, 4L, GpuBuffer.USAGE_INDEX)
-                pass.setIndexBuffer(fanData.buffer(), VertexFormat.IndexType.INT)
-                pass.drawIndexed(baseVertex, (fanData.offset() / 4).toInt(), indices, 1)
-            } else {
-                val sequential = RenderSystem.getSequentialBuffer(key.mode)
-                pass.setIndexBuffer(sequential.getBuffer(indices), sequential.type())
-                pass.drawIndexed(baseVertex, 0, indices, 1)
-            }
+            val sequential = RenderSystem.getSequentialBuffer(key.mode)
+            pass.setIndexBuffer(sequential.getBuffer(indices), sequential.type())
+            pass.drawIndexed(baseVertex, 0, indices, 1)
         }
     }
 
@@ -447,15 +438,6 @@ object VersefallVulkan {
             GpuTexture.USAGE_COPY_DST or GpuTexture.USAGE_TEXTURE_BINDING or GpuTexture.USAGE_RENDER_ATTACHMENT, TextureFormat.RGBA8, 1, 1, 1, 1)
         device.createCommandEncoder().clearColorTexture(texture, 0xFF000000.toInt())
         return device.createTextureView(texture).also { blackView = it }
-    }
-
-    private fun fanIndices(count: Int): Int {
-        val indices = Math.max(0, count - 2) * 3
-        if (indexHost.capacity() < indices * 4) indexHost = MemoryUtil.memRealloc(indexHost, Math.max(indices * 4, indexHost.capacity() * 2))
-        val out = indexHost.clear()
-        for (i in 1 until count - 1) out.putInt(0).putInt(i).putInt(i + 1)
-        out.flip()
-        return indices
     }
 
     private data class Key(
@@ -546,7 +528,7 @@ object VersefallVulkan {
                 .withVertexShader(this.id)
                 .withFragmentShader(this.id)
                 .withCull(k.cull)
-                .withVertexFormat(Format.VERTEX, if (k.mode == VertexFormat.Mode.TRIANGLE_FAN) VertexFormat.Mode.TRIANGLES else k.mode)
+                .withVertexFormat(Format.VERTEX, k.mode)
             if (this.size > 0) builder.withUniform(BLOCK, UniformType.UNIFORM_BUFFER)
             for (name in this.samplerNames) builder.withSampler(name)
             VulkanRenderPipeline.withDepth(builder, if (k.depthTest) DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, k.depthWrite, 0.0F, 0.0F) else null)
