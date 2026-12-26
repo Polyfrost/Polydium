@@ -287,6 +287,8 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
             Map.entry("OcclusionBoundsConsumer", new String[]{"OcclusionBoundsVertex", "OcclusionBoundsBuffers"}),
             Map.entry("OcclusionCull", new String[]{"OcclusionRegion", "OcclusionListAccessor"}),
             Map.entry("ImmediateDrawRing", new String[]{"ImmediateDrawRingSeparate", "ImmediateDrawRingEmulated", "ImmediateDrawRingFrame", "ImmediateDrawRingClose"}),
+            // Ending a step early is only safe if the generator then throws, or DH keeps the unfinished chunks
+            Map.entry("DhGenerationSteps", new String[]{"DhChunkGenerator"}),
             Map.entry("BlockEntityRenderDistance", new String[]{"BlockEntityRenderDistanceCenter"}),
             Map.entry("EntityCullingBlockEntityBox", new String[]{"MixinBlockEntityCullBox"}),
             Map.entry("EntityCullingPrefetch", new String[]{"EntityCullingBlockEntityBox", "MixinBlockEntityCullBox", "EntityCullingPrefetchChunk"}),
@@ -388,6 +390,57 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
         for (MethodNode method : target.methods)
             declared.add(((method.access & Opcodes.ACC_STATIC) != 0 ? "static " : "") + method.name + " " + method.desc);
         return declared.containsAll(members);
+    }
+
+    private record DhHook(String method, @Nullable String desc, boolean isStatic, List<String> calls) {
+    }
+
+    private static final String DH_CHUNK_GENERATOR = "com.seibel.distanthorizons.common.wrappers.worldGeneration.DhChunkGenerator";
+    private static final DhHook DH_CHUNK_GENERATOR_HOOK = new DhHook("throwIfThreadInterrupted", "()V", true, List.of("java/lang/Thread.interrupted()Z"));
+    private static final Map<String, DhHook> DH_LEAVE_HOOKS = Map.of(
+            "MixinDhSharedApi", new DhHook("setDhWorld", null, true, List.of("java/lang/System.gc()V")),
+            "MixinDhPriorityTaskPicker", new DhHook("shutdownNow", null, false,
+                    List.of("com/seibel/distanthorizons/core/util/threading/PriorityTaskPicker$Executor.awaitTermination(JLjava/util/concurrent/TimeUnit;)Z")),
+            "MixinDhRateLimitedThreadPool", new DhHook("afterExecute", null, false, List.of("java/lang/Thread.sleep(J)V")),
+            "MixinDhChunkGenerator", DH_CHUNK_GENERATOR_HOOK,
+            "MixinDhGenerationSteps", new DhHook("generateGroup", null, false, List.of("java/util/Iterator.hasNext()Z")),
+            "MixinDhLodQuadTree", new DhHook("lambda$tryRefreshRenderingBeaconsAsync$", null, false, List.of("java/lang/Thread.sleep(J)V")),
+            "MixinDhLodRenderSection", new DhHook("lambda$uploadRenderDataToGpuAsync$", "(Ljava/util/concurrent/CompletableFuture;)V", false,
+                    List.of("java/util/concurrent/CompletableFuture.join()Ljava/lang/Object;",
+                            "com/seibel/distanthorizons/core/util/objects/pooling/PhantomArrayList/PhantomArrayListCheckout.close()V")));
+
+    private static String simpleName(String className) {
+        return className.substring(className.lastIndexOf('.') + 1);
+    }
+
+    // Leaving the upload wait without also holding back the buffer release would free memory that is still being read
+    private static boolean dhMatches(DhHook hook, String targetClassName, String mixinClassName) {
+        boolean matches = false;
+        try {
+            for (MethodNode method : xaeroNode(targetClassName).methods) {
+                if (!(hook.method.endsWith("$") ? method.name.startsWith(hook.method) : method.name.equals(hook.method)) || (hook.desc != null && !method.desc.equals(hook.desc)))
+                    continue;
+                Set<String> calls = new HashSet<>();
+                for (AbstractInsnNode insn : method.instructions)
+                    if (insn instanceof MethodInsnNode call)
+                        calls.add(call.owner + "." + call.name + call.desc);
+                if (!calls.containsAll(hook.calls) || (method.access & Opcodes.ACC_STATIC) != 0 != hook.isStatic)
+                    return dhStandsDown(targetClassName, mixinClassName);
+                matches = true;
+            }
+        } catch (ClassNotFoundException e) {
+            // Which generation steps exist depends on the DH version
+            if (targetClassName.contains(".worldGeneration.step."))
+                return false;
+        } catch (Exception ignored) {
+            // a class that can't be read counts as changed
+        }
+        return matches || dhStandsDown(targetClassName, mixinClassName);
+    }
+
+    private static boolean dhStandsDown(String targetClassName, String mixinClassName) {
+        LoggerFactory.getLogger("polydium/perf").warn("Installed Distant Horizons doesn't match {} on {}, skipping it there", mixinClassName, targetClassName);
+        return false;
     }
 
     private static boolean xaeroCompatible(String targetClassName, String mixinClassName) {
@@ -536,6 +589,11 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
         // ETF 7.2.7 pools ETFSubmitData itself
         if (mixinClassName.endsWith(".MixinEtfSubmitDataPool") && !Mods.loadedBefore("entity_texture_features", "7.2.7"))
             return false;
+
+        DhHook dhHook = DH_LEAVE_HOOKS.get(simpleName(mixinClassName));
+        if (dhHook != null)
+            return Mods.loaded("distanthorizons") && dhMatches(dhHook, targetClassName, mixinClassName)
+                    && (!mixinClassName.endsWith(".MixinDhGenerationSteps") || dhMatches(DH_CHUNK_GENERATOR_HOOK, DH_CHUNK_GENERATOR, mixinClassName));
 
         if (mixinClassName.contains(".perf.etf.") && (!Mods.loaded("entity_texture_features") || Mods.loadedBefore("entity_texture_features", "7.2.0")))
             return false;
