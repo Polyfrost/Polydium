@@ -48,6 +48,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed not being able to join singleplayer worlds with Krypton and e4mc installed together
 - Fixed AsyncParticles versions older than 21.11.2.6 (1.21.11) and 26.1.2.8 (26.1) not being marked as incompatible
 - Fixed changes by other mods being skipped in some methods that Polydium replaces
+- Fixed Hide Reload Overlay doing nothing when Remove Reloading Screen (RRLS) is installed together with PolyPlus, which turns RRLS off
+- Fixed clicks and typed text reaching the screen behind PolyPlus's loading screen during a resource reload
 
 ## [1.5.0] - 2026-12-22
 
