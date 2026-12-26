@@ -13,7 +13,14 @@ object DirectVertexBuffers {
     private const val SODIUM_MIXINS = "net.caffeinemc.mods.sodium."
     private const val OWN_MIXINS = "org.polyfrost.polydium."
     private const val IRIS_MIXINS = "net.irisshaders.iris.mixin.vertices."
-    private val HARMLESS_MIXINS = setOf("xaeroplus.mixin.client.mc.MixinBufferBuilder", "net.diebuddies.mixins.iris.MixinBufferBuilder", "fi.dy.masa.litematica.mixin.render.MixinBufferBuilder", "org.polyfrost.compose.minecraft.mixin.host.Mixin_HudDrawCounter")
+    private val HARMLESS_MIXINS = setOf(
+        "xaeroplus.mixin.client.mc.MixinBufferBuilder",
+        "net.diebuddies.mixins.iris.MixinBufferBuilder",
+        "fi.dy.masa.litematica.mixin.render.MixinBufferBuilder",
+        "org.polyfrost.compose.minecraft.mixin.host.Mixin_HudDrawCounter",
+        "net.irisshaders.batchedentityrendering.mixin.MixinBufferBuilder_SegmentRendering",
+        "me.fzzyhmstrs.particle_core.mixins.BufferBuilderVertexMixin",
+    )
 
     private val HANDLER = Pattern.compile("^\\w+\\$[a-z]{3}\\w{3}\\$.*")
 
@@ -27,6 +34,12 @@ object DirectVertexBuffers {
         if (target.format !== format || target.vertexSize != stride) {
             return 0L
         }
+        //? if < 1.21.11 {
+        /*// Iris splits batched triangle strips in endLastVertex, which a direct write skips
+        if (target.mode != VertexFormat.Mode.QUADS) {
+            return 0L
+        }
+        *///?}
         val bytes = vertices * stride
         val pointer = target.buffer.reserve(bytes)
         target.vertices += vertices
