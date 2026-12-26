@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed all sounds cutting out after a while when a resource pack or mod has a sound file that can't be loaded
+
 ## [1.5.1] - 2026-12-26
 
 ### Changed
