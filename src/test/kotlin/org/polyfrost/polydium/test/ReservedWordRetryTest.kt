@@ -1,6 +1,7 @@
 package org.polyfrost.polydium.test
 
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -80,6 +81,15 @@ class ReservedWordRetryTest {
         }
         assertNull(compile("#define RANGE gl_DepthRange\nvoid main() { o = vec4(RANGE.near); }"))
         assertNull(compile("layout(depth_greater) out float gl_FragDepth;\nvoid main() { o = vec4(1); $range }", version = 450))
+    }
+
+    @Test
+    fun `keeps line numbers when a depth shader has another error`() {
+        for (declaration in listOf("out float gl_FragDepth;", "invariant out float gl_FragDepth;")) {
+            val error = compile("$declaration\nvoid main() { o = vec4(missing); }")!!
+            assertTrue(error.contains("test:5: error: 'missing'"), error)
+            assertFalse(error.contains("gl_FragDepth"), error)
+        }
     }
 
     @Test
