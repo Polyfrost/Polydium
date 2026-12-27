@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Fixed textures sometimes having wrong colors on Vulkan, such as armor on Minecraft 26.2 and newer (most of all on servers whose resource pack uses its own fonts) and Unicode font characters on 1.21.11 and 26.1
 - Fixed rain fog flickering between full fog and no fog when the game runs at very low FPS on Minecraft 1.21.11 and newer (MC-298558)
 - Fixed Iris and Particle Core turning off faster drawing of text, items, and entity models on Minecraft 1.21.1
 - Fixed WikiRenderer's area pictures showing mob shadows on blocks outside the area
