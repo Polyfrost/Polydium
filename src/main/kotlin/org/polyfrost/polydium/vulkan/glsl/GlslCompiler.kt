@@ -6,7 +6,6 @@ import com.mojang.renderpearl.api.pipeline.ShaderType
 import net.minecraft.client.renderer.ShaderDefines
 import org.lwjgl.system.MemoryUtil
 import org.lwjgl.util.shaderc.Shaderc
-import org.polyfrost.polydium.client.ReservedWordRetry
 import org.polyfrost.polydium.client.VulkanGlslCompat
 import org.polyfrost.polydium.client.perf.SpirvCache
 import org.polyfrost.polydium.vulkan.VulkanBindGroupLayout
@@ -35,7 +34,7 @@ class GlslCompiler : AutoCloseable {
     fun createIntermediary(filename: String, initialSource: String, type: ShaderType): IntermediaryShaderModule {
         var source = initialSource
         val vertex = type == ShaderType.VERTEX
-        source = GlslRelaxer.relax(VulkanGlslCompat.patch(source))
+        source = GlslRelaxer.relax(source)
         //? if < 26.1 {
         /*if (vertex) {
             source = GlslDepthRemap.glToVulkanDepth(source)
@@ -55,7 +54,7 @@ class GlslCompiler : AutoCloseable {
         val sourceBuffer = MemoryUtil.memUTF8(source, false)
         val filenameBuffer = MemoryUtil.memUTF8(filename)
         val entrypointBuffer = MemoryUtil.memUTF8("main")
-        val result = ReservedWordRetry.compile(this.shaderOptions) { options -> Shaderc.shaderc_compile_into_spv(this.shaderCompiler, sourceBuffer, shaderType, filenameBuffer, entrypointBuffer, options) }
+        val result = VulkanGlslCompat.compile(this.shaderCompiler, sourceBuffer, shaderType, filenameBuffer, entrypointBuffer, this.shaderOptions) { glsl, options -> Shaderc.shaderc_compile_into_spv(this.shaderCompiler, glsl, shaderType, filenameBuffer, entrypointBuffer, options) }
 
         val var13: IntermediaryShaderModule
         try {

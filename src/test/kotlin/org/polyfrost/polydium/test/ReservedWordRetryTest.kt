@@ -9,7 +9,7 @@ import org.lwjgl.util.shaderc.Shaderc
 import org.lwjgl.util.shaderc.ShadercIncludeResolve
 import org.lwjgl.util.shaderc.ShadercIncludeResult
 import org.lwjgl.util.shaderc.ShadercIncludeResultRelease
-import org.polyfrost.polydium.client.ReservedWordRetry
+import org.polyfrost.polydium.client.VulkanGlslCompat
 
 class ReservedWordRetryTest {
     private var compiles = 0
@@ -29,9 +29,9 @@ class ReservedWordRetryTest {
         Shaderc.shaderc_compile_options_set_auto_map_locations(options, true)
         Shaderc.shaderc_compile_options_set_include_callbacks(options, resolve, release, 0L)
         compiles = 0
-        val result = ReservedWordRetry.compile(options) {
+        val result = VulkanGlslCompat.compile(compiler, source, Shaderc.shaderc_fragment_shader, file, main, options) { glsl, opts ->
             compiles++
-            Shaderc.shaderc_compile_into_spv(compiler, source, Shaderc.shaderc_fragment_shader, file, main, it)
+            Shaderc.shaderc_compile_into_spv(compiler, glsl, Shaderc.shaderc_fragment_shader, file, main, opts)
         }
         val error = if (Shaderc.shaderc_result_get_compilation_status(result) == 0) null else Shaderc.shaderc_result_get_error_message(result)
         Shaderc.shaderc_result_release(result)
@@ -69,6 +69,29 @@ class ReservedWordRetryTest {
     @Test
     fun `renames beside token pasting`() {
         assertNull(compile("#define CAT(a, b) a##b\nvoid main() { float active = 1.0; float xy = active; o = vec4(CAT(x, y)); }"))
+    }
+
+    @Test
+    fun `compiles depth builtins that Vulkan rejects`() {
+        val range = "gl_FragDepth = (gl_DepthRange.diff * 0.5 + gl_DepthRange.near + gl_DepthRange.far) * 0.5;"
+        for (declaration in listOf("out float gl_FragDepth;", "layout(depth_greater) out float gl_FragDepth;", "invariant out highp float gl_FragDepth;", "out /* depth */ float gl_FragDepth;")) {
+            assertNull(compile("$declaration\nvoid main() { o = vec4(1); $range }"), declaration)
+            assertNull(compile("#include <a>\nvoid main() { float active = 1.0; o = vec4(active); $range }", "$declaration\n"), declaration)
+        }
+        assertNull(compile("#define RANGE gl_DepthRange\nvoid main() { o = vec4(RANGE.near); }"))
+        assertNull(compile("layout(depth_greater) out float gl_FragDepth;\nvoid main() { o = vec4(1); $range }", version = 450))
+    }
+
+    @Test
+    fun `compiles valid depth shaders once`() {
+        for ((version, body) in listOf(
+            450 to "#define DEPTH(kind) \\\n    layout(kind) out float gl_FragDepth;\nDEPTH(depth_greater)\nvoid main() { gl_FragDepth = 0.5; o = vec4(1); }",
+            330 to "struct Range { float near; };\n#define gl_DepthRange Range(0.25)\nvoid main() { o = vec4(gl_DepthRange.near); }",
+            330 to "#define gl_FragDepth auxDepth\nout float gl_FragDepth;\nvoid main() { gl_FragDepth = 0.75; o = vec4(1); }",
+        )) {
+            assertNull(compile(body, version = version), body)
+            assertEquals(1, compiles, body)
+        }
     }
 
     @Test
