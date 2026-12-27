@@ -25,3 +25,12 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/targets/RenderTargets.jav
  	}
  
  	public int getRenderTargetCount() {
+@@ -166,7 +165,7 @@ public class RenderTargets {
+ 	public boolean resizeIfNeeded(int newDepthBufferVersion, GpuTexture newDepthTextureId, int newWidth, int newHeight,
+ 		DepthBufferFormat newDepthFormat, PackDirectives packDirectives) {
+ 		boolean recreateDepth = false;
+-		if (cachedDepthBufferVersion != newDepthBufferVersion) {
++		if (cachedDepthBufferVersion != newDepthBufferVersion || currentDepthTexture != newDepthTextureId) {
+ 			recreateDepth = true;
+ 			currentDepthTexture = newDepthTextureId;
+ 			cachedDepthBufferVersion = newDepthBufferVersion;
