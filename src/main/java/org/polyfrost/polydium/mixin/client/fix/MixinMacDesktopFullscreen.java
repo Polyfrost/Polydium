@@ -28,8 +28,8 @@ public abstract class MixinMacDesktopFullscreen {
 
     @WrapOperation(method = "setMode", at = @At(value = "INVOKE", target = "Lorg/lwjgl/glfw/GLFW;glfwSetWindowMonitor(JJIIIII)V", ordinal = 0, remap = false))
     private void polydium$enterDesktopFullscreen(long window, long monitor, int x, int y, int width, int height, int refreshRate, Operation<Void> original, @Local Monitor target, @Local VideoMode mode) {
-        if (MacDesktopFullscreen.MACOS && mode.equals(target.getPreferredVidMode(Optional.empty()))) {
-            MacDesktopFullscreen.enter(window, monitor, width, height);
+        if (MacDesktopFullscreen.MACOS && target.getVideoModeIndex(mode) < 0 && mode.equals(target.getPreferredVidMode(Optional.empty()))) {
+            MacDesktopFullscreen.enter(window, monitor);
             return;
         }
         MacDesktopFullscreen.leave(window);
