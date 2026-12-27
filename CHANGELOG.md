@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- OpenGL debug groups are now off on Minecraft 26.4.1, like on older versions, unless the game is started with `--vulkanValidation` or with `glDebugVerbosity` above 1 in `options.txt`
+
 ### Fixed
 
 - Fixed rain fog flickering between full fog and no fog when the game runs at very low FPS on Minecraft 1.21.11 and newer (MC-298558)

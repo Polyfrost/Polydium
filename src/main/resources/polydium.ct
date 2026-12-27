@@ -3,6 +3,7 @@ accessible method net/minecraft/world/entity/Entity collideWithShapes (Lnet/mine
 #? if >= 26.4 {
 accessible class com/mojang/renderpearl/backend/opengl/GlBuffer
 accessible class com/mojang/renderpearl/backend/opengl/GlBuffer$Direct
+accessible class com/mojang/renderpearl/backend/opengl/GlDebugLabel$Core
 accessible class com/mojang/renderpearl/backend/opengl/GlDevice
 accessible class com/mojang/renderpearl/backend/opengl/GlTexture
 #?}
@@ -269,4 +270,7 @@ inject-interface net/minecraft/client/renderer/rendertype/RenderType org/polyfro
 #? if >= 26.3 {
 inject-interface com/mojang/renderpearl/frontend/FrontendRenderPipeline org/polyfrost/polydium/client/perf/PipelineUniforms
 inject-interface net/minecraft/world/level/levelgen/densityfunction/DensityBufferPool org/polyfrost/polydium/client/perf/DensityPoolContexts
+#?}
+#? if >= 26.4 {
+inject-interface com/mojang/renderpearl/backend/opengl/GlDebugLabel$Core org/polyfrost/polydium/client/perf/DebugGroupSwitch
 #?}
