@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed Iris and Particle Core turning off faster drawing of text, items, and entity models on Minecraft 1.21.1
 - Fixed WikiRenderer's area pictures showing mob shadows on blocks outside the area
 - Fixed the game crashing at startup with early alphas of AsyncParticles on Minecraft 26.1 and 26.2: 26.1.0b-alpha.1 to 26.1.0c-alpha.3 and 26.2.0c-alpha.1 to 26.2.0c-alpha.3 are now marked as incompatible
+- Fixed the game trying to restart its sound about 10 times a second while no audio device is available: it now checks once a second in the background, and sound comes back by itself
 
 ## [1.5.3] - 2026-12-26
 
