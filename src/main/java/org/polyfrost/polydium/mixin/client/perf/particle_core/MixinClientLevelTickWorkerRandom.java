@@ -9,6 +9,7 @@ import org.spongepowered.asm.mixin.Mixin;
 
 @Mixin(ClientLevel.class)
 public abstract class MixinClientLevelTickWorkerRandom extends Level {
+    @SuppressWarnings("NullAway") // never runs, mixin constructors are dropped
     private MixinClientLevelTickWorkerRandom() {
         //? if >= 26.4 {
         super(null, null, null, null, false, 0);

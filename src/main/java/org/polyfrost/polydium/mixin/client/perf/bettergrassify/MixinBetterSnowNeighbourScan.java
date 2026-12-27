@@ -19,6 +19,7 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Pseudo
 @Mixin(targets = "dev.ultimatchamp.bettergrass.util.BetterSnowUtils", remap = false)
+@SuppressWarnings("ReferenceEquality") // blocks and block states are singletons
 public abstract class MixinBetterSnowNeighbourScan {
     @ModifyExpressionValue(method = "getLayerNeighbour", at = @At(value = "FIELD", target = "Ldev/ultimatchamp/bettergrass/util/BetterGrassifyCacheUtils;BETTER_SNOW_CACHE:Ljava/util/List;"), require = 0)
     private static List<Block> polydium$skipWithoutLayerBeside(List<Block> layers, @Local(argsOnly = true) BlockAndTintGetter level, @Local(argsOnly = true) BlockPos pos) {
@@ -39,7 +40,7 @@ public abstract class MixinBetterSnowNeighbourScan {
     private static boolean polydium$isLayer(List<Block> layers, Block block) {
         boolean countsAsSnow = block == Blocks.SNOW_BLOCK || block == Blocks.POWDER_SNOW;
         for (Block layer : layers) {
-            if (block == layer || countsAsSnow && layer == Blocks.SNOW)
+            if (block == layer || (countsAsSnow && layer == Blocks.SNOW))
                 return true;
         }
         return false;
