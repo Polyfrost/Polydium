@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Improved FPS on OpenGL with NVIDIA GPUs on Minecraft 26.3 and newer
+- Faster per-draw uploads on OpenGL with NVIDIA GPUs on Minecraft 26.3 and newer
 
 ### Fixed
 
