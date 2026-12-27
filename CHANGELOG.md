@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Improved FPS on OpenGL with NVIDIA GPUs on Minecraft 26.3 and newer
+
 ### Fixed
 
 - Fixed rain fog flickering between full fog and no fog when the game runs at very low FPS on Minecraft 1.21.11 and newer (MC-298558)
@@ -23,7 +27,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Improved FPS on OpenGL with NVIDIA GPUs on Minecraft 26.3 and newer
 - Faster checks for the Dinnerbone, Grumm, jeb_, and Toast names on Minecraft 26.3 and older, most of all on 1.21.1
 - Faster ambient particle biome lookups on Minecraft 1.21.1
 - Faster resource reloads on Minecraft 26.3: most shaders for Improved Transparency are now compiled when it is first used
