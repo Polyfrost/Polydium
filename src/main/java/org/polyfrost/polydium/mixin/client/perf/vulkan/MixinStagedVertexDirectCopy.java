@@ -70,7 +70,7 @@ public abstract class MixinStagedVertexDirectCopy implements VertexCopyOwner {
         boolean stageable = vertexGpuBuffer instanceof VulkanGpuBuffer.Direct
                 && device.getDeviceInfo().type() == DeviceType.DISCRETE;
         boolean staged = stageable && VertexCopies.stagesUploads();
-        boolean measured = stageable && !staged;
+        boolean measured = stageable && !staged && vertexBufferSize >= VertexCopies.MIN_MEASURED_BYTES;
         if (staged && !background) {
             return;
         }

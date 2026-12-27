@@ -24,6 +24,7 @@ object ImmediateDrawRing {
     private var peakDemand = 0L
     private var peakFrames = 0
     private var vertexOffset = 0
+    private var discrete = false
 
     @JvmStatic fun setVertexOffset(offset: Int) {
         vertexOffset = offset
@@ -34,10 +35,6 @@ object ImmediateDrawRing {
     @JvmStatic fun holds(buffer: GpuBuffer?): Boolean = buffer != null && buffer === active
 
     @JvmStatic fun upload(src: ByteBuffer, align: Int): Int {
-        val discrete = VulkanActive.active && VulkanDevice.current().getDeviceInfo().type == DeviceType.DISCRETE
-        if (discrete && VertexCopies.stagesUploads()) {
-            return -1
-        }
         val length = src.remaining()
         if (length + align <= MAX_SIZE) {
             demand += length + align
@@ -46,16 +43,19 @@ object ImmediateDrawRing {
         if (offset.toLong() + length > size) {
             return -1
         }
-        val ring = ring ?: MappableRingBuffer({ "Polydium immediate draw ring" }, USAGE, size).also { ring = it }
+        val ring = ring ?: MappableRingBuffer({ "Polydium immediate draw ring" }, USAGE, size).also {
+            ring = it
+            discrete = VulkanActive.active && VulkanDevice.current().getDeviceInfo().type == DeviceType.DISCRETE
+        }
         val active = ring.currentBuffer()
         this.active = active
         val data = PersistentRingBuffers.persistentData(ring, active)
         if (data != null) {
-            write(data, offset, src, length, discrete)
+            write(data, offset, src, length)
         } else {
             val view = RenderSystem.getDevice().createCommandEncoder().mapBuffer(active.slice(offset.toLong(), length.toLong()), false, true)
             try {
-                write(view.data(), 0, src, length, discrete)
+                write(view.data(), 0, src, length)
             } finally {
                 view.close()
             }
@@ -64,8 +64,8 @@ object ImmediateDrawRing {
         return offset
     }
 
-    private fun write(target: ByteBuffer, offset: Int, src: ByteBuffer, length: Int, measured: Boolean) {
-        if (!measured) {
+    private fun write(target: ByteBuffer, offset: Int, src: ByteBuffer, length: Int) {
+        if (!discrete || length < VertexCopies.MIN_MEASURED_BYTES || VertexCopies.stagesUploads()) {
             target.put(offset, src, src.position(), length)
             return
         }

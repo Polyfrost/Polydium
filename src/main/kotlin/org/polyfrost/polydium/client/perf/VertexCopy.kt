@@ -177,6 +177,7 @@ object VertexCopies {
     private const val SMOOTHING_SHIFT = 4
     private const val SLOW_WRITES_TO_STAGE = 32
     private const val MEASURE_BYTES = 256 * 1024
+    const val MIN_MEASURED_BYTES = 4 * 1024
     private val STAGING_MODE = System.getProperty("polydium.stagedUploads", "auto")
 
     private var levelPrepare = false
@@ -265,6 +266,6 @@ object VertexCopies {
             return
 
         directWritesSlow = true
-        LoggerFactory.getLogger("polydium/vulkan").info("Direct vertex writes ran at {} GB/s, staging uploads", "%.2f".format(Locale.ROOT, sampleBytes.toDouble() / sampleNanos))
+        LoggerFactory.getLogger("polydium/vulkan").info("Direct vertex writes ran at {} GB/s, moving them to system memory", "%.2f".format(Locale.ROOT, sampleBytes.toDouble() / sampleNanos))
     }
 }

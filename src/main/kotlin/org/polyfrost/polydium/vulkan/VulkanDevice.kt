@@ -4,6 +4,7 @@ import org.polyfrost.polydium.client.perf.uncheckedCast
 
 import org.polyfrost.polydium.client.perf.PresentThread
 import org.polyfrost.polydium.client.perf.RawGl
+import org.polyfrost.polydium.client.perf.VertexCopies
 import org.polyfrost.polydium.client.perf.VulkanSync
 import org.polyfrost.polydium.client.perf.gpuprofile.GpuProfileFlag
 import org.polyfrost.polydium.client.perf.gpuprofile.GpuProfiler
@@ -20,6 +21,7 @@ import com.mojang.renderpearl.api.pipeline.ShaderType
 import org.polyfrost.polydium.vulkan.compat.DeviceFeatures
 import org.polyfrost.polydium.vulkan.compat.DeviceInfo
 import org.polyfrost.polydium.vulkan.compat.DeviceLimits
+import org.polyfrost.polydium.vulkan.compat.DeviceType
 import com.mojang.renderpearl.backend.api.GpuDeviceBackend
 import org.polyfrost.polydium.vulkan.compat.GpuFormat
 import org.polyfrost.polydium.vulkan.compat.GpuQueryPool
@@ -271,7 +273,15 @@ open class VulkanDevice(private val defaultShaderSource: ShaderSource, private v
 
     override fun createTextureView(texture: GpuTexture, baseMipLevel: Int, mipLevels: Int): GpuTextureView = VulkanGpuTextureView(this, texture.uncheckedCast<VulkanGpuTexture>(), baseMipLevel, mipLevels)
 
-    override fun createBuffer(label: Supplier<String>?, usage: Int, size: Long): VulkanGpuBuffer = VulkanGpuBuffer.Direct(this, label, usage, size, this.isIntegratedIntelMoltenVK)
+    override fun createBuffer(label: Supplier<String>?, usage: Int, size: Long): VulkanGpuBuffer {
+        val finalUsage = if (this.belongsInSystemMemory(usage)) usage or GpuBuffer.USAGE_HINT_CLIENT_STORAGE else usage
+        return VulkanGpuBuffer.Direct(this, label, finalUsage, size, this.isIntegratedIntelMoltenVK)
+    }
+
+    fun belongsInSystemMemory(usage: Int): Boolean =
+        (usage and (MAPPED_VERTICES or GpuBuffer.USAGE_HINT_CLIENT_STORAGE)) == MAPPED_VERTICES
+            && this.deviceInfo.type == DeviceType.DISCRETE
+            && VertexCopies.stagesUploads()
 
     override fun createBuffer(label: Supplier<String>?, usage: Int, data: ByteBuffer): GpuBuffer {
         val buffer = this.createBuffer(label, usage or 8, data.remaining().toLong())
@@ -516,6 +526,7 @@ open class VulkanDevice(private val defaultShaderSource: ShaderSource, private v
 
         @JvmStatic fun current(): VulkanDevice = active ?: error("The Vulkan backend isn't running")
 
+        private const val MAPPED_VERTICES = GpuBuffer.USAGE_MAP_WRITE or GpuBuffer.USAGE_VERTEX
         private val LOGGER = LogUtils.getLogger()
         private val RESERVED_SAMPLER = Pattern.compile("\\bsampler\\b")
     }
