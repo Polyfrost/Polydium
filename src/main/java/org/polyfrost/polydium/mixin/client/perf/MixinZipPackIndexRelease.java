@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class MixinZipPackIndexRelease {
     @Inject(method = "createReload", at = @At("RETURN"))
     private void polydium$releaseIndexes(CallbackInfoReturnable<ReloadInstance> cir) {
-        cir.getReturnValue().done().whenComplete((result, error) -> ZipPackIndex.clear());
+        ZipPackIndex.clearWhenDone(cir.getReturnValue().done());
     }
 }
 //?}
