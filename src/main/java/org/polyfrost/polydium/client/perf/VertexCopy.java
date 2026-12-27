@@ -1,6 +1,7 @@
 package org.polyfrost.polydium.client.perf;
 
 import org.lwjgl.system.MemoryUtil;
+import org.slf4j.LoggerFactory;
 
 import java.util.Arrays;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -19,6 +20,7 @@ public final class VertexCopy {
     private static final int RUNNING = 2;
     private static final long FAST_FRAME_NANOS = 250_000L;
     private static final int SMOOTHING_SHIFT = 4;
+    private static final int SLOW_WRITES_TO_STAGE = 32;
 
     private static boolean levelPrepare;
     private static Owner inFlight;
@@ -26,6 +28,8 @@ public final class VertexCopy {
     private static long lastLevelFrame;
     private static long averageFrameNanos;
     private static boolean fastFrames;
+    private static int slowDirectWrites;
+    private static boolean directWritesSlow;
 
     private final AtomicInteger next = new AtomicInteger();
     private final AtomicInteger state = new AtomicInteger();
@@ -36,6 +40,9 @@ public final class VertexCopy {
     private int[] sizes = new int[64];
     private int count;
     private boolean pending;
+    private boolean direct;
+    private long bytes;
+    private long workerNanos;
 
     public static void beginLevelPrepare() {
         long now = System.nanoTime();
@@ -83,14 +90,42 @@ public final class VertexCopy {
             inFlight.polydium$finishVertexCopy();
     }
 
-    public void begin() {
+    public static boolean directWritesSlow() {
+        return directWritesSlow;
+    }
+
+    public static void measureDirectWrite(long bytes, long nanos) {
+        if (directWritesSlow || bytes == 0L)
+            return;
+
+        // Under 1 GB/s (1 byte per ns) a system memory copy plus a GPU copy wins. A fast write cancels a slow one, so
+        // a few preempted copies cannot switch a GPU with fast writes to staging.
+        if (nanos <= bytes) {
+            slowDirectWrites = Math.max(0, slowDirectWrites - 1);
+            return;
+        }
+
+        if (++slowDirectWrites < SLOW_WRITES_TO_STAGE)
+            return;
+
+        // Stays set for the session: going back to direct writes to measure them again would stutter where they are slow.
+        directWritesSlow = true;
+        LoggerFactory.getLogger("polydium/vulkan").info("Direct vertex writes ran at {} GB/s, staging large uploads", String.format("%.2f", (double) bytes / nanos));
+    }
+
+    public void begin(boolean measureDirect) {
         if (this.pending)
             throw new IllegalStateException("The previous vertex copies have not finished");
 
         this.count = 0;
+        this.direct = measureDirect;
+        this.bytes = 0L;
+        this.workerNanos = 0L;
     }
 
     public void add(long source, long target, int size) {
+        this.bytes += size;
+
         for (int offset = 0; offset < size; offset += CHUNK_BYTES) {
             if (this.count == this.sizes.length) {
                 this.sources = Arrays.copyOf(this.sources, this.count * 2);
@@ -132,9 +167,11 @@ public final class VertexCopy {
         if (!this.pending)
             return;
 
+        long renderNanos = 0L;
+
         try {
             this.state.compareAndSet(QUEUED, IDLE);
-            this.copyClaimed();
+            renderNanos = this.copyClaimed();
         } finally {
             while (this.state.get() == RUNNING)
                 Thread.onSpinWait();
@@ -147,8 +184,12 @@ public final class VertexCopy {
 
         Throwable thrown = this.failure;
 
-        if (thrown == null)
+        if (thrown == null) {
+            if (this.direct)
+                measureDirectWrite(this.bytes, renderNanos + this.workerNanos);
+
             return;
+        }
 
         this.failure = null;
 
@@ -160,7 +201,7 @@ public final class VertexCopy {
             return;
 
         try {
-            this.copyClaimed();
+            this.workerNanos = this.copyClaimed();
         } catch (Throwable thrown) {
             this.failure = thrown;
         } finally {
@@ -168,11 +209,14 @@ public final class VertexCopy {
         }
     }
 
-    private void copyClaimed() {
+    private long copyClaimed() {
+        long start = System.nanoTime();
         int jobs = this.count;
 
         for (int job = this.next.getAndIncrement(); job < jobs; job = this.next.getAndIncrement())
             MemoryUtil.memCopy(this.sources[job], this.targets[job], this.sizes[job]);
+
+        return System.nanoTime() - start;
     }
 
     private static final class Worker {
