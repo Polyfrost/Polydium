@@ -85,11 +85,9 @@ class VertexCopy {
         if (!this.pending)
             return
 
-        var renderNanos = 0L
-
-        try {
+        val renderNanos = try {
             this.state.compareAndSet(QUEUED, IDLE)
-            renderNanos = this.copyClaimed()
+            this.copyClaimed()
         } finally {
             while (this.state.get() == RUNNING)
                 Thread.onSpinWait()
