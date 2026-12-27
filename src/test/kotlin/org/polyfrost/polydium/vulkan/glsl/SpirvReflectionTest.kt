@@ -91,6 +91,32 @@ class SpirvReflectionTest {
         println("SpirvReflection matched spvc on $compared cached shaders")
     }
 
+    @Test
+    fun `inputs keep their vertex format location when the shader skips an attribute`() {
+        val spirv = compile(
+            """
+            #version 330
+            in vec3 Position;
+            in vec2 UV0;
+            in ivec2 UV1;
+            in ivec2 UV2;
+            in vec3 Normal;
+            void main() {
+                gl_Position = vec4(Position + Normal, float(UV1.x + UV2.x) + UV0.x);
+            }
+            """.trimIndent(),
+            Shaderc.shaderc_vertex_shader,
+        )
+        IntermediaryShaderModule.createFromSpirv("test", spirv, true).use { module ->
+            module.rebind(listOf("Position", "Color", "UV0", "UV1", "UV2", "Normal"), emptyList())
+            val words = spirv.asIntBuffer()
+            assertEquals(
+                mapOf("Position" to 0, "UV0" to 2, "UV1" to 3, "UV2" to 4, "Normal" to 5),
+                module.inputs.associate { it.name to words.get(it.locationOffset) },
+            )
+        }
+    }
+
     private fun assertMatchesSpvc(source: String, kind: Int) = assertMatchesSpvc(compile(source, kind), "test", requireResources = true)
 
     private fun assertMatchesSpvc(spirv: ByteBuffer, label: String, requireResources: Boolean) {
