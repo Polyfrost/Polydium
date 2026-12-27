@@ -4,6 +4,9 @@ package org.polyfrost.polydium.client.perf
 /*import com.mojang.renderpearl.api.buffers.GpuBuffer
 import com.mojang.blaze3d.systems.RenderSystem
 import net.minecraft.client.renderer.MappableRingBuffer
+import org.polyfrost.polydium.vulkan.VulkanActive
+import org.polyfrost.polydium.vulkan.VulkanDevice
+import org.polyfrost.polydium.vulkan.compat.DeviceType
 
 import java.nio.ByteBuffer
 
@@ -31,6 +34,10 @@ object ImmediateDrawRing {
     @JvmStatic fun holds(buffer: GpuBuffer?): Boolean = buffer != null && buffer === active
 
     @JvmStatic fun upload(src: ByteBuffer, align: Int): Int {
+        val discrete = VulkanActive.active && VulkanDevice.current().getDeviceInfo().type == DeviceType.DISCRETE
+        if (discrete && VertexCopies.stagesUploads()) {
+            return -1
+        }
         val length = src.remaining()
         if (length + align <= MAX_SIZE) {
             demand += length + align
@@ -44,17 +51,27 @@ object ImmediateDrawRing {
         this.active = active
         val data = PersistentRingBuffers.persistentData(ring, active)
         if (data != null) {
-            data.put(offset, src, src.position(), length)
+            write(data, offset, src, length, discrete)
         } else {
             val view = RenderSystem.getDevice().createCommandEncoder().mapBuffer(active.slice(offset.toLong(), length.toLong()), false, true)
             try {
-                view.data().put(0, src, src.position(), length)
+                write(view.data(), 0, src, length, discrete)
             } finally {
                 view.close()
             }
         }
         cursor = offset + length
         return offset
+    }
+
+    private fun write(target: ByteBuffer, offset: Int, src: ByteBuffer, length: Int, measured: Boolean) {
+        if (!measured) {
+            target.put(offset, src, src.position(), length)
+            return
+        }
+        val start = System.nanoTime()
+        target.put(offset, src, src.position(), length)
+        VertexCopies.measureDirectWrite(length.toLong(), System.nanoTime() - start)
     }
 
     @JvmStatic fun buffer(): GpuBuffer? = active

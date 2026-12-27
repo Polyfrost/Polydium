@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed Iris and Particle Core turning off faster drawing of text, items, and entity models on Minecraft 1.21.1
 - Fixed WikiRenderer's area pictures showing mob shadows on blocks outside the area
 - Fixed the game crashing at startup with early alphas of AsyncParticles on Minecraft 26.1 and 26.2: 26.1.0b-alpha.1 to 26.1.0c-alpha.3 and 26.2.0c-alpha.1 to 26.2.0c-alpha.3 are now marked as incompatible
-- Fixed low FPS on Vulkan on Minecraft 26.2 and newer with many dropped items in view on PCs where the game is slow to write directly to a discrete GPU's memory. Polydium times its real vertex uploads, and once they keep being slow, large ones go through system memory for the rest of the session
+- Fixed low FPS on Vulkan on Minecraft 1.21.11 and newer with many dropped items in view on PCs where the game is slow to write directly to a discrete GPU's memory. Polydium times its real vertex uploads, and once they keep being slow, they go through system memory for the rest of the session
 
 ## [1.5.3] - 2026-12-26
 

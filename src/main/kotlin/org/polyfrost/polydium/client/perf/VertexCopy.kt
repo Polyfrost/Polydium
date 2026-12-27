@@ -176,6 +176,7 @@ object VertexCopies {
     private const val FAST_FRAME_NANOS = 250_000L
     private const val SMOOTHING_SHIFT = 4
     private const val SLOW_WRITES_TO_STAGE = 32
+    private const val MEASURE_BYTES = 256 * 1024
     private val STAGING_MODE = System.getProperty("polydium.stagedUploads", "auto")
 
     private var levelPrepare = false
@@ -186,6 +187,8 @@ object VertexCopies {
     private var averageFrameNanos = 0L
 
     @JvmField internal var fastFrames = false
+    private var measuredBytes = 0L
+    private var measuredNanos = 0L
     private var slowDirectWrites = 0
     private var directWritesSlow = false
 
@@ -232,7 +235,7 @@ object VertexCopies {
         inFlight?.`polydium$finishVertexCopy`()
     }
 
-    @JvmStatic fun stagesLargeUploads(): Boolean = when (STAGING_MODE) {
+    @JvmStatic fun stagesUploads(): Boolean = when (STAGING_MODE) {
         "on" -> true
         "off" -> false
         else -> directWritesSlow
@@ -242,7 +245,18 @@ object VertexCopies {
         if (directWritesSlow || STAGING_MODE == "off" || bytes == 0L)
             return
 
-        if (nanos <= bytes) {
+        measuredBytes += bytes
+        measuredNanos += nanos
+
+        if (measuredBytes < MEASURE_BYTES)
+            return
+
+        val sampleBytes = measuredBytes
+        val sampleNanos = measuredNanos
+        measuredBytes = 0L
+        measuredNanos = 0L
+
+        if (sampleNanos <= sampleBytes) {
             slowDirectWrites = Math.max(0, slowDirectWrites - 1)
             return
         }
@@ -251,6 +265,6 @@ object VertexCopies {
             return
 
         directWritesSlow = true
-        LoggerFactory.getLogger("polydium/vulkan").info("Direct vertex writes ran at {} GB/s, staging large uploads", "%.2f".format(Locale.ROOT, bytes.toDouble() / nanos))
+        LoggerFactory.getLogger("polydium/vulkan").info("Direct vertex writes ran at {} GB/s, staging uploads", "%.2f".format(Locale.ROOT, sampleBytes.toDouble() / sampleNanos))
     }
 }

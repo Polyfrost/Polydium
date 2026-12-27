@@ -46,9 +46,6 @@ public abstract class MixinStagedVertexDirectCopy implements VertexCopyOwner {
     private static final int POLYDIUM$SUBDATA_MAX_BYTES = 16 * 1024;
 
     @Unique
-    private static final int POLYDIUM$STAGED_MIN_BYTES = 256 * 1024;
-
-    @Unique
     private GpuBufferSlice.@Nullable MappedView polydium$vertexView;
 
     @Unique
@@ -71,9 +68,8 @@ public abstract class MixinStagedVertexDirectCopy implements VertexCopyOwner {
         }
         boolean background = PolydiumToggles.backgroundVertexCopy && VertexCopies.isLevelPrepare() && vertexGpuBuffer instanceof VulkanGpuBuffer.Direct;
         boolean stageable = vertexGpuBuffer instanceof VulkanGpuBuffer.Direct
-                && vertexBufferSize + indexBufferSize > POLYDIUM$STAGED_MIN_BYTES
                 && device.getDeviceInfo().type() == DeviceType.DISCRETE;
-        boolean staged = stageable && VertexCopies.stagesLargeUploads();
+        boolean staged = stageable && VertexCopies.stagesUploads();
         boolean measured = stageable && !staged;
         if (staged && !background) {
             return;
