@@ -336,17 +336,17 @@ open class VulkanDevice(private val defaultShaderSource: ShaderSource, private v
         )
         if (vertexShader === IntermediaryShaderModule.INVALID) {
             LOGGER.error("Couldn't compile pipeline {}: vertex shader {} was invalid", pipeline.location, pipeline.vertexShader)
-            return VulkanRenderPipeline(pipeline, depth, this, 0L, 0L, 0L, VulkanBindGroupLayout.INVALID_LAYOUT, 0L, 0L)
+            return VulkanRenderPipeline(pipeline, depth, this, 0L, 0L, VulkanBindGroupLayout.INVALID_LAYOUT, 0L, 0L)
         } else if (fragmentShader === IntermediaryShaderModule.INVALID) {
             LOGGER.error("Couldn't compile pipeline {}: fragment shader {} was invalid", pipeline.location, pipeline.fragmentShader)
-            return VulkanRenderPipeline(pipeline, depth, this, 0L, 0L, 0L, VulkanBindGroupLayout.INVALID_LAYOUT, 0L, 0L)
+            return VulkanRenderPipeline(pipeline, depth, this, 0L, 0L, VulkanBindGroupLayout.INVALID_LAYOUT, 0L, 0L)
         } else {
             try {
                 val modules = this.glslCompiler.compile(this, pipeline, vertexShader, fragmentShader)
                 return VulkanRenderPipeline.compile(this, modules.layout, pipeline, depth, modules.vertex, modules.fragment, modules.inputTypes)
             } catch (var6: ShaderCompileException) {
                 LOGGER.error("Couldn't compile pipeline {}: {}", pipeline.location, var6.message)
-                return VulkanRenderPipeline(pipeline, depth, this, 0L, 0L, 0L, VulkanBindGroupLayout.INVALID_LAYOUT, 0L, 0L)
+                return VulkanRenderPipeline(pipeline, depth, this, 0L, 0L, VulkanBindGroupLayout.INVALID_LAYOUT, 0L, 0L)
             }
         }
     }
@@ -373,6 +373,8 @@ open class VulkanDevice(private val defaultShaderSource: ShaderSource, private v
     private var surfaceNeedsReconfiguring = true
     private var surfaceIsInvalid = true
     private var wasIconified = false
+    private var pendingPresent: GpuTextureView? = null
+    private var frameSubmitted = false
 
     fun initSurface(window: Long) {
         this.window = window
@@ -393,6 +395,10 @@ open class VulkanDevice(private val defaultShaderSource: ShaderSource, private v
             error("Close the existing render pass before presenting with a command encoder")
         }
 
+        this.pendingPresent = texture
+    }
+
+    private fun acquireAndBlit(texture: GpuTextureView) {
         val surface = this.surface ?: error("The device has no surface")
         val iconified = Minecraft.getInstance().window.isIconified
         if (iconified != this.wasIconified) {
@@ -442,7 +448,13 @@ open class VulkanDevice(private val defaultShaderSource: ShaderSource, private v
 
     override fun presentFrame() {
         this.commandEncoder.closeLeakedRenderPass()
+        val texture = this.pendingPresent
+        this.pendingPresent = null
+        if (texture != null) {
+            this.acquireAndBlit(texture)
+        }
         this.commandEncoder.submit()
+        this.frameSubmitted = true
         val surface = this.surface ?: error("The device has no surface")
         if (surface.isAcquired()) {
             surface.present()
@@ -452,6 +464,16 @@ open class VulkanDevice(private val defaultShaderSource: ShaderSource, private v
             this.surfaceIsInvalid = true
             this.surfaceNeedsReconfiguring = true
         }
+    }
+
+    /** Submits the frame when another mod skipped [presentFrame]. */
+    fun finishFrame() {
+        if (!this.frameSubmitted) {
+            this.pendingPresent = null
+            this.commandEncoder.closeLeakedRenderPass()
+            this.commandEncoder.submit()
+        }
+        this.frameSubmitted = false
     }
 
     override fun isZZeroToOne(): Boolean = true

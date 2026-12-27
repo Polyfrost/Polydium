@@ -34,7 +34,7 @@ public abstract class MixinMinecraftPresentThreadBackport {
     @Unique
     private @Nullable SurfaceException polydium$earlyAcquireFailure;
 
-    @WrapOperation(method = "presentTexture", at = @At(value = "INVOKE", target = "Lorg/polyfrost/polydium/vulkan/compat/GpuSurface;configure(Lorg/polyfrost/polydium/vulkan/compat/GpuSurface$Configuration;)V"))
+    @WrapOperation(method = "acquireAndBlit", at = @At(value = "INVOKE", target = "Lorg/polyfrost/polydium/vulkan/compat/GpuSurface;configure(Lorg/polyfrost/polydium/vulkan/compat/GpuSurface$Configuration;)V"))
     private void polydium$dropEarlyBeforeConfigure(GpuSurface surface, GpuSurface.Configuration config, Operation<Void> original) {
         this.polydium$dropEarlyAcquire(surface);
         original.call(surface, config);
@@ -80,7 +80,7 @@ public abstract class MixinMinecraftPresentThreadBackport {
         this.polydium$earlyAcquireFailure = null;
     }
 
-    @WrapOperation(method = "presentTexture", at = @At(value = "INVOKE", target = "Lorg/polyfrost/polydium/vulkan/compat/GpuSurface;acquireNextTexture()V"))
+    @WrapOperation(method = "acquireAndBlit", at = @At(value = "INVOKE", target = "Lorg/polyfrost/polydium/vulkan/compat/GpuSurface;acquireNextTexture()V"))
     private void polydium$measureAcquire(GpuSurface surface, Operation<Void> original) throws SurfaceException {
         if (this.polydium$imageAcquiredEarly || this.polydium$earlyAcquireFailure != null) {
             SurfaceException failure = this.polydium$earlyAcquireFailure;

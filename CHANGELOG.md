@@ -7,6 +7,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed rain fog flickering between full fog and no fog when the game runs at very low FPS on Minecraft 1.21.11 and newer (MC-298558)
+- Fixed Iris and Particle Core turning off faster drawing of text, items, and entity models on Minecraft 1.21.1
+- Fixed WikiRenderer's area pictures showing mob shadows on blocks outside the area
+- Fixed the game crashing at startup with early alphas of AsyncParticles on Minecraft 26.1 and 26.2: 26.1.0b-alpha.1 to 26.1.0c-alpha.3 and 26.2.0c-alpha.1 to 26.2.0c-alpha.3 are now marked as incompatible
+
+## [1.5.3] - 2026-12-26
+
+### Added
+
+- Added support for Sodium 0.8.15 on Minecraft 1.21.1
+- Added a warning to the log when Polydium's Sodium optimizations are off because the installed Sodium version isn't supported
+
+### Changed
+
+- Faster checks for the Dinnerbone, Grumm, jeb_, and Toast names on Minecraft 26.3 and older, most of all on 1.21.1
+- Faster ambient particle biome lookups on Minecraft 1.21.1
+- Faster resource reloads on Minecraft 26.3: most shaders for Improved Transparency are now compiled when it is first used
+- Faster resource reloads on Vulkan on Minecraft 1.21.11 and 26.1
+- Vulkan no longer runs on the CPU when there is no supported GPU on Minecraft 1.21.11 to 26.3: the game falls back to OpenGL instead, like on 26.4
+
+### Fixed
+
+- Fixed OneConfig turning off faster drawing of text, items, and entity models on Minecraft 1.21.1 (it is still off with Iris or Particle Core)
+
+## [1.5.2] - 2026-12-26
+
+### Fixed
+
+- Fixed a crash on Vulkan when drawing Essential's cosmetics on Minecraft 1.21.11 and 26.1
+
+## [1.5.1] - 2026-12-26
+
 ### Changed
 
 - Improved performance with many mobs on Minecraft 26.2 and newer: their models stay on the GPU, and only one small matrix per body part is sent each frame
@@ -28,6 +62,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed a crash on Vulkan on Minecraft 1.21.11 and newer when a mod adds a chat message from another thread, such as Simple Voice Chat when it can't open a microphone
 - Fixed a crash with shader packs on Vulkan and mods that read the terrain draw list, such as PvPInsight, on Minecraft 1.21.11, 26.1 and 26.2
 - Fixed scrambled recordings with some game capture software on OpenGL on Minecraft 1.21.11 and newer
+- Fixed a crash on Vulkan when another mod shows or skips a frame itself, such as Essential's screenshot frame or Flashback exporting, on Minecraft 1.21.11 and newer
 - Fixed a crash when tabbing back into exclusive fullscreen on Vulkan on Minecraft 26.2
 - Fixed the game freezing for a moment on chat messages every couple of minutes when the chat block list could not be loaded
 - Fixed open screens being drawn twice after an in-game resource reload with Resource Pack Optimizer, which hid tooltips behind inventories and left OneConfig's menu blank
