@@ -1,0 +1,26 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/OldImageButton.java b/src/main/java/org/polyfrost/polydium/iris/gui/OldImageButton.java
+--- a/src/main/java/org/polyfrost/polydium/iris/gui/OldImageButton.java
++++ b/src/main/java/org/polyfrost/polydium/iris/gui/OldImageButton.java
+@@ -1,6 +1,6 @@
+ package org.polyfrost.polydium.iris.gui;
+ 
+-import net.minecraft.client.gui.GuiGraphicsExtractor;
++import net.minecraft.client.gui.GuiGraphics;
+ import net.minecraft.client.gui.components.Button;
+ import net.minecraft.client.renderer.RenderPipelines;
+ import net.minecraft.network.chat.CommonComponents;
+@@ -43,12 +43,12 @@ public class OldImageButton extends Button {
+ 	}
+ 
+ 	@Override
+-	public void extractContents(GuiGraphicsExtractor pImageButton0, int pInt1, int pInt2, float pFloat3) {
++	public void renderContents(GuiGraphics pImageButton0, int pInt1, int pInt2, float pFloat3) {
+ 		this.renderTexture(pImageButton0, this.Identifier, this.getX(), this.getY(), this.xTexStart, this.yTexStart, this.yDiffTex,
+ 			this.width, this.height, this.textureWidth, this.textureHeight);
+ 	}
+ 
+-	public void renderTexture(GuiGraphicsExtractor pAbstractWidget0, Identifier pIdentifier1, int pInt2, int pInt3, int pInt4, int pInt5,
++	public void renderTexture(GuiGraphics pAbstractWidget0, Identifier pIdentifier1, int pInt2, int pInt3, int pInt4, int pInt5,
+ 		int pInt6, int pInt7, int pInt8, int pInt9, int pInt10) {
+ 		int lvInt12 = pInt5;
+ 		if (!this.isActive()) {

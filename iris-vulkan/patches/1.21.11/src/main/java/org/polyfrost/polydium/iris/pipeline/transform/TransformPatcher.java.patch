@@ -1,0 +1,27 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/TransformPatcher.java b/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/TransformPatcher.java
+--- a/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/TransformPatcher.java
++++ b/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/TransformPatcher.java
+@@ -1,6 +1,5 @@
+ package org.polyfrost.polydium.iris.pipeline.transform;
+ 
+-import com.mojang.blaze3d.systems.RenderSystem;
+ import io.github.douira.glsl_transformer.ast.node.Profile;
+ import io.github.douira.glsl_transformer.ast.node.TranslationUnit;
+ import io.github.douira.glsl_transformer.ast.node.Version;
+@@ -56,6 +55,7 @@ import org.polyfrost.polydium.iris.vulkan.VulkanPackResources;
+ import org.antlr.v4.runtime.Token;
+ import org.apache.logging.log4j.LogManager;
+ import org.apache.logging.log4j.Logger;
++import org.polyfrost.polydium.vulkan.VulkanActive;
+ 
+ import java.util.EnumMap;
+ import java.util.List;
+@@ -379,7 +379,7 @@ public class TransformPatcher {
+ 	}
+ 
+ 	private static class CacheKey {
+-		final boolean zZeroToOne = RenderSystem.getDevice().isZZeroToOne();
++		final boolean zZeroToOne = VulkanActive.zZeroToOne();
+ 		final boolean shadow;
+ 		final Parameters parameters;
+ 		final String vertex;

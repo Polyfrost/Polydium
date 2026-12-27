@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
 import org.polyfrost.polydium.client.PolydiumToggles;
 
 //? if >= 1.21.10 {
@@ -45,7 +47,8 @@ import org.joml.Vector4f;
 @Mixin(LevelRenderer.class)
 public abstract class MixinDeferredSky {
     //? if >= 26.4 {
-    @Shadow @Final
+    @Shadow
+    @Final
     private GameRenderer gameRenderer;
 
     @WrapOperation(
@@ -75,7 +78,7 @@ public abstract class MixinDeferredSky {
     private GameRenderer gameRenderer;
 
     @Unique
-    private Boolean polydium$vulkan;
+    private @Nullable Boolean polydium$vulkan;
 
     @Unique
     private boolean polydium$vulkan() {

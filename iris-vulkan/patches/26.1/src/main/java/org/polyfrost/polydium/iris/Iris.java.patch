@@ -1,0 +1,138 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/Iris.java b/src/main/java/org/polyfrost/polydium/iris/Iris.java
+--- a/src/main/java/org/polyfrost/polydium/iris/Iris.java
++++ b/src/main/java/org/polyfrost/polydium/iris/Iris.java
+@@ -45,7 +45,6 @@ import net.minecraft.ChatFormatting;
+ import net.minecraft.SharedConstants;
+ import net.minecraft.client.KeyMapping;
+ import net.minecraft.client.Minecraft;
+-import net.minecraft.client.input.KeyEvent;
+ import net.minecraft.client.multiplayer.ClientLevel;
+ import net.minecraft.network.chat.ClickEvent;
+ import net.minecraft.network.chat.Component;
+@@ -126,14 +125,10 @@ public class Iris {
+ 
+ 		PBRTextureManager.INSTANCE.init();
+ 
+-		VertexSerializerRegistry.instance()
+-			.registerSerializer(DefaultVertexFormat.ENTITY, IrisVertexFormats.TERRAIN, new EntityToTerrainVertexSerializer());
+-		VertexSerializerRegistry.instance()
+-			.registerSerializer(IrisVertexFormats.ENTITY, IrisVertexFormats.TERRAIN, new IrisEntityToTerrainVertexSerializer());
+-		VertexSerializerRegistry.instance()
+-			.registerSerializer(DefaultVertexFormat.POSITION_TEX_LIGHTMAP_COLOR, IrisVertexFormats.GLYPH, new GlyphExtVertexSerializer());
+-		VertexSerializerRegistry.instance()
+-			.registerSerializer(DefaultVertexFormat.ENTITY, IrisVertexFormats.ENTITY, new ModelToEntityVertexSerializer());
++		VertexSerializerRegistry.instance().registerSerializer(DefaultVertexFormat.ENTITY, IrisVertexFormats.TERRAIN, new EntityToTerrainVertexSerializer());
++		VertexSerializerRegistry.instance().registerSerializer(IrisVertexFormats.ENTITY, IrisVertexFormats.TERRAIN, new IrisEntityToTerrainVertexSerializer());
++		VertexSerializerRegistry.instance().registerSerializer(DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP, IrisVertexFormats.GLYPH, new GlyphExtVertexSerializer());
++		VertexSerializerRegistry.instance().registerSerializer(DefaultVertexFormat.ENTITY, IrisVertexFormats.ENTITY, new ModelToEntityVertexSerializer());
+ 
+ 		if (!DHCompat.usable()) {
+ 			loadShaderpack();
+@@ -167,27 +162,22 @@ public class Iris {
+ 			Iris.loadShaderpack();
+ 		}
+ 
+-		if (Iris.getIrisConfig().areDebugOptionsEnabled()) {
+-			if (reloadKeybind.consumeClick()) {
+-				try {
+-					reload();
++		if (reloadKeybind.consumeClick()) {
++			try {
++				reload();
+ 
+-					if (Minecraft.getInstance().player != null) {
+-						Minecraft.getInstance().player.sendSystemMessage(Component.translatable("iris.shaders.reloaded"));
+-					}
++				if (minecraft.player != null) {
++					minecraft.player.sendSystemMessage(Component.translatable("iris.shaders.reloaded"));
++				}
+ 
+-				} catch (Exception e) {
+-					logger.error("Error while reloading Shaders for Iris!", e);
++			} catch (Exception e) {
++				logger.error("Error while reloading Shaders for Iris!", e);
+ 
+-					if (Minecraft.getInstance().player != null) {
+-						Minecraft.getInstance().player.sendSystemMessage(
+-							Component.translatable("iris.shaders.reloaded.failure", Throwables.getRootCause(e).getMessage())
+-								.withStyle(ChatFormatting.RED));
+-					}
++				if (minecraft.player != null) {
++					minecraft.player.sendSystemMessage(Component.translatable("iris.shaders.reloaded.failure", Throwables.getRootCause(e).getMessage()).withStyle(ChatFormatting.RED));
+ 				}
+ 			}
+-		}
+-		if (toggleShadersKeybind.consumeClick()) {
++		} else if (toggleShadersKeybind.consumeClick()) {
+ 			try {
+ 				toggleShaders(minecraft, !irisConfig.areShadersEnabled());
+ 			} catch (Exception e) {
+@@ -202,7 +192,7 @@ public class Iris {
+ 				fallback = true;
+ 			}
+ 		} else if (shaderpackScreenKeybind.consumeClick()) {
+-			minecraft.gui.setScreen(new ShaderPackScreen(null));
++			minecraft.setScreen(new ShaderPackScreen(null));
+ 		} else if (wireframeKeybind.consumeClick()) {
+ 			if (irisConfig.areDebugOptionsEnabled() && minecraft.player != null && !Minecraft.getInstance().isLocalServer()) {
+ 				minecraft.player.sendSystemMessage(Component.literal("No cheating; wireframe only in singleplayer!"));
+@@ -393,8 +383,7 @@ public class Iris {
+ 
+ 	private static void handleException(Exception e) {
+ 		if (irisConfig.areDebugOptionsEnabled()) {
+-			Minecraft.getInstance().gui.setScreen(new DebugLoadFailedGridScreen(Minecraft.getInstance().gui.screen(),
+-				Component.literal(e instanceof ShaderCompileException ? "Failed to compile shaders" : "Exception"), e));
++			Minecraft.getInstance().setScreen(new DebugLoadFailedGridScreen(Minecraft.getInstance().screen, Component.literal(e instanceof ShaderCompileException ? "Failed to compile shaders" : "Exception"), e));
+ 		} else {
+ 			if (Minecraft.getInstance().player != null) {
+ 				Minecraft.getInstance().player.sendSystemMessage(
+@@ -453,7 +442,7 @@ public class Iris {
+ 			} else {
+ 				GLDebug.reloadDebugState();
+ 				GlDebug.enableDebugCallback(Minecraft.getInstance().options.glDebugVerbosity, false,
+-					new HashSet<>(IrisRenderSystem.getGlDevice().getDeviceInfo().underlyingExtensions()));
++					new HashSet<>(IrisRenderSystem.getGlDevice().getEnabledExtensions()));
+ 				success = 1;
+ 			}
+ 		}
+@@ -814,30 +803,7 @@ public class Iris {
+ 		return getVersion().split("\\+")[0];
+ 	}
+ 
+-	public static boolean handleDebugKeys(KeyEvent event) {
+-		if (reloadKeybind.matches(event)) {
+-			try {
+-				reload();
+-
+-				if (Minecraft.getInstance().player != null) {
+-					Minecraft.getInstance().player.sendSystemMessage(Component.translatable("iris.shaders.reloaded"));
+-				}
+-
+-			} catch (Exception e) {
+-				logger.error("Error while reloading Shaders for Iris!", e);
+-
+-				if (Minecraft.getInstance().player != null) {
+-					Minecraft.getInstance().player.sendSystemMessage(
+-						Component.translatable("iris.shaders.reloaded.failure", Throwables.getRootCause(e).getMessage())
+-							.withStyle(ChatFormatting.RED));
+-				}
+-			}
+-			return true;
+-		}
+-		return false;
+-	}
+-
+-	/**
++    /**
+ 	 * Called very early on in Minecraft initialization. At this point we *cannot* safely access OpenGL, but we can do
+ 	 * some very basic setup, config loading, and environment checks.
+ 	 *
+@@ -856,7 +822,7 @@ public class Iris {
+ 		toggleShadersKeybind = IrisPlatformHelpers.getInstance().registerKeyBinding(
+ 			new KeyMapping("iris.keybind.toggleShaders", InputConstants.Type.KEYSYM, InputConstants.KEY_K, irisKeybindCategory));
+ 		shaderpackScreenKeybind = IrisPlatformHelpers.getInstance().registerKeyBinding(
+-			new KeyMapping("iris.keybind.shaderPackSelection", InputConstants.Type.KEYSYM, InputConstants.KEY_I, irisKeybindCategory));
++			new KeyMapping("iris.keybind.shaderPackSelection", InputConstants.Type.KEYSYM, InputConstants.KEY_O, irisKeybindCategory));
+ 		wireframeKeybind = IrisPlatformHelpers.getInstance().registerKeyBinding(
+ 			new KeyMapping("iris.keybind.wireframe", InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), irisKeybindCategory));
+ 

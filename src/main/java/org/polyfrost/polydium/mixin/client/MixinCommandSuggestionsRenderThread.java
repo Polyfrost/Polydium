@@ -43,6 +43,7 @@ public abstract class MixinCommandSuggestionsRenderThread {
     }
     *///?}
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @Unique
     private void polydium$updateIfCurrent(CompletableFuture<?> suggestions, Runnable update) {
         if (this.pendingSuggestions == suggestions)

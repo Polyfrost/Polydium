@@ -1,0 +1,13 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanStorageImages.java b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanStorageImages.java
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanStorageImages.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinVulkanStorageImages.java
+@@ -1,7 +1,7 @@
+ package org.polyfrost.polydium.iris.mixin;
+ 
+-import com.mojang.blaze3d.GpuFormat;
+-import com.mojang.blaze3d.vulkan.VulkanConst;
++import org.polyfrost.polydium.vulkan.compat.GpuFormat;
++import org.polyfrost.polydium.vulkan.VulkanConst;
+ import org.polyfrost.polydium.iris.targets.RenderTarget;
+ import org.lwjgl.vulkan.VK10;
+ import org.spongepowered.asm.mixin.Mixin;

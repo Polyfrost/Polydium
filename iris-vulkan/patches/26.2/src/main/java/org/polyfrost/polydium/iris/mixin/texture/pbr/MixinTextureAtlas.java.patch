@@ -1,0 +1,36 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/texture/pbr/MixinTextureAtlas.java b/src/main/java/org/polyfrost/polydium/iris/mixin/texture/pbr/MixinTextureAtlas.java
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/texture/pbr/MixinTextureAtlas.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/texture/pbr/MixinTextureAtlas.java
+@@ -3,8 +3,10 @@ package org.polyfrost.polydium.iris.mixin.texture.pbr;
+ import org.polyfrost.polydium.iris.pbr.TextureTracker;
+ import org.polyfrost.polydium.iris.pbr.texture.PBRAtlasHolder;
+ import org.polyfrost.polydium.iris.pbr.texture.TextureAtlasExtension;
++import net.minecraft.client.renderer.texture.AbstractTexture;
+ import net.minecraft.client.renderer.texture.TextureAtlas;
+-import net.minecraft.client.renderer.texture.TextureResources;
++import net.minecraft.resources.Identifier;
++import org.spongepowered.asm.mixin.Final;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.Shadow;
+ import org.spongepowered.asm.mixin.Unique;
+@@ -13,9 +15,10 @@ import org.spongepowered.asm.mixin.injection.Inject;
+ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+ 
+ @Mixin(TextureAtlas.class)
+-public abstract class MixinTextureAtlas implements TextureAtlasExtension {
++public abstract class MixinTextureAtlas extends AbstractTexture implements TextureAtlasExtension {
+ 	@Shadow
+-	public abstract TextureResources getTexture();
++	@Final
++	private Identifier location;
+ 	@Unique
+ 	private PBRAtlasHolder pbrHolder;
+ 
+@@ -42,6 +45,6 @@ public abstract class MixinTextureAtlas implements TextureAtlasExtension {
+ 
+ 	@Inject(method = "upload", at = @At("RETURN"))
+ 	private void iris$onUpload(CallbackInfo ci) {
+-		TextureTracker.INSTANCE.trackTexture(this.getTexture().texture(), (TextureAtlas) (Object) this);
++		TextureTracker.INSTANCE.trackTexture(this.texture, (AbstractTexture) this);
+ 	}
+ }

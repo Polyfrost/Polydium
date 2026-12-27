@@ -1,0 +1,36 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/pbr/loader/PBRTextureLoaderRegistry.java b/src/main/java/org/polyfrost/polydium/iris/pbr/loader/PBRTextureLoaderRegistry.java
+--- a/src/main/java/org/polyfrost/polydium/iris/pbr/loader/PBRTextureLoaderRegistry.java
++++ b/src/main/java/org/polyfrost/polydium/iris/pbr/loader/PBRTextureLoaderRegistry.java
+@@ -1,7 +1,8 @@
+ package org.polyfrost.polydium.iris.pbr.loader;
+ 
++import net.minecraft.client.renderer.texture.AbstractTexture;
++import net.minecraft.client.renderer.texture.SimpleTexture;
+ import net.minecraft.client.renderer.texture.TextureAtlas;
+-import net.minecraft.resources.Identifier;
+ import org.jetbrains.annotations.Nullable;
+ 
+ import java.util.HashMap;
+@@ -11,19 +12,19 @@ public class PBRTextureLoaderRegistry {
+ 	public static final PBRTextureLoaderRegistry INSTANCE = new PBRTextureLoaderRegistry();
+ 
+ 	static {
+-		INSTANCE.register(Identifier.class, new SimplePBRLoader());
++		INSTANCE.register(SimpleTexture.class, new SimplePBRLoader());
+ 		INSTANCE.register(TextureAtlas.class, new AtlasPBRLoader());
+ 	}
+ 
+ 	private final Map<Class<?>, PBRTextureLoader<?>> loaderMap = new HashMap<>();
+ 
+-	public <T> void register(Class<? extends T> clazz, PBRTextureLoader<T> loader) {
++	public <T extends AbstractTexture> void register(Class<? extends T> clazz, PBRTextureLoader<T> loader) {
+ 		loaderMap.put(clazz, loader);
+ 	}
+ 
+ 	@SuppressWarnings("unchecked")
+ 	@Nullable
+-	public <T> PBRTextureLoader<T> getLoader(Class<? extends T> clazz) {
++	public <T extends AbstractTexture> PBRTextureLoader<T> getLoader(Class<? extends T> clazz) {
+ 		return (PBRTextureLoader<T>) loaderMap.get(clazz);
+ 	}
+ }

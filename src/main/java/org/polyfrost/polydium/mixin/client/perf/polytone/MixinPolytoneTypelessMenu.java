@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.polytone;
 
+import org.jspecify.annotations.Nullable;
+
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
@@ -24,7 +26,7 @@ public abstract class MixinPolytoneTypelessMenu {
             /*at = @At(value = "INVOKE", target = "Lnet/minecraft/class_1703;method_17358()Lnet/minecraft/class_3917;", remap = false),
             *///?}
             remap = false, require = 0)
-    private MenuType<?> polydium$skipTypelessMenu(AbstractContainerMenu menu, Operation<MenuType<?>> original) {
+    private @Nullable MenuType<?> polydium$skipTypelessMenu(AbstractContainerMenu menu, Operation<MenuType<?>> original) {
         Class<?> type = menu.getClass();
         if (type == InventoryMenu.class || type == CreativeModeInventoryScreen.ItemPickerMenu.class) {
             return null;

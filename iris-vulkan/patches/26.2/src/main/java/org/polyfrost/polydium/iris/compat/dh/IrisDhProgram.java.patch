@@ -1,0 +1,41 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/compat/dh/IrisDhProgram.java b/src/main/java/org/polyfrost/polydium/iris/compat/dh/IrisDhProgram.java
+--- a/src/main/java/org/polyfrost/polydium/iris/compat/dh/IrisDhProgram.java
++++ b/src/main/java/org/polyfrost/polydium/iris/compat/dh/IrisDhProgram.java
+@@ -1,13 +1,13 @@
+ package org.polyfrost.polydium.iris.compat.dh;
+ 
+ import com.mojang.blaze3d.systems.RenderSystem;
+-import com.mojang.renderpearl.api.GpuFormat;
+-import com.mojang.renderpearl.api.buffers.GpuBuffer;
+-import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+-import com.mojang.renderpearl.api.pipeline.CompareOp;
+-import com.mojang.renderpearl.api.pipeline.DepthStencilState;
+-import com.mojang.renderpearl.api.pipeline.IndexType;
+-import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
++import com.mojang.blaze3d.GpuFormat;
++import com.mojang.blaze3d.buffers.GpuBuffer;
++import com.mojang.blaze3d.pipeline.ColorTargetState;
++import com.mojang.blaze3d.platform.CompareOp;
++import com.mojang.blaze3d.pipeline.DepthStencilState;
++import com.mojang.blaze3d.IndexType;
++import com.mojang.blaze3d.PrimitiveTopology;
+ import com.mojang.blaze3d.pipeline.RenderPipeline;
+ import com.mojang.blaze3d.vertex.VertexFormat;
+ import org.polyfrost.polydium.iris.Iris;
+@@ -15,7 +15,6 @@ import org.polyfrost.polydium.iris.backend.FramebufferDescription;
+ import org.polyfrost.polydium.iris.backend.GraphicsPipeline;
+ import org.polyfrost.polydium.iris.backend.GraphicsShader;
+ import org.polyfrost.polydium.iris.backend.PipelineState;
+-import org.polyfrost.polydium.iris.gl.IrisLimits;
+ import org.polyfrost.polydium.iris.gl.blending.BlendMode;
+ import org.polyfrost.polydium.iris.gl.blending.BlendModeFunction;
+ import org.polyfrost.polydium.iris.gl.sampler.GlSampler;
+@@ -107,7 +106,7 @@ public class IrisDhProgram implements AutoCloseable {
+ 				"dhBlockAtlas");
+ 			this.resources.finish();
+ 
+-			int limit = IrisLimits.maxColorAttachments();
++			int limit = RenderSystem.getDevice().getDeviceInfo().limits().maxColorAttachments();
+ 			this.outputs = new ColorAttachmentPlan.Builder().program(name, source.getDirectives(), Set.of()).build(limit).program(name);
+ 			this.framebuffer = shadow ? parent.createDHFramebufferShadow(source) : parent.createDHFramebuffer(source, translucent);
+ 			if (!shadow) {

@@ -23,6 +23,7 @@ public abstract class MixinC2meSamplePoolKeep {
         pool.garbageCollect();
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @Inject(method = "returnCachedSampleBufferPool", at = @At("TAIL"), remap = false, require = 0)
     private static void polydium$keepPool(DensityBufferPool pool, CallbackInfo ci) {
         SoftReference<DensityBufferPool> kept = polydium$kept.get();

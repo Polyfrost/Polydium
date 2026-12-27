@@ -1,0 +1,11 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/MixinArenaAggregator.java b/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/MixinArenaAggregator.java
+--- a/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/MixinArenaAggregator.java
++++ b/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/MixinArenaAggregator.java
+@@ -1,6 +1,6 @@
+ package org.polyfrost.polydium.iris.compat.sodium.mixin;
+ 
+-import net.caffeinemc.mods.sodium.client.gpu.arena.ArenaAggregator;
++import net.caffeinemc.mods.sodium.client.gl.arena.ArenaAggregator;
+ import net.caffeinemc.mods.sodium.client.render.chunk.vertex.format.ChunkVertexType;
+ import org.polyfrost.polydium.iris.shaderpack.materialmap.WorldRenderingSettings;
+ import org.spongepowered.asm.mixin.Mixin;

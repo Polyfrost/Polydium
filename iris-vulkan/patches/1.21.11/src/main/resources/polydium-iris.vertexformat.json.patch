@@ -1,0 +1,11 @@
+diff --git a/src/main/resources/polydium-iris.vertexformat.json b/src/main/resources/polydium-iris.vertexformat.json
+--- a/src/main/resources/polydium-iris.vertexformat.json
++++ b/src/main/resources/polydium-iris.vertexformat.json
+@@ -7,6 +7,7 @@
+   "client": [
+     "MixinBufferBuilder",
+     "MixinVertexFormat",
++    "MixinVertexFormatElement",
+     "block_rendering.MixinBufferBuilder_SeparateAo",
+     "block_rendering.MixinChunkRebuildTask",
+     "block_rendering.MixinClientLevel",

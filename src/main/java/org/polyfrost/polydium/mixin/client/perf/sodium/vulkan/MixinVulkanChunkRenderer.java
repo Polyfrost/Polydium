@@ -19,6 +19,7 @@ import org.polyfrost.polydium.client.perf.OcclusionCuller;
 import org.polyfrost.polydium.vulkan.VulkanActive;
 import org.polyfrost.polydium.vulkan.sodium.SodiumVulkan;
 import org.spongepowered.asm.mixin.Final;
+import org.polyfrost.lint.annotations.AllowInjector;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 
@@ -28,11 +29,13 @@ public abstract class MixinVulkanChunkRenderer {
     @Final
     private SharedQuadIndexBuffer sharedIndexBuffer;
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
+    @AllowInjector.OriginalCall(reason = "Polydium's profiler starts at HEAD and ends at RETURN, which a cancel at HEAD would skip")
     @WrapMethod(method = "render")
     private void polydium$renderVulkan(ChunkRenderMatrices matrices, CommandList commandList, ChunkRenderListIterable renderLists,
-                                       TerrainRenderPass renderPass, CameraTransform camera, FogParameters parameters,
-                                       boolean indexedRenderingEnabled, GpuSampler terrainSampler, GpuBufferSlice uniformBuffer,
-                                       GlTexelBuffer sectionTimeInfoTexture, Operation<Void> original) {
+            TerrainRenderPass renderPass, CameraTransform camera, FogParameters parameters,
+            boolean indexedRenderingEnabled, GpuSampler terrainSampler, GpuBufferSlice uniformBuffer,
+            GlTexelBuffer sectionTimeInfoTexture, Operation<Void> original) {
         if (!VulkanActive.active) {
             original.call(matrices, commandList, renderLists, renderPass, camera, parameters, indexedRenderingEnabled, terrainSampler,
                     uniformBuffer, sectionTimeInfoTexture);

@@ -1,0 +1,11 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/apiimpl/IrisApiV0Impl.java b/src/main/java/org/polyfrost/polydium/iris/apiimpl/IrisApiV0Impl.java
+--- a/src/main/java/org/polyfrost/polydium/iris/apiimpl/IrisApiV0Impl.java
++++ b/src/main/java/org/polyfrost/polydium/iris/apiimpl/IrisApiV0Impl.java
+@@ -100,6 +100,6 @@ public class IrisApiV0Impl implements IrisApi {
+ 
+ 	@Override
+ 	public boolean isReverseZDuringShaders() {
+-		return !ShadowRenderingState.areShadowsCurrentlyBeingRendered();
++		return false;
+ 	}
+ }

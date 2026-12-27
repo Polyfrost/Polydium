@@ -1,0 +1,13 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/gl/texture/TextureWrapper.java b/src/main/java/org/polyfrost/polydium/iris/gl/texture/TextureWrapper.java
+--- a/src/main/java/org/polyfrost/polydium/iris/gl/texture/TextureWrapper.java
++++ b/src/main/java/org/polyfrost/polydium/iris/gl/texture/TextureWrapper.java
+@@ -1,7 +1,7 @@
+ package org.polyfrost.polydium.iris.gl.texture;
+ 
+-import com.mojang.renderpearl.api.textures.GpuTextureView;
+-import com.mojang.renderpearl.backend.opengl.GlTexture;
++import com.mojang.blaze3d.textures.GpuTextureView;
++import com.mojang.blaze3d.opengl.GlTexture;
+ import org.polyfrost.polydium.iris.gl.sampler.GlSampler;
+ 
+ import java.util.function.IntSupplier;

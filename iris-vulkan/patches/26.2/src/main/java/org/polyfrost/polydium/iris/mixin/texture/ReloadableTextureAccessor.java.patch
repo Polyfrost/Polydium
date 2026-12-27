@@ -1,0 +1,17 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/texture/ReloadableTextureAccessor.java b/src/main/java/org/polyfrost/polydium/iris/mixin/texture/ReloadableTextureAccessor.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/texture/ReloadableTextureAccessor.java
+@@ -0,0 +1,12 @@
++package org.polyfrost.polydium.iris.mixin.texture;
++
++import net.minecraft.client.renderer.texture.ReloadableTexture;
++import net.minecraft.resources.Identifier;
++import org.spongepowered.asm.mixin.Mixin;
++import org.spongepowered.asm.mixin.gen.Accessor;
++
++@Mixin(ReloadableTexture.class)
++public interface ReloadableTextureAccessor {
++	@Accessor("resourceId")
++	Identifier getLocation();
++}

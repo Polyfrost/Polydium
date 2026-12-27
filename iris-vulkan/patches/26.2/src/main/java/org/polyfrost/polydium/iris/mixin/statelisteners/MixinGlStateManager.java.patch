@@ -1,0 +1,20 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/statelisteners/MixinGlStateManager.java b/src/main/java/org/polyfrost/polydium/iris/mixin/statelisteners/MixinGlStateManager.java
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/statelisteners/MixinGlStateManager.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/statelisteners/MixinGlStateManager.java
+@@ -1,6 +1,6 @@
+ package org.polyfrost.polydium.iris.mixin.statelisteners;
+ 
+-import com.mojang.renderpearl.backend.opengl.GlStateManager;
++import com.mojang.blaze3d.opengl.GlStateManager;
+ import org.polyfrost.polydium.iris.gl.state.StateUpdateNotifiers;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.Unique;
+@@ -18,7 +18,7 @@ public class MixinGlStateManager {
+ 	}
+ 
+ 	@Inject(method = "_blendFuncSeparate", at = @At("RETURN"), remap = false)
+-	private void iris$onBlendFunc(int i, int j, int k, int l, CallbackInfo ci) {
++	private static void iris$onBlendFunc(int i, int j, int k, int l, CallbackInfo ci) {
+ 		if (blendFuncListener != null) {
+ 			blendFuncListener.run();
+ 		}

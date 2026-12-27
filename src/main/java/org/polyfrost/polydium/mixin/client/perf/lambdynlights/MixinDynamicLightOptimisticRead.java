@@ -10,6 +10,7 @@ import net.minecraft.world.level.BlockAndLightGetter;
 /*import net.minecraft.world.level.BlockAndTintGetter;*/
 import org.polyfrost.polydium.client.PolydiumToggles;
 import org.spongepowered.asm.mixin.Mixin;
+import org.polyfrost.lint.annotations.AllowInjector;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -53,6 +54,7 @@ public abstract class MixinDynamicLightOptimisticRead {
         original.call(lock);
     }
 
+    @AllowInjector.OriginalCall(reason = "Runs for every block light lookup; no known mod hooks it")
     @WrapMethod(
             method = /*? if >= 26.1 {*/"getLightmapWithDynamicLight(Lnet/minecraft/world/level/BlockAndLightGetter;Lnet/minecraft/core/BlockPos;I)I"/*?} else {*//*"getLightmapWithDynamicLight(Lnet/minecraft/class_1920;Lnet/minecraft/class_2338;I)I"*//*?}*/,
             remap = false, require = 0)
@@ -72,6 +74,7 @@ public abstract class MixinDynamicLightOptimisticRead {
                     if (polydium$sourcesStamp.validate(stamp))
                         return getLightmapWithDynamicLight(dynamicLevel, lightmap);
                 } catch (RuntimeException ignored) {
+                    // best effort: a failure here only means the optional feature stays off
                 }
             }
         }

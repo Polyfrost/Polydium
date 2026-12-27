@@ -1,0 +1,12 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/vertices/immediate/MixinRenderType.java b/src/main/java/org/polyfrost/polydium/iris/mixin/vertices/immediate/MixinRenderType.java
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/vertices/immediate/MixinRenderType.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/vertices/immediate/MixinRenderType.java
+@@ -24,8 +24,6 @@ public class MixinRenderType {
+ 				cir.setReturnValue(IrisVertexFormats.GLYPH);
+ 			} else if (vf.equals(DefaultVertexFormat.ENTITY)) {
+ 				cir.setReturnValue(IrisVertexFormats.ENTITY);
+-			} else if (vf.equals(DefaultVertexFormat.ENTITY_GLINT_SPECIAL)) {
+-				cir.setReturnValue(IrisVertexFormats.ENTITY_GLINT_SPECIAL);
+ 			}
+ 		}
+ 	}

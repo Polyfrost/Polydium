@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.opengl;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 26.2 {
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -22,7 +24,7 @@ public abstract class MixinGlFallbackBlockReuse {
     private TransientBlockAllocator<?> blockAllocator;
 
     @Unique
-    private Runnable polydium$pendingRelease;
+    private @Nullable Runnable polydium$pendingRelease;
 
     @WrapOperation(method = "rotate", at = @At(value = "INVOKE", target = "Ljava/lang/Runnable;run()V"))
     private void polydium$releaseAfterFence(Runnable release, Operation<Void> original) {

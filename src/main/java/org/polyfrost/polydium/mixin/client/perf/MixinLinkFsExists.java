@@ -7,6 +7,7 @@ import net.minecraft.server.packs.FixedPathPackResources;
 //?} else {
 /*import net.minecraft.server.packs.VanillaPackResources;
 *///?}
+import net.minecraft.server.packs.linkfs.LinkFSPath;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
@@ -24,8 +25,8 @@ public abstract class MixinLinkFsExists {
             at = @At(value = "INVOKE", target = "Ljava/nio/file/Files;exists(Ljava/nio/file/Path;[Ljava/nio/file/LinkOption;)Z")
     )
     private boolean polydium$existsWithoutThrow(Path path, LinkOption[] options, Operation<Boolean> original) {
-        if (options.length == 0 && path instanceof MixinLinkFsExistsPath link) {
-            return link.polydium$exists();
+        if (options.length == 0 && path instanceof LinkFSPath link) {
+            return link.exists();
         }
         return original.call(path, options);
     }

@@ -2,8 +2,7 @@ package org.polyfrost.polydium.mixin.client.perf.xaero;
 
 //? if xaerominimap && >= 1.21.6 {
 /*//? if >= 26.3 {
-import com.llamalad7.mixinextras.injector.WrapWithCondition;
-import com.llamalad7.mixinextras.sugar.Local;
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import org.spongepowered.asm.mixin.injection.At;
@@ -28,6 +27,7 @@ import xaero.hud.minimap.module.MinimapSession;
 import xaero.hud.minimap.render.MinimapPipRenderState;
 
 import java.util.Objects;
+import org.polyfrost.lint.annotations.AllowInjector;
 
 @Pseudo
 @Mixin(targets = "xaero.hud.minimap.render.MinimapPipRenderer", remap = false)
@@ -41,6 +41,7 @@ public abstract class MixinMinimapPipRenderer extends PictureInPictureRenderer<P
     }
     ^///?}
 
+    @AllowInjector.MixinOverride(reason = "Only Xaero's minimap renderer needs this; a check in the shared parent would run for every PiP")
     @Override
     protected boolean textureIsReadyToBlit(PictureInPictureRenderState renderState) {
         return polydium$reuse((MinimapPipRenderState) renderState);
@@ -58,13 +59,14 @@ public abstract class MixinMinimapPipRenderer extends PictureInPictureRenderer<P
     }
 
     //? if >= 26.3 {
+    @Unique
     private static final String PREPARE = "prepare(Lxaero/hud/minimap/render/MinimapPipRenderState;Lnet/minecraft/client/renderer/state/gui/GuiRenderState;Lnet/minecraft/client/renderer/feature/FeatureRenderDispatcher;I)V";
 
     @Unique
     private boolean polydium$reused;
 
     @WrapWithCondition(method = PREPARE, at = @At(value = "INVOKE", target = "Lxaero/common/core/IPictureInPictureRenderer;xaero_mm_prepareTexturesAndProjection(ZII)V"), remap = false)
-    private boolean polydium$skipClear(IPictureInPictureRenderer renderer, boolean needsResize, int width, int height, @Local(argsOnly = true) MinimapPipRenderState state) {
+    private boolean polydium$skipClear(IPictureInPictureRenderer renderer, boolean needsResize, int width, int height, MinimapPipRenderState state) {
         polydium$reused = !needsResize && polydium$reuse(state);
         return !polydium$reused;
     }

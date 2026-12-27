@@ -1,7 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
 //? if >= 1.21.8 {
-import com.llamalad7.mixinextras.injector.WrapWithCondition;
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.item.SpecialModelWrapper;
 import org.polyfrost.polydium.client.perf.GuiItemBake;

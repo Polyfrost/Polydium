@@ -1,0 +1,33 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/backend/FramebufferDescription.java b/src/main/java/org/polyfrost/polydium/iris/backend/FramebufferDescription.java
+--- a/src/main/java/org/polyfrost/polydium/iris/backend/FramebufferDescription.java
++++ b/src/main/java/org/polyfrost/polydium/iris/backend/FramebufferDescription.java
+@@ -1,6 +1,6 @@
+ package org.polyfrost.polydium.iris.backend;
+ 
+-import com.mojang.blaze3d.GpuFormat;
++import org.polyfrost.polydium.vulkan.compat.GpuFormat;
+ import com.mojang.blaze3d.textures.GpuTexture;
+ import com.mojang.blaze3d.textures.GpuTextureView;
+ import org.joml.Vector2i;
+@@ -32,7 +32,7 @@ public record FramebufferDescription(GpuFormat[] colorFormats, int colorAttachme
+ 	private static GpuFormat[] formats(List<GpuTextureView> colors) {
+ 		var formats = new GpuFormat[MAX_COLOR_ATTACHMENTS];
+ 		for (int i = 0; i < colors.size(); i++) {
+-			formats[i] = colors.get(i).texture().getFormat();
++			formats[i] = IrisGpuFormats.of(colors.get(i).texture());
+ 		}
+ 		return formats;
+ 	}
+@@ -51,10 +51,10 @@ public record FramebufferDescription(GpuFormat[] colorFormats, int colorAttachme
+ 
+ 	private static void validate(GpuTextureView view, GpuFormat format, Vector2i viewport) {
+ 		var texture = view.texture();
+-		if (view.isClosed() || texture.isClosed() || texture.getFormat() != format || view.mipLevels() != 1 || (texture
++		if (view.isClosed() || texture.isClosed() || IrisGpuFormats.of(texture) != format || view.mipLevels() != 1 || (texture
+ 			.usage() & GpuTexture.USAGE_RENDER_ATTACHMENT) == 0 || view.getWidth(0) < viewport.x || view.getHeight(0) < viewport.y) {
+ 			throw new IllegalArgumentException("invalid framebuffer attachment '" + texture.getLabel() + "': expected format=" + format
+-				+ ", actual format=" + texture.getFormat() + ", view closed=" + view.isClosed() + ", texture closed=" + texture.isClosed()
++				+ ", actual format=" + IrisGpuFormats.of(texture) + ", view closed=" + view.isClosed() + ", texture closed=" + texture.isClosed()
+ 				+ ", mip levels=" + view.mipLevels() + ", usage=" + texture.usage() + ", size=" + view.getWidth(0) + "x"
+ 				+ view.getHeight(0) + ", viewport=" + viewport.x + "x" + viewport.y);
+ 		}
