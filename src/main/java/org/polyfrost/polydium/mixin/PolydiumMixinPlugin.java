@@ -372,6 +372,7 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
     // What these mixins shadow: a missing @Shadow member would crash the game, whatever require says
     public static final List<String> ETF_IDLE_MOUNT_MEMBERS = List.of("static stateStack Ljava/util/Deque;", "static renderLayerModifyStack Ljava/util/Deque;", "static currentModelPartDepth I");
     public static final List<String> EMPTY_LOOKUP_MEMBERS = List.of("getLastEntryCount ()I");
+    public static final List<String> BOBBY_STORAGE_MEMBERS = List.of("lastAccess Lde/johni0702/minecraft/bobby/LastAccessFile;", "close ()V");
 
     private static boolean targetHas(String targetClassName, String mixinClassName, List<String> members) {
         try {
@@ -640,6 +641,9 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
             return false;
 
         if (mixinClassName.contains(".compat.bobby.") && !Mods.loaded("bobby"))
+            return false;
+
+        if (mixinClassName.endsWith(".MixinBobbyStorageOpen") && !targetHas(targetClassName, mixinClassName, BOBBY_STORAGE_MEMBERS))
             return false;
 
         if ((mixinClassName.endsWith(".MixinEntityCullingBlockEntityBox") || mixinClassName.endsWith(".MixinBlockEntityCullBox") || mixinClassName.contains(".MixinEntityCullingPrefetch")) && !Mods.loaded("entityculling"))
