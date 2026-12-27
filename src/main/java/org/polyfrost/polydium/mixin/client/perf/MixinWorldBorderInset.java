@@ -1,6 +1,5 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
-
 //? if >= 26.1 && < 26.3 {
 /*import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.client.renderer.WorldBorderRenderer;

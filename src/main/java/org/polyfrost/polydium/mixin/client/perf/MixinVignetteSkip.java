@@ -34,6 +34,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(Hud.class)
 //?} else
 //@Mixin(Gui.class)
+@SuppressWarnings("ReferenceEquality") // identity comparison on purpose
 public abstract class MixinVignetteSkip {
     //? if >= 26.4 {
     @WrapOperation(method = "extractVignette", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIFFIIIII)V"), require = 0)

@@ -9,6 +9,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(targets = "net.caffeinemc.mods.sodium.client.gl.buffer.GlBufferStreamer", remap = false)
 public class MixinVulkanSodium08ChunkFades {
+    @SuppressWarnings("UnusedVariable") // write-only shadow: setting it updates the target's own state
     @Shadow
     private boolean requiresFlush;
 

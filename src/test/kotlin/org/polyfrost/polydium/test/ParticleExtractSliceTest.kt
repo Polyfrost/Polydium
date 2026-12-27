@@ -18,7 +18,7 @@ class ParticleExtractSliceTest {
         val seen = mutableListOf<Any?>()
         for (t in 0 until chunks) {
             val from = minOf(particles.size, t * perChunk)
-            val slice = ParticleParallelExtract.Slice().apply { set(items, from, minOf(particles.size, from + perChunk)) }
+            val slice = ParticleParallelExtract.Slice<Any>().apply { set(items, from, minOf(particles.size, from + perChunk)) }
             assertEquals(minOf(particles.size, from + perChunk) - from, slice.size)
             for (p in slice) seen += p
         }
@@ -27,7 +27,7 @@ class ParticleExtractSliceTest {
 
     @Test
     fun clearEmptiesTheSlice() {
-        val slice = ParticleParallelExtract.Slice().apply { set(arrayOf("a", "b", "c"), 1, 3) }
+        val slice = ParticleParallelExtract.Slice<Any>().apply { set(arrayOf("a", "b", "c"), 1, 3) }
         assertEquals("b", slice.peek())
         slice.clear()
         assertTrue(slice.isEmpty())

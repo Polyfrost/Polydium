@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 26.2 && < 26.3 {
 /*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -18,13 +20,14 @@ public abstract class MixinVulkanBuiltInUniformDefaults {
         method = "pushDescriptors",
         at = @At(value = "INVOKE", target = "Ljava/util/HashMap;get(Ljava/lang/Object;)Ljava/lang/Object;", ordinal = 1)
     )
-    private Object polydium$defaultBuiltIn(HashMap<Object, Object> uniforms, Object name, Operation<Object> original) {
+    @SuppressWarnings("NonApiType") // the wrapped call's receiver is a HashMap
+    private @Nullable Object polydium$defaultBuiltIn(HashMap<Object, Object> uniforms, Object name, Operation<Object> original) {
         Object value = original.call(uniforms, name);
         return value != null ? value : polydium$builtIn((String) name);
     }
 
     @Unique
-    private static Object polydium$builtIn(String name) {
+    private static @Nullable Object polydium$builtIn(String name) {
         return switch (name) {
             case "Projection" -> RenderSystem.getProjectionMatrixBuffer();
             case "Fog" -> RenderSystem.getShaderFog();

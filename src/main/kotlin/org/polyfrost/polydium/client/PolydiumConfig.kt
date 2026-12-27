@@ -13,5 +13,5 @@ object PolydiumConfig : Config("polydium.json", "/assets/polydium/polydium_dark.
     }
     //?}
 
-    override fun makeTree(): Tree = Tree.tree(id).also { OneConfigCollector().handle(it, PolydiumToggles(), 0) }
+    override fun makeTree(): Tree = Tree.tree(id).also { OneConfigCollector().handle(it, PolydiumToggles, 0) }
 }

@@ -14,21 +14,24 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Coerce;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.polyfrost.lint.annotations.AllowInjector;
 
 @Pseudo
 @Mixin(targets = {
-    "com.seibel.distanthorizons.common.AbstractModInitializer",
-    "com.seibel.distanthorizons.common.wrappers.DependencySetup",
-    "com.seibel.distanthorizons.common.render.blaze.util.BlazeDhVertexFormatUtil",
-    "com.seibel.distanthorizons.core.util.math.Mat4f"
+        "com.seibel.distanthorizons.common.AbstractModInitializer",
+        "com.seibel.distanthorizons.common.wrappers.DependencySetup",
+        "com.seibel.distanthorizons.common.render.blaze.util.BlazeDhVertexFormatUtil",
+        "com.seibel.distanthorizons.core.util.math.Mat4f"
 }, remap = false)
 public class MixinVulkanBackendListDistantHorizons {
+    @AllowInjector.CancellableInject(reason = "Distant Horizons' Iris accessor uses OpenGL, which crashes on the Vulkan backend")
     @Inject(method = "tryCreateModCompatAccessor(Ljava/lang/String;Ljava/lang/Class;Ljava/util/function/Supplier;)V", at = @At("HEAD"), cancellable = true, require = 0)
     private void polydium$skipIris(String modId, Class<?> accessorClass, Supplier<?> accessorConstructor, CallbackInfo ci) {
         if (polydium$irisUnusable() && "iris".equals(modId))
             ci.cancel();
     }
 
+    @AllowInjector.CancellableInject(reason = "Distant Horizons' Iris accessor uses OpenGL, which crashes on the Vulkan backend")
     @Inject(method = "tryCreateModCompatAccessor([Ljava/lang/String;Ljava/lang/Class;Ljava/util/function/Supplier;)V", at = @At("HEAD"), cancellable = true, require = 0)
     private void polydium$skipIris(String[] modIds, Class<?> accessorClass, Supplier<?> accessorConstructor, CallbackInfo ci) {
         if (polydium$irisUnusable() && Arrays.asList(modIds).contains("iris"))

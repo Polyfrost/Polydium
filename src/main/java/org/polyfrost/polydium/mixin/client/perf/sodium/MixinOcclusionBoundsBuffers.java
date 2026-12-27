@@ -18,7 +18,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Pseudo
 @Mixin(targets = "net.caffeinemc.mods.sodium.client.render.chunk.compile.ChunkBuildBuffers", remap = false)
 public abstract class MixinOcclusionBoundsBuffers {
-    @Shadow @Final private Reference2ReferenceOpenHashMap<TerrainRenderPass, BakedChunkModelBuilder> builders;
+    @Shadow
+    @Final
+    private Reference2ReferenceOpenHashMap<TerrainRenderPass, BakedChunkModelBuilder> builders;
 
     @Inject(method = "<init>", at = @At("RETURN"))
     private void polydium$tagPasses(CallbackInfo ci) {

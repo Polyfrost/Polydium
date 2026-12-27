@@ -22,7 +22,7 @@ public abstract class MixinGpuProfileVulkanSurface {
         if (!GpuProfiler.recording)
             return original.call(encoder);
 
-        ((VulkanCommandEncoderInvoker) encoder).polydium$endCommandBuffer();
+        encoder.endCommandBuffer();
 
         VkCommandBuffer buffer = original.call(encoder);
 

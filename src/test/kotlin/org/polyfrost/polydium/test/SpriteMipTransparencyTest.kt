@@ -7,8 +7,7 @@ import net.minecraft.client.resources.metadata.animation.FrameSize
 import net.minecraft.resources.ResourceLocation
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
-import org.polyfrost.polydium.client.perf.SpriteTransparency
-import org.polyfrost.polydium.mixin.client.perf.SpriteContentsMipAccessor
+import org.polyfrost.polydium.client.perf.SpriteTransparencyHolder
 import net.minecraft.server.packs.resources.ResourceMetadata
 
 class SpriteMipTransparencyTest {
@@ -23,12 +22,11 @@ class SpriteMipTransparencyTest {
         return contents.use {
             it.increaseMipLevel(mips)
             if (releaseMips) {
-                val accessor = it as SpriteContentsMipAccessor
-                val levels = accessor.`polydium$byMipLevel`()
+                val levels = it.byMipLevel
                 levels.drop(1).forEach(NativeImage::close)
-                accessor.`polydium$setByMipLevel`(arrayOf(levels[0]))
+                it.byMipLevel = arrayOf(levels[0])
             }
-            (it as SpriteTransparency.Holder).`polydium$hasTranslucent`()
+            (it as SpriteTransparencyHolder).`polydium$hasTranslucent`()
         }
     }
 
