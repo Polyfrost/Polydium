@@ -14,7 +14,7 @@ class SodiumExtraFogTest {
     """.trimIndent()
 
     @Test
-    fun `moves only Sodium Extra's varyings, to the same place in both stages`() {
+    fun `moves only the Sodium Extra varyings, to the same place in both stages`() {
         for (direction in listOf("in", "out"))
             assertEquals(stage(direction, 13, 14), SodiumExtraFog.moveVaryings(stage(direction, 4, 5)))
     }
