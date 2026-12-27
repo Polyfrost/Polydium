@@ -61,6 +61,10 @@ class ZipPackIndex private constructor(zipFile: ZipFile) {
 
         @JvmStatic fun entries(zipFile: ZipFile, prefix: String): Enumeration<out ZipEntry> = INDEXES.computeIfAbsent(zipFile, ::ZipPackIndex).withPrefix(prefix)
 
+        @JvmStatic fun clear() {
+            INDEXES.clear()
+        }
+
         @JvmStatic fun main(args: Array<String>) {
             val file = Files.createTempFile("polydium-zipindex", ".zip")
             val paths = arrayOf("assets/", "assets/b/textures/z.png", "assets/a/textures/", "assets/a/textures/x.png", "pack.mcmeta",
