@@ -7,9 +7,16 @@ import com.mojang.renderpearl.backend.opengl.GlBackend;
 import org.polyfrost.polydium.client.fix.AmdGlWindow;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import java.nio.ByteBuffer;
 
 @Mixin(value = GlBackend.class, priority = 500)
 public abstract class MixinAmdGlWindow {
+    @WrapOperation(method = "loadLibrary", at = @At(value = "INVOKE", target = "Lorg/lwjgl/sdl/SDLVideo;SDL_GL_LoadLibrary(Ljava/nio/ByteBuffer;)Z", remap = false))
+    private boolean polydium$keepContextWhileLoading(ByteBuffer path, Operation<Boolean> original) {
+        AmdGlWindow.keepContext();
+        return original.call(path);
+    }
+
     @WrapOperation(method = "createWindow", at = @At(value = "INVOKE", target = "Lorg/lwjgl/sdl/SDLVideo;SDL_CreateWindow(Ljava/lang/CharSequence;IIJ)J", remap = false))
     private long polydium$createWithoutTemporaryContext(CharSequence title, int width, int height, long flags, Operation<Long> original) {
         long window = AmdGlWindow.createWindow(title, width, height, flags);

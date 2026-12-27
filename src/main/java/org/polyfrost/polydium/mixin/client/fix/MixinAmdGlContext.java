@@ -14,5 +14,10 @@ public abstract class MixinAmdGlContext {
         long context = AmdGlWindow.createContext(window);
         return context != 0L ? context : original.call(window);
     }
+
+    @WrapOperation(method = {"<init>", "close"}, at = @At(value = "INVOKE", target = "Lorg/lwjgl/sdl/SDLVideo;SDL_GL_DestroyContext(J)Z", remap = false))
+    private boolean polydium$skipDestroyContext(long context, Operation<Boolean> original) {
+        return AmdGlWindow.skipDestroyContext(context) || original.call(context);
+    }
 }
 //?}
