@@ -18,6 +18,7 @@ public abstract class MixinClientLevelTickWorkerRandom extends Level {
     }
 
     @Override
+    @SuppressWarnings("MixinOverride")
     public RandomSource getRandom() {
         return ParticleTickOverlap.workerRandom(super.getRandom());
     }
