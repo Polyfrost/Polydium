@@ -7,12 +7,26 @@ import net.caffeinemc.mods.sodium.client.compatibility.workarounds.amd.AmdWorkar
 import net.caffeinemc.mods.sodium.client.platform.windows.WindowsFileVersion
 import net.caffeinemc.mods.sodium.client.platform.windows.api.d3dkmt.D3DKMT
 import org.lwjgl.opengl.WGL
+import org.lwjgl.opengl.WGLARBCreateContext.WGL_CONTEXT_FLAGS_ARB
+import org.lwjgl.opengl.WGLARBCreateContext.WGL_CONTEXT_MAJOR_VERSION_ARB
+import org.lwjgl.opengl.WGLARBCreateContext.WGL_CONTEXT_MINOR_VERSION_ARB
+import org.lwjgl.opengl.WGLARBCreateContextNoError.WGL_CONTEXT_OPENGL_NO_ERROR_ARB
+import org.lwjgl.opengl.WGLARBCreateContextProfile.WGL_CONTEXT_PROFILE_MASK_ARB
+import org.lwjgl.opengl.WGLARBFramebufferSRGB.WGL_FRAMEBUFFER_SRGB_CAPABLE_ARB
+import org.lwjgl.opengl.WGLARBPixelFormat.WGL_ACCELERATION_ARB
+import org.lwjgl.opengl.WGLARBPixelFormat.WGL_ALPHA_BITS_ARB
+import org.lwjgl.opengl.WGLARBPixelFormat.WGL_BLUE_BITS_ARB
+import org.lwjgl.opengl.WGLARBPixelFormat.WGL_DEPTH_BITS_ARB
+import org.lwjgl.opengl.WGLARBPixelFormat.WGL_DOUBLE_BUFFER_ARB
+import org.lwjgl.opengl.WGLARBPixelFormat.WGL_DRAW_TO_WINDOW_ARB
+import org.lwjgl.opengl.WGLARBPixelFormat.WGL_FULL_ACCELERATION_ARB
+import org.lwjgl.opengl.WGLARBPixelFormat.WGL_GREEN_BITS_ARB
+import org.lwjgl.opengl.WGLARBPixelFormat.WGL_RED_BITS_ARB
 import org.lwjgl.sdl.SDLError
 import org.lwjgl.sdl.SDLProperties
 import org.lwjgl.sdl.SDLVideo
 import org.lwjgl.system.JNI
 import org.lwjgl.system.MemoryStack
-import org.lwjgl.system.MemoryUtil
 import org.lwjgl.system.Platform
 import org.lwjgl.system.windows.GDI32
 import org.lwjgl.system.windows.PIXELFORMATDESCRIPTOR
@@ -24,24 +38,8 @@ object AmdGlWindow {
     private val LOGGER = LoggerFactory.getLogger("polydium/amd-gl-window")
     private const val AMD_DRIVER = "atio6axx.dll"
 
-    private const val WGL_DRAW_TO_WINDOW = 0x2001
-    private const val WGL_ACCELERATION = 0x2003
-    private const val WGL_DOUBLE_BUFFER = 0x2011
-    private const val WGL_RED_BITS = 0x2015
-    private const val WGL_GREEN_BITS = 0x2017
-    private const val WGL_BLUE_BITS = 0x2019
-    private const val WGL_ALPHA_BITS = 0x201B
-    private const val WGL_DEPTH_BITS = 0x2022
-    private const val WGL_FULL_ACCELERATION = 0x2027
-    private const val WGL_FRAMEBUFFER_SRGB_CAPABLE = 0x20A9
-
-    private const val WGL_CONTEXT_MAJOR_VERSION = 0x2091
-    private const val WGL_CONTEXT_MINOR_VERSION = 0x2092
-    private const val WGL_CONTEXT_FLAGS = 0x2094
-    private const val WGL_CONTEXT_PROFILE_MASK = 0x9126
-    private const val WGL_CONTEXT_OPENGL_NO_ERROR = 0x31B3
-
-    private val driver: Long by lazy { if (hasHangingDriver()) WinBase.GetModuleHandle(null, AMD_DRIVER) else 0L }
+    private var choosePixelFormat = 0L
+    private var createContextAttribs = 0L
     private var pixelFormat = 0
     private var contextKept = false
 
@@ -91,8 +89,11 @@ object AmdGlWindow {
                 kept = WinBase.GetModuleHandle(null, AMD_DRIVER) != 0L && WinBase.LoadLibrary(null, "opengl32.dll") != 0L
                 if (!kept)
                     WGL.wglDeleteContext(null, context)
-                else if (WGL.wglMakeCurrent(null, hdc, context))
+                else if (WGL.wglMakeCurrent(null, hdc, context)) {
+                    choosePixelFormat = WGL.wglGetProcAddress(null, "wglChoosePixelFormatARB")
+                    createContextAttribs = WGL.wglGetProcAddress(null, "wglCreateContextAttribsARB")
                     WGL.wglMakeCurrent(null, 0L, 0L)
+                }
             }
         } finally {
             if (!kept)
@@ -118,7 +119,7 @@ object AmdGlWindow {
         SDLVideo.SDL_CreateWindow("", 10, 10, SDLVideo.SDL_WINDOW_HIDDEN or SDLVideo.SDL_WINDOW_UTILITY or SDLVideo.SDL_WINDOW_NOT_FOCUSABLE)
 
     @JvmStatic fun createWindow(title: CharSequence?, width: Int, height: Int, flags: Long): Long {
-        if (driver == 0L)
+        if (!contextKept || choosePixelFormat == 0L)
             return 0L
         val window = attempt("Could not create the window without a temporary OpenGL context", 0L) {
             createWithCopiedFormat(title, width, height, flags)
@@ -131,7 +132,7 @@ object AmdGlWindow {
     }
 
     @JvmStatic fun createContext(window: Long): Long {
-        if (driver == 0L)
+        if (!contextKept || createContextAttribs == 0L)
             return 0L
         val context = attempt("Could not create the OpenGL context without a temporary one", 0L) { createDirectly(window) }
         if (context == 0L)
@@ -191,58 +192,52 @@ object AmdGlWindow {
     private fun setPixelFormat(hdc: Long): Boolean =
         MemoryStack.stackPush().use { stack ->
             if (pixelFormat == 0)
-                pixelFormat = choosePixelFormat(stack, hdc)
+                pixelFormat = findPixelFormat(stack, hdc)
             val descriptor = PIXELFORMATDESCRIPTOR.calloc(stack).nSize(PIXELFORMATDESCRIPTOR.SIZEOF.toShort())
             pixelFormat != 0 &&
                 GDI32.DescribePixelFormat(null, hdc, pixelFormat, descriptor) != 0 &&
                 GDI32.SetPixelFormat(null, hdc, pixelFormat, descriptor)
         }
 
-    private fun choosePixelFormat(stack: MemoryStack, hdc: Long): Int {
-        val choose = driverFunction(stack, "wglChoosePixelFormatARB")
-        if (choose == 0L)
-            return 0
+    private fun findPixelFormat(stack: MemoryStack, hdc: Long): Int {
         val attributes = intArrayOf(
-            WGL_DRAW_TO_WINDOW, 1,
-            WGL_RED_BITS, 8,
-            WGL_GREEN_BITS, 8,
-            WGL_BLUE_BITS, 8,
-            WGL_ALPHA_BITS, 8,
-            WGL_DOUBLE_BUFFER, 1,
-            WGL_DEPTH_BITS, 16,
-            WGL_ACCELERATION, WGL_FULL_ACCELERATION,
-            if (attribute(stack, SDLVideo.SDL_GL_FRAMEBUFFER_SRGB_CAPABLE) != 0) WGL_FRAMEBUFFER_SRGB_CAPABLE else 0, 1,
+            WGL_DRAW_TO_WINDOW_ARB, 1,
+            WGL_RED_BITS_ARB, 8,
+            WGL_GREEN_BITS_ARB, 8,
+            WGL_BLUE_BITS_ARB, 8,
+            WGL_ALPHA_BITS_ARB, 8,
+            WGL_DOUBLE_BUFFER_ARB, 1,
+            WGL_DEPTH_BITS_ARB, 16,
+            WGL_ACCELERATION_ARB, WGL_FULL_ACCELERATION_ARB,
+            if (attribute(stack, SDLVideo.SDL_GL_FRAMEBUFFER_SRGB_CAPABLE) != 0) WGL_FRAMEBUFFER_SRGB_CAPABLE_ARB else 0, 1,
             0,
         )
         val format = IntArray(1)
         val count = IntArray(1)
-        val chosen = JNI.callPPPPPI(hdc, attributes, FloatArray(1), 1, format, count, choose) != 0 && count[0] > 0
+        val chosen = JNI.callPPPPPI(hdc, attributes, FloatArray(1), 1, format, count, choosePixelFormat) != 0 && count[0] > 0
         return if (chosen) format[0] else 0
     }
 
     private fun createDirectly(window: Long): Long {
         val hdc = windowPointer(window, SDLVideo.SDL_PROP_WINDOW_WIN32_HDC_POINTER)
         MemoryStack.stackPush().use { stack ->
-            val create = driverFunction(stack, "wglCreateContextAttribsARB")
-            if (create == 0L)
-                return 0L
             val share = attribute(stack, SDLVideo.SDL_GL_SHARE_WITH_CURRENT_CONTEXT) != 0
             val sharedContext = if (share) SDLVideo.SDL_GL_GetCurrentContext() else 0L
             val noError = attribute(stack, SDLVideo.SDL_GL_CONTEXT_NO_ERROR) != 0
-            var context = JNI.callPPPP(hdc, sharedContext, contextAttributes(stack, noError), create)
+            var context = JNI.callPPPP(hdc, sharedContext, contextAttributes(stack, noError), createContextAttribs)
             if (context == 0L && noError)
-                context = JNI.callPPPP(hdc, sharedContext, contextAttributes(stack, false), create)
+                context = JNI.callPPPP(hdc, sharedContext, contextAttributes(stack, false), createContextAttribs)
             return if (context != 0L && SDLVideo.SDL_GL_MakeCurrent(window, context)) context else 0L
         }
     }
 
     private fun contextAttributes(stack: MemoryStack, noError: Boolean): IntArray =
         intArrayOf(
-            WGL_CONTEXT_MAJOR_VERSION, attribute(stack, SDLVideo.SDL_GL_CONTEXT_MAJOR_VERSION),
-            WGL_CONTEXT_MINOR_VERSION, attribute(stack, SDLVideo.SDL_GL_CONTEXT_MINOR_VERSION),
-            WGL_CONTEXT_FLAGS, attribute(stack, SDLVideo.SDL_GL_CONTEXT_FLAGS),
-            WGL_CONTEXT_PROFILE_MASK, attribute(stack, SDLVideo.SDL_GL_CONTEXT_PROFILE_MASK),
-            if (noError) WGL_CONTEXT_OPENGL_NO_ERROR else 0, 1,
+            WGL_CONTEXT_MAJOR_VERSION_ARB, attribute(stack, SDLVideo.SDL_GL_CONTEXT_MAJOR_VERSION),
+            WGL_CONTEXT_MINOR_VERSION_ARB, attribute(stack, SDLVideo.SDL_GL_CONTEXT_MINOR_VERSION),
+            WGL_CONTEXT_FLAGS_ARB, attribute(stack, SDLVideo.SDL_GL_CONTEXT_FLAGS),
+            WGL_CONTEXT_PROFILE_MASK_ARB, attribute(stack, SDLVideo.SDL_GL_CONTEXT_PROFILE_MASK),
+            if (noError) WGL_CONTEXT_OPENGL_NO_ERROR_ARB else 0, 1,
             0,
         )
 
@@ -250,14 +245,6 @@ object AmdGlWindow {
         val value = stack.callocInt(1)
         SDLVideo.SDL_GL_GetAttribute(name, value)
         return value.get(0)
-    }
-
-    private fun driverFunction(stack: MemoryStack, name: String): Long {
-        val lookup = WinBase.GetProcAddress(null, driver, "DrvGetProcAddress")
-        val function = if (lookup == 0L) 0L else JNI.callPP(MemoryUtil.memAddress(stack.ASCII(name)), lookup)
-        if (function == 0L)
-            LOGGER.warn("The driver does not expose {} without a context", name)
-        return function
     }
 }
 //?}
