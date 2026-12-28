@@ -624,6 +624,9 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
         if (mixinClassName.contains(".compat.languagereload.") && !Mods.loaded("languagereload"))
             return false;
 
+        if (mixinClassName.contains(".compat.voicechat.") && !Mods.loaded("voicechat"))
+            return false;
+
         if (mixinClassName.contains(".compat.sspb.") && !sspbHasVanillaCalcInit())
             return false;
 
