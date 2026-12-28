@@ -21,7 +21,7 @@ public abstract class MixinHideReloadOverlayModels {
         if (!(minecraft./*? if >= 26.2 {*/gui.overlay()/*?} else {*//*getOverlay()*//*?}*/ instanceof HiddenReloadOverlay overlay) || !overlay.polydium$passesInput()) {
             return;
         }
-        //? if >= 1.21.11 && < 26.1
+        //? if < 26.1
         /*minecraft.getBlockRenderer().onResourceManagerReload(minecraft.getResourceManager());*/
         minecraft./*? if >= 26.2 {*/levelExtractor/*?} else {*//*levelRenderer*//*?}*/.allChanged();
     }
