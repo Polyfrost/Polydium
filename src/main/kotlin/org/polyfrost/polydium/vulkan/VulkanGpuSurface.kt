@@ -7,14 +7,19 @@ import org.polyfrost.polydium.vulkan.compat.GpuSurface
 import org.polyfrost.polydium.vulkan.compat.GpuSurfaceBackend
 import org.polyfrost.polydium.vulkan.compat.SurfaceException
 import org.polyfrost.polydium.client.perf.VulkanDeferral
+import com.mojang.logging.LogUtils
+import com.mojang.renderpearl.api.pipeline.ShaderType
+import com.mojang.renderpearl.api.textures.GpuTexture
 import com.mojang.renderpearl.api.textures.GpuTextureView
 import net.minecraft.client.Minecraft
+import org.polyfrost.polydium.client.perf.PresentDraw
 import org.polyfrost.polydium.client.perf.VulkanHooks
 import org.polyfrost.polydium.client.perf.VulkanSync
 import org.polyfrost.polydium.compat.CwbBorderlessPresent
 import org.polyfrost.polydium.client.perf.gpuprofile.GpuProfileFlag
 import org.polyfrost.polydium.client.perf.gpuprofile.GpuProfiler
 import org.polyfrost.polydium.vulkan.checkpoints.CheckpointExtension
+import org.polyfrost.polydium.vulkan.glsl.ShaderCompileException
 import it.unimi.dsi.fastutil.longs.LongArrayList
 import it.unimi.dsi.fastutil.longs.LongArrays
 import it.unimi.dsi.fastutil.longs.LongList
@@ -36,6 +41,7 @@ import org.lwjgl.vulkan.VkImageBlit
 import org.lwjgl.vulkan.VkImageMemoryBarrier2
 import org.lwjgl.vulkan.VkImageSubresourceLayers
 import org.lwjgl.vulkan.VkImageSubresourceRange
+import org.lwjgl.vulkan.VkImageViewCreateInfo
 import org.lwjgl.vulkan.VkMemoryBarrier2
 import org.lwjgl.vulkan.VkOffset3D
 import org.lwjgl.vulkan.VkPresentInfoKHR
@@ -55,6 +61,9 @@ class VulkanGpuSurface : GpuSurfaceBackend {
     private var swapchainWidth = 0
     private var swapchainHeight = 0
     private val swapchainImages: LongList = LongArrayList()
+    private val swapchainImageViews: LongList = LongArrayList()
+    private var presentDraw: PresentDraw? = null
+    private var presentDrawFailed = false
     private val acquireSemaphores = LongArray(VulkanCommandEncoder.MAX_SUBMITS_IN_FLIGHT)
     private var currentAcquireSemaphore = 0
     private var presentSemaphores = LongArrays.EMPTY_ARRAY
@@ -165,6 +174,8 @@ class VulkanGpuSurface : GpuSurfaceBackend {
 
     override fun close() {
         this.destroySwapchain()
+        this.presentDraw?.close()
+        this.presentDraw = null
 
         for (i in this.acquireSemaphores.indices) {
             VK12.vkDestroySemaphore(this.device.vkDevice(), this.acquireSemaphores[i], null)
@@ -178,6 +189,8 @@ class VulkanGpuSurface : GpuSurfaceBackend {
         if (this.swapchain != 0L) {
             this.device.graphicsQueue().waitIdle()
             VulkanHooks.beforeDestroySwapchain(this.device.vkDevice(), this.swapchain)
+            this.presentDraw?.releaseTargets()
+            this.destroySwapchainImageViews()
             KHRSwapchain.vkDestroySwapchainKHR(this.device.vkDevice(), this.swapchain, null)
 
             for (i in this.presentSemaphores.indices) {
@@ -226,7 +239,9 @@ class VulkanGpuSurface : GpuSurfaceBackend {
                 swapchainCreateInfo.imageColorSpace(0)
                 swapchainCreateInfo.imageExtent(VkExtent2D.calloc(stack).set(config.width, config.height))
                 swapchainCreateInfo.imageArrayLayers(1)
-                swapchainCreateInfo.imageUsage(2)
+                val imageUsage = VK12.VK_IMAGE_USAGE_TRANSFER_DST_BIT or
+                    (surfaceCapabilities.supportedUsageFlags() and VK12.VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT)
+                swapchainCreateInfo.imageUsage(imageUsage)
                 swapchainCreateInfo.imageSharingMode(0)
                 swapchainCreateInfo.preTransform(surfaceCapabilities.currentTransform())
                 swapchainCreateInfo.compositeAlpha(1)
@@ -251,6 +266,10 @@ class VulkanGpuSurface : GpuSurfaceBackend {
                     this.swapchainImages.add(swapchainImagesPtr.get(i))
                 }
 
+                if ((imageUsage and VK12.VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT) != 0) {
+                    this.createSwapchainImageViews(stack)
+                }
+
                 this.presentSemaphores = LongArray(swapchainImageCount)
                 val semaphoreCreateInfo = VkSemaphoreCreateInfo.calloc(stack).`sType$Default`()
                 val semaphoreHandlePtr = stack.callocLong(1)
@@ -271,6 +290,73 @@ class VulkanGpuSurface : GpuSurfaceBackend {
             this.swapchainSuboptimal = true
             this.swapchainOutOfDate = true
             throw var18
+        }
+    }
+
+    private fun createSwapchainImageViews(stack: MemoryStack) {
+        val viewInfo = VkImageViewCreateInfo.calloc(stack).`sType$Default`().viewType(VK12.VK_IMAGE_VIEW_TYPE_2D).format(this.swapchainImageFormat)
+        setColorRange(viewInfo.subresourceRange())
+        val viewPtr = stack.callocLong(1)
+        for (i in this.swapchainImages.indices) {
+            viewInfo.image(this.swapchainImages.getLong(i))
+            val result = VK12.vkCreateImageView(this.device.vkDevice(), viewInfo, null, viewPtr)
+            if (result < 0) {
+                LOGGER.warn("Failed to create swapchain image view ({}), presenting with blit", VulkanUtils.resultToString(result))
+                this.destroySwapchainImageViews()
+                return
+            }
+
+            this.swapchainImageViews.add(viewPtr.get(0))
+        }
+    }
+
+    private fun destroySwapchainImageViews() {
+        for (i in this.swapchainImageViews.indices) {
+            VK12.vkDestroyImageView(this.device.vkDevice(), this.swapchainImageViews.getLong(i), null)
+        }
+
+        this.swapchainImageViews.clear()
+    }
+
+    private fun usablePresentDraw(textureView: GpuTextureView): PresentDraw? {
+        if (this.presentDrawFailed
+            || this.swapchainImageViews.size != this.swapchainImages.size
+            || textureView !is VulkanGpuTextureView
+            || (textureView.texture().usage() and GpuTexture.USAGE_TEXTURE_BINDING) == 0
+            || textureView.getWidth(0) != this.swapchainWidth
+            || textureView.getHeight(0) != this.swapchainHeight) {
+            return null
+        }
+
+        val draw = this.presentDraw ?: this.createPresentDraw() ?: return null
+        return draw.takeIf { it.prepare(this.swapchainImageViews.getLong(this.currentImageIndex), this.swapchainWidth, this.swapchainHeight) }
+    }
+
+    private fun createPresentDraw(): PresentDraw? {
+        try {
+            val draw = PresentDraw(
+                this.device.vkDevice(),
+                this.swapchainImageFormat,
+                this.device.dynamicRendering(),
+                VulkanCommandEncoder.MAX_SUBMITS_IN_FLIGHT,
+                this::presentShaderModule
+            )
+            this.presentDraw = draw
+            return draw
+        } catch (e: RuntimeException) {
+            LOGGER.warn("Falling back to blit for present", e)
+            this.presentDrawFailed = true
+            return null
+        }
+    }
+
+    private fun presentShaderModule(name: String, source: String, vertex: Boolean): Long {
+        try {
+            this.device.glslCompiler().createIntermediary(name, source, if (vertex) ShaderType.VERTEX else ShaderType.FRAGMENT).use {
+                return PresentDraw.shaderModule(this.device.vkDevice(), checkNotNull(it.spirv) { "No SPIR-V for $name" }, name)
+            }
+        } catch (e: ShaderCompileException) {
+            throw IllegalStateException("Couldn't compile $name", e)
         }
     }
 
@@ -384,9 +470,21 @@ class VulkanGpuSurface : GpuSurfaceBackend {
                 GpuProfiler.beginOp(blitCommandBuffer, GpuProfiler.OP_PRESENT)
             }
             val swapchainImage = if (direct != null) direct.image() else this.swapchainImages.getLong(this.currentImageIndex)
-            recordAcquireBarrier(blitCommandBuffer, swapchainImage)
-            this.recordBlit(blitCommandBuffer, textureView, swapchainImage)
-            recordPresentBarrier(blitCommandBuffer, swapchainImage, direct != null)
+            val draw = if (direct == null) this.usablePresentDraw(textureView) else null
+            if (draw != null) {
+                draw.record(
+                    blitCommandBuffer,
+                    swapchainImage,
+                    textureView.uncheckedCast<VulkanGpuTextureView>().vkImageView(),
+                    this.swapchainImageViews.getLong(this.currentImageIndex),
+                    this.swapchainWidth,
+                    this.swapchainHeight
+                )
+            } else {
+                recordAcquireBarrier(blitCommandBuffer, swapchainImage)
+                this.recordBlit(blitCommandBuffer, textureView, swapchainImage)
+                recordPresentBarrier(blitCommandBuffer, swapchainImage, direct != null)
+            }
 
             if (profiled) {
                 GpuProfiler.end(blitCommandBuffer)
@@ -401,7 +499,7 @@ class VulkanGpuSurface : GpuSurfaceBackend {
 
             vulkanCommandEncoder.waitSemaphore(this.acquireSemaphores[this.currentAcquireSemaphore], 0L, 65536L)
             vulkanCommandEncoder.execute(blitCommandBuffer)
-            vulkanCommandEncoder.signalSemaphore(this.presentSemaphores[this.currentImageIndex], 0L, 4096L)
+            vulkanCommandEncoder.signalSemaphore(this.presentSemaphores[this.currentImageIndex], 0L, if (draw != null) 65536L else 4096L)
         }
     }
 
@@ -551,5 +649,9 @@ class VulkanGpuSurface : GpuSurfaceBackend {
         if (result < 0) {
             throw SurfaceException("${VulkanUtils.resultToString(result)}: $message")
         }
+    }
+
+    private companion object {
+        private val LOGGER = LogUtils.getLogger()
     }
 }

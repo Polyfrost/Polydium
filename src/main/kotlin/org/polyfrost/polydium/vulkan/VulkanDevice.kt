@@ -200,6 +200,8 @@ open class VulkanDevice(private val defaultShaderSource: ShaderSource, private v
 
     fun fillModeNonSolid(): Boolean = this.fillModeNonSolid
 
+    internal fun glslCompiler(): GlslCompiler = this.glslCompiler
+
     fun dynamicRendering(): Boolean = this.dynamicRendering
 
     fun pushDescriptors(): Boolean = this.pushDescriptors
