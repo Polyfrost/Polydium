@@ -1,32 +1,34 @@
 package org.polyfrost.polydium.mixin.client.fix;
 
-import net.minecraft.client.Minecraft;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.client.MouseHandler;
 //? if >= 1.21.10
 import net.minecraft.client.input.MouseButtonInfo;
 import org.polyfrost.polydium.client.fix.MouseButtonResync;
-import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(value = MouseHandler.class, priority = 500)
+@Mixin(MouseHandler.class)
 public abstract class MixinMouseScreenPress {
-    @Shadow
-    @Final
-    private Minecraft minecraft;
-
     //? if >= 1.21.10 {
-    @Inject(method = "onButton", at = @At("HEAD"))
-    private void polydium$trackScreenPress(long window, MouseButtonInfo info, int action, CallbackInfo ci) {
-        int button = info.button();
-    //?} else {
-    /*@Inject(method = "onPress", at = @At("HEAD"))
-    private void polydium$trackScreenPress(long window, int button, int action, int modifiers, CallbackInfo ci) {
-    *///?}
-        if (action == 1)
-            MouseButtonResync.pressed(button, this.minecraft/*? if >= 26.2 {*/.gui.screen()/*?} else {*//*.screen*//*?}*/ != null);
+    @WrapMethod(method = "onButton")
+    private void polydium$trackPress(long window, MouseButtonInfo info, int action, Operation<Void> original) {
+        MouseButtonResync.pressing = action == 1 ? info.button() : -1;
+        try {
+            original.call(window, info, action);
+        } finally {
+            MouseButtonResync.pressing = -1;
+        }
     }
+    //?} else {
+    /*@WrapMethod(method = "onPress")
+    private void polydium$trackPress(long window, int button, int action, int modifiers, Operation<Void> original) {
+        MouseButtonResync.pressing = action == 1 ? button : -1;
+        try {
+            original.call(window, button, action, modifiers);
+        } finally {
+            MouseButtonResync.pressing = -1;
+        }
+    }
+    *///?}
 }

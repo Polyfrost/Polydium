@@ -10,12 +10,7 @@ import org.lwjgl.glfw.GLFW
 *///?}
 
 object MouseButtonResync {
-    private var screenPresses = 0
-
-    @JvmStatic fun pressed(button: Int, onScreen: Boolean) {
-        val bit = 1 shl button
-        screenPresses = if (onScreen) screenPresses or bit else screenPresses and bit.inv()
-    }
+    @JvmField var pressing = -1
 
     @JvmStatic fun run() {
         //? if >= 26.3 {
@@ -26,9 +21,7 @@ object MouseButtonResync {
         /*val window = Minecraft.getInstance().window.window*/
         for (mapping in KeyMapping.ALL.values) {
             val key = mapping.key
-            if (key.type != InputConstants.Type.MOUSE)
-                continue
-            if (screenPresses and (1 shl key.value) != 0)
+            if (key.type != InputConstants.Type.MOUSE || key.value == pressing)
                 continue
             //? if >= 26.3 {
             mapping.setDown((buttons and (1 shl (key.value - 1))) != 0)
