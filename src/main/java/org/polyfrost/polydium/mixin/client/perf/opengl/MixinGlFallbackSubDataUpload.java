@@ -22,7 +22,7 @@ import java.util.List;
 @Mixin(targets = "com.mojang.renderpearl.backend.opengl.GlTransientMemory$Fallback")
 public abstract class MixinGlFallbackSubDataUpload {
     @Unique
-    private static final long polydium$MAX_SUB_DATA_BYTES = 64 * 1024;
+    private static final long polydium$MAX_SUB_DATA_BYTES = 16 * 1024;
 
     //? if >= 26.4 {
     @AllowInjector.CancellableInject(reason = "The rest of the method is the map/unmap upload this replaces, and the context must be current first")
