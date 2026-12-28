@@ -24,5 +24,11 @@ public abstract class MixinAmdGlWindow {
         return original.call(path);
     }
     *///?}
+
+    @WrapOperation(method = "createWindow", at = @At(value = "INVOKE", target = "Lorg/lwjgl/sdl/SDLVideo;SDL_CreateWindow(Ljava/lang/CharSequence;IIJ)J", remap = false))
+    private long polydium$createWithoutTemporaryContext(CharSequence title, int width, int height, long flags, Operation<Long> original) {
+        long window = AmdGlWindow.createWindow(title, width, height, flags);
+        return window != 0L ? window : original.call(title, width, height, flags);
+    }
 }
 //?}
