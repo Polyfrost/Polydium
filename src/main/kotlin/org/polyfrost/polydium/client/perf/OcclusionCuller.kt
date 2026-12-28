@@ -1,6 +1,7 @@
 package org.polyfrost.polydium.client.perf
 
 //? if >= 1.21.8 && sodium {
+//? if >= 26.3
 import net.minecraft.client.Minecraft
 //? if >= 26.1 && < 26.2
 /*import com.mojang.blaze3d.systems.RenderSystem*/
@@ -11,7 +12,6 @@ import it.unimi.dsi.fastutil.HashCommon
 import it.unimi.dsi.fastutil.ints.IntArrayList
 import it.unimi.dsi.fastutil.objects.ReferenceArrayList
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet
-import java.lang.ref.WeakReference
 import java.util.Arrays
 import java.util.concurrent.ForkJoinPool
 import java.util.concurrent.atomic.AtomicInteger
@@ -22,7 +22,6 @@ import net.caffeinemc.mods.sodium.client.render.chunk.lists.ChunkRenderListItera
 import net.caffeinemc.mods.sodium.client.render.chunk.region.RenderRegion
 import net.caffeinemc.mods.sodium.client.render.chunk.terrain.TerrainRenderPass
 import net.caffeinemc.mods.sodium.client.util.iterator.ByteIterator
-import net.minecraft.client.multiplayer.ClientLevel
 import net.minecraft.core.SectionPos
 import org.joml.Matrix4f
 
@@ -97,7 +96,6 @@ object OcclusionCuller {
     private val UNTESTED_SECTIONS = IntArrayList()
     private val FILTERED = OcclusionSectionIterator()
 
-    private var level = WeakReference<ClientLevel?>(null)
     private var nestedView = false
     private var culling = false
     private var sectionsChanged = false
@@ -184,14 +182,6 @@ object OcclusionCuller {
             return
 
         GpuWaitMeter.frame()
-
-        val level = Minecraft.getInstance().level
-
-        // Immersive Portals swaps the level without calling Minecraft.setLevel
-        if (this.level.get() !== level) {
-            stopCulling()
-            this.level = WeakReference(level)
-        }
 
         if (!canCull()) {
             val start = System.nanoTime()

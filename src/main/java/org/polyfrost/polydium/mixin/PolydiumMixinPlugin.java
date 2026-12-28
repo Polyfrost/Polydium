@@ -535,7 +535,7 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
         if ((mixinClassName.contains("MixinOcclusion") || mixinClassName.contains("WaitMeter")) && isDisabled("OcclusionCull"))
             return false;
 
-        if (mixinClassName.endsWith(".MixinOcclusionPortalViews") && !Mods.loaded("immersive_portals"))
+        if (mixinClassName.contains(".MixinOcclusionPortal") && !Mods.loaded("immersive_portals"))
             return false;
 
         if (mixinClassName.contains("ParticleCollisionReach") && isDisabled("ParticleAirCollision"))
