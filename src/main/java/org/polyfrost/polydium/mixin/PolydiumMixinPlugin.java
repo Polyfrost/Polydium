@@ -302,6 +302,7 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
             Map.entry("SpriteMipUpscale", new String[]{"SpriteContentsUpscale"}),
             Map.entry("ItemModelUpscale", new String[]{"SpriteContentsUpscale"}),
             Map.entry("BobbySkyFog", new String[]{"BobbySkyFogUpdate"}),
+            Map.entry("MixinOcclusionPortalViews", new String[]{"PortalRenderingInvoker"}),
             // Without the delete hook a deleted framebuffer's id could be cleared in after reuse.
             Map.entry("MixinGlPassDepthClear", new String[]{"MixinGlPassDepthClearDelete"}),
             // The present framebuffer is made through the invoker.
