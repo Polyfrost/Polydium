@@ -55,7 +55,7 @@ class InstancedModelTest {
 
     private val roots by lazy { LayerDefinitions.createRoots() }
 
-    private val ENTITY = DefaultVertexFormat./*? if >= 26.1 {*/ENTITY/*?} else {*//*NEW_ENTITY*//*?}*/
+    private val entity = DefaultVertexFormat./*? if >= 26.1 {*/ENTITY/*?} else {*//*NEW_ENTITY*//*?}*/
 
     private fun children(part: ModelPart) = part.children
     private fun cubes(part: ModelPart) = part.cubes
@@ -63,13 +63,13 @@ class InstancedModelTest {
     private fun flatten(part: ModelPart): List<ModelPart> = listOf(part) + children(part).values.flatMap { flatten(it) }
 
     private fun vanilla(root: ModelPart, pose: PoseStack): List<Vertex> = ByteBufferBuilder(1 shl 16).use { bytes ->
-        val builder = BufferBuilder(bytes, PrimitiveTopology.QUADS, ENTITY)
+        val builder = BufferBuilder(bytes, PrimitiveTopology.QUADS, entity)
         root.render(pose, builder, LIGHT, OVERLAY, COLOR)
         val mesh = builder.build() ?: return listOf()
         mesh.use {
             val data = it.vertexBuffer().order(ByteOrder.nativeOrder())
-            val size = ENTITY.vertexSize
-            val normal = ENTITY./*? if >= 26.2 {*/getElement("Normal")!!.offset()/*?} else {*//*getOffset(VertexFormatElement.NORMAL)*//*?}*/
+            val size = entity.vertexSize
+            val normal = entity./*? if >= 26.2 {*/getElement("Normal")!!.offset()/*?} else {*//*getOffset(VertexFormatElement.NORMAL)*//*?}*/
             List(data.remaining() / size) { i ->
                 val at = i * size
                 assertEquals(COLOR, Integer.rotateRight(Integer.reverseBytes(data.getInt(at + 12)), 8))
