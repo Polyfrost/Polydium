@@ -1,19 +1,29 @@
 //~ identifier
 package org.polyfrost.polydium.client.perf
 
-//? if >= 26.2 {
+//? if >= 1.21.11 {
+import com.mojang.blaze3d.platform.NativeImage
 import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.math.Axis
 import com.mojang.renderpearl.api.buffers.GpuBuffer
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice
+//? if >= 26.2 {
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology
+//?} else
+//import com.mojang.blaze3d.vertex.VertexFormat.Mode as PrimitiveTopology
 import net.minecraft.SharedConstants
 import net.minecraft.client.model.Model
 import net.minecraft.client.model.animal.cow.CowModel
 import net.minecraft.client.model.geom.ModelPart
+import net.minecraft.client.renderer.entity.state.AvatarRenderState
 import net.minecraft.client.renderer.entity.state.EntityRenderState
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState
+//? if >= 26.2 {
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer
+//?} else {
+/*import net.minecraft.client.renderer.SubmitNodeStorage
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer
+*///?}
 import net.minecraft.client.renderer.rendertype.RenderType
 import net.minecraft.client.renderer.rendertype.RenderTypes
 import net.minecraft.resources.Identifier
@@ -96,7 +106,12 @@ class ModelInstancingTest {
 
     private fun submit(type: RenderType, model: Model<*> = cow, pose: PoseStack = PoseStack(), decal: PoseStack.Pose? = null): ModelInstancingLayer {
         @Suppress("UNCHECKED_CAST") // the state is never read
+        //? if >= 26.2 {
         val submit = ModelFeatureRenderer.Submit(type, pose.last(), model as Model<Any>, Any(), 0, 0, -1, null, decal)
+        //?} else {
+        /*val submit = SubmitNodeStorage.ModelSubmit(pose.last(), model as Model<Any>, Any(), 0, 0, -1, null, 0, decal?.let { ModelFeatureRenderer.CrumblingOverlay(0, it) })
+        ModelInstancing.submitted(submit, type, submit as Any as ModelInstancingLayer)
+        *///?}
         return submit as Any as ModelInstancingLayer
     }
 
@@ -138,7 +153,10 @@ class ModelInstancingTest {
 
     @Test
     fun `only the opaque entity render types qualify`() {
+        //? if >= 26.1 {
         val expected = setOf("armorCutoutNoCull", "entitySolid", "entitySolidZOffsetForward", "entityCutout", "entityCutoutCull", "entityCutoutZOffset", "endCrystalBeam")
+        //?} else
+        //val expected = setOf("armorCutoutNoCull", "entitySolid", "entitySolidZOffsetForward", "entityCutout", "entityCutoutNoCull", "entityCutoutNoCullZOffset", "entitySmoothCutout")
         assertEquals(expected, texturedTypes().filterValues { ModelInstancing.reason(it) == null }.keys)
     }
 
@@ -150,13 +168,29 @@ class ModelInstancingTest {
             val copy = InstancedPipelines.instanced(pipeline)
             assertSame(copy, InstancedPipelines.instanced(pipeline))
             assertEquals(pipeline.isCull, copy.isCull)
+            //? if >= 26.1
             assertEquals(pipeline.depthStencilState, copy.depthStencilState)
+            //? if >= 26.2 {
             assertEquals(pipeline.colorTargetStates.toList(), copy.colorTargetStates.toList())
-            assertEquals(pipeline.shaderDefines.flags(), copy.shaderDefines.flags())
-            assertEquals(pipeline.shaderDefines.values(), copy.shaderDefines.values())
             assertEquals(PrimitiveTopology.QUADS, copy.primitiveTopology)
             assertTrue(copy.bindGroupLayouts.containsAll(pipeline.bindGroupLayouts))
+            assertEquals(pipeline.shaderDefines.flags(), copy.shaderDefines.flags())
+            //?} else {
+            /*assertEquals(PrimitiveTopology.QUADS, copy.vertexFormatMode)
+            assertTrue(copy.uniforms.containsAll(pipeline.uniforms))
+            assertEquals(pipeline.samplers, copy.samplers)
+            assertEquals(pipeline.shaderDefines.flags(), copy.shaderDefines.flags() - "SMOOTH_LIGHTMAP")
+            *///?}
+            //? if = 26.1
+            //assertEquals(pipeline.colorTargetState, copy.colorTargetState)
+            assertEquals(pipeline.shaderDefines.values(), copy.shaderDefines.values())
         }
+    }
+
+    @Test
+    fun `the shader is in the jar`() {
+        val shader = InstancedPipelines.VERTEX_SHADER
+        assertNotNull(InstancedPipelines::class.java.getResource("/assets/${shader.namespace}/shaders/${shader.path}.vsh"))
     }
 
     @Test
@@ -168,6 +202,38 @@ class ModelInstancingTest {
     fun `one unsupported layer keeps the whole mob, whichever comes first`() {
         assertEquals(listOf(false, false), drawn { mob(solid, eyes) })
         assertEquals(listOf(false, false), drawn { mob(eyes, solid) })
+    }
+
+    @Test
+    fun `glinting armor and the skin under it do not affect each other`() {
+        val armor = cow()
+        settle(armor)
+        fun player(skin: RenderType, vararg worn: RenderType) = entity(AvatarRenderState()) { listOf(submit(skin)) + worn.map { submit(it, armor) } }
+        assertEquals(listOf(true, true), drawn { player(solid, this.armor) })
+        assertEquals(listOf(true, false, false), drawn { player(solid, this.armor, eyes) })
+        assertEquals(listOf(false, true), drawn { player(eyes, this.armor) })
+        // The same model in another texture lies on the skin
+        assertEquals(listOf(false, false), drawn { entity(AvatarRenderState()) { listOf(submit(solid), submit(eyes)) } })
+    }
+
+    @Test
+    fun `only skins without see-through pixels are drawn opaque`() {
+        fun skin(name: String, alpha: Int): Identifier {
+            val texture = Identifier.withDefaultNamespace("skins/$name")
+            NativeImage(64, 64, true).use {
+                it.setPixel(40, 8, alpha shl 24)
+                OpaqueSkins.downloaded(texture, it)
+            }
+            return texture
+        }
+        for ((alpha, opaque) in mapOf(0 to true, 25 to true, 26 to false, 254 to false, 255 to true)) {
+            val texture = skin("alpha$alpha", alpha)
+            val expected = if (opaque) RenderTypes./*? if >= 26.1 {*/entityCutout(texture) /*?} else {*//*entityCutoutNoCull(texture)*//*?}*/ else RenderTypes.entityTranslucent(texture)
+            assertSame(expected, OpaqueSkins.find(RenderTypes.entityTranslucent(texture), texture), "$alpha")
+        }
+        val texture = skin("ghost", 255)
+        assertSame(RenderTypes.eyes(texture), OpaqueSkins.find(RenderTypes.eyes(texture), texture))
+        assertNull(ModelInstancing.reason(OpaqueSkins.find(RenderTypes.entityTranslucent(texture), texture)))
     }
 
     @Test
@@ -214,6 +280,7 @@ class ModelInstancingTest {
         assertEquals(1, uploads.size)
     }
 
+    //? if >= 26.2 {
     private class Features(private val type: RenderType) : ModelInstancingRenderer {
         val frame = InstancedFrame()
         val draw = Draw()
@@ -240,6 +307,18 @@ class ModelInstancingTest {
         kept.frame.close()
         ModelInstancing.endPrepare()
     }
+    //?} else {
+    /*@Test
+    fun `a model whose render type was swapped on use is written the old way`() {
+        val submit = frame {
+            crowd()
+            mob(solid)
+        }.single() as Any as SubmitNodeStorage.ModelSubmit<*>
+        ModelInstancing.beginPrepare()
+        assertFalse(ModelInstancing.add(submit, RenderTypes.entityTranslucent(TEXTURE), PoseStack(), 0, 0, -1))
+        ModelInstancing.endPrepare()
+    }
+    *///?}
 
     @Test
     fun `a mob that no longer fits the buffer takes the old path`() {
@@ -409,6 +488,7 @@ class ModelInstancingTest {
             closed++
         }
 
+        //? if >= 26.2
         override fun map(offset: Long, length: Long, read: Boolean, write: Boolean): GpuBufferSlice.MappedView = throw UnsupportedOperationException()
     }
 
@@ -434,7 +514,7 @@ class ModelInstancingTest {
         ModelInstancing.beginPrepare()
         repeat(2) { ModelInstancing.close() }
         assertEquals(1, buffer.closed)
-        assertThrows(IllegalStateException::class.java) { staging.matrixBytes() }
+        assertThrows(IllegalStateException::class.java) { staging./*? if >= 26.2 {*/matrixBytes()/*?} else {*//*packBlocks(256)*//*?}*/ }
         assertTrue(layers.none { it.`polydium$isInstanced`() })
         ModelInstancing.endPrepare()
 
@@ -495,6 +575,7 @@ class ModelInstancingTest {
         }
     }
 
+    //? if >= 26.2 {
     @Test
     fun `mobs are grouped by draw and model, each with its own light, overlay, colour and parts`() {
         val frame = InstancedFrame()
@@ -532,6 +613,50 @@ class ModelInstancingTest {
         }
         frame.close()
     }
+    //?} else {
+    /*@Test
+    fun `mobs are grouped by draw and model, in blocks the shader can read`() {
+        val frame = InstancedFrame()
+        val pipeline = InstancedPipelines.instanced(checkNotNull(InstancedPipelines.pipelineOf(solid)))
+        val models = List(2) { InstancedModel.of(cow().root()) }
+        val draws = List(2) { Draw() }
+        val vectors = 1 + 6 * 3
+        repeat(3) { _ ->
+            // Enough to outgrow the first buffers and to need several blocks each
+            repeat(800) { i -> frame.add(draws[i % 2], models[i / 2 % 2], pipeline, Matrix4f().translation(i.toFloat(), 0F, 0F), 1000 + i, 2000 + i, 0x01020300 + (i and 0xFF)) }
+            val blocks = frame.packBlocks(256).order(ByteOrder.nativeOrder())
+            val seen = HashSet<Int>()
+            for (d in 0..1) {
+                val batches = generateSequence(draws[d].`polydium$instanced`()) { it.next }.toList()
+                assertEquals(models, batches.map { it.model })
+                for (batch in batches) {
+                    assertEquals(4, batch.blocks())
+                    repeat(batch.count) { n ->
+                        val block = batch.firstByte + n / batch.perBlock() * batch.blockStride(256)
+                        assertEquals(0, block % 256)
+                        assertTrue(block + InstancedPipelines.BLOCK_BYTES <= blocks.limit())
+                        assertEquals(vectors, blocks.getInt(block))
+                        val inBlock = 16 * (1 + n % batch.perBlock() * vectors)
+                        assertTrue(inBlock + vectors * 16 <= InstancedPipelines.BLOCK_BYTES)
+                        val at = block + inBlock
+                        val i = blocks.getInt(at + 8) - 1000
+                        assertTrue(seen.add(i))
+                        assertEquals(d, i % 2)
+                        assertSame(models[i / 2 % 2], batch.model)
+                        assertEquals(listOf<Byte>(2, 3, i.toByte(), 1), List(4) { blocks.get(at + it) })
+                        assertEquals(2000 + i, blocks.getInt(at + 4))
+                        assertTrue(blocks.getFloat(at + 16 + 12) in i - 1F..i + 1F)
+                    }
+                }
+            }
+            assertEquals(800, seen.size)
+            frame.clear()
+            assertTrue(frame.isEmpty)
+            draws.forEach { it.`polydium$setInstanced`(null) }
+        }
+        frame.close()
+    }
+    *///?}
 
     @Test
     fun `buffer sizes are powers of two`() {

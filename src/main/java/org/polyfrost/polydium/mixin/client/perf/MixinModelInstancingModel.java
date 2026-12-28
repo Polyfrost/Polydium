@@ -1,6 +1,6 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
-//? if >= 26.2 {
+//? if >= 1.21.11 {
 import net.minecraft.client.model.Model;
 import org.jspecify.annotations.Nullable;
 import org.polyfrost.polydium.client.perf.ModelInstancing;

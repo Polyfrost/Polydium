@@ -1,6 +1,6 @@
 package org.polyfrost.polydium.client.perf
 
-//? if >= 26.2 {
+//? if >= 1.21.11 {
 import com.mojang.renderpearl.api.commands.GpuFence
 import java.util.ArrayDeque
 import java.util.function.IntFunction

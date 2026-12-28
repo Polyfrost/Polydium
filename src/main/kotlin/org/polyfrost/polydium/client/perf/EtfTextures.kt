@@ -1,7 +1,7 @@
 //~ identifier
 package org.polyfrost.polydium.client.perf
 
-//? if >= 26.2 {
+//? if >= 1.21.11 {
 import java.lang.invoke.MethodHandle
 import java.lang.invoke.MethodHandles
 import java.lang.invoke.MethodType
@@ -31,6 +31,8 @@ internal object EtfTextures {
                 warn(e)
             } catch (e: RuntimeException) {
                 warn(e)
+            } catch (e: LinkageError) {
+                warn(e)
             }
         }
         ID = handles[0]
@@ -59,7 +61,7 @@ internal object EtfTextures {
         )
     }
 
-    private fun warn(e: Exception) = LoggerFactory.getLogger("polydium/perf").warn("Cannot ask Entity Texture Features about its textures, so no mob is drawn from a GPU mesh: {}", e.toString())
+    private fun warn(e: Throwable) = LoggerFactory.getLogger("polydium/perf").warn("Cannot ask Entity Texture Features about its textures, so no mob is drawn from a GPU mesh: {}", e.toString())
 
     // Replaced when the mod forgets what it knew about every texture
     fun manager(): Any? {
