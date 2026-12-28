@@ -123,7 +123,7 @@ object OcclusionDepth {
         FRAME_ANIMATED.add(bounds)
     }
 
-    @JvmStatic fun canCapture(): Boolean = captureDue
+    @JvmStatic fun canCapture(): Boolean = captureDue/*? if sodium {*/ && !OcclusionCuller.nestedView/*?}*/
 
     //? if >= 26.3 {
     @JvmStatic fun mainPassForeign(foreign: Boolean) {

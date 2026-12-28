@@ -96,7 +96,9 @@ object OcclusionCuller {
     private val UNTESTED_SECTIONS = IntArrayList()
     private val FILTERED = OcclusionSectionIterator()
 
-    private var nestedView = false
+    internal var nestedView = false
+        private set
+
     private var culling = false
     private var sectionsChanged = false
     private var retestPending = false
