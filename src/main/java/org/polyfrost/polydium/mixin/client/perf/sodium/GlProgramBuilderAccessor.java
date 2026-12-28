@@ -1,6 +1,6 @@
 package org.polyfrost.polydium.mixin.client.perf.sodium;
 
-//? if >= 1.21.11 && < 26.1 {
+//? if < 26.2 {
 /*import net.caffeinemc.mods.sodium.client.gl.shader.GlProgram;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;

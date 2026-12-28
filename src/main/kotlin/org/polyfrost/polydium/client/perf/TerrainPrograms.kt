@@ -1,6 +1,6 @@
 package org.polyfrost.polydium.client.perf
 
-//? if >= 1.21.11 && < 26.1 {
+//? if < 26.2 {
 /*import net.caffeinemc.mods.sodium.client.gl.shader.GlProgram
 import net.caffeinemc.mods.sodium.client.render.chunk.shader.ChunkShaderInterface
 import net.caffeinemc.mods.sodium.client.render.chunk.shader.ChunkShaderOptions
