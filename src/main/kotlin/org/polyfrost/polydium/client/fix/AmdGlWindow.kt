@@ -3,8 +3,10 @@ package org.polyfrost.polydium.client.fix
 //? if >= 26.3 {
 import net.caffeinemc.mods.sodium.client.compatibility.environment.probe.GraphicsAdapterProbe
 import net.caffeinemc.mods.sodium.client.compatibility.environment.probe.GraphicsAdapterVendor
+import net.caffeinemc.mods.sodium.client.compatibility.workarounds.amd.AmdWorkarounds
 import net.caffeinemc.mods.sodium.client.platform.windows.WindowsFileVersion
 import net.caffeinemc.mods.sodium.client.platform.windows.api.d3dkmt.D3DKMT
+import org.lwjgl.opengl.WGL
 import org.lwjgl.sdl.SDLError
 import org.lwjgl.sdl.SDLProperties
 import org.lwjgl.sdl.SDLVideo
@@ -15,6 +17,7 @@ import org.lwjgl.system.Platform
 import org.lwjgl.system.windows.GDI32
 import org.lwjgl.system.windows.PIXELFORMATDESCRIPTOR
 import org.lwjgl.system.windows.WinBase
+import org.polyfrost.polydium.compat.Mods
 import org.slf4j.LoggerFactory
 
 object AmdGlWindow {
@@ -43,7 +46,7 @@ object AmdGlWindow {
     private var contextKept = false
 
     private fun hasHangingDriver(): Boolean {
-        if (Platform.get() != Platform.WINDOWS || java.lang.Boolean.getBoolean("polydium.noAmdGlWindow"))
+        if (Platform.get() != Platform.WINDOWS || !Mods.loaded("sodium") || java.lang.Boolean.getBoolean("polydium.noAmdGlWindow"))
             return false
         return attempt("Could not read the AMD OpenGL driver version", false) {
             val adapters = GraphicsAdapterProbe.getAdapters().filterIsInstance<D3DKMT.WDDMAdapterInfo>().filter { it.openglIcdFilePath() != null }
@@ -77,26 +80,25 @@ object AmdGlWindow {
     }
 
     private fun createKeptContext(): Boolean {
-        val opengl = WinBase.LoadLibrary(null, "opengl32.dll")
-        if (opengl == 0L)
-            return false
-        val create = WinBase.GetProcAddress(null, opengl, "wglCreateContext")
-        val makeCurrent = WinBase.GetProcAddress(null, opengl, "wglMakeCurrent")
-        val window = if (create == 0L || makeCurrent == 0L) 0L else createHiddenWindow()
+        val window = createHiddenWindow()
         if (window == 0L)
             return false
-        var context = 0L
+        var kept = false
         try {
             val hdc = windowPointer(window, SDLVideo.SDL_PROP_WINDOW_WIN32_HDC_POINTER)
-            if (setBasicPixelFormat(hdc))
-                context = JNI.callPP(hdc, create)
-            if (context != 0L && JNI.callPPI(hdc, context, makeCurrent) != 0)
-                JNI.callPPI(0L, 0L, makeCurrent)
+            val context = if (setBasicPixelFormat(hdc) && hasHangingDriver()) WGL.wglCreateContext(null, hdc) else 0L
+            if (context != 0L) {
+                kept = WinBase.GetModuleHandle(null, AMD_DRIVER) != 0L && WinBase.LoadLibrary(null, "opengl32.dll") != 0L
+                if (!kept)
+                    WGL.wglDeleteContext(null, context)
+                else if (WGL.wglMakeCurrent(null, hdc, context))
+                    WGL.wglMakeCurrent(null, 0L, 0L)
+            }
         } finally {
-            if (context == 0L)
+            if (!kept)
                 SDLVideo.SDL_DestroyWindow(window)
         }
-        return context != 0L
+        return kept
     }
 
     private fun setBasicPixelFormat(hdc: Long): Boolean =
@@ -167,7 +169,12 @@ object AmdGlWindow {
             val donorHandle = windowPointer(donor, SDLVideo.SDL_PROP_WINDOW_WIN32_HWND_POINTER)
             if (!SDLProperties.SDL_SetPointerProperty(properties, SDLVideo.SDL_PROP_WINDOW_CREATE_WIN32_PIXEL_FORMAT_HWND_POINTER, donorHandle))
                 return 0L
-            return SDLVideo.SDL_CreateWindowWithProperties(properties)
+            AmdWorkarounds.applyEnvironmentChanges()
+            try {
+                return SDLVideo.SDL_CreateWindowWithProperties(properties)
+            } finally {
+                AmdWorkarounds.undoEnvironmentChanges()
+            }
         } finally {
             if (properties != 0)
                 SDLProperties.SDL_DestroyProperties(properties)

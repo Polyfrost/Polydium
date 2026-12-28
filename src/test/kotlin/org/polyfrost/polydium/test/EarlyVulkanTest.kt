@@ -844,6 +844,11 @@ class EarlyVulkanTest {
         assertFalse(EarlyVulkan.glLoadCrashed)
 
         Files.writeString(lastPid, "1")
+        Files.writeString(nativeCrash, "j  org.polyfrost.polydium.client.fix.AmdGlWindow.createKeptContext()Z+60\n")
+        EarlyVulkan()
+        assertTrue(EarlyVulkan.glLoadCrashed)
+
+        Files.writeString(lastPid, "1")
         Files.writeString(nativeCrash, "j  org.lwjgl.vulkan.VK10.vkCreateDevice\n")
         EarlyVulkan()
         assertFalse(EarlyVulkan.glLoadCrashed)
