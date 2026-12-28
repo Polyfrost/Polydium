@@ -79,7 +79,7 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
     *///?} else if >= 1.21.11 {
     /*private static final String[] SODIUM_PERF_VERSIONS = {"0.8.14", "0.8.15"};
     *///?} else {
-    /*private static final String[] SODIUM_PERF_VERSIONS = {"0.8.13", "0.8.14"};
+    /*private static final String[] SODIUM_PERF_VERSIONS = {"0.8.13", "0.8.14", "0.8.15"};
     *///?}
 
     //? if >= 26.3 {
@@ -99,6 +99,11 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
             .orElse("");
 
     public static final boolean SODIUM_PERF = Arrays.stream(SODIUM_PERF_VERSIONS).anyMatch(SODIUM_VERSION::startsWith);
+
+    static {
+        if (!SODIUM_VERSION.isEmpty() && !SODIUM_PERF)
+            LoggerFactory.getLogger("polydium/perf").warn("Polydium's Sodium optimizations are off: Sodium {} is not a supported version", SODIUM_VERSION);
+    }
 
     private static volatile @Nullable ClassNode skyboxifyRenderer;
     private static boolean skyboxifyFarSky;
@@ -147,6 +152,8 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
             Map.entry("WaitMeter", new String[]{"vulkanmod"}),
             Map.entry("GlIndirectLegacy", new String[]{"voxy"}),
             Map.entry("TransformSharedDefaults", new String[]{"zakoopt"}),
+            // WikiRenderer hides the shadows on blocks outside its picture by hooking the block lookup that the cache skips
+            Map.entry("EntityShadowBlockCache", new String[]{"wikirenderer"}),
             // Iris begins its own render passes from the descriptor it passed in, so a clear folded into the load op never runs and its shadow map keeps stale depth
             //? if = 26.3 {
             /*Map.entry("VulkanDeferral", new String[]{"iris"}),
@@ -1443,7 +1450,8 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
                 body.add(new InsnNode(Opcodes.RETURN));
             }
             case "glFenceSync(II)Ljava/lang/Long;" -> {
-                body.add(new MethodInsnNode(Opcodes.INVOKESTATIC, UC_VULKAN, "fenceCreate", "()Ljava/lang/Long;"));
+                body.add(new MethodInsnNode(Opcodes.INVOKESTATIC, UC_VULKAN, "fenceCreate", "()J"));
+                body.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "java/lang/Long", "valueOf", "(J)Ljava/lang/Long;"));
                 body.add(new InsnNode(Opcodes.ARETURN));
             }
             case "glClientWaitSync(JIJ)I" -> {
