@@ -17,11 +17,15 @@ import org.polyfrost.polydium.client.perf.ParticleExtractJoins.Join
 import org.spongepowered.asm.mixin.MixinEnvironment
 import org.spongepowered.asm.mixin.transformer.IMixinTransformer
 
-/** Weaves the joins into the game's own classes, ParticleEngine with each lifecycle method in turn missing under its own name. */
+/**
+ * Weaves the joins into the game's own classes, ParticleEngine with each lifecycle method in turn missing under its own name.
+ */
 class ParticleExtractJoinWeaveTest {
     private val methods = mapOf("tick" to Join.TICK, "setLevel" to Join.SET_LEVEL, "clearParticles" to Join.CLEAR_PARTICLES)
 
-    /** The join each of [methods] records after weaving, by method name. */
+    /**
+     * The join each of [methods] records after weaving, by method name.
+     */
     private fun weave(missing: String?, target: Class<*> = ParticleEngine::class.java, methods: Map<String, Join> = this.methods): Map<String, Join> {
         SharedConstants.tryDetectVersion()
         Bootstrap.bootStrap()

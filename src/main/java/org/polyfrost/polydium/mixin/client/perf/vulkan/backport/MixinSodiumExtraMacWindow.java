@@ -1,6 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan.backport;
 
-import com.mojang.blaze3d.platform.Window;
+//? if = 26.1 {
+/*import com.mojang.blaze3d.platform.Window;
 import org.polyfrost.polydium.vulkan.SodiumExtraMac;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -18,3 +19,4 @@ public class MixinSodiumExtraMacWindow {
         SodiumExtraMac.window = this.handle;
     }
 }
+*///?}

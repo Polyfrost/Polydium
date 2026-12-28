@@ -17,9 +17,15 @@ public abstract class MixinOcclusionPortalViews {
         throw new AssertionError();
     }
 
-    @Inject(method = {"pushRenderInfo", "popRenderInfo"}, at = @At("TAIL"))
-    private static void polydium$trackNestedView(CallbackInfo ci) {
-        OcclusionCuller.nestedView(isRendering());
+    // Views without a portal layer, such as a third person camera behind a portal, draw from the main view's batches.
+    @Inject(method = "pushRenderInfo", at = @At("TAIL"))
+    private static void polydium$beginNestedView(CallbackInfo ci) {
+        OcclusionCuller.beginNestedView(!PortalRenderingInvoker.polydium$isRendering());
+    }
+
+    @Inject(method = "popRenderInfo", at = @At("TAIL"))
+    private static void polydium$endNestedView(CallbackInfo ci) {
+        OcclusionCuller.endNestedView(isRendering());
     }
 }
 //?}

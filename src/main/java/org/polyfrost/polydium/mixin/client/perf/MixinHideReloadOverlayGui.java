@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 26.2 {
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.client.gui.Gui;
@@ -11,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(Gui.class)
 public abstract class MixinHideReloadOverlayGui {
     @ModifyExpressionValue(method = {"isPausing", "handleKeybinds"}, at = @At(value = "FIELD", target = "Lnet/minecraft/client/gui/Gui;overlay:Lnet/minecraft/client/gui/screens/Overlay;"), require = 3)
-    private Overlay polydium$passHiddenReload(Overlay overlay) {
+    private @Nullable Overlay polydium$passHiddenReload(Overlay overlay) {
         return HiddenReloadOverlay.forInput(overlay);
     }
 }

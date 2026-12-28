@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.polyfrost.lint.annotations.AllowInjector;
+
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import java.util.Optional;
@@ -16,6 +18,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
+@AllowInjector.DuckInterface(reason = "Mixin can stand down at runtime; callers check instanceof, which injection makes always true")
 @Mixin(value = Entity.class, priority = 999)
 public abstract class MixinEntitySyncedDataCopy implements SyncedDataCopy {
     @Unique
@@ -38,14 +41,17 @@ public abstract class MixinEntitySyncedDataCopy implements SyncedDataCopy {
     @Unique
     private boolean polydium$customNameVisible;
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @Override
     public void polydium$storeSyncedValue(EntityDataAccessor<?> accessor, Object value) {
         if (accessor == DATA_SHARED_FLAGS_ID)
             this.polydium$sharedFlags = (Byte) value;
-        else if (accessor == DATA_CUSTOM_NAME)
-            this.polydium$customName = (Optional<?>) value;
-        else if (accessor == DATA_CUSTOM_NAME_VISIBLE)
-            this.polydium$customNameVisible = (Boolean) value;
+        else
+            if (accessor == DATA_CUSTOM_NAME)
+                this.polydium$customName = (Optional<?>) value;
+            else
+                if (accessor == DATA_CUSTOM_NAME_VISIBLE)
+                    this.polydium$customNameVisible = (Boolean) value;
     }
 
     @Unique
@@ -53,6 +59,7 @@ public abstract class MixinEntitySyncedDataCopy implements SyncedDataCopy {
         return polydium$STORED && PolydiumToggles.syncedDataCopies;
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @WrapOperation(method = {"getSharedFlag", "getCustomName", "hasCustomName", "isCustomNameVisible"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/network/syncher/SynchedEntityData;get(Lnet/minecraft/network/syncher/EntityDataAccessor;)Ljava/lang/Object;"))
     private Object polydium$readCopy(SynchedEntityData data, EntityDataAccessor<?> accessor, Operation<Object> original) {
         if (polydium$copies()) {

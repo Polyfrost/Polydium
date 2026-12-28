@@ -27,7 +27,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(Minecraft.class)
+// Applied first so other mods' wrappers stay outside ours: an acquire they skip must not be requested here
+@Mixin(value = Minecraft.class, priority = 900)
 public abstract class MixinMinecraftPresentThread {
 
     @Shadow
@@ -59,21 +60,7 @@ public abstract class MixinMinecraftPresentThread {
     private boolean polydium$acquireDeferred;
 
     @Unique
-    private boolean polydium$imageAcquiredEarly;
-
-    @Unique
-    private SurfaceException polydium$earlyAcquireFailure;
-
-    @Unique
-    private boolean polydium$frameAcquiredEarly;
-
-    @WrapOperation(method = "renderFrame", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/device/GpuSurface;isAcquired()Z", ordinal = 0))
-    private boolean polydium$startWithEarlyImage(GpuSurface surface, Operation<Boolean> original) {
-        if (this.polydium$imageAcquiredEarly)
-            return false;
-
-        return original.call(surface);
-    }
+    private boolean polydium$deferredAcquireRequested;
 
     @ModifyExpressionValue(method = "renderFrame", at = @At(value = "FIELD", target = "Lnet/minecraft/client/Minecraft;windowSurfaceNeedsReconfiguring:Z", opcode = Opcodes.GETFIELD))
     private boolean polydium$deferAcquire(boolean needsReconfiguring) {
@@ -86,73 +73,59 @@ public abstract class MixinMinecraftPresentThread {
 
         boolean worker = FramePath.beginFrame(PresentThread.canDeferAcquire(this.windowSurface) && VulkanHooks.allowPresentThread());
 
-        this.polydium$frameAcquiredEarly = this.polydium$imageAcquiredEarly || this.polydium$earlyAcquireFailure != null;
-        this.polydium$acquireDeferred = !needsReconfiguring && worker && !this.polydium$frameAcquiredEarly;
+        this.polydium$deferredAcquireRequested = false;
+        this.polydium$acquireDeferred = !needsReconfiguring && worker && !this.polydium$hasEarlyAcquire();
 
         return needsReconfiguring;
     }
 
     @WrapOperation(method = "renderFrame", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/device/GpuSurface;isSuboptimal()Z"))
     private boolean polydium$skipDeferredSuboptimal(GpuSurface surface, Operation<Boolean> original) {
-        if (this.polydium$acquireDeferred || this.polydium$frameAcquiredEarly)
+        if (this.polydium$acquireDeferred || this.polydium$hasEarlyAcquire())
             return false;
 
         return original.call(surface);
     }
 
-    @WrapOperation(method = "renderFrame", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/device/GpuSurface;configure(Lcom/mojang/renderpearl/api/device/GpuSurface$Configuration;)V"))
-    private void polydium$dropEarlyBeforeConfigure(GpuSurface surface, GpuSurface.Configuration config, Operation<Void> original) {
-        this.polydium$dropEarlyAcquire(surface);
-        original.call(surface, config);
-    }
-
     @WrapOperation(method = "renderFrame", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/device/GpuSurface;acquireNextTexture()V"))
-    private void polydium$useEarlyAcquire(GpuSurface surface, Operation<Void> original) throws SurfaceException {
-        if (!this.polydium$frameAcquiredEarly) {
+    private void polydium$deferAcquireCall(GpuSurface surface, Operation<Void> original) {
+        if (this.polydium$acquireDeferred)
+            this.polydium$deferredAcquireRequested = true;
+        else
             original.call(surface);
-
-            return;
-        }
-
-        SurfaceException failure = this.polydium$earlyAcquireFailure;
-
-        this.polydium$frameAcquiredEarly = false;
-        this.polydium$imageAcquiredEarly = false;
-        this.polydium$earlyAcquireFailure = null;
-
-        if (failure != null)
-            throw failure;
     }
 
     //? if < 26.3 {
     /*@ModifyExpressionValue(method = "renderFrame", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/platform/Window;isMinimized()Z"))
     private boolean polydium$consumeEarlyWhenMinimized(boolean minimized) {
         // Minimizing after the early acquire would otherwise skip the acquire call that consumes its image
-        return minimized && !this.polydium$frameAcquiredEarly;
+        return minimized && !this.polydium$hasEarlyAcquire();
     }
     *///?}
 
     @ModifyExpressionValue(method = "renderFrame", at = @At(value = "FIELD", target = "Lnet/minecraft/client/Minecraft;surfaceIsInvalid:Z", opcode = Opcodes.GETFIELD))
-    private boolean polydium$skipDeferredAcquire(boolean invalid) {
+    private boolean polydium$releaseWhileHidden(boolean invalid) {
         //? if >= 26.3 {
-        boolean hidden = this.window.isIconified() && !this.polydium$frameAcquiredEarly;
+        boolean hidden = this.window.isIconified() && !this.polydium$hasEarlyAcquire();
         if (hidden && Platform.get() == Platform.WINDOWS && this.window.isExclusiveFullscreen())
-        //?} else {
-        /*boolean hidden = this.window.isMinimized() && !this.polydium$frameAcquiredEarly;
-        if (hidden && Platform.get() == Platform.WINDOWS && GLFW.glfwGetWindowMonitor(this.window.handle()) != 0L)
-        *///?}
             ((PresentThread.SwapchainRelease) this.windowSurface).polydium$releaseSwapchain();
-        //? if >= 26.3 {
         if (hidden)
             return true;
-        //?}
-        return invalid || this.polydium$acquireDeferred;
+        //?} else {
+        /*boolean hidden = this.window.isMinimized() && !this.polydium$hasEarlyAcquire();
+        if (hidden && Platform.get() == Platform.WINDOWS && GLFW.glfwGetWindowMonitor(this.window.handle()) != 0L) {
+            ((PresentThread.SwapchainRelease) this.windowSurface).polydium$releaseSwapchain();
+            this.surfaceIsInvalid = true;
+            return true;
+        }
+        *///?}
+        return invalid;
     }
 
     @WrapOperation(method = "renderFrame", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/device/GpuSurface;isAcquired()Z", ordinal = 1))
     private boolean polydium$acquireBeforeBlit(GpuSurface surface, Operation<Boolean> original) {
-        if (this.polydium$acquireDeferred) {
-            this.polydium$acquireDeferred = false;
+        if (this.polydium$deferredAcquireRequested) {
+            this.polydium$deferredAcquireRequested = false;
             this.polydium$configureAndAcquire();
         }
 
@@ -196,8 +169,8 @@ public abstract class MixinMinecraftPresentThread {
 
     @Inject(method = "renderFrame", at = @At("TAIL"))
     private void polydium$acquireNextEarly(boolean advanceGameTime, CallbackInfo ci) {
-        if (this.polydium$frameAcquiredEarly)
-            throw new IllegalStateException("The screen image acquired early was not used by its frame");
+        if (this.polydium$hasEarlyAcquire())
+            return;
 
         if (!PolydiumToggles.earlyAcquire || !this.polydium$presentThread || !FramePath.nextFrameAcquiresEarly(PresentThread.canDeferAcquire(this.windowSurface)))
             return;
@@ -212,34 +185,18 @@ public abstract class MixinMinecraftPresentThread {
             return;
         *///?}
 
-        try {
-            this.windowSurface.acquireNextTexture();
-            this.polydium$imageAcquiredEarly = true;
-        } catch (SurfaceException exception) {
-            this.polydium$earlyAcquireFailure = exception;
-        }
-    }
-
-    @WrapOperation(method = "close", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/device/GpuSurface;close()V"))
-    private void polydium$dropEarlyBeforeClose(GpuSurface surface, Operation<Void> original) {
-        this.polydium$dropEarlyAcquire(surface);
-        original.call(surface);
+        ((PresentThread.EarlyAcquire) this.windowSurface).polydium$acquireEarly();
     }
 
     @Unique
-    private void polydium$dropEarlyAcquire(GpuSurface surface) {
-        if (this.polydium$imageAcquiredEarly)
-            ((PresentThread.Discard) surface).polydium$discardAcquired();
-
-        this.polydium$imageAcquiredEarly = false;
-        this.polydium$earlyAcquireFailure = null;
-        this.polydium$frameAcquiredEarly = false;
+    private boolean polydium$hasEarlyAcquire() {
+        return ((PresentThread.EarlyAcquire) this.windowSurface).polydium$hasEarlyAcquire();
     }
 
     @Unique
     private void polydium$configureAndAcquire() {
         //? if >= 26.3 {
-        if ((this.windowSurfaceNeedsReconfiguring || this.windowSurface.isSuboptimal() && !this.surfaceIsInvalid) && !this.window.isIconified()) {
+        if ((this.windowSurfaceNeedsReconfiguring || (this.windowSurface.isSuboptimal() && !this.surfaceIsInvalid)) && !this.window.isIconified()) {
             Window.FramebufferSize framebufferSize = this.window.queryFramebufferSize();
             GpuSurface.PresentMode presentMode = GpuSurface.PresentMode.getSupportedVsyncMode(this.windowSurface.supportedPresentModes(), this.options.enableVsync().get());
             GpuSurface.Configuration config = new GpuSurface.Configuration(framebufferSize.width(), framebufferSize.height(), presentMode);
@@ -257,7 +214,7 @@ public abstract class MixinMinecraftPresentThread {
         if (this.surfaceIsInvalid || this.window.isIconified())
             return;
         //?} else {
-        /*if (this.windowSurfaceNeedsReconfiguring || this.windowSurface.isSuboptimal() && !this.surfaceIsInvalid) {
+        /*if (this.windowSurfaceNeedsReconfiguring || (this.windowSurface.isSuboptimal() && !this.surfaceIsInvalid)) {
             int[] width = new int[1];
             int[] height = new int[1];
 

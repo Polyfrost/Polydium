@@ -40,7 +40,9 @@ class ParticleExtractJobTest {
         fun extractedOnce() = (0 until chunks).all { extracted.get(it) == 1 }
     }
 
-    /** Runs each task on a new thread that only starts after [delayMs], like a pool thread that hasn't woken yet. */
+    /**
+     * Runs each task on a new thread that only starts after [delayMs], like a pool thread that hasn't woken yet.
+     */
     private class Late(private val delayMs: Long) : Executor {
         val threads = mutableListOf<Thread>()
         override fun execute(command: Runnable) {
