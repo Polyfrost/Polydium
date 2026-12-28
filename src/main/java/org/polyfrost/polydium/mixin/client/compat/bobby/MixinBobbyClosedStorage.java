@@ -14,9 +14,8 @@ public abstract class MixinBobbyClosedStorage {
     private void polydium$dropCancelledJob(Runnable job, Operation<Void> original) {
         try {
             original.call(job);
-        } catch (CancellationException ignored) {
-        } catch (CompletionException e) {
-            if (!(e.getCause() instanceof CancellationException))
+        } catch (CancellationException | CompletionException e) {
+            if (!(e instanceof CancellationException) && !(e.getCause() instanceof CancellationException))
                 throw e;
         }
     }
