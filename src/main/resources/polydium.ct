@@ -113,6 +113,8 @@ accessible field net/minecraft/client/renderer/rendertype/RenderSetup pipelinePr
 accessible field net/minecraft/tags/TagNetworkSerialization$NetworkPayload tags Ljava/util/Map;
 accessible method net/minecraft/tags/TagNetworkSerialization$NetworkPayload <init> (Ljava/util/Map;)V
 accessible class net/minecraft/client/renderer/rendertype/RenderSetup$TextureBinding
+accessible field net/minecraft/client/model/geom/ModelPart children Ljava/util/Map;
+accessible field net/minecraft/client/model/geom/ModelPart cubes Ljava/util/List;
 accessible field net/minecraft/client/particle/ParticleGroup engine Lnet/minecraft/client/particle/ParticleEngine;
 accessible field net/minecraft/client/particle/ParticleGroup particles Ljava/util/Queue;
 accessible field net/minecraft/client/renderer/item/ItemStackRenderState$LayerRenderState extents Ljava/util/function/Supplier;
@@ -134,6 +136,10 @@ mutable field net/minecraft/client/particle/ParticleGroup particles Ljava/util/Q
 #accessible field net/minecraft/client/renderer/gizmos/DrawableGizmoPrimitives$Line end Lnet/minecraft/world/phys/Vec3;
 #accessible field net/minecraft/client/renderer/gizmos/DrawableGizmoPrimitives$Line start Lnet/minecraft/world/phys/Vec3;
 #accessible field net/minecraft/client/renderer/gizmos/DrawableGizmoPrimitives$Line width F
+#accessible field net/minecraft/client/renderer/rendertype/RenderSetup layeringTransform Lnet/minecraft/client/renderer/rendertype/LayeringTransform;
+#accessible field net/minecraft/client/renderer/rendertype/RenderSetup outputTarget Lnet/minecraft/client/renderer/rendertype/OutputTarget;
+#accessible field net/minecraft/client/renderer/rendertype/RenderSetup textureTransform Lnet/minecraft/client/renderer/rendertype/TextureTransform;
+#accessible field net/minecraft/client/renderer/rendertype/RenderType state Lnet/minecraft/client/renderer/rendertype/RenderSetup;
 #accessible method net/minecraft/client/renderer/rendertype/RenderType create (Ljava/lang/String;Lnet/minecraft/client/renderer/rendertype/RenderSetup;)Lnet/minecraft/client/renderer/rendertype/RenderType;
 #?}
 #? if >= 1.21.11 && < 26.3 {
@@ -164,8 +170,6 @@ mutable field net/minecraft/client/renderer/entity/state/ItemFrameRenderState fr
 accessible class net/minecraft/client/renderer/feature/FeatureRenderDispatcher$PreparedGroup
 accessible class net/minecraft/client/renderer/feature/RenderTypeFeatureRenderer$Group
 accessible field net/minecraft/client/Minecraft profileFuture Ljava/util/concurrent/CompletableFuture;
-accessible field net/minecraft/client/model/geom/ModelPart children Ljava/util/Map;
-accessible field net/minecraft/client/model/geom/ModelPart cubes Ljava/util/List;
 accessible field net/minecraft/client/renderer/MappableRingBuffer current I
 accessible field net/minecraft/client/renderer/StagedVertexBuffer draws Ljava/util/List;
 accessible field net/minecraft/client/renderer/StagedVertexBuffer lastBuildingDraw Lnet/minecraft/client/renderer/StagedVertexBuffer$Draw;
@@ -232,12 +236,17 @@ inject-interface net/minecraft/world/level/chunk/PalettedContainer org/polyfrost
 #? if >= 1.21.11 {
 inject-interface com/mojang/blaze3d/vertex/VertexFormat org/polyfrost/polydium/client/perf/BufferBuilderElements
 inject-interface net/minecraft/client/gui/Font org/polyfrost/polydium/client/perf/PreparedTextCacheAccess
+inject-interface net/minecraft/client/model/Model org/polyfrost/polydium/client/perf/ModelInstancingModelCache
 inject-interface net/minecraft/client/renderer/ShaderManager$Configs org/polyfrost/polydium/client/perf/ShaderIncludesDigest
+inject-interface net/minecraft/client/renderer/rendertype/RenderType org/polyfrost/polydium/client/perf/ModelInstancingTypeCache
 inject-interface net/minecraft/client/renderer/texture/SpriteContents$AnimationState org/polyfrost/polydium/client/perf/FreezableSprite
 inject-interface net/minecraft/client/renderer/texture/SpriteContents$AnimationState org/polyfrost/polydium/client/perf/InterpolatedSprite
 inject-interface net/minecraft/world/entity/Display$TextDisplay org/polyfrost/polydium/compat/TierTaggerNametagHolder
 inject-interface net/minecraft/world/entity/Entity org/polyfrost/polydium/client/perf/EntityStateHolder
 inject-interface net/minecraft/world/level/block/entity/BlockEntity org/polyfrost/polydium/client/perf/BlockEntityCullBox
+#?}
+#? if >= 1.21.11 && < 26.2 {
+#inject-interface net/minecraft/client/renderer/SubmitNodeStorage$ModelSubmit org/polyfrost/polydium/client/perf/ModelInstancingLayer
 #?}
 #? if >= 1.21.11 && < 26.3 {
 #inject-interface net/minecraft/client/renderer/item/ItemStackRenderState$LayerRenderState org/polyfrost/polydium/client/perf/SharedItemQuads
@@ -251,7 +260,6 @@ inject-interface net/minecraft/client/renderer/ProjectionMatrixBuffer org/polyfr
 #? if >= 26.2 {
 inject-interface com/mojang/renderpearl/backend/vulkan/VulkanGpuBuffer$Direct org/polyfrost/polydium/client/perf/VulkanBufferMapping
 inject-interface com/mojang/renderpearl/backend/vulkan/VulkanQueue$Submission org/polyfrost/polydium/client/perf/VulkanFrontSubmission
-inject-interface net/minecraft/client/model/Model org/polyfrost/polydium/client/perf/ModelInstancingModelCache
 inject-interface net/minecraft/client/renderer/StagedVertexBuffer org/polyfrost/polydium/client/perf/VertexCopyOwner
 inject-interface net/minecraft/client/renderer/StagedVertexBuffer$Draw org/polyfrost/polydium/client/perf/InstancedDraw
 inject-interface net/minecraft/client/renderer/StagedVertexBuffer$Draw org/polyfrost/polydium/client/perf/OutlineScissorDraw
@@ -259,7 +267,6 @@ inject-interface net/minecraft/client/renderer/feature/ModelFeatureRenderer$Subm
 inject-interface net/minecraft/client/renderer/feature/RenderTypeFeatureRenderer org/polyfrost/polydium/client/perf/ModelInstancingRenderer
 inject-interface net/minecraft/client/renderer/feature/RenderTypeFeatureRenderer$Group org/polyfrost/polydium/client/perf/OutlineScissorDrawGroup
 inject-interface net/minecraft/client/renderer/rendertype/PreparedRenderType org/polyfrost/polydium/client/perf/OutlineScissorModelView
-inject-interface net/minecraft/client/renderer/rendertype/RenderType org/polyfrost/polydium/client/perf/ModelInstancingTypeCache
 #?}
 #? if >= 26.2 && < 26.4 {
 #inject-interface com/mojang/renderpearl/backend/vulkan/VulkanCommandEncoder org/polyfrost/polydium/client/perf/VulkanLegacyEncoder

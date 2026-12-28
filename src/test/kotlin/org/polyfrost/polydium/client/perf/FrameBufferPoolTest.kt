@@ -1,6 +1,6 @@
 package org.polyfrost.polydium.client.perf
 
-//? if >= 26.2 {
+//? if >= 1.21.11 {
 import com.mojang.renderpearl.api.commands.GpuFence
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotSame

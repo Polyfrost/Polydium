@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Improved performance with many players on Minecraft 1.21.11 and newer, most of all with 3D Skin Layers installed: their models and 3D skin layers now stay on the GPU like those of mobs, unless the skin has see-through pixels
+- Improved performance with many mobs on Minecraft 1.21.11 and 26.1 the way 1.5.1 did for 26.2 and newer: their models now stay on the GPU
+
 ### Fixed
 
 - Fixed rain fog flickering between full fog and no fog when the game runs at very low FPS on Minecraft 1.21.11 and newer (MC-298558)

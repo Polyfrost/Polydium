@@ -1,9 +1,12 @@
 package org.polyfrost.polydium.client.perf
 
-//? if >= 26.2 {
+//? if >= 1.21.11 {
 import com.mojang.blaze3d.systems.RenderSystem
 import com.mojang.renderpearl.api.buffers.GpuBuffer
+//? if >= 26.2 {
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology
+//?} else
+//import com.mojang.blaze3d.vertex.VertexFormat.Mode as PrimitiveTopology
 import java.nio.ByteBuffer
 import net.minecraft.client.model.geom.ModelPart
 import org.joml.Math
@@ -12,11 +15,15 @@ import org.lwjgl.system.MemoryUtil
 
 // One model's unposed vertices, and its parts as a flat list in drawing order. Parts with cubes own a slot, the index
 // their vertices carry; writeMatrices fills one matrix per slot from the parts' current pose.
-class InstancedModel private constructor(nodes: List<Node>) {
+class InstancedModel private constructor(nodes: List<Node>, private val source: PartMesh?) {
     private val parts: Array<ModelPart> = Array(nodes.size) { nodes[it].part }
     private val cubes: Array<List<ModelPart.Cube>> = Array(nodes.size) { nodes[it].part.cubes }
     private val children: Array<Map<String, ModelPart>> = Array(nodes.size) { nodes[it].part.children }
     private val cubeCounts = IntArray(nodes.size) { this.cubes[it].size }
+
+    // Drawn in place of the part's cubes
+    private val meshes: Array<Any?> = Array(nodes.size) { nodes[it].mesh }
+    private val polygons: Array<FloatArray?> = Array(nodes.size) { nodes[it].polygons }
     private val childCounts = IntArray(nodes.size) { this.children[it].size }
     private val parents = IntArray(nodes.size) { nodes[it].parent * FLOATS }
 
@@ -27,13 +34,19 @@ class InstancedModel private constructor(nodes: List<Node>) {
     private val slots = this.cubeCounts.runningFold(0) { slot, count -> if (count > 0) slot + 1 else slot }.toIntArray()
     private val world = FloatArray(nodes.size * FLOATS)
     private val slotCount = this.slots.last()
-    private val vertexCount = this.cubes.sumOf { cubes -> cubes.sumOf { it.polygons.size * 4 } }
+    private val vertexCount = nodes.sumOf { node ->
+        node.polygons?.let { it.size / SkinLayerMeshes.QUAD_FLOATS * 4 } ?: node.part.cubes.sumOf { it.polygons.size * 4 }
+    }
 
     @JvmField internal var vertexBuffer: GpuBuffer? = null
 
     @JvmField internal var lastSeen = 0L
 
     private class Node(@JvmField val part: ModelPart, @JvmField val parent: Int) {
+        @JvmField var mesh: Any? = null
+
+        @JvmField var polygons: FloatArray? = null
+
         @JvmField var end = 0
     }
 
@@ -53,8 +66,44 @@ class InstancedModel private constructor(nodes: List<Node>) {
         return true
     }
 
+    // Whether these are the parts of that model, with the meshes they hold now
+    internal fun matches(base: InstancedModel, mesh: (ModelPart) -> Any?): Boolean {
+        if (this.parts.size != base.parts.size) {
+            return false
+        }
+        for (i in this.parts.indices) {
+            if (this.parts[i] !== base.parts[i] || this.meshes[i] !== mesh(this.parts[i])) {
+                return false
+            }
+        }
+        return true
+    }
+
+    internal fun firstMesh(mesh: (ModelPart) -> Any?): Any? = this.parts.firstNotNullOfOrNull(mesh)
+
+    // The same parts with those meshes, or null if one of them has to draw itself
+    internal fun withMeshes(source: PartMesh, mesh: (ModelPart) -> Any?): InstancedModel? {
+        val nodes = ArrayList<Node>()
+        collect(this.parts[0], 0, nodes)
+        for (node in nodes) {
+            val held = mesh(node.part) ?: continue
+            // Without cubes the part has no slot
+            if (node.part.cubes.isEmpty() || node.part.children.isNotEmpty()) {
+                return null
+            }
+            node.mesh = held
+            node.polygons = source.polygons(held) ?: return null
+        }
+        return InstancedModel(nodes, source)
+    }
+
     fun writeVertices(out: ByteBuffer) {
         for (i in this.parts.indices) {
+            val quads = this.polygons[i]
+            if (quads != null) {
+                writeMesh(out, quads, this.slots[i])
+                continue
+            }
             for (cube in this.cubes[i]) {
                 for (polygon in cube.polygons) {
                     for (vertex in polygon.vertices()) {
@@ -220,7 +269,18 @@ class InstancedModel private constructor(nodes: List<Node>) {
 
             if (this.cubeCounts[i] > 0) {
                 val out = address + this.slots[i].toLong() * MATRIX_BYTES
-                if (part.skipDraw) {
+                val mesh = this.meshes[i]
+                if (mesh != null) {
+                    // skipDraw is about the cubes
+                    val local = checkNotNull(this.source).transform(part, mesh)
+                    if (local == null) {
+                        MemoryUtil.memSet(out, 0, MATRIX_BYTES.toLong())
+                    } else {
+                        putRow(out, p00, p10, p20, p30, local)
+                        putRow(out + 16L, p01, p11, p21, p31, local)
+                        putRow(out + 32L, p02, p12, p22, p32, local)
+                    }
+                } else if (part.skipDraw) {
                     MemoryUtil.memSet(out, 0, MATRIX_BYTES.toLong())
                 } else {
                     MemoryUtil.memPutFloat(out, p00)
@@ -298,7 +358,27 @@ class InstancedModel private constructor(nodes: List<Node>) {
         fun of(root: ModelPart): InstancedModel {
             val nodes = ArrayList<Node>()
             collect(root, 0, nodes)
-            return InstancedModel(nodes)
+            return InstancedModel(nodes, null)
+        }
+
+        // One row of the part's matrix times the mesh's own
+        private fun putRow(out: Long, x: Float, y: Float, z: Float, w: Float, local: Matrix4fc) {
+            MemoryUtil.memPutFloat(out, x * local.m00() + y * local.m01() + z * local.m02())
+            MemoryUtil.memPutFloat(out + 4L, x * local.m10() + y * local.m11() + z * local.m12())
+            MemoryUtil.memPutFloat(out + 8L, x * local.m20() + y * local.m21() + z * local.m22())
+            MemoryUtil.memPutFloat(out + 12L, x * local.m30() + y * local.m31() + z * local.m32() + w)
+        }
+
+        private fun writeMesh(out: ByteBuffer, quads: FloatArray, slot: Int) {
+            for (quad in quads.indices step SkinLayerMeshes.QUAD_FLOATS) {
+                for (vertex in quad + 3 until quad + SkinLayerMeshes.QUAD_FLOATS step 5) {
+                    for (i in vertex until vertex + 5) {
+                        out.putFloat(quads[i])
+                    }
+                    out.put(snorm(quads[quad])).put(snorm(quads[quad + 1])).put(snorm(quads[quad + 2])).put(0.toByte())
+                    out.putInt(slot)
+                }
+            }
         }
 
         private fun collect(part: ModelPart, parent: Int, nodes: MutableList<Node>) {

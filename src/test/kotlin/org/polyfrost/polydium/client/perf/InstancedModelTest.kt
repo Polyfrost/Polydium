@@ -1,18 +1,25 @@
 package org.polyfrost.polydium.client.perf
 
-//? if >= 26.2 {
+//? if >= 1.21.11 {
 import com.mojang.blaze3d.vertex.BufferBuilder
 import com.mojang.blaze3d.vertex.ByteBufferBuilder
 import com.mojang.blaze3d.vertex.DefaultVertexFormat
 import com.mojang.blaze3d.vertex.PoseStack
+//? if < 26.2
+//import com.mojang.blaze3d.vertex.VertexFormatElement
 import com.mojang.math.Axis
+//? if >= 26.2 {
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology
+//?} else
+//import com.mojang.blaze3d.vertex.VertexFormat.Mode as PrimitiveTopology
 import net.minecraft.SharedConstants
 import net.minecraft.client.model.geom.LayerDefinitions
 import net.minecraft.client.model.geom.ModelLayers
 import net.minecraft.client.model.geom.ModelPart
 import net.minecraft.core.Direction
 import net.minecraft.server.Bootstrap
+import org.joml.Matrix4f
+import org.joml.Vector3f
 import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -48,19 +55,21 @@ class InstancedModelTest {
 
     private val roots by lazy { LayerDefinitions.createRoots() }
 
+    private val ENTITY = DefaultVertexFormat./*? if >= 26.1 {*/ENTITY/*?} else {*//*NEW_ENTITY*//*?}*/
+
     private fun children(part: ModelPart) = part.children
     private fun cubes(part: ModelPart) = part.cubes
 
     private fun flatten(part: ModelPart): List<ModelPart> = listOf(part) + children(part).values.flatMap { flatten(it) }
 
     private fun vanilla(root: ModelPart, pose: PoseStack): List<Vertex> = ByteBufferBuilder(1 shl 16).use { bytes ->
-        val builder = BufferBuilder(bytes, PrimitiveTopology.QUADS, DefaultVertexFormat.ENTITY)
+        val builder = BufferBuilder(bytes, PrimitiveTopology.QUADS, ENTITY)
         root.render(pose, builder, LIGHT, OVERLAY, COLOR)
         val mesh = builder.build() ?: return listOf()
         mesh.use {
             val data = it.vertexBuffer().order(ByteOrder.nativeOrder())
-            val size = DefaultVertexFormat.ENTITY.vertexSize
-            val normal = DefaultVertexFormat.ENTITY.getElement("Normal")!!.offset()
+            val size = ENTITY.vertexSize
+            val normal = ENTITY./*? if >= 26.2 {*/getElement("Normal")!!.offset()/*?} else {*//*getOffset(VertexFormatElement.NORMAL)*//*?}*/
             List(data.remaining() / size) { i ->
                 val at = i * size
                 assertEquals(COLOR, Integer.rotateRight(Integer.reverseBytes(data.getInt(at + 12)), 8))
@@ -235,6 +244,70 @@ class InstancedModelTest {
     fun `cubes of other classes are refused wherever they are`() {
         val cube = object : ModelPart.Cube(0, 0, 0F, 0F, 0F, 1F, 1F, 1F, 0F, 0F, 0F, false, 64F, 64F, EnumSet.allOf(Direction::class.java)) {}
         assertEquals("custom model cube", InstancedModel.unsupported(ModelPart(listOf(), mapOf("child" to ModelPart(listOf(cube), mapOf())))))
+    }
+
+    // Two quads, at a scale and offset of their own
+    private class Voxels : PartMesh {
+        val quads = FloatArray(SkinLayerMeshes.QUAD_FLOATS * 2) { if (it % SkinLayerMeshes.QUAD_FLOATS == 1) 1F else if (it % SkinLayerMeshes.QUAD_FLOATS < 3) 0F else (it * 7 % 11) / 16F }
+        var visible = true
+        val pose = PoseStack().apply {
+            scale(1.15F, 1.035F, 1.15F)
+            translate(0.06F, -0.2F, 0F)
+        }
+
+        override fun polygons(mesh: Any) = quads
+
+        override fun transform(part: ModelPart, mesh: Any) = if (visible) pose.last().pose() else null
+    }
+
+    @Test
+    fun `a mesh is drawn where the part it replaces would be, even if its cubes are skipped`() {
+        val root = roots.getValue(ModelLayers.PLAYER).bakeRoot()
+        animate(root, Random(3))
+        val hat = root.getChild("head").getChild("hat")
+        val base = InstancedModel.of(root)
+        val voxels = Voxels()
+        val held: (ModelPart) -> Any? = { if (it === hat) voxels else null }
+        val model = checkNotNull(base.withMeshes(voxels, held))
+        assertEquals(base.slotCount(), model.slotCount())
+        assertEquals(base.vertexCount() - 24 + 8, model.vertexCount())
+        assertTrue(model.matches(base, held))
+        assertFalse(model.matches(base) { null })
+        assertFalse(model.matches(InstancedModel.of(roots.getValue(ModelLayers.PLAYER).bakeRoot()), held))
+
+        val pose = mobPose()
+        root.translateAndRotate(pose)
+        root.getChild("head").translateAndRotate(pose)
+        hat.translateAndRotate(pose)
+        val matrix = Matrix4f(pose.last().pose()).mul(voxels.pose.last().pose())
+        val expected = List(8) { i ->
+            val at = i / 4 * SkinLayerMeshes.QUAD_FLOATS + 3 + i % 4 * 5
+            matrix.transformPosition(Vector3f(voxels.quads[at], voxels.quads[at + 1], voxels.quads[at + 2]))
+        }
+        hat.skipDraw = true
+        val drawn = instanced(model, mobPose())
+        for (point in expected) {
+            assertTrue(drawn.any { abs(it.position[0] - point.x) < 4e-5F && abs(it.position[1] - point.y) < 4e-5F && abs(it.position[2] - point.z) < 4e-5F }, "$point")
+        }
+        voxels.visible = false
+        assertEquals(drawn.size - 8, instanced(model, mobPose()).size)
+        voxels.visible = true
+        hat.visible = false
+        assertEquals(drawn.size - 8, instanced(model, mobPose()).size)
+    }
+
+    @Test
+    fun `a mesh that has to draw itself, or on a part with children, is refused`() {
+        val root = roots.getValue(ModelLayers.PLAYER).bakeRoot()
+        val model = InstancedModel.of(root)
+        val own = object : PartMesh {
+            override fun polygons(mesh: Any): FloatArray? = null
+            override fun transform(part: ModelPart, mesh: Any) = throw AssertionError()
+        }
+        val hat = root.getChild("head").getChild("hat")
+        assertNull(model.withMeshes(own) { if (it === hat) own else null })
+        val voxels = Voxels()
+        assertNull(model.withMeshes(voxels) { if (it === root.getChild("head")) voxels else null })
     }
 }
 //?}

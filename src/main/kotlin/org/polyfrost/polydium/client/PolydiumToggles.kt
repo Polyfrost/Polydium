@@ -108,8 +108,8 @@ object PolydiumToggles {
     @Switch(title = "Direct Model Part Rendering", description = "Renders an entity model's child parts directly instead of through each part's full render call.")
     @JvmField var modelFastChildren = true
 
-    //? if >= 26.2
-    @Switch(title = "Mob Model Instancing", description = "Keeps mob models on the GPU and sends one small matrix per body part each frame instead of every vertex. Mobs with translucent, glinting or custom layers are drawn as before.")
+    //? if >= 1.21.11
+    @Switch(title = "Mob Model Instancing", description = "Keeps mob models on the GPU and sends one small matrix per body part each frame instead of every vertex. Also covers players and their 3D Skin Layers. Mobs with translucent, glinting or custom layers, and skins with see-through pixels, are drawn as before.")
     @JvmField var modelInstancing = true
 
     @Switch(title = "Synced Data Copies", description = "Reads entity flags, custom names and display view ranges from plain copies instead of the synced entity data table.")

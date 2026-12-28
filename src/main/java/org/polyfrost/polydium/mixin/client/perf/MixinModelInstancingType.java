@@ -1,6 +1,6 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
-//? if >= 26.2 {
+//? if >= 1.21.11 {
 import net.minecraft.client.renderer.rendertype.RenderType;
 import org.jspecify.annotations.Nullable;
 import org.polyfrost.polydium.client.perf.ModelInstancing;
@@ -21,6 +21,19 @@ public abstract class MixinModelInstancingType implements ModelInstancingTypeCac
     @Override
     public void polydium$setInstancedType(ModelInstancing.Type type) {
         this.polydium$instancing = type;
+    }
+
+    @Unique
+    private ModelInstancing.@Nullable OpaqueType polydium$opaque;
+
+    @Override
+    public ModelInstancing.@Nullable OpaqueType polydium$opaqueType() {
+        return this.polydium$opaque;
+    }
+
+    @Override
+    public void polydium$setOpaqueType(ModelInstancing.OpaqueType type) {
+        this.polydium$opaque = type;
     }
 }
 //?}

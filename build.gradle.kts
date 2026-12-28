@@ -116,7 +116,9 @@ if (iris == null) {
 }
 
 if (sc.current.parsed < "1.21.8") sourceSets.main { resources.exclude("assets/polydium/shaders/core/gui_item_glint*") }
-if (sc.current.parsed < "26.2") sourceSets.main { resources.exclude("assets/polydium/shaders/core/entity_instanced*") }
+if (sc.current.parsed < "1.21.11") sourceSets.main { resources.exclude("assets/polydium/shaders/core/entity_instanced*") }
+if (sc.current.parsed < "26.2") sourceSets.main { resources.exclude("assets/polydium/shaders/core/entity_instanced.vsh", "assets/polydium/shaders/core/entity_instanced_legacy.vsh") }
+else sourceSets.main { resources.exclude("assets/polydium/shaders/core/entity_instanced_blocks.vsh") }
 
 if (sc.current.parsed < "26.1") sourceSets.main { resources.exclude("assets/polydium/shaders/core/melinoe_*", "assets/polydium/shaders/include/melinoe_*") }
 

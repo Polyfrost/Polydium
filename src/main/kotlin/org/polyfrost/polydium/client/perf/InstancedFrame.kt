@@ -1,6 +1,6 @@
 package org.polyfrost.polydium.client.perf
 
-//? if >= 26.2 {
+//? if >= 1.21.11 {
 import com.mojang.blaze3d.pipeline.RenderPipeline
 import com.mojang.renderpearl.api.buffers.GpuBuffer
 import java.nio.ByteBuffer
@@ -9,7 +9,7 @@ import java.util.function.IntFunction
 import org.joml.Matrix4fc
 import org.lwjgl.system.MemoryUtil
 
-// On StagedVertexBuffer.Draw
+// On StagedVertexBuffer.Draw, or a ModelInstancing.Type before 26.2
 interface InstancedDraw {
     fun `polydium$instanced`(): InstancedFrame.Batch? {
         throw UnsupportedOperationException()
@@ -47,6 +47,17 @@ class InstancedFrame {
             this.instances[at + 2] = light
             this.instances[at + 3] = firstPart
         }
+
+        //? if < 26.2 {
+        /*internal fun instanceBytes(): Int = 16 + checkNotNull(this.model).slotCount() * InstancedModel.MATRIX_BYTES
+
+        internal fun perBlock(): Int = (InstancedPipelines.BLOCK_BYTES - 16) / this.instanceBytes()
+
+        internal fun blocks(): Int = (this.count + this.perBlock() - 1) / this.perBlock()
+
+        // Only a full block is followed by another of the same batch
+        internal fun blockStride(alignment: Int): Int = (16 + minOf(this.count, this.perBlock()) * this.instanceBytes() + alignment - 1) / alignment * alignment
+        *///?}
     }
 
     private val batches = ArrayList<Batch>()
@@ -101,6 +112,7 @@ class InstancedFrame {
         return this.batches[this.batchCount++]
     }
 
+    //? if >= 26.2 {
     // Outside render passes only
     internal fun upload(buffers: IntFunction<GpuBuffer>, writer: BiConsumer<GpuBuffer, ByteBuffer>) {
         val packed = this.packInstances()
@@ -131,6 +143,51 @@ class InstancedFrame {
         }
         return instances.flip()
     }
+    //?} else {
+    /*// Outside render passes only
+    internal fun upload(alignment: Int, buffers: IntFunction<GpuBuffer>, writer: BiConsumer<GpuBuffer, ByteBuffer>) {
+        val packed = this.packBlocks(alignment)
+        val buffer = buffers.apply(bufferSize(packed.remaining()))
+        this.instanceBuffer = buffer
+        writer.accept(buffer, packed)
+    }
+
+    // Per draw a block: the number of vectors per mob, then for each its colour, overlay and light, and its matrices.
+    // Blocks follow each other closely, but each is bound at full size, hence the unused end.
+    internal fun packBlocks(alignment: Int): ByteBuffer {
+        var bytes = InstancedPipelines.BLOCK_BYTES
+        for (i in 0 until this.batchCount) {
+            bytes += this.batches[i].let { it.blocks() * it.blockStride(alignment) }
+        }
+        var instances = open(this.instances)
+        if (bytes > instances.capacity()) {
+            instances = MemoryUtil.memRealloc(instances, bufferSize(bytes))
+            this.instances = instances
+        }
+        val from = MemoryUtil.memAddress0(open(this.matrices))
+        val to = MemoryUtil.memAddress0(instances)
+        var at = 0
+        for (i in 0 until this.batchCount) {
+            val batch = this.batches[i]
+            val stride = batch.instanceBytes()
+            batch.firstByte = at
+            for (n in 0 until batch.count) {
+                val block = to + at + n / batch.perBlock() * batch.blockStride(alignment)
+                if (n % batch.perBlock() == 0) {
+                    MemoryUtil.memPutInt(block, stride / 16)
+                }
+                val out = block + 16 + n % batch.perBlock() * stride
+                val row = n * INSTANCE_INTS
+                MemoryUtil.memPutInt(out, batch.instances[row])
+                MemoryUtil.memPutInt(out + 4L, batch.instances[row + 1])
+                MemoryUtil.memPutInt(out + 8L, batch.instances[row + 2])
+                MemoryUtil.memCopy(from + batch.instances[row + 3].toLong() * InstancedModel.MATRIX_BYTES, out + 16L, stride - 16L)
+            }
+            at += batch.blocks() * batch.blockStride(alignment)
+        }
+        return instances.clear().limit(bytes)
+    }
+    *///?}
 
     fun clear() {
         for (i in 0 until this.batchCount) {
