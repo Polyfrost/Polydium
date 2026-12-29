@@ -169,7 +169,7 @@ final class Host {
      */
     static boolean await(long submitIndex, long nanos) {
         // interrupts an open pass, within which nothing can be submitted
-        if (nanos > 0 && submitIndex == submitIndex()) ENCODER.commandBufferForGl();
+        if (nanos != 0 && submitIndex == submitIndex()) ENCODER.commandBufferForGl();
         return ENCODER.awaitSubmitCompletion(submitIndex, nanos);
     }
 
