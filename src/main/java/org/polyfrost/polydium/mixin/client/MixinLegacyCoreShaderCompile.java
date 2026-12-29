@@ -60,7 +60,7 @@ public abstract class MixinLegacyCoreShaderCompile {
             Supplier<CompiledRenderPipeline> result = LegacyCoreShaders.retry(pipeline.getLocation(), pipeline, source, () -> {
                 if (error != null) throw error instanceof RuntimeException e ? e : new CompletionException(error);
                 return pending.finishCompile();
-            }, src -> original.call(pipeline, src, executor).join().finishCompile());
+            }, src -> original.call(pipeline, src, (Executor) Runnable::run).join().finishCompile());
             return result::get;
         });
     }

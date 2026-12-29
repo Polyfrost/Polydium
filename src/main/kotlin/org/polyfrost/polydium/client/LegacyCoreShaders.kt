@@ -37,6 +37,7 @@ object LegacyCoreShaders {
     private val LOGGER = LoggerFactory.getLogger("Polydium")
     private val RELOADING = ThreadLocal<Map<Identifier, Resource>?>()
     private val FALLBACKS: MutableMap<ShaderSource, Fallback> = MapMaker().weakKeys().makeMap()
+    private val CLOSED: MutableMap<ResourceManager, Boolean> = MapMaker().weakKeys().makeMap()
 
     private class Fallback(private var manager: ResourceManager?, private val loader: Supplier<ShaderManager.Configs>) {
         val packs = TreeSet<String>()
@@ -76,10 +77,14 @@ object LegacyCoreShaders {
     @JvmStatic fun files(files: Map<Identifier, Resource>): Map<Identifier, Resource> = RELOADING.get() ?: files
 
     @JvmStatic fun attach(configs: ShaderManager.Configs, manager: ResourceManager, loader: Supplier<ShaderManager.Configs>) {
-        if (!isLoadingFallback()) FALLBACKS[configs] = Fallback(manager, loader)
+        if (isLoadingFallback()) return
+        val fallback = Fallback(manager, loader)
+        FALLBACKS[configs] = fallback
+        if (CLOSED.containsKey(manager)) fallback.packsClosed(manager)
     }
 
     @JvmStatic fun packsClosed(manager: ResourceManager) {
+        CLOSED[manager] = true
         FALLBACKS.values.forEach { it.packsClosed(manager) }
     }
 

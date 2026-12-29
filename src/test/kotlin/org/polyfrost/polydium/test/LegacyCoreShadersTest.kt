@@ -98,16 +98,20 @@ class LegacyCoreShadersTest {
         val configs = ShaderManager.Configs.EMPTY
         fun compile(key: String, first: String? = null) = LegacyCoreShaders.retryFrontend(pipeline, key, configs, first) { "fallback" }
 
-        LegacyCoreShaders.attach(configs, manager) { configs }
+        var loaded = mapOf<String, String>()
+        LegacyCoreShaders.attach(configs, manager) {
+            loaded = LegacyCoreShaders.files(mapOf()).entries.associate { it.key.path to it.value.sourcePackId() }
+            configs
+        }
         assertEquals("first", compile("a", "first"))
         assertEquals(0, searches)
         assertEquals("fallback", compile("b"))
+        assertEquals(mapOf("shaders/core/gui.vsh" to "vanilla"), loaded)
         LegacyCoreShaders.packsClosed(manager)
         assertEquals("fallback", compile("c"))
         assertEquals(1, searches)
 
         LegacyCoreShaders.attach(configs, manager) { configs }
-        LegacyCoreShaders.packsClosed(manager)
         assertNull(compile("a"))
         assertEquals(1, searches)
         LegacyCoreShaders.close(configs)
