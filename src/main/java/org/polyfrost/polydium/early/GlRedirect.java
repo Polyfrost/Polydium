@@ -30,7 +30,10 @@ import java.util.regex.Pattern;
 public final class GlRedirect {
     private static final String GL_PACKAGE = "org/lwjgl/opengl/";
     private static final String OURS = "org/polyfrost/polydium/gl/";
-    private static final List<String> IMPLEMENTATIONS = List.of(
+    /**
+     * Names of the classes in the gl package whose public methods implement OpenGL functions.
+     */
+    public static final List<String> IMPLEMENTATIONS = List.of(
             "GlArrays", "GlBuffers", "GlDraw", "GlFramebuffers", "GlGet", "GlPrograms", "GlQueries", "GlRaster", "GlSync", "GlTextures", "PixelTransfer"
     );
     private static final String[] SUFFIXES = {"ARB", "EXT", "KHR"};

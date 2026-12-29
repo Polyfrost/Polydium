@@ -74,7 +74,7 @@ open class VulkanCommandEncoder(private val device: VulkanDevice) : CommandEncod
     private val checkpointStorage: CheckpointExtension.CheckpointStorage
     private var submissionBuilder: VulkanQueue.Submission
     private val destroyQueue = DestructionQueue<Destroyable>(MAX_SUBMITS_IN_FLIGHT) { it.destroy() }
-    private val lateCallbacks = ArrayList<Runnable>()
+    private val lateCallbacks = ArrayDeque<Runnable>()
     private val commandPools = Array(MAX_SUBMITS_IN_FLIGHT) { VulkanCommandPool(device, device.graphicsQueue()) }
     private var currentInitCommandBuffer: VkCommandBuffer? = null
     private var currentCommandBuffer: VkCommandBuffer? = null
@@ -302,7 +302,7 @@ open class VulkanCommandEncoder(private val device: VulkanDevice) : CommandEncod
             error("5s timeout reached when waiting for VK semaphore: ${VulkanUtils.formatCheckpoints(checkpoints)}")
         } else {
             this.currentCommandPool().reset()
-            while (this.currentRenderPass == null && this.lateCallbacks.isNotEmpty()) this.lateCallbacks.removeAt(0).run()
+            while (this.currentRenderPass == null && this.lateCallbacks.isNotEmpty()) this.lateCallbacks.removeFirst().run()
             this.destroyQueue.rotate()
             this.checkpointStorage.rotate()
             this.transientMemory.beginSubmit()

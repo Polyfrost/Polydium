@@ -5,10 +5,10 @@ import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import java.lang.reflect.Method;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import org.lwjgl.system.FunctionProvider;
 import org.lwjgl.system.MemoryUtil;
+import org.polyfrost.polydium.early.GlRedirect;
 //? if >= 26.1 {
 import java.lang.foreign.Arena;
 import java.lang.foreign.FunctionDescriptor;
@@ -28,9 +28,6 @@ import org.lwjgl.system.libffi.LibFFI;
  * Native entry points of the translation layer, for libraries like NanoVG that call OpenGL from their own code.
  */
 public final class GlFunctions {
-    private static final List<Class<?>> IMPLEMENTATIONS = List.of(
-            GlArrays.class, GlBuffers.class, GlDraw.class, GlFramebuffers.class, GlGet.class, GlPrograms.class, GlQueries.class, GlRaster.class, GlSync.class, GlTextures.class, PixelTransfer.class
-    );
     private static final Map<String, Method> METHODS = new HashMap<>();
     /**
      * Never freed, the same as a driver's functions.
@@ -54,12 +51,16 @@ public final class GlFunctions {
     public static final FunctionProvider PROVIDER = name -> address(MemoryUtil.memASCII(MemoryUtil.memAddress(name)));
 
     static {
-        for (Class<?> implementation : IMPLEMENTATIONS) {
-            for (Method method : implementation.getDeclaredMethods()) {
-                String name = method.getName().startsWith("ngl") ? method.getName().substring(1) : method.getName();
-                // the EXT variants with more parameters share the name of the core function
-                if (name.startsWith("gl")) METHODS.merge(name, method, (a, b) -> a.getParameterCount() <= b.getParameterCount() ? a : b);
+        try {
+            for (String implementation : GlRedirect.IMPLEMENTATIONS) {
+                for (Method method : Class.forName(GlFunctions.class.getPackageName() + "." + implementation).getDeclaredMethods()) {
+                    String name = method.getName().startsWith("ngl") ? method.getName().substring(1) : method.getName();
+                    // the EXT variants with more parameters share the name of the core function
+                    if (name.startsWith("gl")) METHODS.merge(name, method, (a, b) -> a.getParameterCount() <= b.getParameterCount() ? a : b);
+                }
             }
+        } catch (ClassNotFoundException e) {
+            throw new IllegalStateException(e);
         }
     }
 
