@@ -355,7 +355,7 @@ final class ProgramLinker {
             }
             LongBuffer out = stack.mallocLong(1);
             Vk.check(VK12.vkCreateDescriptorSetLayout(Vk.device, VkDescriptorSetLayoutCreateInfo.calloc(stack).sType$Default()
-                    .flags(Vk.pushDescriptors ? KHRPushDescriptor.VK_DESCRIPTOR_SET_LAYOUT_CREATE_PUSH_DESCRIPTOR_BIT_KHR : 0).pBindings(bindings), null, out), "create a descriptor set layout");
+                    .flags(program.pushesDescriptors() ? KHRPushDescriptor.VK_DESCRIPTOR_SET_LAYOUT_CREATE_PUSH_DESCRIPTOR_BIT_KHR : 0).pBindings(bindings), null, out), "create a descriptor set layout");
             program.setLayout = out.get(0);
             Vk.check(VK12.vkCreatePipelineLayout(Vk.device, VkPipelineLayoutCreateInfo.calloc(stack).sType$Default()
                     .setLayoutCount(1).pSetLayouts(stack.longs(program.setLayout)), null, out), "create a pipeline layout");
@@ -363,7 +363,7 @@ final class ProgramLinker {
             if (count > 0) {
                 Vk.check(VK12.vkCreateDescriptorUpdateTemplate(Vk.device, VkDescriptorUpdateTemplateCreateInfo.calloc(stack).sType$Default()
                         .pDescriptorUpdateEntries(entries)
-                        .templateType(Vk.pushDescriptors ? KHRPushDescriptor.VK_DESCRIPTOR_UPDATE_TEMPLATE_TYPE_PUSH_DESCRIPTORS_KHR : VK12.VK_DESCRIPTOR_UPDATE_TEMPLATE_TYPE_DESCRIPTOR_SET)
+                        .templateType(program.pushesDescriptors() ? KHRPushDescriptor.VK_DESCRIPTOR_UPDATE_TEMPLATE_TYPE_PUSH_DESCRIPTORS_KHR : VK12.VK_DESCRIPTOR_UPDATE_TEMPLATE_TYPE_DESCRIPTOR_SET)
                         .descriptorSetLayout(program.setLayout).pipelineBindPoint(point).pipelineLayout(program.pipelineLayout), null, out), "create a descriptor update template");
                 program.updateTemplate = out.get(0);
             }

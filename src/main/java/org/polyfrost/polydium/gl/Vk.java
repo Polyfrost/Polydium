@@ -12,6 +12,7 @@ import org.lwjgl.vulkan.VkPhysicalDeviceLimits;
 import org.lwjgl.vulkan.VkPhysicalDeviceMemoryProperties;
 import org.lwjgl.vulkan.VkPhysicalDeviceProperties;
 import org.lwjgl.vulkan.VkPhysicalDeviceProperties2;
+import org.lwjgl.vulkan.VkPhysicalDevicePushDescriptorPropertiesKHR;
 import org.lwjgl.vulkan.VkPhysicalDeviceVulkan12Features;
 import org.lwjgl.vulkan.VkPipelineRobustnessCreateInfoEXT;
 import org.slf4j.Logger;
@@ -33,7 +34,10 @@ final class Vk {
      * Whether all memory is host visible at full speed, so nothing needs a staging copy.
      */
     static final boolean unifiedMemory;
-    static final boolean pushDescriptors = Host.pushDescriptors();
+    /**
+     * How many descriptors a program can push, or -1 when it needs descriptor sets anyway.
+     */
+    static final int maxPushDescriptors;
     static final boolean drawIndirectCount;
     static final boolean pipelineRobustness = device.getCapabilities().VK_EXT_pipeline_robustness;
     static final boolean indexTypeUint8 = device.getCapabilities().VK_EXT_index_type_uint8;
@@ -47,6 +51,8 @@ final class Vk {
     static {
         try (MemoryStack stack = MemoryStack.stackPush()) {
             VkPhysicalDeviceDriverProperties driver = VkPhysicalDeviceDriverProperties.calloc(stack).sType$Default();
+            VkPhysicalDevicePushDescriptorPropertiesKHR push = VkPhysicalDevicePushDescriptorPropertiesKHR.calloc(stack).sType$Default();
+            if (Host.pushDescriptors()) driver.pNext(push.address());
             VkPhysicalDeviceProperties2 properties2 = VkPhysicalDeviceProperties2.calloc(stack).sType$Default().pNext(driver.address());
             VK12.vkGetPhysicalDeviceProperties2(physicalDevice, properties2);
             VkPhysicalDeviceProperties properties = properties2.properties();
@@ -54,6 +60,7 @@ final class Vk {
             deviceName = properties.deviceNameString();
             vendorName = Host.vendor();
             driverInfo = driver.driverInfoString();
+            maxPushDescriptors = Host.pushDescriptors() ? push.maxPushDescriptors() : -1;
             moltenVk = driver.driverID() == VK12.VK_DRIVER_ID_MOLTENVK;
             maxTextureSize = limits.maxImageDimension2D();
             maxTextureSize3D = limits.maxImageDimension3D();

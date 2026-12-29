@@ -54,7 +54,8 @@ public final class GlDraw {
     /**
      * Vertex layout of the last draw, see {@link Pipelines#get}.
      */
-    private static final int[] LAYOUT = new int[1 + (GlVertexArray.ATTRIBUTES + 1) * 2 + GlVertexArray.ATTRIBUTES * 4];
+    static final int LAYOUT_SIZE = 1 + (GlVertexArray.ATTRIBUTES + 1) * 2 + GlVertexArray.ATTRIBUTES * 4;
+    private static final int[] LAYOUT = new int[LAYOUT_SIZE];
     private static int layoutSize;
     /**
      * Whether the vertex data was converted for one draw only.
@@ -373,7 +374,7 @@ public final class GlDraw {
         if (same) return;
         memCopy(descriptors, pushed, bytes);
         pushedProgram = program;
-        if (Vk.pushDescriptors) KHRPushDescriptor.vkCmdPushDescriptorSetWithTemplateKHR(cmd, program.updateTemplate, program.pipelineLayout, 0, descriptors);
+        if (program.pushesDescriptors()) KHRPushDescriptor.vkCmdPushDescriptorSetWithTemplateKHR(cmd, program.updateTemplate, program.pipelineLayout, 0, descriptors);
         else DescriptorSets.bind(cmd, program, bindPoint, descriptors);
     }
 

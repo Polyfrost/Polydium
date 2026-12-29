@@ -10,7 +10,7 @@ import org.lwjgl.vulkan.VkDescriptorPoolSize;
 import org.lwjgl.vulkan.VkDescriptorSetAllocateInfo;
 
 /**
- * Transient descriptor sets for drivers without push descriptors.
+ * Transient descriptor sets for drivers without push descriptors, and for programs with more descriptors than they can push.
  */
 final class DescriptorSets {
     private static final int SETS = 1024;

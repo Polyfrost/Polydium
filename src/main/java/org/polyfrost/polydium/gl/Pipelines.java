@@ -48,7 +48,7 @@ final class Pipelines {
     private static final int DEPTH_TEST = 1 << 8, DEPTH_WRITE = 1 << 9, STENCIL_TEST = 1 << 10, DEPTH_CLAMP = 1 << 11, LOGIC_OP = 1 << 12;
 
     private static final Map<Key, Long> CACHE = new HashMap<>();
-    private static final int[] SCRATCH = new int[BLENDS + GlFramebuffer.MAX_COLOR * BLEND_SIZE + 2 + GlVertexArray.ATTRIBUTES * 4 + 2];
+    private static final int[] SCRATCH = new int[BLENDS + GlFramebuffer.MAX_COLOR * BLEND_SIZE + GlDraw.LAYOUT_SIZE];
     private static final int[] FORMAT_SUPPORT = new int[128];
 
     private static Key last = new Key(new int[0]);

@@ -102,6 +102,10 @@ final class GlProgram {
     final List<Resource> resources = new ArrayList<>();
     int slots;
 
+    boolean pushesDescriptors() {
+        return slots <= Vk.maxPushDescriptors;
+    }
+
     final List<Uniform> uniforms = new ArrayList<>();
     /**
      * Uniform per location, and which array element the location is.
