@@ -131,7 +131,10 @@ object LegacyCoreShaders {
                 }
                 if (result == null) fallback.failed.add(key) else warnFallback(fallback, pipeline)
             }
-            if (result == null && error != null) throw error
+            if (result == null && error != null) {
+                if (fallback == null || key !in fallback.compiled) throw error
+                LOGGER.error("Fallback shaders for pipeline {} failed too", pipeline, error)
+            }
             result
         }
     }

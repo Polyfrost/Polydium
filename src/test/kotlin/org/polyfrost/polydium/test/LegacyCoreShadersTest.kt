@@ -128,6 +128,7 @@ class LegacyCoreShadersTest {
         assertEquals(0, searches)
         assertEquals("fallback", compile("b"))
         assertEquals(mapOf("shaders/core/gui.vsh" to "vanilla"), loaded)
+        assertNull(LegacyCoreShaders.retry<String>(pipeline, "b", configs, { throw IllegalStateException() }) { "unused" }.get())
         LegacyCoreShaders.packsClosed(manager)
         assertEquals("fallback", compile("c"))
         assertEquals(1, searches)
