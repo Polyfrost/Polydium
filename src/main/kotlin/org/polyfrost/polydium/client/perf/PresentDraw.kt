@@ -5,6 +5,9 @@ import it.unimi.dsi.fastutil.longs.Long2LongMap
 import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap
 import java.nio.ByteBuffer
 import org.lwjgl.system.MemoryStack
+//? if >= 26.2 {
+import org.lwjgl.util.shaderc.Shaderc
+//?}
 import org.lwjgl.vulkan.KHRDynamicRendering
 import org.lwjgl.vulkan.KHRSwapchain
 import org.lwjgl.vulkan.KHRSynchronization2
@@ -330,6 +333,30 @@ class PresentDraw(private val device: VkDevice, colorFormat: Int, private val dy
           color = texelFetch(source, ivec2(pixel.x, textureSize(source, 0).y - 1 - pixel.y), 0);
         }
         """
+
+        //? if >= 26.2 {
+        @JvmStatic fun shadercModule(device: VkDevice, name: String, source: String, vertex: Boolean): Long {
+            val kind = if (vertex) Shaderc.shaderc_glsl_vertex_shader else Shaderc.shaderc_glsl_fragment_shader
+            val compiler = Shaderc.shaderc_compiler_initialize()
+            val options = Shaderc.shaderc_compile_options_initialize()
+            var result = 0L
+            try {
+                Shaderc.shaderc_compile_options_set_target_env(options, Shaderc.shaderc_target_env_vulkan, Shaderc.shaderc_env_version_vulkan_1_1)
+                Shaderc.shaderc_compile_options_set_optimization_level(options, Shaderc.shaderc_optimization_level_performance)
+                result = Shaderc.shaderc_compile_into_spv(compiler, source, kind, name, "main", options)
+                check(Shaderc.shaderc_result_get_compilation_status(result) == Shaderc.shaderc_compilation_status_success) {
+                    "Couldn't compile $name: ${Shaderc.shaderc_result_get_error_message(result)}"
+                }
+                return shaderModule(device, checkNotNull(Shaderc.shaderc_result_get_bytes(result)) { "No SPIR-V for $name" }, name)
+            } finally {
+                if (result != 0L) {
+                    Shaderc.shaderc_result_release(result)
+                }
+                Shaderc.shaderc_compile_options_release(options)
+                Shaderc.shaderc_compiler_release(compiler)
+            }
+        }
+        //?}
 
         @JvmStatic fun shaderModule(device: VkDevice, spirv: ByteBuffer, name: String): Long {
             val stack = MemoryStack.stackPush()
