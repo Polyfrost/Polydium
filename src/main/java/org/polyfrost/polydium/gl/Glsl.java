@@ -136,7 +136,8 @@ final class Glsl {
         if (source.contains("gl_InstanceID")) {
             // glslang has the base instance from 450 on
             source = VERSION_BEFORE_450.matcher(source).replaceFirst("#version 450");
-            source = afterVersion(source, "#extension GL_ARB_shader_draw_parameters : enable\n#define gl_InstanceID (gl_InstanceIndex - gl_BaseInstanceARB)\n");
+            // the shader may use its own name for the base instance, but Vulkan takes it only once
+            source = afterVersion(source, "#extension GL_ARB_shader_draw_parameters : enable\n#define gl_InstanceID (gl_InstanceIndex - gl_BaseInstanceARB)\n#define gl_BaseInstance gl_BaseInstanceARB\n");
         }
         Matcher main = MAIN.matcher(source);
         if (!main.find()) return source;

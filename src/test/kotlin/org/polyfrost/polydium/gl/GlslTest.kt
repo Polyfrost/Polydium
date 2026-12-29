@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.lwjgl.opengl.GL20C
 import org.lwjgl.opengl.GL43C
+import org.lwjgl.util.spvc.Spv
 
 class GlslTest {
     // glslang drops some of these on the way to SPIR-V, and Flywheel sets its bindings with macros
@@ -39,5 +40,12 @@ class GlslTest {
     fun `old versions get the functions that drivers offer in them`() {
         assertDoesNotThrow { Glsl(GL20C.GL_FRAGMENT_SHADER, "#version 150\nin vec2 uv;\nout vec4 color;\nvoid main() { color = vec4(dFdxFine(uv.x)); }\n") }
         assertDoesNotThrow { Glsl(GL20C.GL_VERTEX_SHADER, "#version 330\nvoid main() { gl_Position = vec4(gl_InstanceID); }\n") }
+    }
+
+    // Vulkan drivers may crash on two inputs with the same built-in
+    @Test
+    fun `shaders that use the base instance next to gl_InstanceID declare it once`() {
+        val words = Glsl(GL20C.GL_VERTEX_SHADER, "#version 460\nvoid main() { gl_Position = vec4(gl_InstanceID, gl_BaseInstance, 0, 1); }\n").spirv.words
+        assertEquals(1, (0..words.size - 4).count { words[it] == (4 shl 16 or Spv.SpvOpDecorate) && words[it + 2] == Spv.SpvDecorationBuiltIn && words[it + 3] == Spv.SpvBuiltInBaseInstance })
     }
 }
