@@ -27,10 +27,10 @@ import org.lwjgl.vulkan.VkCommandBuffer;
 import org.lwjgl.vulkan.VkRenderingInfo;
 import org.polyfrost.polydium.client.perf.VulkanLegacyRendering;
 import org.polyfrost.polydium.client.perf.VulkanLegacyDevice;
+import org.polyfrost.polydium.mixin.PolydiumMixinPlugin;
 *///?}
 import org.polyfrost.polydium.client.perf.IrisShaders;
 import org.polyfrost.polydium.client.perf.VulkanDeferral;
-import org.polyfrost.polydium.mixin.PolydiumMixinPlugin;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -46,10 +46,12 @@ import java.nio.ByteBuffer;
 @AllowInjector.DuckInterface(reason = "Mixin can stand down at runtime; callers check instanceof, which injection makes always true")
 @Mixin(VulkanCommandEncoder.class)
 public abstract class MixinVulkanDeferral implements VulkanDeferral.Host {
-    @Unique
+    //? if < 26.4 {
+    /*@Unique
     private static final String polydium$DESCRIPTOR_WRITE = "org.polyfrost.polydium.mixin.client.perf.vulkan.MixinVulkanDescriptorWrite";
     @Unique
     private static final boolean polydium$READ_ONLY_SAMPLING = !PolydiumMixinPlugin.isDisabled(polydium$DESCRIPTOR_WRITE) && !PolydiumMixinPlugin.standsDown(polydium$DESCRIPTOR_WRITE);
+    *///?}
 
     @Shadow
     private @Nullable VkCommandBuffer currentCommandBuffer;

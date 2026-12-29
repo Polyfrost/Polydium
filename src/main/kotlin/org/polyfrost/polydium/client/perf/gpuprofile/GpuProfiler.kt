@@ -82,6 +82,7 @@ object GpuProfiler {
     @JvmField val OP_COPY: Int = label("copy")
 
     @JvmField val OP_PRESENT: Int = label("present")
+
     @JvmField val OP_BARRIER: Int = label("barrier")
     internal const val PASS_BEGIN_NAME = "(begin pass, attachment clears)"
     private val PASS_BEGIN = label(PASS_BEGIN_NAME)
