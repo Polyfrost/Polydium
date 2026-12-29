@@ -11,9 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Faster world loading screen on Minecraft 1.21.11 and newer
 - Less CPU work for occlusion culling while moving on Minecraft 1.21.11 and newer
+- Early Swapchain Acquire no longer waits when no screen image is free yet, and takes the image at the normal time instead, on Minecraft 26.2 and newer
 
 ### Fixed
 
+- Fixed Early Swapchain Acquire lowering FPS on Vulkan with VSync off when no screen image is free yet on Minecraft 1.21.11 and 26.1
 - Fixed rain fog flickering between full fog and no fog when the game runs at very low FPS on Minecraft 1.21.11 and newer (MC-298558)
 - Fixed Iris and Particle Core turning off faster drawing of text, items, and entity models on Minecraft 1.21.1
 - Fixed the last world staying in memory after leaving it, until joining another one, on Minecraft 26.1 and newer

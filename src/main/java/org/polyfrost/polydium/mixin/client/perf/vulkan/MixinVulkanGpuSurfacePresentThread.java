@@ -3,14 +3,19 @@ package org.polyfrost.polydium.mixin.client.perf.vulkan;
 import org.polyfrost.lint.annotations.AllowInjector;
 
 //? if >= 26.2 {
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.renderpearl.api.device.GpuSurface;
 import com.mojang.renderpearl.api.device.SurfaceException;
 import com.mojang.renderpearl.backend.vulkan.VulkanDevice;
 import com.mojang.renderpearl.backend.vulkan.VulkanGpuSurface;
 import com.mojang.renderpearl.backend.vulkan.VulkanUtils;
+import java.nio.IntBuffer;
 import org.lwjgl.vulkan.KHRSwapchain;
+import org.lwjgl.vulkan.VK12;
 import org.lwjgl.vulkan.VK13;
+import org.lwjgl.vulkan.VkDevice;
 import com.mojang.renderpearl.backend.vulkan.VulkanQueue;
 import org.lwjgl.vulkan.VkQueue;
 import org.lwjgl.vulkan.VkSurfaceCapabilitiesKHR;
@@ -27,7 +32,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @AllowInjector.DuckInterface(reason = "Mixin can stand down at runtime; callers check instanceof, which injection makes always true")
 @Mixin(VulkanGpuSurface.class)
-public abstract class MixinVulkanGpuSurfacePresentThread implements PresentThread.Discard, PresentThread.SwapchainRelease {
+public abstract class MixinVulkanGpuSurfacePresentThread implements PresentThread.Discard, PresentThread.SwapchainRelease, PresentThread.TryAcquire {
 
     @Shadow
     @Final
@@ -64,9 +69,44 @@ public abstract class MixinVulkanGpuSurfacePresentThread implements PresentThrea
     @Shadow
     private boolean swapchainOutOfDate;
 
+    @Unique
+    private boolean polydium$polling;
+
+    @Shadow
+    public abstract void acquireNextTexture() throws SurfaceException;
+
     @Shadow
     private void destroySwapchain() {
         throw new AssertionError();
+    }
+
+    @Override
+    public boolean polydium$tryAcquire() throws SurfaceException {
+        this.polydium$polling = true;
+
+        try {
+            this.acquireNextTexture();
+        } finally {
+            this.polydium$polling = false;
+        }
+
+        return this.currentImageIndex != -1;
+    }
+
+    @WrapOperation(method = "acquireNextTexture", at = @At(value = "INVOKE", target = "Lorg/lwjgl/vulkan/KHRSwapchain;vkAcquireNextImageKHR(Lorg/lwjgl/vulkan/VkDevice;JJJJLjava/nio/IntBuffer;)I", remap = false))
+    private int polydium$pollForImage(VkDevice vkDevice, long chain, long timeout, long semaphore, long fence, IntBuffer imageIndex, Operation<Integer> original) {
+        if (!this.polydium$polling)
+            return original.call(vkDevice, chain, timeout, semaphore, fence, imageIndex);
+
+        int result = original.call(vkDevice, chain, 0L, semaphore, fence, imageIndex);
+
+        if (result != VK12.VK_NOT_READY && result != VK12.VK_TIMEOUT)
+            return result;
+
+        this.currentAcquireSemaphore = Math.floorMod(this.currentAcquireSemaphore - 1, this.acquireSemaphores.length);
+        imageIndex.put(0, -1);
+
+        return VK12.VK_SUCCESS;
     }
 
     @Override

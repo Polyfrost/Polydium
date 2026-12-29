@@ -13,6 +13,8 @@ interface GpuSurfaceBackend : AutoCloseable {
 
     fun acquireNextTexture()
 
+    fun tryAcquireNextTexture(): Boolean
+
     fun blitFromTexture(commandEncoder: CommandEncoderBackend, textureView: GpuTextureView)
 
     fun present()

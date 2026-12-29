@@ -54,14 +54,28 @@ open class GpuSurface(private val backend: GpuSurfaceBackend) : AutoCloseable {
 
     @Throws(SurfaceException::class)
     fun acquireNextTexture() {
+        this.checkCanAcquire()
+        this.backend.acquireNextTexture()
+        this.hasImageAcquired = true
+        this.hasBlittedTexture = false
+    }
+
+    @Throws(SurfaceException::class)
+    fun tryAcquireNextTexture(): Boolean {
+        this.checkCanAcquire()
+        if (!this.backend.tryAcquireNextTexture()) {
+            return false
+        }
+        this.hasImageAcquired = true
+        this.hasBlittedTexture = false
+        return true
+    }
+
+    private fun checkCanAcquire() {
         if (this.hasImageAcquired) {
             error("Cannot acquire a surface while it is already acquired")
         } else if (this.currentConfiguration.isEmpty) {
             error("Cannot acquire an unconfigured surface")
-        } else {
-            this.backend.acquireNextTexture()
-            this.hasImageAcquired = true
-            this.hasBlittedTexture = false
         }
     }
 
