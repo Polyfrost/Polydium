@@ -1,6 +1,7 @@
 package org.polyfrost.polydium.gl;
 
 import com.mojang.blaze3d.opengl.GlTextureView;
+import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.textures.TextureFormat;
 import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
@@ -150,11 +151,14 @@ final class Host {
     }
 
     static int windowWidth() {
-        return Math.max(1, Minecraft.getInstance().getWindow().getWidth());
+        Window window = Minecraft.getInstance().getWindow();
+        // mods can use OpenGL before the game has stored its window
+        return window == null ? 1 : Math.max(1, window.getWidth());
     }
 
     static int windowHeight() {
-        return Math.max(1, Minecraft.getInstance().getWindow().getHeight());
+        Window window = Minecraft.getInstance().getWindow();
+        return window == null ? 1 : Math.max(1, window.getHeight());
     }
 
     /**
