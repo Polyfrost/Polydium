@@ -82,6 +82,26 @@ class LegacyCoreShadersTest {
     }
 
     @Test
+    fun `uses the lowest copy when every pack with a file is skipped`(@TempDir dir: Path) {
+        val gui = "assets/minecraft/shaders/core/gui.vsh"
+        val sky = "assets/minecraft/shaders/core/sky.vsh"
+        val menu = "assets/minecraft/shaders/include/menu.glsl"
+        val modern = "layout(location = 0) in vec3 Position;"
+        val legacy = "in vec3 Position;"
+        val manager = MultiPackResourceManager(PackType.CLIENT_RESOURCES, listOf(
+            pack(dir, "vanilla", gui to modern, sky to modern),
+            pack(dir, "lower", sky to legacy, menu to ""),
+            pack(dir, "middle", menu to "#moj_import <minecraft:fog.glsl>"),
+            pack(dir, "top", gui to modern)
+        ))
+        val packs = sortedSetOf<String>()
+        val files = LegacyCoreShaders.replaceLegacy(manager.listResources("shaders") { true }, manager, packs)
+        assertEquals(setOf("lower", "middle"), packs)
+        assertEquals(mapOf("shaders/core/gui.vsh" to "top", "shaders/core/sky.vsh" to "vanilla", "shaders/include/menu.glsl" to "lower"),
+            files.entries.associate { it.key.path to it.value.sourcePackId() })
+    }
+
+    @Test
     fun `searches the packs only after a failure and while they are open`(@TempDir dir: Path) {
         val gui = "assets/minecraft/shaders/core/gui.vsh"
         val packs = listOf(
