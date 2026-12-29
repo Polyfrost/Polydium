@@ -6,6 +6,7 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Assertions.fail
+import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.Test
 import java.util.Random
 
@@ -33,7 +34,7 @@ class OcclusionReprojectTest {
     private fun assertMerged() {
         val bands = bandDepth.drop(1).map { it as FloatArray }
         for (index in target.indices) {
-            val nearest = bands.minOfOrNull { it[index] } ?: return
+            val nearest = bands.minOf { it[index] }
             if (nearest == Float.POSITIVE_INFINITY)
                 continue
             if (target[index] > nearest)
@@ -54,6 +55,8 @@ class OcclusionReprojectTest {
 
     @Test
     fun `depth from an earlier move never leaks into the next one`() {
+        assumeTrue(bandFrom.size > 1, "too few processors for more than one band")
+
         Matrix4f().perspective(Math.toRadians(70.0).toFloat(), 16f / 9f, 0.05f, 1000f, true).get(matrix)
         for (column in 0 until 16 step 4)
             matrix[column + 2] = matrix[column + 3] - matrix[column + 2]
@@ -82,7 +85,7 @@ class OcclusionReprojectTest {
             assertArrayEquals(target, reused)
         }
 
-        assertTrue(bandFrom.size == 1 || spread > OcclusionDepth.HEIGHT / bandFrom.size, "no band wrote outside its own rows")
+        assertTrue(spread > OcclusionDepth.HEIGHT / bandFrom.size, "no band wrote outside its own rows")
     }
 }
 //?}
