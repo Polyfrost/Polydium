@@ -136,7 +136,8 @@ final class Host {
     }
 
     static int name(GpuTexture texture) {
-        return ((VulkanGpuTexture) texture).glId();
+        // may also be a texture that a mod made with OpenGL and wrapped
+        return ((com.mojang.blaze3d.opengl.GlTexture) texture).glId();
     }
 
     static int windowWidth() {
