@@ -6,12 +6,7 @@ plugins {
     id("dev.kikugie.loom-back-compat")
 }
 
-val irisPatches = rootDir.resolve("iris-vulkan/patches.sh").path
-providers.exec {
-    commandLine("bash", irisPatches, "apply", projectDir.path)
-    isIgnoreExitValue = true
-}.let { if (it.result.get().exitValue != 0) error(it.standardError.asText.get()) }
-tasks.register<Exec>("rebuildIrisPatches") { commandLine("bash", irisPatches, "rebuild", projectDir.path) }
+tasks.register<Exec>("rebuildIrisPatches") { commandLine("bash", rootDir.resolve("iris-vulkan/patches.sh").path, "rebuild", projectDir.path) }
 
 val minecraftVersion = "1.21.11"
 val fabricApiVersion = "0.141.6+1.21.11"
@@ -22,8 +17,10 @@ base.archivesName = "polydium-iris-vulkan"
 
 repositories {
     mavenCentral()
-    maven("https://maven.fabricmc.net/")
-    maven("https://maven.caffeinemc.net/releases")
+    exclusiveContent {
+        forRepository { maven("https://maven.fabricmc.net/") }
+        filter { includeGroupAndSubgroups("net.fabricmc") }
+    }
     exclusiveContent {
         forRepository { maven("https://api.modrinth.com/maven") }
         filter { includeGroup("maven.modrinth") }
@@ -58,7 +55,8 @@ dependencies {
     )) modCompileOnly(fabricApi.module(module, fabricApiVersion))
 
     modCompileOnly("maven.modrinth:sodium:mc1.21.11-0.8.15-beta.1-fabric") { isTransitive = false }
-    compileOnly(files(rootDir.resolve("versions/1.21.11-fabric/build/classes/java/main")).builtBy(":1.21.11-fabric:compileJava"))
+    val polydiumClasses = rootDir.resolve("versions/1.21.11-fabric/build/classes")
+    compileOnly(files(polydiumClasses.resolve("java/main"), polydiumClasses.resolve("kotlin/main")).builtBy(":1.21.11-fabric:compileJava"))
     modCompileOnly("maven.modrinth:iris:1.10.8+1.21.11-fabric") { isTransitive = false }
     compileOnly("org.antlr:antlr4-runtime:4.13.1")
     compileOnly("io.github.douira:glsl-transformer:3.0.0-pre3")
@@ -77,7 +75,8 @@ tasks.withType<JavaCompile>().configureEach {
 }
 
 tasks.processResources {
-    inputs.property("version", version)
-    filesMatching("fabric.mod.json") { expand("version" to version) }
+    val properties = mapOf("version" to project.version.toString())
+    inputs.properties(properties)
+    filesMatching("fabric.mod.json") { expand(properties) }
     filesMatching("polydium-iris*.json") { filter { line -> line.takeUnless { it.trimStart().startsWith("\"refmap\"") } } }
 }

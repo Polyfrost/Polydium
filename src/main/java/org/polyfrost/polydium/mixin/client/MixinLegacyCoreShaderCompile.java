@@ -21,6 +21,7 @@ import java.util.concurrent.CompletionException;
 import java.util.concurrent.Executor;
 *///?}
 import com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline;
+import org.jspecify.annotations.Nullable;
 import org.polyfrost.polydium.client.LegacyCoreShaders;
 import org.spongepowered.asm.mixin.Mixin;
 
@@ -46,7 +47,7 @@ public abstract class MixinLegacyCoreShaderCompile {
     }
 
     @WrapMethod(method = "generateBackendCreateInfo")
-    private CompiledRenderPipeline.CreateInfo polydium$fallBackOnCompileError(RenderPipeline pipeline, RenderPassLayout.Subpass subpass, ShaderSource source, Operation<CompiledRenderPipeline.CreateInfo> original) {
+    private CompiledRenderPipeline.@Nullable CreateInfo polydium$fallBackOnCompileError(RenderPipeline pipeline, RenderPassLayout.Subpass subpass, ShaderSource source, Operation<CompiledRenderPipeline.CreateInfo> original) {
         return LegacyCoreShaders.retryFrontend(pipeline.getLocation(), Pair.of(pipeline, subpass), source, original.call(pipeline, subpass, source),
                 src -> original.call(pipeline, subpass, src));
     }
@@ -65,7 +66,7 @@ public abstract class MixinLegacyCoreShaderCompile {
     }
 
     @WrapMethod(method = "generateBackendCreateInfo")
-    private BackendRenderPipeline.CreateInfo polydium$fallBackOnCompileError(RenderPipeline pipeline, ShaderSource source, ReferenceArrayList<BackendRenderPipeline.CreateInfo.Shader> shaders, Object2IntOpenHashMap<String> bindings, Operation<BackendRenderPipeline.CreateInfo> original) {
+    private BackendRenderPipeline.@Nullable CreateInfo polydium$fallBackOnCompileError(RenderPipeline pipeline, ShaderSource source, ReferenceArrayList<BackendRenderPipeline.CreateInfo.Shader> shaders, Object2IntOpenHashMap<String> bindings, Operation<BackendRenderPipeline.CreateInfo> original) {
         return LegacyCoreShaders.retryFrontend(pipeline.getLocation(), pipeline, source, original.call(pipeline, source, shaders, bindings), src -> {
             shaders.clear();
             bindings.clear();

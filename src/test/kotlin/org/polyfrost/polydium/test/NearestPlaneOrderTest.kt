@@ -17,7 +17,7 @@ class NearestPlaneOrderTest {
     fun `keeps each facing's quads and orders them furthest plane first, stable on ties`() {
         val random = Random(1)
         val planes = floatArrayOf(0f, 1f / 2048f, 0.0625f, 0.5f, 1f, 3.25f, 15f, 16f, -0.5f)
-        repeat(500) {
+        repeat(500) { _ ->
             val facing = random.nextInt(6)
             val axis = facing % 3
             val quads = random.nextInt(60)

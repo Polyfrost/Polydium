@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 1.21.1 {
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -10,15 +12,15 @@ import org.spongepowered.asm.mixin.Unique;
 @Mixin({EntityType.class, BlockEntityType.class})
 public class MixinEntityRendererCacheHolder implements EntityRendererCacheHolder {
     @Unique
-    private Entry polydium$rendererCache;
+    private @Nullable Entry polydium$rendererCache;
 
     @Override
-    public Entry polydium$getRendererCache() {
+    public @Nullable Entry polydium$getRendererCache() {
         return this.polydium$rendererCache;
     }
 
     @Override
-    public void polydium$setRendererCache(Entry entry) {
+    public void polydium$setRendererCache(@Nullable Entry entry) {
         this.polydium$rendererCache = entry;
     }
 }

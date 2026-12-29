@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.wwaypoints;
 
+import org.jspecify.annotations.Nullable;
+
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import java.lang.reflect.Method;
@@ -17,7 +19,7 @@ public abstract class MixinEssentialSharingContextResolver {
     private static final Map<Class<?>, Map<String, Object>> polydium$lookups = new ConcurrentHashMap<>();
 
     @Unique
-    private static volatile Object polydium$essential;
+    private static volatile @Nullable Object polydium$essential;
 
     @WrapOperation(method = "resolve", at = @At(value = "INVOKE", target = "Ljava/lang/Class;forName(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;"), require = 0)
     private static Class<?> polydium$cachedEssential(String name, boolean initialize, ClassLoader loader, Operation<Class<?>> original) throws ClassNotFoundException {

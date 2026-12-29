@@ -12,16 +12,16 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(VulkanRenderPass.class)
 public abstract class MixinVulkanDynamicStateBackport {
     @WrapWithCondition(
-        method = "<init>",
-        at = @At(value = "INVOKE", target = "Lorg/lwjgl/vulkan/VK12;vkCmdSetViewport(Lorg/lwjgl/vulkan/VkCommandBuffer;ILorg/lwjgl/vulkan/VkViewport$Buffer;)V")
+            method = "<init>",
+            at = @At(value = "INVOKE", target = "Lorg/lwjgl/vulkan/VK12;vkCmdSetViewport(Lorg/lwjgl/vulkan/VkCommandBuffer;ILorg/lwjgl/vulkan/VkViewport$Buffer;)V")
     )
     private boolean polydium$setChangedViewport(VkCommandBuffer commandBuffer, int firstViewport, VkViewport.Buffer viewports) {
         return VulkanDynamicState.changesViewport(commandBuffer, firstViewport, viewports);
     }
 
     @WrapWithCondition(
-        method = "setScissor",
-        at = @At(value = "INVOKE", target = "Lorg/lwjgl/vulkan/VK12;vkCmdSetScissor(Lorg/lwjgl/vulkan/VkCommandBuffer;ILorg/lwjgl/vulkan/VkRect2D$Buffer;)V")
+            method = "setScissor",
+            at = @At(value = "INVOKE", target = "Lorg/lwjgl/vulkan/VK12;vkCmdSetScissor(Lorg/lwjgl/vulkan/VkCommandBuffer;ILorg/lwjgl/vulkan/VkRect2D$Buffer;)V")
     )
     private static boolean polydium$setChangedScissor(VkCommandBuffer commandBuffer, int firstScissor, VkRect2D.Buffer scissors) {
         return VulkanDynamicState.changesScissor(commandBuffer, firstScissor, scissors);

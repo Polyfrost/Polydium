@@ -29,13 +29,16 @@ import org.polyfrost.polydium.client.perf.SpirvCache;
 import org.spongepowered.asm.mixin.Shadow;
 *///?}
 import org.spongepowered.asm.mixin.Mixin;
+import org.polyfrost.lint.annotations.AllowInjector;
 
 import java.nio.ByteBuffer;
 import java.nio.file.Path;
 
+@SuppressWarnings("dangling-doc-comments") // the empty comment is a Stonecutter marker, not a doc comment
 @Mixin(GlslCompiler.class)
 public abstract class MixinSpirvCache {
     //? if >= 26.4 {
+    @AllowInjector.OriginalCall(reason = "Caches the whole result, so other mods' changes to it are in the cached value")
     @WrapMethod(method = "compileToSpv")
     private ByteBuffer polydium$cacheSpirv(String name, String source, ShaderType type, ShaderDefines shaderDefines, ShaderSource shaderSource, DeviceInfo deviceInfo, Operation<ByteBuffer> original) {
         if (!(shaderSource instanceof ShaderManager.Configs configs)) {
@@ -62,6 +65,7 @@ public abstract class MixinSpirvCache {
     @Final
     private boolean shaderDrawParameters;
 
+    @AllowInjector.OriginalCall(reason = "Caches the whole result, so other mods' changes to it are in the cached value")
     @WrapMethod(method = "compileToSpv")
     private SpvModule polydium$cacheSpirv(String name, String source, ShaderType type, ShaderDefines shaderDefines, ShaderSource shaderSource, Operation<SpvModule> original) {
         if (!(shaderSource instanceof ShaderManager.Configs configs)) {
@@ -80,7 +84,8 @@ public abstract class MixinSpirvCache {
         return module;
     }
     *///?} else {
-    /*@WrapMethod(method = "createIntermediary")
+    /*@AllowInjector.OriginalCall(reason = "Caches the whole result, so other mods' changes to it are in the cached value")
+    @WrapMethod(method = "createIntermediary")
     private IntermediaryShaderModule polydium$cacheSpirv(String name, String source, ShaderType type, Operation<IntermediaryShaderModule> original) throws ShaderCompileException {
         Path file = SpirvCache.file(name, source, type);
         if (file == null) {
@@ -95,7 +100,10 @@ public abstract class MixinSpirvCache {
             }
         }
         IntermediaryShaderModule module = original.call(name, source, type);
-        SpirvCache.write(file, module.spirv());
+        ByteBuffer spirv = module.spirv();
+        if (spirv != null) {
+            SpirvCache.write(file, spirv);
+        }
         return module;
     }
     *///?}

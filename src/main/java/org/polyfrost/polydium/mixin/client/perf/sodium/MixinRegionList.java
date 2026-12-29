@@ -19,11 +19,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Pseudo
 @Mixin(targets = "net.caffeinemc.mods.sodium.client.render.chunk.region.RenderRegionManager", remap = false)
 public abstract class MixinRegionList {
-    @Shadow @Final private Long2ReferenceOpenHashMap<RenderRegion> regions;
+    @Shadow
+    @Final
+    private Long2ReferenceOpenHashMap<RenderRegion> regions;
 
     @Unique
     private final SwapRemoveIterator<RenderRegion> polydium$regionList =
-        new SwapRemoveIterator<>(region -> this.regions.remove(RenderRegion.key(region.getX(), region.getY(), region.getZ())));
+            new SwapRemoveIterator<>(region -> this.regions.remove(RenderRegion.key(region.getX(), region.getY(), region.getZ())));
 
     @WrapOperation(method = "update", at = @At(value = "INVOKE", target = "Lit/unimi/dsi/fastutil/objects/ReferenceCollection;iterator()Lit/unimi/dsi/fastutil/objects/ObjectIterator;"))
     private ObjectIterator<RenderRegion> polydium$iterateList(ReferenceCollection<RenderRegion> values, Operation<ObjectIterator<RenderRegion>> original) {

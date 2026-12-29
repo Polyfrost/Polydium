@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.sodium;
 
+import org.jspecify.annotations.Nullable;
+
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.caffeinemc.mods.sodium.client.world.LevelSlice;
@@ -19,35 +21,38 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Pseudo
 @Mixin(targets = "net.caffeinemc.mods.sodium.client.world.LevelSlice", remap = false)
 public abstract class MixinSharedStateUnpack {
-    @Shadow @Final
+    @Shadow
+    @Final
     private BlockState[][] blockArrays;
 
     @Unique
-    private BlockState[][] polydium$ownArrays;
+    private BlockState @Nullable [][] polydium$ownArrays;
 
     @Unique
-    private SectionStates.Shared[] polydium$held;
+    private SectionStates.Shared @Nullable [] polydium$held;
 
     @WrapOperation(method = "copySectionData", at = @At(value = "INVOKE", target = "Lnet/caffeinemc/mods/sodium/client/world/LevelSlice;unpackBlockData"), require = 0)
     private void polydium$shareUnpacked(LevelSlice slice, BlockState[] blockArray, ChunkRenderContext context, ClonedChunkSection section, Operation<Void> original, ChunkRenderContext sliceContext, int sectionIndex) {
-        if (this.polydium$ownArrays == null) {
-            this.polydium$ownArrays = this.blockArrays.clone();
-            this.polydium$held = new SectionStates.Shared[this.blockArrays.length];
+        BlockState[][] ownArrays = this.polydium$ownArrays;
+        SectionStates.Shared[] heldStates = this.polydium$held;
+        if (ownArrays == null || heldStates == null) {
+            this.polydium$ownArrays = ownArrays = this.blockArrays.clone();
+            this.polydium$held = heldStates = new SectionStates.Shared[this.blockArrays.length];
         }
 
-        SectionStates.Shared held = this.polydium$held[sectionIndex];
+        SectionStates.Shared held = heldStates[sectionIndex];
         if (held != null) {
-            this.polydium$held[sectionIndex] = null;
+            heldStates[sectionIndex] = null;
             held.release();
         }
 
-        BlockState[] shared = SectionStates.shared(section, context, this.polydium$held, sectionIndex);
+        BlockState[] shared = SectionStates.shared(section, context, heldStates, sectionIndex);
         if (shared != null) {
             this.blockArrays[sectionIndex] = shared;
             return;
         }
 
-        BlockState[] own = this.polydium$ownArrays[sectionIndex];
+        BlockState[] own = ownArrays[sectionIndex];
         this.blockArrays[sectionIndex] = own;
         original.call(slice, own, context, section);
     }

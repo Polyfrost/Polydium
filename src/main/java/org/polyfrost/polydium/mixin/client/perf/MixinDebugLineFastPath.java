@@ -1,18 +1,16 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
 //? if >= 1.21.11 {
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 //? if >= 26.2 {
 import net.minecraft.client.renderer.feature.GizmoFeatureRenderer;
 import net.minecraft.client.renderer.feature.RenderTypeFeatureRenderer;
-import net.minecraft.client.renderer.gizmos.DrawableGizmoPrimitives;
 //?} else {
 /*import net.minecraft.client.renderer.MultiBufferSource;
 *///?}
+import net.minecraft.client.renderer.gizmos.DrawableGizmoPrimitives;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 //? if >= 26.1 {
 import net.minecraft.client.renderer.state.level.CameraRenderState;
@@ -28,6 +26,9 @@ import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.List;
 
@@ -39,7 +40,7 @@ public abstract class MixinDebugLineFastPath extends RenderTypeFeatureRenderer<G
 public abstract class MixinDebugLineFastPath {
 *///?}
     @Unique
-    private static final Matrix4f POLYDIUM_IDENTITY = new Matrix4f();
+    private static final Matrix4f polydium$IDENTITY = new Matrix4f();
 
     @Unique
     private final float[] polydium$line = new float[6];
@@ -60,21 +61,19 @@ public abstract class MixinDebugLineFastPath {
     *///?}
 
     //? if >= 26.2 {
-    @WrapMethod(method = "buildLines")
-    private void polydium$buildLinesIdentityPose(List<DrawableGizmoPrimitives.Line> lines, CameraRenderState camera, Matrix4fc modelViewMatrix, boolean opaque, Operation<Void> original) {
+    @Inject(method = "buildLines", at = @At("HEAD"), cancellable = true)
+    private void polydium$buildLinesIdentityPose(List<DrawableGizmoPrimitives.Line> lines, CameraRenderState camera, Matrix4fc modelViewMatrix, boolean opaque, CallbackInfo ci) {
         PoseStack.Pose pose = this.poseStack.last();
-        if (lines.isEmpty() || !POLYDIUM_IDENTITY.equals(pose.pose())) {
-            original.call(lines, camera, modelViewMatrix, opaque);
+        if (lines.isEmpty() || !polydium$IDENTITY.equals(pose.pose())) {
             return;
         }
     //?} else {
-    /*@WrapMethod(method = "renderLines")
-    private void polydium$buildLinesIdentityPose(PoseStack poseStack, MultiBufferSource bufferSource, CameraRenderState camera, /^? if >= 26.1 {^/Matrix4fc/^?} else {^//^Matrix4f^//^?}^/ modelViewMatrix, Operation<Void> original) {
-        PoseStack.Pose pose = poseStack.last();
-        if (this.lines.isEmpty() || !POLYDIUM_IDENTITY.equals(pose.pose())) {
-            original.call(poseStack, bufferSource, camera, modelViewMatrix);
-            return;
-        }
+    /*@Inject(method = "renderLines", at = @At("HEAD"), cancellable = true)
+    private void polydium$buildLinesIdentityPose(PoseStack poseStack, MultiBufferSource bufferSource, CameraRenderState camera, /^? if >= 26.1 {^/Matrix4fc/^?} else {^//^Matrix4f^//^?}^/ modelViewMatrix, CallbackInfo ci) {
+    PoseStack.Pose pose = poseStack.last();
+    if (this.lines.isEmpty() || !polydium$IDENTITY.equals(pose.pose())) {
+    return;
+    }
     *///?}
 
         //? if >= 26.3 {
@@ -98,11 +97,11 @@ public abstract class MixinDebugLineFastPath {
             float width = line.width();
         //?} else {
         /*for (Object element : this.lines) {
-            GizmoLineAccessor line = (GizmoLineAccessor) element;
-            Vec3 start = line.polydium$start();
-            Vec3 end = line.polydium$end();
-            int color = line.polydium$color();
-            float width = line.polydium$width();
+        DrawableGizmoPrimitives.Line line = (DrawableGizmoPrimitives.Line) element;
+        Vec3 start = line.start;
+        Vec3 end = line.end;
+        int color = line.color;
+        float width = line.width;
         *///?}
             p[0] = (float) (start.x() - camX);
             p[1] = (float) (start.y() - camY);
@@ -126,6 +125,7 @@ public abstract class MixinDebugLineFastPath {
                 builder.addVertex(pose, p[3], p[4], p[5]).setNormal(pose, normalX, normalY, normalZ).setColor(color).setLineWidth(width);
             }
         }
+        ci.cancel();
     }
 }
 //?}

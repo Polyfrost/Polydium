@@ -8,20 +8,22 @@ import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.polyfrost.lint.annotations.AllowInjector;
 
 @Pseudo
 @Mixin(targets = {
-    "de.keksuccino.fancymenu.util.rendering.glsl.GlslShaderRuntime",
-    "de.keksuccino.fancymenu.util.rendering.GuiBlurRenderer"
+        "de.keksuccino.fancymenu.util.rendering.glsl.GlslShaderRuntime",
+        "de.keksuccino.fancymenu.util.rendering.GuiBlurRenderer"
 }, remap = false)
 public class MixinVulkanFancyMenu {
 
+    @AllowInjector.CancellableInject(reason = "FancyMenu's GLSL path uses raw OpenGL, which crashes on the Vulkan backend")
     @Inject(
-        method = {
-            "render(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIIIFLjava/lang/String;Lde/keksuccino/fancymenu/util/rendering/glsl/GlslShaderRuntime$RenderSettings;)Z",
-            "render(Lnet/minecraft/class_332;IIIIFLjava/lang/String;Lde/keksuccino/fancymenu/util/rendering/glsl/GlslShaderRuntime$RenderSettings;)Z"
-        },
-        at = @At("HEAD"), cancellable = true, require = 0
+            method = {
+                    "render(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIIIFLjava/lang/String;Lde/keksuccino/fancymenu/util/rendering/glsl/GlslShaderRuntime$RenderSettings;)Z",
+                    "render(Lnet/minecraft/class_332;IIIIFLjava/lang/String;Lde/keksuccino/fancymenu/util/rendering/glsl/GlslShaderRuntime$RenderSettings;)Z"
+            },
+            at = @At("HEAD"), cancellable = true, require = 0
     )
     private void polydium$noGlslOnVulkan(CallbackInfoReturnable<Boolean> cir) {
         if (VulkanActive.active) cir.setReturnValue(false);
