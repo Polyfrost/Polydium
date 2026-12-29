@@ -324,7 +324,7 @@ public final class GlDraw {
                 memPutLong(at + 16, VK12.VK_IMAGE_LAYOUT_GENERAL);
             }
             case VK12.VK_DESCRIPTOR_TYPE_UNIFORM_TEXEL_BUFFER, VK12.VK_DESCRIPTOR_TYPE_STORAGE_TEXEL_BUFFER -> {
-                memPutLong(at, GlTextures.texelView(point));
+                memPutLong(at, GlTextures.texelView(point, resource.type == VK12.VK_DESCRIPTOR_TYPE_STORAGE_TEXEL_BUFFER));
                 memPutLong(at + 8, 0);
                 memPutLong(at + 16, 0);
             }

@@ -690,13 +690,15 @@ public final class GlTextures {
     }
 
     /**
-     * View of the buffer behind GL_TEXTURE_BUFFER on a unit.
+     * View of the buffer behind GL_TEXTURE_BUFFER on a texture or image unit.
      */
-    static long texelView(int unit) {
-        GlTexture texture = GlState.textures[unit * GlState.TARGETS + GlState.T_BUFFER];
+    static long texelView(int unit, boolean image) {
+        GlTexture texture = image ? GlState.images[Math.min(unit, GlState.IMAGE_UNITS - 1)] : GlState.textures[unit * GlState.TARGETS + GlState.T_BUFFER];
         GlBuffer buffer = texture == null ? null : texture.texelBuffer;
         if (buffer == null || buffer.vkBuffer == 0) return dummyTexelView();
         buffer.lastUsed = Frames.serial();
+        // shaders may write to it
+        if (image) buffer.gpuWritten = Frames.serial();
         if (texture.texelView != 0 && texture.texelVersion == buffer.version) return texture.texelView;
         if (texture.texelView != 0) destroyTexelView(texture);
         long size = texture.texelSize == 0 ? buffer.size : Math.min(texture.texelSize, buffer.size - texture.texelOffset);

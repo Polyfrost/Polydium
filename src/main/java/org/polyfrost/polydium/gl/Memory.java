@@ -18,7 +18,7 @@ final class Memory {
     /**
      * Vertex, index, uniform, storage, texel, indirect and both transfer directions.
      */
-    private static final int BUFFER_USAGE = 0x1F7;
+    private static final int BUFFER_USAGE = 0x1FF;
 
     static long handle;
     static long allocation;
