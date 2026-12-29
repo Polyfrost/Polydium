@@ -45,7 +45,7 @@ final class Vk {
     static final boolean drawIndirectCount;
     static final boolean pipelineRobustness = device.getCapabilities().VK_EXT_pipeline_robustness;
     static final boolean indexTypeUint8 = device.getCapabilities().VK_EXT_index_type_uint8;
-    static final boolean geometryShader, fillModeNonSolid, logicOp, wideLines, occlusionQueryPrecise, independentBlend, depthClamp;
+    static final boolean geometryShader, fillModeNonSolid, logicOp, wideLines, occlusionQueryPrecise, independentBlend, depthClamp, shaderInt64;
     static final int maxTextureSize, maxTextureSize3D, maxTextureLayers, maxColorAttachments, minUniformAlignment, minStorageAlignment;
     static final int maxUniformBlockSize, maxStorageBlockSize, maxDrawIndirectCount;
     static final float maxLineWidth, maxPointSize, maxAnisotropy, timestampPeriod;
@@ -98,6 +98,7 @@ final class Vk {
             occlusionQueryPrecise = features.occlusionQueryPrecise();
             independentBlend = features.independentBlend();
             depthClamp = features.depthClamp();
+            shaderInt64 = features.shaderInt64();
 
             VkPhysicalDeviceMemoryProperties memory = VkPhysicalDeviceMemoryProperties.malloc(stack);
             VK12.vkGetPhysicalDeviceMemoryProperties(physicalDevice, memory);

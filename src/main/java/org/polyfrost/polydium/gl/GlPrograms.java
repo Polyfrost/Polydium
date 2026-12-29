@@ -243,7 +243,9 @@ public final class GlPrograms {
             return;
         }
         try {
-            shader.compiled = new Glsl(shader.type, shader.source);
+            // the compiler always claims to have this extension, and mods have a fallback for GPUs without it
+            String source = Vk.shaderInt64 ? shader.source : shader.source.replace("GL_ARB_gpu_shader_int64", "GL_unsupported");
+            shader.compiled = new Glsl(shader.type, source);
         } catch (GlslException e) {
             shader.log = String.valueOf(e.getMessage());
             Vk.LOGGER.warn("A shader failed to compile:\n{}", shader.log);
