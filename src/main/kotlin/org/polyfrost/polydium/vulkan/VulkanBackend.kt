@@ -364,6 +364,7 @@ class VulkanBackend : GpuBackend {
             "occlusionQueryPrecise" to VkPhysicalDeviceFeatures.OCCLUSIONQUERYPRECISE,
             "shaderClipDistance" to VkPhysicalDeviceFeatures.SHADERCLIPDISTANCE,
             "shaderCullDistance" to VkPhysicalDeviceFeatures.SHADERCULLDISTANCE,
+            "shaderFloat64" to VkPhysicalDeviceFeatures.SHADERFLOAT64,
             "shaderInt64" to VkPhysicalDeviceFeatures.SHADERINT64,
             "shaderSampledImageArrayDynamicIndexing" to VkPhysicalDeviceFeatures.SHADERSAMPLEDIMAGEARRAYDYNAMICINDEXING,
             "shaderStorageBufferArrayDynamicIndexing" to VkPhysicalDeviceFeatures.SHADERSTORAGEBUFFERARRAYDYNAMICINDEXING,

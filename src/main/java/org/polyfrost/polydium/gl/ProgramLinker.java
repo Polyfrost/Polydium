@@ -338,7 +338,7 @@ final class ProgramLinker {
         };
     }
 
-    private void create(@Nullable Glsl vertex, @Nullable Glsl geometry, @Nullable Glsl fragment, @Nullable Glsl compute) {
+    private void create(@Nullable Glsl vertex, @Nullable Glsl geometry, @Nullable Glsl fragment, @Nullable Glsl compute) throws GlslException {
         program.vertexModule = module(vertex);
         program.geometryModule = module(geometry);
         program.fragmentModule = module(fragment);
@@ -379,14 +379,15 @@ final class ProgramLinker {
         }
     }
 
-    private long module(@Nullable Glsl stage) {
+    private long module(@Nullable Glsl stage) throws GlslException {
         if (stage == null) return 0;
         int[] words = code.get(stage);
         ByteBuffer data = MemoryUtil.memAlloc(words.length * 4);
         try (MemoryStack stack = MemoryStack.stackPush()) {
             data.asIntBuffer().put(words);
             LongBuffer out = stack.mallocLong(1);
-            Vk.check(VK12.vkCreateShaderModule(Vk.device, VkShaderModuleCreateInfo.calloc(stack).sType$Default().pCode(data), null, out), "create a shader module");
+            if (VK12.vkCreateShaderModule(Vk.device, VkShaderModuleCreateInfo.calloc(stack).sType$Default().pCode(data), null, out) != VK12.VK_SUCCESS)
+                throw new GlslException("ERROR: the driver can't run this shader\n");
             return out.get(0);
         } finally {
             MemoryUtil.memFree(data);
