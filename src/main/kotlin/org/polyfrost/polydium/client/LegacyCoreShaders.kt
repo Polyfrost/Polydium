@@ -50,11 +50,13 @@ object LegacyCoreShaders {
         fun get(): ShaderManager.Configs? {
             val manager = manager ?: return configs
             this.manager = null
-            val files = replaceLegacy(manager.listResources("shaders") { true }, manager, packs)
-            if (packs.isEmpty()) return null
-            RELOADING.set(files)
             try {
+                val files = replaceLegacy(manager.listResources("shaders") { true }, manager, packs)
+                if (packs.isEmpty()) return null
+                RELOADING.set(files)
                 configs = loader.get()
+            } catch (e: RuntimeException) {
+                LOGGER.error("Failed to load fallback shaders", e)
             } finally {
                 RELOADING.remove()
             }
