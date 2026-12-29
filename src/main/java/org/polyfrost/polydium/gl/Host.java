@@ -115,14 +115,14 @@ final class Host {
     /**
      * An image of the backend's. {@code glFormat} is the internal format that Minecraft's OpenGL backend would use.
      */
-    record Image(long image, int vkFormat, int glFormat, int width, int height, int layers, int levels, boolean cube) {
+    record Image(long image, int vkFormat, int glFormat, int width, int height, int layers, int levels, boolean cube, boolean drawable) {
     }
 
     static @Nullable Image image(int name) {
         if (!(backendTexture(name) instanceof VulkanGpuTexture texture)) return null;
         int format = texture.vkFormat() == VK12.VK_FORMAT_D32_SFLOAT_S8_UINT ? GL30C.GL_DEPTH32F_STENCIL8 : GlConst.toGlInternalId(texture.getFormat());
         return new Image(texture.vkImage(), texture.vkFormat(), format, texture.getWidth(0), texture.getHeight(0), texture.getDepthOrLayers(), texture.getMipLevels(),
-                (texture.usage() & GpuTexture.USAGE_CUBEMAP_COMPATIBLE) != 0);
+                (texture.usage() & GpuTexture.USAGE_CUBEMAP_COMPATIBLE) != 0, (texture.usage() & GpuTexture.USAGE_RENDER_ATTACHMENT) != 0);
     }
 
     /**

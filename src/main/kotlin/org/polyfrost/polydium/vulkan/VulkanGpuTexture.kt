@@ -73,7 +73,8 @@ class VulkanGpuTexture : GlTexture, Destroyable {
             imageCreateInfo.format(VulkanConst.toVk(format))
             imageCreateInfo.tiling(0)
             imageCreateInfo.initialLayout(0)
-            imageCreateInfo.usage(VulkanConst.textureUsageToVk(usage, format))
+            // OpenGL can copy from and to every texture
+            imageCreateInfo.usage(VulkanConst.textureUsageToVk(usage, format) or VK12.VK_IMAGE_USAGE_TRANSFER_SRC_BIT or VK12.VK_IMAGE_USAGE_TRANSFER_DST_BIT)
             imageCreateInfo.sharingMode(0)
             imageCreateInfo.samples(1)
             imageCreateInfo.flags(if (VulkanUtils.hasAnyBit(usage, 16)) 16 else 0)

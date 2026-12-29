@@ -67,7 +67,7 @@ public final class GlTextures {
     /**
      * Black stand-ins for incomplete textures.
      */
-    private static final @Nullable GlTexture[] MISSING = new GlTexture[GlState.TARGETS];
+    private static final @Nullable GlTexture[] MISSING = new GlTexture[GlState.TARGETS], MISSING_IMAGES = new GlTexture[GlState.TARGETS];
     /**
      * Minecraft's textures that have been used through their OpenGL name.
      */
@@ -86,7 +86,6 @@ public final class GlTextures {
 
     private static final boolean LOD_BIAS, SLICE_VIEWS;
     private static long dummyTexelView;
-    private static boolean warnedSharedImage;
 
     static {
         boolean bias = true, slices = true;
@@ -150,6 +149,7 @@ public final class GlTextures {
         texture.layers = image.layers();
         texture.levels = image.levels();
         texture.definedLevels = (1 << image.levels()) - 1;
+        texture.drawable = image.drawable();
         // Minecraft's OpenGL backend sets these on creation
         texture.maxLevel = image.levels() - 1;
         texture.minLod = 0f;
@@ -320,13 +320,12 @@ public final class GlTextures {
      */
     static long imageView(int unit, int slot) {
         GlTexture texture = GlState.images[unit];
-        if (texture != null && texture.shared) {
+        if (texture != null && texture.hostName >= SharedNames.FIRST) {
             // shortcut: images that every shader can write to are slower on some GPUs, copy to one and back when a mod needs this
-            if (!warnedSharedImage) Vk.LOGGER.warn("A mod's shader uses one of Minecraft's textures as an image, which doesn't work on Vulkan");
-            warnedSharedImage = true;
+            Vk.unsupported("A mod's shader uses one of Minecraft's textures as an image, which doesn't work on Vulkan");
             texture = null;
         }
-        if (texture == null || texture.image == 0) texture = missing(slot);
+        if (texture == null || texture.image == 0) texture = missing(MISSING_IMAGES, slot);
         if (!texture.storage) {
             texture.storage = true;
             reallocate(texture, texture.levels);
@@ -387,6 +386,7 @@ public final class GlTextures {
             if (others != null) for (long view : others) VK12.vkDestroyImageView(Vk.device, view, null);
         });
         if (texture.allocation != 0 && (texture.owners == null || --texture.owners[0] == 0)) Memory.destroyImage(texture.image, texture.allocation);
+        texture.drawable = true;
         texture.owners = null;
         texture.image = texture.allocation = texture.sampleView = texture.attachmentView = texture.viewKey = texture.imageView = texture.imageViewKey = 0;
         texture.attachmentViews = null;
@@ -605,9 +605,13 @@ public final class GlTextures {
      * Incomplete textures read as black.
      */
     static GlTexture missing(int slot) {
-        GlTexture texture = MISSING[slot];
+        return missing(MISSING, slot);
+    }
+
+    private static GlTexture missing(@Nullable GlTexture[] known, int slot) {
+        GlTexture texture = known[slot];
         if (texture == null) {
-            texture = MISSING[slot] = new GlTexture(0);
+            texture = known[slot] = new GlTexture(0);
             target(texture, DEFAULTS[slot].target);
             storage(texture, GL11C.GL_RGBA8, 1, 1, 1, 1);
             texture.definedLevels = 1;
@@ -1150,7 +1154,8 @@ public final class GlTextures {
         GlTexture view = named(name), source = named(original);
         PixelFormats.Format format = PixelFormats.of(internalFormat);
         if (view == null || source == null) return;
-        if (view.target != 0 || !source.immutable || format == null || slot(target) < 0) {
+        // Minecraft's textures aren't immutable with its OpenGL backend, and a view could outlive them
+        if (view.target != 0 || !source.immutable || source.hostName >= SharedNames.FIRST || format == null || slot(target) < 0) {
             GlState.fail(GL11C.GL_INVALID_OPERATION);
             return;
         }

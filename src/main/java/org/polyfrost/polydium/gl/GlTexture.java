@@ -53,6 +53,10 @@ final class GlTexture {
      * Whether shaders read the stencil part, see GL_DEPTH_STENCIL_TEXTURE_MODE.
      */
     boolean stencil;
+    /**
+     * Whether it can be a render target, which not all of Minecraft's textures can.
+     */
+    boolean drawable = true;
     final float[] borderColor = new float[4];
     /**
      * Texel buffer source for GL_TEXTURE_BUFFER.

@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.gl;
 
+import java.util.HashSet;
+import java.util.Set;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.vulkan.EXTPipelineRobustness;
 import org.lwjgl.vulkan.VK12;
@@ -23,6 +25,8 @@ import org.slf4j.LoggerFactory;
  */
 final class Vk {
     static final Logger LOGGER = LoggerFactory.getLogger("polydium/gl");
+
+    private static final Set<String> WARNED = new HashSet<>();
 
     static final VkDevice device = Host.device();
     static final long vma = Host.vma();
@@ -119,6 +123,13 @@ final class Vk {
         int buffers = EXTPipelineRobustness.VK_PIPELINE_ROBUSTNESS_BUFFER_BEHAVIOR_ROBUST_BUFFER_ACCESS_EXT;
         return VkPipelineRobustnessCreateInfoEXT.calloc(stack).sType$Default().storageBuffers(buffers).uniformBuffers(buffers).vertexInputs(buffers)
                 .images(EXTPipelineRobustness.VK_PIPELINE_ROBUSTNESS_IMAGE_BEHAVIOR_ROBUST_IMAGE_ACCESS_EXT).address();
+    }
+
+    /**
+     * Tells once what a mod does that won't work.
+     */
+    static void unsupported(String message) {
+        if (WARNED.add(message)) LOGGER.warn(message);
     }
 
     static void check(int result, String action) {

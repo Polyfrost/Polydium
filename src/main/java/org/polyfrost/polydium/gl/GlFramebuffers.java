@@ -90,7 +90,10 @@ public final class GlFramebuffers {
      */
     static @Nullable GlTexture colorAttachment(GlFramebuffer framebuffer, int output) {
         int attachment = output < framebuffer.drawBufferCount ? framebuffer.drawBuffers[output] : -1;
-        return attachment < 0 ? null : usable(framebuffer.color[attachment], PixelFormats.COLOR, framebuffer.colorLevel[attachment], framebuffer.colorLayer[attachment]);
+        GlTexture texture = attachment < 0 ? null : usable(framebuffer.color[attachment], PixelFormats.COLOR, framebuffer.colorLevel[attachment], framebuffer.colorLayer[attachment]);
+        if (texture == null || texture.drawable) return texture;
+        Vk.unsupported("A mod draws to one of Minecraft's textures that isn't a render target, which doesn't work on Vulkan");
+        return null;
     }
 
     static @Nullable GlTexture depthAttachment(GlFramebuffer framebuffer) {
