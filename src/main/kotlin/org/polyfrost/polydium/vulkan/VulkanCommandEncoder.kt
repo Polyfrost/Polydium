@@ -346,7 +346,7 @@ open class VulkanCommandEncoder(private val device: VulkanDevice) : CommandEncod
 
         for (i in colorAttachments.indices) {
             val attachment = colorAttachments[i]
-            colorTextures[i] = if (attachment != null) attachment.textureView.vulkan() else null
+            colorTextures[i] = if (attachment != null) attachment.textureView.vulkanRenderTarget() else null
         }
 
         val depthAttachment = descriptor.depthAttachment()

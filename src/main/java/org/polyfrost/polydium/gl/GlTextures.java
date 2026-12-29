@@ -32,6 +32,7 @@ import org.lwjgl.vulkan.VkClearColorValue;
 import org.lwjgl.vulkan.VkClearDepthStencilValue;
 import org.lwjgl.vulkan.VkCommandBuffer;
 import org.lwjgl.vulkan.VkDependencyInfo;
+import org.lwjgl.vulkan.VkImageBlit;
 import org.lwjgl.vulkan.VkImageCopy;
 import org.lwjgl.vulkan.VkImageMemoryBarrier2;
 import org.lwjgl.vulkan.VkImageSubresourceRange;
@@ -487,6 +488,11 @@ public final class GlTextures {
      * Changes the number of levels and keeps the contents.
      */
     static void reallocate(GlTexture texture, int levels) {
+        reallocate(texture, levels, texture.vkFormat);
+    }
+
+    static void reallocate(GlTexture texture, int levels, int vkFormat) {
+        boolean convert = vkFormat != texture.vkFormat;
         long source = texture.image;
         boolean early = texture.unused(), immutable = texture.immutable;
         int kept = Math.min(levels, texture.levels), defined = texture.definedLevels, width = texture.width, height = texture.height, depth = texture.depth, layers = texture.layers;
@@ -496,11 +502,25 @@ public final class GlTextures {
         texture.depth = depth;
         texture.layers = layers;
         texture.levels = levels;
+        texture.vkFormat = vkFormat;
         allocate(texture);
         texture.definedLevels = defined;
         texture.immutable = immutable;
         VkCommandBuffer cmd = early ? PixelTransfer.uploadCmd() : Passes.transfer();
         try (MemoryStack stack = MemoryStack.stackPush()) {
+            if (convert) {
+                VkImageBlit.Buffer regions = VkImageBlit.calloc(kept, stack);
+                for (int level = 0; level < kept; level++) {
+                    VkImageBlit region = regions.get(level);
+                    region.srcSubresource().set(texture.format.planes(), level, 0, layers);
+                    region.dstSubresource().set(texture.format.planes(), level, 0, layers);
+                    region.srcOffsets(1).set(Math.max(1, width >> level), Math.max(1, height >> level), Math.max(1, depth >> level));
+                    region.dstOffsets(1).set(region.srcOffsets(1));
+                }
+                VK12.vkCmdBlitImage(cmd, source, VK12.VK_IMAGE_LAYOUT_GENERAL, texture.image, VK12.VK_IMAGE_LAYOUT_GENERAL, regions, VK12.VK_FILTER_NEAREST);
+                if (!early) texture.lastUsed = Frames.serial();
+                return;
+            }
             VkImageCopy.Buffer regions = VkImageCopy.calloc(kept, stack);
             for (int level = 0; level < kept; level++) {
                 VkImageCopy region = regions.get(level);

@@ -33,6 +33,11 @@ object RawGlTextures {
         return entry.views.getOrPut(view.baseMipLevel() shl 8 or view.mipLevels()) { VulkanGpuTextureView(VulkanDevice.current(), entry.texture, view.baseMipLevel(), view.mipLevels()) }
     }
 
+    @JvmStatic fun renderTarget(view: GpuTextureView): VulkanGpuTextureView {
+        GlInterop.renderTarget((view.texture() as GlTexture).glId())
+        return view(view)
+    }
+
     /**
      * Drops what was made for a texture whose image goes away.
      */
@@ -46,3 +51,5 @@ object RawGlTextures {
 internal fun GpuTexture.vulkan(): VulkanGpuTexture = this as? VulkanGpuTexture ?: RawGlTextures.texture(this)
 
 internal fun GpuTextureView.vulkan(): VulkanGpuTextureView = this as? VulkanGpuTextureView ?: RawGlTextures.view(this)
+
+internal fun GpuTextureView.vulkanRenderTarget(): VulkanGpuTextureView = this as? VulkanGpuTextureView ?: RawGlTextures.renderTarget(this)

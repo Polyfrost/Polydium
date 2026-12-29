@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.gl;
 
+import org.lwjgl.vulkan.VK12;
+
 /**
  * Hands images of the translation layer to the backend.
  */
@@ -22,6 +24,14 @@ public final class GlInterop {
         if (texture == null || texture.image == 0) texture = GlTextures.missing(GlState.T_2D);
         texture.shared = true;
         return new Image(texture.image, texture.vkFormat);
+    }
+
+    /**
+     * Readies a texture for Minecraft's pipelines to draw to. They are made for RGBA, but uploads of BGRA pixels get a BGRA image.
+     */
+    public static void renderTarget(int name) {
+        GlTexture texture = GlTextures.get(name);
+        if (texture != null && texture.vkFormat == VK12.VK_FORMAT_B8G8R8A8_UNORM) GlTextures.reallocate(texture, texture.levels, VK12.VK_FORMAT_R8G8B8A8_UNORM);
     }
 
     /**
