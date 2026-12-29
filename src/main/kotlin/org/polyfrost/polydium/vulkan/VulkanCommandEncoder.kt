@@ -668,12 +668,17 @@ open class VulkanCommandEncoder(private val device: VulkanDevice) : CommandEncod
                 val stack = MemoryStack.stackPush()
 
                 try {
-                    this.createRenderPass(
-                        RenderPassDescriptor.create { "ClearColorDepthTextures" }
-                            .withColorAttachment(colorTextureView)
-                            .withDepthAttachment(depthTextureView)
-                            .withRenderArea(RenderArea(0, 0, colorTexture.getWidth(0), colorTexture.getHeight(0)))
-                    )
+                    PendingGl.hidden = true
+                    try {
+                        this.createRenderPass(
+                            RenderPassDescriptor.create { "ClearColorDepthTextures" }
+                                .withColorAttachment(colorTextureView)
+                                .withDepthAttachment(depthTextureView)
+                                .withRenderArea(RenderArea(0, 0, colorTexture.getWidth(0), colorTexture.getHeight(0)))
+                        )
+                    } finally {
+                        PendingGl.hidden = false
+                    }
 
                     assert(this.currentRenderPass != null)
 
@@ -696,6 +701,7 @@ open class VulkanCommandEncoder(private val device: VulkanDevice) : CommandEncod
                     attachments.position(0)
                     VK12.vkCmdClearAttachments(this.commandBuffer(), attachments, rects)
                     this.submitRenderPass()
+                    PendingGl.cleared(clearColor, clearDepth)
                 } finally {
                     stack.close()
                 }

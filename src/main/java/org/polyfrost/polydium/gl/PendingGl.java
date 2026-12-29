@@ -43,6 +43,10 @@ public final class PendingGl {
         if (loaded) GlRaster.cleared(color, depth);
     }
 
+    /**
+     * Whether a render pass that starts now is a detail of the backend, which raw OpenGL shouldn't see.
+     */
+    public static boolean hidden;
     private static @Nullable GpuTextureView passColor, passDepth;
     private static int passWidth, passHeight;
 
@@ -50,6 +54,7 @@ public final class PendingGl {
      * Sets the state that a render pass of Minecraft's OpenGL backend starts with, as mods use raw OpenGL inside of passes.
      */
     public static void beginPass(@Nullable GpuTextureView color, @Nullable GpuTextureView depth, int width, int height) {
+        if (hidden) return;
         passColor = color;
         passDepth = depth;
         passWidth = width;
