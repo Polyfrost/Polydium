@@ -17,6 +17,7 @@ import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
+import org.polyfrost.lint.annotations.AllowInjector;
 import org.polyfrost.polydium.client.perf.ParticleFastExtract;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -64,6 +65,7 @@ public abstract class MixinParticleFastExtract extends Particle {
     @Shadow
     protected abstract SingleQuadParticle.Layer getLayer();
 
+    @AllowInjector.OriginalCall(reason = "Does the known particle mods' hook work itself and calls the original for unknown hooks")
     @WrapMethod(method = "extract")
     private void polydium$fastExtract(QuadParticleRenderState state, Camera camera, float partialTick, Operation<Void> original) {
         if (!this.polydium$extractFast(state, camera, partialTick)) {
@@ -71,6 +73,7 @@ public abstract class MixinParticleFastExtract extends Particle {
         }
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @Unique
     private boolean polydium$extractFast(QuadParticleRenderState state, Camera camera, float partialTick) {
         SingleQuadParticle self = (SingleQuadParticle) (Object) this;

@@ -16,6 +16,7 @@ import xaero.common.minimap.MinimapProcessor;
 import xaero.hud.compat.mods.ImmediatelyFastHelper;
 
 import java.util.Objects;
+import org.polyfrost.lint.annotations.AllowInjector;
 
 @Pseudo
 @Mixin(targets = "xaero.common.minimap.render.MinimapFBORenderer", remap = false)
@@ -26,6 +27,7 @@ public class MixinMinimapFBORenderer {
     @Unique
     private final XaeroMinimapHudCache polydium$hudCache = new XaeroMinimapHudCache();
 
+    @AllowInjector.CancellableInject(reason = "Reuses the last minimap frame; Xaero's redraw must not run when the cache is valid")
     @Inject(method = "renderChunksToFBO", at = @At("HEAD"), cancellable = true, remap = false)
     private void polydium$reuseFramebuffer(
             CallbackInfo ci,

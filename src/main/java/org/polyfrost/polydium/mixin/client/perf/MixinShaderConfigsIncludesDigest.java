@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 1.21.11 {
 import net.minecraft.client.renderer.ShaderManager;
 import org.polyfrost.polydium.client.perf.ShaderIncludesDigest;
@@ -9,10 +11,10 @@ import org.spongepowered.asm.mixin.Unique;
 @Mixin(ShaderManager.Configs.class)
 public abstract class MixinShaderConfigsIncludesDigest implements ShaderIncludesDigest {
     @Unique
-    private volatile byte[] polydium$includesDigest;
+    private volatile byte @Nullable [] polydium$includesDigest;
 
     @Override
-    public byte[] polydium$includesDigest() {
+    public byte @Nullable [] polydium$includesDigest() {
         return this.polydium$includesDigest;
     }
 

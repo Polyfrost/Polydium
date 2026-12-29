@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 1.21.8 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -8,6 +10,7 @@ import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.commands.CommandEncoder;
 import net.minecraft.client.renderer.GlobalSettingsUniform;
 import net.minecraft.client.renderer.MappableRingBuffer;
+import org.polyfrost.polydium.client.perf.PersistentRingBuffers;
 import org.polyfrost.polydium.client.perf.UniformRing;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -21,10 +24,10 @@ import java.nio.ByteBuffer;
 @Mixin(GlobalSettingsUniform.class)
 public abstract class MixinGlobalSettingsUniformRing {
     @Unique
-    private MappableRingBuffer polydium$ring;
+    private @Nullable MappableRingBuffer polydium$ring;
 
     @Unique
-    private GpuBuffer polydium$written;
+    private @Nullable GpuBuffer polydium$written;
 
     @WrapOperation(method = "update", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/commands/CommandEncoder;writeToBuffer(Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;Ljava/nio/ByteBuffer;)V"))
     private void polydium$writeRing(CommandEncoder encoder, GpuBufferSlice slice, ByteBuffer data, Operation<Void> original) {
@@ -47,6 +50,7 @@ public abstract class MixinGlobalSettingsUniformRing {
     @Inject(method = "close", at = @At("RETURN"))
     private void polydium$closeRing(CallbackInfo ci) {
         if (this.polydium$ring != null) {
+            PersistentRingBuffers.release(this.polydium$ring);
             this.polydium$ring.close();
             this.polydium$ring = null;
         }

@@ -23,7 +23,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowRenderer.ja
  import org.polyfrost.polydium.iris.gui.option.IrisVideoSettings;
  import org.polyfrost.polydium.iris.mixin.LevelRendererAccessor;
  import org.polyfrost.polydium.iris.mixinterface.ShadowRenderListAccess;
-@@ -41,13 +39,10 @@ import org.polyfrost.polydium.iris.uniforms.custom.CustomUniforms;
+@@ -41,15 +39,13 @@ import org.polyfrost.polydium.iris.uniforms.custom.CustomUniforms;
  import net.minecraft.client.Camera;
  import net.minecraft.client.DeltaTracker;
  import net.minecraft.client.Minecraft;
@@ -36,8 +36,11 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowRenderer.ja
 -import net.minecraft.client.renderer.RenderPassLayouts;
  import net.minecraft.client.renderer.SubmitNodeStorage;
  import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
++import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
  import net.minecraft.client.renderer.chunk.ChunkSectionLayerGroup;
-@@ -59,7 +54,6 @@ import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
+ import net.minecraft.client.renderer.chunk.ChunkSectionsToRender;
+ import net.minecraft.client.renderer.culling.Frustum;
+@@ -59,7 +55,6 @@ import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
  import net.minecraft.client.renderer.state.level.CameraRenderState;
  import net.minecraft.client.renderer.state.level.LevelRenderState;
  import net.minecraft.core.BlockPos;
@@ -45,7 +48,11 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowRenderer.ja
  import net.minecraft.util.Mth;
  import net.minecraft.util.profiling.Profiler;
  import net.minecraft.util.profiling.ProfilerFiller;
-@@ -78,12 +72,8 @@ import java.util.ArrayList;
+@@ -75,15 +70,12 @@ import org.joml.Vector3f;
+ import org.joml.Vector4f;
+ 
+ import java.util.ArrayList;
++import java.util.EnumMap;
  import java.util.Iterator;
  import java.util.List;
  import java.util.Objects;
@@ -58,7 +65,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowRenderer.ja
  	public static int RESOLUTION;
  	public static boolean ACTIVE = false;
  	public static List<BlockEntity> visibleBlockEntities;
-@@ -346,7 +336,7 @@ public class ShadowRenderer {
+@@ -346,7 +338,7 @@ public class ShadowRenderer {
  
  		GpuSampler theSampler = RenderSystem.getSamplerCache()
  			.getSampler(AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE, FilterMode.NEAREST, FilterMode.NEAREST, true);
@@ -67,12 +74,12 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowRenderer.ja
  		Minecraft client = Minecraft.getInstance();
  
  		ProfilerFiller profiler = Profiler.get();
-@@ -457,29 +447,19 @@ public class ShadowRenderer {
+@@ -457,29 +449,19 @@ public class ShadowRenderer {
  			//
  			// TODO: Better way of preventing light from leaking into places where it shouldn't
  
 -			ChunkSectionsToRender sections = new SodiumChunkSection(((LevelRendererExtension) levelRenderer).sodium$getWorldRenderer(),
-+			ChunkSectionsToRender sections = new ChunkSectionsToRender(null, null, 0, null);
++			ChunkSectionsToRender sections = new ChunkSectionsToRender(null, new EnumMap<>(ChunkSectionLayer.class), 0, null);
 +			((SodiumChunkSection) (Object) sections).sodium$setRendering(((LevelRendererExtension) levelRenderer).sodium$getWorldRenderer(),
  				((LevelRendererExtension) levelRenderer).sodium$getMatrices(), cameraX, cameraY, cameraZ);
 -			SodiumWorldRenderer.instance().prepareChunkRendering(((LevelRendererExtension) levelRenderer).sodium$getMatrices(),
@@ -100,7 +107,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowRenderer.ja
  			if (!ShadowRenderCallbacks.isEmpty()) {
  				profiler.popPush("iris_shadow_callbacks");
  				pipeline.setPhase(WorldRenderingPhase.TERRAIN_CUTOUT);
-@@ -554,15 +534,8 @@ public class ShadowRenderer {
+@@ -554,15 +536,8 @@ public class ShadowRenderer {
  
  			profiler.popPush("draw entities");
  
@@ -118,7 +125,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowRenderer.ja
  			buffers.endFrame();
  
  			copyPreTranslucentDepth(levelRenderer);
-@@ -580,13 +553,7 @@ public class ShadowRenderer {
+@@ -580,13 +555,7 @@ public class ShadowRenderer {
  				if (this.shouldRenderDH) {
  					DHCompat.renderLodPass(true);
  				}
@@ -133,7 +140,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowRenderer.ja
  				pipeline.setPhase(WorldRenderingPhase.NONE);
  			}
  		} finally {
-@@ -597,13 +564,7 @@ public class ShadowRenderer {
+@@ -597,13 +566,7 @@ public class ShadowRenderer {
  
  		IrisRenderSystem.restorePlayerProjection();
  
@@ -148,7 +155,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowRenderer.ja
  
  		profiler.popPush("generate mipmaps");
  
-@@ -700,7 +661,7 @@ public class ShadowRenderer {
+@@ -700,7 +663,7 @@ public class ShadowRenderer {
  		double e = vec3.y();
  		double f = vec3.z();
  		TickRateManager tickRateManager = Minecraft.getInstance().level.tickRateManager();
@@ -157,7 +164,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowRenderer.ja
  			2.5F) * Minecraft.getInstance().options.entityDistanceScaling().get());
  
  		for (Entity entity : Minecraft.getInstance().level.entitiesForRendering()) {
-@@ -710,11 +671,11 @@ public class ShadowRenderer {
+@@ -710,11 +673,11 @@ public class ShadowRenderer {
  
  			float partialTicks = deltaTracker.getGameTimeDeltaPartialTick(!tickRateManager.isEntityFrozen(entity));
  			if (Minecraft.getInstance().getEntityRenderDispatcher()
@@ -171,7 +178,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowRenderer.ja
  					if (entity.tickCount == 0) {
  						entity.xOld = entity.getX();
  						entity.yOld = entity.getY();
-@@ -737,7 +698,7 @@ public class ShadowRenderer {
+@@ -737,7 +700,7 @@ public class ShadowRenderer {
  
  		int shadowEntities = 0;
  
@@ -180,7 +187,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowRenderer.ja
  			Profiler.get().pop();
  			return 0;
  		}
-@@ -780,25 +741,25 @@ public class ShadowRenderer {
+@@ -780,25 +743,25 @@ public class ShadowRenderer {
  
  	public void addDebugText(DebugScreenDisplayer messages) {
  		if (IrisVideoSettings.getOverriddenShadowDistance(IrisVideoSettings.shadowDistance) == 0) {

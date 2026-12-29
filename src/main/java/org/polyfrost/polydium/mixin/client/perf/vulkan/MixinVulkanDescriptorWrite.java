@@ -4,6 +4,7 @@ package org.polyfrost.polydium.mixin.client.perf.vulkan;
 /*import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.mojang.renderpearl.backend.vulkan.VulkanCommandEncoder;
@@ -23,12 +24,13 @@ import it.unimi.dsi.fastutil.objects.ReferenceList;
 import com.mojang.renderpearl.backend.vulkan.VulkanConst;
 import java.util.HashMap;
 ^///?}
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.vulkan.VkCommandBuffer;
 import org.objectweb.asm.Opcodes;
 import org.polyfrost.polydium.client.perf.VulkanDeferral;
 import org.polyfrost.polydium.client.perf.VulkanDescriptorWrites;
-import org.polyfrost.polydium.client.perf.VulkanLegacyRendering;
+import org.polyfrost.polydium.client.perf.VulkanLegacyDevice;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -55,6 +57,7 @@ public abstract class MixinVulkanDescriptorWrite {
     @Shadow
     protected VulkanRenderPipeline pipeline;
 
+    @SuppressWarnings("UnusedVariable") // write-only shadow: setting it updates the target's own state
     @Shadow
     private boolean anyDescriptorDirty;
 
@@ -73,7 +76,7 @@ public abstract class MixinVulkanDescriptorWrite {
     ^///?}
 
     @Unique
-    private GpuTexture polydium$sampledTexture;
+    private @Nullable GpuTexture polydium$sampledTexture;
 
     @WrapOperation(method = "pushDescriptors", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/vulkan/VulkanGpuTextureView;vkImageView()J"))
     private long polydium$rememberSampledTexture(VulkanGpuTextureView view, Operation<Long> original) {
@@ -88,7 +91,7 @@ public abstract class MixinVulkanDescriptorWrite {
 
     @ModifyExpressionValue(method = "pushDescriptors", at = @At(value = "FIELD", target = "Lcom/mojang/renderpearl/backend/vulkan/VulkanRenderPass;anyDescriptorDirty:Z", opcode = Opcodes.GETFIELD, ordinal = 0))
     private boolean polydium$writeDescriptors(boolean dirty) {
-        return dirty && !(this.pipeline != null && ((VulkanLegacyRendering.Device) this.device).polydium$pushDescriptors() && this.polydium$write());
+        return dirty && !(this.pipeline != null && ((VulkanLegacyDevice) this.device).polydium$pushDescriptors() && this.polydium$write());
     }
 
     @Unique
@@ -121,7 +124,12 @@ public abstract class MixinVulkanDescriptorWrite {
                     VulkanGpuTextureView view = (VulkanGpuTextureView) texture.view();
                     VulkanDescriptorWrites.imageSampler(stack, write, ((VulkanGpuSampler) texture.sampler()).vkSampler(), view.vkImageView(), VulkanDeferral.sampledLayout(this.encoder, view.texture()));
                 } else if (type == UniformType.TEXEL_BUFFER) {
-                    VulkanDescriptorWrites.texelBuffer(stack, write, (GpuBufferSlice) value, VulkanConst.toVk(entry.gpuFormat()), this.device, this.encoder);
+                    GpuFormat format = entry.gpuFormat();
+                    // the regular path reports a missing format
+                    if (format == null) {
+                        return false;
+                    }
+                    VulkanDescriptorWrites.texelBuffer(stack, write, (GpuBufferSlice) value, VulkanConst.toVk(format), this.device, this.encoder);
                 }
                 //?} else {
                 /^VulkanBindGroupLayout.Entry entry = entries.get(index);
@@ -134,11 +142,15 @@ public abstract class MixinVulkanDescriptorWrite {
                 if (type == VulkanBindGroupLayout.VulkanBindGroupEntryType.UNIFORM_BUFFER) {
                     VulkanDescriptorWrites.uniformBuffer(stack, write, (GpuBufferSlice) value);
                 } else if (type == VulkanBindGroupLayout.VulkanBindGroupEntryType.SAMPLED_IMAGE) {
-                    VulkanTextureBindingAccessor texture = (VulkanTextureBindingAccessor) value;
-                    VulkanGpuTextureView view = texture.polydium$view();
-                    VulkanDescriptorWrites.imageSampler(stack, write, texture.polydium$sampler().vkSampler(), view.vkImageView(), VulkanDeferral.sampledLayout(this.encoder, view.texture()));
+                    VulkanRenderPass.TextureViewAndSampler texture = (VulkanRenderPass.TextureViewAndSampler) value;
+                    VulkanDescriptorWrites.imageSampler(stack, write, texture.sampler.vkSampler(), texture.view.vkImageView(), VulkanDeferral.sampledLayout(this.encoder, texture.view.texture()));
                 } else if (type == VulkanBindGroupLayout.VulkanBindGroupEntryType.TEXEL_BUFFER) {
-                    VulkanDescriptorWrites.texelBuffer(stack, write, (GpuBufferSlice) value, VulkanConst.toVk(entry.texelBufferFormat()), this.device, this.encoder);
+                    GpuFormat format = entry.texelBufferFormat();
+                    // the regular path reports a missing format
+                    if (format == null) {
+                        return false;
+                    }
+                    VulkanDescriptorWrites.texelBuffer(stack, write, (GpuBufferSlice) value, VulkanConst.toVk(format), this.device, this.encoder);
                 }
                 ^///?}
             }

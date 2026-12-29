@@ -27,6 +27,7 @@ public class MixinQuadParticleLayerCache {
     @Unique
     private int polydium$cachedLayers;
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @WrapOperation(
             method = "add",
             at = @At(value = "INVOKE", target = "Ljava/util/Map;computeIfAbsent(Ljava/lang/Object;Ljava/util/function/Function;)Ljava/lang/Object;")
