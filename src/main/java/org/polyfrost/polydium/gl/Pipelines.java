@@ -47,28 +47,39 @@ final class Pipelines {
 
     private static final int DEPTH_TEST = 1 << 8, DEPTH_WRITE = 1 << 9, STENCIL_TEST = 1 << 10, DEPTH_CLAMP = 1 << 11, LOGIC_OP = 1 << 12;
 
-    private static final Map<Key, Long> CACHE = new HashMap<>();
+    private static final Map<Key, Pipeline> CACHE = new HashMap<>();
     private static final int[] SCRATCH = new int[BLENDS + GlFramebuffer.MAX_COLOR * BLEND_SIZE + GlDraw.LAYOUT_SIZE];
     private static final int[] FORMAT_SUPPORT = new int[128];
 
-    private static Key last = new Key(new int[0]);
-    private static long lastPipeline;
+    private static final Pipeline NONE = new Pipeline(new Key(new int[0], 0), 0);
+    /**
+     * Only for lookups, so that finding a pipeline allocates nothing.
+     */
+    private static final Key LOOKUP = new Key(SCRATCH, 0);
+    private static Pipeline last = NONE;
+
+    private record Pipeline(Key key, long handle) {
+    }
 
     private static final class Key {
         final int[] data;
+        int size;
 
-        Key(int[] data) {
+        Key(int[] data, int size) {
             this.data = data;
+            this.size = size;
         }
 
         @Override
         public boolean equals(Object other) {
-            return other instanceof Key that && Arrays.equals(data, that.data);
+            return other instanceof Key that && Arrays.equals(data, 0, size, that.data, 0, that.size);
         }
 
         @Override
         public int hashCode() {
-            return Arrays.hashCode(data);
+            int hash = 1;
+            for (int i = 0; i < size; i++) hash = 31 * hash + data[i];
+            return hash;
         }
     }
 
@@ -111,16 +122,16 @@ final class Pipelines {
         }
         System.arraycopy(layout, 0, key, at, layoutSize);
         at += layoutSize;
-        if (at == last.data.length && Arrays.equals(key, 0, at, last.data, 0, at)) return lastPipeline;
-        Key lookup = new Key(Arrays.copyOf(key, at));
-        Long pipeline = CACHE.get(lookup);
+        LOOKUP.size = at;
+        if (LOOKUP.equals(last.key)) return last.handle;
+        Pipeline pipeline = CACHE.get(LOOKUP);
         if (pipeline == null) {
-            pipeline = create(program, lookup.data, formats);
-            CACHE.put(lookup, pipeline);
+            Key added = new Key(Arrays.copyOf(key, at), at);
+            pipeline = new Pipeline(added, create(program, added.data, formats));
+            CACHE.put(added, pipeline);
         }
-        last = lookup;
-        lastPipeline = pipeline;
-        return pipeline;
+        last = pipeline;
+        return pipeline.handle;
     }
 
     /**
@@ -128,12 +139,12 @@ final class Pipelines {
      */
     static long[] remove(GlProgram program) {
         List<Long> removed = new ArrayList<>();
-        CACHE.entrySet().removeIf(entry -> {
-            if (entry.getKey().data[PROGRAM] != program.id) return false;
-            removed.add(entry.getValue());
+        CACHE.values().removeIf(pipeline -> {
+            if (pipeline.key.data[PROGRAM] != program.id) return false;
+            removed.add(pipeline.handle);
             return true;
         });
-        last = new Key(new int[0]);
+        last = NONE;
         return removed.stream().mapToLong(Long::longValue).toArray();
     }
 
