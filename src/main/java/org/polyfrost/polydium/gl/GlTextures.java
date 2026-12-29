@@ -335,7 +335,8 @@ public final class GlTextures {
         if (texture == null || texture.image == 0) texture = missingImage(slot, GlState.imageFormats[unit]);
         if (!texture.storage) {
             texture.storage = true;
-            reallocate(texture, texture.levels);
+            // shaders can't write to BGRA images
+            reallocate(texture, texture.levels, texture.format.vk());
         }
         texture.lastUsed = Frames.serial();
         int level = Math.min(GlState.imageLevels[unit], texture.levels - 1), layer = GlState.imageLayers[unit];
@@ -423,7 +424,7 @@ public final class GlTextures {
         PixelFormats.Format format = PixelFormats.of(internalFormat);
         texture.format = format;
         texture.internalFormat = internalFormat;
-        texture.vkFormat = PixelFormats.preferred(format, clientFormat);
+        texture.vkFormat = texture.storage ? format.vk() : PixelFormats.preferred(format, clientFormat);
         texture.width = width;
         texture.height = height;
         texture.depth = texture.target == GL12C.GL_TEXTURE_3D ? slices : 1;
@@ -471,7 +472,11 @@ public final class GlTextures {
      * Swaps in a fresh image of the same kind because the old one is in use and about to be overwritten completely.
      */
     static void orphan(GlTexture texture) {
-        int width = texture.width, height = texture.height, depth = texture.depth, layers = texture.layers, levels = texture.levels, defined = texture.definedLevels;
+        renew(texture, texture.levels, texture.vkFormat);
+    }
+
+    private static void renew(GlTexture texture, int levels, int vkFormat) {
+        int width = texture.width, height = texture.height, depth = texture.depth, layers = texture.layers, defined = texture.definedLevels;
         boolean immutable = texture.immutable;
         release(texture);
         texture.width = width;
@@ -479,6 +484,7 @@ public final class GlTextures {
         texture.depth = depth;
         texture.layers = layers;
         texture.levels = levels;
+        texture.vkFormat = vkFormat;
         allocate(texture);
         texture.definedLevels = defined;
         texture.immutable = immutable;
@@ -492,20 +498,10 @@ public final class GlTextures {
     }
 
     static void reallocate(GlTexture texture, int levels, int vkFormat) {
-        boolean convert = vkFormat != texture.vkFormat;
         long source = texture.image;
-        boolean early = texture.unused(), immutable = texture.immutable;
-        int kept = Math.min(levels, texture.levels), defined = texture.definedLevels, width = texture.width, height = texture.height, depth = texture.depth, layers = texture.layers;
-        release(texture);
-        texture.width = width;
-        texture.height = height;
-        texture.depth = depth;
-        texture.layers = layers;
-        texture.levels = levels;
-        texture.vkFormat = vkFormat;
-        allocate(texture);
-        texture.definedLevels = defined;
-        texture.immutable = immutable;
+        boolean early = texture.unused(), convert = vkFormat != texture.vkFormat;
+        int kept = Math.min(levels, texture.levels), width = texture.width, height = texture.height, depth = texture.depth, layers = texture.layers;
+        renew(texture, levels, vkFormat);
         VkCommandBuffer cmd = early ? PixelTransfer.uploadCmd() : Passes.transfer();
         try (MemoryStack stack = MemoryStack.stackPush()) {
             if (convert) {
@@ -1211,7 +1207,7 @@ public final class GlTextures {
         if (!source.viewed && !source.shared) {
             source.viewed = true;
             source.storage |= PixelFormats.storable(source.format);
-            reallocate(source, source.levels);
+            reallocate(source, source.levels, source.format.vk());
         }
         if (source.owners == null) source.owners = new int[]{1};
         source.owners[0]++;
