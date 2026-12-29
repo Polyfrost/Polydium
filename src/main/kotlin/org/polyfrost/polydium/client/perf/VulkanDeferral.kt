@@ -179,6 +179,14 @@ class VulkanDeferral(private val host: Host) {
         }
         this.clearDepthTexture = depthTexture
         this.clearDepth = clearDepth
+        this.finishClearOf(depthTexture)
+    }
+
+    /**
+     * Raw OpenGL can use textures that it made at any time.
+     */
+    private fun finishClearOf(texture: GpuTexture) {
+        if (texture !is VulkanGpuTexture) this.flushClears()
     }
 
     fun deferColorClear(colorTexture: GpuTexture, clearColor: Vector4fc) {
@@ -191,6 +199,7 @@ class VulkanDeferral(private val host: Host) {
         }
         this.clearColorTexture = colorTexture
         this.clearColor = Vector4f(clearColor)
+        this.finishClearOf(colorTexture)
     }
 
     fun deferPairedDepthClear(depthTexture: GpuTexture, clearDepth: Double) {
@@ -201,6 +210,7 @@ class VulkanDeferral(private val host: Host) {
         }
         this.clearDepthTexture = depthTexture
         this.clearDepth = clearDepth
+        this.finishClearOf(depthTexture)
     }
 
     fun clearOnLoad(descriptor: RenderPassDescriptor): RenderPassDescriptor {
