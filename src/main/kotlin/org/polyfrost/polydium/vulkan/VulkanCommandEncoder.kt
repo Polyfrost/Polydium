@@ -512,6 +512,7 @@ open class VulkanCommandEncoder(private val device: VulkanDevice) : CommandEncod
         } finally {
             stack.close()
         }
+        if (this is VulkanDeferral.Host) this.`polydium$rememberOpenPass`(descriptor)
         return commandBuffer
     }
 

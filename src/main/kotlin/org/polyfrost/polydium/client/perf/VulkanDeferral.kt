@@ -30,6 +30,7 @@ import org.polyfrost.polydium.vulkan.VulkanRendering
 import org.polyfrost.polydium.vulkan.checkpoints.CheckpointExtension
 import org.polyfrost.polydium.vulkan.compat.RenderArea
 import org.polyfrost.polydium.vulkan.compat.RenderPassDescriptor
+import org.polyfrost.polydium.vulkan.vulkan
 *///?}
 import it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap
 import org.joml.Vector4f
@@ -124,6 +125,9 @@ class VulkanDeferral(private val host: Host) {
         }
 
         fun `polydium$use`(texture: GpuTexture) {
+        }
+
+        fun `polydium$rememberOpenPass`(descriptor: RenderPassDescriptor) {
         }
     }
 
@@ -386,6 +390,10 @@ class VulkanDeferral(private val host: Host) {
     fun sampled(view: GpuTextureView) {
         val descriptor = this.openDescriptor
         if (descriptor == null) {
+            //? if < 26.2 {
+            /*// nothing is being rendered while raw OpenGL calls interrupt a pass
+            if (this.host.`polydium$currentRenderPass`()?.interrupted == true) this.use(view.texture())
+            *///?}
             return
         }
         val texture = view.texture()
@@ -608,7 +616,12 @@ class VulkanDeferral(private val host: Host) {
     }
 
     private fun loadAttachment(info: VkRenderingAttachmentInfo, view: GpuTextureView): VkRenderingAttachmentInfo {
-        return info.imageView(view.uncheckedCast<VulkanGpuTextureView>().vkImageView())
+        //? if >= 26.2 {
+        val vulkan = view.uncheckedCast<VulkanGpuTextureView>()
+        //?} else {
+        /^val vulkan = view.vulkan()
+        ^///?}
+        return info.imageView(vulkan.vkImageView())
             .imageLayout(this.layouts.getInt(view.texture()))
             .loadOp(VK10.VK_ATTACHMENT_LOAD_OP_LOAD)
             .storeOp(VK10.VK_ATTACHMENT_STORE_OP_STORE)
@@ -664,6 +677,8 @@ class VulkanDeferral(private val host: Host) {
 
     private fun attach(barriers: VkImageMemoryBarrier2.Buffer, info: VkRenderingAttachmentInfo, view: GpuTextureView, area: RenderArea, layout: Int) {
         val texture = view.texture()
+        // raw OpenGL uses textures of its own in the general layout only
+        if (texture !is VulkanGpuTexture) return
         if (this.layouts.getInt(texture) == VK10.VK_IMAGE_LAYOUT_GENERAL) {
             if (this.layouts.containsKey(texture) || info.loadOp() != VK10.VK_ATTACHMENT_LOAD_OP_CLEAR || texture.depthOrLayers != 1 || !coversTexture(view, texture, area) || hasStencil(texture)) {
                 return
