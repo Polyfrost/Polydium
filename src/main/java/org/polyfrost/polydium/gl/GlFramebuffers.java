@@ -279,11 +279,10 @@ public final class GlFramebuffers {
     }
 
     /**
-     * Drops the texture from the bound framebuffers, as glDeleteTextures does.
+     * Drops a deleted texture from all framebuffers. Drivers keep it in those that aren't bound, so that they stay complete.
      */
     static void detach(GlTexture texture) {
-        detach(GlState.drawFramebuffer, texture);
-        if (GlState.readFramebuffer != GlState.drawFramebuffer) detach(GlState.readFramebuffer, texture);
+        for (GlFramebuffer framebuffer : framebuffers) if (framebuffer != null) detach(framebuffer, texture);
     }
 
     private static void detach(GlFramebuffer framebuffer, GlTexture texture) {
