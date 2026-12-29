@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Fixed FancyMenu's GLSL shader backgrounds, elements, and overlays not showing on Vulkan on Minecraft 1.21.11 and 26.1
+- Fixed Essential's screens rarely not showing correctly on Vulkan on Minecraft 1.21.11 and 26.1 until the game is restarted
 - Fixed a crash with Better Clouds and Iris installed together on Vulkan on Minecraft 1.21.11 and 26.1
 - Fixed a crash on startup with AAA Particles on Vulkan on Minecraft 26.1, by using OpenGL when it is installed
 - Fixed rain fog flickering between full fog and no fog when the game runs at very low FPS on Minecraft 1.21.11 and newer (MC-298558)

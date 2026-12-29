@@ -22,7 +22,8 @@ object EssentialVulkan {
             Mixins.addConfiguration("mixins.polydium.late.json")
             val count = processor.javaClass.getDeclaredField("transformedCount")
             count.setAccessible(true)
-            count.setInt(processor, 0)
+            // Mixin counts under this lock, so another thread that is loading a class can't undo the reset
+            synchronized(processor) { count.setInt(processor, 0) }
         } catch (e: ReflectiveOperationException) {
             throw IllegalStateException("Cannot register Essential's Vulkan patches", e)
         }
