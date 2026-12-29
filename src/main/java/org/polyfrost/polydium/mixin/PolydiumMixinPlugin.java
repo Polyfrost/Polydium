@@ -113,7 +113,6 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
 
     private static final String SODIUM_08_PACKAGE = SODIUM_PERF_PACKAGE + "v08.";
     private static final Set<String> SODIUM_09_ONLY = Set.of(
-            SODIUM_PERF_PACKAGE + "MixinAnimatedSpriteMarksRegion",
             SODIUM_PERF_PACKAGE + "MixinSpriteSetRegion",
             SODIUM_PERF_PACKAGE + "MixinSodiumBoxPredicate",
             SODIUM_PERF_PACKAGE + "MixinCullTaskTreePool",
@@ -299,6 +298,7 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
             Map.entry("EntityCullingPrefetch", new String[]{"EntityCullingBlockEntityBox", "MixinBlockEntityCullBox", "EntityCullingPrefetchChunk"}),
             Map.entry("ParticleLightBatch", new String[]{"ParticleLightDrain", "ParticleLightSourceInvoker"}),
             Map.entry("ParticleCoreAsyncThreshold", new String[]{"ParticleSoundClientThread"}),
+            Map.entry("AnimatedSpriteMarksManager", new String[]{"AnimatedSpriteMarksAtlas"}),
             Map.entry("SpriteMipUpscale", new String[]{"SpriteContentsUpscale"}),
             Map.entry("ItemModelUpscale", new String[]{"SpriteContentsUpscale"}),
             Map.entry("BobbySkyFog", new String[]{"BobbySkyFogUpdate"}),
