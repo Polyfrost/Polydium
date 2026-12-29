@@ -36,6 +36,7 @@ import org.lwjgl.vulkan.VkImageCopy;
 import org.lwjgl.vulkan.VkImageMemoryBarrier2;
 import org.lwjgl.vulkan.VkImageSubresourceRange;
 import org.lwjgl.vulkan.VkImageViewCreateInfo;
+import org.lwjgl.vulkan.VkImageViewUsageCreateInfo;
 import org.lwjgl.vulkan.VkPhysicalDeviceFeatures2;
 import org.lwjgl.vulkan.VkPhysicalDevicePortabilitySubsetFeaturesKHR;
 import org.lwjgl.vulkan.VkSamplerCreateInfo;
@@ -351,7 +352,7 @@ public final class GlTextures {
             default -> VK12.VK_IMAGE_VIEW_TYPE_2D;
         };
         texture.imageViewKey = key;
-        texture.imageView = createView(texture, type, vk, PixelFormats.COLOR, PixelFormats.IDENTITY, level, 1, all ? 0 : layer, all ? texture.layers : 1);
+        texture.imageView = createView(texture, VK12.VK_IMAGE_USAGE_STORAGE_BIT, type, vk, PixelFormats.COLOR, PixelFormats.IDENTITY, level, 1, all ? 0 : layer, all ? texture.layers : 1);
         return texture.imageView;
     }
 
@@ -536,7 +537,8 @@ public final class GlTextures {
 
     private static long createAttachmentView(GlTexture texture, int level, int layer) {
         int type = texture.target == GL11C.GL_TEXTURE_1D ? VK12.VK_IMAGE_VIEW_TYPE_1D : VK12.VK_IMAGE_VIEW_TYPE_2D;
-        return createView(texture, type, texture.attachmentFormat, texture.format.planes(), PixelFormats.IDENTITY, level, 1, layer, 1);
+        int usage = texture.format.planes() == PixelFormats.COLOR ? VK12.VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT : VK12.VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT;
+        return createView(texture, usage, type, texture.attachmentFormat, texture.format.planes(), PixelFormats.IDENTITY, level, 1, layer, 1);
     }
 
     /**
@@ -557,9 +559,11 @@ public final class GlTextures {
         };
     }
 
-    private static long createView(GlTexture texture, int type, int format, int aspect, int swizzle, int level, int levels, int layer, int layers) {
+    private static long createView(GlTexture texture, int usage, int type, int format, int aspect, int swizzle, int level, int levels, int layer, int layers) {
         try (MemoryStack stack = MemoryStack.stackPush()) {
-            VkImageViewCreateInfo info = VkImageViewCreateInfo.calloc(stack).sType$Default().image(texture.image).viewType(type).format(format);
+            // the format of the view may not support everything that the image is used for
+            VkImageViewUsageCreateInfo only = VkImageViewUsageCreateInfo.calloc(stack).sType$Default().usage(usage);
+            VkImageViewCreateInfo info = VkImageViewCreateInfo.calloc(stack).sType$Default().pNext(only).image(texture.image).viewType(type).format(format);
             // Attachments need the literal identity swizzle.
             if (swizzle != PixelFormats.IDENTITY) info.components().set(component(swizzle, 0), component(swizzle, 1), component(swizzle, 2), component(swizzle, 3));
             info.subresourceRange().set(aspect, level, levels, layer, layers);
@@ -614,7 +618,7 @@ public final class GlTextures {
             default -> VK12.VK_IMAGE_VIEW_TYPE_2D;
         };
         int aspect = texture.format.planes() == PixelFormats.COLOR ? PixelFormats.COLOR : texture.stencil ? PixelFormats.STENCIL : PixelFormats.DEPTH;
-        texture.sampleView = createView(texture, type, PixelFormats.viewFormat(texture), aspect, swizzle, first, count, 0, texture.layers);
+        texture.sampleView = createView(texture, VK12.VK_IMAGE_USAGE_SAMPLED_BIT, type, PixelFormats.viewFormat(texture), aspect, swizzle, first, count, 0, texture.layers);
     }
 
     private static void destroyView(long view) {
