@@ -98,7 +98,7 @@ final class Host {
      */
     static void use(int name) {
         GpuTexture texture = backendTexture(name);
-        if (texture != null) ENCODER.prepareForGl(texture);
+        if (texture != null) ENCODER.useForGl(texture);
     }
 
     private static @Nullable GpuTexture backendTexture(int name) {

@@ -180,9 +180,14 @@ open class VulkanCommandEncoder(private val device: VulkanDevice) : CommandEncod
     }
 
     /**
-     * Readies a texture for raw OpenGL calls.
+     * Readies a texture for raw OpenGL calls, which can't happen within a render pass.
      */
-    fun prepareForGl(texture: GpuTexture) {
+    fun useForGl(texture: GpuTexture) {
+        this.currentRenderPass?.interrupt()
+        this.prepareForGl(texture)
+    }
+
+    private fun prepareForGl(texture: GpuTexture) {
         if (this is VulkanDeferral.Host) this.`polydium$use`(texture)
     }
 
