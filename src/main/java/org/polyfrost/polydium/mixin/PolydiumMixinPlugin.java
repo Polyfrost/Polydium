@@ -1398,6 +1398,8 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
                 body.add(new MethodInsnNode(Opcodes.INVOKESTATIC, UC_VULKAN, "isZZeroToOne", "()Z"));
                 body.add(new InsnNode(Opcodes.IRETURN));
             }
+            // takes over the framebuffer caches of textures because OpenGL reuses their names, and expects them to be cleaned up like there
+            case "track(Lcom/mojang/renderpearl/api/textures/GpuTexture;)V", "track(Lcom/mojang/renderpearl/api/textures/GpuTextureView;)V" -> body.add(new InsnNode(Opcodes.RETURN));
             case "maxTextureSize(LUGpuFormat;)I" -> {
                 body.add(new MethodInsnNode(Opcodes.INVOKESTATIC, UC_VULKAN, "maxTextureSize", "()I"));
                 body.add(new InsnNode(Opcodes.IRETURN));
