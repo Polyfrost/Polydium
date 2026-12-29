@@ -107,7 +107,7 @@ final class Glsl {
     private static double[] numbers(String expression) {
         ToIntFunction<String> bool = text -> text.equals("true") ? 1 : text.equals("false") ? 0 : -1;
         return NUMBER.matcher(expression).results().map(MatchResult::group)
-                .mapToDouble(text -> bool.applyAsInt(text) >= 0 ? bool.applyAsInt(text) : text.contains("x") || text.contains("X") ? Integer.decode(text) : Double.parseDouble(text))
+                .mapToDouble(text -> bool.applyAsInt(text) >= 0 ? bool.applyAsInt(text) : text.contains("x") || text.contains("X") ? Long.decode(text) : Double.parseDouble(text))
                 .toArray();
     }
 

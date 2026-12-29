@@ -181,10 +181,13 @@ final class ProgramLinker {
             words[variable.decoration()] = resource.binding;
             if (!defaults) continue;
             int start = resource.uniforms;
+            List<String> different = new ArrayList<>();
             spirv.leaves(variable, leaf -> {
-                plain.putIfAbsent(leaf.name(), leaf);
+                Spirv.Leaf known = plain.putIfAbsent(leaf.name(), leaf);
+                if (known != null && (known.glType() != leaf.glType() || known.size() != leaf.size())) different.add(leaf.name());
                 offsets.computeIfAbsent(leaf.name(), name -> new ArrayList<>()).add(start + leaf.offset());
             });
+            if (!different.isEmpty()) throw new GlslException("ERROR: the stages declare these uniforms with different types: " + String.join(", ", different) + "\n");
         }
     }
 
