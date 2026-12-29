@@ -16,6 +16,7 @@ import org.lwjgl.system.MemoryStack
 import org.lwjgl.system.MemoryUtil
 import org.lwjgl.util.vma.Vma
 import org.lwjgl.util.vma.VmaAllocationCreateInfo
+import org.lwjgl.vulkan.VK12
 import org.lwjgl.vulkan.VkBufferCreateInfo
 
 /**
@@ -128,7 +129,8 @@ abstract class VulkanGpuBuffer @JvmOverloads constructor(private val vkBuffer: L
                 try {
                     val bufferCreateInfo = VkBufferCreateInfo.calloc(stack).`sType$Default`()
                     bufferCreateInfo.size(size)
-                    bufferCreateInfo.usage(VulkanConst.bufferUsageToVk(usage))
+                    // OpenGL can copy from and to every buffer
+                    bufferCreateInfo.usage(VulkanConst.bufferUsageToVk(usage) or VK12.VK_BUFFER_USAGE_TRANSFER_SRC_BIT or VK12.VK_BUFFER_USAGE_TRANSFER_DST_BIT)
                     bufferCreateInfo.sharingMode(0)
                     bufferCreateInfo.pQueueFamilyIndices(null)
                     val allocCreateInfo = VmaAllocationCreateInfo.calloc(stack)
