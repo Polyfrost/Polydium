@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Fixed FancyMenu's GLSL shader backgrounds, elements, and overlays not showing on Vulkan on Minecraft 1.21.11 and 26.1
 - Fixed rain fog flickering between full fog and no fog when the game runs at very low FPS on Minecraft 1.21.11 and newer (MC-298558)
 - Fixed Iris and Particle Core turning off faster drawing of text, items, and entity models on Minecraft 1.21.1
 - Fixed WikiRenderer's area pictures showing mob shadows on blocks outside the area
