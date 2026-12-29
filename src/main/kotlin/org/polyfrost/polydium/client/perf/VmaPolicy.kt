@@ -17,6 +17,7 @@ import org.slf4j.LoggerFactory
 object VmaPolicy {
     private val LOGGER = LoggerFactory.getLogger("polydium/perf")
     const val MEMORY_BUDGET_EXTENSION = "VK_EXT_memory_budget"
+
     @JvmField val BLOCK_BYTES: Long = java.lang.Long.getLong("polydium.vmaBlockMiB", 64L) shl 20
     private val DEDICATED_MIN_BYTES = java.lang.Long.getLong("polydium.vmaDedicatedMiB", 4L) shl 20
     private val MAPPED_DEDICATED_MIN_BYTES = java.lang.Long.getLong("polydium.vmaMappedDedicatedMiB", 8L) shl 20

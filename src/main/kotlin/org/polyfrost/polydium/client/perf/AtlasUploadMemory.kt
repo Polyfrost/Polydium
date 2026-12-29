@@ -14,6 +14,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite
 
 object AtlasUploadMemory {
     @JvmField val BATCH_BYTES: Long = java.lang.Long.getLong("polydium.atlasBatchMiB", 32L) shl 20
+
     @JvmField val RELEASE_BYTES: Long = java.lang.Long.getLong("polydium.atlasReleaseMiB", 64L) shl 20
     private const val MIN_IMAGE_BYTES = 64L shl 10
     private var pendingBytes = 0L
