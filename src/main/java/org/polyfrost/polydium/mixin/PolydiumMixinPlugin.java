@@ -203,7 +203,7 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
             if (!vulkanBlockedWarned) {
                 vulkanBlockedWarned = true;
                 if (contains(ENABLED, "VulkanBackendList") || "vulkan".equals(EarlyVulkan.graphicsApi()))
-                    LoggerFactory.getLogger("polydium/vulkan").warn("Vulkan doesn't work with {}, staying on OpenGL. Update or remove it to use Vulkan", VULKAN_BLOCKERS);
+                    LoggerFactory.getLogger("polydium/vulkan").warn("Polydium's Vulkan renderer is off because it doesn't work with {}", VULKAN_BLOCKERS);
             }
             return false;
         }

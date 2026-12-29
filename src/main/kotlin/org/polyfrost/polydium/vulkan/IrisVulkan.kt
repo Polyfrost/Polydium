@@ -13,6 +13,7 @@ import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.ConfirmScreen
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.network.chat.Component
+import org.polyfrost.polydium.mixin.PolydiumMixinPlugin
 
 import java.lang.reflect.Field
 
@@ -56,7 +57,7 @@ object IrisVulkan {
 
     @JvmStatic fun selectGraphicsApi(value: GraphicsApi) {
         val mc = Minecraft.getInstance()
-        if (IrisVulkanGate.applied || VulkanActive.active || IrisVulkanGate.PORT || value != GraphicsApi.VULKAN || !FabricLoader.getInstance().isModLoaded("iris")) {
+        if (PolydiumMixinPlugin.VULKAN_BLOCKERS != null || IrisVulkanGate.applied || VulkanActive.active || IrisVulkanGate.PORT || value != GraphicsApi.VULKAN || !FabricLoader.getInstance().isModLoaded("iris")) {
             GraphicsApi.OPTION.set(value)
             return
         }
