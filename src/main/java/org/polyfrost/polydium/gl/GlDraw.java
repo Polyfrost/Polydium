@@ -34,10 +34,6 @@ public final class GlDraw {
     private static final long BIND_BUFFERS = nmemCallocChecked(GlVertexArray.ATTRIBUTES + 1, 8), BIND_OFFSETS = nmemCallocChecked(GlVertexArray.ATTRIBUTES + 1, 8);
     private static final VkViewport.Buffer VIEWPORT = VkViewport.calloc(1);
     private static final VkRect2D.Buffer SCISSOR = VkRect2D.calloc(1);
-    /**
-     * Every device with multi draw indirect takes this many draws in one call.
-     */
-    private static final int MAX_INDIRECT = 65535;
 
     /**
      * What the update template reads, and what is bound.
@@ -478,7 +474,7 @@ public final class GlDraw {
     private static void indirectCount(int mode, int type, long offset, long countOffset, int maxDrawCount, int stride) {
         GlBuffer counts = GlState.parameterBuffer;
         if (counts == null || counts.vkBuffer == 0 || countOffset < 0 || countOffset + 4 > counts.size) GlState.fail(GL11C.GL_INVALID_OPERATION);
-        else if (Vk.drawIndirectCount && drawable(mode, type)) indirect(mode, type, offset, counts, countOffset, maxDrawCount, stride);
+        else if (Vk.drawIndirectCount && maxDrawCount <= Vk.maxDrawIndirectCount && drawable(mode, type)) indirect(mode, type, offset, counts, countOffset, maxDrawCount, stride);
         else indirect(mode, type, offset, Math.min(memGetInt(GlBuffers.readable(counts) + countOffset), maxDrawCount), stride);
     }
 
@@ -523,13 +519,12 @@ public final class GlDraw {
         }
         if (counts != null) {
             counts.lastUsed = Frames.serial();
-            int most = Math.min(MAX_INDIRECT, drawCount);
-            if (indexed) VK12.vkCmdDrawIndexedIndirectCount(cmd, commands.vkBuffer, commands.offset + offset, counts.vkBuffer, counts.offset + countOffset, most, step);
-            else VK12.vkCmdDrawIndirectCount(cmd, commands.vkBuffer, commands.offset + offset, counts.vkBuffer, counts.offset + countOffset, most, step);
+            if (indexed) VK12.vkCmdDrawIndexedIndirectCount(cmd, commands.vkBuffer, commands.offset + offset, counts.vkBuffer, counts.offset + countOffset, drawCount, step);
+            else VK12.vkCmdDrawIndirectCount(cmd, commands.vkBuffer, commands.offset + offset, counts.vkBuffer, counts.offset + countOffset, drawCount, step);
             return;
         }
-        for (int done = 0; done < drawCount; done += MAX_INDIRECT) {
-            int count = Math.min(MAX_INDIRECT, drawCount - done);
+        for (int done = 0; done < drawCount; done += Vk.maxDrawIndirectCount) {
+            int count = Math.min(Vk.maxDrawIndirectCount, drawCount - done);
             long start = commands.offset + offset + (long) done * step;
             if (indexed) VK12.vkCmdDrawIndexedIndirect(cmd, commands.vkBuffer, start, count, step);
             else VK12.vkCmdDrawIndirect(cmd, commands.vkBuffer, start, count, step);

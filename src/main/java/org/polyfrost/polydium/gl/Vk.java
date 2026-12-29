@@ -47,7 +47,7 @@ final class Vk {
     static final boolean indexTypeUint8 = device.getCapabilities().VK_EXT_index_type_uint8;
     static final boolean geometryShader, fillModeNonSolid, logicOp, wideLines, occlusionQueryPrecise, independentBlend, depthClamp;
     static final int maxTextureSize, maxTextureSize3D, maxTextureLayers, maxColorAttachments, minUniformAlignment, minStorageAlignment;
-    static final int maxUniformBlockSize, maxStorageBlockSize;
+    static final int maxUniformBlockSize, maxStorageBlockSize, maxDrawIndirectCount;
     static final float maxLineWidth, maxPointSize, maxAnisotropy, timestampPeriod;
     static final int[] maxComputeGroupCount = new int[3], maxComputeGroupSize = new int[3];
     static final int maxComputeInvocations, maxComputeSharedMemory;
@@ -74,6 +74,7 @@ final class Vk {
             minStorageAlignment = (int) limits.minStorageBufferOffsetAlignment();
             maxUniformBlockSize = clamp(limits.maxUniformBufferRange());
             maxStorageBlockSize = clamp(limits.maxStorageBufferRange());
+            maxDrawIndirectCount = clamp(limits.maxDrawIndirectCount());
             maxLineWidth = limits.lineWidthRange(1);
             maxPointSize = limits.pointSizeRange(1);
             maxAnisotropy = limits.maxSamplerAnisotropy();
