@@ -16,7 +16,6 @@ import net.minecraft.server.packs.resources.Resource
 import net.minecraft.server.packs.resources.ResourceManager
 import org.slf4j.LoggerFactory
 
-import java.io.ByteArrayInputStream
 import java.io.IOException
 import java.util.TreeSet
 import java.util.concurrent.ConcurrentHashMap
@@ -36,51 +35,52 @@ object LegacyCoreShaders {
 
     //? if >= 26.3 {
     private val LOGGER = LoggerFactory.getLogger("Polydium")
-    private val PENDING = ThreadLocal<Replacement?>()
     private val RELOADING = ThreadLocal<Map<Identifier, Resource>?>()
     private val FALLBACKS: MutableMap<ShaderSource, Fallback> = MapMaker().weakKeys().makeMap()
 
-    private class Replacement(val files: Map<Identifier, Resource>, val packs: Set<String>)
-
-    private class Fallback(val replacement: Replacement, private val loader: Supplier<ShaderManager.Configs>) {
+    private class Fallback(private var manager: ResourceManager?, private val loader: Supplier<ShaderManager.Configs>) {
+        val packs = TreeSet<String>()
         val failed: MutableSet<Any> = ConcurrentHashMap.newKeySet()
         val compiled: MutableSet<Any> = ConcurrentHashMap.newKeySet()
         private var configs: ShaderManager.Configs? = null
-        private var closed = false
 
         @Synchronized
         fun get(): ShaderManager.Configs? {
-            if (configs == null && !closed) {
-                RELOADING.set(replacement.files)
-                try {
-                    configs = loader.get()
-                } finally {
-                    RELOADING.remove()
-                }
+            val manager = manager ?: return configs
+            this.manager = null
+            val files = replaceLegacy(manager.listResources("shaders") { true }, manager, packs)
+            if (packs.isEmpty()) return null
+            RELOADING.set(files)
+            try {
+                configs = loader.get()
+            } finally {
+                RELOADING.remove()
             }
             return configs
         }
 
+        /** A closed zip pack opens itself again when read, so the packs can't be searched after this. */
+        @Synchronized
+        fun packsClosed(closed: ResourceManager) {
+            if (manager === closed) manager = null
+        }
+
         @Synchronized
         fun close() {
-            closed = true
+            manager = null
             configs?.close()
             configs = null
         }
     }
 
-    @JvmStatic fun files(files: Map<Identifier, Resource>, manager: ResourceManager): Map<Identifier, Resource> {
-        RELOADING.get()?.let { return it }
-        val packs = TreeSet<String>()
-        val replaced = replaceLegacy(files, manager, packs)
-        PENDING.set(if (packs.isEmpty()) null else Replacement(inMemory(replaced), packs))
-        return files
+    @JvmStatic fun files(files: Map<Identifier, Resource>): Map<Identifier, Resource> = RELOADING.get() ?: files
+
+    @JvmStatic fun attach(configs: ShaderManager.Configs, manager: ResourceManager, loader: Supplier<ShaderManager.Configs>) {
+        if (!isLoadingFallback()) FALLBACKS[configs] = Fallback(manager, loader)
     }
 
-    @JvmStatic fun attach(configs: ShaderManager.Configs, loader: Supplier<ShaderManager.Configs>) {
-        val replacement = PENDING.get()
-        PENDING.remove()
-        if (replacement != null) FALLBACKS[configs] = Fallback(replacement, loader)
+    @JvmStatic fun packsClosed(manager: ResourceManager) {
+        FALLBACKS.values.forEach { it.packsClosed(manager) }
     }
 
     @JvmStatic fun close(configs: ShaderSource) {
@@ -129,20 +129,7 @@ object LegacyCoreShaders {
     }
 
     private fun warnFallback(fallback: Fallback, pipeline: Identifier) {
-        LOGGER.warn("Shaders from resource pack(s) {} don't compile for pipeline {}, using the ones from the packs below them instead", fallback.replacement.packs, pipeline)
-    }
-
-    private fun inMemory(files: Map<Identifier, Resource>): Map<Identifier, Resource> {
-        val copy = HashMap<Identifier, Resource>()
-        for ((location, resource) in files) {
-            try {
-                val bytes = resource.open().use { it.readAllBytes() }
-                copy[location] = Resource(resource.source()) { ByteArrayInputStream(bytes) }
-            } catch (e: IOException) {
-                LOGGER.error("Failed to read shader source at {}", location, e)
-            }
-        }
-        return copy
+        LOGGER.warn("Shaders from resource pack(s) {} don't compile for pipeline {}, using the ones from the packs below them instead", fallback.packs, pipeline)
     }
 
     @JvmStatic fun replaceLegacy(files: Map<Identifier, Resource>, manager: ResourceManager, packs: MutableSet<String>): Map<Identifier, Resource> {

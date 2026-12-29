@@ -20,13 +20,13 @@ public abstract class MixinLegacyCoreShaderFallback {
             method = "loadConfigs",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/server/packs/resources/ResourceManager;listResources(Ljava/lang/String;Lnet/minecraft/server/packs/resources/ResourceManager$Selector;)Ljava/util/Map;")
     )
-    private static Map<Identifier, Resource> polydium$collectFallbacks(Map<Identifier, Resource> files, ResourceManager manager) {
-        return LegacyCoreShaders.files(files, manager);
+    private static Map<Identifier, Resource> polydium$useFallbackFiles(Map<Identifier, Resource> files) {
+        return LegacyCoreShaders.files(files);
     }
 
     @ModifyReturnValue(method = "loadConfigs", at = @At("RETURN"))
-    private static ShaderManager.Configs polydium$attachFallbacks(ShaderManager.Configs configs) {
-        LegacyCoreShaders.attach(configs, () -> loadConfigs(ResourceManager.Empty.INSTANCE));
+    private static ShaderManager.Configs polydium$attachFallback(ShaderManager.Configs configs, ResourceManager manager) {
+        LegacyCoreShaders.attach(configs, manager, () -> loadConfigs(ResourceManager.Empty.INSTANCE));
         return configs;
     }
 
