@@ -693,7 +693,7 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
         if (mixinClassName.endsWith("MixinVulkanBackendListImGui") && !Mods.loaded("flashback") && !Mods.loaded("axiom"))
             return false;
 
-        if (mixinClassName.endsWith(".MixinGraphicsApiOptionSodium") && SODIUM_VERSION.startsWith("0.9.1"))
+        if (mixinClassName.endsWith(".MixinGraphicsApiOptionSodium") && (SODIUM_VERSION.startsWith("0.9.0") || SODIUM_VERSION.startsWith("0.9.1")))
             return true;
 
         if (mixinClassName.startsWith(SODIUM_VULKAN_PACKAGE))
