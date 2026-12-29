@@ -18,6 +18,11 @@ final class GlBuffer {
     long allocation;
     int usage;
     /**
+     * Bindings of vertex arrays to this buffer. They keep its storage after its name is gone.
+     */
+    int holders;
+    boolean deleted;
+    /**
      * Bumped every time vkBuffer or offset changes, so cached bindings notice.
      */
     int version;

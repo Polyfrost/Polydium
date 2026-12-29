@@ -24,7 +24,16 @@ final class GlVertexArray {
      */
     final int[] givenStride = new int[ATTRIBUTES];
 
-    @Nullable GlBuffer elementBuffer;
+    @Nullable
+    GlBuffer elementBuffer;
+
+    void bind(int binding, @Nullable GlBuffer next) {
+        buffer[binding] = GlBuffers.hold(buffer[binding], next);
+    }
+
+    void bindElements(@Nullable GlBuffer next) {
+        elementBuffer = GlBuffers.hold(elementBuffer, next);
+    }
 
     GlVertexArray(int name) {
         this.name = name;

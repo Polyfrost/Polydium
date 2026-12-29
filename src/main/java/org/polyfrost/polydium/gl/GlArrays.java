@@ -54,6 +54,8 @@ public final class GlArrays {
             GlVertexArray array = get(name);
             if (array == null) continue;
             if (GlState.vertexArray == array) glBindVertexArray(0);
+            for (int binding = 0; binding < GlVertexArray.ATTRIBUTES; binding++) array.bind(binding, null);
+            array.bindElements(null);
             table[name] = null;
             FREE_NAMES.add(name);
         }
@@ -122,7 +124,7 @@ public final class GlArrays {
         }
         format(array, index, size, type, normalized, integer, 0);
         array.binding[index] = index;
-        array.buffer[index] = GlState.arrayBuffer;
+        array.bind(index, GlState.arrayBuffer);
         array.offset[index] = pointer;
         array.givenStride[index] = stride;
         array.stride[index] = stride != 0 ? stride : elementSize(size, type);
@@ -207,7 +209,7 @@ public final class GlArrays {
     }
 
     private static void buffer(GlVertexArray array, int binding, int buffer, long offset, int stride) {
-        array.buffer[binding] = GlBuffers.create(buffer);
+        array.bind(binding, GlBuffers.create(buffer));
         array.offset[binding] = offset;
         array.stride[binding] = array.givenStride[binding] = stride;
     }
@@ -230,7 +232,7 @@ public final class GlArrays {
     }
 
     public static void glVertexArrayElementBuffer(int name, int buffer) {
-        on(name, array -> array.elementBuffer = GlBuffers.create(buffer));
+        on(name, array -> array.bindElements(GlBuffers.create(buffer)));
     }
 
     private static int parameter(int index, int name) {

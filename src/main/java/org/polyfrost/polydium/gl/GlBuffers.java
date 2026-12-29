@@ -79,6 +79,16 @@ public final class GlBuffers {
         if (buffer == null) return;
         unbind(buffer);
         freeClientMap(buffer);
+        buffer.vkBuffer = buffer.mapped = 0;
+    }
+
+    /**
+     * Moves a binding of a vertex array from one buffer to another.
+     */
+    static @Nullable GlBuffer hold(@Nullable GlBuffer old, @Nullable GlBuffer next) {
+        if (next != null) next.holders++;
+        if (old != null && --old.holders == 0 && old.deleted) release(old);
+        return next;
     }
 
     static @Nullable GlBuffer get(int name) {
@@ -287,7 +297,7 @@ public final class GlBuffers {
         switch (target) {
             case GL15C.GL_ARRAY_BUFFER -> GlState.arrayBuffer = buffer;
             case GL15C.GL_ELEMENT_ARRAY_BUFFER -> {
-                GlState.vertexArray.elementBuffer = buffer;
+                GlState.vertexArray.bindElements(buffer);
                 GlState.dirty |= Dirty.VERTEX;
             }
             case GL21C.GL_PIXEL_PACK_BUFFER -> GlState.pixelPackBuffer = buffer;
@@ -365,7 +375,8 @@ public final class GlBuffers {
             if (buffer != null) {
                 unbind(buffer);
                 freeClientMap(buffer);
-                release(buffer);
+                buffer.deleted = true;
+                if (buffer.holders == 0) release(buffer);
                 table[name] = null;
                 FREE_NAMES.add(name);
             } else if (name < nextName && !FREE_NAMES.contains(name)) {
@@ -390,8 +401,8 @@ public final class GlBuffers {
         for (int i = 0; i < GlState.uniformBuffers.length; i++) if (GlState.uniformBuffers[i] == buffer) GlState.uniformBuffers[i] = null;
         for (int i = 0; i < GlState.storageBuffers.length; i++) if (GlState.storageBuffers[i] == buffer) GlState.storageBuffers[i] = null;
         GlVertexArray array = GlState.vertexArray;
-        if (array.elementBuffer == buffer) array.elementBuffer = null;
-        for (int i = 0; i < GlVertexArray.ATTRIBUTES; i++) if (array.buffer[i] == buffer) array.buffer[i] = null;
+        if (array.elementBuffer == buffer) array.bindElements(null);
+        for (int i = 0; i < GlVertexArray.ATTRIBUTES; i++) if (array.buffer[i] == buffer) array.bind(i, null);
         GlState.dirty |= Dirty.VERTEX | Dirty.DESCRIPTORS;
     }
 
