@@ -95,20 +95,22 @@ class LegacyCoreShadersTest {
             }
         }
         val pipeline = Identifier.withDefaultNamespace("pipeline/gui")
-        fun configs() = ShaderManager.Configs(mapOf(), mapOf(), mapOf())
-        fun attached() = configs().also { LegacyCoreShaders.attach(it, manager, ::configs) }
+        val configs = ShaderManager.Configs.EMPTY
+        fun compile(key: String, first: String? = null) = LegacyCoreShaders.retryFrontend(pipeline, key, configs, first) { "fallback" }
 
-        val open = attached()
-        assertEquals("first", LegacyCoreShaders.retryFrontend(pipeline, "a", open, "first") { "fallback" })
+        LegacyCoreShaders.attach(configs, manager) { configs }
+        assertEquals("first", compile("a", "first"))
         assertEquals(0, searches)
-        assertEquals("fallback", LegacyCoreShaders.retryFrontend(pipeline, "b", open, null) { "fallback" })
+        assertEquals("fallback", compile("b"))
+        LegacyCoreShaders.packsClosed(manager)
+        assertEquals("fallback", compile("c"))
         assertEquals(1, searches)
 
-        val closed = attached()
+        LegacyCoreShaders.attach(configs, manager) { configs }
         LegacyCoreShaders.packsClosed(manager)
-        assertNull(LegacyCoreShaders.retryFrontend(pipeline, "a", closed, null) { "fallback" })
-        assertEquals("fallback", LegacyCoreShaders.retryFrontend(pipeline, "c", open, null) { "fallback" })
+        assertNull(compile("a"))
         assertEquals(1, searches)
+        LegacyCoreShaders.close(configs)
     }
     //?}
 }
