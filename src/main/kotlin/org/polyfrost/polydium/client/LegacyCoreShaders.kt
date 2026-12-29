@@ -163,7 +163,8 @@ object LegacyCoreShaders {
             val id = resource.sourcePackId()
             if (id == "vanilla" || id in packs || !isLegacy(location, resource)) continue
             val overrides = manager.listPacks().anyMatch {
-                it.packId() != id && it.packId() !in skipped && it.getResource(PackType.CLIENT_RESOURCES, location) != null
+                it.packId() != id && it.packId() !in skipped && location.namespace in it.getNamespaces(PackType.CLIENT_RESOURCES) &&
+                    it.getResource(PackType.CLIENT_RESOURCES, location) != null
             }
             if (overrides) packs.add(id)
         }
