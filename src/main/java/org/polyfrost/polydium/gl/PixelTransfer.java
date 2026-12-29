@@ -19,14 +19,11 @@ import org.lwjgl.opengl.GL13C;
 import org.lwjgl.opengl.GL21C;
 import org.lwjgl.opengl.GL30C;
 import org.lwjgl.system.MemoryStack;
-import org.lwjgl.vulkan.KHRSynchronization2;
 import org.lwjgl.vulkan.VK12;
 import org.lwjgl.vulkan.VkBufferImageCopy;
 import org.lwjgl.vulkan.VkCommandBuffer;
-import org.lwjgl.vulkan.VkDependencyInfo;
 import org.lwjgl.vulkan.VkImageBlit;
 import org.lwjgl.vulkan.VkImageCopy;
-import org.lwjgl.vulkan.VkMemoryBarrier2;
 
 /**
  * Moves pixels between client memory, buffers and images.
@@ -292,10 +289,6 @@ public final class PixelTransfer {
             long region = stack.nmalloc(8, VkBufferImageCopy.SIZEOF);
             region(region, offset, rowLength, imageHeight, plane, texture.target == GL12C.GL_TEXTURE_3D, level, x, y, z, width, height, depth);
             VK12.nvkCmdCopyImageToBuffer(cmd, texture.image, VK12.VK_IMAGE_LAYOUT_GENERAL, buffer, 1, region);
-            VkMemoryBarrier2.Buffer barrier = VkMemoryBarrier2.calloc(1, stack).sType$Default()
-                    .srcStageMask(KHRSynchronization2.VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT_KHR).srcAccessMask(KHRSynchronization2.VK_ACCESS_2_TRANSFER_WRITE_BIT_KHR)
-                    .dstStageMask(KHRSynchronization2.VK_PIPELINE_STAGE_2_HOST_BIT_KHR).dstAccessMask(KHRSynchronization2.VK_ACCESS_2_HOST_READ_BIT_KHR);
-            Host.barrier(cmd, VkDependencyInfo.calloc(stack).sType$Default().pMemoryBarriers(barrier));
         }
     }
 

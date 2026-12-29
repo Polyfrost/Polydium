@@ -12,10 +12,12 @@ import net.minecraft.client.Minecraft;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.opengl.GL30C;
 import org.lwjgl.system.MemoryStack;
+import org.lwjgl.vulkan.KHRSynchronization2;
 import org.lwjgl.vulkan.VK12;
 import org.lwjgl.vulkan.VkCommandBuffer;
 import org.lwjgl.vulkan.VkDependencyInfo;
 import org.lwjgl.vulkan.VkDevice;
+import org.lwjgl.vulkan.VkMemoryBarrier2;
 import org.lwjgl.vulkan.VkPhysicalDeviceFeatures;
 import org.polyfrost.polydium.client.perf.VulkanDynamicState;
 import org.polyfrost.polydium.client.perf.VulkanSync;
@@ -80,10 +82,17 @@ final class Host {
         return ENCODER.objectInitCommandBuffer();
     }
 
+    private static final long MEMORY = KHRSynchronization2.VK_ACCESS_2_MEMORY_READ_BIT_KHR | KHRSynchronization2.VK_ACCESS_2_MEMORY_WRITE_BIT_KHR;
+    private static final VkDependencyInfo BARRIER = VkDependencyInfo.calloc().sType$Default().pMemoryBarriers(VkMemoryBarrier2.calloc(1).sType$Default()
+            .srcStageMask(KHRSynchronization2.VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT_KHR).srcAccessMask(MEMORY)
+            .dstStageMask(KHRSynchronization2.VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT_KHR | KHRSynchronization2.VK_PIPELINE_STAGE_2_HOST_BIT_KHR)
+            .dstAccessMask(MEMORY | KHRSynchronization2.VK_ACCESS_2_HOST_READ_BIT_KHR));
+
+    /**
+     * Makes all earlier writes visible to later commands, and to the CPU once the submission has finished.
+     */
     static void barrier(VkCommandBuffer cmd) {
-        try (MemoryStack stack = MemoryStack.stackPush()) {
-            VulkanCommandEncoder.memoryBarrier(cmd, stack);
-        }
+        barrier(cmd, BARRIER);
     }
 
     /**

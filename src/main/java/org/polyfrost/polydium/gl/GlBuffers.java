@@ -241,6 +241,8 @@ public final class GlBuffers {
             region.srcOffset(sourceOffset).dstOffset(target.offset + offset).size(size);
             VK12.vkCmdCopyBuffer(cmd, source, target.vkBuffer, region);
         }
+        // the CPU may read it before anything else is recorded
+        if (early && target.mapped != 0) Frames.fullBarrier(cmd);
     }
 
     /**
