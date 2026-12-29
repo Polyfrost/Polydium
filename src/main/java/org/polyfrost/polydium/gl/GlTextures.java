@@ -9,6 +9,7 @@ import java.nio.LongBuffer;
 import java.util.ArrayDeque;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.Map;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.opengl.ARBTextureFilterAnisotropic;
 import org.lwjgl.opengl.GL11C;
@@ -67,7 +68,11 @@ public final class GlTextures {
     /**
      * Black stand-ins for incomplete textures.
      */
-    private static final @Nullable GlTexture[] MISSING = new GlTexture[GlState.TARGETS], MISSING_IMAGES = new GlTexture[GlState.TARGETS];
+    private static final @Nullable GlTexture[] MISSING = new GlTexture[GlState.TARGETS];
+    /**
+     * By target and format, because shaders can only write to an image as the format they expect.
+     */
+    private static final Map<Integer, GlTexture> MISSING_IMAGES = new HashMap<>();
     /**
      * Minecraft's textures that have been used through their OpenGL name.
      */
@@ -325,7 +330,7 @@ public final class GlTextures {
             Vk.unsupported("A mod's shader uses one of Minecraft's textures as an image, which doesn't work on Vulkan");
             texture = null;
         }
-        if (texture == null || texture.image == 0) texture = missing(MISSING_IMAGES, slot);
+        if (texture == null || texture.image == 0) texture = missingImage(slot, GlState.imageFormats[unit]);
         if (!texture.storage) {
             texture.storage = true;
             reallocate(texture, texture.levels);
@@ -605,18 +610,21 @@ public final class GlTextures {
      * Incomplete textures read as black.
      */
     static GlTexture missing(int slot) {
-        return missing(MISSING, slot);
+        GlTexture texture = MISSING[slot];
+        if (texture == null) texture = MISSING[slot] = missing(slot, GL11C.GL_RGBA8);
+        return texture;
     }
 
-    private static GlTexture missing(@Nullable GlTexture[] known, int slot) {
-        GlTexture texture = known[slot];
-        if (texture == null) {
-            texture = known[slot] = new GlTexture(0);
-            target(texture, DEFAULTS[slot].target);
-            storage(texture, GL11C.GL_RGBA8, 1, 1, 1, 1);
-            texture.definedLevels = 1;
-            updateView(texture);
-        }
+    private static GlTexture missingImage(int slot, int internalFormat) {
+        return MISSING_IMAGES.computeIfAbsent(slot << 16 | internalFormat, key -> missing(slot, PixelFormats.of(internalFormat) == null ? GL11C.GL_RGBA8 : internalFormat));
+    }
+
+    private static GlTexture missing(int slot, int internalFormat) {
+        GlTexture texture = new GlTexture(0);
+        target(texture, DEFAULTS[slot].target);
+        storage(texture, internalFormat, 1, 1, 1, 1);
+        texture.definedLevels = 1;
+        updateView(texture);
         return texture;
     }
 
