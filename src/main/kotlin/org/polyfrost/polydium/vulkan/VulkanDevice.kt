@@ -2,6 +2,8 @@ package org.polyfrost.polydium.vulkan
 
 import org.polyfrost.polydium.client.perf.uncheckedCast
 
+import com.mojang.blaze3d.opengl.GlTexture
+import com.mojang.blaze3d.opengl.GlTextureView
 import org.polyfrost.polydium.client.perf.PresentThread
 import org.polyfrost.polydium.client.perf.RawGl
 import org.polyfrost.polydium.early.GlRedirect
@@ -275,7 +277,11 @@ open class VulkanDevice(private val defaultShaderSource: ShaderSource, private v
 
     override fun createTextureView(texture: GpuTexture): GpuTextureView = this.createTextureView(texture, 0, texture.mipLevels)
 
-    override fun createTextureView(texture: GpuTexture, baseMipLevel: Int, mipLevels: Int): GpuTextureView = VulkanGpuTextureView(this, texture.vulkan(), baseMipLevel, mipLevels)
+    override fun createTextureView(texture: GpuTexture, baseMipLevel: Int, mipLevels: Int): GpuTextureView {
+        if (texture is VulkanGpuTexture) return VulkanGpuTextureView(this, texture, baseMipLevel, mipLevels)
+        // raw OpenGL can replace the image of its textures, so what the view stands for is looked up at every use
+        return object : GlTextureView(texture.uncheckedCast<GlTexture>(), baseMipLevel, mipLevels) {}
+    }
 
     override fun createBuffer(label: Supplier<String>?, usage: Int, size: Long): VulkanGpuBuffer = VulkanGpuBuffer.Direct(this, label, usage, size, this.isIntegratedIntelMoltenVK)
 
