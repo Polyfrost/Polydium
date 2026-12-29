@@ -87,9 +87,6 @@ final class GlProgram {
 
     long vertexModule, geometryModule, fragmentModule, computeModule;
     long pipelineLayout, setLayout, updateTemplate;
-    /**
-     * Pipeline of a compute program, 0 until it is dispatched.
-     */
     long computePipeline;
     int[] localSize = {1, 1, 1};
 

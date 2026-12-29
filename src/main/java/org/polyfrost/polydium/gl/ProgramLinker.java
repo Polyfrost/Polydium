@@ -85,7 +85,12 @@ final class ProgramLinker {
         }
         for (Glsl stage : stages) resources(stage, reflected.get(stage));
         uniforms();
-        create(vertex, geometry, fragment, compute);
+        try {
+            create(vertex, geometry, fragment, compute);
+        } catch (GlslException e) {
+            destroy(program);
+            throw e;
+        }
         return program;
     }
 
