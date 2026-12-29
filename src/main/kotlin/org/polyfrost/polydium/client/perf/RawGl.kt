@@ -42,8 +42,8 @@ import java.util.Collections
 import java.util.function.IntFunction
 
 // Mods written for OpenGL call LWJGL's bindings directly, which aborts the JVM when no context is current. The render
-// thread gets capabilities made of stubs instead: a few queries are answered from the Vulkan device and every other
-// function returns 0.
+// thread gets capabilities of its own instead. Where the translation layer in the gl package doesn't run, they are made of
+// stubs: a few queries are answered from the Vulkan device and every other function returns 0.
 object RawGl {
     private val LOGGER = LoggerFactory.getLogger("polydium/vulkan")
     private val WALKER = StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE)
@@ -67,12 +67,24 @@ object RawGl {
 
     @JvmStatic fun vendor(): String? = vendor
 
-    @JvmStatic fun install(vendor: String, renderer: String, version: String, maxTextureSize: Int) {
+    /**
+     * Called by functions the translation layer doesn't have.
+     */
+    @JvmStatic fun missing() {
+        report(false)
+    }
+
+    /**
+     * Gives the render thread OpenGL capabilities. With [supported], which lists versions and extensions, the bindings have
+     * been redirected to the translation layer. Without it, functions do nothing.
+     */
+    @JvmStatic @JvmOverloads fun install(vendor: String, renderer: String, version: String, maxTextureSize: Int, supported: Set<String>? = null) {
         RawGl.vendor = vendor
         RawGl.renderer = renderer
         RawGl.version = version
         RawGl.maxTextureSize = maxTextureSize
         try {
+            ClientTickEvents.END_CLIENT_TICK.register { _ -> showToasts() }
             val noop = stub { _, _ ->
                 report(false)
                 0L
@@ -103,8 +115,7 @@ object RawGl {
             }
             val constructor = GLCapabilities::class.java.getDeclaredConstructor(FunctionProvider::class.java, Set::class.java, Boolean::class.java, IntFunction::class.java)
             constructor.setAccessible(true)
-            GL.setCapabilities(constructor.newInstance(functions, everything, false, IntFunction(BufferUtils::createPointerBuffer)))
-            ClientTickEvents.END_CLIENT_TICK.register { _ -> showToasts() }
+            GL.setCapabilities(constructor.newInstance(functions, supported ?: everything, false, IntFunction(BufferUtils::createPointerBuffer)))
         } catch (t: Throwable) {
             LOGGER.warn("Mods that call OpenGL directly will crash the game on the Vulkan backend", t)
         }

@@ -36,6 +36,8 @@ import org.polyfrost.polydium.compat.Mods;
 import org.polyfrost.polydium.early.EarlyVulkan;
 //? if >= 1.21.11
 import org.polyfrost.polydium.early.EarlyVulkanPreLaunch;
+//? if >= 1.21.11 && < 26.2
+/*import org.polyfrost.polydium.early.GlRedirect;*/
 import org.polyfrost.polydium.early.LocalRefHoister;
 import org.polyfrost.polydium.early.LunarGuard;
 import org.polyfrost.polydium.early.OperationInliner;
@@ -795,6 +797,41 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
         }
     }
 
+    //? if >= 1.21.11 && < 26.2 {
+    /*private static final String VULKAN = "org/polyfrost/polydium/vulkan/";
+    // Mods cast these to Minecraft's OpenGL classes, for example to get framebuffers of its textures. They can't extend them in
+    // their source, because the return types of some methods differ.
+    private static final Map<String, String> GL_SUPERCLASSES = GL_TEXTURE.startsWith("net/")
+            ? Map.of(VULKAN + "VulkanDevice", glClass("net.minecraft.class_10865"), VULKAN + "VulkanCommandEncoder", glClass("net.minecraft.class_10860"),
+                    VULKAN + "VulkanGpuSampler", glClass("net.minecraft.class_12134"))
+            : Map.of(VULKAN + "VulkanDevice", "com/mojang/blaze3d/opengl/GlDevice", VULKAN + "VulkanCommandEncoder", "com/mojang/blaze3d/opengl/GlCommandEncoder",
+                    VULKAN + "VulkanGpuSampler", "com/mojang/blaze3d/opengl/GlSampler");
+
+    private static final Set<String> GL_SUPERCLASS_MIXINS = Set.of("MixinVulkanBackendListGlDevice", "MixinVulkanBackendListGlEncoder", "MixinVulkanBackendListGlSampler");
+
+    private static String glClass(String intermediary) {
+        return FabricLoader.getInstance().getMappingResolver().mapClassName("intermediary", intermediary).replace('.', '/');
+    }
+
+    private static void extendGlClass(ClassNode target) {
+        String superclass = GL_SUPERCLASSES.get(target.name);
+        if (superclass == null) {
+            MethodNode constructor = new MethodNode(Opcodes.ACC_PUBLIC, "<init>", "()V", null, null);
+            constructor.visitVarInsn(Opcodes.ALOAD, 0);
+            constructor.visitMethodInsn(Opcodes.INVOKESPECIAL, target.superName, "<init>", "()V", false);
+            constructor.visitInsn(Opcodes.RETURN);
+            constructor.visitMaxs(1, 1);
+            target.methods.add(constructor);
+            return;
+        }
+        for (MethodNode method : target.methods)
+            for (AbstractInsnNode insn : method.instructions)
+                if (method.name.equals("<init>") && insn instanceof MethodInsnNode call && call.name.equals("<init>") && call.owner.equals(target.superName))
+                    call.owner = superclass;
+        target.superName = superclass;
+    }
+    *///?}
+
     private static final String[] SODIUM_GL_HANDLERS = {"sodium$preRender", "sodium$postRender", "sodium$preSwapBuffers", "sodium$postContextReady"};
 
     @SuppressWarnings("RedundantControlFlow") // the continue keeps the pattern-matched guards readable
@@ -922,6 +959,26 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
                 fixBitMaskEqualsOne(method);
             return;
         }
+
+        //? if >= 1.21.11 && < 26.2 {
+        /*if (mixinClassName.endsWith("MixinVulkanBackendListOpenGl")) {
+            GlRedirect.transform(targetClass);
+            return;
+        }
+
+        if (GL_SUPERCLASS_MIXINS.contains(mixinClassName.substring(mixinClassName.lastIndexOf('.') + 1))) {
+            extendGlClass(targetClass);
+            return;
+        }
+
+        if (mixinClassName.endsWith("MixinVulkanBackendListNotOpenGl")) {
+            for (MethodNode method : targetClass.methods)
+                for (AbstractInsnNode insn : method.instructions.toArray())
+                    if (insn instanceof TypeInsnNode check && check.getOpcode() == Opcodes.INSTANCEOF && check.desc.equals(GL_SUPERCLASSES.get(VULKAN + "VulkanDevice")))
+                        method.instructions.set(check, new MethodInsnNode(Opcodes.INVOKESTATIC, VULKAN + "VulkanActive", "isOpenGl", "(Ljava/lang/Object;)Z"));
+            return;
+        }
+        *///?}
 
         if (mixinClassName.endsWith("MixinVulkanBackendListAsyncParticles")) {
             ClassNode renamed = new ClassNode();

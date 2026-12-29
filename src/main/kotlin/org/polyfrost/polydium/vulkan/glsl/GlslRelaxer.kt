@@ -66,7 +66,10 @@ object GlslRelaxer {
         ALIAS_FUNCTION = Pattern.compile("\\b(?!return\\b|else\\b|do\\b)\\w+\\s+($names)\\s*\\(")
     }
 
-    @JvmStatic fun relax(initialSource: String): String {
+    /**
+     * Rewrites what Vulkan GLSL doesn't take. Plain uniforms become globals unless [keepUniforms] is set.
+     */
+    @JvmStatic @JvmOverloads fun relax(initialSource: String, keepUniforms: Boolean = false): String {
         var source = initialSource
         source = GlslLines.joinContinuations(stripComments(source))
         val macros = HashMap<String, MutableList<String>>()
@@ -76,7 +79,7 @@ object GlslRelaxer {
         }
 
         source = relaxVersion(source)
-        source = replaceOutsideDirectives(source, LOOSE_UNIFORM) { m -> toGlobals(m.group(), m.group(1), m.group(2), macros) }
+        if (!keepUniforms) source = replaceOutsideDirectives(source, LOOSE_UNIFORM) { m -> toGlobals(m.group(), m.group(1), m.group(2), macros) }
         source = replaceOutsideDirectives(source, BLOCK_LAYOUT) { m -> "layout(${PACKING.matcher(m.group(1)).replaceAll("\$1std140")})" }
         return EXTENSION_REQUIRE.matcher(source).replaceAll("\$1enable")
     }

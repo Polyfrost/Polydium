@@ -2,6 +2,7 @@ package org.polyfrost.polydium.vulkan
 
 import org.polyfrost.polydium.client.perf.uncheckedCast
 
+import com.mojang.blaze3d.opengl.GlDevice
 import com.mojang.blaze3d.opengl.GlTexture
 import com.mojang.renderpearl.api.pipeline.ColorTargetState
 import com.mojang.blaze3d.pipeline.RenderPipeline
@@ -18,6 +19,11 @@ object VulkanActive {
     @JvmStatic fun zZeroToOne(): Boolean = false
 
     @JvmField var active = false
+
+    /**
+     * GLFW handle of the window that the device was made for.
+     */
+    @JvmField var window = 0L
 
     @JvmField var integrated = false
 
@@ -36,6 +42,8 @@ object VulkanActive {
 
         fun height(): Int
     }
+
+    @JvmStatic fun isOpenGl(device: Any?): Boolean = !active && device is GlDevice
 
     @JvmStatic fun textureId(texture: Any): Int = if (active) System.identityHashCode(texture) else texture.uncheckedCast<GlTexture>().glId()
 }

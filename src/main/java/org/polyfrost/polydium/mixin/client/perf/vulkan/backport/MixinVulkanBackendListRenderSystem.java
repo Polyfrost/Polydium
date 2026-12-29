@@ -13,36 +13,20 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.shaders.GpuDebugOptions;
 import com.mojang.renderpearl.api.pipeline.ShaderSource;
-import com.mojang.renderpearl.api.device.GpuDevice;
-import com.mojang.blaze3d.systems.SamplerCache;
-import net.minecraft.client.renderer.DynamicUniforms;
-import org.jspecify.annotations.Nullable;
+import com.mojang.renderpearl.backend.opengl.GlDevice;
 import org.polyfrost.polydium.vulkan.VulkanActive;
-import org.spongepowered.asm.mixin.Shadow;
 ^///?}
 
 @Mixin(RenderSystem.class)
 public class MixinVulkanBackendListRenderSystem {
     //? if < 26.1 {
-    /^@Shadow private static @Nullable GpuDevice DEVICE;
-    @SuppressWarnings("UnusedVariable") // write-only shadow: setting it updates the target's own state
-    @Shadow private static String apiDescription;
-    @SuppressWarnings("UnusedVariable") // write-only shadow: setting it updates the target's own state
-    @Shadow private static @Nullable DynamicUniforms dynamicUniforms;
-    @Shadow private static SamplerCache samplerCache;
-
-    @Inject(method = "initRenderer", at = @At("HEAD"), cancellable = true)
-    private static void polydium$vulkanDevice(long window, int debugVerbosity, boolean synchronousLogs, ShaderSource defaultShaderSource,
-                                              boolean renderDebugLabels, CallbackInfo ci) {
-        if (VulkanActive.backend == null) {
-            return;
-        }
-
-        DEVICE = VulkanActive.backend.createDevice(window, defaultShaderSource, new GpuDebugOptions(debugVerbosity, synchronousLogs, renderDebugLabels));
-        apiDescription = DEVICE.getImplementationInformation();
-        dynamicUniforms = new DynamicUniforms();
-        samplerCache.initialize();
-        ci.cancel();
+    /^// the mixin plugin makes GlDevice the superclass of the Vulkan device
+    @WrapOperation(method = "initRenderer", at = @At(value = "NEW", target = "(JIZLcom/mojang/blaze3d/shaders/ShaderSource;Z)Lcom/mojang/blaze3d/opengl/GlDevice;"))
+    private static GlDevice polydium$vulkanDevice(long window, int debugVerbosity, boolean synchronousLogs, ShaderSource defaultShaderSource,
+                                                  boolean renderDebugLabels, Operation<GlDevice> original) {
+        if (VulkanActive.backend == null)
+            return original.call(window, debugVerbosity, synchronousLogs, defaultShaderSource, renderDebugLabels);
+        return (GlDevice) VulkanActive.backend.createDevice(window, defaultShaderSource, new GpuDebugOptions(debugVerbosity, synchronousLogs, renderDebugLabels));
     }
 
     // input handlers can render a nested frame (e.g. setScreenAndShow), which can't acquire the surface while this frame still holds it

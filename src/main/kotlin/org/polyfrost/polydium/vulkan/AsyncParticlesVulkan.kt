@@ -114,15 +114,11 @@ object AsyncParticlesVulkan {
     }
 
     class VkGpuBuffer(private val buffer: Buffer) : VulkanGpuBuffer(buffer.id, USAGE_VERTEX, buffer.size) {
-        private var closed = false
-
         fun getBuffer(): Buffer = this.buffer
 
         override fun destroy() {
             Vma.vmaDestroyBuffer(VulkanDevice.current().vma(), this.vkBuffer(), this.buffer.allocation)
         }
-
-        override fun isClosed(): Boolean = this.closed
 
         override fun close() {
             if (!this.closed) {

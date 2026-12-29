@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Added a translation layer that lets mods which draw with raw OpenGL calls render through the Vulkan backend on Minecraft 1.21.11 and 26.1, such as Better Clouds and Create Fly
+
 ### Fixed
 
 - Fixed rain fog flickering between full fog and no fog when the game runs at very low FPS on Minecraft 1.21.11 and newer (MC-298558)

@@ -11,6 +11,7 @@ import com.mojang.renderpearl.api.buffers.GpuBufferSlice.MappedView;
 //?} else {
 /*import com.mojang.renderpearl.api.buffers.GpuBuffer.MappedView;
 import com.mojang.blaze3d.systems.RenderSystem;
+import org.polyfrost.polydium.vulkan.VulkanGpuBuffer;
 *///?}
 import com.mojang.renderpearl.backend.opengl.GlBuffer;
 import net.minecraft.client.renderer.MappableRingBuffer;
@@ -63,7 +64,7 @@ public abstract class MixinMappableRingBufferPersistentMap implements Persistent
             view = views[index] = buffer.map(false, true);
             //?} else {
             /*if ((buffer.usage() & GpuBuffer.USAGE_MAP_WRITE) == 0 || buffer.size() > Integer.MAX_VALUE
-                || (buffer instanceof GlBuffer gl && (POLYDIUM$GL_NEEDS_FLUSH || gl.persistentBuffer == null))) {
+                || (buffer instanceof GlBuffer gl && !(buffer instanceof VulkanGpuBuffer) && (POLYDIUM$GL_NEEDS_FLUSH || gl.persistentBuffer == null))) {
                 return null;
             }
             view = views[index] = RenderSystem.getDevice().createCommandEncoder().mapBuffer(buffer, false, true);

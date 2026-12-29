@@ -122,6 +122,9 @@ class VulkanDeferral(private val host: Host) {
 
         fun `polydium$general`(texture: GpuTexture) {
         }
+
+        fun `polydium$use`(texture: GpuTexture) {
+        }
     }
 
     init {
@@ -146,6 +149,12 @@ class VulkanDeferral(private val host: Host) {
         if (texture != null && (texture === this.clearColorTexture || texture === this.clearDepthTexture)) {
             this.flushClears()
         }
+    }
+
+    /** Finishes what was put off for a texture that raw commands are about to use. */
+    fun use(texture: GpuTexture) {
+        this.touched(texture)
+        this.toGeneral(texture, false)
     }
 
     fun flushBeforeEnd() {
@@ -317,6 +326,9 @@ class VulkanDeferral(private val host: Host) {
         val pass = VulkanRenderPass(device, this.host.uncheckedCast<VulkanCommandEncoder>(), commandBuffer, checkpointStorage, area(descriptor), outputWidth(descriptor), outputHeight(descriptor), descriptor.label())
         //?} else {
         /*val pass = VulkanRenderPass(device, this.host.uncheckedCast<VulkanCommandEncoder>(), commandBuffer, checkpointStorage, area(descriptor), outputWidth(descriptor), outputHeight(descriptor), descriptor.depthAttachment() != null, descriptor.label())
+        //? if < 26.2 {
+        /^pass.begun(descriptor)
+        ^///?}
         *///?}
         this.host.`polydium$setCurrentRenderPass`(pass)
         if (GpuProfileFlag.ENABLED && GpuProfiler.recording) {

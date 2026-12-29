@@ -45,7 +45,8 @@ polyfrost {
     api()
     lint {
         // runs from the mixin config plugin before Mixin is set up, or transforms the classes Mixin applies to
-        javaPackages("org.polyfrost.polydium.early")
+        // the OpenGL translation layer is close to Polydium-Legacy's, which is Java as well, so that fixes apply to both
+        javaPackages("org.polyfrost.polydium.early", "org.polyfrost.polydium.gl")
     }
     modJson {
         // patches Essential, so its mixins only apply when that is installed
@@ -86,13 +87,14 @@ if (sc.current.parsed < "26.3") {
 
 val vulkanBackport = sc.current.parsed >= "1.21.11" && sc.current.parsed < "26.2"
 if (sc.current.parsed < "1.21.11") sourceSets.test { kotlin.exclude("**/RawGlTest.kt", "**/ReservedWordRetryTest.kt") }
-if (!vulkanBackport) sourceSets.test { kotlin.exclude("**/GlslRelaxerTest.kt", "**/IrisMixinTweaksTest.kt", "**/VulkanBlendOpTest.kt", "**/GlslDepthRemapTest.kt", "**/SpirvReflectionTest.kt") }
+if (!vulkanBackport) sourceSets.test { kotlin.exclude("**/GlslRelaxerTest.kt", "**/GlslTest.kt", "**/GlRedirectTest.kt", "**/IrisMixinTweaksTest.kt", "**/VulkanBlendOpTest.kt", "**/GlslDepthRemapTest.kt", "**/SpirvReflectionTest.kt") }
 if (!vulkanBackport) {
     sourceSets.main {
         kotlin.exclude("org/polyfrost/polydium/vulkan/**/*.kt")
         // the 26.2 Iris port needs IrisVulkanGate, the only Java class left there
         if (sc.current.version != "26.2") java.exclude("org/polyfrost/polydium/vulkan/**")
         java.exclude(
+            "org/polyfrost/polydium/gl/**",
             "org/polyfrost/polydium/mixin/client/perf/vulkan/backport/**",
             "org/polyfrost/polydium/mixin/client/perf/sodium/vulkan/**",
             "org/polyfrost/polydium/mixin/late/**",

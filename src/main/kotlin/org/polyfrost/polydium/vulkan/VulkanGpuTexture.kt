@@ -2,7 +2,8 @@ package org.polyfrost.polydium.vulkan
 
 import org.polyfrost.polydium.client.perf.VmaPolicy
 import org.polyfrost.polydium.vulkan.compat.GpuFormat
-import com.mojang.renderpearl.api.textures.GpuTexture
+import com.mojang.blaze3d.opengl.GlTexture
+import org.polyfrost.polydium.gl.SharedNames
 import com.mojang.blaze3d.textures.TextureFormat
 import java.nio.LongBuffer
 import org.lwjgl.PointerBuffer
@@ -15,13 +16,16 @@ import org.lwjgl.vulkan.VkImageMemoryBarrier
 import org.lwjgl.vulkan.VkImageSubresourceRange
 import org.lwjgl.vulkan.VkImageMemoryBarrier.Buffer
 
-class VulkanGpuTexture : GpuTexture, Destroyable {
+/**
+ * A GlTexture, so that mods can cast to that and use the texture through raw OpenGL.
+ */
+class VulkanGpuTexture : GlTexture, Destroyable {
     private val device: VulkanDevice
     private val vkImage: Long
     private val vmaAllocation: Long
-    private var closed = false
     private var views = 0
     private val gpuFormat: GpuFormat
+    private val vkFormat: Int
 
     constructor(
         device: VulkanDevice,
@@ -55,7 +59,7 @@ class VulkanGpuTexture : GpuTexture, Destroyable {
         height: Int,
         depthOrLayers: Int,
         mipLevels: Int
-    ) : super(usage, label, textureFormat, width, height, depthOrLayers, mipLevels) {
+    ) : super(usage, label, textureFormat, width, height, depthOrLayers, mipLevels, SharedNames.next()) {
         this.device = device
         this.gpuFormat = format
         val stack = MemoryStack.stackPush()
@@ -105,11 +109,26 @@ class VulkanGpuTexture : GpuTexture, Destroyable {
             stack.close()
         }
 
+        this.vkFormat = VulkanConst.toVk(format)
+        SharedNames.put(this.id, this)
+        this.addViews()
+    }
+
+    /**
+     * Stands in for a texture that a mod made with raw OpenGL, which keeps owning the image.
+     */
+    constructor(device: VulkanDevice, texture: GlTexture, image: Long, vkFormat: Int) :
+        super(texture.usage(), texture.label, texture.format, texture.getWidth(0), texture.getHeight(0), texture.depthOrLayers, texture.mipLevels, texture.glId()) {
+        this.device = device
+        this.gpuFormat = VulkanConst.toGpuFormat(texture.format)
+        this.vkImage = image
+        this.vmaAllocation = 0L
+        this.vkFormat = vkFormat
         this.addViews()
     }
 
     override fun destroy() {
-        Vma.vmaDestroyImage(this.device.vma(), this.vkImage, this.vmaAllocation)
+        if (this.vmaAllocation != 0L) Vma.vmaDestroyImage(this.device.vma(), this.vkImage, this.vmaAllocation)
     }
 
     override fun close() {
@@ -123,16 +142,21 @@ class VulkanGpuTexture : GpuTexture, Destroyable {
 
     fun views(): Int = this.views
 
-    fun addViews() {
+    override fun addViews() {
         this.views++
     }
 
-    fun removeViews() {
+    override fun removeViews() {
         this.views--
         if (this.views < 0) {
             error("Too many views removed from texture")
         } else {
             if (this.closed && this.views == 0) {
+                if (this.vmaAllocation != 0L && SharedNames.remove(this.id)) {
+                    // the superclass counts its own views, and deletes its OpenGL objects when the last one goes
+                    super.addViews()
+                    super.removeViews()
+                }
                 this.device.createCommandEncoder().queueForDestroy(this)
             }
         }
@@ -141,4 +165,6 @@ class VulkanGpuTexture : GpuTexture, Destroyable {
     fun gpuFormat(): GpuFormat = this.gpuFormat
 
     fun vkImage(): Long = this.vkImage
+
+    fun vkFormat(): Int = this.vkFormat
 }

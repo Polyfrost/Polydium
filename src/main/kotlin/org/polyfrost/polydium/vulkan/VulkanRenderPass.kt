@@ -3,12 +3,14 @@ package org.polyfrost.polydium.vulkan
 import org.polyfrost.polydium.client.perf.uncheckedCast
 
 import org.polyfrost.polydium.client.perf.ImmediateDrawRing
+import org.polyfrost.polydium.gl.PendingGl
 import org.polyfrost.polydium.client.perf.VulkanSync
 import org.polyfrost.polydium.client.perf.gpuprofile.GpuProfileFlag
 import org.polyfrost.polydium.client.perf.gpuprofile.GpuProfiler
 import org.polyfrost.polydium.client.perf.VulkanDescriptorWrites
 import org.polyfrost.polydium.client.perf.VulkanDynamicState
 import org.polyfrost.polydium.vulkan.compat.RenderArea
+import org.polyfrost.polydium.vulkan.compat.RenderPassDescriptor
 import com.mojang.renderpearl.api.buffers.GpuBuffer
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice
 import com.mojang.blaze3d.pipeline.RenderPipeline
@@ -49,7 +51,7 @@ import org.lwjgl.vulkan.VkViewport
 import org.lwjgl.vulkan.VkWriteDescriptorSet
 import org.lwjgl.vulkan.VkViewport.Buffer
 
-class VulkanRenderPass(private val device: VulkanDevice, private val encoder: VulkanCommandEncoder, private val commandBuffer: VkCommandBuffer, private val checkpointStorage: CheckpointExtension.CheckpointStorage, private val renderArea: RenderArea, outputWidth: Int, outputHeight: Int, private val hasDepth: Boolean, private val label: Supplier<String>) : RenderPassBackend {
+class VulkanRenderPass(private val device: VulkanDevice, private val encoder: VulkanCommandEncoder, private var commandBuffer: VkCommandBuffer, private val checkpointStorage: CheckpointExtension.CheckpointStorage, private val renderArea: RenderArea, private val outputWidth: Int, private val outputHeight: Int, private val hasDepth: Boolean, private val label: Supplier<String>) : RenderPassBackend {
     @JvmField internal var pushedDebugGroups = 0
 
     @JvmField internal var pipeline: VulkanRenderPipeline? = null
@@ -75,24 +77,80 @@ class VulkanRenderPass(private val device: VulkanDevice, private val encoder: Vu
         }
         if (GpuProfileFlag.ENABLED && GpuProfiler.recording)
             GpuProfiler.pass(label)
+        this.setFullViewport()
+        val stack = MemoryStack.stackPush()
+        try {
+            setScissor(stack, this.commandBuffer, renderArea.x, renderArea.y, renderArea.width, renderArea.height)
+        } finally {
+            stack.close()
+        }
+    }
+
+    private fun setFullViewport() {
         val stack = MemoryStack.stackPush()
 
         try {
             val viewport = VkViewport.calloc(1, stack)
             viewport.x(0.0F)
             viewport.y(0.0F)
-            viewport.width(outputWidth.toFloat())
-            viewport.height(outputHeight.toFloat())
+            viewport.width(this.outputWidth.toFloat())
+            viewport.height(this.outputHeight.toFloat())
             viewport.minDepth(0.0F)
             viewport.maxDepth(1.0F)
-            VK12.vkCmdSetViewport(this.commandBuffer(), 0, viewport)
-            setScissor(stack, this.commandBuffer(), renderArea.x, renderArea.y, renderArea.width, renderArea.height)
+            VK12.vkCmdSetViewport(this.commandBuffer, 0, viewport)
         } finally {
             stack.close()
         }
     }
 
-    private fun commandBuffer(): VkCommandBuffer = this.commandBuffer
+    private var descriptor: RenderPassDescriptor? = null
+
+    /**
+     * Has to be called once rendering has begun.
+     */
+    internal fun begun(descriptor: RenderPassDescriptor) {
+        this.descriptor = descriptor
+        val clearColor = descriptor.colorAttachments().firstOrNull()?.clearValue
+        val clearDepth = descriptor.depthAttachment()?.clearValue
+        if (clearColor?.isPresent == true || clearDepth?.isPresent == true) PendingGl.cleared(clearColor?.orElse(null), clearDepth?.orElse(Double.NaN) ?: Double.NaN)
+        PendingGl.beginPass(descriptor.colorAttachments().firstOrNull()?.textureView, descriptor.depthAttachment()?.textureView, this.outputWidth, this.outputHeight)
+    }
+
+    /**
+     * Whether raw OpenGL calls ended rendering, which starts again with the next command.
+     */
+    @JvmField internal var interrupted = false
+    private val scissor = intArrayOf(renderArea.x, renderArea.y, renderArea.width, renderArea.height)
+    private var vertexBuffer: GpuBuffer? = null
+    private var indexBuffer: GpuBuffer? = null
+    private var indexType = 0
+
+    private fun commandBuffer(): VkCommandBuffer {
+        if (this.interrupted) this.resume()
+        return this.commandBuffer
+    }
+
+    internal fun interrupt() {
+        val descriptor = this.descriptor
+        if (this.interrupted || descriptor == null) return
+        this.encoder.interruptRenderPass(descriptor)
+        this.interrupted = true
+    }
+
+    private fun resume() {
+        val descriptor = this.descriptor ?: return
+        this.commandBuffer = this.encoder.continueRenderPass(descriptor)
+        this.interrupted = false
+        VulkanDynamicState.reset()
+        this.anyDescriptorDirty = true
+        this.setFullViewport()
+        this.enableScissor(this.scissor[0], this.scissor[1], this.scissor[2], this.scissor[3])
+        val pipeline = this.requestedPipeline
+        this.requestedPipeline = null
+        if (pipeline != null) this.setPipeline(pipeline)
+        this.vertexBuffer?.let { this.setVertexBuffer(0, it) }
+        this.indexBuffer?.let { VK12.vkCmdBindIndexBuffer(this.commandBuffer, it.uncheckedCast<VulkanGpuBuffer>().vkBuffer(), 0L, this.indexType) }
+    }
 
     private fun release() {
         if (!this.pooled || !RenderSystem.isOnRenderThread()) {
@@ -148,7 +206,7 @@ class VulkanRenderPass(private val device: VulkanDevice, private val encoder: Vu
 
     override fun bindTexture(name: String, textureView: GpuTextureView?, sampler: GpuSampler?) {
         if (textureView != null && sampler != null) {
-            val view = textureView as VulkanGpuTextureView
+            val view = textureView.vulkan()
             val vulkanSampler = sampler as VulkanGpuSampler
             if (this.closed) {
                 return
@@ -189,6 +247,10 @@ class VulkanRenderPass(private val device: VulkanDevice, private val encoder: Vu
     }
 
     override fun enableScissor(x: Int, y: Int, width: Int, height: Int) {
+        this.scissor[0] = x
+        this.scissor[1] = y
+        this.scissor[2] = width
+        this.scissor[3] = height
         val stack = MemoryStack.stackPush()
 
         try {
@@ -203,6 +265,7 @@ class VulkanRenderPass(private val device: VulkanDevice, private val encoder: Vu
     }
 
     override fun setVertexBuffer(slot: Int, vertexBuffer: GpuBuffer) {
+        this.vertexBuffer = vertexBuffer
         if (RenderSystem.isOnRenderThread()) {
             VK12.vkCmdBindVertexBuffers(
                 this.commandBuffer(), slot, VERTEX_BUFFER.put(0, vertexBuffer.uncheckedCast<VulkanGpuBuffer>().vkBuffer()),
@@ -224,6 +287,8 @@ class VulkanRenderPass(private val device: VulkanDevice, private val encoder: Vu
             VertexFormat.IndexType.SHORT -> 0
             VertexFormat.IndexType.INT -> 1
         }
+        this.indexBuffer = indexBuffer
+        this.indexType = type
         VK12.vkCmdBindIndexBuffer(this.commandBuffer(), indexBuffer.uncheckedCast<VulkanGpuBuffer>().vkBuffer(), 0L, type)
     }
 
@@ -413,6 +478,7 @@ class VulkanRenderPass(private val device: VulkanDevice, private val encoder: Vu
     @Suppress("ThrowsCount") // each way the shader and the pass can disagree gets its own message
     // leaves anyDescriptorDirty set when a sampled texture view was closed; callers must then skip the draw
     private fun pushDescriptors() {
+        if (this.interrupted) this.resume()
         if (this.anyDescriptorDirty) {
             // every caller has checked that a pipeline is set
             val pipeline = this.pipeline.uncheckedCast<VulkanRenderPipeline>()
@@ -576,6 +642,7 @@ class VulkanRenderPass(private val device: VulkanDevice, private val encoder: Vu
             this.closed = true
             this.encoder.submitRenderPass()
             this.release()
+            PendingGl.afterPass(this.outputWidth, this.outputHeight)
         }
     }
 
