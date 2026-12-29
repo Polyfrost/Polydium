@@ -168,10 +168,13 @@ final class Host {
      * Whether a submission has finished; submits it first when it's the current one and there is time to wait.
      */
     static boolean await(long submitIndex, long nanos) {
+        // interrupts an open pass, within which nothing can be submitted
+        if (nanos > 0 && submitIndex == submitIndex()) ENCODER.commandBufferForGl();
         return ENCODER.awaitSubmitCompletion(submitIndex, nanos);
     }
 
     static void submit() {
+        ENCODER.commandBufferForGl();
         ENCODER.submit();
     }
 

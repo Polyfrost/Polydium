@@ -25,8 +25,9 @@ public final class PendingGl {
      * Ends the layer's render pass and makes its writes visible. Call before recording anything else.
      */
     public static void flush() {
-        any = false;
         Passes.flush();
+        // ending the pass takes the command buffer once more
+        any = false;
     }
 
     private static @Nullable Vector4fc clearColor;
