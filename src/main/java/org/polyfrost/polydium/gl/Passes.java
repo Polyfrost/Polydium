@@ -58,7 +58,13 @@ final class Passes {
     }
 
     private static boolean continues(GlFramebuffer framebuffer) {
-        return active && framebuffer == target && framebuffer.version == targetVersion && targetStorage == GlFramebuffers.storageVersion;
+        if (!active || framebuffer != target || framebuffer.version != targetVersion) return false;
+        if (targetStorage == GlFramebuffers.storageVersion) return true;
+        // an attached texture that lost its image has ended the pass, but one that had none may have got one
+        GlFramebuffers.update(framebuffer);
+        if (framebuffer.formatId != targetFormats || framebuffer.width != targetWidth || framebuffer.height != targetHeight) return false;
+        targetStorage = GlFramebuffers.storageVersion;
+        return true;
     }
 
     /**
