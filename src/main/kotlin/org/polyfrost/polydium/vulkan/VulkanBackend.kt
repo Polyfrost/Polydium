@@ -106,6 +106,9 @@ class VulkanBackend : GpuBackend {
                 val enabledFeatures = ObjectOpenHashSet<VulkanFeature>(requiredFeatures(physicalDevice))
                 if (physicalDevice.hasDeviceExtension("VK_KHR_portability_subset")) {
                     deviceExtensions.add("VK_KHR_portability_subset")
+                    for (feature in OPENGL_PORTABILITY_FEATURES) {
+                        if (isFeatureSupported(physicalDevice.vkPhysicalDevice(), feature)) enabledFeatures.add(feature)
+                    }
                 }
 
                 if (!FORCE_LEGACY && physicalDevice.hasDeviceExtension("VK_KHR_synchronization2")
@@ -364,6 +367,7 @@ class VulkanBackend : GpuBackend {
             "shaderInt64" to VkPhysicalDeviceFeatures.SHADERINT64,
             "shaderSampledImageArrayDynamicIndexing" to VkPhysicalDeviceFeatures.SHADERSAMPLEDIMAGEARRAYDYNAMICINDEXING,
             "shaderStorageBufferArrayDynamicIndexing" to VkPhysicalDeviceFeatures.SHADERSTORAGEBUFFERARRAYDYNAMICINDEXING,
+            "shaderTessellationAndGeometryPointSize" to VkPhysicalDeviceFeatures.SHADERTESSELLATIONANDGEOMETRYPOINTSIZE,
             "shaderStorageImageExtendedFormats" to VkPhysicalDeviceFeatures.SHADERSTORAGEIMAGEEXTENDEDFORMATS,
             "shaderStorageImageWriteWithoutFormat" to VkPhysicalDeviceFeatures.SHADERSTORAGEIMAGEWRITEWITHOUTFORMAT,
             "shaderUniformBufferArrayDynamicIndexing" to VkPhysicalDeviceFeatures.SHADERUNIFORMBUFFERARRAYDYNAMICINDEXING,
@@ -371,6 +375,19 @@ class VulkanBackend : GpuBackend {
             "wideLines" to VkPhysicalDeviceFeatures.WIDELINES,
         ).map { (name, offset) -> VulkanFeature(VK10_FEATURES_STRUCT, name, offset.toLong()) } +
             VulkanFeature(VK12_FEATURES_STRUCT, "drawIndirectCount", VkPhysicalDeviceVulkan12Features.DRAWINDIRECTCOUNT.toLong())
+
+        /**
+         * What other Vulkan drivers always have.
+         */
+        private val OPENGL_PORTABILITY_FEATURES = mapOf(
+            "constantAlphaColorBlendFactors" to VkPhysicalDevicePortabilitySubsetFeaturesKHR.CONSTANTALPHACOLORBLENDFACTORS,
+            "imageView2DOn3DImage" to VkPhysicalDevicePortabilitySubsetFeaturesKHR.IMAGEVIEW2DON3DIMAGE,
+            "imageViewFormatSwizzle" to VkPhysicalDevicePortabilitySubsetFeaturesKHR.IMAGEVIEWFORMATSWIZZLE,
+            "mutableComparisonSamplers" to VkPhysicalDevicePortabilitySubsetFeaturesKHR.MUTABLECOMPARISONSAMPLERS,
+            "pointPolygons" to VkPhysicalDevicePortabilitySubsetFeaturesKHR.POINTPOLYGONS,
+            "samplerMipLodBias" to VkPhysicalDevicePortabilitySubsetFeaturesKHR.SAMPLERMIPLODBIAS,
+            "separateStencilMaskRef" to VkPhysicalDevicePortabilitySubsetFeaturesKHR.SEPARATESTENCILMASKREF,
+        ).map { (name, offset) -> VulkanFeature(PORTABILITY_SUBSET_FEATURES_STRUCT, name, offset.toLong()) }
 
         // OpenGL drivers forgive reads past the end of a buffer, and only the pipelines of mods should pay for that
         private val PIPELINE_ROBUSTNESS_FEATURE = VulkanFeature(
