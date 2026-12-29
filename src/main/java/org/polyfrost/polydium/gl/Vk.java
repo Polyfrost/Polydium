@@ -118,13 +118,12 @@ final class Vk {
     }
 
     /**
-     * Address of what makes a pipeline tolerate accesses outside of buffers and images, as OpenGL drivers do, or 0.
+     * Address of what makes a pipeline tolerate accesses outside of buffers, as OpenGL drivers do, or 0.
      */
     static long robustness(MemoryStack stack) {
         if (!pipelineRobustness) return 0;
         int buffers = EXTPipelineRobustness.VK_PIPELINE_ROBUSTNESS_BUFFER_BEHAVIOR_ROBUST_BUFFER_ACCESS_EXT;
-        return VkPipelineRobustnessCreateInfoEXT.calloc(stack).sType$Default().storageBuffers(buffers).uniformBuffers(buffers).vertexInputs(buffers)
-                .images(EXTPipelineRobustness.VK_PIPELINE_ROBUSTNESS_IMAGE_BEHAVIOR_ROBUST_IMAGE_ACCESS_EXT).address();
+        return VkPipelineRobustnessCreateInfoEXT.calloc(stack).sType$Default().storageBuffers(buffers).uniformBuffers(buffers).vertexInputs(buffers).address();
     }
 
     /**
