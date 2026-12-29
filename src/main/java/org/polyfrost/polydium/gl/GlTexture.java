@@ -114,7 +114,6 @@ final class GlTexture {
      * Whether a framebuffer may cache facts about the storage.
      */
     boolean attached;
-    int texelFormat;
     long texelOffset, texelSize;
     long texelView;
     int texelVersion;

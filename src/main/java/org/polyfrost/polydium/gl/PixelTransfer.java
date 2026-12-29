@@ -523,6 +523,7 @@ public final class PixelTransfer {
                 VK12.vkCmdCopyImage(cmd, source.image, VK12.VK_IMAGE_LAYOUT_GENERAL, target.image, VK12.VK_IMAGE_LAYOUT_GENERAL, region);
                 return;
             }
+            // shortcut: sRGB colors aren't converted, draw instead of copying when a mod blits between sRGB and linear textures
             VkImageBlit.Buffer region = VkImageBlit.calloc(1, stack);
             region.srcSubresource().set(planes, sourceLevel, sourceVolume ? 0 : sourceLayer, 1);
             region.dstSubresource().set(planes, targetLevel, targetVolume ? 0 : targetLayer, 1);
@@ -611,6 +612,7 @@ public final class PixelTransfer {
                 && texture.format.planes() == PixelFormats.COLOR;
         try (MemoryStack stack = MemoryStack.stackPush()) {
             VkImageBlit.Buffer region = VkImageBlit.calloc(1, stack);
+            // shortcut: averages sRGB colors as if they were linear, which makes smaller levels a bit dark; draw them when a mod needs that
             for (int level = texture.baseLevel + 1; level < levels; level++) {
                 region.srcSubresource().set(texture.format.planes(), level - 1, 0, texture.layers);
                 region.dstSubresource().set(texture.format.planes(), level, 0, texture.layers);
