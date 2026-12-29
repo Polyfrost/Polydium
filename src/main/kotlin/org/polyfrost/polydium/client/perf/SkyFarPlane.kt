@@ -47,6 +47,8 @@ import net.minecraft.resources.Identifier
 import net.minecraft.world.level.dimension.DimensionType
 //? if >= 26.4
 import org.joml.Vector4f
+//? if >= 26.3
+import org.polyfrost.polydium.client.LegacyCoreShaders
 import org.polyfrost.polydium.mixin.PolydiumMixinPlugin
 //? if >= 26.3 && < 26.4 {
 /*import org.slf4j.LoggerFactory
@@ -569,7 +571,9 @@ object SkyFarPlane {
             PATCHED.remove(id)
             return source
         }
-        PATCHED.add(id)
+        //? if >= 26.3
+        if (!LegacyCoreShaders.isLoadingFallback())
+            PATCHED.add(id)
         val mask = CIRRUS_MASK_SHADER == id
         //? if >= 26.3 {
         return source.replace(position, position +
