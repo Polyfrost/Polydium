@@ -63,6 +63,8 @@ public final class PendingGl {
     static void load() {
         loaded = true;
         GlRaster.clearValues(clearColor, clearDepth);
+        if (passWidth == 0) GlRaster.glViewport(0, 0, Host.windowWidth(), Host.windowHeight());
+        else GlRaster.glViewport(0, 0, passWidth, passHeight);
         enterPass();
     }
 
