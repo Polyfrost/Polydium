@@ -14,12 +14,10 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite
 
 object AtlasUploadMemory {
     @JvmField val BATCH_BYTES: Long = java.lang.Long.getLong("polydium.atlasBatchMiB", 32L) shl 20
-
-    @JvmField val RELEASE_BYTES: Long = java.lang.Long.getLong("polydium.atlasReleaseMiB", 64L) shl 20
     private const val MIN_IMAGE_BYTES = 64L shl 10
     private var pendingBytes = 0L
 
-    @JvmStatic fun atlasBytes(width: Int, height: Int, mipLevels: Int): Long = VmaPolicy.imageBytes(4, width, height, 1, mipLevels)
+    private fun atlasBytes(width: Int, height: Int, mipLevels: Int): Long = VmaPolicy.imageBytes(4, width, height, 1, mipLevels)
 
     @JvmStatic fun batches(sprites: List<TextureAtlasSprite>, mipLevels: Int): List<List<TextureAtlasSprite>> {
         val batches = ArrayList<List<TextureAtlasSprite>>()
@@ -46,10 +44,20 @@ object AtlasUploadMemory {
     }
 
     private fun spriteBytes(contents: SpriteContents, mipLevels: Int): Long =
-        maxOf(atlasBytes(contents.width(), contents.height(), mipLevels), MIN_IMAGE_BYTES)
+        stagingBytes(contents, mipLevels) + maxOf(atlasBytes(contents.width(), contents.height(), mipLevels), MIN_IMAGE_BYTES)
+
+    private fun stagingBytes(contents: SpriteContents, mipLevels: Int): Long =
+        contents.byMipLevel[0].let { atlasBytes(it.width, it.height, mipLevels) }
+
+    @JvmStatic fun beforeAnimation(sprite: TextureAtlasSprite, mipLevels: Int) {
+        reserve(stagingBytes(sprite.contents(), mipLevels))
+    }
 
     @JvmStatic fun beforeUpload(batch: List<TextureAtlasSprite>, mipLevels: Int) {
-        val bytes = batch.sumOf { spriteBytes(it.contents(), mipLevels) }
+        reserve(batch.sumOf { spriteBytes(it.contents(), mipLevels) })
+    }
+
+    private fun reserve(bytes: Long) {
         if (pendingBytes > 0 && pendingBytes + bytes > BATCH_BYTES) {
             retire()
         }
@@ -64,12 +72,6 @@ object AtlasUploadMemory {
         return "Vulkan".equals(RenderSystem.getDevice().deviceInfo.backendName(), ignoreCase = true)
         //?} else
         /*return VulkanActive.active*/
-    }
-
-    @JvmStatic fun retirePending() {
-        if (pendingBytes > 0) {
-            retire()
-        }
     }
 
     @JvmStatic fun retire() {

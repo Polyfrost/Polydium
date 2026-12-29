@@ -4,11 +4,14 @@ package org.polyfrost.polydium.mixin.client.perf;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import java.util.List;
 //? if < 26.4
 //import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import org.jspecify.annotations.Nullable;
 import org.polyfrost.lint.annotations.AllowInjector;
 import org.polyfrost.polydium.client.perf.AtlasUploadMemory;
 import org.spongepowered.asm.mixin.Mixin;
@@ -28,12 +31,6 @@ public abstract class MixinAtlasUploadMemory {
     private List<TextureAtlasSprite> sprites;
 
     @Shadow
-    private int width;
-
-    @Shadow
-    private int height;
-
-    @Shadow
     private int mipLevelCount;
 
     @Shadow
@@ -47,14 +44,6 @@ public abstract class MixinAtlasUploadMemory {
         if (!AtlasUploadMemory.enabled()) {
             return;
         }
-        //? if >= 26.4 {
-        boolean hadTexture = this.width > 0;
-        //?} else
-        /*boolean hadTexture = this.texture != null;*/
-        if (!hadTexture || AtlasUploadMemory.atlasBytes(this.width, this.height, this.mipLevelCount) < AtlasUploadMemory.RELEASE_BYTES) {
-            AtlasUploadMemory.retirePending();
-            return;
-        }
         //? if >= 26.2 && < 26.4 {
         /*this.clearTextureData();
         this.releaseTextures();
@@ -62,6 +51,14 @@ public abstract class MixinAtlasUploadMemory {
         /*this.close();
         *///?}
         AtlasUploadMemory.retire();
+    }
+
+    @WrapOperation(method = "upload", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;createAnimationState(Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;I)Lnet/minecraft/client/renderer/texture/SpriteContents$AnimationState;"))
+    private SpriteContents.@Nullable AnimationState polydium$reserveAnimation(TextureAtlasSprite sprite, GpuBufferSlice ubo, int uboSize, Operation<SpriteContents.AnimationState> original) {
+        if (AtlasUploadMemory.enabled()) {
+            AtlasUploadMemory.beforeAnimation(sprite, this.mipLevelCount);
+        }
+        return original.call(sprite, ubo, uboSize);
     }
 
     @AllowInjector.OriginalCall(reason = "Calls the upload once per sprite batch so each batch's scratch memory can be retired")
