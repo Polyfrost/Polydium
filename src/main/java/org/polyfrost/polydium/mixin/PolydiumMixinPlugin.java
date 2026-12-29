@@ -937,31 +937,6 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
             return;
         }
 
-        if (mixinClassName.endsWith("MixinVulkanBackendListDistantHorizons")) {
-            //? if >= 26.1 {
-            for (MethodNode method : targetClass.methods) {
-                if (!method.name.equals("setClipPlanes") || !method.desc.equals("(FF)V"))
-                    continue;
-
-                InsnList zeroToOne = new InsnList();
-                LabelNode proceed = new LabelNode();
-                zeroToOne.add(new FieldInsnNode(Opcodes.GETSTATIC, "org/polyfrost/polydium/vulkan/VulkanActive", "active", "Z"));
-                zeroToOne.add(new JumpInsnNode(Opcodes.IFEQ, proceed));
-                for (String field : new String[]{"m22", "m23"}) {
-                    zeroToOne.add(new VarInsnNode(Opcodes.ALOAD, 0));
-                    zeroToOne.add(new VarInsnNode(Opcodes.FLOAD, 1));
-                    zeroToOne.add(new VarInsnNode(Opcodes.FLOAD, 2));
-                    zeroToOne.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "org/polyfrost/polydium/vulkan/DistantHorizonsVulkan", field, "(FF)F"));
-                    zeroToOne.add(new FieldInsnNode(Opcodes.PUTFIELD, targetClass.name, field, "F"));
-                }
-                zeroToOne.add(new InsnNode(Opcodes.RETURN));
-                zeroToOne.add(proceed);
-                method.instructions.insert(zeroToOne);
-            }
-            //?}
-            return;
-        }
-
         if (mixinClassName.endsWith("MixinVulkanDhLightmap")) {
             for (MethodNode method : targetClass.methods)
                 for (AbstractInsnNode insn : method.instructions.toArray())
@@ -1181,15 +1156,9 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
         if (mixinClassName.endsWith("MixinVulkanEssential") || mixinClassName.endsWith("MixinVulkanUniversalCraft")) {
             boolean universalCraft = targetClass.name.contains("/universal/render/");
             for (MethodNode method : targetClass.methods) {
-                boolean guiSetup = targetClass.name.equals("gg/essential/util/GuiRenderSetupKt");
                 for (AbstractInsnNode insn : method.instructions.toArray())
-                    if (!(insn instanceof MethodInsnNode call)) continue;
-                    else
-                        if (!guiSetup && call.name.equals("isZZeroToOne") && call.owner.equals("gg/essential/util/GuiEssentialPlatform"))
-                            method.instructions.insert(call, new MethodInsnNode(Opcodes.INVOKESTATIC, ESSENTIAL_VULKAN, "isZZeroToOne", "(Z)Z"));
-                        else
-                            if (guiSetup && call.owner.equals("org/joml/Matrix4f") && call.name.equals("get") && call.desc.equals("(Ljava/nio/ByteBuffer;)Ljava/nio/ByteBuffer;"))
-                                method.instructions.set(call, new MethodInsnNode(Opcodes.INVOKESTATIC, ESSENTIAL_VULKAN, "guiProjection", "(Lorg/joml/Matrix4f;Ljava/nio/ByteBuffer;)Ljava/nio/ByteBuffer;"));
+                    if (insn instanceof MethodInsnNode call && call.name.equals("isZZeroToOne") && call.owner.equals("gg/essential/util/GuiEssentialPlatform"))
+                        method.instructions.insert(call, new MethodInsnNode(Opcodes.INVOKESTATIC, ESSENTIAL_VULKAN, "isZZeroToOne", "(Z)Z"));
 
                 InsnList body = universalCraft ? universalCraftVulkan(targetClass.name, method) : essentialVulkan(targetClass.name, method);
                 if (body == null) continue;

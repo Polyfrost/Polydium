@@ -476,7 +476,7 @@ open class VulkanDevice(private val defaultShaderSource: ShaderSource, private v
         this.frameSubmitted = false
     }
 
-    override fun isZZeroToOne(): Boolean = true
+    override fun isZZeroToOne(): Boolean = VulkanActive.zZeroToOne()
 
     override fun getImplementationInformation(): String = "${this.deviceInfo.name} Vulkan ${this.deviceInfo.driverInfo}, ${this.deviceInfo.vendorName}"
 

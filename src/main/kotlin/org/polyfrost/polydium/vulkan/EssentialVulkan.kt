@@ -4,7 +4,6 @@ import com.mojang.renderpearl.api.buffers.GpuBuffer
 import com.mojang.renderpearl.api.commands.GpuFence
 import com.mojang.blaze3d.platform.NativeImage
 import com.mojang.renderpearl.api.textures.GpuTexture
-import org.joml.Matrix4f
 import org.joml.Vector4f
 import org.lwjgl.BufferUtils
 import org.spongepowered.asm.mixin.Mixins
@@ -38,8 +37,6 @@ object EssentialVulkan {
 
         @JvmField val getters: Array<Method> = arrayOf("getSrc", "getSrcX", "getSrcY", "getDestX", "getDestY", "getWidth", "getHeight").map { type.getMethod(it) }.toTypedArray()
     }
-
-    @JvmStatic fun guiProjection(matrix: Matrix4f, buffer: ByteBuffer): ByteBuffer = (if (VulkanActive.active && VulkanActive.zZeroToOne()) Matrix4f().translate(0.0F, 0.0F, 0.5F).scale(1.0F, 1.0F, 0.5F).mul(matrix) else matrix).get(buffer)
 
     @JvmStatic fun isZZeroToOne(essential: Boolean): Boolean = if (VulkanActive.active) VulkanActive.zZeroToOne() else essential
 
