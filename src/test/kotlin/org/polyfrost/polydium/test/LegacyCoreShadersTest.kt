@@ -66,17 +66,18 @@ class LegacyCoreShadersTest {
         val legacy = "in vec3 Position;"
         val vsh = "assets/minecraft/shaders/core/gui.vsh"
         val fsh = "assets/minecraft/shaders/core/gui.fsh"
+        val include = "assets/minecraft/shaders/include/extra.glsl"
         val filter = """{"pack": {"description": "", "min_format": 1, "max_format": 9999}, "filter": {"block": [{"path": "shaders/.*"}]}}"""
         val manager = MultiPackResourceManager(PackType.CLIENT_RESOURCES, listOf(
             pack(dir, "vanilla", vsh to modern, fsh to modern),
             pack(dir, "mod", "assets/mod/shaders/core/glint.vsh" to legacy),
-            pack(dir, "below", vsh to legacy, fsh to modern),
-            pack(dir, "top", vsh to legacy, "assets/minecraft/shaders/core/own.fsh" to modern, "pack.mcmeta" to filter)
+            pack(dir, "below", vsh to legacy, fsh to modern, include to ""),
+            pack(dir, "top", vsh to legacy, include to "", "assets/minecraft/shaders/core/own.fsh" to modern, "pack.mcmeta" to filter)
         ))
         val packs = sortedSetOf<String>()
         val files = LegacyCoreShaders.replaceLegacy(manager.listResources("shaders") { true }, manager, packs)
         assertEquals(setOf("top"), packs)
-        assertEquals(mapOf("shaders/core/gui.vsh" to "vanilla", "shaders/core/gui.fsh" to "vanilla", "shaders/core/glint.vsh" to "mod", "shaders/core/own.fsh" to "top"),
+        assertEquals(mapOf("shaders/core/gui.vsh" to "vanilla", "shaders/core/gui.fsh" to "vanilla", "shaders/core/glint.vsh" to "mod", "shaders/core/own.fsh" to "top", "shaders/include/extra.glsl" to "below"),
             files.entries.associate { it.key.path to it.value.sourcePackId() })
     }
 

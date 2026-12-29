@@ -10,6 +10,7 @@ import com.mojang.blaze3d.pipeline.ShaderSource
 //import com.mojang.renderpearl.api.pipeline.ShaderSource
 import net.minecraft.client.renderer.ShaderManager
 import net.minecraft.resources.Identifier
+import net.minecraft.server.packs.PackResources
 import net.minecraft.server.packs.PackType
 import net.minecraft.server.packs.resources.MultiPackResourceManager
 import net.minecraft.server.packs.resources.Resource
@@ -138,25 +139,26 @@ object LegacyCoreShaders {
     }
 
     @JvmStatic fun replaceLegacy(files: Map<Identifier, Resource>, manager: ResourceManager, packs: MutableSet<String>): Map<Identifier, Resource> {
+        val namespaces = manager.listPacks().toList().associateWith { it.getNamespaces(PackType.CLIENT_RESOURCES) }
         val skipped = TreeSet<String>()
         var usable = files
         while (true) {
-            val legacy = legacyOverrides(usable, manager, skipped)
-            if (!skipped.addAll(legacy)) return files + usable
+            val legacy = legacyOverrides(usable, namespaces, skipped)
+            if (!skipped.addAll(legacy)) return usable
             if (packs.isEmpty()) packs.addAll(legacy)
-            val below = manager.listPacks().filter { it.packId() !in skipped }.toList()
-            usable = MultiPackResourceManager(PackType.CLIENT_RESOURCES, below).listResources("shaders") { true }
+            val below = namespaces.keys.filter { it.packId() !in skipped }
+            usable = usable + MultiPackResourceManager(PackType.CLIENT_RESOURCES, below).listResources("shaders") { true }
         }
     }
 
-    private fun legacyOverrides(files: Map<Identifier, Resource>, manager: ResourceManager, skipped: Set<String>): Set<String> {
+    private fun legacyOverrides(files: Map<Identifier, Resource>, namespaces: Map<PackResources, Set<String>>, skipped: Set<String>): Set<String> {
         val packs = TreeSet<String>()
         for ((location, resource) in files) {
             val id = resource.sourcePackId()
             if (id == "vanilla" || id in packs || !isLegacy(location, resource)) continue
-            val overrides = manager.listPacks().anyMatch {
-                it.packId() != id && it.packId() !in skipped && location.namespace in it.getNamespaces(PackType.CLIENT_RESOURCES) &&
-                    it.getResource(PackType.CLIENT_RESOURCES, location) != null
+            val overrides = namespaces.any { (pack, provided) ->
+                pack.packId() != id && pack.packId() !in skipped && location.namespace in provided &&
+                    pack.getResource(PackType.CLIENT_RESOURCES, location) != null
             }
             if (overrides) packs.add(id)
         }
