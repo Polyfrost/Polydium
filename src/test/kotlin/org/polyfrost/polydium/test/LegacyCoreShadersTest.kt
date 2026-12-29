@@ -61,7 +61,7 @@ class LegacyCoreShadersTest {
     }
 
     @Test
-    fun `skips every pack with a legacy shader, along with its filter`(@TempDir dir: Path) {
+    fun `replaces every shader of a legacy pack that has a lower copy, ignoring its filter`(@TempDir dir: Path) {
         val modern = "layout(location = 0) in vec3 Position;"
         val legacy = "in vec3 Position;"
         val vsh = "assets/minecraft/shaders/core/gui.vsh"
@@ -76,7 +76,7 @@ class LegacyCoreShadersTest {
         val packs = sortedSetOf<String>()
         val files = LegacyCoreShaders.replaceLegacy(manager.listResources("shaders") { true }, manager, packs)
         assertEquals(setOf("top"), packs)
-        assertEquals(mapOf("shaders/core/gui.vsh" to "vanilla", "shaders/core/gui.fsh" to "vanilla", "shaders/core/glint.vsh" to "mod"),
+        assertEquals(mapOf("shaders/core/gui.vsh" to "vanilla", "shaders/core/gui.fsh" to "vanilla", "shaders/core/glint.vsh" to "mod", "shaders/core/own.fsh" to "top"),
             files.entries.associate { it.key.path to it.value.sourcePackId() })
     }
 

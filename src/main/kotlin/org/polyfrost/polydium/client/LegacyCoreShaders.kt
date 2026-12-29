@@ -142,7 +142,7 @@ object LegacyCoreShaders {
         var usable = files
         while (true) {
             val legacy = legacyOverrides(usable, manager, skipped)
-            if (!skipped.addAll(legacy)) return usable
+            if (!skipped.addAll(legacy)) return files + usable
             if (packs.isEmpty()) packs.addAll(legacy)
             val below = manager.listPacks().filter { it.packId() !in skipped }.toList()
             usable = MultiPackResourceManager(PackType.CLIENT_RESOURCES, below).listResources("shaders") { true }
