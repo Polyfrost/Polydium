@@ -476,6 +476,8 @@ public final class GlBuffers {
     }
 
     private static void waitForWrites(GlBuffer buffer) {
+        // the backend's own barriers don't include the CPU, but the layer ends every submission that it records to with one that does
+        if (buffer.shared) Passes.transfer();
         long last = buffer.shared ? Frames.serial() : Math.max(buffer.gpuWritten, buffer.uploadSerial);
         if (last > 0) Frames.finish(last);
     }
