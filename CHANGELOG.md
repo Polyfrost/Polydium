@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Added a translation layer that lets mods which draw with raw OpenGL calls render through the Vulkan backend on Minecraft 1.21.11 and 26.1, such as Better Clouds, Create Fly, and Voxy
+- Added a translation layer that lets mods which draw with raw OpenGL calls render through the Vulkan backend on Minecraft 1.21.11 and 26.1, such as Better Clouds, Create Fly, and Voxy (Voxy's distant terrain doesn't show while a shader pack is on)
 
 ### Fixed
 

@@ -8,6 +8,7 @@ import net.caffeinemc.mods.sodium.client.render.chunk.terrain.TerrainRenderPass
 import net.caffeinemc.mods.sodium.client.render.viewport.CameraTransform
 import net.caffeinemc.mods.sodium.client.util.FogParameters
 import net.fabricmc.loader.api.FabricLoader
+import org.polyfrost.polydium.client.perf.IrisShaders
 import org.polyfrost.polydium.early.GlRedirect
 import java.lang.invoke.MethodHandle
 import java.lang.invoke.MethodHandles
@@ -29,7 +30,8 @@ object VoxyVulkan {
     }
 
     @JvmStatic fun render(renderer: DefaultChunkRenderer, matrices: ChunkRenderMatrices, renderPass: TerrainRenderPass, camera: CameraTransform, fog: FogParameters) {
-        if (RENDER == null || renderPass !== DefaultTerrainRenderPasses.CUTOUT) return
+        // shortcut: no distant terrain with a shader pack, draw it with the pack's programs when players ask for it
+        if (RENDER == null || renderPass !== DefaultTerrainRenderPasses.CUTOUT || IrisShaders.packInUse()) return
         val target = renderPass.target
         val color = target.colorTextureView ?: return
         // binds the framebuffer that Voxy expects from Sodium
