@@ -124,7 +124,8 @@ class VulkanRenderPass(private val device: VulkanDevice, private val encoder: Vu
     private var scissorY = renderArea.y
     private var scissorWidth = renderArea.width
     private var scissorHeight = renderArea.height
-    private var vertexBuffer: GpuBuffer? = null
+    private var vertexBuffer = 0L
+    private var vertexOffset = 0L
     private var indexBuffer: GpuBuffer? = null
     private var indexType = 0
 
@@ -151,7 +152,14 @@ class VulkanRenderPass(private val device: VulkanDevice, private val encoder: Vu
         val pipeline = this.requestedPipeline
         this.requestedPipeline = null
         if (pipeline != null) this.setPipeline(pipeline)
-        this.vertexBuffer?.let { this.setVertexBuffer(0, it) }
+        if (this.vertexBuffer != 0L) {
+            val stack = MemoryStack.stackPush()
+            try {
+                VK12.vkCmdBindVertexBuffers(this.commandBuffer, 0, stack.longs(this.vertexBuffer), stack.longs(this.vertexOffset))
+            } finally {
+                stack.close()
+            }
+        }
         this.indexBuffer?.let { VK12.vkCmdBindIndexBuffer(this.commandBuffer, it.uncheckedCast<VulkanGpuBuffer>().vkBuffer(), 0L, this.indexType) }
     }
 
@@ -268,18 +276,18 @@ class VulkanRenderPass(private val device: VulkanDevice, private val encoder: Vu
     }
 
     override fun setVertexBuffer(slot: Int, vertexBuffer: GpuBuffer) {
-        this.vertexBuffer = vertexBuffer
+        val buffer = vertexBuffer.uncheckedCast<VulkanGpuBuffer>().vkBuffer()
+        val offset = if (ImmediateDrawRing.holds(vertexBuffer)) ImmediateDrawRing.vertexOffset() else 0L
+        this.vertexBuffer = buffer
+        this.vertexOffset = offset
         if (RenderSystem.isOnRenderThread()) {
-            VK12.vkCmdBindVertexBuffers(
-                this.commandBuffer(), slot, VERTEX_BUFFER.put(0, vertexBuffer.uncheckedCast<VulkanGpuBuffer>().vkBuffer()),
-                VERTEX_OFFSET.put(0, if (ImmediateDrawRing.holds(vertexBuffer)) ImmediateDrawRing.vertexOffset() else 0L)
-            )
+            VK12.vkCmdBindVertexBuffers(this.commandBuffer(), slot, VERTEX_BUFFER.put(0, buffer), VERTEX_OFFSET.put(0, offset))
             return
         }
         val stack = MemoryStack.stackPush()
 
         try {
-            VK12.vkCmdBindVertexBuffers(this.commandBuffer(), slot, stack.longs(vertexBuffer.uncheckedCast<VulkanGpuBuffer>().vkBuffer()), stack.longs(if (ImmediateDrawRing.holds(vertexBuffer)) ImmediateDrawRing.vertexOffset() else 0L))
+            VK12.vkCmdBindVertexBuffers(this.commandBuffer(), slot, stack.longs(buffer), stack.longs(offset))
         } finally {
             stack.close()
         }
