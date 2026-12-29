@@ -156,10 +156,6 @@ public final class GlFramebuffers {
         if (framebuffer == GlState.drawFramebuffer) GlState.dirty |= Dirty.FRAMEBUFFER | Dirty.VIEWPORT;
     }
 
-    private static void error(int code) {
-        if (GlState.error == 0) GlState.error = code;
-    }
-
     private static @Nullable GlFramebuffer framebuffer(int name) {
         return name == 0 ? GlState.defaultFramebuffer : name > 0 && name < framebuffers.length ? framebuffers[name] : null;
     }
@@ -204,7 +200,7 @@ public final class GlFramebuffers {
 
     public static void glBindFramebuffer(int target, int name) {
         if (name < 0) {
-            error(GL11C.GL_INVALID_VALUE);
+            GlState.fail(GL11C.GL_INVALID_VALUE);
             return;
         }
         GlFramebuffer framebuffer = createFramebuffer(name);
@@ -249,7 +245,7 @@ public final class GlFramebuffers {
 
     private static void attach(GlFramebuffer framebuffer, int attachment, GlTexture texture, int level, int layer) {
         if (framebuffer == null || framebuffer.name == 0) {
-            error(GL11C.GL_INVALID_OPERATION);
+            GlState.fail(GL11C.GL_INVALID_OPERATION);
             return;
         }
         int color = attachment - GL30C.GL_COLOR_ATTACHMENT0;
@@ -262,7 +258,7 @@ public final class GlFramebuffers {
         } else {
             boolean depth = attachment != GL30C.GL_STENCIL_ATTACHMENT, stencil = attachment != GL30C.GL_DEPTH_ATTACHMENT;
             if (attachment != GL30C.GL_DEPTH_STENCIL_ATTACHMENT && depth && stencil) {
-                error(GL11C.GL_INVALID_ENUM);
+                GlState.fail(GL11C.GL_INVALID_ENUM);
                 return;
             }
             if ((!depth || framebuffer.depth == texture) && (!stencil || framebuffer.stencil == texture)
@@ -378,7 +374,7 @@ public final class GlFramebuffers {
 
     private static void drawBuffers(GlFramebuffer framebuffer, int count, long buffers) {
         if (count < 0 || count > GlFramebuffer.MAX_COLOR) {
-            error(GL11C.GL_INVALID_VALUE);
+            GlState.fail(GL11C.GL_INVALID_VALUE);
             return;
         }
         boolean same = framebuffer.drawBufferCount == count;
@@ -425,7 +421,7 @@ public final class GlFramebuffers {
 
     private static void attachmentParameter(GlFramebuffer framebuffer, int attachment, int name, long out) {
         if (framebuffer == null) {
-            error(GL11C.GL_INVALID_OPERATION);
+            GlState.fail(GL11C.GL_INVALID_OPERATION);
             return;
         }
         int color = framebuffer.name == 0 && attachment >= GL11C.GL_FRONT_LEFT && attachment <= GL11C.GL_BACK ? 0 : attachment - GL30C.GL_COLOR_ATTACHMENT0;
@@ -452,7 +448,7 @@ public final class GlFramebuffers {
             case GL30C.GL_FRAMEBUFFER_ATTACHMENT_DEPTH_SIZE -> format == null ? 0 : format.depthBits();
             case GL30C.GL_FRAMEBUFFER_ATTACHMENT_STENCIL_SIZE -> format == null ? 0 : format.stencilBits();
             default -> {
-                error(GL11C.GL_INVALID_ENUM);
+                GlState.fail(GL11C.GL_INVALID_ENUM);
                 yield 0;
             }
         });
@@ -542,7 +538,7 @@ public final class GlFramebuffers {
     private static void renderbufferStorage(GlTexture texture, int internalFormat, int width, int height) {
         PixelFormats.Format format = PixelFormats.of(internalFormat);
         if (texture == null || format == null || width < 0 || height < 0 || width > Vk.maxTextureSize || height > Vk.maxTextureSize) {
-            error(texture == null ? GL11C.GL_INVALID_OPERATION : format == null ? GL11C.GL_INVALID_ENUM : GL11C.GL_INVALID_VALUE);
+            GlState.fail(texture == null ? GL11C.GL_INVALID_OPERATION : format == null ? GL11C.GL_INVALID_ENUM : GL11C.GL_INVALID_VALUE);
             return;
         }
         if (texture.image != 0 && texture.width == width && texture.height == height && texture.internalFormat == internalFormat) return;
@@ -560,7 +556,7 @@ public final class GlFramebuffers {
 
     private static void renderbufferParameter(GlTexture texture, int name, long out) {
         if (texture == null) {
-            error(GL11C.GL_INVALID_OPERATION);
+            GlState.fail(GL11C.GL_INVALID_OPERATION);
             return;
         }
         PixelFormats.Format format = texture.format;
@@ -604,7 +600,7 @@ public final class GlFramebuffers {
             }
             case GL11C.GL_DEPTH -> Passes.clear(0, true, false, CLEAR, Math.clamp(memGetFloat(value), 0f, 1f), 0);
             case GL11C.GL_STENCIL -> Passes.clear(0, false, true, CLEAR, 0f, memGetInt(value));
-            default -> error(GL11C.GL_INVALID_ENUM);
+            default -> GlState.fail(GL11C.GL_INVALID_ENUM);
         }
     }
 
@@ -632,7 +628,7 @@ public final class GlFramebuffers {
         GlFramebuffer before = GlState.drawFramebuffer;
         GlFramebuffer framebuffer = framebuffer(name);
         if (framebuffer == null) {
-            error(GL11C.GL_INVALID_OPERATION);
+            GlState.fail(GL11C.GL_INVALID_OPERATION);
             return;
         }
         GlState.drawFramebuffer = framebuffer;
@@ -650,7 +646,7 @@ public final class GlFramebuffers {
     }
 
     public static void glBlitNamedFramebuffer(int read, int draw, int sx0, int sy0, int sx1, int sy1, int dx0, int dy0, int dx1, int dy1, int mask, int filter) {
-        if (framebuffer(read) == null || framebuffer(draw) == null) error(GL11C.GL_INVALID_OPERATION);
+        if (framebuffer(read) == null || framebuffer(draw) == null) GlState.fail(GL11C.GL_INVALID_OPERATION);
         else blit(framebuffer(read), framebuffer(draw), sx0, sy0, sx1, sy1, dx0, dy0, dx1, dy1, mask, filter);
     }
 
@@ -658,7 +654,7 @@ public final class GlFramebuffers {
         int planes = (mask & GL11C.GL_DEPTH_BUFFER_BIT) != 0 ? PixelFormats.DEPTH : 0;
         if ((mask & GL11C.GL_STENCIL_BUFFER_BIT) != 0) planes |= PixelFormats.STENCIL;
         if (planes != 0 && filter == GL11C.GL_LINEAR) {
-            error(GL11C.GL_INVALID_OPERATION);
+            GlState.fail(GL11C.GL_INVALID_OPERATION);
             return;
         }
         if (read.name == 0 || draw.name == 0) prepareWindow();
@@ -692,7 +688,7 @@ public final class GlFramebuffers {
 
     private static void read(int x, int y, int width, int height, int format, int type, long size, long pixels) {
         if (width < 0 || height < 0) {
-            error(GL11C.GL_INVALID_VALUE);
+            GlState.fail(GL11C.GL_INVALID_VALUE);
             return;
         }
         GlFramebuffer framebuffer = GlState.readFramebuffer;
@@ -701,7 +697,7 @@ public final class GlFramebuffers {
         boolean stencil = format == GL11C.GL_STENCIL_INDEX;
         GlTexture source = depth ? depthAttachment(framebuffer) : stencil ? stencilAttachment(framebuffer) : readColor(framebuffer);
         if (source == null) {
-            error(depth || stencil || framebuffer.readBuffer < 0 ? GL11C.GL_INVALID_OPERATION : GL30C.GL_INVALID_FRAMEBUFFER_OPERATION);
+            GlState.fail(depth || stencil || framebuffer.readBuffer < 0 ? GL11C.GL_INVALID_OPERATION : GL30C.GL_INVALID_FRAMEBUFFER_OPERATION);
             return;
         }
         int level = depth || stencil ? framebuffer.depthLevel : framebuffer.colorLevel[framebuffer.readBuffer];

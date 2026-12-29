@@ -76,10 +76,6 @@ public final class PixelTransfer {
         glPixelStorei(name, Math.round(value));
     }
 
-    private static void error(int code) {
-        if (GlState.error == 0) GlState.error = code;
-    }
-
     /**
      * Upload command buffer, ready for a command that reads or writes an image which {@link GlTexture#unused} is true for.
      */
@@ -163,16 +159,16 @@ public final class PixelTransfer {
         PixelFormats.Format image = texture.format;
         int order = PixelFormats.clientOrder(format), typeSize = PixelFormats.typeSize(type);
         if (order == 0 || typeSize == 0) {
-            error(GL11C.GL_INVALID_ENUM);
+            GlState.fail(GL11C.GL_INVALID_ENUM);
             return;
         }
         if (texture.image == 0 || outside(texture, level, x, y, z, width, height, depth)) {
-            error(texture.image == 0 ? GL11C.GL_INVALID_OPERATION : GL11C.GL_INVALID_VALUE);
+            GlState.fail(texture.image == 0 ? GL11C.GL_INVALID_OPERATION : GL11C.GL_INVALID_VALUE);
             return;
         }
         boolean depthFormat = format == GL11C.GL_DEPTH_COMPONENT || format == GL30C.GL_DEPTH_STENCIL || format == GL11C.GL_STENCIL_INDEX;
         if (image.block() != 0 || depthFormat == (image.planes() == PixelFormats.COLOR)) {
-            error(GL11C.GL_INVALID_OPERATION);
+            GlState.fail(GL11C.GL_INVALID_OPERATION);
             return;
         }
         if (width == 0 || height == 0 || depth == 0) return;
@@ -182,7 +178,7 @@ public final class PixelTransfer {
                 : format == GL11C.GL_DEPTH_COMPONENT ? PixelFormats.DEPTH : image.planes();
         planes &= image.planes();
         if (planes == 0) {
-            error(GL11C.GL_INVALID_OPERATION);
+            GlState.fail(GL11C.GL_INVALID_OPERATION);
             return;
         }
         if (planes == image.planes() && replaceable(texture) && covers(texture, level, x, y, z, width, height, depth)) GlTextures.orphan(texture);
@@ -191,7 +187,7 @@ public final class PixelTransfer {
         long row = rowStride(0, width, pixelSize), slice = imageStride(0, height, row);
         long start = skipped(0, pixelSize, row, slice, depth > 1 || texture.target == GL12C.GL_TEXTURE_3D);
         if (source != null && (pixels < 0 || pixels + start + slice * (depth - 1) + row * (height - 1) + (long) width * pixelSize > source.size)) {
-            error(GL11C.GL_INVALID_OPERATION);
+            GlState.fail(GL11C.GL_INVALID_OPERATION);
             return;
         }
         boolean swap = STORE[SWAP_BYTES] != 0 && typeSize > 1;
@@ -272,12 +268,12 @@ public final class PixelTransfer {
         PixelFormats.Format format = texture.format;
         long expected = PixelFormats.compressedSize(format, width, height, depth);
         if (texture.image == 0 || format.block() == 0 || outside(texture, level, x, y, z, width, height, depth) || size < expected) {
-            error(GL11C.GL_INVALID_VALUE);
+            GlState.fail(GL11C.GL_INVALID_VALUE);
             return;
         }
         GlBuffer source = GlState.pixelUnpackBuffer;
         if (source != null && (pixels < 0 || pixels + expected > source.size)) {
-            error(GL11C.GL_INVALID_OPERATION);
+            GlState.fail(GL11C.GL_INVALID_OPERATION);
             return;
         }
         if (expected == 0 || (source == null && pixels == 0)) return;
@@ -333,12 +329,12 @@ public final class PixelTransfer {
         PixelFormats.Format image = texture.format;
         int order = PixelFormats.clientOrder(format), typeSize = PixelFormats.typeSize(type);
         if (order == 0 || typeSize == 0) {
-            error(GL11C.GL_INVALID_ENUM);
+            GlState.fail(GL11C.GL_INVALID_ENUM);
             return;
         }
         boolean depthFormat = format == GL11C.GL_DEPTH_COMPONENT || format == GL30C.GL_DEPTH_STENCIL || format == GL11C.GL_STENCIL_INDEX;
         if (depthFormat == (image.planes() == PixelFormats.COLOR) || (format == GL30C.GL_DEPTH_STENCIL && image.planes() != (PixelFormats.DEPTH | PixelFormats.STENCIL))) {
-            error(GL11C.GL_INVALID_OPERATION);
+            GlState.fail(GL11C.GL_INVALID_OPERATION);
             return;
         }
         int pixelSize = PixelFormats.pixelSize(order, type);
@@ -352,7 +348,7 @@ public final class PixelTransfer {
         GlBuffer target = GlState.pixelPackBuffer;
         long used = (long) width * pixelSize, end = start + slice * (depth - 1) + row * (height - 1) + used;
         if (end > size || (target != null && (pixels < 0 || pixels + end > target.size))) {
-            error(GL11C.GL_INVALID_OPERATION);
+            GlState.fail(GL11C.GL_INVALID_OPERATION);
             return;
         }
         if (target != null) {
@@ -445,7 +441,7 @@ public final class PixelTransfer {
         int width = Math.max(1, texture.width >> level), height = Math.max(1, texture.height >> level), slices = slices(texture, level);
         long size = PixelFormats.compressedSize(texture.format, width, height, slices);
         if (size > room) {
-            error(GL11C.GL_INVALID_OPERATION);
+            GlState.fail(GL11C.GL_INVALID_OPERATION);
             return;
         }
         reserveReads(size);
@@ -469,7 +465,7 @@ public final class PixelTransfer {
             int sx0, int sy0, int sx1, int sy1, int dx0, int dy0, int dx1, int dy1, int planes, boolean linear, boolean scissor) {
         if (sx0 == sx1 || sy0 == sy1 || dx0 == dx1 || dy0 == dy1) return;
         if (planes == PixelFormats.COLOR && source.format.integer() != target.format.integer()) {
-            error(GL11C.GL_INVALID_OPERATION);
+            GlState.fail(GL11C.GL_INVALID_OPERATION);
             return;
         }
         int sourceWidth = Math.max(1, source.width >> sourceLevel), sourceHeight = Math.max(1, source.height >> sourceLevel);
@@ -547,7 +543,7 @@ public final class PixelTransfer {
             int width, int height, int depth) {
         int planes = source.format.planes();
         if (planes != target.format.planes() || (source.format.block() == target.format.block() && source.format.texelBits() != target.format.texelBits())) {
-            error(GL11C.GL_INVALID_OPERATION);
+            GlState.fail(GL11C.GL_INVALID_OPERATION);
             return;
         }
         if (planes != PixelFormats.COLOR || (source.vkFormat != target.vkFormat && source.format.vk() == target.format.vk())) {

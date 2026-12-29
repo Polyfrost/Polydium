@@ -110,10 +110,6 @@ public final class GlTextures {
     private GlTextures() {
     }
 
-    private static void error(int code) {
-        if (GlState.error == 0) GlState.error = code;
-    }
-
     /**
      * Index into the per-unit bindings, -1 for enums that are not texture targets.
      */
@@ -164,7 +160,7 @@ public final class GlTextures {
 
     private static GlTexture named(int name) {
         GlTexture texture = get(name);
-        if (texture == null) error(GL11C.GL_INVALID_OPERATION);
+        if (texture == null) GlState.fail(GL11C.GL_INVALID_OPERATION);
         return texture;
     }
 
@@ -174,7 +170,7 @@ public final class GlTextures {
     private static GlTexture bound(int target) {
         int slot = slot(target);
         if (slot < 0) {
-            error(GL11C.GL_INVALID_ENUM);
+            GlState.fail(GL11C.GL_INVALID_ENUM);
             return null;
         }
         GlTexture texture = GlState.textures[GlState.activeTexture * GlState.TARGETS + slot];
@@ -213,7 +209,7 @@ public final class GlTextures {
 
     public static void nglCreateTextures(int target, int count, long names) {
         if (slot(target) < 0) {
-            error(GL11C.GL_INVALID_ENUM);
+            GlState.fail(GL11C.GL_INVALID_ENUM);
             return;
         }
         nglGenTextures(count, names);
@@ -251,14 +247,14 @@ public final class GlTextures {
 
     public static void glActiveTexture(int unit) {
         int index = unit - GL13C.GL_TEXTURE0;
-        if (index < 0 || index >= GlState.UNITS) error(GL11C.GL_INVALID_ENUM);
+        if (index < 0 || index >= GlState.UNITS) GlState.fail(GL11C.GL_INVALID_ENUM);
         else GlState.activeTexture = index;
     }
 
     public static void glBindTexture(int target, int name) {
         int slot = slot(target);
         if (slot < 0 || name < 0) {
-            error(slot < 0 ? GL11C.GL_INVALID_ENUM : GL11C.GL_INVALID_VALUE);
+            GlState.fail(slot < 0 ? GL11C.GL_INVALID_ENUM : GL11C.GL_INVALID_VALUE);
             return;
         }
         GlTexture texture = null;
@@ -268,7 +264,7 @@ public final class GlTextures {
             if (texture.target == 0) {
                 target(texture, target);
             } else if (slot(texture.target) != slot) {
-                error(GL11C.GL_INVALID_OPERATION);
+                GlState.fail(GL11C.GL_INVALID_OPERATION);
                 return;
             }
         }
@@ -284,13 +280,13 @@ public final class GlTextures {
 
     public static void glBindTextureUnit(int unit, int name) {
         if (unit < 0 || unit >= GlState.UNITS) {
-            error(GL11C.GL_INVALID_VALUE);
+            GlState.fail(GL11C.GL_INVALID_VALUE);
         } else if (name == 0) {
             for (int slot = 0; slot < GlState.TARGETS; slot++) bind(unit * GlState.TARGETS + slot, null);
         } else {
             GlTexture texture = named(name);
             if (texture == null) return;
-            if (texture.target == 0) error(GL11C.GL_INVALID_OPERATION);
+            if (texture.target == 0) GlState.fail(GL11C.GL_INVALID_OPERATION);
             else bind(unit * GlState.TARGETS + slot(texture.target), texture);
         }
     }
@@ -301,7 +297,7 @@ public final class GlTextures {
 
     public static void glBindImageTexture(int unit, int name, int level, boolean layered, int layer, int access, int format) {
         if (unit < 0 || unit >= GlState.IMAGE_UNITS) {
-            error(GL11C.GL_INVALID_VALUE);
+            GlState.fail(GL11C.GL_INVALID_VALUE);
             return;
         }
         GlState.images[unit] = name == 0 ? null : named(name);
@@ -355,14 +351,9 @@ public final class GlTextures {
         return texture.imageView;
     }
 
-    private static void changed(GlTexture texture) {
-        texture.version++;
-        GlState.dirty |= Dirty.DESCRIPTORS;
-    }
-
     static void levelsChanged(GlTexture texture) {
         texture.viewDirty = true;
-        changed(texture);
+        GlState.dirty |= Dirty.DESCRIPTORS;
     }
 
     static boolean attachable(GlTexture texture) {
@@ -761,7 +752,7 @@ public final class GlTextures {
         PixelFormats.Format format = PixelFormats.of(internalFormat);
         if (texture == null) return;
         if (format == null || format.planes() != PixelFormats.COLOR || format.block() != 0) {
-            error(GL11C.GL_INVALID_ENUM);
+            GlState.fail(GL11C.GL_INVALID_ENUM);
             return;
         }
         if (texture.texelView != 0) destroyTexelView(texture);
@@ -771,7 +762,7 @@ public final class GlTextures {
         texture.texelBuffer = GlBuffers.get(buffer);
         texture.texelOffset = offset;
         texture.texelSize = size;
-        changed(texture);
+        GlState.dirty |= Dirty.DESCRIPTORS;
     }
 
     private static int fullChain(int width, int height, int depth) {
@@ -828,7 +819,7 @@ public final class GlTextures {
         }
         if (texture == null) return false;
         if (!valid || texture.immutable) {
-            error(valid ? GL11C.GL_INVALID_OPERATION : GL11C.GL_INVALID_VALUE);
+            GlState.fail(valid ? GL11C.GL_INVALID_OPERATION : GL11C.GL_INVALID_VALUE);
             return false;
         }
         if (width == 0 || height == 0 || slices == 0) {
@@ -840,7 +831,7 @@ public final class GlTextures {
 
     private static void image(int target, GlTexture texture, int level, int internalFormat, int width, int height, int slices, int format, int type, long pixels) {
         if (PixelFormats.clientOrder(format) == 0 || PixelFormats.typeSize(type) == 0) {
-            error(GL11C.GL_INVALID_ENUM);
+            GlState.fail(GL11C.GL_INVALID_ENUM);
             return;
         }
         PixelFormats.Format wanted = PixelFormats.of(internalFormat);
@@ -916,7 +907,7 @@ public final class GlTextures {
     private static void compressedImage(int target, int level, int internalFormat, int width, int height, int slices, int size, long pixels) {
         PixelFormats.Format format = PixelFormats.of(internalFormat);
         if (format == null || format.block() == 0) {
-            error(GL11C.GL_INVALID_ENUM);
+            GlState.fail(GL11C.GL_INVALID_ENUM);
             return;
         }
         GlTexture texture = boundOrProxy(target);
@@ -939,7 +930,7 @@ public final class GlTextures {
 
     private static void compressedSubImage(GlTexture texture, int level, int x, int y, int z, int width, int height, int depth, int size, long pixels) {
         if (texture == null) return;
-        if (texture.image == 0 || texture.format.block() == 0) error(GL11C.GL_INVALID_OPERATION);
+        if (texture.image == 0 || texture.format.block() == 0) GlState.fail(GL11C.GL_INVALID_OPERATION);
         else PixelTransfer.uploadCompressed(texture, level, x, y, z, width, height, depth, size, pixels);
     }
 
@@ -972,7 +963,7 @@ public final class GlTextures {
         if (texture == null || !prepare(texture.target, texture, 0, format, width, height, slices)) return;
         int chain = fullChain(width, height, texture.target == GL12C.GL_TEXTURE_3D ? slices : 1);
         if (levels < 1 || levels > chain) {
-            error(levels < 1 ? GL11C.GL_INVALID_VALUE : GL11C.GL_INVALID_OPERATION);
+            GlState.fail(levels < 1 ? GL11C.GL_INVALID_VALUE : GL11C.GL_INVALID_OPERATION);
             return;
         }
         storage(texture, internalFormat, width, height, slices, levels);
@@ -1023,14 +1014,14 @@ public final class GlTextures {
     private static void copySubImage(GlTexture texture, int level, int x, int y, int z, int sourceX, int sourceY, int width, int height) {
         if (texture == null) return;
         if (texture.image == 0 || level < 0 || level >= texture.levels || width < 0 || height < 0) {
-            error(texture.image == 0 ? GL11C.GL_INVALID_OPERATION : GL11C.GL_INVALID_VALUE);
+            GlState.fail(texture.image == 0 ? GL11C.GL_INVALID_OPERATION : GL11C.GL_INVALID_VALUE);
             return;
         }
         GlFramebuffer framebuffer = GlState.readFramebuffer;
         boolean depth = texture.format.planes() != PixelFormats.COLOR;
         GlTexture source = depth ? GlFramebuffers.depthAttachment(framebuffer) : GlFramebuffers.readColor(framebuffer);
         if (source == null) {
-            error(GL11C.GL_INVALID_OPERATION);
+            GlState.fail(GL11C.GL_INVALID_OPERATION);
             return;
         }
         int planes = depth ? source.format.planes() & texture.format.planes() : PixelFormats.COLOR;
@@ -1080,7 +1071,7 @@ public final class GlTextures {
     private static void getImage(GlTexture texture, int level, int first, int slices, int format, int type, long size, long pixels) {
         if (texture == null) return;
         if (texture.image == 0 || level < 0 || level >= texture.levels) {
-            if (level < 0) error(GL11C.GL_INVALID_VALUE);
+            if (level < 0) GlState.fail(GL11C.GL_INVALID_VALUE);
             return;
         }
         PixelTransfer.download(texture, level, 0, 0, first, Math.max(1, texture.width >> level), Math.max(1, texture.height >> level), slices, format, type, size, pixels);
@@ -1109,13 +1100,13 @@ public final class GlTextures {
     public static void nglGetTextureSubImage(int texture, int level, int x, int y, int z, int width, int height, int depth, int format, int type, int size, long pixels) {
         GlTexture named = named(texture);
         if (named == null) return;
-        if (named.image == 0 || level < 0 || level >= named.levels || z < 0 || z + depth > PixelTransfer.slices(named, level)) error(GL11C.GL_INVALID_VALUE);
+        if (named.image == 0 || level < 0 || level >= named.levels || z < 0 || z + depth > PixelTransfer.slices(named, level)) GlState.fail(GL11C.GL_INVALID_VALUE);
         else PixelTransfer.download(named, level, x, y, z, width, height, depth, format, type, size, pixels);
     }
 
     private static void getCompressed(GlTexture texture, int level, long size, long pixels) {
         if (texture == null) return;
-        if (texture.image == 0 || texture.format.block() == 0 || level < 0 || level >= texture.levels) error(GL11C.GL_INVALID_OPERATION);
+        if (texture.image == 0 || texture.format.block() == 0 || level < 0 || level >= texture.levels) GlState.fail(GL11C.GL_INVALID_OPERATION);
         else PixelTransfer.downloadCompressed(texture, level, size, pixels);
     }
 
@@ -1160,7 +1151,7 @@ public final class GlTextures {
         PixelFormats.Format format = PixelFormats.of(internalFormat);
         if (view == null || source == null) return;
         if (view.target != 0 || !source.immutable || format == null || slot(target) < 0) {
-            error(GL11C.GL_INVALID_OPERATION);
+            GlState.fail(GL11C.GL_INVALID_OPERATION);
             return;
         }
         // shortcut: views start at the first level and layer, offset every use of the image when a mod needs others
@@ -1201,7 +1192,7 @@ public final class GlTextures {
             int targetName, int targetTarget, int targetLevel, int targetX, int targetY, int targetZ, int width, int height, int depth) {
         GlTexture source = copied(sourceName, sourceTarget), target = copied(targetName, targetTarget);
         if (source == null || target == null) {
-            error(GL11C.GL_INVALID_VALUE);
+            GlState.fail(GL11C.GL_INVALID_VALUE);
             return;
         }
         PixelTransfer.copy(source, sourceLevel, sourceX, sourceY, sourceZ, target, targetLevel, targetX, targetY, targetZ, width, height, depth);
@@ -1264,7 +1255,7 @@ public final class GlTextures {
                 p.lodBias = f;
             }
             case ARBTextureFilterAnisotropic.GL_TEXTURE_MAX_ANISOTROPY -> {
-                if (f < 1f) error(GL11C.GL_INVALID_VALUE);
+                if (f < 1f) GlState.fail(GL11C.GL_INVALID_VALUE);
                 if (p.anisotropy == f || f < 1f) return;
                 p.anisotropy = f;
             }
@@ -1278,7 +1269,7 @@ public final class GlTextures {
             }
             case GL12C.GL_TEXTURE_BASE_LEVEL, GL12C.GL_TEXTURE_MAX_LEVEL -> {
                 if (i < 0) {
-                    error(GL11C.GL_INVALID_VALUE);
+                    GlState.fail(GL11C.GL_INVALID_VALUE);
                     return;
                 }
                 if (name == GL12C.GL_TEXTURE_BASE_LEVEL) p.baseLevel = i;
@@ -1302,12 +1293,12 @@ public final class GlTextures {
                 return;
             }
             default -> {
-                error(GL11C.GL_INVALID_ENUM);
+                GlState.fail(GL11C.GL_INVALID_ENUM);
                 return;
             }
         }
         p.samplerDirty = true;
-        changed(p);
+        GlState.dirty |= Dirty.DESCRIPTORS;
     }
 
     private static void border(GlTexture p, float r, float g, float b, float a) {
@@ -1316,7 +1307,7 @@ public final class GlTextures {
         p.borderColor[2] = b;
         p.borderColor[3] = a;
         p.samplerDirty = true;
-        changed(p);
+        GlState.dirty |= Dirty.DESCRIPTORS;
     }
 
     private static void parameters(GlTexture p, int name, long values, boolean floats, boolean raw) {
@@ -1423,7 +1414,7 @@ public final class GlTextures {
             case 0x82DF -> p.immutable ? p.levels : 0;
             case 0x1006 -> p.target;
             default -> {
-                error(GL11C.GL_INVALID_ENUM);
+                GlState.fail(GL11C.GL_INVALID_ENUM);
                 yield 0;
             }
         };
@@ -1477,7 +1468,7 @@ public final class GlTextures {
             case GL13C.GL_TEXTURE_COMPRESSED -> format != null && format.block() != 0 ? 1 : 0;
             case GL13C.GL_TEXTURE_COMPRESSED_IMAGE_SIZE -> {
                 if (format == null || format.block() == 0) {
-                    error(GL11C.GL_INVALID_OPERATION);
+                    GlState.fail(GL11C.GL_INVALID_OPERATION);
                     yield 0;
                 }
                 yield (int) PixelFormats.compressedSize(format, Math.max(1, texture.width >> shift), Math.max(1, texture.height >> shift), proxy ? texture.depth : PixelTransfer.slices(texture, level));
@@ -1492,7 +1483,7 @@ public final class GlTextures {
                 format == null || format.planes() != PixelFormats.COLOR ? GL11C.GL_NONE : componentType(format);
             case GL30C.GL_TEXTURE_DEPTH_TYPE -> format == null || format.depthBits() == 0 ? GL11C.GL_NONE : componentType(format);
             default -> {
-                error(GL11C.GL_INVALID_ENUM);
+                GlState.fail(GL11C.GL_INVALID_ENUM);
                 yield 0;
             }
         };
@@ -1531,7 +1522,7 @@ public final class GlTextures {
 
     private static GlSampler sampler(int name) {
         GlSampler sampler = name > 0 && name < samplers.length ? samplers[name] : null;
-        if (sampler == null) error(GL11C.GL_INVALID_OPERATION);
+        if (sampler == null) GlState.fail(GL11C.GL_INVALID_OPERATION);
         return sampler;
     }
 
@@ -1572,7 +1563,7 @@ public final class GlTextures {
 
     public static void glBindSampler(int unit, int name) {
         if (unit < 0 || unit >= GlState.UNITS) {
-            error(GL11C.GL_INVALID_VALUE);
+            GlState.fail(GL11C.GL_INVALID_VALUE);
             return;
         }
         GlSampler sampler = name == 0 ? null : sampler(name);

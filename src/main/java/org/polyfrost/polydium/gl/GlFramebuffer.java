@@ -12,9 +12,11 @@ final class GlFramebuffer {
     final @Nullable GlTexture[] color = new GlTexture[MAX_COLOR];
     final int[] colorLevel = new int[MAX_COLOR];
     final int[] colorLayer = new int[MAX_COLOR];
-    @Nullable GlTexture depth;
+    @Nullable
+    GlTexture depth;
     int depthLevel;
-    @Nullable GlTexture stencil;
+    @Nullable
+    GlTexture stencil;
     /**
      * GL draw buffers: attachment index per fragment output, -1 for GL_NONE.
      */

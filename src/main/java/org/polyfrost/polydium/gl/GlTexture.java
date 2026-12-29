@@ -57,11 +57,8 @@ final class GlTexture {
     /**
      * Texel buffer source for GL_TEXTURE_BUFFER.
      */
-    @Nullable GlBuffer texelBuffer;
-    /**
-     * Bumped when sampleView or sampler changes.
-     */
-    int version;
+    @Nullable
+    GlBuffer texelBuffer;
 
     /**
      * Storage format, null without storage. {@code format.base()} is the GL base format (GL_ALPHA, GL_RGB, ...).

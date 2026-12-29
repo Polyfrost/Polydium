@@ -25,7 +25,8 @@ public final class GlPrograms {
         final int name, type;
         String source = "";
         String log = "";
-        @Nullable Glsl compiled;
+        @Nullable
+        Glsl compiled;
         boolean deleted;
         int attachments;
 
@@ -44,7 +45,8 @@ public final class GlPrograms {
         /**
          * Null until a link succeeds.
          */
-        @Nullable GlProgram linked;
+        @Nullable
+        GlProgram linked;
 
         Program(int name) {
             this.name = name;
@@ -62,30 +64,26 @@ public final class GlPrograms {
     private GlPrograms() {
     }
 
-    private static void error(int code) {
-        if (GlState.error == 0) GlState.error = code;
-    }
-
     private static @Nullable Object object(int name) {
         return name > 0 && name < objects.length ? objects[name] : null;
     }
 
     private static @Nullable Program program(int name) {
         if (object(name) instanceof Program program) return program;
-        error(object(name) == null ? GL11C.GL_INVALID_VALUE : GL11C.GL_INVALID_OPERATION);
+        GlState.fail(object(name) == null ? GL11C.GL_INVALID_VALUE : GL11C.GL_INVALID_OPERATION);
         return null;
     }
 
     private static @Nullable GlProgram linked(int name) {
         Program program = program(name);
         if (program == null) return null;
-        if (program.linked == null) error(GL11C.GL_INVALID_OPERATION);
+        if (program.linked == null) GlState.fail(GL11C.GL_INVALID_OPERATION);
         return program.linked;
     }
 
     private static @Nullable Shader shader(int name) {
         if (object(name) instanceof Shader shader) return shader;
-        error(object(name) == null ? GL11C.GL_INVALID_VALUE : GL11C.GL_INVALID_OPERATION);
+        GlState.fail(object(name) == null ? GL11C.GL_INVALID_VALUE : GL11C.GL_INVALID_OPERATION);
         return null;
     }
 
@@ -118,7 +116,7 @@ public final class GlPrograms {
     public static int glCreateShader(int type) {
         if (type != GL20C.GL_VERTEX_SHADER && type != GL20C.GL_FRAGMENT_SHADER && type != GL32C.GL_GEOMETRY_SHADER && type != GL43C.GL_COMPUTE_SHADER
                 && type != 0x8E88 && type != 0x8E87) {
-            error(GL11C.GL_INVALID_ENUM);
+            GlState.fail(GL11C.GL_INVALID_ENUM);
             return 0;
         }
         int name = newName();
@@ -208,7 +206,7 @@ public final class GlPrograms {
         Shader shader = shader(shaderName);
         if (program == null || shader == null) return;
         if (program.attached.contains(shader)) {
-            error(GL11C.GL_INVALID_OPERATION);
+            GlState.fail(GL11C.GL_INVALID_OPERATION);
             return;
         }
         program.attached.add(shader);
@@ -220,7 +218,7 @@ public final class GlPrograms {
         Shader shader = shader(shaderName);
         if (program == null || shader == null) return;
         if (program.attached.contains(shader)) detach(program, shader);
-        else error(GL11C.GL_INVALID_OPERATION);
+        else GlState.fail(GL11C.GL_INVALID_OPERATION);
     }
 
     public static void nglShaderSource(int name, int count, long strings, long lengths) {
@@ -305,7 +303,7 @@ public final class GlPrograms {
             case 0x8B81 -> putInt(out, shader.compiled != null ? 1 : 0);
             case 0x8B84 -> putInt(out, textLength(shader.log));
             case 0x8B88 -> putInt(out, textLength(shader.source));
-            default -> error(GL11C.GL_INVALID_ENUM);
+            default -> GlState.fail(GL11C.GL_INVALID_ENUM);
         }
     }
 
@@ -337,7 +335,7 @@ public final class GlPrograms {
             case GL43C.GL_COMPUTE_WORK_GROUP_SIZE -> {
                 for (int i = 0; i < 3; i++) putInt(out + i * 4L, info.localSize[i]);
             }
-            default -> error(GL11C.GL_INVALID_ENUM);
+            default -> GlState.fail(GL11C.GL_INVALID_ENUM);
         }
     }
 
@@ -379,13 +377,13 @@ public final class GlPrograms {
 
     public static void nglBindAttribLocation(int name, int index, long attribute) {
         Program program = program(name);
-        if (index < 0 || index >= 16) error(GL11C.GL_INVALID_VALUE);
+        if (index < 0 || index >= 16) GlState.fail(GL11C.GL_INVALID_VALUE);
         else if (program != null) program.attributeBindings.put(MemoryUtil.memUTF8(attribute), index);
     }
 
     public static void nglBindFragDataLocation(int name, int color, long output) {
         Program program = program(name);
-        if (color < 0 || color >= GlFramebuffer.MAX_COLOR) error(GL11C.GL_INVALID_VALUE);
+        if (color < 0 || color >= GlFramebuffer.MAX_COLOR) GlState.fail(GL11C.GL_INVALID_VALUE);
         else if (program != null) program.outputBindings.put(MemoryUtil.memUTF8(output), color);
     }
 
@@ -398,7 +396,7 @@ public final class GlPrograms {
         GlProgram program = linked(name);
         if (program == null) return null;
         if (index >= 0 && index < program.uniforms.size()) return program.uniforms.get(index);
-        error(GL11C.GL_INVALID_VALUE);
+        GlState.fail(GL11C.GL_INVALID_VALUE);
         return null;
     }
 
@@ -419,7 +417,7 @@ public final class GlPrograms {
         GlProgram program = linked(name);
         if (program == null) return;
         if (index < 0 || index >= program.attributes.size()) {
-            error(GL11C.GL_INVALID_VALUE);
+            GlState.fail(GL11C.GL_INVALID_VALUE);
             return;
         }
         GlProgram.Attribute attribute = program.attributes.get(index);
@@ -456,7 +454,7 @@ public final class GlPrograms {
                 case 0x8A3C -> putInt(out + i * 4L, block ? uniform.leaf.arrayStride() : -1);
                 case 0x8A3D -> putInt(out + i * 4L, block ? uniform.leaf.matrixStride() : -1);
                 case 0x8A3E -> putInt(out + i * 4L, 0);
-                default -> error(GL11C.GL_INVALID_ENUM);
+                default -> GlState.fail(GL11C.GL_INVALID_ENUM);
             }
         }
     }
@@ -474,7 +472,7 @@ public final class GlPrograms {
     private static @Nullable GlProgram blockProgram(int name, int index) {
         GlProgram program = linked(name);
         if (program == null || (index >= 0 && index < program.uniformBlocks.size())) return program;
-        error(GL11C.GL_INVALID_VALUE);
+        GlState.fail(GL11C.GL_INVALID_VALUE);
         return null;
     }
 
@@ -497,7 +495,7 @@ public final class GlPrograms {
                 }
             }
             case 0x8A44, 0x8A45, 0x8A46 -> putInt(out, 1);
-            default -> error(GL11C.GL_INVALID_ENUM);
+            default -> GlState.fail(GL11C.GL_INVALID_ENUM);
         }
     }
 
@@ -510,7 +508,7 @@ public final class GlPrograms {
         GlProgram program = blockProgram(name, index);
         if (program == null) return;
         if (binding < 0 || binding >= GlState.uniformBuffers.length) {
-            error(GL11C.GL_INVALID_VALUE);
+            GlState.fail(GL11C.GL_INVALID_VALUE);
             return;
         }
         bindBlock(program, program.uniformBlocks.get(index), binding);
@@ -520,7 +518,7 @@ public final class GlPrograms {
         GlProgram program = linked(name);
         if (program == null) return;
         if (index < 0 || index >= program.storageBlocks.size() || binding < 0 || binding >= GlState.storageBuffers.length) {
-            error(GL11C.GL_INVALID_VALUE);
+            GlState.fail(GL11C.GL_INVALID_VALUE);
             return;
         }
         bindBlock(program, program.storageBlocks.get(index), binding);
@@ -558,15 +556,15 @@ public final class GlPrograms {
 
     public static void nglGetProgramBinary(int name, int capacity, long length, long format, long out) {
         putInt(length, 0);
-        error(GL11C.GL_INVALID_OPERATION);
+        GlState.fail(GL11C.GL_INVALID_OPERATION);
     }
 
     public static void nglProgramBinary(int name, int format, long binary, int length) {
-        error(GL11C.GL_INVALID_ENUM);
+        GlState.fail(GL11C.GL_INVALID_ENUM);
     }
 
     public static void nglShaderBinary(int count, long shaders, int format, long binary, int length) {
-        error(GL11C.GL_INVALID_ENUM);
+        GlState.fail(GL11C.GL_INVALID_ENUM);
     }
 
     public static void glReleaseShaderCompiler() {
@@ -585,7 +583,7 @@ public final class GlPrograms {
     private static final long VALUES = MemoryUtil.nmemAllocChecked(64);
 
     private static @Nullable GlProgram target() {
-        if (GlState.program == null) error(GL11C.GL_INVALID_OPERATION);
+        if (GlState.program == null) GlState.fail(GL11C.GL_INVALID_OPERATION);
         return GlState.program;
     }
 
@@ -597,13 +595,13 @@ public final class GlPrograms {
         Uniform uniform = location < 0 || location >= program.byLocation.length ? null : program.byLocation[location];
         // booleans are unsigned integers in a block, and every kind of value may be written to them
         if (uniform == null || uniform.rows != rows || uniform.columns != columns || (uniform.kind != kind && (uniform.kind != Spirv.UINT || columns > 1)) || (count > 1 && uniform.leaf.arrayStride() == 0)) {
-            error(GL11C.GL_INVALID_OPERATION);
+            GlState.fail(GL11C.GL_INVALID_OPERATION);
             return;
         }
         count = Math.min(count, uniform.leaf.size() - program.elements[location]);
         if (uniform.resource != null) {
             if (kind == Spirv.INT) units(program, uniform.resource, program.elements[location], count, values);
-            else error(GL11C.GL_INVALID_OPERATION);
+            else GlState.fail(GL11C.GL_INVALID_OPERATION);
             return;
         }
         boolean toInteger = kind == Spirv.FLOAT && uniform.kind != Spirv.FLOAT, changed = false;
@@ -634,7 +632,7 @@ public final class GlPrograms {
         for (int i = 0; i < count; i++) {
             int unit = MemoryUtil.memGetInt(values + i * 4L);
             if (unit < 0 || unit >= (image ? GlState.IMAGE_UNITS : GlState.UNITS)) {
-                error(GL11C.GL_INVALID_VALUE);
+                GlState.fail(GL11C.GL_INVALID_VALUE);
                 return;
             }
             if (resource.points[first + i] == unit) continue;
@@ -648,7 +646,7 @@ public final class GlPrograms {
         if (program == null) return;
         Uniform uniform = location < 0 || location >= program.byLocation.length ? null : program.byLocation[location];
         if (uniform == null) {
-            error(GL11C.GL_INVALID_OPERATION);
+            GlState.fail(GL11C.GL_INVALID_OPERATION);
             return;
         }
         if (uniform.resource != null) {

@@ -227,7 +227,6 @@ public final class GlGet {
                 yield two(GlState.depthNear, GlState.depthFar);
             }
 
-
             case GL11C.GL_BLEND_SRC, GL14C.GL_BLEND_SRC_RGB -> one(GlState.blend[0][1]);
             case GL11C.GL_BLEND_DST, GL14C.GL_BLEND_DST_RGB -> one(GlState.blend[0][2]);
             case GL14C.GL_BLEND_SRC_ALPHA -> one(GlState.blend[0][3]);
