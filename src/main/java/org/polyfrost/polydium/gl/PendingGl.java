@@ -40,7 +40,7 @@ public final class PendingGl {
     public static void cleared(@Nullable Vector4fc color, double depth) {
         if (color != null) clearColor = color;
         if (!Double.isNaN(depth)) clearDepth = depth;
-        if (loaded) GlRaster.cleared(clearColor, clearDepth);
+        if (loaded) GlRaster.cleared(color, depth);
     }
 
     private static @Nullable GpuTextureView passColor, passDepth;
