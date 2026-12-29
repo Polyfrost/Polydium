@@ -1,6 +1,5 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
-
 //? if >= 26.2 && < 26.3 {
 /*import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.DeltaTracker;

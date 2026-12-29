@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
 import net.minecraft.world.level.chunk.LevelChunk;
 import org.polyfrost.polydium.client.perf.ChunkPrefetchCache;
 import org.spongepowered.asm.mixin.Mixin;
@@ -12,12 +14,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(LevelChunk.class)
 public abstract class MixinEntityCullingPrefetchChunk implements ChunkPrefetchCache {
     @Unique
-    private Object[] polydium$prefetch;
+    private Object @Nullable [] polydium$prefetch;
     @Unique
     private int polydium$prefetchGeneration;
 
     @Override
-    public Object[] polydium$storedPrefetch() {
+    public Object @Nullable [] polydium$storedPrefetch() {
         return this.polydium$prefetch;
     }
 
@@ -27,7 +29,7 @@ public abstract class MixinEntityCullingPrefetchChunk implements ChunkPrefetchCa
     }
 
     @Override
-    public void polydium$setPrefetch(Object[] cullables, int generation) {
+    public void polydium$setPrefetch(Object @Nullable [] cullables, int generation) {
         this.polydium$prefetch = cullables;
         this.polydium$prefetchGeneration = generation;
     }

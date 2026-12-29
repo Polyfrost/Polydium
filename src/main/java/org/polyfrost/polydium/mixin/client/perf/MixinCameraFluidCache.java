@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
 // 26.4 computes the camera fog type once per frame itself
 //? if < 26.4 {
 /*import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
@@ -16,11 +18,14 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
+import org.polyfrost.lint.annotations.AllowInjector;
 import org.polyfrost.polydium.client.perf.PerfClock;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
+
+import java.lang.ref.WeakReference;
 
 @Mixin(value = Camera.class, priority = 999)
 public abstract class MixinCameraFluidCache {
@@ -57,10 +62,11 @@ public abstract class MixinCameraFluidCache {
     private long polydium$fluidTick;
     @Unique
     private boolean polydium$fluidInitialized;
+    // weak, as the camera outlives the level
     @Unique
-    private /^? if >= 1.21.11 {^/Level/^?} else {^//^BlockGetter^//^?}^/ polydium$fluidLevel;
+    private @Nullable WeakReference</^? if >= 1.21.11 {^/Level/^?} else {^//^BlockGetter^//^?}^/> polydium$fluidLevel;
     @Unique
-    private Vec3 polydium$fluidPosition;
+    private @Nullable Vec3 polydium$fluidPosition;
     @Unique
     private long polydium$fluidBlockPos;
     @Unique
@@ -78,8 +84,10 @@ public abstract class MixinCameraFluidCache {
     @Unique
     private int polydium$fluidFov;
     @Unique
-    private FogType polydium$fluid;
+    private FogType polydium$fluid = FogType.NONE;
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
+    @AllowInjector.OriginalCall(reason = "Caches the whole result, so other mods' changes to it are in the cached value")
     @WrapMethod(method = "getFluidInCamera")
     private FogType polydium$inline$cacheFluid(Operation<FogType> original) {
         long frame = PerfClock.frame;
@@ -97,10 +105,11 @@ public abstract class MixinCameraFluidCache {
         float zNear = 0.05F;
         int fov = minecraft.options.fov().get();
         ^///?}
+        boolean sameLevel = this.polydium$fluidLevel != null && this.polydium$fluidLevel.refersTo(this.level);
         if (this.polydium$fluidFrame == frame
             && this.polydium$fluidTick == tick
             && this.polydium$fluidInitialized == this.initialized
-            && this.polydium$fluidLevel == this.level
+            && sameLevel
             && this.polydium$fluidPosition == this.position
             && this.polydium$fluidBlockPos == blockPos
             && this.polydium$fluidWidth == width
@@ -116,7 +125,9 @@ public abstract class MixinCameraFluidCache {
         this.polydium$fluidFrame = frame;
         this.polydium$fluidTick = tick;
         this.polydium$fluidInitialized = this.initialized;
-        this.polydium$fluidLevel = this.level;
+        if (!sameLevel) {
+            this.polydium$fluidLevel = new WeakReference<>(this.level);
+        }
         this.polydium$fluidPosition = this.position;
         this.polydium$fluidBlockPos = blockPos;
         this.polydium$fluidWidth = width;

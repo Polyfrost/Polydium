@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 1.21.8 && < 26.2 {
 /*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -19,7 +21,7 @@ import java.nio.ByteBuffer;
 @Mixin(RenderType.class)
 public class MixinImmediateDrawRing {
     @WrapOperation(method = "draw", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/VertexFormat;uploadImmediateVertexBuffer(Ljava/nio/ByteBuffer;)Lcom/mojang/renderpearl/api/buffers/GpuBuffer;"))
-    private GpuBuffer polydium$ringVertices(VertexFormat format, ByteBuffer data, Operation<GpuBuffer> original) {
+    private @Nullable GpuBuffer polydium$ringVertices(VertexFormat format, ByteBuffer data, Operation<GpuBuffer> original) {
         int vertexSize = format.getVertexSize();
         int offset = ImmediateDrawRing.upload(data, vertexSize);
         if (offset < 0) {
@@ -30,7 +32,7 @@ public class MixinImmediateDrawRing {
     }
 
     @WrapOperation(method = "draw", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/VertexFormat;uploadImmediateIndexBuffer(Ljava/nio/ByteBuffer;)Lcom/mojang/renderpearl/api/buffers/GpuBuffer;"))
-    private GpuBuffer polydium$ringIndices(VertexFormat format, ByteBuffer data, Operation<GpuBuffer> original, MeshData mesh, @Share("firstIndex") LocalIntRef firstIndex) {
+    private @Nullable GpuBuffer polydium$ringIndices(VertexFormat format, ByteBuffer data, Operation<GpuBuffer> original, MeshData mesh, @Share("firstIndex") LocalIntRef firstIndex) {
         int indexSize = mesh.drawState().indexType().bytes;
         int offset = ImmediateDrawRing.upload(data, indexSize);
         if (offset < 0) {

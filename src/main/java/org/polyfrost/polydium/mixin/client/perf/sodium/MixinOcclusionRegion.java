@@ -129,6 +129,7 @@ public abstract class MixinOcclusionRegion implements RegionOcclusion {
         this.polydium$culledPasses &= ~polydium$bit(pass);
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @Unique
     private static int polydium$bit(TerrainRenderPass pass) {
         for (int index = 0; index < DefaultTerrainRenderPasses.ALL.length; index++) {

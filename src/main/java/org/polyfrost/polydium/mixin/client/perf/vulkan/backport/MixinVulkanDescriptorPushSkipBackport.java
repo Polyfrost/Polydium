@@ -30,15 +30,15 @@ public abstract class MixinVulkanDescriptorPushSkipBackport {
     private Object[] textureSlots;
 
     @WrapWithCondition(
-        method = {
-            "drawIndexed(IIIII)V",
-            "multiDrawIndexed(Ljava/nio/IntBuffer;III)V",
-            "drawIndexedIndirect(Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;I)V",
-            "draw(IIII)V",
-            "multiDraw(Ljava/nio/IntBuffer;III)V",
-            "drawIndirect(Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;I)V"
-        },
-        at = @At(value = "INVOKE", target = "Lorg/polyfrost/polydium/vulkan/VulkanRenderPass;pushDescriptors()V")
+            method = {
+                    "drawIndexed(IIIII)V",
+                    "multiDrawIndexed(Ljava/nio/IntBuffer;III)V",
+                    "drawIndexedIndirect(Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;I)V",
+                    "draw(IIII)V",
+                    "multiDraw(Ljava/nio/IntBuffer;III)V",
+                    "drawIndirect(Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;I)V"
+            },
+            at = @At(value = "INVOKE", target = "Lorg/polyfrost/polydium/vulkan/VulkanRenderPass;pushDescriptors()V")
     )
     private boolean polydium$pushChangedDescriptors(VulkanRenderPass pass) {
         if (!this.anyDescriptorDirty) {
@@ -49,7 +49,7 @@ public abstract class MixinVulkanDescriptorPushSkipBackport {
         if (pipeline != null) {
             VulkanBindGroupLayout layout = pipeline.layout();
             if (VulkanDynamicState.changesDescriptors(this.commandBuffer.address(), pipeline.pipelineLayout(),
-                layout.entries(), layout.slots(), this.textureSlots, this.uniformSlots)) {
+                    layout.entries(), layout.slots(), this.textureSlots, this.uniformSlots)) {
                 return true;
             }
             this.anyDescriptorDirty = false;
