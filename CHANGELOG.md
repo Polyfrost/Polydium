@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Faster world loading screen on Minecraft 1.21.11 and newer: drawing its chunk map takes about a quarter of the CPU time
+- Faster world loading screen on Minecraft 1.21.11 and newer
 - Less CPU work for occlusion culling while moving on Minecraft 1.21.11 and newer
 
 ### Fixed
