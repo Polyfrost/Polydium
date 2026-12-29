@@ -126,7 +126,7 @@ public final class GlFramebuffers {
         for (int i = 0; i < GlFramebuffer.MAX_COLOR; i++) {
             GlTexture texture = colorAttachment(framebuffer, i);
             if (texture != null) {
-                formats[i] = texture.vkFormat;
+                formats[i] = GlTextures.attachmentFormat(texture);
                 count = i + 1;
             }
             shrink(framebuffer, usable(framebuffer.color[i], PixelFormats.COLOR, framebuffer.colorLevel[i], framebuffer.colorLayer[i]), framebuffer.colorLevel[i]);

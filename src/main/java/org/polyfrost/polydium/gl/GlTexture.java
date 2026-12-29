@@ -21,6 +21,10 @@ final class GlTexture {
      * View of level 0 for attachments, identity swizzle. Other levels go through GLTextures.attachmentView.
      */
     long attachmentView;
+    /**
+     * VkFormat that the attachment views were made with.
+     */
+    int attachmentFormat;
     int internalFormat;
     int vkFormat;
     int width;

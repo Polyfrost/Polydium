@@ -516,6 +516,14 @@ public final class GlTextures {
      * View of one level and layer (or 3D slice) for rendering.
      */
     static long attachmentView(GlTexture texture, int level, int layer) {
+        int format = attachmentFormat(texture);
+        if (texture.attachmentFormat != format) {
+            destroyView(texture.attachmentView);
+            if (texture.attachmentViews != null) for (long view : texture.attachmentViews) destroyView(view);
+            texture.attachmentView = 0;
+            texture.attachmentViews = null;
+            texture.attachmentFormat = format;
+        }
         if (level == 0 && layer == 0) {
             if (texture.attachmentView == 0) texture.attachmentView = createAttachmentView(texture, 0, 0);
             return texture.attachmentView;
@@ -528,7 +536,14 @@ public final class GlTextures {
 
     private static long createAttachmentView(GlTexture texture, int level, int layer) {
         int type = texture.target == GL11C.GL_TEXTURE_1D ? VK12.VK_IMAGE_VIEW_TYPE_1D : VK12.VK_IMAGE_VIEW_TYPE_2D;
-        return createView(texture, type, texture.vkFormat, texture.format.planes(), PixelFormats.IDENTITY, level, 1, layer, 1);
+        return createView(texture, type, texture.attachmentFormat, texture.format.planes(), PixelFormats.IDENTITY, level, 1, layer, 1);
+    }
+
+    /**
+     * What a render target is written as; sRGB ones only convert colors when a mod asks for that.
+     */
+    static int attachmentFormat(GlTexture texture) {
+        return GlState.framebufferSrgb ? PixelFormats.viewFormat(texture) : texture.vkFormat;
     }
 
     private static int component(int swizzle, int channel) {

@@ -54,7 +54,7 @@ final class GlState {
     static boolean colorLogicOp;
     static int logicOp = 0x1503;
     static int polygonMode = 0x1B02;
-    static boolean depthTest, depthClamp;
+    static boolean depthTest, depthClamp, framebufferSrgb;
     static boolean depthMask = true;
     static int depthFunc = 0x0201;
     static boolean cullFace;

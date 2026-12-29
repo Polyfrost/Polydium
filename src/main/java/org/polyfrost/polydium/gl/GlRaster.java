@@ -121,6 +121,11 @@ public final class GlRaster {
                 if (GlState.depthClamp != on) changed = Dirty.PIPELINE;
                 GlState.depthClamp = on;
             }
+            case GL30C.GL_FRAMEBUFFER_SRGB -> {
+                // makes every framebuffer check the formats that it renders to
+                if (GlState.framebufferSrgb != on) GlFramebuffers.storageVersion++;
+                GlState.framebufferSrgb = on;
+            }
             case GL31C.GL_PRIMITIVE_RESTART -> GlState.primitiveRestart = on;
             case GL43C.GL_PRIMITIVE_RESTART_FIXED_INDEX -> GlState.primitiveRestartFixedIndex = on;
             default -> {
@@ -143,12 +148,11 @@ public final class GlRaster {
             case GL13C.GL_SAMPLE_ALPHA_TO_ONE -> 64;
             case GL13C.GL_SAMPLE_COVERAGE -> 128;
             case GL20C.GL_VERTEX_PROGRAM_POINT_SIZE -> 256;
-            case GL30C.GL_FRAMEBUFFER_SRGB -> 512;
-            case GL32C.GL_TEXTURE_CUBE_MAP_SEAMLESS -> 1024;
-            case GL43C.GL_DEBUG_OUTPUT -> 2048;
-            case GL43C.GL_DEBUG_OUTPUT_SYNCHRONOUS -> 4096;
-            case GL30C.GL_RASTERIZER_DISCARD -> 8192;
-            case GL32C.GL_SAMPLE_MASK -> 16384;
+            case GL32C.GL_TEXTURE_CUBE_MAP_SEAMLESS -> 512;
+            case GL43C.GL_DEBUG_OUTPUT -> 1024;
+            case GL43C.GL_DEBUG_OUTPUT_SYNCHRONOUS -> 2048;
+            case GL30C.GL_RASTERIZER_DISCARD -> 4096;
+            case GL32C.GL_SAMPLE_MASK -> 8192;
             default -> cap >= GL30C.GL_CLIP_DISTANCE0 && cap < GL30C.GL_CLIP_DISTANCE0 + 8 ? 1 << (16 + cap - GL30C.GL_CLIP_DISTANCE0) : 0;
         };
     }
@@ -164,6 +168,7 @@ public final class GlRaster {
             case GL11C.GL_POLYGON_OFFSET_LINE -> GlState.polygonOffsetLine;
             case GL11C.GL_COLOR_LOGIC_OP -> GlState.colorLogicOp;
             case GL32C.GL_DEPTH_CLAMP -> GlState.depthClamp;
+            case GL30C.GL_FRAMEBUFFER_SRGB -> GlState.framebufferSrgb;
             case GL31C.GL_PRIMITIVE_RESTART -> GlState.primitiveRestart;
             case GL43C.GL_PRIMITIVE_RESTART_FIXED_INDEX -> GlState.primitiveRestartFixedIndex;
             default -> {
