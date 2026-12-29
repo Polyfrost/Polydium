@@ -120,7 +120,10 @@ class VulkanRenderPass(private val device: VulkanDevice, private val encoder: Vu
      * Whether raw OpenGL calls ended rendering, which starts again with the next command.
      */
     @JvmField internal var interrupted = false
-    private val scissor = intArrayOf(renderArea.x, renderArea.y, renderArea.width, renderArea.height)
+    private var scissorX = renderArea.x
+    private var scissorY = renderArea.y
+    private var scissorWidth = renderArea.width
+    private var scissorHeight = renderArea.height
     private var vertexBuffer: GpuBuffer? = null
     private var indexBuffer: GpuBuffer? = null
     private var indexType = 0
@@ -144,7 +147,7 @@ class VulkanRenderPass(private val device: VulkanDevice, private val encoder: Vu
         VulkanDynamicState.reset()
         this.anyDescriptorDirty = true
         this.setFullViewport()
-        this.enableScissor(this.scissor[0], this.scissor[1], this.scissor[2], this.scissor[3])
+        this.enableScissor(this.scissorX, this.scissorY, this.scissorWidth, this.scissorHeight)
         val pipeline = this.requestedPipeline
         this.requestedPipeline = null
         if (pipeline != null) this.setPipeline(pipeline)
@@ -247,10 +250,10 @@ class VulkanRenderPass(private val device: VulkanDevice, private val encoder: Vu
     }
 
     override fun enableScissor(x: Int, y: Int, width: Int, height: Int) {
-        this.scissor[0] = x
-        this.scissor[1] = y
-        this.scissor[2] = width
-        this.scissor[3] = height
+        this.scissorX = x
+        this.scissorY = y
+        this.scissorWidth = width
+        this.scissorHeight = height
         val stack = MemoryStack.stackPush()
 
         try {
