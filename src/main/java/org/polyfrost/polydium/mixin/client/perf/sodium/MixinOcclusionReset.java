@@ -10,7 +10,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Minecraft.class)
 public abstract class MixinOcclusionReset {
-    @Inject(method = "setLevel", at = @At("TAIL"))
+    // runs for joining, changing dimension and leaving
+    @Inject(method = "updateLevelInEngines(Lnet/minecraft/client/multiplayer/ClientLevel;Z)V", at = @At("TAIL"))
     private void polydium$resetOcclusion(CallbackInfo ci) {
         OcclusionCuller.reset();
     }
