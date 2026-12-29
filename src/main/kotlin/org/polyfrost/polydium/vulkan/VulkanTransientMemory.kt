@@ -423,12 +423,6 @@ class VulkanTransientMemory internal constructor(private val device: VulkanDevic
     }
 
     private inner class TransientGpuBuffer(vkBuffer: Long, usage: Int, size: Int, private val bufferSubmitIndex: Long) : VulkanGpuBuffer(vkBuffer, usage, size.toLong()) {
-        private var closed: Boolean
-
-        init {
-            this.closed = false
-        }
-
         override fun destroy() {
         }
 

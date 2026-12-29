@@ -17,7 +17,7 @@ import org.polyfrost.lint.annotations.AllowInjector;
 }, remap = false)
 public class MixinVulkanFancyMenu {
 
-    @AllowInjector.CancellableInject(reason = "FancyMenu's GLSL path uses raw OpenGL, which crashes on the Vulkan backend")
+    @AllowInjector.CancellableInject(reason = "FancyMenu's GLSL path uses raw OpenGL, which crashes where the backend can't translate it")
     @Inject(
             method = {
                     "render(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIIIFLjava/lang/String;Lde/keksuccino/fancymenu/util/rendering/glsl/GlslShaderRuntime$RenderSettings;)Z",
@@ -26,7 +26,7 @@ public class MixinVulkanFancyMenu {
             at = @At("HEAD"), cancellable = true, require = 0
     )
     private void polydium$noGlslOnVulkan(CallbackInfoReturnable<Boolean> cir) {
-        if (VulkanActive.active) cir.setReturnValue(false);
+        if (VulkanActive.withoutOpenGl()) cir.setReturnValue(false);
     }
 
     @WrapOperation(method = {"executeQueuedBlurArea_FancyMenu", "_renderBlurArea"}, at = @At(value = "INVOKE", target = "Ljava/lang/ThreadLocal;set(Ljava/lang/Object;)V"), require = 0)

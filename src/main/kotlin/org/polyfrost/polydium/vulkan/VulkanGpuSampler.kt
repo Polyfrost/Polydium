@@ -1,5 +1,6 @@
 package org.polyfrost.polydium.vulkan
 
+import com.mojang.blaze3d.opengl.GlSampler
 import com.mojang.blaze3d.textures.AddressMode
 import com.mojang.renderpearl.api.textures.FilterMode
 import com.mojang.renderpearl.api.textures.GpuSampler
@@ -12,6 +13,7 @@ import org.lwjgl.vulkan.VkSamplerCreateInfo
 class VulkanGpuSampler(private val device: VulkanDevice, private val addressModeU: AddressMode, private val addressModeV: AddressMode, private val minFilter: FilterMode, private val magFilter: FilterMode, private val maxAnisotropy: Int, private val maxLod: OptionalDouble) : GpuSampler(), Destroyable {
     private val vkSampler: Long
     private var closed = false
+    private var glSampler: GlSampler? = null
 
     init {
         val stack = MemoryStack.stackPush()
@@ -42,6 +44,7 @@ class VulkanGpuSampler(private val device: VulkanDevice, private val addressMode
     override fun close() {
         if (!this.closed) {
             this.closed = true
+            this.glSampler?.close()
             this.device.createCommandEncoder().queueForDestroy(this)
         }
     }
@@ -59,4 +62,13 @@ class VulkanGpuSampler(private val device: VulkanDevice, private val addressMode
     override fun getMaxLod(): OptionalDouble = this.maxLod
 
     fun vkSampler(): Long = this.vkSampler
+
+    /**
+     * Name of an equal sampler for raw OpenGL calls.
+     */
+    fun glId(): Int {
+        val sampler = this.glSampler ?: GlSampler(this.addressModeU, this.addressModeV, this.minFilter, this.magFilter, this.maxAnisotropy, this.maxLod)
+        this.glSampler = sampler
+        return sampler.id
+    }
 }

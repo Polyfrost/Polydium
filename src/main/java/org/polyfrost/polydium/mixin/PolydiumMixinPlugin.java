@@ -36,6 +36,8 @@ import org.polyfrost.polydium.compat.Mods;
 import org.polyfrost.polydium.early.EarlyVulkan;
 //? if >= 1.21.11
 import org.polyfrost.polydium.early.EarlyVulkanPreLaunch;
+//? if >= 1.21.11 && < 26.2
+/*import org.polyfrost.polydium.early.GlRedirect;*/
 import org.polyfrost.polydium.early.LocalRefHoister;
 import org.polyfrost.polydium.early.LunarGuard;
 import org.polyfrost.polydium.early.OperationInliner;
@@ -145,8 +147,8 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
             Map.entry("ImmediateDrawRing", new String[]{"vulkanmod"}),
             Map.entry("OutlineScissor", new String[]{"vulkanmod"}),
             Map.entry("SinglePassTextShadow", new String[]{"caxton"}),
-            Map.entry("VulkanBackendList", new String[]{"vulkanmod", "modernui", "longview", "photonics", "physicsmod"}),
-            Map.entry("GraphicsApiOption", new String[]{"vulkanmod", "modernui", "longview", "photonics", "physicsmod"}),
+            Map.entry("VulkanBackendList", new String[]{"vulkanmod", "modernui", "longview", "photonics", "physicsmod", "aaa_particles"}),
+            Map.entry("GraphicsApiOption", new String[]{"vulkanmod", "modernui", "longview", "photonics", "physicsmod", "aaa_particles"}),
             Map.entry("HideReloadOverlay", new String[]{"forcecloseworldloadingscreen", "rrls"}),
             Map.entry("FpsLimit", new String[]{"sodiumfpscapfix", "not-enough-fps"}),
             Map.entry("WaitMeter", new String[]{"vulkanmod"}),
@@ -795,6 +797,41 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
         }
     }
 
+    //? if >= 1.21.11 && < 26.2 {
+    /*private static final String VULKAN = "org/polyfrost/polydium/vulkan/";
+    // Mods cast these to Minecraft's OpenGL classes, for example to get framebuffers of its textures. They can't extend them in
+    // their source, because the return types of some methods differ.
+    private static final Map<String, String> GL_SUPERCLASSES = GL_TEXTURE.startsWith("net/")
+            ? Map.of(VULKAN + "VulkanDevice", glClass("net.minecraft.class_10865"), VULKAN + "VulkanCommandEncoder", glClass("net.minecraft.class_10860"),
+                    VULKAN + "VulkanGpuSampler", glClass("net.minecraft.class_12134"))
+            : Map.of(VULKAN + "VulkanDevice", "com/mojang/blaze3d/opengl/GlDevice", VULKAN + "VulkanCommandEncoder", "com/mojang/blaze3d/opengl/GlCommandEncoder",
+                    VULKAN + "VulkanGpuSampler", "com/mojang/blaze3d/opengl/GlSampler");
+
+    private static final Set<String> GL_SUPERCLASS_MIXINS = Set.of("MixinVulkanBackendListGlDevice", "MixinVulkanBackendListGlEncoder", "MixinVulkanBackendListGlSampler");
+
+    private static String glClass(String intermediary) {
+        return FabricLoader.getInstance().getMappingResolver().mapClassName("intermediary", intermediary).replace('.', '/');
+    }
+
+    private static void extendGlClass(ClassNode target) {
+        String superclass = GL_SUPERCLASSES.get(target.name);
+        if (superclass == null) {
+            MethodNode constructor = new MethodNode(Opcodes.ACC_PUBLIC, "<init>", "()V", null, null);
+            constructor.visitVarInsn(Opcodes.ALOAD, 0);
+            constructor.visitMethodInsn(Opcodes.INVOKESPECIAL, target.superName, "<init>", "()V", false);
+            constructor.visitInsn(Opcodes.RETURN);
+            constructor.visitMaxs(1, 1);
+            target.methods.add(constructor);
+            return;
+        }
+        for (MethodNode method : target.methods)
+            for (AbstractInsnNode insn : method.instructions)
+                if (method.name.equals("<init>") && insn instanceof MethodInsnNode call && call.name.equals("<init>") && call.owner.equals(target.superName))
+                    call.owner = superclass;
+        target.superName = superclass;
+    }
+    *///?}
+
     private static final String[] SODIUM_GL_HANDLERS = {"sodium$preRender", "sodium$postRender", "sodium$preSwapBuffers", "sodium$postContextReady"};
 
     @SuppressWarnings("RedundantControlFlow") // the continue keeps the pattern-matched guards readable
@@ -923,6 +960,26 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
             return;
         }
 
+        //? if >= 1.21.11 && < 26.2 {
+        /*if (mixinClassName.endsWith("MixinVulkanBackendListOpenGl")) {
+            GlRedirect.transform(targetClass);
+            return;
+        }
+
+        if (GL_SUPERCLASS_MIXINS.contains(mixinClassName.substring(mixinClassName.lastIndexOf('.') + 1))) {
+            extendGlClass(targetClass);
+            return;
+        }
+
+        if (mixinClassName.endsWith("MixinVulkanBackendListNotOpenGl")) {
+            for (MethodNode method : targetClass.methods)
+                for (AbstractInsnNode insn : method.instructions.toArray())
+                    if (insn instanceof TypeInsnNode check && check.getOpcode() == Opcodes.INSTANCEOF && check.desc.equals(GL_SUPERCLASSES.get(VULKAN + "VulkanDevice")))
+                        method.instructions.set(check, new MethodInsnNode(Opcodes.INVOKESTATIC, VULKAN + "VulkanActive", "isOpenGl", "(Ljava/lang/Object;)Z"));
+            return;
+        }
+        *///?}
+
         if (mixinClassName.endsWith("MixinVulkanBackendListAsyncParticles")) {
             ClassNode renamed = new ClassNode();
             targetClass.accept(new ClassRemapper(renamed, new Remapper(Opcodes.ASM9) {
@@ -934,31 +991,6 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
             }));
             targetClass.fields = renamed.fields;
             targetClass.methods = renamed.methods;
-            return;
-        }
-
-        if (mixinClassName.endsWith("MixinVulkanBackendListDistantHorizons")) {
-            //? if >= 26.1 {
-            for (MethodNode method : targetClass.methods) {
-                if (!method.name.equals("setClipPlanes") || !method.desc.equals("(FF)V"))
-                    continue;
-
-                InsnList zeroToOne = new InsnList();
-                LabelNode proceed = new LabelNode();
-                zeroToOne.add(new FieldInsnNode(Opcodes.GETSTATIC, "org/polyfrost/polydium/vulkan/VulkanActive", "active", "Z"));
-                zeroToOne.add(new JumpInsnNode(Opcodes.IFEQ, proceed));
-                for (String field : new String[]{"m22", "m23"}) {
-                    zeroToOne.add(new VarInsnNode(Opcodes.ALOAD, 0));
-                    zeroToOne.add(new VarInsnNode(Opcodes.FLOAD, 1));
-                    zeroToOne.add(new VarInsnNode(Opcodes.FLOAD, 2));
-                    zeroToOne.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "org/polyfrost/polydium/vulkan/DistantHorizonsVulkan", field, "(FF)F"));
-                    zeroToOne.add(new FieldInsnNode(Opcodes.PUTFIELD, targetClass.name, field, "F"));
-                }
-                zeroToOne.add(new InsnNode(Opcodes.RETURN));
-                zeroToOne.add(proceed);
-                method.instructions.insert(zeroToOne);
-            }
-            //?}
             return;
         }
 
@@ -1181,15 +1213,9 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
         if (mixinClassName.endsWith("MixinVulkanEssential") || mixinClassName.endsWith("MixinVulkanUniversalCraft")) {
             boolean universalCraft = targetClass.name.contains("/universal/render/");
             for (MethodNode method : targetClass.methods) {
-                boolean guiSetup = targetClass.name.equals("gg/essential/util/GuiRenderSetupKt");
                 for (AbstractInsnNode insn : method.instructions.toArray())
-                    if (!(insn instanceof MethodInsnNode call)) continue;
-                    else
-                        if (!guiSetup && call.name.equals("isZZeroToOne") && call.owner.equals("gg/essential/util/GuiEssentialPlatform"))
-                            method.instructions.insert(call, new MethodInsnNode(Opcodes.INVOKESTATIC, ESSENTIAL_VULKAN, "isZZeroToOne", "(Z)Z"));
-                        else
-                            if (guiSetup && call.owner.equals("org/joml/Matrix4f") && call.name.equals("get") && call.desc.equals("(Ljava/nio/ByteBuffer;)Ljava/nio/ByteBuffer;"))
-                                method.instructions.set(call, new MethodInsnNode(Opcodes.INVOKESTATIC, ESSENTIAL_VULKAN, "guiProjection", "(Lorg/joml/Matrix4f;Ljava/nio/ByteBuffer;)Ljava/nio/ByteBuffer;"));
+                    if (insn instanceof MethodInsnNode call && call.name.equals("isZZeroToOne") && call.owner.equals("gg/essential/util/GuiEssentialPlatform"))
+                        method.instructions.insert(call, new MethodInsnNode(Opcodes.INVOKESTATIC, ESSENTIAL_VULKAN, "isZZeroToOne", "(Z)Z"));
 
                 InsnList body = universalCraft ? universalCraftVulkan(targetClass.name, method) : essentialVulkan(targetClass.name, method);
                 if (body == null) continue;
@@ -1372,6 +1398,8 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
                 body.add(new MethodInsnNode(Opcodes.INVOKESTATIC, UC_VULKAN, "isZZeroToOne", "()Z"));
                 body.add(new InsnNode(Opcodes.IRETURN));
             }
+            // takes over the framebuffer caches of textures because OpenGL reuses their names, and expects them to be cleaned up like there
+            case "track(Lcom/mojang/renderpearl/api/textures/GpuTexture;)V", "track(Lcom/mojang/renderpearl/api/textures/GpuTextureView;)V" -> body.add(new InsnNode(Opcodes.RETURN));
             case "maxTextureSize(LUGpuFormat;)I" -> {
                 body.add(new MethodInsnNode(Opcodes.INVOKESTATIC, UC_VULKAN, "maxTextureSize", "()I"));
                 body.add(new InsnNode(Opcodes.IRETURN));

@@ -20,8 +20,7 @@ import org.polyfrost.lint.annotations.AllowInjector;
 @Mixin(targets = {
         "com.seibel.distanthorizons.common.AbstractModInitializer",
         "com.seibel.distanthorizons.common.wrappers.DependencySetup",
-        "com.seibel.distanthorizons.common.render.blaze.util.BlazeDhVertexFormatUtil",
-        "com.seibel.distanthorizons.core.util.math.Mat4f"
+        "com.seibel.distanthorizons.common.render.blaze.util.BlazeDhVertexFormatUtil"
 }, remap = false)
 public class MixinVulkanBackendListDistantHorizons {
     @AllowInjector.CancellableInject(reason = "Distant Horizons' Iris accessor uses OpenGL, which crashes on the Vulkan backend")

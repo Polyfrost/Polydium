@@ -414,7 +414,6 @@ object MoulberryVulkan {
         } finally {
             view.close()
         }
-        if (VulkanActive.zZeroToOne()) for (i in 0 until width * height) pixels[i] = (pixels[i] + 1.0F) * 0.5F
     }
 
     @JvmStatic fun readDepth(target: Any, x: Int, y: Int, width: Int, height: Int): CompletableFuture<FloatArray> {
@@ -710,13 +709,8 @@ object MoulberryVulkan {
             val r = x + width
             val t = y
             val b = y + height
-            if (VulkanActive.zZeroToOne()) {
-                this.matrix[10] = 0.5F
-                this.matrix[14] = 0.5F
-            } else {
-                this.matrix[10] = 1.0F
-                this.matrix[14] = 0.0F
-            }
+            this.matrix[10] = 1.0F
+            this.matrix[14] = 0.0F
             this.matrix[15] = 1.0F
             this.matrix[0] = 2.0F / (r - l)
             this.matrix[5] = 2.0F / (t - b)

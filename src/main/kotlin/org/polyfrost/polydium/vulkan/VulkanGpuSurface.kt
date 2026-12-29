@@ -428,7 +428,7 @@ class VulkanGpuSurface : GpuSurfaceBackend {
             blitRegion.srcOffsets(srcOffsets)
             setColorLayers(blitRegion.dstSubresource(), 0)
             blitRegion.dstOffsets(dstOffsets)
-            VK12.vkCmdBlitImage(commandBuffer, textureView.texture().uncheckedCast<VulkanGpuTexture>().vkImage(), 1, swapchainImage, 7, blitRegion, 0)
+            VK12.vkCmdBlitImage(commandBuffer, textureView.texture().vulkan().vkImage(), 1, swapchainImage, 7, blitRegion, 0)
         } finally {
             stack.close()
         }

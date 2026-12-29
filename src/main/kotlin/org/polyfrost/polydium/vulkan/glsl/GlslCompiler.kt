@@ -35,11 +35,9 @@ class GlslCompiler : AutoCloseable {
         var source = initialSource
         val vertex = type == ShaderType.VERTEX
         source = GlslRelaxer.relax(source)
-        //? if < 26.1 {
-        /*if (vertex) {
+        if (vertex) {
             source = GlslDepthRemap.glToVulkanDepth(source)
         }
-        *///?}
         source = GlslPreprocessor.injectDefines(source, this.globalDefines)
         val cacheFile = SpirvCache.file(filename, source, type)
         val cached = if (cacheFile == null) null else SpirvCache.read(cacheFile)

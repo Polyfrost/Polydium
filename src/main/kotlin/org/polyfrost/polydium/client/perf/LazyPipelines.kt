@@ -94,10 +94,12 @@ object LazyPipelines {
         if (cache == null) {
         //?} else if >= 26.1 {
         /^val cache = RenderSystem.getDevice().backend as? GlDevice
-        if (cache == null) {
+        // Polydium's Vulkan device is a GlDevice too, but without this map
+        if (cache?.pipelineCache == null) {
         ^///?} else {
         /^val cache = RenderSystem.getDevice() as? GlDevice
-        if (cache == null) {
+        // Polydium's Vulkan device is a GlDevice too, but without this map
+        if (cache?.pipelineCache == null) {
         ^///?}
             remembered = listOf()
             return

@@ -13,6 +13,7 @@ import net.caffeinemc.mods.sodium.client.render.chunk.terrain.TerrainRenderPass;
 import net.caffeinemc.mods.sodium.client.render.viewport.CameraTransform;
 import net.caffeinemc.mods.sodium.client.util.FogParameters;
 import org.polyfrost.polydium.client.perf.OcclusionCuller;
+import org.polyfrost.polydium.vulkan.VoxyVulkan;
 import org.polyfrost.polydium.vulkan.VulkanActive;
 import org.polyfrost.polydium.vulkan.sodium.SodiumVulkan;
 import org.spongepowered.asm.mixin.Final;
@@ -42,5 +43,6 @@ public abstract class MixinVulkanSodium08ChunkRenderer {
 
         SodiumVulkan.render(commandList, renderLists, renderPass, camera, indexedRenderingEnabled, this.sharedIndexBuffer,
                 terrainSampler, SodiumVulkan.globals08(matrices, parameters));
+        if (VoxyVulkan.LOADED) VoxyVulkan.render((DefaultChunkRenderer) (Object) this, matrices, renderPass, camera, parameters);
     }
 }

@@ -5,6 +5,7 @@ package org.polyfrost.polydium.client.perf
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice
 import com.mojang.renderpearl.backend.opengl.GlBuffer
 import org.polyfrost.polydium.mixin.PolydiumMixinPlugin
+import org.polyfrost.polydium.vulkan.VulkanGpuBuffer
 
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -28,7 +29,7 @@ class PersistentUniformView : GpuBuffer.MappedView {
 
     override fun close() {
         val glBuffer = this.buffer as? GlBuffer
-        if (!FLUSH_EXPLICIT || glBuffer == null) {
+        if (!FLUSH_EXPLICIT || glBuffer == null || glBuffer is VulkanGpuBuffer) {
             return
         }
         glBuffer.dsa.flushMappedBufferRange(glBuffer.handle, this.offset, this.length, glBuffer.usage())

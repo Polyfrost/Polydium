@@ -2,7 +2,10 @@ package org.polyfrost.polydium.vulkan
 
 import org.polyfrost.polydium.client.perf.VmaPolicy
 import org.polyfrost.polydium.vulkan.compat.VkMappedView
-import com.mojang.renderpearl.api.buffers.GpuBuffer
+import org.polyfrost.polydium.client.perf.uncheckedCast
+import org.polyfrost.polydium.gl.GlInterop
+import org.polyfrost.polydium.gl.SharedNames
+import com.mojang.blaze3d.opengl.GlBuffer
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice
 import java.nio.ByteBuffer
 import java.nio.LongBuffer
@@ -13,15 +16,25 @@ import org.lwjgl.system.MemoryStack
 import org.lwjgl.system.MemoryUtil
 import org.lwjgl.util.vma.Vma
 import org.lwjgl.util.vma.VmaAllocationCreateInfo
+import org.lwjgl.vulkan.VK12
 import org.lwjgl.vulkan.VkBufferCreateInfo
 
-abstract class VulkanGpuBuffer(private val vkBuffer: Long, usage: Int, size: Long) : GpuBuffer(usage, size), Destroyable {
+/**
+ * A GlBuffer, so that mods can cast to that and use the buffer through raw OpenGL if it has a [glName].
+ */
+abstract class VulkanGpuBuffer @JvmOverloads constructor(private val vkBuffer: Long, usage: Int, size: Long, glName: Int = 0) :
+    // only the overridden methods use the second argument
+    GlBuffer(null, null.uncheckedCast(), usage, size, glName, null), Destroyable {
     fun vkBuffer(): Long = this.vkBuffer
 
     abstract fun map(offset: Long, length: Long, read: Boolean, write: Boolean): VkMappedView
 
-    open class Direct private constructor(@JvmField protected val device: VulkanDevice, usage: Int, size: Long, bufferAndAllocation: LongArray) : VulkanGpuBuffer(bufferAndAllocation[0], usage, size) {
-        private var closed = false
+    open class Direct private constructor(@JvmField protected val device: VulkanDevice, usage: Int, size: Long, bufferAndAllocation: LongArray) : VulkanGpuBuffer(bufferAndAllocation[0], usage, size, SharedNames.next()) {
+        private var glAddress = 0L
+
+        init {
+            SharedNames.putBuffer(this.handle, this)
+        }
 
         @JvmField internal val vmaAllocation = bufferAndAllocation[1]
 
@@ -35,11 +48,24 @@ abstract class VulkanGpuBuffer(private val vkBuffer: Long, usage: Int, size: Lon
             forceHostVisibleAllocation: Boolean
         ) : this(device, usage, size, allocate(device, label, usage, size, forceHostVisibleAllocation))
 
-        override fun destroy() {
-            Vma.vmaDestroyBuffer(this.device.vma(), this.vkBuffer(), this.vmaAllocation)
+        /**
+         * Address for raw OpenGL calls, or 0 if the CPU can't access the buffer.
+         */
+        fun glAddress(): Long {
+            if (this.glAddress == 0L && VulkanUtils.hasAnyBit(this.usage(), USAGE_MAP_READ or USAGE_MAP_WRITE)) {
+                MemoryStack.stackPush().use { stack ->
+                    val pointer = stack.callocPointer(1)
+                    VulkanUtils.crashIfFailure(this.device, Vma.vmaMapMemory(this.device.vma(), this.vmaAllocation, pointer), "Failed to map buffer")
+                    this.glAddress = pointer.get(0)
+                }
+            }
+            return this.glAddress
         }
 
-        override fun isClosed(): Boolean = this.closed
+        override fun destroy() {
+            if (this.glAddress != 0L) Vma.vmaUnmapMemory(this.device.vma(), this.vmaAllocation)
+            Vma.vmaDestroyBuffer(this.device.vma(), this.vkBuffer(), this.vmaAllocation)
+        }
 
         override fun close() {
             if (!this.closed) {
@@ -47,6 +73,7 @@ abstract class VulkanGpuBuffer(private val vkBuffer: Long, usage: Int, size: Lon
                 if (this.mappingRefCount != 0) {
                     error("Attempt to close a mapped buffer")
                 } else {
+                    if (SharedNames.removeBuffer(this.handle)) GlInterop.forgetBuffer(this.handle)
                     this.device.createCommandEncoder().queueForDestroy(this)
                 }
             }
@@ -102,7 +129,8 @@ abstract class VulkanGpuBuffer(private val vkBuffer: Long, usage: Int, size: Lon
                 try {
                     val bufferCreateInfo = VkBufferCreateInfo.calloc(stack).`sType$Default`()
                     bufferCreateInfo.size(size)
-                    bufferCreateInfo.usage(VulkanConst.bufferUsageToVk(usage))
+                    // OpenGL can copy from and to every buffer
+                    bufferCreateInfo.usage(VulkanConst.bufferUsageToVk(usage) or VK12.VK_BUFFER_USAGE_TRANSFER_SRC_BIT or VK12.VK_BUFFER_USAGE_TRANSFER_DST_BIT)
                     bufferCreateInfo.sharingMode(0)
                     bufferCreateInfo.pQueueFamilyIndices(null)
                     val allocCreateInfo = VmaAllocationCreateInfo.calloc(stack)

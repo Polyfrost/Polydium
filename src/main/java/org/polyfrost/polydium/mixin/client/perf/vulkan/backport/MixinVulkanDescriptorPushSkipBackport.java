@@ -41,6 +41,8 @@ public abstract class MixinVulkanDescriptorPushSkipBackport {
             at = @At(value = "INVOKE", target = "Lorg/polyfrost/polydium/vulkan/VulkanRenderPass;pushDescriptors()V")
     )
     private boolean polydium$pushChangedDescriptors(VulkanRenderPass pass) {
+        // starts rendering again, after which nothing is bound
+        if (pass.interrupted) return true;
         if (!this.anyDescriptorDirty) {
             return false;
         }

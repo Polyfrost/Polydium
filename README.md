@@ -8,7 +8,7 @@ Miscellaneous client-side optimization mod built by Polyfrost. On average, addin
 The magic of this mod is how it works with other mods. Polydium works the best alongside Sodium, using its infrastructure to improve performance in mods such as 3D Skin Layers.
 
 ## Vulkan backend on 1.21.11-26.1.2
-This mod brings Vulkan to 1.21.11-26.1.2 by backporting Mojang's Vulkan implementation to these older versions. Any mod which supports Vulkan on MC 26.2+ supports Polydium's Vulkan backend (including Sodium).
+This mod brings Vulkan to 1.21.11-26.1.2 by backporting Mojang's Vulkan implementation to these older versions. Any mod which supports Vulkan on MC 26.2+ supports Polydium's Vulkan backend (including Sodium). Mods that draw with raw OpenGL calls work with it too, because Polydium translates those calls to Vulkan.
 
 By pairing this alongside Polydium's own Vulkan optimizations, you can expect better FPS than VulkanMod whilst maintaining compatibility with every mod in your mods folder.
 

@@ -91,6 +91,16 @@ public abstract class MixinVulkanDeferralBackport implements VulkanDeferral.Host
         this.polydium$deferral.toGeneral(texture, false);
     }
 
+    @Override
+    public void polydium$use(GpuTexture texture) {
+        this.polydium$deferral.use(texture);
+    }
+
+    @Override
+    public void polydium$rememberOpenPass(RenderPassDescriptor descriptor) {
+        this.polydium$deferral.rememberDescriptor(descriptor);
+    }
+
     @Shadow
     private void beginLegacyRenderPass(MemoryStack stack, RenderPassDescriptor descriptor, VulkanGpuTextureView[] colorTextures, RenderPassDescriptor.@Nullable Attachment<OptionalDouble> depthAttachment, VkRect2D renderArea, int width, int height) {
         throw new AssertionError();

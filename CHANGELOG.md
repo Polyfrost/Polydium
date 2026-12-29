@@ -7,8 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Added a translation layer that lets mods which draw with raw OpenGL calls render through the Vulkan backend on Minecraft 1.21.11 and 26.1, such as Better Clouds, Create Fly, and Voxy (Voxy's distant terrain doesn't show while a shader pack is on)
+
 ### Fixed
 
+- Fixed FancyMenu's GLSL shader backgrounds, elements, and overlays not showing on Vulkan on Minecraft 1.21.11 and 26.1
+- Fixed Essential's screens rarely not showing correctly on Vulkan on Minecraft 1.21.11 and 26.1 until the game is restarted
+- Fixed a crash with Better Clouds and Iris installed together on Vulkan on Minecraft 1.21.11 and 26.1
+- Fixed a crash on startup with AAA Particles on Vulkan on Minecraft 26.1, by using OpenGL when it is installed
 - Fixed rain fog flickering between full fog and no fog when the game runs at very low FPS on Minecraft 1.21.11 and newer (MC-298558)
 - Fixed Iris and Particle Core turning off faster drawing of text, items, and entity models on Minecraft 1.21.1
 - Fixed WikiRenderer's area pictures showing mob shadows on blocks outside the area

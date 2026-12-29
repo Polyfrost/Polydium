@@ -4,6 +4,8 @@ import org.polyfrost.polydium.client.perf.uncheckedCast
 
 import java.util.function.Supplier
 import org.polyfrost.polydium.client.PolydiumToggles
+import org.polyfrost.polydium.gl.PendingGl
+import org.polyfrost.polydium.client.perf.VulkanDeferral
 import org.polyfrost.polydium.client.perf.VulkanSync
 import org.polyfrost.polydium.client.perf.gpuprofile.GpuProfileFlag
 import org.polyfrost.polydium.client.perf.gpuprofile.GpuProfiler
@@ -72,6 +74,7 @@ open class VulkanCommandEncoder(private val device: VulkanDevice) : CommandEncod
     private val checkpointStorage: CheckpointExtension.CheckpointStorage
     private var submissionBuilder: VulkanQueue.Submission
     private val destroyQueue = DestructionQueue<Destroyable>(MAX_SUBMITS_IN_FLIGHT) { it.destroy() }
+    private val lateCallbacks = ArrayDeque<Runnable>()
     private val commandPools = Array(MAX_SUBMITS_IN_FLIGHT) { VulkanCommandPool(device, device.graphicsQueue()) }
     private var currentInitCommandBuffer: VkCommandBuffer? = null
     private var currentCommandBuffer: VkCommandBuffer? = null
@@ -164,11 +167,41 @@ open class VulkanCommandEncoder(private val device: VulkanDevice) : CommandEncod
         return var4
     }
 
+    /**
+     * Command buffer for raw OpenGL calls, outside of any render pass. An open one goes on with its next command.
+     */
+    fun commandBufferForGl(): VkCommandBuffer {
+        if (!PendingGl.any) {
+            this.currentRenderPass?.interrupt()
+            this.commandBuffer()
+            PendingGl.any = true
+        }
+        return this.currentCommandBuffer ?: this.commandBuffer()
+    }
+
+    /**
+     * Readies a texture for raw OpenGL calls, which can't happen within a render pass.
+     */
+    fun useForGl(texture: GpuTexture) {
+        this.currentRenderPass?.interrupt()
+        this.prepareForGl(texture)
+    }
+
+    private fun prepareForGl(texture: GpuTexture) {
+        if (this is VulkanDeferral.Host) this.`polydium$use`(texture)
+    }
+
+    /**
+     * Whether a render pass has the command buffer, which one that raw OpenGL calls interrupted doesn't.
+     */
+    private fun rendering(): Boolean = this.currentRenderPass?.interrupted == false
+
     fun commandBuffer(): VkCommandBuffer {
+        if (PendingGl.any) PendingGl.flush()
         val current = this.currentCommandBuffer
         if (current != null) {
             return current
-        } else if (this.currentRenderPass != null) {
+        } else if (this.rendering()) {
             error("Cannot start command buffer while inside RenderPass")
         } else {
             val commandBuffer = this.allocateAndBeginTransientCommandBuffer()
@@ -189,10 +222,11 @@ open class VulkanCommandEncoder(private val device: VulkanDevice) : CommandEncod
     }
 
     fun endCommandBuffer() {
+        if (PendingGl.any) PendingGl.flush()
         val initCommandBuffer = this.currentInitCommandBuffer
         val commandBuffer = this.currentCommandBuffer
         if (commandBuffer != null || initCommandBuffer != null) {
-            if (this.currentRenderPass != null) {
+            if (this.rendering()) {
                 error("Cannot end command buffer while inside RenderPass")
             } else {
                 if (initCommandBuffer != null) {
@@ -218,7 +252,7 @@ open class VulkanCommandEncoder(private val device: VulkanDevice) : CommandEncod
     }
 
     fun waitSemaphore(vkSemaphore: Long, value: Long, stageMask: Long) {
-        if (this.currentRenderPass != null) {
+        if (this.rendering()) {
             error("Cannot add semaphore operation while inside RenderPass")
         } else {
             this.endCommandBuffer()
@@ -227,7 +261,7 @@ open class VulkanCommandEncoder(private val device: VulkanDevice) : CommandEncod
     }
 
     fun execute(commandBuffer: VkCommandBuffer) {
-        if (this.currentRenderPass != null) {
+        if (this.rendering()) {
             error("Cannot execute command buffer while inside RenderPass")
         } else {
             this.endCommandBuffer()
@@ -236,7 +270,7 @@ open class VulkanCommandEncoder(private val device: VulkanDevice) : CommandEncod
     }
 
     fun signalSemaphore(vkSemaphore: Long, value: Long, stageMask: Long) {
-        if (this.currentRenderPass != null) {
+        if (this.rendering()) {
             error("Cannot add semaphore operation while inside RenderPass")
         } else {
             this.endCommandBuffer()
@@ -268,6 +302,7 @@ open class VulkanCommandEncoder(private val device: VulkanDevice) : CommandEncod
             error("5s timeout reached when waiting for VK semaphore: ${VulkanUtils.formatCheckpoints(checkpoints)}")
         } else {
             this.currentCommandPool().reset()
+            while (this.currentRenderPass == null && this.lateCallbacks.isNotEmpty()) this.lateCallbacks.removeFirst().run()
             this.destroyQueue.rotate()
             this.checkpointStorage.rotate()
             this.transientMemory.beginSubmit()
@@ -311,7 +346,7 @@ open class VulkanCommandEncoder(private val device: VulkanDevice) : CommandEncod
 
         for (i in colorAttachments.indices) {
             val attachment = colorAttachments[i]
-            colorTextures[i] = if (attachment != null) attachment.textureView.uncheckedCast<VulkanGpuTextureView>() else null
+            colorTextures[i] = if (attachment != null) attachment.textureView.vulkanRenderTarget() else null
         }
 
         val depthAttachment = descriptor.depthAttachment()
@@ -384,7 +419,7 @@ open class VulkanCommandEncoder(private val device: VulkanDevice) : CommandEncod
                 renderingInfo.pColorAttachments(colorAttachmentInfo)
                 if (depthAttachment != null) {
                     val depthAttachmentInfo = VkRenderingAttachmentInfo.calloc(stack).`sType$Default`()
-                    val vulkanDepthAttachment = depthAttachment.textureView.uncheckedCast<VulkanGpuTextureView>()
+                    val vulkanDepthAttachment = depthAttachment.textureView.vulkan()
                     depthAttachmentInfo.imageView(vulkanDepthAttachment.vkImageView())
                     depthAttachmentInfo.imageLayout(1)
                     depthAttachmentInfo.storeOp(0)
@@ -411,6 +446,7 @@ open class VulkanCommandEncoder(private val device: VulkanDevice) : CommandEncod
                 this.device, this, this.commandBuffer(), this.checkpointStorage, renderArea, width, height, depthAttachment != null, descriptor.label()
             )
             this.currentRenderPass = renderPass
+            renderPass.begun(descriptor)
             return renderPass
         } finally {
             stack.close()
@@ -422,7 +458,7 @@ open class VulkanCommandEncoder(private val device: VulkanDevice) : CommandEncod
         if (renderPass == null) {
             error("Cannot submit a renderpass if one hasn't been started!")
         } else {
-            VulkanRendering.endRendering(this.device, this.commandBuffer())
+            if (!renderPass.interrupted) VulkanRendering.endRendering(this.device, this.commandBuffer())
             this.device.instance().debug().endDebugGroup(this.commandBuffer())
             this.checkpointStorage.recordCheckpoint(this.commandBuffer(), CheckpointExtension.CheckpointType.END_RENDER_PASS, renderPass.getLabel())
             this.currentRenderPass = null
@@ -434,6 +470,54 @@ open class VulkanCommandEncoder(private val device: VulkanDevice) : CommandEncod
                 stack.close()
             }
         }
+    }
+
+    /**
+     * Ends rendering in the middle of a pass, so that something else can be recorded.
+     */
+    fun interruptRenderPass(descriptor: RenderPassDescriptor) {
+        VulkanRendering.endRendering(this.device, this.commandBuffer())
+        val stack = MemoryStack.stackPush()
+        try {
+            this.memoryBarrier(stack)
+        } finally {
+            stack.close()
+        }
+        if (this is VulkanDeferral.Host) this.`polydium$forgetOpenPass`()
+        for (attachment in descriptor.colorAttachments()) {
+            if (attachment != null) this.prepareForGl(attachment.textureView.texture())
+        }
+        descriptor.depthAttachment()?.let { this.prepareForGl(it.textureView.texture()) }
+    }
+
+    /**
+     * Goes on with a pass after [interruptRenderPass], keeping what was drawn.
+     */
+    fun continueRenderPass(descriptor: RenderPassDescriptor): VkCommandBuffer {
+        val commandBuffer = this.commandBuffer()
+        val area = descriptor.renderArea ?: error("Render pass has no render area")
+        val stack = MemoryStack.stackPush()
+        try {
+            val colors = descriptor.colorAttachments()
+            val colorInfo = VkRenderingAttachmentInfo.calloc(colors.size, stack)
+            for (i in colors.indices) {
+                val info = colorInfo.get(i).`sType$Default`()
+                colors[i]?.let { load(info, it.textureView) }
+            }
+            val renderingInfo = VkRenderingInfo.calloc(stack).`sType$Default`().layerCount(1).pColorAttachments(colorInfo)
+            renderingInfo.renderArea().offset().set(area.x, area.y)
+            renderingInfo.renderArea().extent().set(area.width, area.height)
+            descriptor.depthAttachment()?.let { renderingInfo.pDepthAttachment(load(VkRenderingAttachmentInfo.calloc(stack).`sType$Default`(), it.textureView)) }
+            KHRDynamicRendering.vkCmdBeginRenderingKHR(commandBuffer, renderingInfo)
+        } finally {
+            stack.close()
+        }
+        if (this is VulkanDeferral.Host) this.`polydium$rememberOpenPass`(descriptor)
+        return commandBuffer
+    }
+
+    private fun load(info: VkRenderingAttachmentInfo, view: GpuTextureView): VkRenderingAttachmentInfo {
+        return info.imageView(view.vulkan().vkImageView()).imageLayout(VK12.VK_IMAGE_LAYOUT_GENERAL).loadOp(VK12.VK_ATTACHMENT_LOAD_OP_LOAD).storeOp(VK12.VK_ATTACHMENT_STORE_OP_STORE)
     }
 
     // 26.4-snapshot-1's path for devices without VK_KHR_dynamic_rendering
@@ -472,7 +556,7 @@ open class VulkanCommandEncoder(private val device: VulkanDevice) : CommandEncod
         }
 
         if (depthAttachment != null) {
-            attachments.put(depthAttachment.textureView.uncheckedCast<VulkanGpuTextureView>().vkImageView())
+            attachments.put(depthAttachment.textureView.vulkan().vkImageView())
             val clearValue = clearValues.get()
             depthAttachment.clearValue.ifPresent { depth -> clearValue.depthStencil().depth(depth.toFloat()) }
         }
@@ -501,7 +585,7 @@ open class VulkanCommandEncoder(private val device: VulkanDevice) : CommandEncod
     private fun unusedAttachment(like: GpuTexture, width: Int, height: Int): Long {
         var texture = this.unusedTexture
         var view = this.unusedView
-        val format = like.uncheckedCast<VulkanGpuTexture>().gpuFormat()
+        val format = like.vulkan().gpuFormat()
         if (texture == null || view == null || (texture as VulkanGpuTexture).gpuFormat() != format || texture.getWidth(0) != width || texture.getHeight(0) != height) {
             this.releaseUnusedAttachment()
             texture = this.device.createTexture({ "Unused color attachment" }, GpuTexture.USAGE_RENDER_ATTACHMENT, format, width, height, 1, 1)
@@ -510,7 +594,7 @@ open class VulkanCommandEncoder(private val device: VulkanDevice) : CommandEncod
             this.unusedView = view
         }
 
-        return view.uncheckedCast<VulkanGpuTextureView>().vkImageView()
+        return view.vulkan().vkImageView()
     }
 
     private fun releaseUnusedAttachment() {
@@ -528,7 +612,7 @@ open class VulkanCommandEncoder(private val device: VulkanDevice) : CommandEncod
         subresourceRange.baseArrayLayer(0)
         subresourceRange.layerCount(1)
         subresourceRange.aspectMask(1)
-        VK12.vkCmdClearColorImage(this.commandBuffer(), colorTexture.uncheckedCast<VulkanGpuTexture>().vkImage(), 1, vkClearColor, subresourceRange)
+        VK12.vkCmdClearColorImage(this.commandBuffer(), colorTexture.vulkan().vkImage(), 1, vkClearColor, subresourceRange)
     }
 
     fun clearDepthTextureUnsynced(stack: MemoryStack, depthTexture: GpuTexture, clearDepth: Double) {
@@ -539,10 +623,11 @@ open class VulkanCommandEncoder(private val device: VulkanDevice) : CommandEncod
         subresourceRange.baseArrayLayer(0)
         subresourceRange.layerCount(1)
         subresourceRange.aspectMask(2)
-        VK12.vkCmdClearDepthStencilImage(this.commandBuffer(), depthTexture.uncheckedCast<VulkanGpuTexture>().vkImage(), 1, vkClearDepth, subresourceRange)
+        VK12.vkCmdClearDepthStencilImage(this.commandBuffer(), depthTexture.vulkan().vkImage(), 1, vkClearDepth, subresourceRange)
     }
 
     fun clearColorTexture(colorTexture: GpuTexture, clearColor: Vector4fc) {
+        PendingGl.cleared(clearColor, Double.NaN)
         val stack = MemoryStack.stackPush()
 
         try {
@@ -554,6 +639,7 @@ open class VulkanCommandEncoder(private val device: VulkanDevice) : CommandEncod
     }
 
     fun clearColorAndDepthTextures(colorTexture: GpuTexture, clearColor: Vector4fc, depthTexture: GpuTexture, clearDepth: Double) {
+        PendingGl.cleared(clearColor, clearDepth)
         val stack = MemoryStack.stackPush()
 
         try {
@@ -582,12 +668,17 @@ open class VulkanCommandEncoder(private val device: VulkanDevice) : CommandEncod
                 val stack = MemoryStack.stackPush()
 
                 try {
-                    this.createRenderPass(
-                        RenderPassDescriptor.create { "ClearColorDepthTextures" }
-                            .withColorAttachment(colorTextureView)
-                            .withDepthAttachment(depthTextureView)
-                            .withRenderArea(RenderArea(0, 0, colorTexture.getWidth(0), colorTexture.getHeight(0)))
-                    )
+                    PendingGl.hidden = true
+                    try {
+                        this.createRenderPass(
+                            RenderPassDescriptor.create { "ClearColorDepthTextures" }
+                                .withColorAttachment(colorTextureView)
+                                .withDepthAttachment(depthTextureView)
+                                .withRenderArea(RenderArea(0, 0, colorTexture.getWidth(0), colorTexture.getHeight(0)))
+                        )
+                    } finally {
+                        PendingGl.hidden = false
+                    }
 
                     assert(this.currentRenderPass != null)
 
@@ -610,6 +701,7 @@ open class VulkanCommandEncoder(private val device: VulkanDevice) : CommandEncod
                     attachments.position(0)
                     VK12.vkCmdClearAttachments(this.commandBuffer(), attachments, rects)
                     this.submitRenderPass()
+                    PendingGl.cleared(clearColor, clearDepth)
                 } finally {
                     stack.close()
                 }
@@ -622,6 +714,7 @@ open class VulkanCommandEncoder(private val device: VulkanDevice) : CommandEncod
     }
 
     override fun clearDepthTexture(depthTexture: GpuTexture, clearDepth: Double) {
+        PendingGl.cleared(null, clearDepth)
         val stack = MemoryStack.stackPush()
 
         try {
@@ -690,7 +783,7 @@ open class VulkanCommandEncoder(private val device: VulkanDevice) : CommandEncod
             region.imageOffset().set(destX, destY, 0)
             region.imageExtent().set(width, height, 1)
             VK12.vkCmdCopyBufferToImage(
-                this.commandBuffer(), stagingBuffer.buffer().uncheckedCast<VulkanGpuBuffer>().vkBuffer(), destination.uncheckedCast<VulkanGpuTexture>().vkImage(), 1, region
+                this.commandBuffer(), stagingBuffer.buffer().uncheckedCast<VulkanGpuBuffer>().vkBuffer(), destination.vulkan().vkImage(), 1, region
             )
             this.memoryBarrier(stack)
         } finally {
@@ -712,7 +805,7 @@ open class VulkanCommandEncoder(private val device: VulkanDevice) : CommandEncod
         mipLevel: Int,
         arrayLayer: Int
     ) {
-        val texelSize = destination.uncheckedCast<VulkanGpuTexture>().gpuFormat().blockSize()
+        val texelSize = destination.vulkan().gpuFormat().blockSize()
         val skipTexels = sourceX + sourceY.toLong() * sourceWidth
         val skipBytes = skipTexels * texelSize
         val stack = MemoryStack.stackPush()
@@ -729,7 +822,7 @@ open class VulkanCommandEncoder(private val device: VulkanDevice) : CommandEncod
             imageSubresource.layerCount(1)
             region.imageOffset().set(destinationX, destinationY, 0)
             region.imageExtent().set(copyWidth, copyHeight, 1)
-            VK12.vkCmdCopyBufferToImage(this.commandBuffer(), source.buffer().uncheckedCast<VulkanGpuBuffer>().vkBuffer(), destination.uncheckedCast<VulkanGpuTexture>().vkImage(), 1, region)
+            VK12.vkCmdCopyBufferToImage(this.commandBuffer(), source.buffer().uncheckedCast<VulkanGpuBuffer>().vkBuffer(), destination.vulkan().vkImage(), 1, region)
             this.memoryBarrier(stack)
         } finally {
             stack.close()
@@ -757,7 +850,7 @@ open class VulkanCommandEncoder(private val device: VulkanDevice) : CommandEncod
             val copy = VkBufferImageCopy.calloc(1, stack)
             copy.bufferOffset(offset)
             val subresource = copy.imageSubresource()
-            subresource.aspectMask(VulkanConst.formatAspectMask(source.uncheckedCast<VulkanGpuTexture>().gpuFormat()))
+            subresource.aspectMask(VulkanConst.formatAspectMask(source.vulkan().gpuFormat()))
             subresource.mipLevel(mipLevel)
             subresource.baseArrayLayer(0)
             subresource.layerCount(1)
@@ -765,7 +858,7 @@ open class VulkanCommandEncoder(private val device: VulkanDevice) : CommandEncod
             copy.imageExtent().set(width, height, 1)
             copy.bufferRowLength(width)
             copy.bufferImageHeight(height)
-            VK12.vkCmdCopyImageToBuffer(this.commandBuffer(), source.uncheckedCast<VulkanGpuTexture>().vkImage(), 1, destination.uncheckedCast<VulkanGpuBuffer>().vkBuffer(), copy)
+            VK12.vkCmdCopyImageToBuffer(this.commandBuffer(), source.vulkan().vkImage(), 1, destination.uncheckedCast<VulkanGpuBuffer>().vkBuffer(), copy)
             this.memoryBarrier(stack)
         } finally {
             stack.close()
@@ -773,7 +866,8 @@ open class VulkanCommandEncoder(private val device: VulkanDevice) : CommandEncod
 
         this.queueForDestroy {
             if (!this.device.isLost()) {
-                callback.run()
+                // raw OpenGL calls can submit within a render pass, where the callbacks of others can't use the encoder yet
+                if (this.currentRenderPass == null) callback.run() else this.lateCallbacks.add(callback)
             } else if (callback is LossAwareCallback) {
                 callback.onDeviceLost()
             }
@@ -795,8 +889,8 @@ open class VulkanCommandEncoder(private val device: VulkanDevice) : CommandEncod
         width: Int,
         height: Int
     ) {
-        val vulkanSrc = source.uncheckedCast<VulkanGpuTexture>()
-        val vulkanDst = destination.uncheckedCast<VulkanGpuTexture>()
+        val vulkanSrc = source.vulkan()
+        val vulkanDst = destination.vulkan()
         val stack = MemoryStack.stackPush()
 
         try {
@@ -804,7 +898,7 @@ open class VulkanCommandEncoder(private val device: VulkanDevice) : CommandEncod
             subresourceLayers.mipLevel(mipLevel)
             subresourceLayers.baseArrayLayer(0)
             subresourceLayers.layerCount(1)
-            subresourceLayers.aspectMask(VulkanConst.formatAspectMask(source.uncheckedCast<VulkanGpuTexture>().gpuFormat()))
+            subresourceLayers.aspectMask(VulkanConst.formatAspectMask(source.vulkan().gpuFormat()))
             val regions = VkImageCopy.calloc(1, stack)
             regions.srcOffset().set(sourceX, sourceY, 0)
             regions.dstOffset().set(destX, destY, 0)

@@ -2,8 +2,13 @@ package org.polyfrost.polydium.vulkan
 
 import org.polyfrost.polydium.client.perf.uncheckedCast
 
+import com.mojang.blaze3d.opengl.GlTexture
+import com.mojang.blaze3d.opengl.GlTextureView
 import org.polyfrost.polydium.client.perf.PresentThread
 import org.polyfrost.polydium.client.perf.RawGl
+import org.polyfrost.polydium.early.GlRedirect
+import org.polyfrost.polydium.gl.GlSupport
+import org.polyfrost.polydium.mixin.PolydiumMixinPlugin
 import org.polyfrost.polydium.client.perf.VulkanSync
 import org.polyfrost.polydium.client.perf.gpuprofile.GpuProfileFlag
 import org.polyfrost.polydium.client.perf.gpuprofile.GpuProfiler
@@ -147,7 +152,10 @@ open class VulkanDevice(private val defaultShaderSource: ShaderSource, private v
         this.commandEncoder = VulkanCommandEncoder(this)
         active = this
         VulkanActive.active = true
-        RawGl.install(getVendor(), getRenderer(), getVersion(), getMaxTextureSize())
+        GlRedirect.active = this.dynamicRendering && !PolydiumMixinPlugin.isDisabled("VulkanBackendListOpenGl")
+        if (GlRedirect.active && GlRedirect.MISSED.isNotEmpty())
+            LOGGER.warn("These OpenGL bindings loaded before the Vulkan backend, so mods can't use them: {}", GlRedirect.MISSED)
+        RawGl.install(getVendor(), getRenderer(), getVersion(), getMaxTextureSize(), if (GlRedirect.active) GlSupport.SUPPORTED else null)
     }
 
     fun markLost() {
@@ -269,7 +277,11 @@ open class VulkanDevice(private val defaultShaderSource: ShaderSource, private v
 
     override fun createTextureView(texture: GpuTexture): GpuTextureView = this.createTextureView(texture, 0, texture.mipLevels)
 
-    override fun createTextureView(texture: GpuTexture, baseMipLevel: Int, mipLevels: Int): GpuTextureView = VulkanGpuTextureView(this, texture.uncheckedCast<VulkanGpuTexture>(), baseMipLevel, mipLevels)
+    override fun createTextureView(texture: GpuTexture, baseMipLevel: Int, mipLevels: Int): GpuTextureView {
+        if (texture is VulkanGpuTexture) return VulkanGpuTextureView(this, texture, baseMipLevel, mipLevels)
+        // raw OpenGL can replace the image of its textures, so what the view stands for is looked up at every use
+        return object : GlTextureView(texture.uncheckedCast<GlTexture>(), baseMipLevel, mipLevels) {}
+    }
 
     override fun createBuffer(label: Supplier<String>?, usage: Int, size: Long): VulkanGpuBuffer = VulkanGpuBuffer.Direct(this, label, usage, size, this.isIntegratedIntelMoltenVK)
 
@@ -398,6 +410,8 @@ open class VulkanDevice(private val defaultShaderSource: ShaderSource, private v
         this.pendingPresent = texture
     }
 
+    fun pendingPresent(): GpuTextureView? = this.pendingPresent
+
     private fun acquireAndBlit(texture: GpuTextureView) {
         val surface = this.surface ?: error("The device has no surface")
         val iconified = Minecraft.getInstance().window.isIconified
@@ -476,7 +490,7 @@ open class VulkanDevice(private val defaultShaderSource: ShaderSource, private v
         this.frameSubmitted = false
     }
 
-    override fun isZZeroToOne(): Boolean = true
+    override fun isZZeroToOne(): Boolean = VulkanActive.zZeroToOne()
 
     override fun getImplementationInformation(): String = "${this.deviceInfo.name} Vulkan ${this.deviceInfo.driverInfo}, ${this.deviceInfo.vendorName}"
 

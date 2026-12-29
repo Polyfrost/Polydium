@@ -35,7 +35,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/transf
 -		DepthTransformer.transformPosition(t, trees, RenderSystem.getDevice().getDeviceInfo().isZZeroToOne(),
 -			isShadowPass(parameters, parameters.name));
 +	public static void transformDepthPosition(ASTParser t, Map<PatchShaderType, TranslationUnit> trees) {
-+		DepthTransformer.transformPosition(t, trees, RenderSystem.getDevice().isZZeroToOne());
++		DepthTransformer.transformPosition(t, trees, true);
  	}
  
  	public static boolean isShadowPass(Parameters parameters, String name) {

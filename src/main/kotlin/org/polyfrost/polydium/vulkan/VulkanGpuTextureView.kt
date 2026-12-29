@@ -2,14 +2,14 @@ package org.polyfrost.polydium.vulkan
 
 import org.polyfrost.polydium.client.perf.uncheckedCast
 
-import com.mojang.renderpearl.api.textures.GpuTextureView
+import com.mojang.blaze3d.opengl.GlTextureView
 import java.nio.LongBuffer
 import org.lwjgl.system.MemoryStack
 import org.lwjgl.vulkan.VK12
 import org.lwjgl.vulkan.VkImageSubresourceRange
 import org.lwjgl.vulkan.VkImageViewCreateInfo
 
-class VulkanGpuTextureView(private val device: VulkanDevice, texture: VulkanGpuTexture, baseMipLevel: Int, mipLevels: Int) : GpuTextureView(texture, baseMipLevel, mipLevels), Destroyable {
+class VulkanGpuTextureView(private val device: VulkanDevice, texture: VulkanGpuTexture, baseMipLevel: Int, mipLevels: Int) : GlTextureView(texture, baseMipLevel, mipLevels), Destroyable {
     private val vkImageView: Long
     private var closed = false
 
@@ -21,7 +21,7 @@ class VulkanGpuTextureView(private val device: VulkanDevice, texture: VulkanGpuT
             val imageViewCreateInfo = VkImageViewCreateInfo.calloc(stack).`sType$Default`()
             imageViewCreateInfo.image(texture.vkImage())
             imageViewCreateInfo.viewType(if (isCubemap) 3 else 1)
-            imageViewCreateInfo.format(VulkanConst.toVk(texture.gpuFormat()))
+            imageViewCreateInfo.format(texture.vkFormat())
             val subresourceRange = imageViewCreateInfo.subresourceRange()
             subresourceRange.aspectMask(if (texture.format.hasColorAspect()) 1 else 2)
             subresourceRange.baseMipLevel(baseMipLevel)
@@ -35,8 +35,6 @@ class VulkanGpuTextureView(private val device: VulkanDevice, texture: VulkanGpuT
         } finally {
             stack.close()
         }
-
-        texture.addViews()
     }
 
     override fun destroy() {
@@ -47,7 +45,7 @@ class VulkanGpuTextureView(private val device: VulkanDevice, texture: VulkanGpuT
         if (!this.closed) {
             this.closed = true
             this.device.createCommandEncoder().queueForDestroy(this)
-            this.texture().removeViews()
+            super.close()
         }
     }
 

@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.polyfrost.lint.annotations.AllowInjector;
 
-// RawGl already keeps raw OpenGL calls from crashing; these skip whole routines that would only draw its warnings
+// Devices that raw OpenGL can't be translated on have RawGl, which makes the calls do nothing; these routines need more than that
 @Pseudo
 @Mixin(targets = {
         "fudge.notenoughcrashes.utils.GlUtil",
@@ -17,17 +17,17 @@ import org.polyfrost.lint.annotations.AllowInjector;
 }, remap = false)
 public class MixinVulkanModGl {
 
-    @AllowInjector.CancellableInject(reason = "Skips another mod's raw OpenGL code, which crashes on the Vulkan backend")
+    @AllowInjector.CancellableInject(reason = "Skips another mod's raw OpenGL code, which crashes where the backend can't translate it")
     @Inject(method = "resetState", at = @At("HEAD"), cancellable = true, require = 0)
     private static void polydium$skipGlReset(CallbackInfo ci) {
-        if (VulkanActive.active) ci.cancel();
+        if (VulkanActive.withoutOpenGl()) ci.cancel();
     }
 
-    @AllowInjector.CancellableInject(reason = "Skips another mod's raw OpenGL code, which crashes on the Vulkan backend")
+    @AllowInjector.CancellableInject(reason = "Skips another mod's raw OpenGL code, which crashes where the backend can't translate it")
     @Inject(method = "initVoxyClient", at = @At("HEAD"), cancellable = true, require = 0)
     private static void polydium$skipVoxy(CallbackInfo ci) {
-        if (!VulkanActive.active) return;
-        LoggerFactory.getLogger("polydium/vulkan").warn("Voxy only renders through OpenGL; disabled while the Vulkan backend is active");
+        if (!VulkanActive.withoutOpenGl()) return;
+        LoggerFactory.getLogger("polydium/vulkan").warn("Voxy renders through OpenGL, which this GPU can't run on the Vulkan backend; disabled");
         ci.cancel();
     }
 }

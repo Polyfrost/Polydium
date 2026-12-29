@@ -45,7 +45,8 @@ polyfrost {
     api()
     lint {
         // runs from the mixin config plugin before Mixin is set up, or transforms the classes Mixin applies to
-        javaPackages("org.polyfrost.polydium.early")
+        // the OpenGL translation layer is close to Polydium-Legacy's, which is Java as well, so that fixes apply to both
+        javaPackages("org.polyfrost.polydium.early", "org.polyfrost.polydium.gl")
     }
     modJson {
         // patches Essential, so its mixins only apply when that is installed
@@ -86,13 +87,14 @@ if (sc.current.parsed < "26.3") {
 
 val vulkanBackport = sc.current.parsed >= "1.21.11" && sc.current.parsed < "26.2"
 if (sc.current.parsed < "1.21.11") sourceSets.test { kotlin.exclude("**/RawGlTest.kt", "**/ReservedWordRetryTest.kt") }
-if (!vulkanBackport) sourceSets.test { kotlin.exclude("**/GlslRelaxerTest.kt", "**/IrisMixinTweaksTest.kt", "**/VulkanBlendOpTest.kt", "**/GlslDepthRemapTest.kt", "**/SpirvReflectionTest.kt") }
+if (!vulkanBackport) sourceSets.test { kotlin.exclude("**/GlslRelaxerTest.kt", "**/GlslTest.kt", "**/GlRedirectTest.kt", "**/IrisMixinTweaksTest.kt", "**/VulkanBlendOpTest.kt", "**/GlslDepthRemapTest.kt", "**/SpirvReflectionTest.kt") }
 if (!vulkanBackport) {
     sourceSets.main {
         kotlin.exclude("org/polyfrost/polydium/vulkan/**/*.kt")
         // the 26.2 Iris port needs IrisVulkanGate, the only Java class left there
         if (sc.current.version != "26.2") java.exclude("org/polyfrost/polydium/vulkan/**")
         java.exclude(
+            "org/polyfrost/polydium/gl/**",
             "org/polyfrost/polydium/mixin/client/perf/vulkan/backport/**",
             "org/polyfrost/polydium/mixin/client/perf/sodium/vulkan/**",
             "org/polyfrost/polydium/mixin/late/**",
@@ -120,18 +122,27 @@ if (sc.current.parsed < "26.2") sourceSets.main { resources.exclude("assets/poly
 
 if (sc.current.parsed < "26.1") sourceSets.main { resources.exclude("assets/polydium/shaders/core/melinoe_*", "assets/polydium/shaders/include/melinoe_*") }
 
+val lwjglPlatforms = listOf("windows", "windows-arm64", "linux", "macos", "macos-arm64")
 if (vulkanBackport) {
     val lwjgl = polyfrost.prop("deps.lwjgl")
-    val moltenVk = configurations.detachedConfiguration(
+    // natives that are newer than the game's LWJGL, without the bindings and the core that a dependency would bring along
+    val newerNatives = configurations.detachedConfiguration(
         *listOf("macos", "macos-arm64").map {
             dependencies.create("org.lwjgl:lwjgl-vulkan:${dep("moltenvk") ?: lwjgl}:natives-$it")
         }.toTypedArray(),
+        // OpenGL shaders of mods need an option that the shaderc of LWJGL 3.3.3 doesn't have
+        *dep("natives_shaderc")?.let { version ->
+            lwjglPlatforms.map { dependencies.create("org.lwjgl:lwjgl-shaderc:$version:natives-$it") }.toTypedArray()
+        }.orEmpty(),
     )
-    val moltenVkResources = tasks.register<Sync>("moltenVkResources") {
-        from({ moltenVk.map { zipTree(it) } }) { include("macos/**", "META-INF/macos/**") }
-        into(layout.buildDirectory.dir("generated/moltenvk"))
+    newerNatives.isTransitive = false
+    val newerNativesResources = tasks.register<Sync>("newerNativesResources") {
+        from({ newerNatives.map { zipTree(it) } }) {
+            for (os in listOf("linux", "macos", "windows")) include("$os/**", "META-INF/$os/**")
+        }
+        into(layout.buildDirectory.dir("generated/natives"))
     }
-    sourceSets.main { resources.srcDir(moltenVkResources) }
+    sourceSets.main { resources.srcDir(newerNativesResources) }
 }
 
 dependencies {
@@ -163,11 +174,10 @@ dependencies {
 
     if (vulkanBackport) {
         val lwjgl = polyfrost.prop("deps.lwjgl")
-        val platforms = listOf("windows", "windows-arm64", "linux", "macos", "macos-arm64")
         include(implementation("org.lwjgl:lwjgl-vulkan:$lwjgl")!!)
         for (module in listOf("vma", "shaderc", "spvc")) {
             include(implementation("org.lwjgl:lwjgl-$module:$lwjgl")!!)
-            for (os in platforms) include(runtimeOnly("org.lwjgl:lwjgl-$module:$lwjgl:natives-$os")!!)
+            if (dep("natives_$module") == null) for (os in lwjglPlatforms) include(runtimeOnly("org.lwjgl:lwjgl-$module:$lwjgl:natives-$os")!!)
         }
     }
 }

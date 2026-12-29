@@ -30,6 +30,7 @@ import org.polyfrost.polydium.vulkan.VulkanRendering
 import org.polyfrost.polydium.vulkan.checkpoints.CheckpointExtension
 import org.polyfrost.polydium.vulkan.compat.RenderArea
 import org.polyfrost.polydium.vulkan.compat.RenderPassDescriptor
+import org.polyfrost.polydium.vulkan.vulkan
 *///?}
 import it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap
 import org.joml.Vector4f
@@ -122,6 +123,12 @@ class VulkanDeferral(private val host: Host) {
 
         fun `polydium$general`(texture: GpuTexture) {
         }
+
+        fun `polydium$use`(texture: GpuTexture) {
+        }
+
+        fun `polydium$rememberOpenPass`(descriptor: RenderPassDescriptor) {
+        }
     }
 
     init {
@@ -148,6 +155,12 @@ class VulkanDeferral(private val host: Host) {
         }
     }
 
+    /** Finishes what was put off for a texture that raw commands are about to use. */
+    fun use(texture: GpuTexture) {
+        this.touched(texture)
+        this.toGeneral(texture, false)
+    }
+
     fun flushBeforeEnd() {
         this.endSuspendedPass()
         this.flushClears()
@@ -166,6 +179,14 @@ class VulkanDeferral(private val host: Host) {
         }
         this.clearDepthTexture = depthTexture
         this.clearDepth = clearDepth
+        this.finishClearOf(depthTexture)
+    }
+
+    /**
+     * Raw OpenGL can use textures that it made at any time.
+     */
+    private fun finishClearOf(texture: GpuTexture) {
+        if (texture !is VulkanGpuTexture) this.flushClears()
     }
 
     fun deferColorClear(colorTexture: GpuTexture, clearColor: Vector4fc) {
@@ -178,6 +199,7 @@ class VulkanDeferral(private val host: Host) {
         }
         this.clearColorTexture = colorTexture
         this.clearColor = Vector4f(clearColor)
+        this.finishClearOf(colorTexture)
     }
 
     fun deferPairedDepthClear(depthTexture: GpuTexture, clearDepth: Double) {
@@ -188,6 +210,7 @@ class VulkanDeferral(private val host: Host) {
         }
         this.clearDepthTexture = depthTexture
         this.clearDepth = clearDepth
+        this.finishClearOf(depthTexture)
     }
 
     fun clearOnLoad(descriptor: RenderPassDescriptor): RenderPassDescriptor {
@@ -317,6 +340,9 @@ class VulkanDeferral(private val host: Host) {
         val pass = VulkanRenderPass(device, this.host.uncheckedCast<VulkanCommandEncoder>(), commandBuffer, checkpointStorage, area(descriptor), outputWidth(descriptor), outputHeight(descriptor), descriptor.label())
         //?} else {
         /*val pass = VulkanRenderPass(device, this.host.uncheckedCast<VulkanCommandEncoder>(), commandBuffer, checkpointStorage, area(descriptor), outputWidth(descriptor), outputHeight(descriptor), descriptor.depthAttachment() != null, descriptor.label())
+        //? if < 26.2 {
+        /^pass.begun(descriptor)
+        ^///?}
         *///?}
         this.host.`polydium$setCurrentRenderPass`(pass)
         if (GpuProfileFlag.ENABLED && GpuProfiler.recording) {
@@ -374,6 +400,10 @@ class VulkanDeferral(private val host: Host) {
     fun sampled(view: GpuTextureView) {
         val descriptor = this.openDescriptor
         if (descriptor == null) {
+            //? if < 26.2 {
+            /*// nothing is being rendered while raw OpenGL calls interrupt a pass
+            if (this.host.`polydium$currentRenderPass`()?.interrupted == true) this.use(view.texture())
+            *///?}
             return
         }
         val texture = view.texture()
@@ -596,7 +626,12 @@ class VulkanDeferral(private val host: Host) {
     }
 
     private fun loadAttachment(info: VkRenderingAttachmentInfo, view: GpuTextureView): VkRenderingAttachmentInfo {
-        return info.imageView(view.uncheckedCast<VulkanGpuTextureView>().vkImageView())
+        //? if >= 26.2 {
+        val vulkan = view.uncheckedCast<VulkanGpuTextureView>()
+        //?} else {
+        /^val vulkan = view.vulkan()
+        ^///?}
+        return info.imageView(vulkan.vkImageView())
             .imageLayout(this.layouts.getInt(view.texture()))
             .loadOp(VK10.VK_ATTACHMENT_LOAD_OP_LOAD)
             .storeOp(VK10.VK_ATTACHMENT_STORE_OP_STORE)
@@ -652,6 +687,8 @@ class VulkanDeferral(private val host: Host) {
 
     private fun attach(barriers: VkImageMemoryBarrier2.Buffer, info: VkRenderingAttachmentInfo, view: GpuTextureView, area: RenderArea, layout: Int) {
         val texture = view.texture()
+        // raw OpenGL uses textures of its own in the general layout only
+        if (texture !is VulkanGpuTexture) return
         if (this.layouts.getInt(texture) == VK10.VK_IMAGE_LAYOUT_GENERAL) {
             if (this.layouts.containsKey(texture) || info.loadOp() != VK10.VK_ATTACHMENT_LOAD_OP_CLEAR || texture.depthOrLayers != 1 || !coversTexture(view, texture, area) || hasStencil(texture)) {
                 return
