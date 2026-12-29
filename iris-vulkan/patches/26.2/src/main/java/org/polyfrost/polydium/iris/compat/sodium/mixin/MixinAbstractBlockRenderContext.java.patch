@@ -1,0 +1,24 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/MixinAbstractBlockRenderContext.java b/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/MixinAbstractBlockRenderContext.java
+--- a/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/MixinAbstractBlockRenderContext.java
++++ b/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/MixinAbstractBlockRenderContext.java
+@@ -1,5 +1,6 @@
+ package org.polyfrost.polydium.iris.compat.sodium.mixin;
+ 
++import it.unimi.dsi.fastutil.objects.Object2IntMap;
+ import com.llamalad7.mixinextras.sugar.Local;
+ import net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.BlockRenderer;
+ import net.caffeinemc.mods.sodium.client.render.model.AbstractBlockRenderContext;
+@@ -40,10 +41,11 @@ public class MixinAbstractBlockRenderContext {
+ 	@Inject(method = "bufferDefaultModel", at = @At(value = "INVOKE", target = "Lnet/caffeinemc/mods/sodium/client/services/PlatformModelAccess;getQuads(Lnet/minecraft/client/renderer/block/BlockAndTintGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/client/renderer/block/dispatch/BlockStateModelPart;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/Direction;Lnet/minecraft/util/RandomSource;)Ljava/util/List;"))
+ 	private void checkDirectionNeo(BlockStateModelPart part, Predicate<Direction> cullTest, Consumer<MutableQuadViewImpl> emitter,
+ 		CallbackInfo ci, @Local Direction cullFace) {
+-		if ((Object) this instanceof BlockRenderer r && WorldRenderingSettings.INSTANCE.getBlockStateIds() != null && cullFace != null) {
++		Object2IntMap<BlockState> blockStateIds = WorldRenderingSettings.INSTANCE.getBlockStateIds();
++		if ((Object) this instanceof BlockRenderer r && blockStateIds != null && cullFace != null) {
+ 			BlockState override = IrisModSupport.INSTANCE.getModelPartState(part);
+ 			if (override != null) {
+-				((VertexEncoderInterface) r).overrideBlock(WorldRenderingSettings.INSTANCE.getBlockStateIds().getInt(override));
++				((VertexEncoderInterface) r).overrideBlock(blockStateIds.getInt(override));
+ 			}
+ 		}
+ 	}

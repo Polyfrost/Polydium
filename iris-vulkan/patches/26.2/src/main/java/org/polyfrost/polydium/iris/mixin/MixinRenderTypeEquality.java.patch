@@ -1,0 +1,23 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinRenderTypeEquality.java b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinRenderTypeEquality.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinRenderTypeEquality.java
+@@ -0,0 +1,18 @@
++package org.polyfrost.polydium.iris.mixin;
++
++import com.llamalad7.mixinextras.injector.ModifyReturnValue;
++import org.polyfrost.polydium.iris.layer.WrappedPreparedRenderType;
++import net.minecraft.client.renderer.rendertype.PreparedRenderType;
++import org.spongepowered.asm.mixin.Mixin;
++import org.spongepowered.asm.mixin.injection.At;
++
++import java.util.Objects;
++
++// Polydium looks up draws with its own comparison instead of PreparedRenderType.equals
++@Mixin(targets = "org.polyfrost.polydium.client.perf.RenderTypeEquality", remap = false)
++public class MixinRenderTypeEquality {
++	@ModifyReturnValue(method = "same", at = @At("RETURN"))
++	private static boolean iris$compareWrappers(boolean original, PreparedRenderType a, PreparedRenderType b) {
++		return original && Objects.equals(((WrappedPreparedRenderType) (Object) a).getRenderWrapper(), ((WrappedPreparedRenderType) (Object) b).getRenderWrapper());
++	}
++}

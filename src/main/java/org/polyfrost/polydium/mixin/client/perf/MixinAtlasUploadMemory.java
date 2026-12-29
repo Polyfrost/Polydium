@@ -9,6 +9,7 @@ import java.util.List;
 //import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import org.polyfrost.lint.annotations.AllowInjector;
 import org.polyfrost.polydium.client.perf.AtlasUploadMemory;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -63,6 +64,7 @@ public abstract class MixinAtlasUploadMemory {
         AtlasUploadMemory.retire();
     }
 
+    @AllowInjector.OriginalCall(reason = "Calls the upload once per sprite batch so each batch's scratch memory can be retired")
     @WrapMethod(method = "uploadInitialContents")
     private void polydium$uploadInBatches(Operation<Void> original) {
         if (!AtlasUploadMemory.enabled()) {

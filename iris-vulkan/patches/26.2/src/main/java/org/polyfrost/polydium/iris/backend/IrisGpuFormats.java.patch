@@ -1,0 +1,11 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/backend/IrisGpuFormats.java b/src/main/java/org/polyfrost/polydium/iris/backend/IrisGpuFormats.java
+--- a/src/main/java/org/polyfrost/polydium/iris/backend/IrisGpuFormats.java
++++ b/src/main/java/org/polyfrost/polydium/iris/backend/IrisGpuFormats.java
+@@ -1,6 +1,6 @@
+ package org.polyfrost.polydium.iris.backend;
+ 
+-import com.mojang.renderpearl.api.GpuFormat;
++import com.mojang.blaze3d.GpuFormat;
+ 
+ public class IrisGpuFormats {
+ 	// NeoForge is garbage and I'm not actually allowed to add this to the source as of 26.3.

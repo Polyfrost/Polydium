@@ -1,0 +1,12 @@
+diff --git a/src/main/resources/polydium-iris.fabric.json b/src/main/resources/polydium-iris.fabric.json
+--- a/src/main/resources/polydium-iris.fabric.json
++++ b/src/main/resources/polydium-iris.fabric.json
+@@ -5,8 +5,6 @@
+   "refmap": "polydium-iris-fabric.refmap.json",
+   "compatibilityLevel": "JAVA_8",
+   "client": [
+-    "MixinExtendedBlockModelFeatureRenderer",
+-    "MixinExtendedBlockModelSubmit",
+     "MixinFluidRendererImpl",
+     "MixinRenderTypes"
+   ],

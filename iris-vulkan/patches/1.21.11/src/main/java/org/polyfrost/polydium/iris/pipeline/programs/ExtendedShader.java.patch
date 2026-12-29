@@ -1,0 +1,35 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/programs/ExtendedShader.java b/src/main/java/org/polyfrost/polydium/iris/pipeline/programs/ExtendedShader.java
+--- a/src/main/java/org/polyfrost/polydium/iris/pipeline/programs/ExtendedShader.java
++++ b/src/main/java/org/polyfrost/polydium/iris/pipeline/programs/ExtendedShader.java
+@@ -37,6 +37,7 @@ import org.polyfrost.polydium.iris.uniforms.CommonUniforms;
+ import org.polyfrost.polydium.iris.uniforms.buffer.DrawUniforms;
+ import org.polyfrost.polydium.iris.vertices.IrisVertexFormats;
+ import org.lwjgl.system.MemoryStack;
++import org.polyfrost.polydium.vulkan.VulkanRenderPipeline;
+ import org.polyfrost.polydium.vulkan.compat.GpuFormat;
+ 
+ import java.nio.ByteBuffer;
+@@ -265,10 +266,10 @@ public class ExtendedShader implements AutoCloseable {
+ 			var depth = this.parent.getWorldTargets().getFramebuffer(phase, this.name).getDepthView();
+ 			GpuFormat depthFormat = depth == null ? null : IrisGpuFormats.of(depth.texture());
+ 			variant.pipelines.computeIfAbsent(new PipelineKey(pipeline, formats, depthFormat),
+-				_ -> this.prepare(variant, pipeline, formats, phase, depthFormat, true));
++				key -> this.prepare(variant, pipeline, formats, phase, depthFormat, true));
+ 			if (depthFormat != null && phase != WorldRenderTargets.Phase.SHADOW) {
+ 				variant.pipelines.computeIfAbsent(new PipelineKey(pipeline, formats, null),
+-					_ -> this.prepare(variant, pipeline, formats, phase, null, true));
++					key -> this.prepare(variant, pipeline, formats, phase, null, true));
+ 			}
+ 		});
+ 	}
+@@ -318,8 +319,8 @@ public class ExtendedShader implements AutoCloseable {
+ 
+ 		if (this.blendOverride != null) {
+ 			blend = this.blendOverride.blendMode();
+-		} else if (vanilla.getColorTargetState().blendFunction().isPresent()) {
+-			var function = vanilla.getColorTargetState().blendFunction().get();
++		} else if (VulkanRenderPipeline.colorState(vanilla).blendFunction().isPresent()) {
++			var function = VulkanRenderPipeline.colorState(vanilla).blendFunction().get();
+ 			blend = new BlendMode(GlConst.toGl(function.sourceColor()), GlConst.toGl(function.destColor()),
+ 				GlConst.toGl(function.sourceAlpha()), GlConst.toGl(function.destAlpha()));
+ 		}

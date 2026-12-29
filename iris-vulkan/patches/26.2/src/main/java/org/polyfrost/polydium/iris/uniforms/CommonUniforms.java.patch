@@ -1,0 +1,29 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/uniforms/CommonUniforms.java b/src/main/java/org/polyfrost/polydium/iris/uniforms/CommonUniforms.java
+--- a/src/main/java/org/polyfrost/polydium/iris/uniforms/CommonUniforms.java
++++ b/src/main/java/org/polyfrost/polydium/iris/uniforms/CommonUniforms.java
+@@ -19,6 +19,7 @@ import net.minecraft.client.player.LocalPlayer;
+ import net.minecraft.client.renderer.GameRenderer;
+ import net.minecraft.client.renderer.texture.TextureAtlas;
+ import net.minecraft.core.BlockPos;
++import net.minecraft.util.ARGB;
+ import net.minecraft.world.attribute.EnvironmentAttributes;
+ import net.minecraft.world.effect.MobEffectInstance;
+ import net.minecraft.world.effect.MobEffects;
+@@ -208,7 +209,7 @@ public class CommonUniforms {
+ 		var skyColor = client.gameRenderer.mainCamera().attributeProbe()
+ 			.getValue(EnvironmentAttributes.SKY_COLOR, CapturedRenderingState.INSTANCE.getTickDelta());
+ 
+-		return new Vector3d(skyColor.x(), skyColor.y(), skyColor.z());
++		return new Vector3d(ARGB.redFloat(skyColor), ARGB.greenFloat(skyColor), ARGB.blueFloat(skyColor));
+ 	}
+ 
+ 	static float getBlindness() {
+@@ -336,7 +337,7 @@ public class CommonUniforms {
+ 		// I'm not sure what the best way to deal with this is, but the current approach seems to be an acceptable one -
+ 		// after all, disabling the overlay results in the intended effect of it not really looking like you're
+ 		// underwater on most shaderpacks. For now, I will leave this as-is, but it is something to keep in mind.
+-		FogType submersionType = client.gameRenderer.mainCamera().getFogType();
++		FogType submersionType = client.gameRenderer.mainCamera().getFluidInCamera();
+ 		boolean isSpectator = client.player != null && client.player.isSpectator();
+ 		if (submersionType == FogType.WATER) {
+ 			return 1;

@@ -23,8 +23,9 @@ import java.util.List;
 
 @Mixin(BlockModelWrapper.class)
 public abstract class MixinOpaqueItemCutout {
+    @SuppressWarnings("deprecation") // still the API this Minecraft version offers for it
     @Unique
-    private static final RenderType POLYDIUM_CUTOUT = RenderTypes.entityCutout(TextureAtlas.LOCATION_ITEMS);
+    private static final RenderType polydium$CUTOUT = RenderTypes.entityCutout(TextureAtlas.LOCATION_ITEMS);
 
     @Shadow
     @Final
@@ -33,12 +34,13 @@ public abstract class MixinOpaqueItemCutout {
     @Unique
     private byte polydium$translucent;
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @ModifyArg(method = "update", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/item/ItemStackRenderState$LayerRenderState;setRenderType(Lnet/minecraft/client/renderer/rendertype/RenderType;)V"))
     private RenderType polydium$cutoutOpaqueItem(RenderType type, @Local ItemStackRenderState.LayerRenderState layer) {
         if (!PolydiumToggles.opaqueItemCutout || type != Sheets.translucentItemSheet()) {
             return type;
         }
-        for (int tint : ((ItemTintLayerAccessor) layer).polydium$tintLayers()) {
+        for (int tint : layer.tintLayers) {
             if (ARGB.alpha(tint) != 255) {
                 return type;
             }
@@ -54,7 +56,7 @@ public abstract class MixinOpaqueItemCutout {
             }
             this.polydium$translucent = state;
         }
-        return state > 0 ? type : POLYDIUM_CUTOUT;
+        return state > 0 ? type : polydium$CUTOUT;
     }
 }
 *///?}

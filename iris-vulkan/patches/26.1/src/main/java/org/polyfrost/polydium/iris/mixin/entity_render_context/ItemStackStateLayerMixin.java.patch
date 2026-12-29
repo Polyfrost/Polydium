@@ -1,0 +1,11 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_context/ItemStackStateLayerMixin.java b/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_context/ItemStackStateLayerMixin.java
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_context/ItemStackStateLayerMixin.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/entity_render_context/ItemStackStateLayerMixin.java
+@@ -7,6 +7,7 @@ import org.polyfrost.polydium.iris.mixinterface.ItemContextState;
+ import org.polyfrost.polydium.iris.shaderpack.materialmap.NamespacedId;
+ import org.polyfrost.polydium.iris.shaderpack.materialmap.WorldRenderingSettings;
+ import org.polyfrost.polydium.iris.uniforms.CapturedRenderingState;
++import net.minecraft.client.renderer.MultiBufferSource;
+ import net.minecraft.client.renderer.SubmitNodeCollector;
+ import net.minecraft.client.renderer.item.ItemStackRenderState;
+ import net.minecraft.core.registries.BuiltInRegistries;

@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan;
 
+import org.polyfrost.lint.annotations.AllowInjector;
+
 //? if >= 26.2 {
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -14,6 +16,7 @@ import it.unimi.dsi.fastutil.objects.ReferenceArrayList;
 import com.mojang.blaze3d.vulkan.VulkanGpuSampler;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.backend.vulkan.VulkanGpuTextureView;
+import org.polyfrost.polydium.client.perf.VulkanLayoutSlots;
 import org.spongepowered.asm.mixin.injection.Coerce;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -29,6 +32,8 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
+@SuppressWarnings({"ReferenceEquality", "NonApiType"}) // identity comparison on purpose
+@AllowInjector.DuckInterface(reason = "Mixin can stand down at runtime; callers check instanceof, which injection makes always true")
 @Mixin(VulkanRenderPass.class)
 public abstract class MixinVulkanDescriptorPushSkip implements VulkanPassPool.Releasable {
     @Shadow
@@ -74,9 +79,11 @@ public abstract class MixinVulkanDescriptorPushSkip implements VulkanPassPool.Re
     @Final
     protected HashMap<String, Object> textures;
 
+    @SuppressWarnings("NullAway.Init") // polydium$pollSlots sets it when the pass is created
     @Unique
     private Object[] polydium$uniformSlots;
 
+    @SuppressWarnings("NullAway.Init") // polydium$pollSlots sets it when the pass is created
     @Unique
     private Object[] polydium$textureSlots;
 
@@ -153,15 +160,15 @@ public abstract class MixinVulkanDescriptorPushSkip implements VulkanPassPool.Re
     *///?}
 
     @WrapWithCondition(
-        method = {
-            "drawIndexed(IIIII)V",
-            "multiDrawIndexed(Ljava/nio/IntBuffer;III)V",
-            "drawIndexedIndirect(Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;I)V",
-            "draw(IIII)V",
-            "multiDraw(Ljava/nio/IntBuffer;III)V",
-            "drawIndirect(Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;I)V"
-        },
-        at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/vulkan/VulkanRenderPass;pushDescriptors()V")
+            method = {
+                    "drawIndexed(IIIII)V",
+                    "multiDrawIndexed(Ljava/nio/IntBuffer;III)V",
+                    "drawIndexedIndirect(Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;I)V",
+                    "draw(IIII)V",
+                    "multiDraw(Ljava/nio/IntBuffer;III)V",
+                    "drawIndirect(Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;I)V"
+            },
+            at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/vulkan/VulkanRenderPass;pushDescriptors()V")
     )
     private boolean polydium$pushChangedDescriptors(VulkanRenderPass pass) {
         if (!this.anyDescriptorDirty) {
@@ -174,7 +181,7 @@ public abstract class MixinVulkanDescriptorPushSkip implements VulkanPassPool.Re
             //?} else {
             /*VulkanBindGroupLayout layout = pipeline.layout();
             boolean changed = VulkanDynamicState.changesDescriptors(this.commandBuffer.address(), pipeline.pipelineLayout(), layout.entries(),
-                ((VulkanDynamicState.LayoutSlots) (Object) layout).polydium$slots(), this.polydium$textureSlots, this.polydium$uniformSlots);
+                ((VulkanLayoutSlots) (Object) layout).polydium$slots(), this.polydium$textureSlots, this.polydium$uniformSlots);
             *///?}
             if (changed) {
                 return true;

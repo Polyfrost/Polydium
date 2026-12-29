@@ -1,0 +1,20 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/vulkan/IrisVKProtection.java b/src/main/java/org/polyfrost/polydium/iris/vulkan/IrisVKProtection.java
+--- a/src/main/java/org/polyfrost/polydium/iris/vulkan/IrisVKProtection.java
++++ b/src/main/java/org/polyfrost/polydium/iris/vulkan/IrisVKProtection.java
+@@ -32,11 +32,13 @@ public class IrisVKProtection {
+ 			boolean useOpenGl = MessageBox.errorWithContinue("Iris has detected multiple crashes caused by your GPU on Vulkan. Would you like to switch to OpenGL, to attempt to solve this? The game will close, start it again afterwards.");
+ 			weAreSafeNow();
+ 			if (!useOpenGl) return;
+-			var lines = Files.readAllLines(gameFile("options.txt"));
+-			lines.replaceAll(line -> line.startsWith("preferredGraphicsBackend:") ? "preferredGraphicsBackend:\"opengl\"" : line);
+-			Files.write(gameFile("options.txt"), lines);
+ 			EarlyVulkan.playerPickedGraphicsApi();
+ 			EarlyVulkan.setGraphicsApi("opengl");
++			if (Files.exists(gameFile("options.txt"))) {
++				var lines = Files.readAllLines(gameFile("options.txt"));
++				lines.replaceAll(line -> line.startsWith("preferredGraphicsBackend:") ? "preferredGraphicsBackend:\"opengl\"" : line);
++				Files.write(gameFile("options.txt"), lines);
++			}
+ 		} catch (IOException e) {
+ 			Iris.logger.warn("Couldn't offer OpenGL after repeated Vulkan crashes", e);
+ 			return;

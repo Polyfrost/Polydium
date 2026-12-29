@@ -1,0 +1,14 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/vertices/sodium/ModelToEntityVertexSerializer.java b/src/main/java/org/polyfrost/polydium/iris/vertices/sodium/ModelToEntityVertexSerializer.java
+--- a/src/main/java/org/polyfrost/polydium/iris/vertices/sodium/ModelToEntityVertexSerializer.java
++++ b/src/main/java/org/polyfrost/polydium/iris/vertices/sodium/ModelToEntityVertexSerializer.java
+@@ -13,8 +13,8 @@ import java.nio.ByteOrder;
+ public class ModelToEntityVertexSerializer implements VertexSerializer {
+ 
+ 	private static final boolean LITTLE_ENDIAN = ByteOrder.nativeOrder() == ByteOrder.LITTLE_ENDIAN;
+-	private static final int MIDCOORD = IrisVertexFormats.ENTITY.getElement("mc_midTexCoord").offset();
+-	private static final int TANGENT = IrisVertexFormats.ENTITY.getElement("at_tangent").offset();
++	private static final int MIDCOORD = IrisVertexFormats.ENTITY.getOffset(IrisVertexFormats.MID_TEXTURE_ELEMENT);
++	private static final int TANGENT = IrisVertexFormats.ENTITY.getOffset(IrisVertexFormats.TANGENT_ELEMENT);
+ 
+ 	private static final int SRC_STRIDE = EntityVertex.STRIDE;
+ 	private static final int DST_STRIDE = IrisVertexFormats.ENTITY.getVertexSize();

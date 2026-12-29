@@ -1,0 +1,29 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowCompositeRenderer.java b/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowCompositeRenderer.java
+--- a/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowCompositeRenderer.java
++++ b/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowCompositeRenderer.java
+@@ -2,14 +2,15 @@ package org.polyfrost.polydium.iris.shadows;
+ 
+ import com.google.common.collect.ImmutableList;
+ import com.google.common.collect.ImmutableSet;
++import com.mojang.blaze3d.systems.RenderSystem;
+ import it.unimi.dsi.fastutil.ints.Int2BooleanMap;
+ import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+ import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
+ import org.polyfrost.polydium.iris.features.FeatureFlags;
+-import org.polyfrost.polydium.iris.gl.IrisLimits;
+ import org.polyfrost.polydium.iris.gl.IrisRenderSystem;
+ import org.polyfrost.polydium.iris.gl.blending.BlendMode;
+ import org.polyfrost.polydium.iris.gl.blending.BlendModeOverride;
++import org.polyfrost.polydium.iris.gl.blending.BlendModeStorage;
+ import org.polyfrost.polydium.iris.gl.buffer.ShaderStorageBufferHolder;
+ import org.polyfrost.polydium.iris.gl.framebuffer.ViewportData;
+ import org.polyfrost.polydium.iris.gl.texture.TextureAccess;
+@@ -117,7 +118,7 @@ public class ShadowCompositeRenderer {
+ 			}
+ 
+ 			var attachments = new ColorAttachmentPlan.Builder().program(source.getName(), drawBuffers, writesAlt)
+-				.build(IrisLimits.maxColorAttachments());
++				.build(RenderSystem.getDevice().getDeviceInfo().limits().maxColorAttachments());
+ 			RenderFramebuffer framebuffer = renderTargets.createMergedFramebuffer(attachments);
+ 			pass.program = this.createProgram(source, flipped, flippedAtLeastOnceSnapshot, renderTargets,
+ 				attachments.program(source.getName()), drawBuffers);

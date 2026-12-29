@@ -1,0 +1,12 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinClientPacketListener.java b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinClientPacketListener.java
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinClientPacketListener.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinClientPacketListener.java
+@@ -31,7 +31,7 @@ public class MixinClientPacketListener {
+ 					.withHoverEvent(new HoverEvent.ShowText(Component.translatable("chat.copy.click")))))));
+ 
+ 		if (Iris.loadedIncompatiblePack()) {
+-			Minecraft.getInstance().gui.hud.setTimes(10, 70, 140);
++			Minecraft.getInstance().gui.setTimes(10, 70, 140);
+ 			Iris.logger.warn("Incompatible pack for DH!");
+ 			Minecraft.getInstance().player.sendSystemMessage(
+ 				Component.literal("This pack doesn't have DH support.").withStyle(ChatFormatting.BOLD, ChatFormatting.RED));

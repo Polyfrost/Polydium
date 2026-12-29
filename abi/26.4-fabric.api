@@ -1,0 +1,29 @@
+public final class org/polyfrost/polydium/api/PolydiumFramerate {
+	public static final field INSTANCE Lorg/polyfrost/polydium/api/PolydiumFramerate;
+	public static final fun unlimitedCutoff ()I
+}
+
+public final class org/polyfrost/polydium/api/PolydiumText {
+	public static final field INSTANCE Lorg/polyfrost/polydium/api/PolydiumText;
+	public static final fun generation ()I
+}
+
+public abstract interface class org/polyfrost/polydium/api/PolydiumVulkanHooks {
+	public static final field Companion Lorg/polyfrost/polydium/api/PolydiumVulkanHooks$Companion;
+	public static final field ENTRYPOINT Ljava/lang/String;
+	public fun afterCreateSwapchain (Lorg/lwjgl/vulkan/VkDevice;JLorg/lwjgl/system/MemoryStack;)V
+	public fun afterPresent (Lorg/lwjgl/vulkan/VkQueue;Lorg/lwjgl/vulkan/VkPresentInfoKHR;ILorg/lwjgl/system/MemoryStack;)V
+	public fun allowPresentThread ()Z
+	public fun beforeCreateDevice (Lorg/lwjgl/vulkan/VkPhysicalDevice;Lorg/lwjgl/vulkan/VkDeviceCreateInfo;Lorg/lwjgl/system/MemoryStack;)V
+	public fun beforeCreateSwapchain (Lorg/lwjgl/vulkan/VkDevice;Lorg/lwjgl/vulkan/VkSwapchainCreateInfoKHR;Lorg/lwjgl/system/MemoryStack;)V
+	public fun beforeDestroySwapchain (Lorg/lwjgl/vulkan/VkDevice;J)V
+	public fun beforePresent (Lorg/lwjgl/vulkan/VkQueue;Lorg/lwjgl/vulkan/VkPresentInfoKHR;Lorg/lwjgl/system/MemoryStack;)V
+	public fun beforeQueueSubmit (Lorg/lwjgl/vulkan/VkQueue;Lorg/lwjgl/vulkan/VkSubmitInfo2$Buffer;Lorg/lwjgl/system/MemoryStack;)V
+	public fun frameHandedOff ()V
+	public fun presentingHandedOffFrame ()V
+}
+
+public final class org/polyfrost/polydium/api/PolydiumVulkanHooks$Companion {
+	public static final field ENTRYPOINT Ljava/lang/String;
+}
+

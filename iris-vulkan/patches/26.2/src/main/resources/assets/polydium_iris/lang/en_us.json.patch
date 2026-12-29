@@ -1,0 +1,11 @@
+diff --git a/src/main/resources/assets/polydium_iris/lang/en_us.json b/src/main/resources/assets/polydium_iris/lang/en_us.json
+--- a/src/main/resources/assets/polydium_iris/lang/en_us.json
++++ b/src/main/resources/assets/polydium_iris/lang/en_us.json
+@@ -42,6 +42,7 @@
+   "options.iris.shaderPackSelection.failedAdd": "Files were not valid Shader Packs",
+   "options.iris.shaderPackSelection.failedAddSingle": "\"%s\" is not a valid Shader Pack",
+   "options.iris.shaderPackSelection.copyError": "Could not add Shader Pack \"%s\"",
++  "options.iris.shaderPackSelection.noBackend": "Shaders can't run here. Pick OpenGL in Video Settings",
+   "options.iris.shaderPackSelection.copyErrorAlreadyExists": "\"%s\" is already in your Shader Packs folder!",
+   "options.iris.shaderPackOptions.tooManyFiles": "Cannot import multiple Shader Settings files!",
+   "options.iris.shaderPackOptions.failedImport": "Failed to import Shader Settings file \"%s\"",

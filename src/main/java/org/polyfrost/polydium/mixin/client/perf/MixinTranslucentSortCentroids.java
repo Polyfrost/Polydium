@@ -14,34 +14,36 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormatElement;
 import org.lwjgl.system.MemoryUtil;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.Unique;
 //? if >= 26.2 || < 1.21.10 {
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 //?} else {
 /*import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Cancellable;
 import com.llamalad7.mixinextras.sugar.Local;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 *///?}
 
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import org.polyfrost.lint.annotations.AllowInjector;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(MeshData.class)
 public abstract class MixinTranslucentSortCentroids {
     //? if >= 26.2 {
-    @WrapMethod(method = "decodeQuadCentroids")
-    private static void polydium$decodeFromMemory(ByteBuffer buffer, int vertexCount, VertexFormat format, CompactVectorArray centroids, int firstQuad, Operation<Void> original) {
+    @Inject(method = "decodeQuadCentroids", at = @At("HEAD"), cancellable = true)
+    private static void polydium$decodeFromMemory(ByteBuffer buffer, int vertexCount, VertexFormat format, CompactVectorArray centroids, int firstQuad, CallbackInfo ci) {
         VertexFormatElement position = format.getElement("Position");
-        if (position == null || !polydium$decode(buffer, vertexCount, format.getVertexSize(), position.offset(), centroids, firstQuad)) {
-            original.call(buffer, vertexCount, format, centroids, firstQuad);
+        if (position != null && polydium$decode(buffer, vertexCount, format.getVertexSize(), position.offset(), centroids, firstQuad)) {
+            ci.cancel();
         }
     }
     //?} else if >= 1.21.10 {
-    /*@ModifyExpressionValue(method = "unpackQuadCentroids", at = @At(value = "NEW", target = "(I)Lcom/mojang/blaze3d/vertex/CompactVectorArray;"))
-    private static CompactVectorArray polydium$decodeFromMemory(CompactVectorArray centroids, @Local(argsOnly = true) ByteBuffer buffer, @Local(argsOnly = true) int vertexCount, @Local(argsOnly = true) VertexFormat format,
+    /*@AllowInjector.CancellableInject(reason = "Fills and returns the array vanilla creates mid-method, so the rest of it must not run")
+    @ModifyExpressionValue(method = "unpackQuadCentroids", at = @At(value = "NEW", target = "(I)Lcom/mojang/blaze3d/vertex/CompactVectorArray;"))
+    private static CompactVectorArray polydium$decodeFromMemory(CompactVectorArray centroids, ByteBuffer buffer, int vertexCount, VertexFormat format,
                                                                  @Cancellable CallbackInfoReturnable<CompactVectorArray> cir) {
         if (format.getOffset(VertexFormatElement.POSITION) == 0 && format.getVertexSize() % 4 == 0
             && polydium$decode(buffer, vertexCount, format.getVertexSize(), 0L, centroids, 0)) {
@@ -51,33 +53,32 @@ public abstract class MixinTranslucentSortCentroids {
     }
     *///?} else {
     /*@Unique
-    private static final Int2ObjectOpenHashMap<Vector3f[]> POLYDIUM_CENTROIDS = new Int2ObjectOpenHashMap<>();
+    private static final Int2ObjectOpenHashMap<Vector3f[]> polydium$CENTROIDS = new Int2ObjectOpenHashMap<>();
 
-    @WrapMethod(method = "unpackQuadCentroids")
-    private static Vector3f[] polydium$decodeFromMemory(ByteBuffer buffer, int vertexCount, VertexFormat format, Operation<Vector3f[]> original) {
+    @Inject(method = "unpackQuadCentroids", at = @At("HEAD"), cancellable = true)
+    private static void polydium$decodeFromMemory(ByteBuffer buffer, int vertexCount, VertexFormat format, CallbackInfoReturnable<Vector3f[]> cir) {
         if (format.getOffset(VertexFormatElement.POSITION) == 0 && format.getVertexSize() % 4 == 0) {
             Vector3f[] centroids = polydium$centroids(vertexCount / 4);
             if (polydium$decode(buffer, vertexCount, format.getVertexSize(), 0L, centroids, 0)) {
-                return centroids;
+                cir.setReturnValue(centroids);
             }
         }
-        return original.call(buffer, vertexCount, format);
     }
 
     @Unique
     private static Vector3f[] polydium$centroids(int count) {
         boolean pooled = SortCentroidScope.discarded && RenderSystem.isOnRenderThread();
-        Vector3f[] centroids = pooled ? POLYDIUM_CENTROIDS.get(count) : null;
+        Vector3f[] centroids = pooled ? polydium$CENTROIDS.get(count) : null;
         if (centroids == null) {
             centroids = new Vector3f[Math.max(count, 0)];
             for (int i = 0; i < count; i++) {
                 centroids[i] = new Vector3f();
             }
             if (pooled) {
-                if (POLYDIUM_CENTROIDS.size() >= 256) {
-                    POLYDIUM_CENTROIDS.clear();
+                if (polydium$CENTROIDS.size() >= 256) {
+                    polydium$CENTROIDS.clear();
                 }
-                POLYDIUM_CENTROIDS.put(count, centroids);
+                polydium$CENTROIDS.put(count, centroids);
             }
         }
         return centroids;

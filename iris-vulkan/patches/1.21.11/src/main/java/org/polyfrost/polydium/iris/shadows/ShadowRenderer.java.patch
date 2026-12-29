@@ -1,0 +1,119 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowRenderer.java b/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowRenderer.java
+--- a/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowRenderer.java
++++ b/src/main/java/org/polyfrost/polydium/iris/shadows/ShadowRenderer.java
+@@ -15,7 +15,6 @@ import org.polyfrost.polydium.iris.gl.GLDebug;
+ import org.polyfrost.polydium.iris.gl.IrisRenderSystem;
+ import org.polyfrost.polydium.iris.gui.option.IrisVideoSettings;
+ import org.polyfrost.polydium.iris.mixin.LevelRendererAccessor;
+-import org.polyfrost.polydium.iris.mixinterface.ShadowRenderListAccess;
+ import org.polyfrost.polydium.iris.pipeline.IrisRenderingPipeline;
+ import org.polyfrost.polydium.iris.pipeline.WorldRenderingPhase;
+ import org.polyfrost.polydium.iris.shaderpack.programs.ProgramSource;
+@@ -39,8 +38,8 @@ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.gui.components.debug.DebugScreenDisplayer;
+ import net.minecraft.client.multiplayer.ClientLevel;
+ import net.minecraft.client.player.AbstractClientPlayer;
+-import net.minecraft.client.renderer.state.level.CameraRenderState;
+-import net.minecraft.client.renderer.state.level.LevelRenderState;
++import net.minecraft.client.renderer.state.CameraRenderState;
++import net.minecraft.client.renderer.state.LevelRenderState;
+ import net.minecraft.client.renderer.LevelRenderer;
+ import net.minecraft.client.renderer.MultiBufferSource;
+ import net.minecraft.client.renderer.OutlineBufferSource;
+@@ -76,13 +75,11 @@ import java.util.List;
+ import java.util.Objects;
+ 
+ public class ShadowRenderer {
+-	public static int RESOLUTION;
+ 	public static boolean ACTIVE = false;
+ 	public static List<BlockEntity> visibleBlockEntities;
+ 	public static int renderDistance;
+ 	public static Matrix4f MODELVIEW;
+ 	public static Matrix4f PROJECTION;
+-
+ 	public static Frustum FRUSTUM;
+ 	private final float halfPlaneLength;
+ 	private final float nearPlane, farPlane;
+@@ -173,7 +170,7 @@ public class ShadowRenderer {
+ 
+ 		levelRenderState = new LevelRenderState();
+ 		submitNodeStorage = new SubmitNodeStorage();
+-		featureRenderDispatcher = new FeatureRenderDispatcher(submitNodeStorage, Minecraft.getInstance().getModelManager(), buffers.bufferSource(), Minecraft.getInstance().getAtlasManager(), outlineBuffers, buffers.crumblingBufferSource(), Minecraft.getInstance().font, Minecraft.getInstance().gameRenderer.getGameRenderState());
++		featureRenderDispatcher = new FeatureRenderDispatcher(submitNodeStorage, Minecraft.getInstance().getBlockRenderer(), buffers.bufferSource(), Minecraft.getInstance().getAtlasManager(), outlineBuffers, buffers.crumblingBufferSource(), Minecraft.getInstance().font);
+ 	}
+ 
+ 	public static Matrix4f createShadowProjection(float halfPlaneLength, float nearPlane, float farPlane, Float fov) {
+@@ -331,14 +328,18 @@ public class ShadowRenderer {
+ 		}
+ 
+ 		GpuSampler theSampler = RenderSystem.getSamplerCache().getSampler(AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE, FilterMode.NEAREST, FilterMode.NEAREST, true);
+-		playerCamera.extractRenderState(levelRenderState.cameraRenderState, CapturedRenderingState.INSTANCE.getTickDelta());
++		levelRenderState.cameraRenderState.blockPos = renderState.blockPos;
++		levelRenderState.cameraRenderState.pos = renderState.pos;
++		levelRenderState.cameraRenderState.orientation = renderState.orientation;
++		levelRenderState.cameraRenderState.entityPos = renderState.entityPos;
++		levelRenderState.cameraRenderState.initialized = renderState.initialized;
++
+ 		Minecraft client = Minecraft.getInstance();
+ 
+ 		ProfilerFiller profiler = Profiler.get();
+ 
+ 		profiler.popPush("shadows");
+ 		ACTIVE = true;
+-		RESOLUTION = resolution;
+ 
+ 		renderDistance = (int) ((halfPlaneLength * renderDistanceMultiplier) / 16);
+ 
+@@ -358,14 +359,12 @@ public class ShadowRenderer {
+ 		// Create our camera
+ 		PoseStack modelView = createShadowModelView(this.sunPathRotation, this.intervalSize, nearPlane, farPlane);
+ 		MODELVIEW = new Matrix4f(modelView.last().pose());
+-		levelRenderState.cameraRenderState.viewRotationMatrix = MODELVIEW;
+ 
+ 		RenderSystem.getModelViewStack().pushMatrix();
+ 		RenderSystem.getModelViewStack().set(MODELVIEW);
+ 
+ 		// Set up our orthographic projection matrix and load it into RenderSystem
+ 		Matrix4f shadowProjection = createShadowProjection(this.halfPlaneLength, this.nearPlane, this.farPlane, this.fov);
+-		levelRenderState.cameraRenderState.projectionMatrix = shadowProjection;
+ 
+ 		IrisRenderSystem.setShadowProjection(shadowProjection);
+ 
+@@ -409,10 +408,7 @@ public class ShadowRenderer {
+ 		// TODO: Only schedule a terrain update if the sun / moon is moving, or the shadow map camera moved.
+ 		// We have to ensure that we don't regenerate clouds every frame, since that's what needsUpdate ends up doing.
+ 		// This took up to 10% of the frame time before we applied this fix! That's really bad!
+-		SodiumWorldRenderer sodiumWorldRenderer = ((LevelRendererExtension) levelRenderer).sodium$getWorldRenderer();
+-		if (sodiumWorldRenderer instanceof ShadowRenderListAccess shadowRenderListAccess) {
+-			shadowRenderListAccess.iris$beginShadowRenderListScope();
+-		}
++
+ 		// TODO IMS 24w35a determine clouds
+ 		((LevelRenderer) levelRenderer).needsUpdate();
+ 
+@@ -449,14 +445,6 @@ public class ShadowRenderer {
+ 			sections.renderGroup(ChunkSectionLayerGroup.OPAQUE, theSampler);
+ 			pipeline.setPhase(WorldRenderingPhase.NONE);
+ 		}
+-
+-		if (!ShadowRenderCallbacks.isEmpty()) {
+-			profiler.popPush("iris_shadow_callbacks");
+-			pipeline.setPhase(WorldRenderingPhase.TERRAIN_CUTOUT);
+-			ShadowRenderCallbacks.invoke(MODELVIEW, PROJECTION, cameraX, cameraY, cameraZ, CapturedRenderingState.INSTANCE.getTickDelta());
+-			pipeline.setPhase(WorldRenderingPhase.NONE);
+-		}
+-
+ 		pipeline.setPhase(WorldRenderingPhase.ENTITIES);
+ 
+ 		profiler.popPush("entities");
+@@ -557,10 +545,6 @@ public class ShadowRenderer {
+ 			((CullingDataCache) levelRenderer).restoreState();
+ 		}
+ 
+-		if (sodiumWorldRenderer instanceof ShadowRenderListAccess shadowRenderListAccess) {
+-			shadowRenderListAccess.iris$endShadowRenderListScope();
+-		}
+-
+ 		pipeline.removePhaseIfNeeded();
+ 
+ 		GLDebug.pushGroup(901, "shadowcomp");

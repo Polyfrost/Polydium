@@ -1,11 +1,14 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 26.2 {
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.client.renderer.rendertype.PreparedRenderType;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import org.joml.Matrix4f;
 import org.polyfrost.polydium.client.perf.OutlineScissor;
+import org.polyfrost.polydium.client.perf.OutlineScissorModelView;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -35,7 +38,7 @@ import net.minecraft.client.renderer.RenderType;
 @Mixin(RenderType.class)
 public abstract class MixinOutlineScissorRenderType {
     @Unique
-    private static Matrix4f polydium$outlineModelView;
+    private static @Nullable Matrix4f polydium$outlineModelView;
 
     @Shadow
     public abstract boolean isOutline();
@@ -54,7 +57,7 @@ public abstract class MixinOutlineScissorRenderType {
     @ModifyReturnValue(method = "prepare", at = @At("RETURN"))
     private PreparedRenderType polydium$attachOutlineModelView(PreparedRenderType prepared) {
         if (this.isOutline()) {
-            ((OutlineScissor.ModelView) (Object) prepared).polydium$setModelView(polydium$outlineModelView);
+            ((OutlineScissorModelView) (Object) prepared).polydium$setModelView(polydium$outlineModelView);
             polydium$outlineModelView = null;
         }
         return prepared;
@@ -69,6 +72,7 @@ public abstract class MixinOutlineScissorRenderType {
     @Shadow
     public abstract RenderPipeline pipeline();
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @Inject(method = "draw", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/VertexFormat;uploadImmediateVertexBuffer(Ljava/nio/ByteBuffer;)Lcom/mojang/renderpearl/api/buffers/GpuBuffer;"))
     private void polydium$measureOutline(MeshData mesh, CallbackInfo ci) {
         if (PolydiumToggles.outlineScissor && this.isOutline()) {
@@ -83,6 +87,7 @@ public abstract class MixinOutlineScissorRenderType {
     @Shadow
     public abstract boolean isOutline();
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @Inject(method = "draw", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/BufferUploader;drawWithShader(Lcom/mojang/blaze3d/vertex/MeshData;)V"))
     private void polydium$measureOutline(MeshData mesh, CallbackInfo ci) {
         if (PolydiumToggles.outlineScissor && this.isOutline()) {

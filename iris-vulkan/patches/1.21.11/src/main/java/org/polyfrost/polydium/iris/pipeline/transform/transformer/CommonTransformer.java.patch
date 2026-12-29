@@ -1,0 +1,32 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/transformer/CommonTransformer.java b/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/transformer/CommonTransformer.java
+--- a/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/transformer/CommonTransformer.java
++++ b/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/transformer/CommonTransformer.java
+@@ -1,6 +1,5 @@
+ package org.polyfrost.polydium.iris.pipeline.transform.transformer;
+ 
+-import com.mojang.blaze3d.systems.RenderSystem;
+ import io.github.douira.glsl_transformer.ast.node.Identifier;
+ import io.github.douira.glsl_transformer.ast.node.TranslationUnit;
+ import io.github.douira.glsl_transformer.ast.node.declaration.DeclarationMember;
+@@ -43,6 +42,7 @@ import org.polyfrost.polydium.iris.pipeline.transform.parameter.SodiumParameters
+ import org.polyfrost.polydium.iris.pipeline.transform.parameter.TextureStageParameters;
+ import org.polyfrost.polydium.iris.pipeline.transform.parameter.VanillaParameters;
+ import org.polyfrost.polydium.iris.shaderpack.texture.TextureStage;
++import org.polyfrost.polydium.vulkan.VulkanActive;
+ 
+ import java.util.ArrayList;
+ import java.util.List;
+@@ -100,11 +100,11 @@ public class CommonTransformer {
+ 	}
+ 
+ 	static void injectForwardZProjection(ASTParser t, TranslationUnit tree) {
+-		DepthTransformer.injectForwardZProjection(t, tree, RenderSystem.getDevice().isZZeroToOne());
++		DepthTransformer.injectForwardZProjection(t, tree, VulkanActive.zZeroToOne());
+ 	}
+ 
+ 	public static void transformDepthPosition(ASTParser t, Map<PatchShaderType, TranslationUnit> trees) {
+-		DepthTransformer.transformPosition(t, trees, RenderSystem.getDevice().isZZeroToOne());
++		DepthTransformer.transformPosition(t, trees, true);
+ 	}
+ 
+ 	public static boolean isShadowPass(Parameters parameters, String name) {

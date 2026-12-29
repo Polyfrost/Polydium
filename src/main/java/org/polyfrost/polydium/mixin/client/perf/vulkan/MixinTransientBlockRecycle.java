@@ -10,6 +10,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.polyfrost.lint.annotations.AllowInjector;
 
 @Mixin(TransientBlockAllocator.class)
 public abstract class MixinTransientBlockRecycle<T> {
@@ -22,6 +23,7 @@ public abstract class MixinTransientBlockRecycle<T> {
     @Final
     private ReferenceArrayList<T> freeBlocks;
 
+    @AllowInjector.CancellableInject(reason = "Recycles the blocks itself; letting vanilla's body run too would free them twice")
     @Inject(method = "lambda$rotate$1", at = @At("HEAD"), cancellable = true)
     private void polydium$recycleUsedBlocks(ReferenceArrayList<T> used, ReferenceArrayList<T> special, CallbackInfo ci) {
         for (T block : used) {

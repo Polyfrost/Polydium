@@ -3,7 +3,6 @@ package org.polyfrost.polydium.mixin.client.perf.vulkan;
 //? if >= 26.2 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.renderpearl.backend.vulkan.VulkanBackend;
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.util.vma.Vma;
@@ -14,6 +13,7 @@ import org.polyfrost.polydium.client.perf.VmaPolicy;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 //? if >= 26.3 {
+import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.renderpearl.api.device.GpuDevice;
 import com.mojang.renderpearl.backend.vulkan.init.FeatureSet;
 import java.util.Set;
@@ -56,7 +56,7 @@ public abstract class MixinVmaAllocatorPolicy {
     *///?}
 
     @WrapOperation(method = "createVma", at = @At(value = "INVOKE", target = "Lorg/lwjgl/util/vma/Vma;vmaCreateAllocator(Lorg/lwjgl/util/vma/VmaAllocatorCreateInfo;Lorg/lwjgl/PointerBuffer;)I"))
-    private static int polydium$smallerBlocks(VmaAllocatorCreateInfo createInfo, PointerBuffer allocator, Operation<Integer> original, @Local(argsOnly = true) VkDevice device) {
+    private static int polydium$smallerBlocks(VmaAllocatorCreateInfo createInfo, PointerBuffer allocator, Operation<Integer> original, VkDevice device) {
         createInfo.preferredLargeHeapBlockSize(VmaPolicy.BLOCK_BYTES);
         if (device.getCapabilities().VK_EXT_memory_budget) {
             createInfo.flags(createInfo.flags() | Vma.VMA_ALLOCATOR_CREATE_EXT_MEMORY_BUDGET_BIT);

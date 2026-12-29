@@ -1,0 +1,44 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/shaderpack/materialmap/WorldRenderingSettings.java b/src/main/java/org/polyfrost/polydium/iris/shaderpack/materialmap/WorldRenderingSettings.java
+--- a/src/main/java/org/polyfrost/polydium/iris/shaderpack/materialmap/WorldRenderingSettings.java
++++ b/src/main/java/org/polyfrost/polydium/iris/shaderpack/materialmap/WorldRenderingSettings.java
+@@ -9,6 +9,7 @@ import net.minecraft.world.level.block.state.BlockState;
+ import org.jetbrains.annotations.Nullable;
+ 
+ import java.util.Map;
++import java.util.Objects;
+ 
+ public class WorldRenderingSettings {
+ 	public static final WorldRenderingSettings INSTANCE = new WorldRenderingSettings();
+@@ -53,8 +54,8 @@ public class WorldRenderingSettings {
+ 		return blockStateIds;
+ 	}
+ 
+-	public void setBlockStateIds(Object2IntMap<BlockState> blockStateIds) {
+-		if (this.blockStateIds != null && this.blockStateIds.equals(blockStateIds)) {
++	public void setBlockStateIds(@Nullable Object2IntMap<BlockState> blockStateIds) {
++		if (Objects.equals(this.blockStateIds, blockStateIds)) {
+ 			return;
+ 		}
+ 
+@@ -80,10 +81,10 @@ public class WorldRenderingSettings {
+ 		return entityIds;
+ 	}
+ 
+-	public void setEntityIds(Object2IntFunction<NamespacedId> entityIds) {
++	public void setEntityIds(@Nullable Object2IntFunction<NamespacedId> entityIds) {
+ 		// note: no reload needed, entities are rebuilt every frame.
+ 		this.entityIds = entityIds;
+-		this.hasVillagerConversionId = entityIds.containsKey(new NamespacedId("minecraft", "zombie_villager_converting"));
++		this.hasVillagerConversionId = entityIds != null && entityIds.containsKey(new NamespacedId("minecraft", "zombie_villager_converting"));
+ 	}
+ 
+ 	@Nullable
+@@ -91,7 +92,7 @@ public class WorldRenderingSettings {
+ 		return itemIds;
+ 	}
+ 
+-	public void setItemIds(Object2IntFunction<NamespacedId> itemIds) {
++	public void setItemIds(@Nullable Object2IntFunction<NamespacedId> itemIds) {
+ 		// note: no reload needed, entities are rebuilt every frame.
+ 		this.itemIds = itemIds;
+ 	}

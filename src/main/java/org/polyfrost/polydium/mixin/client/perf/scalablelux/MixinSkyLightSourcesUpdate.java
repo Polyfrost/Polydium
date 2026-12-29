@@ -18,8 +18,9 @@ public abstract class MixinSkyLightSourcesUpdate {
     private void polydium$updateSkyLightSources(CallbackInfoReturnable<BlockState> cir, @Local(argsOnly = true) BlockPos pos) {
         if (cir.getReturnValue() == null)
             return;
-        ChunkSkyLightSources sources = ((ChunkSkyLightSourcesAccessor) this).polydium$getSkyLightSourcesRaw();
+        ChunkAccess chunk = (ChunkAccess) (Object) this;
+        ChunkSkyLightSources sources = chunk.skyLightSources;
         if (sources != null)
-            sources.update((ChunkAccess) (Object) this, pos.getX() & 15, pos.getY(), pos.getZ() & 15);
+            sources.update(chunk, pos.getX() & 15, pos.getY(), pos.getZ() & 15);
     }
 }

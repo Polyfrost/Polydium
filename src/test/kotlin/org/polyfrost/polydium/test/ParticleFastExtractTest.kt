@@ -13,11 +13,9 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.polyfrost.polydium.client.perf.ParticleFastExtract
-import org.polyfrost.polydium.mixin.client.perf.QuadParticleRenderStateAccessor
-import org.polyfrost.polydium.mixin.client.perf.QuadParticleStorageAccessor
 import sun.misc.Unsafe
 
-@Suppress("UNCHECKED_CAST")
+@Suppress("UNCHECKED_CAST") // null stands in for unused constructor arguments of any type
 private fun <T> nil(): T = null as T
 
 class ParticleFastExtractTest {
@@ -63,9 +61,9 @@ class ParticleFastExtractTest {
             if (fastExtract == null) particle.extract(state, camera, 0.37F)
             else assertTrue(fastExtract.invoke(particle, state, camera, 0.37F) as Boolean)
         }
-        val storage = (state as QuadParticleRenderStateAccessor).`polydium$layers`().values.single() as QuadParticleStorageAccessor
-        val n = storage.`polydium$particleCount`()
-        return storage.`polydium$floatValues`().copyOf(n * 12) to storage.`polydium$intValues`().copyOf(n * 2)
+        val storage = state.particles.values.single()
+        val n = storage.currentParticleIndex
+        return storage.floatValues.copyOf(n * 12) to storage.intValues.copyOf(n * 2)
     }
 
     @Test

@@ -1,0 +1,29 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/shaderpack/loading/ProgramId.java b/src/main/java/org/polyfrost/polydium/iris/shaderpack/loading/ProgramId.java
+--- a/src/main/java/org/polyfrost/polydium/iris/shaderpack/loading/ProgramId.java
++++ b/src/main/java/org/polyfrost/polydium/iris/shaderpack/loading/ProgramId.java
+@@ -1,7 +1,6 @@
+ package org.polyfrost.polydium.iris.shaderpack.loading;
+ 
+ import net.irisshaders.iris.api.v0.IrisProgram;
+-import net.irisshaders.iris.api.v0.IrisShadowProgram;
+ import org.polyfrost.polydium.iris.gl.blending.BlendMode;
+ import org.polyfrost.polydium.iris.gl.blending.BlendModeFunction;
+ import org.polyfrost.polydium.iris.gl.blending.BlendModeOverride;
+@@ -119,17 +118,6 @@ public enum ProgramId {
+ 		};
+ 	}
+ 
+-	public static ProgramId fromAPI(IrisShadowProgram program) {
+-		return switch (program) {
+-			case SHADOW -> Shadow;
+-			case SHADOW_TERRAIN_CUTOUT -> ShadowCutout;
+-			case SHADOW_TRANSLUCENT -> ShadowWater;
+-			case SHADOW_ENTITIES -> ShadowEntities;
+-			case SHADOW_LIGHTNING -> ShadowLightning;
+-			case SHADOW_BLOCK -> ShadowBlock;
+-		};
+-	}
+-
+ 	public ProgramGroup getGroup() {
+ 		return group;
+ 	}
