@@ -386,6 +386,11 @@ public final class GlGet {
                 buffers = GlState.storageBuffers;
                 ranges = GlState.storageSizes;
             }
+            case GL33C.GL_SAMPLER_BINDING -> {
+                stretched = false;
+                GlSampler sampler = index < 0 || index >= GlState.UNITS ? null : GlState.samplers[index];
+                return one(sampler == null ? 0 : sampler.name);
+            }
             case GL43C.GL_MAX_COMPUTE_WORK_GROUP_COUNT, GL43C.GL_MAX_COMPUTE_WORK_GROUP_SIZE -> {
                 stretched = false;
                 return index < 0 || index > 2 ? 0 : one(name == GL43C.GL_MAX_COMPUTE_WORK_GROUP_COUNT ? Vk.maxComputeGroupCount[index] : Vk.maxComputeGroupSize[index]);
