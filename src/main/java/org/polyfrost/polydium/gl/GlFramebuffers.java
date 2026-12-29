@@ -70,6 +70,7 @@ public final class GlFramebuffers {
             }
             windowView = view = Host.createWindowTexture(width, height);
             framebuffer.color[0] = GlTextures.get(Host.name(view.texture()));
+            if (framebuffer.depth != null) GlTextures.release(framebuffer.depth);
             framebuffer.depth = framebuffer.stencil = new GlTexture(0);
             framebuffer.depth.target = GL30C.GL_RENDERBUFFER;
             GlTextures.storage(framebuffer.depth, GL30C.GL_DEPTH24_STENCIL8, width, height, 1, 1);
