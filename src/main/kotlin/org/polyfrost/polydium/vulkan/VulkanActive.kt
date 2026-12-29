@@ -1,6 +1,7 @@
 package org.polyfrost.polydium.vulkan
 
 import org.polyfrost.polydium.client.perf.uncheckedCast
+import org.polyfrost.polydium.early.GlRedirect
 
 import com.mojang.blaze3d.opengl.GlDevice
 import com.mojang.blaze3d.opengl.GlTexture
@@ -42,6 +43,11 @@ object VulkanActive {
 
         fun height(): Int
     }
+
+    /**
+     * Whether raw OpenGL calls do nothing, because the GPU lacks what translating them needs.
+     */
+    @JvmStatic fun withoutOpenGl(): Boolean = active && !GlRedirect.active
 
     @JvmStatic fun isOpenGl(device: Any?): Boolean = !active && device is GlDevice
 

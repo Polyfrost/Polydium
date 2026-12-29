@@ -8,6 +8,7 @@ import net.caffeinemc.mods.sodium.client.render.chunk.terrain.TerrainRenderPass
 import net.caffeinemc.mods.sodium.client.render.viewport.CameraTransform
 import net.caffeinemc.mods.sodium.client.util.FogParameters
 import net.fabricmc.loader.api.FabricLoader
+import org.polyfrost.polydium.early.GlRedirect
 import java.lang.invoke.MethodHandle
 import java.lang.invoke.MethodHandles
 import java.util.OptionalDouble
@@ -17,7 +18,7 @@ import java.util.OptionalInt
  * Voxy draws its distant terrain with raw OpenGL, from hooks in the Sodium method that the Vulkan terrain renderer replaces.
  */
 object VoxyVulkan {
-    @JvmField val LOADED = FabricLoader.getInstance().isModLoaded("voxy")
+    @JvmField val LOADED = GlRedirect.active && FabricLoader.getInstance().isModLoaded("voxy")
 
     // added by a mixin of Voxy's, and null when another version doesn't have it
     private val RENDER: MethodHandle? = if (!LOADED) null else DefaultChunkRenderer::class.java.declaredMethods.firstOrNull {
