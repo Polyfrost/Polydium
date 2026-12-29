@@ -86,6 +86,7 @@ public final class GlTextures {
 
     private static final boolean LOD_BIAS, SLICE_VIEWS;
     private static long dummyTexelView;
+    private static boolean warnedSharedImage;
 
     static {
         boolean bias = true, slices = true;
@@ -323,8 +324,14 @@ public final class GlTextures {
      */
     static long imageView(int unit, int slot) {
         GlTexture texture = GlState.images[unit];
+        if (texture != null && texture.shared) {
+            // shortcut: images that every shader can write to are slower on some GPUs, copy to one and back when a mod needs this
+            if (!warnedSharedImage) Vk.LOGGER.warn("A mod's shader uses one of Minecraft's textures as an image, which doesn't work on Vulkan");
+            warnedSharedImage = true;
+            texture = null;
+        }
         if (texture == null || texture.image == 0) texture = missing(slot);
-        if (!texture.storage && !texture.shared) {
+        if (!texture.storage) {
             texture.storage = true;
             reallocate(texture, texture.levels);
         }
