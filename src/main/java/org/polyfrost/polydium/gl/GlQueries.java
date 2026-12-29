@@ -1,8 +1,8 @@
 package org.polyfrost.polydium.gl;
 
+import static org.lwjgl.system.MemoryUtil.memCopy;
 import static org.lwjgl.system.MemoryUtil.memGetInt;
 import static org.lwjgl.system.MemoryUtil.memPutInt;
-import static org.lwjgl.system.MemoryUtil.memPutLong;
 
 import java.nio.LongBuffer;
 import java.util.ArrayDeque;
@@ -12,6 +12,7 @@ import org.jspecify.annotations.Nullable;
 import org.lwjgl.opengl.GL11C;
 import org.lwjgl.opengl.GL15C;
 import org.lwjgl.opengl.GL33C;
+import org.lwjgl.opengl.GL44C;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.vulkan.VK12;
 import org.lwjgl.vulkan.VkQueryPoolCreateInfo;
@@ -237,19 +238,28 @@ public final class GlQueries {
         };
     }
 
+    /**
+     * Writes a result to memory, or to the query buffer when one is bound and {@code out} is an offset. Negative ones aren't there yet.
+     */
+    private static void store(long value, int bytes, long out) {
+        if (value < 0) return;
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            long source = stack.nlong(value);
+            if (GlState.queryBuffer != null) GlBuffers.nglBufferSubData(GL44C.GL_QUERY_BUFFER, out, bytes, source);
+            else memCopy(source, out, bytes);
+        }
+    }
+
     public static void nglGetQueryObjectiv(int name, int parameter, long out) {
-        long value = value(name, parameter);
-        if (value >= 0) memPutInt(out, (int) Math.min(value, Integer.MAX_VALUE));
+        store(Math.min(value(name, parameter), Integer.MAX_VALUE), 4, out);
     }
 
     public static void nglGetQueryObjectuiv(int name, int parameter, long out) {
-        long value = value(name, parameter);
-        if (value >= 0) memPutInt(out, (int) Math.min(value, 0xFFFFFFFFL));
+        store(Math.min(value(name, parameter), 0xFFFFFFFFL), 4, out);
     }
 
     public static void nglGetQueryObjecti64v(int name, int parameter, long out) {
-        long value = value(name, parameter);
-        if (value >= 0) memPutLong(out, value);
+        store(value(name, parameter), 8, out);
     }
 
     public static void nglGetQueryObjectui64v(int name, int parameter, long out) {

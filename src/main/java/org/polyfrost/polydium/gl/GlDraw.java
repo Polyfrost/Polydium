@@ -205,8 +205,8 @@ public final class GlDraw {
     private static void convert(int slot, GlVertexArray array, int location, GlBuffer buffer, int kind) {
         int binding = array.binding[location], stride = Math.max(1, array.stride[binding]), size = array.size[location], type = array.type[location];
         long start = array.offset[binding] + array.relativeOffset[location];
-        long count = Math.max(1, (buffer.size - start - GlArrays.elementSize(size, type)) / stride + 1);
-        long from = GlBuffers.readable(buffer) + start, target = Ring.alloc(count * 16, 16);
+        long count = Math.floorDiv(buffer.size - start - GlArrays.elementSize(size, type), stride) + 1;
+        long from = GlBuffers.readable(buffer) + start, target = Ring.alloc(Math.max(1, count) * 16, 16);
         for (long i = 0; i < count; i++) element(from + i * stride, target + i * 16, size, type, array.normalized[location], kind != Spirv.FLOAT);
         bind(slot, Ring.buffer, Ring.offset, 16, array.divisor[binding]);
     }
@@ -419,11 +419,14 @@ public final class GlDraw {
             GlState.fail(GL11C.GL_INVALID_OPERATION);
             return;
         }
+        int size = indexSize(type);
+        // drivers don't read past the end of a buffer either
+        count = (int) Math.min(count, (buffer.size - offset) / size);
+        if (count <= 0) return;
         if (GlState.primitiveRestart || GlState.primitiveRestartFixedIndex) {
             restarting(buffer, mode, count, type, offset, instances, baseVertex, baseInstance);
             return;
         }
-        int size = indexSize(type);
         if (mode == GL11C.GL_LINE_LOOP || (size == 1 && !Vk.indexTypeUint8) || (offset & size - 1) != 0) {
             // reading the buffer may wait and submit, so it comes before the state is bound
             long source = GlBuffers.readable(buffer) + offset;
@@ -473,7 +476,7 @@ public final class GlDraw {
 
     private static void indirectCount(int mode, int type, long offset, long countOffset, int maxDrawCount, int stride) {
         GlBuffer counts = GlState.parameterBuffer;
-        if (counts == null || counts.vkBuffer == 0) GlState.fail(GL11C.GL_INVALID_OPERATION);
+        if (counts == null || counts.vkBuffer == 0 || countOffset < 0 || countOffset + 4 > counts.size) GlState.fail(GL11C.GL_INVALID_OPERATION);
         else if (Vk.drawIndirectCount && drawable(mode, type)) indirect(mode, type, offset, counts, countOffset, maxDrawCount, stride);
         else indirect(mode, type, offset, Math.min(memGetInt(GlBuffers.readable(counts) + countOffset), maxDrawCount), stride);
     }
@@ -497,6 +500,11 @@ public final class GlDraw {
             return;
         }
         int size = indexed ? 20 : 16, step = stride == 0 ? size : stride;
+        if (offset < 0 || offset + size > commands.size) {
+            GlState.fail(GL11C.GL_INVALID_OPERATION);
+            return;
+        }
+        drawCount = (int) Math.min(drawCount, (commands.size - offset - size) / step + 1);
         if (!drawable(mode, type)) {
             long at = GlBuffers.readable(commands) + offset;
             for (int i = 0; i < drawCount; i++, at += step) {
@@ -630,7 +638,11 @@ public final class GlDraw {
 
     public static void glDispatchComputeIndirect(long offset) {
         GlBuffer commands = GlState.dispatchIndirectBuffer;
-        VkCommandBuffer cmd = commands == null || commands.vkBuffer == 0 ? null : prepareCompute();
+        if (commands == null || commands.vkBuffer == 0 || offset < 0 || offset + 12 > commands.size) {
+            GlState.fail(GL11C.GL_INVALID_OPERATION);
+            return;
+        }
+        VkCommandBuffer cmd = prepareCompute();
         if (cmd == null) return;
         commands.lastUsed = Frames.serial();
         VK12.vkCmdDispatchIndirect(cmd, commands.vkBuffer, commands.offset + offset);

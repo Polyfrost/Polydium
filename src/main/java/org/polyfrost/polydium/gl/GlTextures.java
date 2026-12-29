@@ -1068,54 +1068,58 @@ public final class GlTextures {
         copySubImage(named(texture), level, x, y, z, sourceX, sourceY, width, height);
     }
 
-    private static void getImage(GlTexture texture, int level, int first, int slices, int format, int type, long pixels) {
+    private static void getImage(GlTexture texture, int level, int first, int slices, int format, int type, long size, long pixels) {
         if (texture == null) return;
         if (texture.image == 0 || level < 0 || level >= texture.levels) {
             if (level < 0) error(GL11C.GL_INVALID_VALUE);
             return;
         }
-        PixelTransfer.download(texture, level, 0, 0, first, Math.max(1, texture.width >> level), Math.max(1, texture.height >> level), slices, format, type, pixels);
+        PixelTransfer.download(texture, level, 0, 0, first, Math.max(1, texture.width >> level), Math.max(1, texture.height >> level), slices, format, type, size, pixels);
     }
 
-    public static void nglGetTexImage(int target, int level, int format, int type, long pixels) {
+    private static void getBoundImage(int target, int level, int format, int type, long size, long pixels) {
         GlTexture texture = bound(target);
         if (texture == null) return;
         boolean cube = texture.target == GL13C.GL_TEXTURE_CUBE_MAP;
-        getImage(texture, level, PixelTransfer.faceOf(target), cube ? 1 : PixelTransfer.slices(texture, level), format, type, pixels);
+        getImage(texture, level, PixelTransfer.faceOf(target), cube ? 1 : PixelTransfer.slices(texture, level), format, type, size, pixels);
+    }
+
+    public static void nglGetTexImage(int target, int level, int format, int type, long pixels) {
+        getBoundImage(target, level, format, type, Long.MAX_VALUE, pixels);
     }
 
     public static void nglGetnTexImage(int target, int level, int format, int type, int size, long pixels) {
-        nglGetTexImage(target, level, format, type, pixels);
+        getBoundImage(target, level, format, type, size, pixels);
     }
 
     public static void nglGetTextureImage(int texture, int level, int format, int type, int size, long pixels) {
         GlTexture named = named(texture);
-        if (named != null) getImage(named, level, 0, PixelTransfer.slices(named, level), format, type, pixels);
+        if (named != null) getImage(named, level, 0, PixelTransfer.slices(named, level), format, type, size, pixels);
     }
 
     public static void nglGetTextureSubImage(int texture, int level, int x, int y, int z, int width, int height, int depth, int format, int type, int size, long pixels) {
         GlTexture named = named(texture);
         if (named == null) return;
         if (named.image == 0 || level < 0 || level >= named.levels || z < 0 || z + depth > PixelTransfer.slices(named, level)) error(GL11C.GL_INVALID_VALUE);
-        else PixelTransfer.download(named, level, x, y, z, width, height, depth, format, type, pixels);
+        else PixelTransfer.download(named, level, x, y, z, width, height, depth, format, type, size, pixels);
     }
 
-    private static void getCompressed(GlTexture texture, int level, long pixels) {
+    private static void getCompressed(GlTexture texture, int level, long size, long pixels) {
         if (texture == null) return;
         if (texture.image == 0 || texture.format.block() == 0 || level < 0 || level >= texture.levels) error(GL11C.GL_INVALID_OPERATION);
-        else PixelTransfer.downloadCompressed(texture, level, pixels);
+        else PixelTransfer.downloadCompressed(texture, level, size, pixels);
     }
 
     public static void nglGetCompressedTexImage(int target, int level, long pixels) {
-        getCompressed(bound(target), level, pixels);
+        getCompressed(bound(target), level, Long.MAX_VALUE, pixels);
     }
 
     public static void nglGetnCompressedTexImage(int target, int level, int size, long pixels) {
-        getCompressed(bound(target), level, pixels);
+        getCompressed(bound(target), level, size, pixels);
     }
 
     public static void nglGetCompressedTextureImage(int texture, int level, int size, long pixels) {
-        getCompressed(named(texture), level, pixels);
+        getCompressed(named(texture), level, size, pixels);
     }
 
     public static void glGenerateMipmap(int target) {

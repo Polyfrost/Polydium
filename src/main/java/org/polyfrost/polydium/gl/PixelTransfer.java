@@ -190,6 +190,10 @@ public final class PixelTransfer {
         int pixelSize = PixelFormats.pixelSize(order, type);
         long row = rowStride(0, width, pixelSize), slice = imageStride(0, height, row);
         long start = skipped(0, pixelSize, row, slice, depth > 1 || texture.target == GL12C.GL_TEXTURE_3D);
+        if (source != null && (pixels < 0 || pixels + start + slice * (depth - 1) + row * (height - 1) + (long) width * pixelSize > source.size)) {
+            error(GL11C.GL_INVALID_OPERATION);
+            return;
+        }
         boolean swap = STORE[SWAP_BYTES] != 0 && typeSize > 1;
         if (depthFormat) {
             uploadDepth(texture, planes, level, x, y, z, width, height, depth, format, type, swap, row, slice,
@@ -203,10 +207,6 @@ public final class PixelTransfer {
             boolean direct = sameLayout(order, type, swap, imageOrder, imageType) && row % texel == 0 && slice % row == 0
                     && offset % texel == 0 && (offset & 3) == 0;
             if (direct) {
-                if (pixels + start + slice * (depth - 1) + row * (height - 1) + (long) width * texel > source.size) {
-                    error(GL11C.GL_INVALID_OPERATION);
-                    return;
-                }
                 boolean main = source.shared || source.gpuWritten >= Frames.serial();
                 // a barrier precedes every upload, so bytes that were copied into the buffer earlier are there
                 if (!main && texture.unused()) source.uploadSerial = Frames.serial();
@@ -275,9 +275,13 @@ public final class PixelTransfer {
             error(GL11C.GL_INVALID_VALUE);
             return;
         }
-        if (GlState.pixelUnpackBuffer != null) pixels += GlBuffers.readable(GlState.pixelUnpackBuffer);
-        else if (pixels == 0) return;
-        if (expected == 0) return;
+        GlBuffer source = GlState.pixelUnpackBuffer;
+        if (source != null && (pixels < 0 || pixels + expected > source.size)) {
+            error(GL11C.GL_INVALID_OPERATION);
+            return;
+        }
+        if (expected == 0 || (source == null && pixels == 0)) return;
+        if (source != null) pixels += GlBuffers.readable(source);
         if (replaceable(texture) && covers(texture, level, x, y, z, width, height, depth)) GlTextures.orphan(texture);
         long staging = Ring.alloc(expected, 16);
         long buffer = Ring.buffer, offset = Ring.offset;
@@ -322,8 +326,10 @@ public final class PixelTransfer {
 
     /**
      * glReadPixels and glGetTexImage. Parts outside the image stay untouched. Never waits when a pack buffer takes the texels as they are.
+     *
+     * @param size bytes the caller has room for at {@code pixels}
      */
-    static void download(GlTexture texture, int level, int x, int y, int z, int width, int height, int depth, int format, int type, long pixels) {
+    static void download(GlTexture texture, int level, int x, int y, int z, int width, int height, int depth, int format, int type, long size, long pixels) {
         PixelFormats.Format image = texture.format;
         int order = PixelFormats.clientOrder(format), typeSize = PixelFormats.typeSize(type);
         if (order == 0 || typeSize == 0) {
@@ -337,20 +343,20 @@ public final class PixelTransfer {
         }
         int pixelSize = PixelFormats.pixelSize(order, type);
         long row = rowStride(PACK, width, pixelSize), slice = imageStride(PACK, height, row);
-        pixels += skipped(PACK, pixelSize, row, slice, texture.target == GL12C.GL_TEXTURE_3D);
         int left = Math.max(x, 0), bottom = Math.max(y, 0);
-        pixels += (long) (left - x) * pixelSize + (bottom - y) * row;
+        long start = skipped(PACK, pixelSize, row, slice, texture.target == GL12C.GL_TEXTURE_3D) + (long) (left - x) * pixelSize + (bottom - y) * row;
         width = Math.min(x + width, Math.max(1, texture.width >> level)) - left;
         height = Math.min(y + height, Math.max(1, texture.height >> level)) - bottom;
         if (width <= 0 || height <= 0 || depth <= 0) return;
         boolean swap = STORE[PACK + SWAP_BYTES] != 0 && typeSize > 1;
         GlBuffer target = GlState.pixelPackBuffer;
+        long used = (long) width * pixelSize, end = start + slice * (depth - 1) + row * (height - 1) + used;
+        if (end > size || (target != null && (pixels < 0 || pixels + end > target.size))) {
+            error(GL11C.GL_INVALID_OPERATION);
+            return;
+        }
         if (target != null) {
-            long used = (long) width * pixelSize;
-            if (pixels < 0 || pixels + slice * (depth - 1) + row * (height - 1) + used > target.size) {
-                error(GL11C.GL_INVALID_OPERATION);
-                return;
-            }
+            pixels += start;
             if (downloadDirect(texture, level, left, bottom, z, width, height, depth, format, order, type, swap, row, slice, target, pixels)) return;
             long temporary = nmemAlloc(used * height * depth);
             downloadTo(texture, level, left, bottom, z, width, height, depth, format, order, type, swap, temporary, used, used * height);
@@ -361,7 +367,7 @@ public final class PixelTransfer {
             }
             nmemFree(temporary);
         } else if (pixels != 0) {
-            downloadTo(texture, level, left, bottom, z, width, height, depth, format, order, type, swap, pixels, row, slice);
+            downloadTo(texture, level, left, bottom, z, width, height, depth, format, order, type, swap, pixels + start, row, slice);
         }
     }
 
@@ -435,9 +441,13 @@ public final class PixelTransfer {
                 pixels, order, type, swap, row, slice, width, height, depth, opaque, texture.format.integer() || stencil);
     }
 
-    static void downloadCompressed(GlTexture texture, int level, long pixels) {
+    static void downloadCompressed(GlTexture texture, int level, long room, long pixels) {
         int width = Math.max(1, texture.width >> level), height = Math.max(1, texture.height >> level), slices = slices(texture, level);
         long size = PixelFormats.compressedSize(texture.format, width, height, slices);
+        if (size > room) {
+            error(GL11C.GL_INVALID_OPERATION);
+            return;
+        }
         reserveReads(size);
         read(texture, PixelFormats.COLOR, level, 0, 0, 0, width, height, slices, 0);
         finishReads();

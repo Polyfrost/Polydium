@@ -682,10 +682,14 @@ public final class GlFramebuffers {
     }
 
     public static void nglReadPixels(int x, int y, int width, int height, int format, int type, long pixels) {
-        nglReadnPixels(x, y, width, height, format, type, Integer.MAX_VALUE, pixels);
+        read(x, y, width, height, format, type, Long.MAX_VALUE, pixels);
     }
 
     public static void nglReadnPixels(int x, int y, int width, int height, int format, int type, int size, long pixels) {
+        read(x, y, width, height, format, type, size, pixels);
+    }
+
+    private static void read(int x, int y, int width, int height, int format, int type, long size, long pixels) {
         if (width < 0 || height < 0) {
             error(GL11C.GL_INVALID_VALUE);
             return;
@@ -701,6 +705,6 @@ public final class GlFramebuffers {
         }
         int level = depth || stencil ? framebuffer.depthLevel : framebuffer.colorLevel[framebuffer.readBuffer];
         int layer = depth || stencil ? framebuffer.depthLayer : framebuffer.colorLayer[framebuffer.readBuffer];
-        PixelTransfer.download(source, level, x, y, layer, width, height, 1, format, type, pixels);
+        PixelTransfer.download(source, level, x, y, layer, width, height, 1, format, type, size, pixels);
     }
 }
