@@ -88,7 +88,8 @@ final class Vk {
 
             VkPhysicalDeviceVulkan12Features features12 = VkPhysicalDeviceVulkan12Features.calloc(stack).sType$Default();
             VK12.vkGetPhysicalDeviceFeatures2(physicalDevice, VkPhysicalDeviceFeatures2.calloc(stack).sType$Default().pNext(features12.address()));
-            drawIndirectCount = features12.drawIndirectCount();
+            // the count that a shader writes has to stay below the limit, which nobody checks
+            drawIndirectCount = features12.drawIndirectCount() && maxDrawIndirectCount == Integer.MAX_VALUE;
             VkPhysicalDeviceFeatures features = Host.features(stack);
             geometryShader = features.geometryShader();
             fillModeNonSolid = features.fillModeNonSolid();

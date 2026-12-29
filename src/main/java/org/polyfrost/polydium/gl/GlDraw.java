@@ -474,7 +474,7 @@ public final class GlDraw {
     private static void indirectCount(int mode, int type, long offset, long countOffset, int maxDrawCount, int stride) {
         GlBuffer counts = GlState.parameterBuffer;
         if (counts == null || counts.vkBuffer == 0 || countOffset < 0 || countOffset + 4 > counts.size) GlState.fail(GL11C.GL_INVALID_OPERATION);
-        else if (Vk.drawIndirectCount && maxDrawCount <= Vk.maxDrawIndirectCount && drawable(mode, type)) indirect(mode, type, offset, counts, countOffset, maxDrawCount, stride);
+        else if (Vk.drawIndirectCount && drawable(mode, type)) indirect(mode, type, offset, counts, countOffset, maxDrawCount, stride);
         else indirect(mode, type, offset, Math.min(memGetInt(GlBuffers.readable(counts) + countOffset), maxDrawCount), stride);
     }
 
