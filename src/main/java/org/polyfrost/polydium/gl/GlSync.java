@@ -2,11 +2,12 @@ package org.polyfrost.polydium.gl;
 
 import static org.lwjgl.system.MemoryUtil.memPutInt;
 
+import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 import org.lwjgl.opengl.GL11C;
 import org.lwjgl.opengl.GL32C;
 
 /**
- * Fences, flushes and debug entry points. A fence handle is the serial of the submission it was created in.
+ * Fences, flushes and debug entry points.
  */
 public final class GlSync {
     private GlSync() {
@@ -23,23 +24,30 @@ public final class GlSync {
     }
 
     private static int polls;
+    /**
+     * Serial of the submission that each fence was created in.
+     */
+    private static final Long2LongOpenHashMap FENCES = new Long2LongOpenHashMap();
+    private static long nextFence = 1;
 
     public static long glFenceSync(int condition, int flags) {
-        return Frames.serial();
+        FENCES.put(nextFence, Frames.serial());
+        return nextFence++;
     }
 
     public static boolean nglIsSync(long sync) {
-        return sync > 0 && sync <= Frames.serial();
+        return FENCES.containsKey(sync);
     }
 
     public static void nglDeleteSync(long sync) {
+        FENCES.remove(sync);
     }
 
     /**
      * Polling must not cost a submission, as the fence goes out with the frame. A loop that spins on it still has to end.
      */
-    private static void polled(long sync) {
-        if (sync != Frames.serial()) {
+    private static void polled(long serial) {
+        if (serial != Frames.serial()) {
             polls = 0;
         } else if (++polls > 256) {
             polls = 0;
@@ -48,22 +56,32 @@ public final class GlSync {
     }
 
     public static int nglClientWaitSync(long sync, int flags, long timeout) {
-        if (sync < Frames.serial() && Frames.finished(sync)) return GL32C.GL_ALREADY_SIGNALED;
+        if (!FENCES.containsKey(sync)) {
+            GlState.fail(GL11C.GL_INVALID_VALUE);
+            return GL32C.GL_WAIT_FAILED;
+        }
+        long serial = FENCES.get(sync);
+        if (serial < Frames.serial() && Frames.finished(serial)) return GL32C.GL_ALREADY_SIGNALED;
         if (timeout == 0) {
-            polled(sync);
+            polled(serial);
             return GL32C.GL_TIMEOUT_EXPIRED;
         }
-        return Frames.waitFor(sync, timeout) ? GL32C.GL_CONDITION_SATISFIED : GL32C.GL_TIMEOUT_EXPIRED;
+        return Frames.waitFor(serial, timeout) ? GL32C.GL_CONDITION_SATISFIED : GL32C.GL_TIMEOUT_EXPIRED;
     }
 
     public static void nglWaitSync(long sync, int flags, long timeout) {
     }
 
     public static void nglGetSynciv(long sync, int name, int size, long length, long values) {
-        if (name == GL32C.GL_SYNC_STATUS) polled(sync);
+        if (!FENCES.containsKey(sync)) {
+            GlState.fail(GL11C.GL_INVALID_VALUE);
+            return;
+        }
+        long serial = FENCES.get(sync);
+        if (name == GL32C.GL_SYNC_STATUS) polled(serial);
         int value = switch (name) {
             case GL32C.GL_OBJECT_TYPE -> GL32C.GL_SYNC_FENCE;
-            case GL32C.GL_SYNC_STATUS -> sync < Frames.serial() && Frames.finished(sync) ? GL32C.GL_SIGNALED : GL32C.GL_UNSIGNALED;
+            case GL32C.GL_SYNC_STATUS -> serial < Frames.serial() && Frames.finished(serial) ? GL32C.GL_SIGNALED : GL32C.GL_UNSIGNALED;
             case GL32C.GL_SYNC_CONDITION -> GL32C.GL_SYNC_GPU_COMMANDS_COMPLETE;
             default -> 0;
         };
