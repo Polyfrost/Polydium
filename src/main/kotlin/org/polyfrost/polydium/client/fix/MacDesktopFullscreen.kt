@@ -5,6 +5,7 @@ package org.polyfrost.polydium.client.fix
 import java.lang.invoke.MethodHandle
 import java.lang.invoke.MethodHandles
 import java.lang.invoke.MethodType
+import net.minecraft.client.Minecraft
 import org.lwjgl.glfw.GLFW
 import org.lwjgl.system.JNI
 import org.lwjgl.system.Platform
@@ -52,6 +53,12 @@ object MacDesktopFullscreen {
         val resizable = GLFW.glfwGetWindowAttrib(window, GLFW.GLFW_RESIZABLE)
         GLFW.glfwSetWindowAttrib(window, GLFW.GLFW_RESIZABLE, GLFW.GLFW_FALSE)
         GLFW.glfwSetWindowAttrib(window, GLFW.GLFW_RESIZABLE, resizable)
+        Minecraft.getInstance().updateTitle()
+    }
+
+    @JvmStatic fun show(window: Long) {
+        if (MACOS && GLFW.glfwGetWindowAttrib(window, GLFW.GLFW_VISIBLE) == GLFW.GLFW_FALSE)
+            GLFW.glfwShowWindow(window)
     }
 
     private fun setPresentationOptions(options: Long) {

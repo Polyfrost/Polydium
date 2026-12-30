@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed the last world staying in memory after leaving it, until joining another one, on Minecraft 26.1 and newer
 - Fixed WikiRenderer's area pictures showing mob shadows on blocks outside the area
 - Fixed the game crashing at startup with early alphas of AsyncParticles on Minecraft 26.1 and 26.2: 26.1.0b-alpha.1 to 26.1.0c-alpha.3 and 26.2.0c-alpha.1 to 26.2.0c-alpha.3 are now marked as incompatible
+- Fixed fullscreen on macOS switching the display to a low resolution mode, which made the game look blurry and tabbing out slow and buggy, on Minecraft 1.21.1 to 26.2
 
 ## [1.5.3] - 2026-12-26
 
@@ -86,7 +87,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed not being able to join singleplayer worlds with Krypton and e4mc installed together
 - Fixed AsyncParticles versions older than 21.11.2.6 (1.21.11) and 26.1.2.8 (26.1) not being marked as incompatible
 - Fixed changes by other mods being skipped in some methods that Polydium replaces
-- Fixed fullscreen on macOS switching the display to a low resolution mode, which made the game look blurry and tabbing out slow and buggy, on Minecraft 1.21.1 to 26.2
 
 ## [1.5.0] - 2026-12-22
 
