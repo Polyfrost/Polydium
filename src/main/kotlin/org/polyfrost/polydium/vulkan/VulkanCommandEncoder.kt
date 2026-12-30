@@ -245,7 +245,11 @@ open class VulkanCommandEncoder(private val device: VulkanDevice) : CommandEncod
     }
 
     private fun memoryBarrier(stack: MemoryStack) {
-        memoryBarrier(this.commandBuffer(), stack)
+        val commandBuffer = this.commandBuffer()
+        val timed = GpuProfileFlag.ENABLED && GpuProfiler.beginFlush(commandBuffer, GpuProfiler.OP_BARRIER)
+        memoryBarrier(commandBuffer, stack)
+        if (timed)
+            GpuProfiler.endFlush(commandBuffer)
     }
 
     fun currentSubmitIndex(): Long = this.currentSubmitIndex

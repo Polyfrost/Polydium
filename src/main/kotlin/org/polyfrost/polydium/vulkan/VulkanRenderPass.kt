@@ -6,6 +6,7 @@ import org.polyfrost.polydium.client.perf.ImmediateDrawRing
 import org.polyfrost.polydium.client.perf.VulkanSync
 import org.polyfrost.polydium.client.perf.gpuprofile.GpuProfileFlag
 import org.polyfrost.polydium.client.perf.gpuprofile.GpuProfiler
+import org.polyfrost.polydium.client.perf.VulkanDeferral
 import org.polyfrost.polydium.client.perf.VulkanDescriptorWrites
 import org.polyfrost.polydium.client.perf.VulkanDynamicState
 import org.polyfrost.polydium.vulkan.compat.RenderArea
@@ -508,7 +509,7 @@ class VulkanRenderPass(private val device: VulkanDevice, private val encoder: Vu
                         val imageInfo = VkDescriptorImageInfo.calloc(1, stack)
                         imageInfo.sampler(valuex.sampler.vkSampler())
                         imageInfo.imageView(valuex.view.vkImageView())
-                        imageInfo.imageLayout(1)
+                        imageInfo.imageLayout(VulkanDeferral.sampledLayout(this.encoder, valuex.view.texture()))
                         set.descriptorType(1)
                         set.pImageInfo(imageInfo)
                     } else if (entry.type == VulkanBindGroupLayout.VulkanBindGroupEntryType.TEXEL_BUFFER) {

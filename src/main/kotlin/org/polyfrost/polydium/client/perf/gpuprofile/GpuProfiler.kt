@@ -14,6 +14,7 @@ object GpuProfiler {
     internal const val SLOTS = 4
     internal const val SAMPLES_PER_FRAME = 8192
     private const val QUERIES_PER_FRAME = SAMPLES_PER_FRAME * 2
+    internal const val READ_BACK_FRAMES = SLOTS * 8
 
     internal const val DISCARDED = -1
     internal const val CONTINUED = -1
@@ -29,6 +30,7 @@ object GpuProfiler {
     private var drainFrames = 0
 
     private var slot = 0
+    private var slotWaitFrames = 0
     private var cursor = 0
     private var depth = 0
     private var sampleOpen = false
@@ -80,6 +82,8 @@ object GpuProfiler {
     @JvmField val OP_COPY: Int = label("copy")
 
     @JvmField val OP_PRESENT: Int = label("present")
+
+    @JvmField val OP_BARRIER: Int = label("barrier")
     internal const val PASS_BEGIN_NAME = "(begin pass, attachment clears)"
     private val PASS_BEGIN = label(PASS_BEGIN_NAME)
     private val FIXED_LABELS = labelNames.size
@@ -149,7 +153,17 @@ object GpuProfiler {
         cursor = 0
         frameStart = now
 
-        val slotFree = collect(slot)
+        var slotFree = collect(slot)
+
+        if (slotFree) {
+            slotWaitFrames = 0
+        } else if (++slotWaitFrames > READ_BACK_FRAMES) {
+            stamps?.recycle(slot * QUERIES_PER_FRAME, counts[slot] * 2)
+            counts[slot] = -1
+            current.lostFrames++
+            slotWaitFrames = 0
+            slotFree = true
+        }
 
         if (!draining && now >= current.endNanos)
             draining = true
@@ -165,7 +179,7 @@ object GpuProfiler {
 
             if (collected && presented)
                 finish(true)
-            else if (++drainFrames > SLOTS * 8)
+            else if (++drainFrames > READ_BACK_FRAMES)
                 finish(false)
 
             return
@@ -249,6 +263,7 @@ object GpuProfiler {
         drainFrames = 0
         frameTimed = false
         slot = 0
+        slotWaitFrames = 0
 
         for (i in 0 until SLOTS)
             counts[i] = -1
@@ -520,10 +535,10 @@ object GpuProfiler {
             keys[slot][cursor] = DISCARDED
     }
 
-    @JvmStatic fun beginFlush(context: Any?, op: Int) {
+    @JvmStatic fun beginFlush(context: Any?, op: Int): Boolean {
         val stamps = stamps
         if (!recording || context == null || flushOpen || stamps == null || !stamps.accepts(context))
-            return
+            return false
 
         resumeAfterFlush = sampleOpen
 
@@ -534,6 +549,7 @@ object GpuProfiler {
 
         open(context, key(ENCODER, op), 0)
         flushOpen = sampleOpen
+        return flushOpen
     }
 
     @JvmStatic fun endFlush(context: Any?) {
@@ -548,6 +564,8 @@ object GpuProfiler {
     }
 
     @JvmStatic private fun open(context: Any?, key: Int, drawCount: Int) {
+        stamps?.settle(context)
+
         if (cursor == SAMPLES_PER_FRAME) {
             overflowed[slot] = true
 
@@ -561,6 +579,11 @@ object GpuProfiler {
     }
 
     @JvmStatic private fun close(context: Any?) {
+        stamps?.settle(context)
+
+        if (!sampleOpen)
+            return
+
         sampleOpen = false
         stamps?.write(slot * QUERIES_PER_FRAME + cursor * 2 + 1, context)
         cursor++
