@@ -40,12 +40,6 @@ accessible method net/minecraft/world/level/BaseSpawner isNearPlayer (Lnet/minec
 mutable field net/minecraft/client/renderer/texture/SpriteContents height I
 mutable field net/minecraft/client/renderer/texture/SpriteContents originalImage Lcom/mojang/blaze3d/platform/NativeImage;
 mutable field net/minecraft/client/renderer/texture/SpriteContents width I
-mutable field net/minecraft/world/phys/AABB maxX D
-mutable field net/minecraft/world/phys/AABB maxY D
-mutable field net/minecraft/world/phys/AABB maxZ D
-mutable field net/minecraft/world/phys/AABB minX D
-mutable field net/minecraft/world/phys/AABB minY D
-mutable field net/minecraft/world/phys/AABB minZ D
 #? if < 26.4 {
 #accessible field net/minecraft/client/renderer/texture/TextureManager byPath Ljava/util/Map;
 #?}
