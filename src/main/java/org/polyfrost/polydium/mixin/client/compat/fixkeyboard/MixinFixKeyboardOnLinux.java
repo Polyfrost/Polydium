@@ -26,7 +26,7 @@ public abstract class MixinFixKeyboardOnLinux {
         ^///?} else
         /^boolean ctrlAlt = Screen.hasControlDown() && Screen.hasAltDown();^/
         Util.OS os = Util.getPlatform();
-        if (os == Util.OS.OSX || os == Util.OS.WINDOWS && ctrlAlt) ci.cancel();
+        if (os == Util.OS.OSX || (os == Util.OS.WINDOWS && ctrlAlt)) ci.cancel();
     }
 }
 *///?}
