@@ -8,39 +8,48 @@ import com.mojang.blaze3d.platform.Monitor;
 import com.mojang.blaze3d.platform.VideoMode;
 import com.mojang.blaze3d.platform.Window;
 import java.util.Optional;
-import org.polyfrost.polydium.client.fix.MacDesktopFullscreen;
+import org.lwjgl.glfw.GLFW;
+import org.lwjgl.glfw.GLFWVidMode;
+import org.lwjgl.system.Platform;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 @Mixin(Window.class)
 public abstract class MixinMacDesktopFullscreen {
-    @ModifyArg(method = {"<init>", "createGlfwWindow"}, at = @At(value = "INVOKE", target = "Lorg/lwjgl/glfw/GLFW;glfwCreateWindow(IILjava/lang/CharSequence;JJ)J", remap = false), index = 3, require = 0)
-    private static long polydium$createWindowed(long monitor) {
-        return MacDesktopFullscreen.MACOS ? 0L : monitor;
-    }
+    @Unique
+    private static final boolean polydium$macOS = Platform.get() == Platform.MACOSX;
 
-    @WrapOperation(method = "setMode", at = @At(value = "INVOKE", target = "Lorg/lwjgl/glfw/GLFW;glfwGetWindowMonitor(J)J", ordinal = 0, remap = false))
-    private long polydium$desktopFullscreenCounts(long window, Operation<Long> original) {
-        long monitor = original.call(window);
-        return monitor == 0L && MacDesktopFullscreen.active() ? -1L : monitor;
-    }
-
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @WrapOperation(method = "setMode", at = @At(value = "INVOKE", target = "Lorg/lwjgl/glfw/GLFW;glfwSetWindowMonitor(JJIIIII)V", ordinal = 0, remap = false))
-    private void polydium$enterDesktopFullscreen(long window, long monitor, int x, int y, int width, int height, int refreshRate, Operation<Void> original, @Local Monitor target, @Local VideoMode mode) {
-        if (MacDesktopFullscreen.MACOS && target./^? if >= 26.2 {^/indexOfMode/^?} else {^//^getVideoModeIndex^//^?}^/(mode) < 0 && mode.equals(target.getPreferredVidMode(Optional.empty()))) {
-            MacDesktopFullscreen.enter(window, monitor);
-            return;
+    private void polydium$keepDesktopMode(long window, long monitor, int x, int y, int width, int height, int refreshRate, Operation<Void> original, @Local Monitor target, @Local VideoMode mode) {
+        if (polydium$macOS && mode == target.getPreferredVidMode(Optional.empty())) {
+            GLFWVidMode desktop = GLFW.glfwGetVideoMode(monitor);
+            if (desktop != null && GLFW.glfwGetWindowMonitor(window) != 0L && !new VideoMode(desktop).equals(mode)) {
+                GLFW.glfwSetWindowMonitor(window, 0L, x, y, width, height, GLFW.GLFW_DONT_CARE);
+                desktop = GLFW.glfwGetVideoMode(monitor);
+            }
+            if (desktop != null) {
+                polydium$listMode(monitor, desktop);
+                original.call(window, monitor, x, y, desktop.width(), desktop.height(), desktop.refreshRate());
+                return;
+            }
         }
-        MacDesktopFullscreen.leave(window);
-        MacDesktopFullscreen.show(window);
         original.call(window, monitor, x, y, width, height, refreshRate);
     }
 
-    @WrapOperation(method = "setMode", at = @At(value = "INVOKE", target = "Lorg/lwjgl/glfw/GLFW;glfwSetWindowMonitor(JJIIIII)V", ordinal = 1, remap = false))
-    private void polydium$leaveDesktopFullscreen(long window, long monitor, int x, int y, int width, int height, int refreshRate, Operation<Void> original) {
-        MacDesktopFullscreen.leave(window);
-        original.call(window, monitor, x, y, width, height, refreshRate);
+    @Unique
+    private static void polydium$listMode(long monitor, GLFWVidMode desktop) {
+        GLFWVidMode.Buffer modes = GLFW.glfwGetVideoModes(monitor);
+        if (modes == null || !modes.hasRemaining())
+            return;
+
+        VideoMode wanted = new VideoMode(desktop);
+        for (int i = 0; i < modes.limit(); i++) {
+            if (new VideoMode(modes.get(i)).equals(wanted))
+                return;
+        }
+        modes.put(0, desktop);
     }
 }
 *///?}
