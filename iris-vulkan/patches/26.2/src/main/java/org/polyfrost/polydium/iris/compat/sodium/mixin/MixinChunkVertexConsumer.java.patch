@@ -1,0 +1,53 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/MixinChunkVertexConsumer.java b/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/MixinChunkVertexConsumer.java
+--- a/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/MixinChunkVertexConsumer.java
++++ b/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/MixinChunkVertexConsumer.java
+@@ -1,8 +1,7 @@
+ package org.polyfrost.polydium.iris.compat.sodium.mixin;
+ 
+-import net.caffeinemc.mods.sodium.client.render.chunk.compile.ChunkBuildBuffers;
++import net.caffeinemc.mods.sodium.client.render.chunk.compile.buffers.ChunkModelBuilder;
+ import net.caffeinemc.mods.sodium.client.render.chunk.compile.buffers.ChunkVertexConsumer;
+-import net.caffeinemc.mods.sodium.client.render.chunk.terrain.material.Material;
+ import org.polyfrost.polydium.iris.vertices.BlockSensitiveBufferBuilder;
+ import org.spongepowered.asm.mixin.Final;
+ import org.spongepowered.asm.mixin.Mixin;
+@@ -12,33 +11,30 @@ import org.spongepowered.asm.mixin.Shadow;
+ public class MixinChunkVertexConsumer implements BlockSensitiveBufferBuilder {
+ 	@Shadow
+ 	@Final
+-	private ChunkBuildBuffers buffers;
+-
+-	@Shadow
+-	private Material material;
++	private ChunkModelBuilder modelBuilder;
+ 
+ 	@Override
+ 	public void beginBlock(int block, byte renderType, byte blockEmission, int localPosX, int localPosY, int localPosZ) {
+-		((BlockSensitiveBufferBuilder) buffers.get(this.material)).beginBlock(block, renderType, blockEmission, localPosX, localPosY, localPosZ);
++		((BlockSensitiveBufferBuilder) modelBuilder).beginBlock(block, renderType, blockEmission, localPosX, localPosY, localPosZ);
+ 	}
+ 
+ 	@Override
+ 	public void overrideBlock(int block) {
+-		((BlockSensitiveBufferBuilder) buffers.get(this.material)).overrideBlock(block);
++		((BlockSensitiveBufferBuilder) modelBuilder).overrideBlock(block);
+ 	}
+ 
+ 	@Override
+ 	public void restoreBlock() {
+-		((BlockSensitiveBufferBuilder) buffers.get(this.material)).restoreBlock();
++		((BlockSensitiveBufferBuilder) modelBuilder).restoreBlock();
+ 	}
+ 
+ 	@Override
+ 	public void endBlock() {
+-		((BlockSensitiveBufferBuilder) buffers.get(this.material)).endBlock();
++		((BlockSensitiveBufferBuilder) modelBuilder).endBlock();
+ 	}
+ 
+ 	@Override
+ 	public void ignoreMidBlock(boolean b) {
+-		((BlockSensitiveBufferBuilder) buffers.get(this.material)).ignoreMidBlock(b);
++		((BlockSensitiveBufferBuilder) modelBuilder).ignoreMidBlock(b);
+ 	}
+ }

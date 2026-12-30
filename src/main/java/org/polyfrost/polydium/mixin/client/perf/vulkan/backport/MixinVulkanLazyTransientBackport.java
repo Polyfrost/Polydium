@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan.backport;
 
+import org.jspecify.annotations.Nullable;
+
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -15,6 +17,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.polyfrost.lint.annotations.AllowInjector;
 
 @Mixin(VulkanTransientMemory.class)
 public abstract class MixinVulkanLazyTransientBackport {
@@ -29,8 +32,9 @@ public abstract class MixinVulkanLazyTransientBackport {
     @Shadow
     private VkCommandBuffer commandBuffer;
 
+    @AllowInjector.OriginalCall(reason = "Begins the command buffer only when first used; beginning it here is the cost")
     @WrapOperation(method = "beginSubmit", at = @At(value = "INVOKE", target = "Lorg/polyfrost/polydium/vulkan/VulkanCommandEncoder;allocateAndBeginTransientCommandBuffer()Lorg/lwjgl/vulkan/VkCommandBuffer;"))
-    private VkCommandBuffer polydium$beginLazily(VulkanCommandEncoder encoder, Operation<VkCommandBuffer> original) {
+    private @Nullable VkCommandBuffer polydium$beginLazily(VulkanCommandEncoder encoder, Operation<VkCommandBuffer> original) {
         if (this.commandBuffer != null) {
             throw new IllegalStateException("Transient command buffer is still open");
         }

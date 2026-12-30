@@ -1,0 +1,23 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/compat/sodium/SodiumMixinPlugin.java b/src/main/java/org/polyfrost/polydium/iris/compat/sodium/SodiumMixinPlugin.java
+--- a/src/main/java/org/polyfrost/polydium/iris/compat/sodium/SodiumMixinPlugin.java
++++ b/src/main/java/org/polyfrost/polydium/iris/compat/sodium/SodiumMixinPlugin.java
+@@ -8,10 +8,6 @@ import java.util.List;
+ import java.util.Set;
+ 
+ public class SodiumMixinPlugin implements IMixinConfigPlugin {
+-	private static final Set<String> REQUIRES_0_9_3 = Set.of(
+-		"org.polyfrost.polydium.iris.compat.sodium.mixin.MixinRenderSectionManagerSphericalFog"
+-	);
+-
+ 	@Override
+ 	public void onLoad(String mixinPackage) {
+ 	}
+@@ -23,7 +19,7 @@ public class SodiumMixinPlugin implements IMixinConfigPlugin {
+ 
+ 	@Override
+ 	public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+-		return !REQUIRES_0_9_3.contains(mixinClassName) || SodiumVersion.AT_LEAST_0_9_3;
++		return true;
+ 	}
+ 
+ 	@Override

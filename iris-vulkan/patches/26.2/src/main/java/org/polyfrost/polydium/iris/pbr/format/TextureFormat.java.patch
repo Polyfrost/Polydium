@@ -1,0 +1,24 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/pbr/format/TextureFormat.java b/src/main/java/org/polyfrost/polydium/iris/pbr/format/TextureFormat.java
+--- a/src/main/java/org/polyfrost/polydium/iris/pbr/format/TextureFormat.java
++++ b/src/main/java/org/polyfrost/polydium/iris/pbr/format/TextureFormat.java
+@@ -2,7 +2,7 @@ package org.polyfrost.polydium.iris.pbr.format;
+ 
+ import org.polyfrost.polydium.iris.pbr.mipmap.CustomMipmapGenerator;
+ import org.polyfrost.polydium.iris.pbr.texture.PBRType;
+-import net.minecraft.client.renderer.texture.TextureHandle;
++import net.minecraft.client.renderer.texture.AbstractTexture;
+ import org.jetbrains.annotations.Nullable;
+ 
+ import java.util.ArrayList;
+@@ -41,9 +41,9 @@ public interface TextureFormat {
+ 	 */
+ 	boolean canInterpolateValues(PBRType pbrType);
+ 
+-	default void setupTextureParameters(PBRType pbrType, TextureHandle texture) {
++	default void setupTextureParameters(PBRType pbrType, AbstractTexture texture) {
+ 		if (!canInterpolateValues(pbrType)) {
+-			texture.textureView().texture().iris$markMipmapNonLinear();
++			texture.getTexture().iris$markMipmapNonLinear();
+ 		}
+ 	}
+ 

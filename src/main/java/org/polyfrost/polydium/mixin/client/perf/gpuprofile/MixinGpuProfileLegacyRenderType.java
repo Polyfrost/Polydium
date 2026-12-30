@@ -11,6 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(RenderType.class)
 public abstract class MixinGpuProfileLegacyRenderType extends RenderStateShard {
+    @SuppressWarnings("UnusedMethod") // required to extend the target's superclass; nothing calls it
     private MixinGpuProfileLegacyRenderType(String name, Runnable setup, Runnable clear) {
         super(name, setup, clear);
     }

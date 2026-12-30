@@ -1,5 +1,6 @@
 package org.polyfrost.polydium.mixin.client.perf.etf;
 
+//? if >= 1.21.11 {
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -25,3 +26,4 @@ public abstract class MixinEtfSubmitDataMap {
         this.data = new Object2ObjectArrayMap<>();
     }
 }
+//?}

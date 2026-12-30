@@ -1,0 +1,11 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinGpuTexture3.java b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinGpuTexture3.java
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinGpuTexture3.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinGpuTexture3.java
+@@ -1,6 +1,6 @@
+ package org.polyfrost.polydium.iris.mixin;
+ 
+-import com.mojang.renderpearl.api.textures.GpuTexture;
++import com.mojang.blaze3d.textures.GpuTexture;
+ import org.polyfrost.polydium.iris.mixinterface.GpuTextureInterface;
+ import org.spongepowered.asm.mixin.Mixin;
+ 

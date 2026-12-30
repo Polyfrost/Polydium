@@ -14,8 +14,8 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 public interface MixinVulkanChunkRendererInvoker {
     @Invoker("fillCommandBuffer")
     static void polydium$fillCommandBuffer(MultiDrawBatch batch, RenderRegion renderRegion, SectionRenderDataStorage renderDataStorage,
-                                           ChunkRenderList renderList, CameraTransform camera, TerrainRenderPass pass,
-                                           boolean useBlockFaceCulling, boolean useIndexedTessellation) {
+            ChunkRenderList renderList, CameraTransform camera, TerrainRenderPass pass,
+            boolean useBlockFaceCulling, boolean useIndexedTessellation) {
         throw new AssertionError();
     }
 }

@@ -1,0 +1,37 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/gl/shader/StandardMacros.java b/src/main/java/org/polyfrost/polydium/iris/gl/shader/StandardMacros.java
+--- a/src/main/java/org/polyfrost/polydium/iris/gl/shader/StandardMacros.java
++++ b/src/main/java/org/polyfrost/polydium/iris/gl/shader/StandardMacros.java
+@@ -2,6 +2,7 @@ package org.polyfrost.polydium.iris.gl.shader;
+ 
+ import com.google.common.collect.ImmutableList;
+ import com.mojang.blaze3d.systems.RenderSystem;
++import com.mojang.blaze3d.opengl.GlStateManager;
+ import org.polyfrost.polydium.iris.Iris;
+ import org.polyfrost.polydium.iris.compat.dh.DHCompat;
+ import org.polyfrost.polydium.iris.gl.IrisLimits;
+@@ -70,7 +71,6 @@ public class StandardMacros {
+ 		define(standardDefines, "IRIS_REQUIRES_SEPARATE_ENTITY_DRAWS");
+ 		define(standardDefines, "MAX_COLOR_BUFFERS", String.valueOf(IrisLimits.MAX_COLOR_BUFFERS));
+ 		define(standardDefines, "IRIS_HAS_TRANSLUCENCY_SORTING");
+-		define(standardDefines, "IRIS_INLINE_GLINT");
+ 		define(standardDefines, "IRIS_TAG_SUPPORT", "2");
+ 
+ 
+@@ -213,7 +213,7 @@ public class StandardMacros {
+ 	 * @see <a href="https://github.com/sp614x/optifine/blob/9c6a5b5326558ccc57c6490b66b3be3b2dc8cbef/OptiFineDoc/doc/shaders.txt#L705-L707">Optifine Doc for GLSL Version</a>
+ 	 */
+ 	public static String getGlVersion(int name) {
+-		String info = GL20C.glGetString(name);
++		String info = GlStateManager._getString(name);
+ 
+ 		Matcher matcher = SEMVER_PATTERN.matcher(Objects.requireNonNull(info));
+ 
+@@ -328,7 +328,7 @@ public class StandardMacros {
+ 
+ 	public static Set<String> getGlExtensions() {
+ 		// In OpenGL Core, we must use a new way of retrieving extensions.
+-		int numExtensions = GL30C.glGetInteger(GL30C.GL_NUM_EXTENSIONS);
++		int numExtensions = GlStateManager._getInteger(GL30C.GL_NUM_EXTENSIONS);
+ 
+ 		String[] extensions = new String[numExtensions];
+ 

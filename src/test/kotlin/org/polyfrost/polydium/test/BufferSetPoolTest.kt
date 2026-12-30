@@ -13,7 +13,8 @@ class BufferSetPoolTest {
     @Test
     fun `released sets come back empty`() {
         val pool = BufferSetPool()
-        @Suppress("UNCHECKED_CAST")
+
+        @Suppress("UNCHECKED_CAST") // the pool hands out sets of Any
         val set = pool.apply("type") as ReferenceLinkedOpenHashSet<Any>
         set.add(Any())
         set.add(Any())

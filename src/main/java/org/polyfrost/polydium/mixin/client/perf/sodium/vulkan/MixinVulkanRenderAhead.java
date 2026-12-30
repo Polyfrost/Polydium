@@ -47,10 +47,11 @@ public class MixinVulkanRenderAhead {
 
     @Inject(method = "runTick", at = @At("RETURN"))
     private void polydium$fenceFrame(boolean tick, CallbackInfo ci) {
-        if (!VulkanActive.active)
+        VulkanDevice device = VulkanDevice.active;
+        if (!VulkanActive.active || device == null)
             return;
 
-        long submit = VulkanDevice.active.createCommandEncoder().currentSubmitIndex();
+        long submit = device.createCommandEncoder().currentSubmitIndex();
         if (submit == this.polydium$fencedSubmit)
             return;
 

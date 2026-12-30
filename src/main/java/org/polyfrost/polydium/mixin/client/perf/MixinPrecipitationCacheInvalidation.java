@@ -4,7 +4,7 @@ package org.polyfrost.polydium.mixin.client.perf;
 import net.minecraft.client.multiplayer.ClientChunkCache;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.level.chunk.LevelChunk;
-import org.polyfrost.polydium.client.perf.PrecipitationCache;
+import org.polyfrost.polydium.client.perf.PrecipitationCacheAccess;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -21,12 +21,12 @@ public class MixinPrecipitationCacheInvalidation {
 
     @Inject(method = {"drop", "replaceBiomes", "updateViewRadius", "updateViewCenter"}, at = @At("RETURN"))
     private void polydium$clearPrecipitation(CallbackInfo ci) {
-        ((PrecipitationCache.Access) this.level).polydium$precipitationCache().clear();
+        ((PrecipitationCacheAccess) this.level).polydium$precipitationCache().clear();
     }
 
     @Inject(method = "replaceWithPacketData", at = @At("RETURN"))
     private void polydium$clearPrecipitationOnLoad(CallbackInfoReturnable<LevelChunk> cir) {
-        ((PrecipitationCache.Access) this.level).polydium$precipitationCache().clear();
+        ((PrecipitationCacheAccess) this.level).polydium$precipitationCache().clear();
     }
 }
 //?}

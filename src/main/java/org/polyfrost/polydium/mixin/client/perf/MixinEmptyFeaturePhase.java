@@ -1,8 +1,6 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
 //? if >= 26.2 {
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.client.renderer.feature.phase.SimpleFeatureRenderPhase;
 import net.minecraft.client.renderer.feature.submit.SubmitNode;
 import org.spongepowered.asm.mixin.Mixin;
@@ -11,6 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(SimpleFeatureRenderPhase.class)
 public class MixinEmptyFeaturePhase {
@@ -28,12 +27,11 @@ public class MixinEmptyFeaturePhase {
         this.polydium$hasSubmits = false;
     }
 
-    @WrapMethod(method = "isEmpty")
-    private boolean polydium$emptyWithoutWalking(Operation<Boolean> original) {
+    @Inject(method = "isEmpty", at = @At("HEAD"), cancellable = true)
+    private void polydium$emptyWithoutWalking(CallbackInfoReturnable<Boolean> cir) {
         if (!this.polydium$hasSubmits) {
-            return true;
+            cir.setReturnValue(true);
         }
-        return original.call();
     }
 }
 //?}

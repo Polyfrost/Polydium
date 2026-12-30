@@ -1,0 +1,85 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/samplers/IrisSamplers.java b/src/main/java/org/polyfrost/polydium/iris/samplers/IrisSamplers.java
+--- a/src/main/java/org/polyfrost/polydium/iris/samplers/IrisSamplers.java
++++ b/src/main/java/org/polyfrost/polydium/iris/samplers/IrisSamplers.java
+@@ -3,18 +3,16 @@ package org.polyfrost.polydium.iris.samplers;
+ import com.google.common.collect.ImmutableList;
+ import com.google.common.collect.ImmutableSet;
+ import com.mojang.blaze3d.systems.RenderSystem;
+-import com.mojang.renderpearl.api.textures.AddressMode;
+-import com.mojang.renderpearl.api.textures.FilterMode;
+-import com.mojang.renderpearl.api.textures.GpuSampler;
++import com.mojang.blaze3d.textures.AddressMode;
++import com.mojang.blaze3d.textures.FilterMode;
++import com.mojang.blaze3d.textures.GpuSampler;
+ import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
+ import org.polyfrost.polydium.iris.compat.dh.DHCompat;
+ import org.polyfrost.polydium.iris.gl.sampler.GlSampler;
+ import org.polyfrost.polydium.iris.gl.sampler.SamplerHolder;
+ import org.polyfrost.polydium.iris.gl.texture.TextureAccess;
+-import org.polyfrost.polydium.iris.mixin.LevelRendererAccessor;
+ import org.polyfrost.polydium.iris.pipeline.IrisRenderingPipeline;
+ import org.polyfrost.polydium.iris.pipeline.WorldRenderingPipeline;
+-import org.polyfrost.polydium.iris.pipeline.programs.IrisBindings;
+ import org.polyfrost.polydium.iris.shaderpack.materialmap.WorldRenderingSettings;
+ import org.polyfrost.polydium.iris.shaderpack.properties.PackRenderTargetDirectives;
+ import org.polyfrost.polydium.iris.shaderpack.properties.PackShadowDirectives;
+@@ -22,8 +20,7 @@ import org.polyfrost.polydium.iris.shadows.ShadowRenderTargets;
+ import org.polyfrost.polydium.iris.targets.CustomImage;
+ import org.polyfrost.polydium.iris.targets.RenderTargetMipmapState;
+ import org.polyfrost.polydium.iris.targets.RenderTargets;
+-import net.minecraft.client.Minecraft;
+-import net.minecraft.client.renderer.texture.TextureHandle;
++import net.minecraft.client.renderer.texture.AbstractTexture;
+ 
+ import java.util.List;
+ import java.util.OptionalDouble;
+@@ -35,7 +32,7 @@ public class IrisSamplers {
+ 	public static final int OVERLAY_TEXTURE_UNIT = 1;
+ 	public static final int LIGHTMAP_TEXTURE_UNIT = 2;
+ 
+-	public static final ImmutableSet<Integer> WORLD_RESERVED_TEXTURE_UNITS = ImmutableSet.of(0, 1, 2, IrisBindings.AUX_TEXTURE);
++	public static final ImmutableSet<Integer> WORLD_RESERVED_TEXTURE_UNITS = ImmutableSet.of(0, 1, 2);
+ 	public static final ImmutableSet<Integer> SODIUM_RESERVED_TEXTURE_UNITS = ImmutableSet.of(0, 2);
+ 
+ 	public static final ImmutableSet<Integer> COMPOSITE_RESERVED_TEXTURE_UNITS = ImmutableSet.of();
+@@ -178,36 +175,27 @@ public class IrisSamplers {
+ 		return samplers.hasSampler("normals") || samplers.hasSampler("specular");
+ 	}
+ 
+-	public static void addLevelSamplers(SamplerHolder samplers, WorldRenderingPipeline pipeline, TextureHandle whitePixel,
++	public static void addLevelSamplers(SamplerHolder samplers, WorldRenderingPipeline pipeline, AbstractTexture whitePixel,
+ 		boolean hasTexture, boolean hasLightmap, boolean hasOverlay) {
+-		samplers.addTextureSampler(new SamplerHolder.TextureBinding("waterMaskSampler", () -> {
+-			if (Minecraft.getInstance().levelRenderer == null) return whitePixel.textureView();
+-			try {
+-				return ((LevelRendererAccessor) Minecraft.getInstance().levelRenderer).getTargets().waterMask.get().getColorTextureView();
+-			} catch (Exception e) {
+-				return whitePixel.textureView();
+-			}
+-		}, () -> GlSampler.NEAREST, () -> RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST)), false, "waterMaskSampler");
+-
+ 		if (hasTexture) {
+ 			samplers.addExternalSampler(ALBEDO_TEXTURE_UNIT, "tex", "texture", "gtexture", "u_MainSampler", "Sampler0");
+ 		} else {
+ 			// TODO: Rebind unbound sampler IDs instead of hardcoding a list...
+-			samplers.addTextureSampler(new SamplerHolder.TextureBinding(whitePixel, whitePixel::textureView, () -> GlSampler.NEAREST),
++			samplers.addTextureSampler(new SamplerHolder.TextureBinding(whitePixel, whitePixel::getTextureView, () -> GlSampler.NEAREST),
+ 				false, "tex", "texture", "gtexture", "u_MainSampler", "Sampler0", "gcolor", "colortex0");
+ 		}
+ 
+ 		if (hasLightmap) {
+ 			samplers.addExternalSampler(LIGHTMAP_TEXTURE_UNIT, "lightmap", "Sampler2");
+ 		} else {
+-			samplers.addTextureSampler(new SamplerHolder.TextureBinding(whitePixel, whitePixel::textureView, () -> GlSampler.NEAREST),
++			samplers.addTextureSampler(new SamplerHolder.TextureBinding(whitePixel, whitePixel::getTextureView, () -> GlSampler.NEAREST),
+ 				false, "lightmap", "Sampler2");
+ 		}
+ 
+ 		if (hasOverlay) {
+ 			samplers.addExternalSampler(OVERLAY_TEXTURE_UNIT, "iris_overlay", "Sampler1");
+ 		} else {
+-			samplers.addTextureSampler(new SamplerHolder.TextureBinding(whitePixel, whitePixel::textureView, () -> GlSampler.NEAREST),
++			samplers.addTextureSampler(new SamplerHolder.TextureBinding(whitePixel, whitePixel::getTextureView, () -> GlSampler.NEAREST),
+ 				false, "iris_overlay", "Sampler1");
+ 		}
+ 

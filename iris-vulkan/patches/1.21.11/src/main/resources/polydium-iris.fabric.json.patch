@@ -1,0 +1,12 @@
+diff --git a/src/main/resources/polydium-iris.fabric.json b/src/main/resources/polydium-iris.fabric.json
+--- a/src/main/resources/polydium-iris.fabric.json
++++ b/src/main/resources/polydium-iris.fabric.json
+@@ -6,7 +6,7 @@
+   "compatibilityLevel": "JAVA_8",
+   "client": [
+     "MixinFluidRendererImpl",
+-    "MixinRenderTypes"
++    "MixinLevelRenderer"
+   ],
+   "injectors": {
+     "defaultRequire": 1

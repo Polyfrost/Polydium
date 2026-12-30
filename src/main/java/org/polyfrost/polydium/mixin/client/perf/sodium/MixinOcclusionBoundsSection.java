@@ -20,7 +20,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Pseudo
 @Mixin(targets = "net.caffeinemc.mods.sodium.client.render.chunk.RenderSection", remap = false)
 public abstract class MixinOcclusionBoundsSection {
-    @Shadow @Final private RenderRegion region;
+    @Shadow
+    @Final
+    private RenderRegion region;
 
     @Shadow
     public abstract int getSectionIndex();

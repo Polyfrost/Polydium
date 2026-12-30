@@ -1,0 +1,23 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/gui/element/ShaderPackSelectionList.java b/src/main/java/org/polyfrost/polydium/iris/gui/element/ShaderPackSelectionList.java
+--- a/src/main/java/org/polyfrost/polydium/iris/gui/element/ShaderPackSelectionList.java
++++ b/src/main/java/org/polyfrost/polydium/iris/gui/element/ShaderPackSelectionList.java
+@@ -53,13 +53,12 @@ public class ShaderPackSelectionList extends IrisObjectSelectionList<ShaderPackS
+ 
+ 		this.screen = screen;
+ 		this.topButtonRow = new TopButtonRowEntry(this, Iris.getIrisConfig().areShadersEnabled());
+-		this.downloadButton = new PinnedEntry(Component.literal("Download Shaders"),
+-			() -> this.minecraft.gui.setScreen(new ConfirmLinkScreen(bl -> {
+-				if (bl) {
+-					Util.getPlatform().openUri("https://modrinth.com/shaders");
+-				}
+-				this.minecraft.gui.setScreen(this.screen);
+-			}, "https://modrinth.com/shaders", true)), this);
++		this.downloadButton = new PinnedEntry(Component.literal("Download Shaders"), () -> this.minecraft.setScreen(new ConfirmLinkScreen(bl -> {
++			if (bl) {
++				Util.getPlatform().openUri("https://modrinth.com/shaders");
++			}
++			this.minecraft.setScreen(this.screen);
++		}, "https://modrinth.com/shaders", true)), this);
+ 		try {
+ 			watcher1 = FileSystems.getDefault().newWatchService();
+ 			key1 = Iris.getShaderpacksDirectory()

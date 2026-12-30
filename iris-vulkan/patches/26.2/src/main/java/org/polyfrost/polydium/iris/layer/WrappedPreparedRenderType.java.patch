@@ -1,0 +1,10 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/layer/WrappedPreparedRenderType.java b/src/main/java/org/polyfrost/polydium/iris/layer/WrappedPreparedRenderType.java
+--- a/src/main/java/org/polyfrost/polydium/iris/layer/WrappedPreparedRenderType.java
++++ b/src/main/java/org/polyfrost/polydium/iris/layer/WrappedPreparedRenderType.java
+@@ -2,4 +2,6 @@ package org.polyfrost.polydium.iris.layer;
+ 
+ public interface WrappedPreparedRenderType {
+ 	void setRenderWrapper(RenderingWrapper wrapper);
++
++	RenderingWrapper getRenderWrapper();
+ }

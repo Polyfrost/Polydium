@@ -1,0 +1,28 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/compat/dh/DHCompat.java b/src/main/java/org/polyfrost/polydium/iris/compat/dh/DHCompat.java
+--- a/src/main/java/org/polyfrost/polydium/iris/compat/dh/DHCompat.java
++++ b/src/main/java/org/polyfrost/polydium/iris/compat/dh/DHCompat.java
+@@ -20,12 +20,23 @@ public class DHCompat {
+ 	}
+ 
+ 	public static void run() {
+-		dhPresent = IrisPlatformHelpers.getInstance().isModLoaded("distanthorizons");
++		dhPresent = usable();
+ 		if (dhPresent) {
+ 			LodRendererEvents.setupEventHandlers();
+ 		}
+ 	}
+ 
++	// DH before 3.4 lacks the render injection toggle this port drives, so it is treated as absent
++	public static boolean usable() {
++		if (!IrisPlatformHelpers.getInstance().isModLoaded("distanthorizons")) return false;
++		try {
++			Class.forName("com.seibel.distanthorizons.api.interfaces.render.IDhApiRenderProxy").getMethod("getUseDhRenderInjections");
++			return true;
++		} catch (ReflectiveOperationException e) {
++			return false;
++		}
++	}
++
+ 	public static Matrix4f getProjection() {
+ 		return dhPresent ? getProjection(getNearPlane(), getFarPlane()) : new Matrix4f(
+ 			CapturedRenderingState.INSTANCE.getGbufferProjection());

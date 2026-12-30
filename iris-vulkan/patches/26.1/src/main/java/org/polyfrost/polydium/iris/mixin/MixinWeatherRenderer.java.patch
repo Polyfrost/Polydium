@@ -1,0 +1,16 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinWeatherRenderer.java b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinWeatherRenderer.java
+--- a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinWeatherRenderer.java
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinWeatherRenderer.java
+@@ -21,10 +21,8 @@ public class MixinWeatherRenderer {
+ 		}
+ 	}
+ 
+-	// TODO 26.2
+-	//@WrapMethod(method = "extractRenderState")
+-	private void disableRainParticles(ClientLevel clientLevel, Camera camera, int i, ParticleStatus particleStatus, int j,
+-		Operation<Void> original) {
++	@WrapMethod(method = "tickRainParticles")
++	private void disableRainParticles(ClientLevel clientLevel, Camera camera, int i, ParticleStatus particleStatus, int j, Operation<Void> original) {
+ 		if (!Iris.getPipelineManager().getPipeline().map(WorldRenderingPipeline::shouldRenderWeatherParticles).orElse(true)) {
+ 			original.call(clientLevel, camera, i, ParticleStatus.MINIMAL, j);
+ 		} else {

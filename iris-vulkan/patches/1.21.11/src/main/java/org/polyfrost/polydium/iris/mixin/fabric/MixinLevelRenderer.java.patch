@@ -1,0 +1,25 @@
+diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/fabric/MixinLevelRenderer.java b/src/main/java/org/polyfrost/polydium/iris/mixin/fabric/MixinLevelRenderer.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/org/polyfrost/polydium/iris/mixin/fabric/MixinLevelRenderer.java
+@@ -0,0 +1,20 @@
++package org.polyfrost.polydium.iris.mixin.fabric;
++
++import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
++import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
++import com.mojang.blaze3d.systems.CommandEncoder;
++import com.mojang.blaze3d.textures.GpuTexture;
++import org.polyfrost.polydium.iris.apiimpl.IrisApiV0Impl;
++import net.minecraft.client.renderer.LevelRenderer;
++import org.spongepowered.asm.mixin.Mixin;
++import org.spongepowered.asm.mixin.injection.At;
++
++@Mixin(LevelRenderer.class)
++public abstract class MixinLevelRenderer {
++	@WrapOperation(method = "method_75413", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/CommandEncoder;clearDepthTexture(Lcom/mojang/blaze3d/textures/GpuTexture;D)V"))
++	private void skip(CommandEncoder instance, GpuTexture texture, double v, Operation<Void> original) {
++		if (!IrisApiV0Impl.INSTANCE.isShaderPackInUse()) {
++			original.call(instance, texture, v);
++		}
++	}
++}
