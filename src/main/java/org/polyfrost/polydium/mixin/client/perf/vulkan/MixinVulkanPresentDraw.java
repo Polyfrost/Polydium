@@ -106,9 +106,9 @@ public abstract class MixinVulkanPresentDraw {
 
         try (MemoryStack stack = MemoryStack.stackPush()) {
             VkImageViewCreateInfo viewInfo = VkImageViewCreateInfo.calloc(stack)
-                .sType$Default()
-                .viewType(VK10.VK_IMAGE_VIEW_TYPE_2D)
-                .format(this.swapchainImageFormat);
+                    .sType$Default()
+                    .viewType(VK10.VK_IMAGE_VIEW_TYPE_2D)
+                    .format(this.swapchainImageFormat);
             viewInfo.subresourceRange().aspectMask(VK10.VK_IMAGE_ASPECT_COLOR_BIT).baseMipLevel(0).levelCount(1).baseArrayLayer(0).layerCount(1);
             LongBuffer pointer = stack.mallocLong(1);
 
@@ -165,13 +165,13 @@ public abstract class MixinVulkanPresentDraw {
     @Unique
     private @Nullable PresentDraw polydium$usablePresentDraw(GpuTextureView textureView) {
         if (this.polydium$presentDrawFailed
-            || this.swapchainOutOfDate
-            || this.currentImageIndex < 0
-            || this.polydium$swapchainViews.size() != this.swapchainImages.size()
-            || !(textureView instanceof VulkanGpuTextureView)
-            || (textureView.texture().usage() & GpuTexture.USAGE_TEXTURE_BINDING) == 0
-            || textureView.getWidth(0) != this.swapchainWidth
-            || textureView.getHeight(0) != this.swapchainHeight)
+                || this.swapchainOutOfDate
+                || this.currentImageIndex < 0
+                || this.polydium$swapchainViews.size() != this.swapchainImages.size()
+                || !(textureView instanceof VulkanGpuTextureView)
+                || (textureView.texture().usage() & GpuTexture.USAGE_TEXTURE_BINDING) == 0
+                || textureView.getWidth(0) != this.swapchainWidth
+                || textureView.getHeight(0) != this.swapchainHeight)
             return null;
 
         PresentDraw draw = this.polydium$presentDraw;
@@ -180,8 +180,8 @@ public abstract class MixinVulkanPresentDraw {
             try {
                 VkDevice vkDevice = this.device.vkDevice();
                 draw = new PresentDraw(
-                    vkDevice, this.swapchainImageFormat, this.polydium$dynamicRendering(), VulkanCommandEncoder.MAX_SUBMITS_IN_FLIGHT,
-                    (name, source, vertex) -> PresentDraw.shadercModule(vkDevice, name, source, vertex)
+                        vkDevice, this.swapchainImageFormat, this.polydium$dynamicRendering(), VulkanCommandEncoder.MAX_SUBMITS_IN_FLIGHT,
+                        (name, source, vertex) -> PresentDraw.shadercModule(vkDevice, name, source, vertex)
                 );
             } catch (RuntimeException e) {
                 polydium$LOGGER.warn("Falling back to blit for present", e);
@@ -221,12 +221,12 @@ public abstract class MixinVulkanPresentDraw {
             GpuProfiler.beginOp(commandBuffer, GpuProfiler.OP_PRESENT);
 
         draw.record(
-            commandBuffer,
-            this.swapchainImages.getLong(this.currentImageIndex),
-            ((VulkanGpuTextureView) textureView).vkImageView(),
-            this.polydium$swapchainViews.getLong(this.currentImageIndex),
-            this.swapchainWidth,
-            this.swapchainHeight
+                commandBuffer,
+                this.swapchainImages.getLong(this.currentImageIndex),
+                ((VulkanGpuTextureView) textureView).vkImageView(),
+                this.polydium$swapchainViews.getLong(this.currentImageIndex),
+                this.swapchainWidth,
+                this.swapchainHeight
         );
 
         if (profiled)
