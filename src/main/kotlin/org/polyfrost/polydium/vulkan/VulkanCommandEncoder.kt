@@ -1010,21 +1010,14 @@ open class VulkanCommandEncoder(private val device: VulkanDevice) : CommandEncod
         this.device.presentTexture(texture)
     }
 
-    override fun timerQueryBegin(): GpuQuery = CpuTimerQuery()
-
-    override fun timerQueryEnd(query: GpuQuery) {
-        query.uncheckedCast<CpuTimerQuery>().elapsed = System.nanoTime() - query.uncheckedCast<CpuTimerQuery>().start
+    override fun timerQueryBegin(): GpuQuery {
+        val query = VulkanTimerQuery(this.device)
+        query.write(this.commandBuffer(), 0)
+        return query
     }
 
-    private class CpuTimerQuery : GpuQuery {
-        @JvmField val start = System.nanoTime()
-
-        @JvmField var elapsed = -1L
-
-        override fun getValue(): OptionalLong = if (this.elapsed < 0L) OptionalLong.empty() else OptionalLong.of(this.elapsed)
-
-        override fun close() {
-        }
+    override fun timerQueryEnd(query: GpuQuery) {
+        query.uncheckedCast<VulkanTimerQuery>().write(this.commandBuffer(), 1)
     }
 
     private fun argb(color: Int): Vector4fc = Vector4f(((color shr 16) and 0xFF) / 255.0F, ((color shr 8) and 0xFF) / 255.0F, (color and 0xFF) / 255.0F, (color ushr 24) / 255.0F)
