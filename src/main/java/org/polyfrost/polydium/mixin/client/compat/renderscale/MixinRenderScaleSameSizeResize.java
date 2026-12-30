@@ -1,0 +1,23 @@
+package org.polyfrost.polydium.mixin.client.compat.renderscale;
+
+//? if >= 1.21.11 && < 26.3 {
+/*import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+import com.mojang.blaze3d.pipeline.RenderTarget;
+import org.polyfrost.polydium.vulkan.IrisVulkanGate;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Pseudo;
+import org.spongepowered.asm.mixin.injection.At;
+
+@Pseudo
+@Mixin(targets = "dev.zelo.renderscale.RenderScale", remap = false)
+public class MixinRenderScaleSameSizeResize {
+    @WrapWithCondition(
+        method = "resize",
+        at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/pipeline/RenderTarget;resize(II)V", remap = true),
+        remap = false, require = 0
+    )
+    private boolean polydium$skipSameSize(RenderTarget target, int width, int height) {
+        return !IrisVulkanGate.portRuns() || target.width != width || target.height != height;
+    }
+}
+*///?}

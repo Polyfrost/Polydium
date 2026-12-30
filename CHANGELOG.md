@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed the last world staying in memory after leaving it, until joining another one, on Minecraft 26.1 and newer
 - Fixed WikiRenderer's area pictures showing mob shadows on blocks outside the area
 - Fixed the game crashing at startup with early alphas of AsyncParticles on Minecraft 26.1 and 26.2: 26.1.0b-alpha.1 to 26.1.0c-alpha.3 and 26.2.0c-alpha.1 to 26.2.0c-alpha.3 are now marked as incompatible
+- Fixed crashes and frozen screens with shader packs on Vulkan when another mod swaps the main render target, including a crash when joining a world with RenderScale 1.4.0-alpha.4 or older (1.4.0-alpha.1 to alpha.4 on 1.21.11), on Minecraft 1.21.11, 26.1 and 26.2
 
 ## [1.5.3] - 2026-12-26
 
