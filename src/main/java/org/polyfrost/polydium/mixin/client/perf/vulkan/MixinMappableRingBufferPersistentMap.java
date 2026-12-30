@@ -11,6 +11,8 @@ import com.mojang.renderpearl.api.buffers.GpuBufferSlice.MappedView;
 //?} else {
 /*import com.mojang.renderpearl.api.buffers.GpuBuffer.MappedView;
 import com.mojang.blaze3d.systems.RenderSystem;
+import org.polyfrost.polydium.vulkan.VulkanActive;
+import org.polyfrost.polydium.vulkan.VulkanDevice;
 *///?}
 import com.mojang.renderpearl.backend.opengl.GlBuffer;
 import net.minecraft.client.renderer.MappableRingBuffer;
@@ -85,6 +87,23 @@ public abstract class MixinMappableRingBufferPersistentMap implements Persistent
             }
         }
     }
+
+    //? if < 26.2 {
+    /*@Inject(method = "rotate", at = @At("TAIL"))
+    private void polydium$moveToSystemMemory(CallbackInfo ci) {
+        GpuBuffer buffer = this.buffers[this.current];
+        if (!VulkanActive.active || !VulkanDevice.current().belongsInSystemMemory(buffer.usage())) {
+            return;
+        }
+        MappedView[] views = this.polydium$views;
+        if (views != null && views[this.current] != null) {
+            views[this.current].close();
+            views[this.current] = null;
+        }
+        this.buffers[this.current] = RenderSystem.getDevice().createBuffer(() -> "Vertex ring in system memory", buffer.usage(), buffer.size());
+        buffer.close();
+    }
+    *///?}
 
     @Inject(method = "close", at = @At("HEAD"))
     private void polydium$closePersistentViews(CallbackInfo ci) {

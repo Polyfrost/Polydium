@@ -4,6 +4,9 @@ package org.polyfrost.polydium.client.perf
 /*import com.mojang.renderpearl.api.buffers.GpuBuffer
 import com.mojang.blaze3d.systems.RenderSystem
 import net.minecraft.client.renderer.MappableRingBuffer
+import org.polyfrost.polydium.vulkan.VulkanActive
+import org.polyfrost.polydium.vulkan.VulkanDevice
+import org.polyfrost.polydium.vulkan.compat.DeviceType
 
 import java.nio.ByteBuffer
 
@@ -21,6 +24,7 @@ object ImmediateDrawRing {
     private var peakDemand = 0L
     private var peakFrames = 0
     private var vertexOffset = 0
+    private var discrete = false
 
     @JvmStatic fun setVertexOffset(offset: Int) {
         vertexOffset = offset
@@ -39,22 +43,35 @@ object ImmediateDrawRing {
         if (offset.toLong() + length > size) {
             return -1
         }
-        val ring = ring ?: MappableRingBuffer({ "Polydium immediate draw ring" }, USAGE, size).also { ring = it }
+        val ring = ring ?: MappableRingBuffer({ "Polydium immediate draw ring" }, USAGE, size).also {
+            ring = it
+            discrete = VulkanActive.active && VulkanDevice.current().getDeviceInfo().type == DeviceType.DISCRETE
+        }
         val active = ring.currentBuffer()
         this.active = active
         val data = PersistentRingBuffers.persistentData(ring, active)
         if (data != null) {
-            data.put(offset, src, src.position(), length)
+            write(data, offset, src, length)
         } else {
             val view = RenderSystem.getDevice().createCommandEncoder().mapBuffer(active.slice(offset.toLong(), length.toLong()), false, true)
             try {
-                view.data().put(0, src, src.position(), length)
+                write(view.data(), 0, src, length)
             } finally {
                 view.close()
             }
         }
         cursor = offset + length
         return offset
+    }
+
+    private fun write(target: ByteBuffer, offset: Int, src: ByteBuffer, length: Int) {
+        if (!discrete || length < VertexCopies.MIN_MEASURED_BYTES || VertexCopies.stagesUploads()) {
+            target.put(offset, src, src.position(), length)
+            return
+        }
+        val start = System.nanoTime()
+        target.put(offset, src, src.position(), length)
+        VertexCopies.measureDirectWrite(length.toLong(), System.nanoTime() - start)
     }
 
     @JvmStatic fun buffer(): GpuBuffer? = active

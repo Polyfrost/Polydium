@@ -161,6 +161,7 @@ mutable field net/minecraft/client/renderer/entity/state/ItemFrameRenderState fr
 #accessible field com/mojang/blaze3d/systems/GpuDevice backend Lcom/mojang/blaze3d/systems/GpuDeviceBackend;
 #?}
 #? if >= 26.2 {
+accessible class net/minecraft/client/renderer/StagedVertexBuffer$GpuBufferPool
 accessible class net/minecraft/client/renderer/feature/FeatureRenderDispatcher$PreparedGroup
 accessible class net/minecraft/client/renderer/feature/RenderTypeFeatureRenderer$Group
 accessible field net/minecraft/client/Minecraft profileFuture Ljava/util/concurrent/CompletableFuture;

@@ -1,8 +1,10 @@
 package org.polyfrost.polydium.client.perf
 
 import org.lwjgl.system.MemoryUtil
+import org.slf4j.LoggerFactory
 
 import java.util.Arrays
+import java.util.Locale
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 import java.util.concurrent.locks.LockSupport
@@ -23,15 +25,23 @@ class VertexCopy {
     private var sizes = IntArray(64)
     private var count = 0
     private var pending = false
+    private var measured = false
+    private var bytes = 0L
+    private var workerNanos = 0L
 
-    fun begin() {
+    fun begin(measureDirect: Boolean) {
         if (this.pending)
             error("The previous vertex copies have not finished")
 
         this.count = 0
+        this.measured = measureDirect
+        this.bytes = 0L
+        this.workerNanos = 0L
     }
 
     fun add(source: Long, target: Long, size: Int) {
+        this.bytes += size
+
         var offset = 0
         while (offset < size) {
             if (this.count == this.sizes.size) {
@@ -75,7 +85,7 @@ class VertexCopy {
         if (!this.pending)
             return
 
-        try {
+        val renderNanos = try {
             this.state.compareAndSet(QUEUED, IDLE)
             this.copyClaimed()
         } finally {
@@ -90,8 +100,12 @@ class VertexCopy {
 
         val thrown = this.failure
 
-        if (thrown == null)
+        if (thrown == null) {
+            if (this.measured)
+                VertexCopies.measureDirectWrite(this.bytes, renderNanos + this.workerNanos)
+
             return
+        }
 
         this.failure = null
 
@@ -103,7 +117,7 @@ class VertexCopy {
             return
 
         try {
-            this.copyClaimed()
+            this.workerNanos = this.copyClaimed()
         } catch (thrown: Throwable) {
             this.failure = thrown
         } finally {
@@ -111,7 +125,8 @@ class VertexCopy {
         }
     }
 
-    private fun copyClaimed() {
+    private fun copyClaimed(): Long {
+        val start = System.nanoTime()
         val jobs = this.count
 
         var job = this.next.getAndIncrement()
@@ -119,6 +134,8 @@ class VertexCopy {
             MemoryUtil.memCopy(this.sources[job], this.targets[job], this.sizes[job].toLong())
             job = this.next.getAndIncrement()
         }
+
+        return System.nanoTime() - start
     }
 
     companion object {
@@ -158,6 +175,10 @@ class VertexCopy {
 object VertexCopies {
     private const val FAST_FRAME_NANOS = 250_000L
     private const val SMOOTHING_SHIFT = 4
+    private const val SLOW_WRITES_TO_STAGE = 32
+    private const val MEASURE_BYTES = 256 * 1024
+    const val MIN_MEASURED_BYTES = 4 * 1024
+    private val STAGING_MODE = System.getProperty("polydium.stagedUploads", "auto")
 
     private var levelPrepare = false
     private var inFlight: VertexCopyOwner? = null
@@ -167,6 +188,10 @@ object VertexCopies {
     private var averageFrameNanos = 0L
 
     @JvmField internal var fastFrames = false
+    private var measuredBytes = 0L
+    private var measuredNanos = 0L
+    private var slowDirectWrites = 0
+    private var directWritesSlow = false
 
     @JvmStatic fun beginLevelPrepare() {
         val now = System.nanoTime()
@@ -209,5 +234,38 @@ object VertexCopies {
 
     @JvmStatic fun finishInFlight() {
         inFlight?.`polydium$finishVertexCopy`()
+    }
+
+    @JvmStatic fun stagesUploads(): Boolean = when (STAGING_MODE) {
+        "on" -> true
+        "off" -> false
+        else -> directWritesSlow
+    }
+
+    @JvmStatic fun measureDirectWrite(bytes: Long, nanos: Long) {
+        if (directWritesSlow || STAGING_MODE == "off" || bytes == 0L)
+            return
+
+        measuredBytes += bytes
+        measuredNanos += nanos
+
+        if (measuredBytes < MEASURE_BYTES)
+            return
+
+        val sampleBytes = measuredBytes
+        val sampleNanos = measuredNanos
+        measuredBytes = 0L
+        measuredNanos = 0L
+
+        if (sampleNanos <= sampleBytes) {
+            slowDirectWrites = Math.max(0, slowDirectWrites - 1)
+            return
+        }
+
+        if (++slowDirectWrites < SLOW_WRITES_TO_STAGE)
+            return
+
+        directWritesSlow = true
+        LoggerFactory.getLogger("polydium/vulkan").info("Direct vertex writes ran at {} GB/s, moving them to system memory", "%.2f".format(Locale.ROOT, sampleBytes.toDouble() / sampleNanos))
     }
 }
