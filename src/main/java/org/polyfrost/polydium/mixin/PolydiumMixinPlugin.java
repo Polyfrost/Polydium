@@ -256,7 +256,7 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
                 .map(mod -> mod.getMetadata().getVersion().getFriendlyString().startsWith("2.")).orElse(false))
             return true;
 
-        if (mixinClassName.contains("PresentThread") && Mods.loaded("slipstream") && System.getProperty("os.name", "").startsWith("Mac"))
+        if ((mixinClassName.contains("PresentThread") || mixinClassName.contains("VulkanPresentDraw")) && Mods.loaded("slipstream") && System.getProperty("os.name", "").startsWith("Mac"))
             return true;
 
         if (mixinClassName.contains("RenderAheadWaitMeter") && !(Mods.loaded("slipstream") && System.getProperty("os.name", "").startsWith("Mac")))
