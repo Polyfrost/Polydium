@@ -24,11 +24,9 @@ public abstract class MixinMacDesktopFullscreen {
     @WrapOperation(method = "setMode", at = @At(value = "INVOKE", target = "Lorg/lwjgl/glfw/GLFW;glfwSetWindowMonitor(JJIIIII)V", ordinal = 0, remap = false))
     private void polydium$keepDesktopMode(long window, long monitor, int x, int y, int width, int height, int refreshRate, Operation<Void> original, @Local Monitor target, @Local VideoMode mode) {
         if (polydium$macOS && mode == target.getPreferredVidMode(Optional.empty())) {
-            GLFWVidMode desktop = GLFW.glfwGetVideoMode(monitor);
-            if (desktop != null && GLFW.glfwGetWindowMonitor(window) != 0L && !new VideoMode(desktop).equals(mode)) {
+            if (GLFW.glfwGetWindowMonitor(window) != 0L)
                 GLFW.glfwSetWindowMonitor(window, 0L, x, y, width, height, GLFW.GLFW_DONT_CARE);
-                desktop = GLFW.glfwGetVideoMode(monitor);
-            }
+            GLFWVidMode desktop = GLFW.glfwGetVideoMode(monitor);
             if (desktop != null) {
                 polydium$listMode(monitor, desktop);
                 original.call(window, monitor, x, y, desktop.width(), desktop.height(), desktop.refreshRate());
