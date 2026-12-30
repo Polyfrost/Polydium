@@ -95,7 +95,8 @@ public abstract class MixinVulkanPresentDraw {
 
     @ModifyArg(method = "configure", at = @At(value = "INVOKE", target = "Lorg/lwjgl/vulkan/VkSwapchainCreateInfoKHR;imageUsage(I)Lorg/lwjgl/vulkan/VkSwapchainCreateInfoKHR;", remap = false))
     private int polydium$attachmentUsage(int usage, @Local VkSurfaceCapabilitiesKHR capabilities) {
-        this.polydium$attachmentUsage = (capabilities.supportedUsageFlags() & VK10.VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT) != 0;
+        this.polydium$attachmentUsage = PresentDraw.beatsBlit(this.device.vkDevice().getPhysicalDevice())
+                && (capabilities.supportedUsageFlags() & VK10.VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT) != 0;
         return this.polydium$attachmentUsage ? usage | VK10.VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT : usage;
     }
 

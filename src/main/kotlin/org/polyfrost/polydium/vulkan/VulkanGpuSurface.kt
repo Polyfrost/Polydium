@@ -239,8 +239,8 @@ class VulkanGpuSurface : GpuSurfaceBackend {
                 swapchainCreateInfo.imageColorSpace(0)
                 swapchainCreateInfo.imageExtent(VkExtent2D.calloc(stack).set(config.width, config.height))
                 swapchainCreateInfo.imageArrayLayers(1)
-                val imageUsage = VK12.VK_IMAGE_USAGE_TRANSFER_DST_BIT or
-                    (surfaceCapabilities.supportedUsageFlags() and VK12.VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT)
+                val drawUsage = if (PresentDraw.beatsBlit(this.device.vkDevice().physicalDevice)) VK12.VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT else 0
+                val imageUsage = VK12.VK_IMAGE_USAGE_TRANSFER_DST_BIT or (surfaceCapabilities.supportedUsageFlags() and drawUsage)
                 swapchainCreateInfo.imageUsage(imageUsage)
                 swapchainCreateInfo.imageSharingMode(0)
                 swapchainCreateInfo.preTransform(surfaceCapabilities.currentTransform())
