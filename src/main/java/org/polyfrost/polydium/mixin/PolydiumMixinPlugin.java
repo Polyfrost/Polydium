@@ -615,6 +615,9 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
         if (mixinClassName.contains(".compat.cwb.") && !Mods.loaded("cwb"))
             return false;
 
+        if (mixinClassName.contains(".compat.fixkeyboard.") && !Mods.loaded("fix-keyboard-on-linux"))
+            return false;
+
         if (mixinClassName.contains(".compat.krypton.") && !kryptonE4mcConflict())
             return false;
 
