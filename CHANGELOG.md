@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed the game crashing at startup with early alphas of AsyncParticles on Minecraft 26.1 and 26.2: 26.1.0b-alpha.1 to 26.1.0c-alpha.3 and 26.2.0c-alpha.1 to 26.2.0c-alpha.3 are now marked as incompatible
 - Fixed a crash when a mod uploads or reads part of a texture while the world is being drawn on Minecraft 26.3 and newer
 - Fixed parts of the screen being cut off when the area a mod or menu draws in was changed between two render passes, on OpenGL on Minecraft 1.21.11 and 26.1
+- Fixed mods getting old pixels when they read part of a texture right after it was cleared, on Vulkan with AMD and Intel GPUs on Minecraft 1.21.11 to 26.3
 
 ## [1.5.3] - 2026-12-26
 
