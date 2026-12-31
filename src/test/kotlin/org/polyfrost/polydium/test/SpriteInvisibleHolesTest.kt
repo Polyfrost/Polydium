@@ -1,6 +1,6 @@
 package org.polyfrost.polydium.test
 
-//? if >= 26.4 {
+//? if >= 26.1 {
 import com.mojang.blaze3d.platform.NativeImage
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer
 import net.minecraft.client.renderer.texture.MipmapStrategy

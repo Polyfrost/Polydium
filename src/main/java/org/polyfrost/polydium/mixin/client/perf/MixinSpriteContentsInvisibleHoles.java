@@ -1,6 +1,6 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
-//? if >= 26.4 {
+//? if >= 26.1 {
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -22,10 +22,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(SpriteContents.class)
 public abstract class MixinSpriteContentsInvisibleHoles {
-    /** Sodium's translucent terrain shader discards alpha below 0.01, vanilla's below 0.1. */
+    /** Every translucent terrain shader discards these: Sodium's and 26.1's below 0.01, newer vanilla's below 0.1. */
     @Unique
     private static final int MAX_INVISIBLE_ALPHA = 2;
-    /** The highest alpha that vanilla's translucent terrain shader discards. */
+    /** The highest alpha that vanilla's translucent terrain shader discards since 26.2. */
     @Unique
     private static final int MAX_FAINT_ALPHA = 25;
 
