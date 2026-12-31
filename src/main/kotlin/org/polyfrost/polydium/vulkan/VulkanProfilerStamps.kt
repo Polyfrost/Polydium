@@ -15,7 +15,7 @@ class VulkanProfilerStamps(size: Int) : GpuStamps {
     private val validBits: Int
 
     init {
-        validBits = GpuStamps.vulkanTimestampBits(device.vkDevice(), device.graphicsQueue().queueFamilyIndex)
+        validBits = GpuStamps.requireTimestamps(device.timestampValidBits())
         pools = arrayOfNulls<VulkanQueryPool>(GpuStamps.pools(size))
 
         try {

@@ -37,7 +37,7 @@ internal class PoolStamps internal constructor(size: Int) : GpuStamps {
             if (vulkan != null) {
                 val backend = vulkan.device
 
-                validBits = GpuStamps.vulkanTimestampBits(backend.vkDevice(), backend.graphicsQueue().queueFamilyIndex())
+                validBits = GpuStamps.requireTimestamps(GpuStamps.vulkanTimestampBits(backend.vkDevice(), backend.graphicsQueue().queueFamilyIndex()))
             } else {
                 validBits = 64
             }

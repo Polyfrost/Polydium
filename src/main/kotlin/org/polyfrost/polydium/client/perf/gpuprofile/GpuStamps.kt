@@ -69,8 +69,6 @@ interface GpuStamps {
 
         //? if >= 1.21.11 {
         @JvmStatic fun vulkanTimestampBits(device: VkDevice, queueFamily: Int): Int {
-            val bits: Int
-
             val stack = MemoryStack.stackPush()
             try {
                 val count = stack.mallocInt(1)
@@ -80,11 +78,14 @@ interface GpuStamps {
                 val families = VkQueueFamilyProperties.malloc(count.get(0), stack)
 
                 VK10.vkGetPhysicalDeviceQueueFamilyProperties(device.physicalDevice, count, families)
-                bits = families.get(queueFamily).timestampValidBits()
+
+                return families.get(queueFamily).timestampValidBits()
             } finally {
                 stack.close()
             }
+        }
 
+        @JvmStatic fun requireTimestamps(bits: Int): Int {
             if (bits == 0)
                 throw UnsupportedOperationException("the graphics queue cannot write timestamps (timestampValidBits is 0)")
 

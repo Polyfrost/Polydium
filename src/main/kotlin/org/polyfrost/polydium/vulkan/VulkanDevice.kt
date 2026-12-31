@@ -7,6 +7,7 @@ import org.polyfrost.polydium.client.perf.RawGl
 import org.polyfrost.polydium.client.perf.VulkanSync
 import org.polyfrost.polydium.client.perf.gpuprofile.GpuProfileFlag
 import org.polyfrost.polydium.client.perf.gpuprofile.GpuProfiler
+import org.polyfrost.polydium.client.perf.gpuprofile.GpuStamps
 import org.polyfrost.polydium.vulkan.compat.SurfaceException
 import org.polyfrost.polydium.vulkan.compat.GpuSurface
 import org.polyfrost.polydium.vulkan.compat.GpuDeviceLossException
@@ -71,6 +72,7 @@ open class VulkanDevice(private val defaultShaderSource: ShaderSource, private v
     private val glslCompiler = GlslCompiler()
     private val deviceInfo: DeviceInfo
     private val graphicsQueue: VulkanQueue
+    private val timestampValidBits: Int
 
     @Volatile private var lost = false
 
@@ -127,6 +129,7 @@ open class VulkanDevice(private val defaultShaderSource: ShaderSource, private v
         val computeQueueFamily = physicalDevice.computeQueueFamilyAndIndex()
         val transferQueueFamily = physicalDevice.transferQueueFamilyAndIndex()
         this.graphicsQueue = VulkanQueue(this, graphicsQueueFamily.leftInt(), graphicsQueueFamily.rightInt())
+        this.timestampValidBits = GpuStamps.vulkanTimestampBits(this.vkDevice, graphicsQueueFamily.leftInt())
         if (computeQueueFamily != null) {
             this.computeQueue = VulkanQueue(this, computeQueueFamily.leftInt(), computeQueueFamily.rightInt())
         } else {
@@ -209,6 +212,8 @@ open class VulkanDevice(private val defaultShaderSource: ShaderSource, private v
     fun vkDevice(): VkDevice = this.vkDevice
 
     fun graphicsQueue(): VulkanQueue = this.graphicsQueue
+
+    fun timestampValidBits(): Int = this.timestampValidBits
 
     fun computeQueue(): VulkanQueue = this.computeQueue
 
