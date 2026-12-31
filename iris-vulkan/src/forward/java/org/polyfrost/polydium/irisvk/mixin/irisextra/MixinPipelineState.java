@@ -11,6 +11,6 @@ import org.spongepowered.asm.mixin.injection.At;
 public class MixinPipelineState {
     @ModifyReturnValue(method = "cull", at = @At("RETURN"))
     private static boolean polydium$cullShadowTerrain(boolean original, RenderPipeline pipeline, boolean shadow) {
-        return original || shadow && pipeline != null && pipeline.isCull() && ShadowFaceCulling.cullsPipeline(pipeline);
+        return original || shadow && pipeline != null && pipeline.isCull() && ShadowFaceCulling.culls(pipeline);
     }
 }

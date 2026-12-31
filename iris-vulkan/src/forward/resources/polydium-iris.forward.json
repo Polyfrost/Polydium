@@ -8,14 +8,15 @@
     "MixinIrisApiInternal",
     "MixinStockIrisConfig",
     "MixinStockModMenu",
-    "irisextra.MixinChunkRenderList",
     "irisextra.MixinCommonUniforms",
     "irisextra.MixinDefaultChunkRenderer",
     "irisextra.MixinIrisRenderingPipeline",
     "irisextra.MixinPipelineState",
     "irisextra.MixinSettingsManager",
     "irisextra.MixinShadowRenderer",
-    "irisextra.MixinStandardMacros"
+    "irisextra.MixinStandardMacros",
+    "irisextra.RenderSectionManagerAccessor",
+    "irisextra.SodiumWorldRendererAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

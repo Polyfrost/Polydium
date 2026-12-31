@@ -17,7 +17,7 @@ public class MixinDefaultChunkRenderer {
     private static boolean polydium$cullShadowFaces(boolean useBlockFaceCulling, @Local(argsOnly = true) TerrainRenderPass pass) {
         if (!ShadowRenderingState.areShadowsCurrentlyBeingRendered()
                 || !SodiumClientMod.options().performance.useBlockFaceCulling) return useBlockFaceCulling;
-        return ShadowFaceCulling.cullsFaces(pass.getPipeline());
+        return ShadowFaceCulling.culls(pass.getPipeline());
     }
 
     @ModifyExpressionValue(method = "fillCommandBuffer", at = @At(value = "INVOKE",

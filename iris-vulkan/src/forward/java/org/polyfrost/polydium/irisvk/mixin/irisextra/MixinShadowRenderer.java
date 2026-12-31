@@ -1,11 +1,17 @@
 package org.polyfrost.polydium.irisvk.mixin.irisextra;
 
 import fr.madu59.irisextra.client.config.SettingsManager;
+import net.caffeinemc.mods.sodium.client.render.SodiumWorldRenderer;
+import net.caffeinemc.mods.sodium.client.render.chunk.RenderSectionManager;
+import net.caffeinemc.mods.sodium.client.render.chunk.region.RenderRegion;
+import org.objectweb.asm.Opcodes;
 import org.joml.Vector3d;
+import org.polyfrost.polydium.iris.mixinterface.ShadowRenderRegion;
 import org.polyfrost.polydium.iris.shadows.ShadowRenderTargets;
 import org.polyfrost.polydium.iris.shadows.ShadowRenderer;
 import org.polyfrost.polydium.iris.uniforms.CameraUniforms;
 import org.polyfrost.polydium.irisvk.irisextra.ShadowCache;
+import org.polyfrost.polydium.irisvk.irisextra.ShadowFaceCulling;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -43,7 +49,8 @@ public abstract class MixinShadowRenderer implements ShadowCache {
 
     @Override
     public boolean polydium$beginFrame() {
-        if (this.intervalSize == 0.0f || this.targets.isFullClearRequired()) {
+        int cachingFrames = SettingsManager.SHADOW_CACHING_FRAMES.getValue();
+        if (cachingFrames <= 0 || this.intervalSize == 0.0f || this.targets.isFullClearRequired()) {
             this.polydium$cachedFrames = Integer.MAX_VALUE;
             this.polydium$cached = false;
             return true;
@@ -54,7 +61,7 @@ public abstract class MixinShadowRenderer implements ShadowCache {
         double y = camera.y - camera.y % this.intervalSize;
         double z = camera.z - camera.z % this.intervalSize;
         float angle = getShadowAngle();
-        this.polydium$cached = this.polydium$cachedFrames < SettingsManager.SHADOW_CACHING_FRAMES.getValue()
+        this.polydium$cached = this.polydium$cachedFrames < cachingFrames
                 && this.polydium$origin.equals(x, y, z) && Math.abs(angle - this.polydium$angle) <= 0.001f;
 
         if (this.polydium$cached) {
@@ -70,5 +77,17 @@ public abstract class MixinShadowRenderer implements ShadowCache {
     @Inject(method = "renderShadows", at = @At("HEAD"), cancellable = true)
     private void polydium$skipCachedShadows(CallbackInfo ci) {
         if (this.polydium$cached) ci.cancel();
+    }
+
+    @Inject(method = "renderShadowPass", at = @At(value = "FIELD", opcode = Opcodes.PUTSTATIC, shift = At.Shift.AFTER,
+            target = "Lorg/polyfrost/polydium/iris/shadows/ShadowRenderer;MODELVIEW:Lorg/joml/Matrix4f;"))
+    private void polydium$faceLight(CallbackInfo ci) {
+        if (!ShadowFaceCulling.beginShadowPass()) return;
+        SodiumWorldRenderer renderer = SodiumWorldRenderer.instanceNullable();
+        RenderSectionManager sections = renderer == null ? null : ((SodiumWorldRendererAccessor) renderer).getRenderSectionManager();
+        if (sections == null) return;
+        for (RenderRegion region : ((RenderSectionManagerAccessor) sections).getRegions().getLoadedRegions()) {
+            ((ShadowRenderRegion) region).iris$forceClearAllBatches();
+        }
     }
 }

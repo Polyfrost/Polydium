@@ -1,5 +1,6 @@
 package org.polyfrost.polydium.irisvk.irisextra;
 
+import com.google.common.collect.ImmutableSet;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import fr.madu59.irisextra.client.config.SettingsManager;
 import fr.madu59.irisextra.client.culling.ShadowBackFaceCullingState;
@@ -19,54 +20,62 @@ public final class ShadowFaceCulling {
             "pipeline/solid_terrain", "pipeline/solid_mipped_terrain");
     private static final Set<String> CUTOUT = Set.of("pipeline/terrain_cutout", "pipeline/terrain_cutout_mipped",
             "pipeline/cutout_terrain", "pipeline/cutout_mipped_terrain");
+    private static final Set<String> TERRAIN = ImmutableSet.<String>builder().addAll(SOLID).addAll(CUTOUT).build();
 
-    private static volatile ShadowBackFaceCullingState pipelineMode = SettingsManager.SHADOW_BACK_FACE_CULLING.getValue();
+    private static volatile ShadowBackFaceCullingState mode = SettingsManager.SHADOW_BACK_FACE_CULLING.getValue();
+    private static volatile Set<String> culled = culledBy(mode);
+
+    private static int visibleFaces = ModelQuadFacing.ALL;
+    private static int batchKey = -1;
 
     private ShadowFaceCulling() {
     }
 
-    public static boolean cullsPipeline(RenderPipeline pipeline) {
-        return culls(pipelineMode, pipeline);
-    }
-
-    public static boolean cullsFaces(RenderPipeline pipeline) {
-        return culls(SettingsManager.SHADOW_BACK_FACE_CULLING.getValue(), pipeline);
-    }
-
-    private static boolean culls(ShadowBackFaceCullingState mode, RenderPipeline pipeline) {
-        String path = pipeline.getLocation().getPath();
-        return switch (mode) {
-            case DISABLED -> false;
-            case CUTOUT_TERRAIN_ONLY -> CUTOUT.contains(path);
-            case TERRAIN -> CUTOUT.contains(path) || SOLID.contains(path);
-        };
+    public static boolean culls(RenderPipeline pipeline) {
+        return culled.contains(pipeline.getLocation().getPath());
     }
 
     public static int visibleFaces() {
-        Matrix4f modelView = ShadowRenderer.MODELVIEW;
-        return 1 << ModelQuadFacing.UNASSIGNED.ordinal()
-                | facesTowards(modelView.m02(), ModelQuadFacing.POS_X, ModelQuadFacing.NEG_X)
-                | facesTowards(modelView.m12(), ModelQuadFacing.POS_Y, ModelQuadFacing.NEG_Y)
-                | facesTowards(modelView.m22(), ModelQuadFacing.POS_Z, ModelQuadFacing.NEG_Z);
+        return visibleFaces;
+    }
+
+    public static boolean beginShadowPass() {
+        int key = mode.ordinal() << ModelQuadFacing.COUNT;
+        if (!culled.isEmpty()) {
+            Matrix4f modelView = ShadowRenderer.MODELVIEW;
+            visibleFaces = 1 << ModelQuadFacing.UNASSIGNED.ordinal()
+                    | facesTowards(modelView.m02(), ModelQuadFacing.POS_X, ModelQuadFacing.NEG_X)
+                    | facesTowards(modelView.m12(), ModelQuadFacing.POS_Y, ModelQuadFacing.NEG_Y)
+                    | facesTowards(modelView.m22(), ModelQuadFacing.POS_Z, ModelQuadFacing.NEG_Z);
+            key |= visibleFaces;
+        }
+        if (key == batchKey) return false;
+        batchKey = key;
+        return true;
     }
 
     private static int facesTowards(float light, ModelQuadFacing positive, ModelQuadFacing negative) {
         return (light > -EPSILON ? 1 << positive.ordinal() : 0) | (light < EPSILON ? 1 << negative.ordinal() : 0);
     }
 
-    public static int batchKey() {
-        return SettingsManager.SHADOW_BACK_FACE_CULLING.getValue().ordinal() << ModelQuadFacing.COUNT | visibleFaces();
-    }
-
     public static void settingsSaved() {
-        ShadowBackFaceCullingState mode = SettingsManager.SHADOW_BACK_FACE_CULLING.getValue();
-        if (mode == pipelineMode) return;
-        pipelineMode = mode;
+        ShadowBackFaceCullingState saved = SettingsManager.SHADOW_BACK_FACE_CULLING.getValue();
+        if (saved == mode) return;
+        mode = saved;
+        culled = culledBy(saved);
         if (!Iris.isPackInUseQuick()) return;
         try {
             Iris.reload();
         } catch (IOException e) {
             Iris.logger.error("Failed to reload shaders after changing shadow face culling", e);
         }
+    }
+
+    private static Set<String> culledBy(ShadowBackFaceCullingState mode) {
+        return switch (mode) {
+            case DISABLED -> Set.of();
+            case CUTOUT_TERRAIN_ONLY -> CUTOUT;
+            case TERRAIN -> TERRAIN;
+        };
     }
 }
