@@ -10,7 +10,7 @@ import com.mojang.blaze3d.pipeline.ShaderSource;
 import com.mojang.renderpearl.api.device.GpuDevice;
 import com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline;
 import com.mojang.renderpearl.api.pipeline.RenderPassLayout;
-import org.polyfrost.polydium.mixin.client.perf.FrontendGpuDeviceAccessor;
+import com.mojang.renderpearl.frontend.FrontendGpuDevice;
 //?} else {
 /*import com.mojang.renderpearl.api.pipeline.ShaderSource;
 import com.mojang.renderpearl.backend.api.BackendRenderPipeline;
@@ -37,7 +37,7 @@ public abstract class MixinPipelineBuilderCompileGuard {
     // the device closes first and drains compiles, so the GLSL compiler isn't freed under a running compile
     @WrapMethod(method = "generateBackendCreateInfo")
     private CompiledRenderPipeline.CreateInfo polydium$compileWhileOpen(RenderPipeline pipeline, RenderPassLayout.Subpass subpass, ShaderSource source, Operation<CompiledRenderPipeline.CreateInfo> original) {
-        if (((FrontendGpuDeviceAccessor) this.device).polydium$backend() instanceof VulkanPipelineCache.Holder holder) {
+        if (((FrontendGpuDevice) this.device).backend instanceof VulkanPipelineCache.Holder holder) {
             return holder.polydium$pipelineCache().compile(() -> original.call(pipeline, subpass, source));
         }
         return original.call(pipeline, subpass, source);

@@ -1,0 +1,10 @@
+public final class org/polyfrost/polydium/api/PolydiumFramerate {
+	public static final field INSTANCE Lorg/polyfrost/polydium/api/PolydiumFramerate;
+	public static final fun unlimitedCutoff ()I
+}
+
+public final class org/polyfrost/polydium/api/PolydiumText {
+	public static final field INSTANCE Lorg/polyfrost/polydium/api/PolydiumText;
+	public static final fun generation ()I
+}
+

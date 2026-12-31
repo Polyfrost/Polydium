@@ -12,6 +12,7 @@ import net.irisshaders.iris.targets.ColorAttachmentPlan;
 import net.irisshaders.iris.targets.WorldRenderTargets.Phase;
 import net.minecraft.client.Minecraft;
 import org.polyfrost.polydium.client.perf.IrisMixedSizes;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
@@ -37,7 +38,7 @@ public class MixinIrisMixedSizePass {
     private Phase phase;
     @Shadow
     @Final
-    private GpuTextureView depth;
+    private @Nullable GpuTextureView depth;
     @Shadow
     @Final
     private RenderArea area;
@@ -68,7 +69,7 @@ public class MixinIrisMixedSizePass {
         }
 
         List<GpuTextureView> colors = this.iris.getWorldTargets().getFramebuffer(this.phase, this.pipeline.shader().getName()).getColorViews();
-        GpuTextureView any = this.depth != null || colors.isEmpty() ? this.depth : colors.getFirst();
+        @Nullable GpuTextureView any = this.depth != null || colors.isEmpty() ? this.depth : colors.getFirst();
         RenderArea shared = any == null ? this.polydium$area
             : IrisMixedSizes.clip(new RenderArea(0, 0, any.getWidth(0), any.getHeight(0)), colors, this.depth);
 

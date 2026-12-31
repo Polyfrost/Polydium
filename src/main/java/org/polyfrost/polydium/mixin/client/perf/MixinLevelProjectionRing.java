@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 1.21.8 {
 import com.mojang.blaze3d.buffers.Std140Builder;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -15,6 +17,7 @@ import net.minecraft.client.renderer.ProjectionMatrixBuffer;
 import org.joml.Matrix4f;
 import org.lwjgl.system.MemoryStack;
 import org.polyfrost.polydium.client.perf.LevelProjectionRing;
+import org.polyfrost.polydium.client.perf.PersistentRingBuffers;
 import org.polyfrost.polydium.client.perf.UniformRing;
 import org.spongepowered.asm.mixin.Mixin;
 //? if >= 26.1
@@ -32,9 +35,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 *///?}
 public abstract class MixinLevelProjectionRing implements LevelProjectionRing {
     //? if >= 26.1 {
+    @SuppressWarnings("UnusedVariable") // write-only shadow: setting it updates the target's own state
     @Shadow
-    private Projection lastUploadedProjection;
+    private @Nullable Projection lastUploadedProjection;
 
+    @SuppressWarnings("UnusedVariable") // write-only shadow: setting it updates the target's own state
     @Shadow
     private long projectionMatrixVersion;
     //?}
@@ -43,7 +48,7 @@ public abstract class MixinLevelProjectionRing implements LevelProjectionRing {
     private boolean polydium$level;
 
     @Unique
-    private MappableRingBuffer polydium$ring;
+    private @Nullable MappableRingBuffer polydium$ring;
 
     @Override
     public void polydium$useRing() {
@@ -77,6 +82,7 @@ public abstract class MixinLevelProjectionRing implements LevelProjectionRing {
     @Inject(method = "close", at = @At("RETURN"))
     private void polydium$closeRing(CallbackInfo ci) {
         if (this.polydium$ring != null) {
+            PersistentRingBuffers.release(this.polydium$ring);
             this.polydium$ring.close();
             this.polydium$ring = null;
         }

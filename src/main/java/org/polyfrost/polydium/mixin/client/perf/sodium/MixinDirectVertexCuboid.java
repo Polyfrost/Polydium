@@ -20,8 +20,8 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class MixinDirectVertexCuboid {
     @WrapOperation(method = "renderCuboid", at = @At(value = "INVOKE", target = "Lorg/lwjgl/system/MemoryStack;nmalloc(II)J"))
     private static long polydium$inline$writeIntoTarget(MemoryStack stack, int alignment, int size, Operation<Long> original,
-                                                 PoseStack.Pose pose, VertexBufferWriter writer, ModelCuboid cuboid,
-                                                 @Share("polydium$direct") LocalBooleanRef direct) {
+            PoseStack.Pose pose, VertexBufferWriter writer, ModelCuboid cuboid,
+            @Share("polydium$direct") LocalBooleanRef direct) {
         int faces = 0;
         for (int face = 0; face < ModelCuboid.NUM_CUBE_FACES; face++) {
             if (cuboid.shouldDrawFace(face)) {
@@ -47,7 +47,7 @@ public abstract class MixinDirectVertexCuboid {
             }
     )
     private static void polydium$inline$skipCopy(VertexBufferWriter writer, MemoryStack stack, long source, int count, VertexFormat format, Operation<Void> original,
-                                          @Share("polydium$direct") LocalBooleanRef direct) {
+            @Share("polydium$direct") LocalBooleanRef direct) {
         if (!direct.get()) {
             original.call(writer, stack, source, count, format);
         }

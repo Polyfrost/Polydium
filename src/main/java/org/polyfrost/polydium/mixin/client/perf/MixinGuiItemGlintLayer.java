@@ -2,7 +2,6 @@ package org.polyfrost.polydium.mixin.client.perf;
 
 //? if >= 1.21.8 {
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import com.llamalad7.mixinextras.sugar.Local;
 //? if >= 26.1 {
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 //?} else
@@ -22,7 +21,7 @@ public class MixinGuiItemGlintLayer {
 
     //~ if < 26.1 '"addGuiElement"' -> '"submitGuiElement"'
     @ModifyExpressionValue(method = "addGuiElement", at = @At(value = "INVOKE", target = "Ljava/util/List;add(Ljava/lang/Object;)Z"))
-    private boolean polydium$addGlint(boolean added, @Local(argsOnly = true) GuiElementRenderState element) {
+    private boolean polydium$addGlint(boolean added, GuiElementRenderState element) {
         GuiElementRenderState glint = GuiItemGlint.take(element);
         if (glint != null) {
             this.elementStates.add(glint);

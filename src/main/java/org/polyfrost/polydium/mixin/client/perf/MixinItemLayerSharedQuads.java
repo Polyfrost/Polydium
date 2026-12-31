@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 1.21.5 && < 26.3 {
 /*import java.util.List;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
@@ -23,7 +25,7 @@ public abstract class MixinItemLayerSharedQuads implements SharedItemQuads {
     private List<BakedQuad> quads;
 
     @Unique
-    private List<BakedQuad> polydium$ownQuads;
+    private @Nullable List<BakedQuad> polydium$ownQuads;
 
     @Override
     public void polydium$shareQuads(List<BakedQuad> shared) {

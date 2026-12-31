@@ -1,5 +1,6 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
 //? if < 1.21.10 {
 /*import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -44,7 +45,7 @@ public abstract class MixinDebugTextCache {
     }
 
     @Unique
-    private List<String> polydium$cached(DebugTextCache cache, Operation<List<String>> original, String fps) {
+    private List<String> polydium$cached(DebugTextCache cache, Operation<List<String>> original, @Nullable String fps) {
         Entity camera = this.minecraft.getCameraEntity();
         ClientLevel level = this.minecraft.level;
         if (!PolydiumToggles.debugEntryCache || camera == null || level == null) {

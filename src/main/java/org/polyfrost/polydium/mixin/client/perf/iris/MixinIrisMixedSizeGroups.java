@@ -21,6 +21,7 @@ import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 // Programs whose targets differ in size can't share a framebuffer: the smallest target would cut off all of them
@@ -67,7 +68,7 @@ public abstract class MixinIrisMixedSizeGroups {
     private void polydium$groupBySize(Phase phase, CallbackInfoReturnable<List<ColorAttachmentPlan>> cir) {
         Map<Set<Vector2i>, ColorAttachmentPlan.Builder> builders = this.polydium$builders.remove(phase);
         if (builders != null) {
-            List<ColorAttachmentPlan> screen = builders.get(IrisMixedSizes.SCREEN).buildGroups(this.targets.maxDrawBuffers());
+            List<ColorAttachmentPlan> screen = Objects.requireNonNull(builders.get(IrisMixedSizes.SCREEN)).buildGroups(this.targets.maxDrawBuffers());
             if (builders.size() > 1 && !screen.isEmpty() && screen.getFirst().targets().isEmpty()) {
                 builders.remove(IrisMixedSizes.SCREEN);
                 ColorAttachmentPlan.Builder first = builders.values().iterator().next();

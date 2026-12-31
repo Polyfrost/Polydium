@@ -1,0 +1,49 @@
+package org.polyfrost.polydium.client.perf
+
+//? if >= 1.21.8 {
+import org.joml.Matrix4fc
+import org.joml.Vector3fc
+import org.joml.Vector4fc
+//? if >= 1.21.8 && < 26.2 {
+/*import org.joml.Matrix4f
+import org.joml.Vector3f
+import org.joml.Vector4f
+*///?}
+
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+
+object TransformWrites {
+    //? if >= 1.21.8 && < 26.2 {
+    /*// Shared, never mutated: DynamicUniformStorage keeps the last Transform to dedupe against.
+    @JvmField val WHITE = Vector4f(1.0F, 1.0F, 1.0F, 1.0F)
+    @JvmField val ZERO = Vector3f()
+    @JvmField val IDENTITY = Matrix4f()
+    *///?}
+
+    //? if >= 26.3 {
+    const val SIZE = 156
+    //?} else {
+    /*const val SIZE = 160
+    *///?}
+
+    @JvmStatic fun write(buffer: ByteBuffer, modelView: Matrix4fc, colorModulator: Vector4fc, modelOffset: Vector3fc, textureMatrix: Matrix4fc): Boolean {
+        val position = buffer.position()
+        if (!buffer.isDirect || buffer.isReadOnly || buffer.order() !== ByteOrder.nativeOrder() || buffer.limit() - position < SIZE) {
+            return false
+        }
+        modelView.get(position, buffer)
+        //? if >= 26.3 {
+        textureMatrix.get(position + 64, buffer)
+        colorModulator.get(position + 128, buffer)
+        modelOffset.get(position + 144, buffer)
+        //?} else {
+        /*colorModulator.get(position + 64, buffer)
+        modelOffset.get(position + 80, buffer)
+        textureMatrix.get(position + 96, buffer)
+        *///?}
+        buffer.position(position + SIZE)
+        return true
+    }
+}
+//?}
