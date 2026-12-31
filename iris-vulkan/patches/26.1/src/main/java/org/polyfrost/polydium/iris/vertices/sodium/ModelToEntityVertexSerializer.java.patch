@@ -1,7 +1,7 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/vertices/sodium/ModelToEntityVertexSerializer.java b/src/main/java/org/polyfrost/polydium/iris/vertices/sodium/ModelToEntityVertexSerializer.java
 --- a/src/main/java/org/polyfrost/polydium/iris/vertices/sodium/ModelToEntityVertexSerializer.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/vertices/sodium/ModelToEntityVertexSerializer.java
-@@ -5,16 +5,16 @@
+@@ -5,16 +5,16 @@ import net.caffeinemc.mods.sodium.api.vertex.format.common.EntityVertex;
  import net.caffeinemc.mods.sodium.api.vertex.serializer.VertexSerializer;
  import org.polyfrost.polydium.iris.uniforms.CapturedRenderingState;
  import org.polyfrost.polydium.iris.vertices.IrisVertexFormats;
@@ -21,7 +21,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/vertices/sodium/ModelToEn
  
  	private static final int SRC_STRIDE = EntityVertex.STRIDE;
  	private static final int DST_STRIDE = IrisVertexFormats.ENTITY.getVertexSize();
-@@ -38,35 +38,35 @@
+@@ -38,35 +38,35 @@ public class ModelToEntityVertexSerializer implements VertexSerializer {
  			final long v2 = v1 + SRC_STRIDE;
  			final long v3 = v2 + SRC_STRIDE;
  
@@ -75,7 +75,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/vertices/sodium/ModelToEn
  			final long packedMid = LITTLE_ENDIAN ? Integer.toUnsignedLong(Float.floatToRawIntBits(midU)) | ((long) Float.floatToRawIntBits(midV) << 32)
  				: ((long) Float.floatToRawIntBits(midU) << 32) | Integer.toUnsignedLong(Float.floatToRawIntBits(midV));
  
-@@ -74,23 +74,23 @@
+@@ -74,23 +74,23 @@ public class ModelToEntityVertexSerializer implements VertexSerializer {
  			long writeDst = dst;
  
  			for (int i = 0; i < 4; i++) {
@@ -89,6 +89,13 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/vertices/sodium/ModelToEn
 -				MemoryUtil.memPutLong(writeDst + 16, data2);
 -				MemoryUtil.memPutLong(writeDst + 24, data3);
 -				MemoryUtil.memPutInt(writeDst + 32, data4);
+-
+-				MemoryUtil.memPutInt(writeDst + 36, packedIds);
+-				MemoryUtil.memPutShort(writeDst + 40, item);
+-
+-				MemoryUtil.memPutLong(writeDst + MIDCOORD, packedMid);
+-
+-				MemoryUtil.memPutInt(writeDst + TANGENT, tangent);
 +				long data0 = MemoryAccess.getLong(writeSrc);
 +				long data1 = MemoryAccess.getLong(writeSrc + 8);
 +				long data2 = MemoryAccess.getLong(writeSrc + 16);
@@ -99,16 +106,12 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/vertices/sodium/ModelToEn
 +				MemoryAccess.setLong(writeDst + 16, data2);
 +				MemoryAccess.setLong(writeDst + 24, data3);
 +				MemoryAccess.setInt(writeDst + 32, data4);
- 
--				MemoryUtil.memPutInt(writeDst + 36, packedIds);
--				MemoryUtil.memPutShort(writeDst + 40, item);
++
 +				MemoryAccess.setInt(writeDst + 36, packedIds);
 +				MemoryAccess.setShort(writeDst + 40, item);
- 
--				MemoryUtil.memPutLong(writeDst + MIDCOORD, packedMid);
++
 +				MemoryAccess.setLong(writeDst + MIDCOORD, packedMid);
- 
--				MemoryUtil.memPutInt(writeDst + TANGENT, tangent);
++
 +				MemoryAccess.setInt(writeDst + TANGENT, tangent);
  
  				writeSrc += SRC_STRIDE;
