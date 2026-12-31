@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
 //? if < 26.3 {
 /*//? if >= 1.21.10 {
 import com.mojang.blaze3d.font.GlyphBitmap;
@@ -17,6 +19,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.polyfrost.lint.annotations.AllowInjector;
 
 @Mixin(targets = "net.minecraft.client.gui.font.FontTexture$Node", priority = 999)
 public abstract class MixinFontTextureNodeFreeSpace {
@@ -37,9 +40,9 @@ public abstract class MixinFontTextureNodeFreeSpace {
     @Unique
     private byte polydium$freeBits;
     @Unique
-    private MixinFontTextureNodeFreeSpace polydium$left;
+    private @Nullable MixinFontTextureNodeFreeSpace polydium$left;
     @Unique
-    private MixinFontTextureNodeFreeSpace polydium$right;
+    private @Nullable MixinFontTextureNodeFreeSpace polydium$right;
 
     @Inject(method = "<init>", at = @At("RETURN"))
     private void polydium$startFree(int x, int y, int width, int height, CallbackInfo ci) {
@@ -47,10 +50,12 @@ public abstract class MixinFontTextureNodeFreeSpace {
     }
 
     //? if >= 1.21.10 {
+    @AllowInjector.CancellableInject(reason = "insert returns a private node type, so a wrap handler can't declare its return")
     @Inject(method = "insert", at = @At("HEAD"), cancellable = true)
     private void polydium$skipFull(GlyphBitmap glyph, CallbackInfoReturnable<Object> cir) {
     //?} else {
-    /^@Inject(method = "insert", at = @At("HEAD"), cancellable = true)
+    /^@AllowInjector.CancellableInject(reason = "insert returns a private node type, so a wrap handler can't declare its return")
+    @Inject(method = "insert", at = @At("HEAD"), cancellable = true)
     private void polydium$skipFull(SheetGlyphInfo glyph, CallbackInfoReturnable<Object> cir) {
     ^///?}
         int free = this.polydium$freeBits;

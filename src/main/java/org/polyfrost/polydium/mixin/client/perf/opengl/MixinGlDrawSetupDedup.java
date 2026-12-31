@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.opengl;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 26.2 && < 26.3 {
 /*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -32,13 +34,13 @@ public abstract class MixinGlDrawSetupDedup {
     private VertexArrayCache.VertexArray lastVertexArray;
 
     @Unique
-    private GlProgram polydium$programBefore;
+    private @Nullable GlProgram polydium$programBefore;
     @Unique
-    private GlProgram polydium$texturesProgram;
+    private @Nullable GlProgram polydium$texturesProgram;
     @Unique
-    private Map<?, ?> polydium$textures;
+    private @Nullable Map<?, ?> polydium$textures;
     @Unique
-    private Set<?> polydium$passDirty;
+    private @Nullable Set<?> polydium$passDirty;
     @Unique
     private boolean polydium$drawBuffersDone;
     @Unique
@@ -52,7 +54,7 @@ public abstract class MixinGlDrawSetupDedup {
     @Unique
     private int polydium$scissorHeight;
     @Unique
-    private Object polydium$indexArray;
+    private @Nullable Object polydium$indexArray;
     @Unique
     private int polydium$indexHandle;
     @Unique
@@ -60,9 +62,9 @@ public abstract class MixinGlDrawSetupDedup {
     @Unique
     private boolean polydium$lastSodiumBatch;
     @Unique
-    private Set<?> polydium$sodiumIndexPass;
+    private @Nullable Set<?> polydium$sodiumIndexPass;
     @Unique
-    private Object polydium$sodiumIndexArray;
+    private @Nullable Object polydium$sodiumIndexArray;
     @Unique
     private int polydium$sodiumIndexHandle;
 
@@ -81,6 +83,7 @@ public abstract class MixinGlDrawSetupDedup {
         SodiumGlIndirect.batchDrawing = false;
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @WrapOperation(method = "trySetup", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/opengl/GlProgram;getUniforms()Ljava/util/Map;", ordinal = 1))
     private Map<?, ?> polydium$skipCleanUniforms(GlProgram program, Operation<Map<?, ?>> original) {
         Set<?> dirty = polydium$passDirty;
@@ -95,21 +98,24 @@ public abstract class MixinGlDrawSetupDedup {
         return original.call(program);
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @Unique
     private Map<?, ?> polydium$texturesOf(GlProgram program, Operation<Map<?, ?>> original) {
-        if (program != polydium$texturesProgram) {
-            Map<Object, Object> textures = new HashMap<>();
-            for (Map.Entry<?, ?> entry : original.call(program).entrySet()) {
-                if (!(entry.getValue() instanceof Uniform.Ubo)) {
-                    textures.put(entry.getKey(), entry.getValue());
-                }
-            }
-
-            polydium$textures = textures;
-            polydium$texturesProgram = program;
+        Map<?, ?> known = polydium$textures;
+        if (known != null && program == polydium$texturesProgram) {
+            return known;
         }
 
-        return polydium$textures;
+        Map<Object, Object> textures = new HashMap<>();
+        for (Map.Entry<?, ?> entry : original.call(program).entrySet()) {
+            if (!(entry.getValue() instanceof Uniform.Ubo)) {
+                textures.put(entry.getKey(), entry.getValue());
+            }
+        }
+
+        polydium$textures = textures;
+        polydium$texturesProgram = program;
+        return textures;
     }
 
     @WrapOperation(method = "trySetup", at = @At(value = "INVOKE", target = "Ljava/util/Set;clear()V"))
@@ -141,6 +147,7 @@ public abstract class MixinGlDrawSetupDedup {
         original.call(x, y, width, height);
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @WrapOperation(method = {"executeDraws", "executeDrawIndirect"}, at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/opengl/GlStateManager;_glBindBuffer(II)V"))
     private void polydium$bindSodiumIndexIfChanged(int target, int handle, Operation<Void> original) {
         if (target == 34963) {
@@ -163,6 +170,7 @@ public abstract class MixinGlDrawSetupDedup {
         polydium$indexHandle = -1;
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @WrapOperation(method = "drawFromBuffers", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/opengl/GlStateManager;_glBindBuffer(II)V"))
     private void polydium$inline$bindIndexIfChanged(int target, int handle, Operation<Void> original) {
         polydium$sodiumIndexPass = null;
@@ -202,13 +210,13 @@ public abstract class MixinGlDrawSetupDedup {
     private GlProgram lastProgram;
 
     @Unique
-    private GlProgram polydium$programBefore;
+    private @Nullable GlProgram polydium$programBefore;
     @Unique
-    private GlProgram polydium$texturesProgram;
+    private @Nullable GlProgram polydium$texturesProgram;
     @Unique
-    private Map<?, ?> polydium$textures;
+    private @Nullable Map<?, ?> polydium$textures;
     @Unique
-    private Set<?> polydium$passDirty;
+    private @Nullable Set<?> polydium$passDirty;
     @Unique
     private boolean polydium$scissorSet;
     @Unique
@@ -220,9 +228,9 @@ public abstract class MixinGlDrawSetupDedup {
     @Unique
     private int polydium$scissorHeight;
     @Unique
-    private VertexFormat polydium$vertexFormat;
+    private @Nullable VertexFormat polydium$vertexFormat;
     @Unique
-    private GlBuffer polydium$vertexBuffer;
+    private @Nullable GlBuffer polydium$vertexBuffer;
     @Unique
     private int polydium$indexHandle;
 
@@ -237,6 +245,7 @@ public abstract class MixinGlDrawSetupDedup {
         polydium$programBefore = lastProgram;
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @WrapOperation(method = "trySetup", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/opengl/GlProgram;getUniforms()Ljava/util/Map;", ordinal = 1))
     private Map<?, ?> polydium$skipCleanUniforms(GlProgram program, Operation<Map<?, ?>> original) {
         Set<?> dirty = polydium$passDirty;
@@ -247,21 +256,24 @@ public abstract class MixinGlDrawSetupDedup {
         return original.call(program);
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @Unique
     private Map<?, ?> polydium$texturesOf(GlProgram program, Operation<Map<?, ?>> original) {
-        if (program != polydium$texturesProgram) {
-            Map<Object, Object> textures = new HashMap<>();
-            for (Map.Entry<?, ?> entry : original.call(program).entrySet()) {
-                if (!(entry.getValue() instanceof Uniform.Ubo)) {
-                    textures.put(entry.getKey(), entry.getValue());
-                }
-            }
-
-            polydium$textures = textures;
-            polydium$texturesProgram = program;
+        Map<?, ?> known = polydium$textures;
+        if (known != null && program == polydium$texturesProgram) {
+            return known;
         }
 
-        return polydium$textures;
+        Map<Object, Object> textures = new HashMap<>();
+        for (Map.Entry<?, ?> entry : original.call(program).entrySet()) {
+            if (!(entry.getValue() instanceof Uniform.Ubo)) {
+                textures.put(entry.getKey(), entry.getValue());
+            }
+        }
+
+        polydium$textures = textures;
+        polydium$texturesProgram = program;
+        return textures;
     }
 
     @WrapOperation(method = "trySetup", at = @At(value = "INVOKE", target = "Ljava/util/Set;clear()V"))
@@ -290,6 +302,7 @@ public abstract class MixinGlDrawSetupDedup {
         polydium$indexHandle = -1;
     }
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @WrapOperation(method = "drawFromBuffers", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/opengl/VertexArrayCache;bindVertexArray(Lcom/mojang/blaze3d/vertex/VertexFormat;Lcom/mojang/renderpearl/backend/opengl/GlBuffer;)V"))
     private void polydium$inline$bindVertexArrayIfChanged(VertexArrayCache cache, VertexFormat format, GlBuffer buffer, Operation<Void> original) {
         if (format == polydium$vertexFormat && buffer == polydium$vertexBuffer) {

@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.sodium.v08;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 26.1 && < 26.2 {
 /*import net.caffeinemc.mods.sodium.client.render.chunk.RenderSection;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -15,7 +17,7 @@ public abstract class MixinSpriteSetRegion implements SpriteSet.Access {
     @Shadow @Final private RenderSection[] sections;
 
     @Override
-    public TextureAtlasSprite[] polydium$sectionSprites(int section) {
+    public TextureAtlasSprite @Nullable [] polydium$sectionSprites(int section) {
         RenderSection render = this.sections[section];
         return render != null ? ((SpriteSet.SectionSprites) (Object) render).polydium$animatedSprites() : null;
     }

@@ -2,7 +2,7 @@ package org.polyfrost.polydium.mixin.client.perf;
 
 //? if >= 1.21.1 {
 import net.minecraft.world.level.chunk.PalettedContainer;
-import org.polyfrost.polydium.client.perf.ParticleAirCollision;
+import org.polyfrost.polydium.client.perf.ParticleCollisionReach;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import java.lang.invoke.VarHandle;
 
 @Mixin(PalettedContainer.class)
-public abstract class MixinParticleCollisionReach implements ParticleAirCollision.Reach {
+public abstract class MixinParticleCollisionReach implements ParticleCollisionReach {
     @Unique
     private int polydium$paletteVersion;
 

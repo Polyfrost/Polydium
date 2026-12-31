@@ -19,8 +19,8 @@ import java.util.function.BiConsumer;
 public abstract class MixinModelWarningsBackground {
     //? if >= 26.2 {
     @WrapOperation(
-        method = "lambda$loadModels$1",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/resources/model/sprite/MaterialBaker;logMissingTextures()V")
+            method = "lambda$loadModels$1",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/resources/model/sprite/MaterialBaker;logMissingTextures()V")
     )
     private static void polydium$logMissingTexturesInBackground(MaterialBaker materialBaker, Operation<Void> original) {
         BackgroundCleanup.run(() -> original.call(materialBaker));

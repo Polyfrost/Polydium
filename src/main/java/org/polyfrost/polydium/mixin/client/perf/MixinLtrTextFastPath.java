@@ -11,9 +11,11 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.polyfrost.lint.annotations.AllowInjector;
 
 @Mixin(FormattedBidiReorder.class)
 public abstract class MixinLtrTextFastPath {
+    @AllowInjector.CancellableInject(reason = "Needs the SubStringSource vanilla builds mid-method; a wrap would build it twice")
     @Inject(
             method = "reorder",
             at = @At(
