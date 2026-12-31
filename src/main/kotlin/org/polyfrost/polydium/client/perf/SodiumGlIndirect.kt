@@ -21,6 +21,8 @@ import org.lwjgl.opengl.GL
 import org.lwjgl.opengl.GL11C
 import org.lwjgl.opengl.GL43C
 import org.lwjgl.opengl.GLCapabilities
+import org.polyfrost.polydium.client.perf.gpuprofile.GpuProfileFlag
+import org.polyfrost.polydium.client.perf.gpuprofile.GpuProfiler
 *///?}
 
 object SodiumGlIndirect {
@@ -311,7 +313,12 @@ object SodiumGlIndirect {
         }
 
         GL15C.nglBufferSubData(GL40C.GL_DRAW_INDIRECT_BUFFER, offset, bytes.toLong(), scratch)
+        val profiled = GpuProfileFlag.ENABLED && GpuProfiler.recording
+        if (profiled)
+            GpuProfiler.beginDraw(null, size)
         GL43C.nglMultiDrawElementsIndirect(mode, indexType, offset, size, 0)
+        if (profiled)
+            GpuProfiler.end(null)
         GL15C.glBindBuffer(GL40C.GL_DRAW_INDIRECT_BUFFER, 0)
         offset += bytes
     }
