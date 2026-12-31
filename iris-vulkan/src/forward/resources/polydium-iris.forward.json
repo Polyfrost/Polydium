@@ -7,7 +7,15 @@
   "client": [
     "MixinIrisApiInternal",
     "MixinStockIrisConfig",
-    "MixinStockModMenu"
+    "MixinStockModMenu",
+    "irisextra.MixinChunkRenderList",
+    "irisextra.MixinCommonUniforms",
+    "irisextra.MixinDefaultChunkRenderer",
+    "irisextra.MixinIrisRenderingPipeline",
+    "irisextra.MixinPipelineState",
+    "irisextra.MixinSettingsManager",
+    "irisextra.MixinShadowRenderer",
+    "irisextra.MixinStandardMacros"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -65,6 +65,7 @@ dependencies {
     val polydiumClasses = rootDir.resolve("versions/26.2-fabric/build/classes")
     compileOnly(files(polydiumClasses.resolve("java/main"), polydiumClasses.resolve("kotlin/main")).builtBy(":26.2-fabric:compileJava"))
     compileOnly("maven.modrinth:iris:1.11.4+26.2-fabric") { isTransitive = false }
+    compileOnly("maven.modrinth:irisextra:CwHFvE2T") { isTransitive = false }
     compileOnly("org.antlr:antlr4-runtime:4.13.1")
     compileOnly("io.github.douira:glsl-transformer:3.0.0-pre3")
     compileOnly("org.anarres:jcpp:1.4.14")

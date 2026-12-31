@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Fixed rain fog flickering between full fog and no fog when the game runs at very low FPS on Minecraft 1.21.11 and newer (MC-298558)
+- Fixed Iris Extra doing nothing on Vulkan on Minecraft 1.21.11, 26.1, and 26.2
 - Fixed Iris and Particle Core turning off faster drawing of text, items, and entity models on Minecraft 1.21.1
 - Fixed the last world staying in memory after leaving it, until joining another one, on Minecraft 26.1 and newer
 - Fixed WikiRenderer's area pictures showing mob shadows on blocks outside the area
