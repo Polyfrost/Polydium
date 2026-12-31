@@ -13,6 +13,10 @@ object SpriteMarks {
             pending.add(marker)
     }
 
+    @JvmStatic fun cancel(marker: Runnable) {
+        pending.remove(marker)
+    }
+
     @JvmStatic fun beforeAtlasTick() {
         tick++
 

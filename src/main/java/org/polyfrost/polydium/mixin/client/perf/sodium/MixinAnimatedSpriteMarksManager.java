@@ -40,6 +40,11 @@ public abstract class MixinAnimatedSpriteMarksManager {
         ci.cancel();
     }
 
+    @Inject(method = "destroy", at = @At("HEAD"))
+    private void polydium$dropMarks(CallbackInfo ci) {
+        SpriteMarks.cancel(this.polydium$marker);
+    }
+
     @Unique
     private void polydium$markVisibleSprites() {
         this.polydium$marking = true;
