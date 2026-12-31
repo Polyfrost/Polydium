@@ -78,7 +78,7 @@ public abstract class MixinHideReloadOverlay implements HiddenReloadOverlay {
             return;
         }
         ci.cancel();
-        if (this.polydium$screen() != null) {
+        if (this.polydium$screen() != null && !this.reload.done().isCompletedExceptionally()) {
             this.polydium$screen()./*? if >= 26.1 {*/extractRenderStateWithTooltipAndSubtitles/*?} else if >= 1.21.10 {*//*renderWithTooltipAndSubtitles*//*?} else {*//*renderWithTooltip*//*?}*/(graphics/*? if < 26.4 {*//*, mouseX, mouseY, partialTick*//*?}*/);
         }
         this.polydium$drawProgressBar(graphics);
