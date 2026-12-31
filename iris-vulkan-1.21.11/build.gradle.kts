@@ -58,7 +58,8 @@ dependencies {
     val polydiumClasses = rootDir.resolve("versions/1.21.11-fabric/build/classes")
     compileOnly(files(polydiumClasses.resolve("java/main"), polydiumClasses.resolve("kotlin/main")).builtBy(":1.21.11-fabric:compileJava"))
     modCompileOnly("maven.modrinth:iris:1.10.8+1.21.11-fabric") { isTransitive = false }
-    modCompileOnly("maven.modrinth:irisextra:pclPL2iC") { isTransitive = false }
+    // built with a newer Loom, which modCompileOnly rejects; the classes used here have no Minecraft types to remap
+    compileOnly("maven.modrinth:irisextra:pclPL2iC") { isTransitive = false }
     compileOnly("org.antlr:antlr4-runtime:4.13.1")
     compileOnly("io.github.douira:glsl-transformer:3.0.0-pre3")
     compileOnly("org.anarres:jcpp:1.4.14")

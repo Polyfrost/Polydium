@@ -3,16 +3,22 @@ package org.polyfrost.polydium.irisvk.irisextra;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import fr.madu59.irisextra.client.config.SettingsManager;
 import fr.madu59.irisextra.client.culling.ShadowBackFaceCullingState;
-import fr.madu59.irisextra.client.culling.TerrainPipelines;
 import net.caffeinemc.mods.sodium.client.model.quad.properties.ModelQuadFacing;
 import org.joml.Matrix4f;
 import org.polyfrost.polydium.iris.Iris;
 import org.polyfrost.polydium.iris.shadows.ShadowRenderer;
 
 import java.io.IOException;
+import java.util.Set;
 
 public final class ShadowFaceCulling {
     private static final float EPSILON = 0.0001f;
+
+    // Iris Extra 0.0.1 has no TerrainPipelines class to ask
+    private static final Set<String> SOLID = Set.of("pipeline/terrain_solid", "pipeline/terrain_solid_mipped",
+            "pipeline/solid_terrain", "pipeline/solid_mipped_terrain");
+    private static final Set<String> CUTOUT = Set.of("pipeline/terrain_cutout", "pipeline/terrain_cutout_mipped",
+            "pipeline/cutout_terrain", "pipeline/cutout_mipped_terrain");
 
     private static volatile ShadowBackFaceCullingState pipelineMode = SettingsManager.SHADOW_BACK_FACE_CULLING.getValue();
 
@@ -28,10 +34,11 @@ public final class ShadowFaceCulling {
     }
 
     private static boolean culls(ShadowBackFaceCullingState mode, RenderPipeline pipeline) {
+        String path = pipeline.getLocation().getPath();
         return switch (mode) {
             case DISABLED -> false;
-            case CUTOUT_TERRAIN_ONLY -> TerrainPipelines.isCutout(pipeline);
-            case TERRAIN -> TerrainPipelines.isSolidOrCutout(pipeline);
+            case CUTOUT_TERRAIN_ONLY -> CUTOUT.contains(path);
+            case TERRAIN -> CUTOUT.contains(path) || SOLID.contains(path);
         };
     }
 
