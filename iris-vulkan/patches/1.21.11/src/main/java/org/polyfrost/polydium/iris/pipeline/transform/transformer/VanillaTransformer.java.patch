@@ -1,16 +1,7 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/transformer/VanillaTransformer.java b/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/transformer/VanillaTransformer.java
 --- a/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/transformer/VanillaTransformer.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/pipeline/transform/transformer/VanillaTransformer.java
-@@ -57,8 +57,6 @@ public class VanillaTransformer {
- 			} iris_globalInfo;
- 			""");
- 		if (parameters.type.glShaderType == ShaderType.VERTEX) {
--			CommonTransformer.patchIntegerAttribute(t, tree, root, "mc_Entity", "iris_Entity", parameters.inputs.getEntityComponents());
--
- 			// Alias of gl_MultiTexCoord1 on 1.15+ for OptiFine
- 			// See https://github.com/IrisShaders/Iris/issues/1149
- 			root.rename("gl_MultiTexCoord2", "gl_MultiTexCoord1");
-@@ -277,21 +275,30 @@ public class VanillaTransformer {
+@@ -277,21 +277,30 @@ public class VanillaTransformer {
  		// computed on the CPU side...
  		root.replaceReferenceExpressions(t, "gl_ModelViewProjectionMatrix", "(gl_ProjectionMatrix * gl_ModelViewMatrix)");
  
