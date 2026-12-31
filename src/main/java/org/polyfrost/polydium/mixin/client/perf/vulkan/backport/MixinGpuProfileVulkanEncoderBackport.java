@@ -22,22 +22,28 @@ public abstract class MixinGpuProfileVulkanEncoderBackport {
 
     @Inject(method = {"clearColorTexture", "clearColorAndDepthTextures*", "clearDepthTexture"}, at = @At("HEAD"), require = 0)
     private void polydium$profileClear(CallbackInfo ci) {
-        if (GpuProfiler.recording)
-            polydium$profiledBuffer = currentCommandBuffer != null ? currentCommandBuffer : ((VulkanCommandEncoder) (Object) this).commandBuffer();
+        if (!GpuProfiler.recording)
+            return;
+
+        polydium$profiledBuffer = currentCommandBuffer != null ? currentCommandBuffer : ((VulkanCommandEncoder) (Object) this).commandBuffer();
         GpuProfiler.beginOp(polydium$profiledBuffer, GpuProfiler.OP_CLEAR);
     }
 
     @Inject(method = {"writeToBuffer", "copyToBuffer", "writeToTexture*", "copyBufferToTexture"}, at = @At("HEAD"), require = 0, order = 1100)
     private void polydium$profileUpload(CallbackInfo ci) {
-        if (GpuProfiler.recording)
-            polydium$profiledBuffer = ((VulkanCommandEncoder) (Object) this).commandBuffer();
+        if (!GpuProfiler.recording)
+            return;
+
+        polydium$profiledBuffer = ((VulkanCommandEncoder) (Object) this).commandBuffer();
         GpuProfiler.beginOp(polydium$profiledBuffer, GpuProfiler.OP_UPLOAD);
     }
 
     @Inject(method = {"copyTextureToBuffer*", "copyTextureToTexture"}, at = @At("HEAD"), require = 0)
     private void polydium$profileCopy(CallbackInfo ci) {
-        if (GpuProfiler.recording)
-            polydium$profiledBuffer = ((VulkanCommandEncoder) (Object) this).commandBuffer();
+        if (!GpuProfiler.recording)
+            return;
+
+        polydium$profiledBuffer = ((VulkanCommandEncoder) (Object) this).commandBuffer();
         GpuProfiler.beginOp(polydium$profiledBuffer, GpuProfiler.OP_COPY);
     }
 
