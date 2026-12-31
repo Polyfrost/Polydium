@@ -136,7 +136,7 @@ class VulkanDeferral(private val host: Host) {
         }
         this.endSuspendedPass()
         if (this.deferDepth == 0) {
-            if (!holdClears()) {
+            if (!persistLayouts()) {
                 this.releaseLayouts()
                 this.flushClears()
             }
@@ -146,7 +146,7 @@ class VulkanDeferral(private val host: Host) {
 
     fun touched(texture: GpuTexture?) {
         if (texture != null && this.clears.containsKey(texture)) {
-            this.flushClears { pending -> pending === texture }
+            this.flushClears { pending -> pending === texture || !holdClears() }
         }
     }
 
@@ -166,7 +166,7 @@ class VulkanDeferral(private val host: Host) {
     fun deferDepthClear(depthTexture: GpuTexture, clearDepth: Double) {
         if (GpuProfileFlag.ENABLED)
             GpuProfiler.discard()
-        if (!holdClears()) {
+        if (!persistLayouts()) {
             this.flushClears()
         }
         this.holdClear(depthTexture, Clear(null, clearDepth))
@@ -175,7 +175,7 @@ class VulkanDeferral(private val host: Host) {
     fun deferColorClear(colorTexture: GpuTexture, clearColor: Vector4fc) {
         if (GpuProfileFlag.ENABLED)
             GpuProfiler.discard()
-        if (!holdClears()) {
+        if (!persistLayouts()) {
             this.flushClears()
         }
         this.holdClear(colorTexture, Clear(Vector4f(clearColor), 0.0))
@@ -188,6 +188,9 @@ class VulkanDeferral(private val host: Host) {
     }
 
     private fun holdClear(texture: GpuTexture, clear: Clear) {
+        if (persistLayouts() && !holdClears()) {
+            this.flushClears { pending -> pending !== texture && (this.clears.get(pending)?.color == null) == (clear.color == null) }
+        }
         this.clears.put(texture, clear)
         if (this.sampledClears.contains(texture)) {
             this.touched(texture)
@@ -201,7 +204,7 @@ class VulkanDeferral(private val host: Host) {
         if (this.canContinue(descriptor)) {
             return descriptor
         }
-        val hold = holdClears() && restartable(descriptor)
+        val hold = persistLayouts()
         if (hold && !this.attachesCleared(descriptor)) {
             return descriptor
         }
@@ -260,13 +263,6 @@ class VulkanDeferral(private val host: Host) {
     }
 
     private fun attachesCleared(descriptor: RenderPassDescriptor): Boolean = this.clears.keys.any { texture -> attaches(descriptor, texture) }
-
-    //? if >= 26.4 {
-    private fun restartable(descriptor: RenderPassDescriptor): Boolean = descriptor.layout().subpasses().size == 1 && descriptor.attachments().all { attachment -> attachment.store() }
-    //?} else {
-    /*@Suppress("FunctionOnlyReturningConstant", "UnusedParameter") // depends on the pass on newer versions
-    private fun restartable(descriptor: RenderPassDescriptor): Boolean = true
-    *///?}
 
     //? if < 26.4 {
     /*private fun replaced(descriptor: RenderPassDescriptor, colors: List<RenderPassDescriptor.Attachment<Optional<Vector4fc>>?>, depth: RenderPassDescriptor.Attachment<OptionalDouble>?, area: RenderArea): RenderPassDescriptor {
@@ -399,7 +395,7 @@ class VulkanDeferral(private val host: Host) {
         if (attached && !pendingClear) {
             this.openPassSampledAttachment = true
         }
-        if (pendingClear) {
+        if (pendingClear && holdClears()) {
             this.sampledClears.add(texture)
         }
         if (pendingClear || !general || (attached && this.openPassContinued)) {
@@ -462,7 +458,7 @@ class VulkanDeferral(private val host: Host) {
         var depthClearElsewhere = true
         if (!this.clears.isEmpty()) {
             for (entry in this.clears.reference2ObjectEntrySet()) {
-                if (holdClears() && !attaches(descriptor, entry.key)) {
+                if (persistLayouts() && !attaches(descriptor, entry.key)) {
                     continue
                 }
                 if (entry.value.color != null) {
@@ -529,7 +525,7 @@ class VulkanDeferral(private val host: Host) {
         //? if >= 26.4 {
         val attachments = ArrayList<RenderPassDescriptor.Attachment>(descriptor.attachments().size)
         for (attachment in descriptor.attachments()) {
-            attachments.add(RenderPassDescriptor.Attachment(attachment.textureView(), true, true, null))
+            attachments.add(RenderPassDescriptor.Attachment(attachment.textureView(), true, attachment.store(), null))
         }
         val loaded = RenderPassDescriptor(descriptor.label(), descriptor.layout(), attachments, area)
         //?} else {
@@ -555,7 +551,11 @@ class VulkanDeferral(private val host: Host) {
         if (pinGeneral && persistLayouts()) {
             this.layouts.put(sampled, VK10.VK_IMAGE_LAYOUT_GENERAL)
         }
-        this.touched(sampled)
+        if (holdClears()) {
+            this.touched(sampled)
+        } else {
+            this.flushClears()
+        }
         val stack = MemoryStack.stackPush()
         try {
             VulkanCommandEncoder.memoryBarrier(commandBuffer, stack)
@@ -712,7 +712,9 @@ class VulkanDeferral(private val host: Host) {
     }
 
     fun toGeneral(texture: GpuTexture, discard: Boolean) {
-        this.touched(texture)
+        if (holdClears()) {
+            this.touched(texture)
+        }
         if (this.layouts.getInt(texture) == VK10.VK_IMAGE_LAYOUT_GENERAL) {
             return
         }
@@ -932,16 +934,14 @@ class VulkanDeferral(private val host: Host) {
         }
     }
 
+    // Only measured on AMD GPUs on 1.21.11. Everything else keeps one color and one depth clear at a time.
+    @Suppress("FunctionOnlyReturningConstant") // depends on the driver on 1.21.11
     private fun holdClears(): Boolean {
-        if (nvidia == 0) {
-            val vendor = RawGl.vendor()
-            if (vendor == null) {
-                return false
-            }
-            nvidia = if (vendor.lowercase(Locale.ROOT).contains("nvidia")) 1 else -1
-        }
-        // Iris passes and raw commands expect every image in GENERAL
-        return nvidia < 0 && !IrisShaders.buildingPipeline && !IrisShaders.packInUse()
+        //? if >= 26.1 {
+        return false
+        //?} else {
+        /*return persistLayouts() && amd
+        *///?}
     }
 
     @Suppress("FunctionOnlyReturningConstant") // depends on the driver on older versions
@@ -949,19 +949,29 @@ class VulkanDeferral(private val host: Host) {
         //? if >= 26.4 {
         return false
         //?} else {
-        /*return this.holdClears()
+        /*if (nvidia == 0) {
+            val vendor = RawGl.vendor()
+            if (vendor == null) {
+                return false
+            }
+            nvidia = if (vendor.lowercase(Locale.ROOT).contains("nvidia")) 1 else -1
+            amd = vendor.contains("AMD", true)
+        }
+        // Iris passes and raw commands expect every image in GENERAL
+        return nvidia < 0 && !IrisShaders.buildingPipeline && !IrisShaders.packInUse()
         *///?}
     }
 
     companion object {
-        private var nvidia = 0
-
         //? if >= 26.4 {
         @JvmStatic fun outputWidth(descriptor: RenderPassDescriptor): Int = descriptor.attachments()[0].textureView().getWidth(0)
 
         @JvmStatic fun outputHeight(descriptor: RenderPassDescriptor): Int = descriptor.attachments()[0].textureView().getHeight(0)
         //?} else {
-        /*@JvmStatic fun outputWidth(descriptor: RenderPassDescriptor): Int {
+        /*private var nvidia = 0
+        private var amd = false
+
+        @JvmStatic fun outputWidth(descriptor: RenderPassDescriptor): Int {
             var width = 0
             for (color in descriptor.colorAttachments()) {
                 if (color != null) {
