@@ -14,8 +14,8 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/WorldRenderPass.
  import org.polyfrost.polydium.iris.backend.IrisRenderPass;
  import org.polyfrost.polydium.iris.backend.MinecraftRenderPass;
  import org.polyfrost.polydium.iris.backend.TextureViewAndSampler;
-@@ -16,15 +16,22 @@ import org.polyfrost.polydium.iris.backend.WorldPassCommands;
- import org.polyfrost.polydium.iris.targets.ColorAttachmentPlan;
+@@ -17,15 +17,22 @@ import org.polyfrost.polydium.iris.targets.ColorAttachmentPlan;
+ import org.polyfrost.polydium.iris.targets.RenderFramebuffer;
  import org.polyfrost.polydium.iris.targets.WorldRenderTargets;
  import org.polyfrost.polydium.iris.uniforms.SystemTimeUniforms;
 +import org.polyfrost.polydium.iris.vertices.ImmediateState;
@@ -37,8 +37,17 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/WorldRenderPass.
  
  public class WorldRenderPass extends ForwardingRenderPass {
  	private static final Set<String> UNMAPPED_PIPELINES = new HashSet<>();
-@@ -53,6 +60,36 @@ public class WorldRenderPass extends ForwardingRenderPass {
- 		this.attachmentPlan = iris.getWorldTargets().getAttachmentPlan(phase);
+@@ -55,7 +62,7 @@ public class WorldRenderPass extends ForwardingRenderPass {
+ 
+ 		// Packs scale the geometry themselves when they draw into a smaller target, so the viewport always covers the screen
+ 		if (phase != WorldRenderTargets.Phase.SHADOW) {
+-			var main = Minecraft.getInstance().gameRenderer.mainRenderTarget();
++			var main = Minecraft.getInstance().getMainRenderTarget();
+ 			commands.setViewport(0, 0, main.width, main.height);
+ 		}
+ 	}
+@@ -74,6 +81,35 @@ public class WorldRenderPass extends ForwardingRenderPass {
+ 		return new RenderArea(0, 0, width, height);
  	}
  
 +	public static @Nullable WorldRenderPass open(Supplier<String> label, GpuTextureView colorTexture, @Nullable GpuTextureView depthTexture) {
@@ -56,8 +65,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/WorldRenderPass.
 +		var framebuffer = iris.getWorldTargets().getFramebuffer(phase);
 +		var colors = framebuffer.getColorViews();
 +		var depth = phase == WorldRenderTargets.Phase.SHADOW ? framebuffer.getDepthView() : depthTexture;
-+		var size = colors.isEmpty() ? framebuffer.getDepthView() : colors.getFirst();
-+		var area = new RenderArea(0, 0, size.getWidth(0), size.getHeight(0));
++		var area = sharedArea(framebuffer, depth);
 +		var builder = RenderPassDescriptor.create(label).withRenderArea(area);
 +
 +		for (var color : colors) {
@@ -74,7 +82,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/WorldRenderPass.
  	@Override
  	public void setPipeline(RenderPipeline source) {
  		this.constantsPushed = false;
-@@ -120,9 +157,10 @@ public class WorldRenderPass extends ForwardingRenderPass {
+@@ -140,9 +176,10 @@ public class WorldRenderPass extends ForwardingRenderPass {
  		this.constantsPushed = true;
  	}
  
@@ -87,7 +95,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/pipeline/WorldRenderPass.
  		} finally {
  			MemoryUtil.memFree(this.pushConstants);
  			this.pushConstants = null;
-@@ -161,7 +199,7 @@ public class WorldRenderPass extends ForwardingRenderPass {
+@@ -181,7 +218,7 @@ public class WorldRenderPass extends ForwardingRenderPass {
  
  		var level = Minecraft.getInstance().level;
  		this.pipeline.shader()

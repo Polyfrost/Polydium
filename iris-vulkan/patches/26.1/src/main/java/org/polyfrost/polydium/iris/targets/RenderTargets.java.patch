@@ -15,7 +15,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/targets/RenderTargets.jav
  import org.polyfrost.polydium.iris.gl.texture.DepthBufferFormat;
  import org.polyfrost.polydium.iris.shaderpack.properties.PackDirectives;
  import org.polyfrost.polydium.iris.shaderpack.properties.PackRenderTargetDirectives;
-@@ -57,12 +59,10 @@ public class RenderTargets {
+@@ -63,12 +65,10 @@ public class RenderTargets {
  
  		GpuFormat mojangDepthFormat = depthFormat.toMojang();
  
@@ -32,7 +32,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/targets/RenderTargets.jav
  
  		this.noTranslucentsDestFb = createFramebufferWritingToMain(new int[]{0});
  		this.noTranslucentsDestFb.addDepthAttachment(this.noTranslucents);
-@@ -106,7 +106,7 @@ public class RenderTargets {
+@@ -112,7 +112,7 @@ public class RenderTargets {
  	}
  
  	public int maxDrawBuffers() {

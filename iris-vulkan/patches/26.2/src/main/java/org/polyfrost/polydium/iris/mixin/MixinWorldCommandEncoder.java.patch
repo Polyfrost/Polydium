@@ -1,7 +1,7 @@
 diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinWorldCommandEncoder.java b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinWorldCommandEncoder.java
 --- a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinWorldCommandEncoder.java
 +++ b/src/main/java/org/polyfrost/polydium/iris/mixin/MixinWorldCommandEncoder.java
-@@ -2,13 +2,12 @@ package org.polyfrost.polydium.iris.mixin;
+@@ -2,13 +2,11 @@ package org.polyfrost.polydium.iris.mixin;
  
  import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
  import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -11,7 +11,6 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinWorldCommandEn
 -import com.mojang.renderpearl.backend.api.RenderPassBackend;
 -import com.mojang.renderpearl.frontend.FrontendCommandEncoder;
 +import com.mojang.blaze3d.systems.CommandEncoder;
-+import com.mojang.blaze3d.systems.RenderPass;
 +import com.mojang.blaze3d.systems.RenderPassDescriptor;
 +import com.mojang.blaze3d.systems.CommandEncoderBackend;
 +import com.mojang.blaze3d.systems.RenderPassBackend;
@@ -20,7 +19,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinWorldCommandEn
  import org.polyfrost.polydium.iris.pipeline.IrisRenderingPipeline;
  import org.polyfrost.polydium.iris.pipeline.WorldRenderPass;
  import org.polyfrost.polydium.iris.targets.WorldRenderTargets;
-@@ -17,10 +16,13 @@ import net.minecraft.client.Minecraft;
+@@ -17,10 +15,13 @@ import net.minecraft.client.Minecraft;
  import org.spongepowered.asm.mixin.Mixin;
  import org.spongepowered.asm.mixin.injection.At;
  
@@ -36,7 +35,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinWorldCommandEn
  	private RenderPassBackend iris$worldPass(CommandEncoderBackend backend, RenderPassDescriptor descriptor,
  		Operation<RenderPassBackend> original) {
  		var pipeline = Iris.getPipelineManager().getPipelineNullable();
-@@ -31,24 +33,29 @@ public abstract class MixinWorldCommandEncoder {
+@@ -31,24 +32,28 @@ public abstract class MixinWorldCommandEncoder {
  
  		var main = Minecraft.getInstance().gameRenderer.mainRenderTarget();
  
@@ -57,11 +56,12 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/mixin/MixinWorldCommandEn
 -		int depthAttachment = subpass.depthStencilAttachment();
 -		var depth = phase == WorldRenderTargets.Phase.SHADOW ? framebuffer.getDepthView() : depthAttachment < 0 ? null : descriptor.attachments()
 -			.get(depthAttachment).textureView();
+-		var size = colors.isEmpty() ? framebuffer.getDepthView() : colors.getFirst();
+-		var area = new RenderPass.RenderArea(0, 0, size.getWidth(0), size.getHeight(0));
+-		var commands = Iris.getRenderBackend().createRenderPass(RenderBackend.describeRenderPass(descriptor.label(), colors, depth, area));
 +		var depth = phase == WorldRenderTargets.Phase.SHADOW ? framebuffer.getDepthView() : descriptor.depthAttachment() == null ? null : descriptor.depthAttachment()
 +			.textureView();
- 		var size = colors.isEmpty() ? framebuffer.getDepthView() : colors.getFirst();
- 		var area = new RenderPass.RenderArea(0, 0, size.getWidth(0), size.getHeight(0));
--		var commands = Iris.getRenderBackend().createRenderPass(RenderBackend.describeRenderPass(descriptor.label(), colors, depth, area));
++		var area = WorldRenderPass.sharedArea(framebuffer, depth);
 +		var builder = RenderPassDescriptor.create(descriptor.label()).withRenderArea(area);
 +
 +		for (var color : colors) {
