@@ -1012,12 +1012,12 @@ open class VulkanCommandEncoder(private val device: VulkanDevice) : CommandEncod
 
     override fun timerQueryBegin(): GpuQuery {
         val query = VulkanTimerQuery(this.device)
-        query.write(this.commandBuffer(), 0)
+        query.write(this, 0)
         return query
     }
 
     override fun timerQueryEnd(query: GpuQuery) {
-        query.uncheckedCast<VulkanTimerQuery>().write(this.commandBuffer(), 1)
+        query.uncheckedCast<VulkanTimerQuery>().write(this, 1)
     }
 
     private fun argb(color: Int): Vector4fc = Vector4f(((color shr 16) and 0xFF) / 255.0F, ((color shr 8) and 0xFF) / 255.0F, (color and 0xFF) / 255.0F, (color ushr 24) / 255.0F)

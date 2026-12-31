@@ -1,18 +1,14 @@
 package org.polyfrost.polydium.vulkan
 
 import com.mojang.blaze3d.systems.GpuQuery
-import org.lwjgl.vulkan.VkCommandBuffer
-import org.polyfrost.polydium.client.perf.VulkanSync
 import org.polyfrost.polydium.client.perf.gpuprofile.GpuStamps
 import java.util.OptionalLong
 
 class VulkanTimerQuery(private val device: VulkanDevice) : GpuQuery {
     private var pool: VulkanQueryPool? = if (device.timestampValidBits() == 0) null else VulkanQueryPool(device, 2)
 
-    fun write(commandBuffer: VkCommandBuffer, index: Int) {
-        val pool = this.pool ?: return
-
-        VulkanSync.writeTimestamp(commandBuffer, ALL_COMMANDS, pool.vkQueryPool(), index)
+    fun write(encoder: VulkanCommandEncoder, index: Int) {
+        encoder.writeTimestamp(this.pool ?: return, index)
     }
 
     override fun getValue(): OptionalLong {
@@ -26,9 +22,5 @@ class VulkanTimerQuery(private val device: VulkanDevice) : GpuQuery {
     override fun close() {
         pool?.close()
         pool = null
-    }
-
-    companion object {
-        private const val ALL_COMMANDS = 0x10000L
     }
 }
