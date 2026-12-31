@@ -636,6 +636,9 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
         if (mixinClassName.contains(".compat.remembermytxt.") && !Mods.loaded("remember-my-txt"))
             return false;
 
+        if (mixinClassName.contains(".compat.tcdcommons.") && (!Mods.loaded("tcdcommons") || Mods.loadedBefore("tcdcommons", "5.1.0")))
+            return false;
+
         if (mixinClassName.contains(".MixinBobbySkyFog") && !Mods.loaded("bobby"))
             return false;
 
