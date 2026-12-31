@@ -14,15 +14,15 @@ public abstract class MixinMainPassSuspend {
     @Inject(
             method = {
                     "clearColorTexture",
-                    "clearColorAndDepthTextures",
+                    "clearColorAndDepthTextures*",
                     "clearDepthTexture",
                     //? if >= 26.4
                     "clearStencilTexture",
                     "writeToBuffer",
                     "copyToBuffer",
-                    "writeToTexture",
+                    "writeToTexture*",
                     "copyBufferToTexture",
-                    "copyTextureToBuffer",
+                    "copyTextureToBuffer*",
                     "copyTextureToTexture"
             },
             at = @At("HEAD")

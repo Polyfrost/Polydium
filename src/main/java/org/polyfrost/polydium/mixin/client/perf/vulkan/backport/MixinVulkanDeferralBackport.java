@@ -204,7 +204,7 @@ public abstract class MixinVulkanDeferralBackport implements VulkanDeferral.Host
         return IrisShaders.packInUse();
     }
 
-    @Inject(method = {"writeToTexture", "copyBufferToTexture", "copyTextureToBuffer"}, at = @At("HEAD"))
+    @Inject(method = {"writeToTexture*", "copyBufferToTexture", "copyTextureToBuffer*"}, at = @At("HEAD"))
     private void polydium$flushClearOfTexture(CallbackInfo ci, @Local(argsOnly = true) GpuTexture texture) {
         this.polydium$deferral.touched(texture);
         this.polydium$deferral.toGeneral(texture, false);

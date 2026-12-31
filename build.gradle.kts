@@ -109,7 +109,7 @@ if (!vulkanBackport) {
 
 if (sodium == null) {
     sourceSets.main { java.exclude("org/polyfrost/polydium/mixin/client/perf/sodium/**", "org/polyfrost/polydium/mixin/client/perf/sodiumextra/**") }
-    sourceSets.test { kotlin.exclude("**/OcclusionCarveTest.kt", "**/OcclusionUnionTest.kt") }
+    sourceSets.test { kotlin.exclude("**/OcclusionCarveTest.kt", "**/OcclusionReprojectTest.kt", "**/OcclusionUnionTest.kt") }
 }
 if (iris == null) {
     sourceSets.main { java.exclude("org/polyfrost/polydium/mixin/client/perf/iris/**") }
