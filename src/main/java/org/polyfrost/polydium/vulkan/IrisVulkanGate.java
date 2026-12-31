@@ -40,7 +40,7 @@ public final class IrisVulkanGate {
                 for (String list : new String[]{"mixinClasses", "mixinClassesClient", "mixinClassesServer"}) {
                     Field field = config.getClass().getDeclaredField(list);
                     field.setAccessible(true);
-                    if (field.get(config) != null) field.set(config, new ArrayList<String>());
+                    if (field.get(config) instanceof List<?> mixins) mixins.removeIf(mixin -> !mixin.equals("LevelRendererAccessor"));
                 }
             }
             applied = true;
