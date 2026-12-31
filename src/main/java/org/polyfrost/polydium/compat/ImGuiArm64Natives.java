@@ -1,5 +1,6 @@
 package org.polyfrost.polydium.compat;
 
+@SuppressWarnings("PreferKotlin") // the mixin config plugin calls applies() while Mixin is still being set up
 public final class ImGuiArm64Natives {
     private static final String DIR = "polydium/natives/windows-arm64/";
 
