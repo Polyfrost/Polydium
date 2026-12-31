@@ -73,6 +73,10 @@ object OcclusionCuller {
     private val REPROJECT_BANDS = Math.clamp((Runtime.getRuntime().availableProcessors() / 2).toLong(), 1, 4)
     private val BAND_DEPTH = bandDepths()
     private val BAND_NEAREST = FloatArray(REPROJECT_BANDS)
+
+    // rows each band wrote last; the rest of its buffer is all infinity once it has run
+    private val BAND_FROM = IntArray(REPROJECT_BANDS)
+    private val BAND_TO = IntArray(REPROJECT_BANDS) { HEIGHT }
     private val NEXT_BAND = AtomicInteger(REPROJECT_BANDS)
     private val DONE_BANDS = AtomicInteger(REPROJECT_BANDS)
     private val QUEUED_HELPERS = AtomicInteger()
@@ -975,14 +979,19 @@ object OcclusionCuller {
 
         eyeTolerance = Math.min(EYE_TOLERANCE, nearest * NEAR_TOLERANCE)
 
+        for (band in 1 until REPROJECT_BANDS)
+            mergeBand(target, BAND_DEPTH[band], BAND_FROM[band] * WIDTH, BAND_TO[band] * WIDTH)
+
         for (index in target.indices) {
-            var depth = target[index]
-
-            for (band in 1 until REPROJECT_BANDS)
-                depth = Math.min(depth, BAND_DEPTH[band][index])
-
-            target[index] = if (depth == Float.POSITIVE_INFINITY) 0.0F else depth
+            if (target[index] == Float.POSITIVE_INFINITY)
+                target[index] = 0.0F
         }
+    }
+
+    // kept this plain so the JIT vectorizes it
+    @JvmStatic private fun mergeBand(target: FloatArray, band: FloatArray, from: Int, to: Int) {
+        for (index in from until to)
+            target[index] = Math.min(target[index], band[index])
     }
 
     @JvmStatic private fun reprojectClaimed() {
@@ -1023,11 +1032,19 @@ object OcclusionCuller {
         val inverseZ = reprojectInverseZ
         val inverseW = reprojectInverseW
 
+        val firstRow = band * HEIGHT / REPROJECT_BANDS
+        val endRow = (band + 1) * HEIGHT / REPROJECT_BANDS
+
         var nearest = Float.POSITIVE_INFINITY
+        var from = firstRow
+        var to = endRow
 
-        Arrays.fill(target, Float.POSITIVE_INFINITY)
+        if (band == 0)
+            Arrays.fill(target, Float.POSITIVE_INFINITY)
+        else
+            Arrays.fill(target, BAND_FROM[band] * WIDTH, BAND_TO[band] * WIDTH, Float.POSITIVE_INFINITY)
 
-        for (y in band * HEIGHT / REPROJECT_BANDS until (band + 1) * HEIGHT / REPROJECT_BANDS) {
+        for (y in firstRow until endRow) {
             val ndcY = (y + 0.5F) / HEIGHT * 2.0F - 1.0F
             val rowScale = inverseY * ndcY + inverseW
             val row = y * WIDTH
@@ -1070,6 +1087,9 @@ object OcclusionCuller {
                 val maxX = Math.min(if (floorX.toFloat() == left) floorX else floorX + 1, WIDTH - 1)
                 val maxY = Math.min(if (floorY.toFloat() == bottom) floorY else floorY + 1, HEIGHT - 1)
 
+                from = Math.min(from, minY)
+                to = Math.max(to, maxY + 1)
+
                 for (targetY in minY..maxY) {
                     for (targetX in minX..maxX)
                         target[targetY * WIDTH + targetX] = Math.min(target[targetY * WIDTH + targetX], moved)
@@ -1078,6 +1098,8 @@ object OcclusionCuller {
         }
 
         BAND_NEAREST[band] = nearest
+        BAND_FROM[band] = from
+        BAND_TO[band] = to
     }
 
     @JvmStatic private fun nearestUnmoved(): Float {
