@@ -1,5 +1,6 @@
 package org.polyfrost.polydium.irisvk;
 
+import net.fabricmc.loader.api.FabricLoader;
 import org.objectweb.asm.tree.ClassNode;
 import org.polyfrost.polydium.iris.compat.sodium.SodiumMixinPlugin;
 import org.polyfrost.polydium.vulkan.IrisVulkanGate;
@@ -11,6 +12,7 @@ import java.util.Set;
 
 public class GatePlugin implements IMixinConfigPlugin {
     private static final SodiumMixinPlugin SODIUM = new SodiumMixinPlugin();
+    private static final String IRIS_EXTRA_MIXINS = "org.polyfrost.polydium.irisvk.mixin.irisextra.";
 
     public static boolean active() {
         return IrisVulkanGate.portRuns();
@@ -27,6 +29,7 @@ public class GatePlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+        if (mixinClassName.startsWith(IRIS_EXTRA_MIXINS) && !FabricLoader.getInstance().isModLoaded("irisextra")) return false;
         return active() && SODIUM.shouldApplyMixin(targetClassName, mixinClassName);
     }
 
