@@ -70,10 +70,12 @@ public abstract class MixinGlPresentCachedFbo {
         return this.polydium$present.blitSource(source);
     }
 
-    // From 26.2 the encoder is closed with its device; before, it has no close and lives as long as the GL context.
+    // before 26.2 the encoder has no close and lives as long as the GL context
+    //? if >= 26.2 {
     @Inject(method = "close", at = @At("HEAD"), require = 0)
     private void polydium$releasePresentFbo(CallbackInfo ci) {
         this.polydium$present.release(/*? if >= 26.4 {*/this.stateManager/*?} else {*//*GlStateManager*//*?}*/::_glDeleteFramebuffers);
     }
+    //?}
 }
 //?}
