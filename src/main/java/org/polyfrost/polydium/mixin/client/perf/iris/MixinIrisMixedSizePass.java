@@ -23,6 +23,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.List;
+import java.util.Objects;
 
 @Pseudo
 @Mixin(targets = "net.irisshaders.iris.pipeline.WorldRenderPass", remap = false)
@@ -48,7 +49,7 @@ public class MixinIrisMixedSizePass {
     private IrisRenderPipeline pipeline;
 
     @Unique
-    private RenderArea polydium$area;
+    private @Nullable RenderArea polydium$area;
 
     // Packs scale the geometry themselves when they draw into a smaller target, so the viewport always covers the screen
     @Inject(method = "<init>", at = @At("TAIL"), require = 0)
@@ -62,6 +63,7 @@ public class MixinIrisMixedSizePass {
     }
 
     // Iris skips its own switch, which rejects targets of another size, when the plan is already current
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @ModifyExpressionValue(method = "setPipeline", at = @At(value = "INVOKE", target = "Lnet/irisshaders/iris/targets/WorldRenderTargets;getAttachmentPlan(Lnet/irisshaders/iris/targets/WorldRenderTargets$Phase;Ljava/lang/String;)Lnet/irisshaders/iris/targets/ColorAttachmentPlan;"), require = 0)
     private ColorAttachmentPlan polydium$switchGroup(ColorAttachmentPlan next) {
         if (next == this.attachmentPlan) {
@@ -69,14 +71,15 @@ public class MixinIrisMixedSizePass {
         }
 
         List<GpuTextureView> colors = this.iris.getWorldTargets().getFramebuffer(this.phase, this.pipeline.shader().getName()).getColorViews();
-        @Nullable GpuTextureView any = this.depth != null || colors.isEmpty() ? this.depth : colors.getFirst();
-        RenderArea shared = any == null ? this.polydium$area
-            : IrisMixedSizes.clip(new RenderArea(0, 0, any.getWidth(0), any.getHeight(0)), colors, this.depth);
+        GpuTextureView any = this.depth != null || colors.isEmpty() ? this.depth : colors.getFirst();
+        RenderArea current = Objects.requireNonNullElse(this.polydium$area, this.area);
+        RenderArea shared = any == null ? current
+                : IrisMixedSizes.clip(new RenderArea(0, 0, any.getWidth(0), any.getHeight(0)), colors, this.depth);
 
         this.commands.setAttachments(colors, this.depth, shared);
         this.attachmentPlan = next;
 
-        if (!shared.equals(this.polydium$area)) {
+        if (!shared.equals(current)) {
             this.commands.enableScissor(shared.x(), shared.y(), shared.width(), shared.height());
             this.polydium$area = shared;
         }

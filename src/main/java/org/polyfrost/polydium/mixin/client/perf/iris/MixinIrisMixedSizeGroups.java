@@ -45,13 +45,13 @@ public abstract class MixinIrisMixedSizeGroups {
     private void polydium$registerBySize(String name, int[] drawBuffers, List<Phase> phases, CallbackInfo ci) {
         PackDirectives directives = ((IrisRenderTargetsAccessor) this.targets).polydium$packDirectives();
         Set<Vector2i> sizes = IrisMixedSizes.sizes(drawBuffers,
-            buffer -> directives.getTextureScaleOverride(buffer, IrisMixedSizes.PROBE, IrisMixedSizes.PROBE));
+                buffer -> directives.getTextureScaleOverride(buffer, IrisMixedSizes.PROBE, IrisMixedSizes.PROBE));
 
         for (Phase phase : phases) {
             if (phase != Phase.SHADOW) {
                 this.polydium$builders.computeIfAbsent(phase, ignored -> polydium$screenFirst())
-                    .computeIfAbsent(sizes, ignored -> new ColorAttachmentPlan.Builder())
-                    .program(name, drawBuffers, this.getFlippedBuffers(phase));
+                        .computeIfAbsent(sizes, ignored -> new ColorAttachmentPlan.Builder())
+                        .program(name, drawBuffers, this.getFlippedBuffers(phase));
             }
         }
     }
@@ -76,7 +76,7 @@ public abstract class MixinIrisMixedSizeGroups {
             }
 
             this.plans.put(phase, builders.values().stream()
-                .flatMap(builder -> builder.buildGroups(this.targets.maxDrawBuffers()).stream()).toList());
+                    .flatMap(builder -> builder.buildGroups(this.targets.maxDrawBuffers()).stream()).toList());
         }
     }
 }
