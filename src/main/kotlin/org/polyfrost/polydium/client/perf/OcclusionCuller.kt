@@ -100,6 +100,9 @@ object OcclusionCuller {
     private val UNTESTED_SECTIONS = IntArrayList()
     private val FILTERED = OcclusionSectionIterator()
 
+    internal var nestedView = false
+        private set
+
     private var culling = false
     private var sectionsChanged = false
     private var retestPending = false
@@ -129,8 +132,19 @@ object OcclusionCuller {
     private var sourceY = 0.0
     private var sourceZ = 0.0
 
+    @JvmStatic fun beginNestedView(sharesBatches: Boolean) {
+        nestedView = true
+
+        if (sharesBatches)
+            showAll()
+    }
+
+    @JvmStatic fun endNestedView(nested: Boolean) {
+        nestedView = nested
+    }
+
     @JvmStatic fun filter(list: ChunkRenderList, sections: ByteIterator?): ByteIterator? {
-        if (sections == null || !CULLED_REGIONS.contains(list.region))
+        if (sections == null || nestedView || !CULLED_REGIONS.contains(list.region))
             return sections
 
         val start = System.nanoTime()
@@ -152,7 +166,7 @@ object OcclusionCuller {
     }
 
     @JvmStatic fun filling(region: RenderRegion, pass: TerrainRenderPass) {
-        if (region.uncheckedCast<RegionOcclusion>().`polydium$takeRefill`(pass))
+        if (!nestedView && region.uncheckedCast<RegionOcclusion>().`polydium$takeRefill`(pass))
             fillStart = System.nanoTime()
     }
 
@@ -165,6 +179,9 @@ object OcclusionCuller {
     }
 
     @JvmStatic fun cull(lists: ChunkRenderListIterable, matrices: ChunkRenderMatrices, cameraX: Double, cameraY: Double, cameraZ: Double) {
+        if (nestedView)
+            return
+
         VIEW_PROJECTION.set(matrices.projection()).mul(matrices.modelView()).get(MATRIX)
 
         if (!ENABLED)
