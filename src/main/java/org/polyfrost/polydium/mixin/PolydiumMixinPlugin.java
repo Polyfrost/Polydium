@@ -642,6 +642,10 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
         if (mixinClassName.contains(".compat.bobby.") && !Mods.loaded("bobby"))
             return false;
 
+        if (mixinClassName.endsWith(".MixinEssentialServerListBackup")
+                && PolydiumMixinPlugin.class.getClassLoader().getResource("gg/essential/mixins/transformers/feature/per_server_settings/Mixin_PreserveCustomServerData.class") == null)
+            return false;
+
         if ((mixinClassName.endsWith(".MixinEntityCullingBlockEntityBox") || mixinClassName.endsWith(".MixinBlockEntityCullBox") || mixinClassName.contains(".MixinEntityCullingPrefetch")) && !Mods.loaded("entityculling"))
             return false;
 
