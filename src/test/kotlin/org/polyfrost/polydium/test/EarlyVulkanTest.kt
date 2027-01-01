@@ -10,6 +10,10 @@ import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+//? if >= 1.21.11
+import org.lwjgl.vulkan.VK10
+//? if >= 1.21.11
+import org.polyfrost.polydium.client.VulkanAvailability
 import org.polyfrost.polydium.early.EarlyVulkan
 import org.polyfrost.polydium.early.EarlyVulkanPreLaunch
 import java.nio.file.Files
@@ -517,6 +521,135 @@ class EarlyVulkanTest {
         EarlyVulkan.retrySodiumBlockedFailure()
 
         assertTrue(EarlyVulkan.failed())
+    }
+
+    private fun openGlSaved() {
+        Files.createDirectories(polydiumDir)
+        //? if >= 26.2
+        Files.write(options, listOf("version:${EarlyVulkan.BACKEND_FIX_VERSION}", "preferredGraphicsBackend:\"opengl\""))
+        EarlyVulkan.setGraphicsApi("opengl")
+    }
+
+    private fun landOnIntegratedGpu() {
+        openGlSaved()
+        EarlyVulkan.markIntegrated("test")
+    }
+
+    private fun selectedBackend(): String {
+        //? if >= 26.2 {
+        return Files.readAllLines(options).last().substringAfter(':').trim('"')
+        //?} else {
+        /*return EarlyVulkan.graphicsApi()
+        *///?}
+    }
+
+    @Test
+    fun integratedLandingStaysOnOpenGlWhileVulkanOnlyListsIntegratedGpu() {
+        landOnIntegratedGpu()
+
+        repeat(3) {
+            EarlyVulkan()
+            assertTrue(EarlyVulkan.integratedLanding())
+            EarlyVulkan.retryIntegratedLanding(false)
+            assertTrue(EarlyVulkan.failed())
+            assertEquals("opengl", selectedBackend())
+        }
+
+        assertFalse(Files.exists(polydiumDir.resolve("integrated-retry")))
+    }
+
+    @Test
+    fun integratedLandingSwitchesOnceVulkanFindsDiscreteGpu() {
+        landOnIntegratedGpu()
+        EarlyVulkan()
+        EarlyVulkan.retryIntegratedLanding(false)
+
+        EarlyVulkan()
+        EarlyVulkan.retryIntegratedLanding(true)
+        assertEquals("opengl", selectedBackend())
+        EarlyVulkan()
+        assertTrue(EarlyVulkan.switchPending())
+        assertEquals("vulkan", selectedBackend())
+
+        landOnIntegratedGpu()
+        assertTrue(EarlyVulkan.failed())
+        assertFalse(EarlyVulkan.integratedLanding())
+        EarlyVulkan.retryIntegratedLanding(true)
+        EarlyVulkan()
+        assertTrue(EarlyVulkan.failed())
+        assertEquals("opengl", selectedBackend())
+    }
+
+    @Test
+    fun onlySuitableDiscreteGpuCounts() {
+        try {
+            VulkanAvailability.recordDevice(VK10.VK_PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU)
+            VulkanAvailability.record(null)
+            assertFalse(VulkanAvailability.discreteGpuAvailable())
+
+            VulkanAvailability.recordDevice(VK10.VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU)
+            VulkanAvailability.record("Device missing capabilities")
+            assertFalse(VulkanAvailability.discreteGpuAvailable())
+            landOnIntegratedGpu()
+            EarlyVulkan.retryIntegratedLanding(VulkanAvailability.discreteGpuAvailable())
+            EarlyVulkan()
+            assertEquals("opengl", selectedBackend())
+            assertFalse(Files.exists(polydiumDir.resolve("integrated-retry")))
+
+            VulkanAvailability.record(null)
+            assertTrue(VulkanAvailability.discreteGpuAvailable())
+        } finally {
+            VulkanAvailability.recordDevice(VK10.VK_PHYSICAL_DEVICE_TYPE_OTHER)
+            VulkanAvailability::class.java.getDeclaredField("checked").apply { isAccessible = true }.set(null, false)
+        }
+    }
+
+    @Test
+    fun openGlPickedAfterIntegratedLandingIsKept() {
+        landOnIntegratedGpu()
+        EarlyVulkan.playerPickedGraphicsApi()
+        EarlyVulkan.setGraphicsApi("opengl")
+
+        assertTrue(EarlyVulkan.failed())
+        assertFalse(EarlyVulkan.integratedLanding())
+        EarlyVulkan.retryIntegratedLanding(true)
+        EarlyVulkan()
+
+        assertTrue(EarlyVulkan.failed())
+        assertEquals("opengl", selectedBackend())
+    }
+
+    @Test
+    fun vulkanPickedAfterIntegratedLandingIsKept() {
+        landOnIntegratedGpu()
+        EarlyVulkan.playerPickedGraphicsApi()
+        EarlyVulkan.setGraphicsApi("vulkan")
+
+        assertFalse(EarlyVulkan.failed())
+        assertEquals("checked", Files.readString(marker))
+    }
+
+    @Test
+    fun integratedLandingFromOlderBuildIsRecognized() {
+        EarlyVulkan.markFailed("test")
+        openGlSaved()
+
+        assertTrue(EarlyVulkan.integratedLanding())
+        assertTrue(EarlyVulkan.failed())
+        assertEquals("integrated", Files.readString(marker))
+    }
+
+    @Test
+    fun otherFailuresAreNotIntegratedLandings() {
+        EarlyVulkan.markFailed("test")
+        EarlyVulkan.setGraphicsApi("default")
+        assertFalse(EarlyVulkan.integratedLanding())
+
+        openGlSaved()
+        Files.setLastModifiedTime(marker, FileTime.from(Instant.now().minus(Duration.ofMinutes(1))))
+        assertFalse(EarlyVulkan.integratedLanding())
+        EarlyVulkan.retryIntegratedLanding(true)
+        assertEquals("vulkan-failed", Files.readString(marker))
     }
 
     private val inputCrash = listOf(

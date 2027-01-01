@@ -4,6 +4,7 @@ package org.polyfrost.polydium.client
 import net.minecraft.ChatFormatting
 import net.minecraft.network.chat.CommonComponents
 import net.minecraft.network.chat.Component
+import org.lwjgl.vulkan.VK10
 //? if >= 26.2 {
 import com.mojang.renderpearl.backend.vulkan.VulkanBackend
 //?} else
@@ -14,6 +15,7 @@ import com.mojang.renderpearl.backend.vulkan.VulkanBackend
 object VulkanAvailability {
     private var checked = false
     private var unavailableReason: String? = null
+    private var discrete = false
 
     @JvmStatic fun record(reason: String?) {
         checked = true
@@ -41,6 +43,12 @@ object VulkanAvailability {
 
         return unavailableReason
     }
+
+    @JvmStatic fun recordDevice(vkDeviceType: Int) {
+        discrete = vkDeviceType == VK10.VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU
+    }
+
+    @JvmStatic fun discreteGpuAvailable(): Boolean = available() && discrete
 
     @JvmStatic fun available(): Boolean = checked && unavailableReason == null
 

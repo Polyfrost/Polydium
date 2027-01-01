@@ -13,6 +13,7 @@ import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.ConfirmScreen
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.network.chat.Component
+import org.polyfrost.polydium.early.EarlyVulkan
 
 import java.lang.reflect.Field
 
@@ -42,6 +43,7 @@ object IrisVulkan {
         val mc = Minecraft.getInstance()
         return ConfirmScreen({ yes ->
             if (yes) {
+                EarlyVulkan.playerPickedGraphicsApi()
                 GraphicsApi.OPTION.set(GraphicsApi.OPENGL)
                 if (mc.isLocalServer)
                     mc.singleplayerServer?.halt(true)
