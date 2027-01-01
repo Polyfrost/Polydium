@@ -302,6 +302,7 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
             Map.entry("SpriteMipUpscale", new String[]{"SpriteContentsUpscale"}),
             Map.entry("ItemModelUpscale", new String[]{"SpriteContentsUpscale"}),
             Map.entry("BobbySkyFog", new String[]{"BobbySkyFogUpdate"}),
+            Map.entry("FontSetAtlasSize", new String[]{"GlyphStitcherSize"}),
             // Without the delete hook a deleted framebuffer's id could be cleared in after reuse.
             Map.entry("MixinGlPassDepthClear", new String[]{"MixinGlPassDepthClearDelete"}),
             // The present framebuffer is made through the invoker.
@@ -551,6 +552,9 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
             return false;
 
         if (mixinClassName.endsWith(".MixinGammaOptionGate") && !Mods.loaded("gammautils"))
+            return false;
+
+        if (mixinClassName.contains(".perf.immediatelyfast.") && !Mods.loaded("immediatelyfast"))
             return false;
 
         if (mixinClassName.endsWith(".MixinPolytoneFluidExtraModifiers")

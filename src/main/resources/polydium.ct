@@ -219,6 +219,9 @@ inject-interface net/minecraft/world/level/block/entity/BlockEntity org/polyfros
 inject-interface net/minecraft/world/level/block/entity/BlockEntityType org/polyfrost/polydium/client/perf/EntityRendererCacheHolder
 inject-interface net/minecraft/world/level/chunk/LevelChunk org/polyfrost/polydium/client/perf/ChunkPrefetchCache
 inject-interface net/minecraft/world/level/chunk/PalettedContainer org/polyfrost/polydium/client/perf/ParticleCollisionReach
+#? if < 1.21.10 {
+#inject-interface net/minecraft/client/gui/font/FontSet org/polyfrost/polydium/client/perf/FontAtlasSize$Holder
+#?}
 #? if < 26.1 {
 #inject-interface net/minecraft/client/renderer/texture/SpriteContents org/polyfrost/polydium/client/perf/SpriteTransparencyHolder
 #?}
@@ -228,6 +231,9 @@ inject-interface net/minecraft/world/level/chunk/PalettedContainer org/polyfrost
 #?}
 #? if = 1.21.11 {
 #inject-interface net/minecraft/client/renderer/PerspectiveProjectionMatrixBuffer org/polyfrost/polydium/client/perf/LevelProjectionRing
+#?}
+#? if >= 1.21.10 {
+inject-interface net/minecraft/client/gui/font/GlyphStitcher org/polyfrost/polydium/client/perf/FontAtlasSize$Holder
 #?}
 #? if >= 1.21.11 {
 inject-interface com/mojang/blaze3d/vertex/VertexFormat org/polyfrost/polydium/client/perf/BufferBuilderElements
