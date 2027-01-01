@@ -80,6 +80,11 @@ public abstract class MixinMinecraftPresentThreadBackport {
         this.polydium$earlyAcquireFailure = null;
     }
 
+    @WrapOperation(method = "acquireAndBlit", at = @At(value = "INVOKE", target = "Lorg/polyfrost/polydium/vulkan/compat/GpuSurface;isSuboptimal()Z"))
+    private boolean polydium$reportEarlyFailureFirst(GpuSurface surface, Operation<Boolean> original) {
+        return this.polydium$earlyAcquireFailure == null && original.call(surface);
+    }
+
     @WrapOperation(method = "acquireAndBlit", at = @At(value = "INVOKE", target = "Lorg/polyfrost/polydium/vulkan/compat/GpuSurface;acquireNextTexture()V"))
     private void polydium$measureAcquire(GpuSurface surface, Operation<Void> original) throws SurfaceException {
         if (this.polydium$imageAcquiredEarly || this.polydium$earlyAcquireFailure != null) {
