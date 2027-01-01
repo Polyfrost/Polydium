@@ -1,32 +1,18 @@
 package org.polyfrost.polydium.client.perf
 
 //? if >= 26.3 {
-import java.lang.ref.SoftReference
-import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.TimeUnit
+import com.google.common.cache.CacheBuilder
+import java.time.Duration
 import net.minecraft.world.level.levelgen.densityfunction.DensityBufferPool
 
 object KeptDensityPools {
-    private val IDLE_NANOS = TimeUnit.SECONDS.toNanos(10)
-    private val keptByThread = ConcurrentHashMap<Thread, KeptPool>()
+    private val poolsByThread = CacheBuilder.newBuilder()
+        .softValues()
+        .expireAfterAccess(Duration.ofSeconds(10))
+        .build<Thread, DensityBufferPool>()
 
-    @JvmStatic fun keep(pool: DensityBufferPool) = keep(pool, System.nanoTime())
+    @JvmStatic fun keep(pool: DensityBufferPool) = poolsByThread.put(Thread.currentThread(), pool)
 
-    fun releaseIdle() = releaseIdle(System.nanoTime())
-
-    internal fun keep(pool: DensityBufferPool, now: Long) {
-        val thread = Thread.currentThread()
-        val kept = keptByThread[thread]
-        if (kept != null && kept.pool.get() === pool) kept.lastUsed = now
-        else keptByThread[thread] = KeptPool(SoftReference(pool), now)
-    }
-
-    internal fun releaseIdle(now: Long) {
-        keptByThread.values.removeIf { now - it.lastUsed > IDLE_NANOS }
-    }
-
-    internal fun isKept(pool: DensityBufferPool): Boolean = keptByThread.values.any { it.pool.get() === pool }
-
-    private class KeptPool(val pool: SoftReference<DensityBufferPool>, @Volatile var lastUsed: Long)
+    fun releaseIdle() = poolsByThread.cleanUp()
 }
 //?}
