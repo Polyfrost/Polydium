@@ -143,6 +143,8 @@ object EtfIdle {
                     resourceReason(resources)
                 } catch (e: Throwable) {
                     "could not list resources: $e"
+                } finally {
+                    ZipPackIndex.clear()
                 }
                 this.done = true
             }

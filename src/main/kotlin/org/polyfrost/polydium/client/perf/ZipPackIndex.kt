@@ -62,8 +62,12 @@ class ZipPackIndex private constructor(zipFile: ZipFile) {
 
         @JvmStatic fun entries(zipFile: ZipFile, prefix: String): Enumeration<out ZipEntry> = INDEXES.computeIfAbsent(zipFile, ::ZipPackIndex).withPrefix(prefix)
 
+        fun clear() {
+            INDEXES.clear()
+        }
+
         @JvmStatic fun clearWhenDone(reload: CompletableFuture<*>) {
-            reload.whenComplete { _, _ -> INDEXES.clear() }
+            reload.whenComplete { _, _ -> clear() }
         }
 
         @JvmStatic fun main(args: Array<String>) {
