@@ -15,16 +15,17 @@ import com.mojang.renderpearl.api.device.GpuSurfaceBackend;
 /*import org.polyfrost.polydium.vulkan.compat.GpuSurface;
 import org.polyfrost.polydium.vulkan.compat.GpuSurfaceBackend;
 *///?}
+import org.polyfrost.polydium.client.perf.BackgroundDestroyer;
 import org.polyfrost.polydium.client.perf.PresentThread;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
-//? if >= 26.2 {
-import org.jspecify.annotations.Nullable;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+//? if >= 26.2 {
+import org.jspecify.annotations.Nullable;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 //?}
 
@@ -123,5 +124,10 @@ public abstract class MixinGpuSurfaceDiscard implements PresentThread.Discard, P
         this.polydium$earlyFailure = null;
     }
     //?}
+
+    @Inject(method = "configure", at = @At("HEAD"))
+    private void polydium$settleBeforeConfigure(CallbackInfo ci) {
+        BackgroundDestroyer.windowChanging();
+    }
 }
 //?}

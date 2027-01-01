@@ -3,18 +3,23 @@ package org.polyfrost.polydium.mixin.client.perf.vulkan;
 import org.polyfrost.lint.annotations.AllowInjector;
 
 //? if >= 26.2 {
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.renderpearl.api.device.GpuSurface;
 import com.mojang.renderpearl.api.device.SurfaceException;
 import com.mojang.renderpearl.backend.vulkan.VulkanDevice;
 import com.mojang.renderpearl.backend.vulkan.VulkanGpuSurface;
 import com.mojang.renderpearl.backend.vulkan.VulkanUtils;
+import org.lwjgl.system.MemoryStack;
 import org.lwjgl.vulkan.KHRSwapchain;
 import org.lwjgl.vulkan.VK13;
 import com.mojang.renderpearl.backend.vulkan.VulkanQueue;
+import org.lwjgl.vulkan.VkPresentInfoKHR;
 import org.lwjgl.vulkan.VkQueue;
 import org.lwjgl.vulkan.VkSurfaceCapabilitiesKHR;
 import org.polyfrost.polydium.client.perf.PresentThread;
+import org.polyfrost.polydium.client.perf.VulkanHooks;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -135,6 +140,14 @@ public abstract class MixinVulkanGpuSurfacePresentThread implements PresentThrea
 
         this.currentImageIndex = -1;
         PresentThread.capture(() -> this.polydium$queuePresent(semaphore, frameChain, imageIndex));
+    }
+
+    @WrapOperation(method = "present", at = @At(value = "INVOKE", target = "Lorg/lwjgl/vulkan/KHRSwapchain;vkQueuePresentKHR(Lorg/lwjgl/vulkan/VkQueue;Lorg/lwjgl/vulkan/VkPresentInfoKHR;)I", remap = false))
+    private int polydium$hookInlinePresent(VkQueue queue, VkPresentInfoKHR info, Operation<Integer> original, @Local MemoryStack stack) {
+        VulkanHooks.beforePresent(queue, info, stack);
+        int result = original.call(queue, info);
+        VulkanHooks.afterPresent(queue, info, result, stack);
+        return result;
     }
 
     @Override
