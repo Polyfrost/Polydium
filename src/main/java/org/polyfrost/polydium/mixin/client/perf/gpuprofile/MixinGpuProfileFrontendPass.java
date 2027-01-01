@@ -70,7 +70,7 @@ public abstract class MixinGpuProfileFrontendPass {
             GpuProfiler.beginDraw(this, draws.size());
     }
 
-    @Inject(method = {"drawIndexed", "multiDrawIndexed", "drawIndexedIndirect", "draw", "multiDraw", "drawIndirect", "drawMultipleIndexed"},
+    @Inject(method = {"drawIndexed", "multiDrawIndexed*", "drawIndexedIndirect", "draw", "multiDraw*", "drawIndirect", "drawMultipleIndexed"},
             at = @At("RETURN"), require = 0)
     private void polydium$profileDrawEnd(CallbackInfo ci) {
         if (GpuProfiler.recording)
