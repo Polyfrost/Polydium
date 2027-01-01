@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.sodiumextra;
 
+import org.jspecify.annotations.Nullable;
+
 import java.lang.reflect.Field;
 import java.util.Map;
 import java.util.function.Supplier;
@@ -20,7 +22,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(value = TextureAtlas.class, priority = 1100)
 public abstract class MixinSodiumExtraAnimationLookup {
     @Unique
-    private Map<Object, Supplier<Boolean>> polydium$animationFilter;
+    private @Nullable Map<Object, Supplier<Boolean>> polydium$animationFilter;
 
     @Unique
     private boolean polydium$animationFilterRead;

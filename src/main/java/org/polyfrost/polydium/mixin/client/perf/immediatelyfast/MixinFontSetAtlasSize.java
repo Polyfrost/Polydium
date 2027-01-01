@@ -41,10 +41,9 @@ public abstract class MixinFontSetAtlasSize {
     @Inject(method = "reload(Ljava/util/Set;)V", at = @At("HEAD"))
     private void polydium$chooseAtlasSize(Set<FontOption> options, CallbackInfo ci) {
         //? if >= 1.21.10 {
-        Object holder = this.stitcher;
+        this.stitcher.polydium$setAtlasSize(this.polydium$measure(options));
         //?} else
-        //Object holder = this;
-        ((FontAtlasSize.Holder) holder).polydium$setAtlasSize(this.polydium$measure(options));
+        //((FontSet) (Object) this).polydium$setAtlasSize(this.polydium$measure(options));
     }
 
     @Unique
@@ -69,7 +68,7 @@ public abstract class MixinFontSetAtlasSize {
             if (!conditional.filter().apply(options)) continue;
             GlyphProvider provider = conditional.provider();
             atlas.full = false;
-            for (IntIterator codepoints = provider.getSupportedGlyphs().iterator(); codepoints.hasNext(); ) {
+            for (IntIterator codepoints = provider.getSupportedGlyphs().iterator(); codepoints.hasNext();) {
                 int codepoint = codepoints.nextInt();
                 //? if >= 1.21.10 {
                 UnbakedGlyph glyph = provider.getGlyph(codepoint);

@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.polyfrost.polydium.client.perf.FontAtlasSize
-import org.polyfrost.polydium.client.perf.FontAtlasSize.UNLIMITED
+import org.polyfrost.polydium.client.perf.FontAtlasSize.Companion.UNLIMITED
 
 class FontAtlasSizeTest {
     private fun sizeOf(count: Int, width: Int, height: Int) =

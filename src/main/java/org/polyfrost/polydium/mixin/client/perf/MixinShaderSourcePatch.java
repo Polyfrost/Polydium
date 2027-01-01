@@ -3,7 +3,6 @@ package org.polyfrost.polydium.mixin.client.perf;
 
 //? if >= 1.21.5 {
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.renderer.ShaderManager;
 import net.minecraft.resources.Identifier;
 import org.polyfrost.polydium.client.perf.DhLodDepth;
@@ -24,7 +23,7 @@ public abstract class MixinShaderSourcePatch {
     //?} else {
     /*@ModifyExpressionValue(method = "loadShader", at = @At(value = "INVOKE", target = "Lorg/apache/commons/io/IOUtils;toString(Ljava/io/Reader;)Ljava/lang/String;"))
     *///?}
-    private static String polydium$patchSources(String contents, @Local(argsOnly = true) Identifier location) {
+    private static String polydium$patchSources(String contents, Identifier location) {
         contents = SkyFarPlane.patch(location, contents);
         contents = DhLodDepth.patchFade(location.toString(), contents);
         return polydium$rgssSkip(location, contents);

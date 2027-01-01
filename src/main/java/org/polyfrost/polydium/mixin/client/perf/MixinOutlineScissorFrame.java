@@ -30,7 +30,7 @@ public abstract class MixinOutlineScissorFrame {
 
     @Inject(method = "executeOutline", at = @At("HEAD"))
     private void polydium$measureOutline(CallbackInfo ci) {
-        OutlineScissor.measure(this.submitNodeStorage, this.groupsByPhase, ((OutlineScissorDispatcherAccessor) this.this$0).polydium$featureRenderers());
+        OutlineScissor.measure(this.submitNodeStorage, this.groupsByPhase, this.this$0.featureRenderers);
     }
 }
 //?}

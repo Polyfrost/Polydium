@@ -16,6 +16,7 @@ public abstract class MixinCullTaskTreePool implements SodiumCullTreePool.Owner 
     @Unique
     private final ArrayList<long[]> polydium$treeArrays = new ArrayList<>();
 
+    @SuppressWarnings("NonApiType") // matches the concrete type the target or pool hands over
     @Override
     public ArrayList<long[]> polydium$treeArrays() {
         return this.polydium$treeArrays;

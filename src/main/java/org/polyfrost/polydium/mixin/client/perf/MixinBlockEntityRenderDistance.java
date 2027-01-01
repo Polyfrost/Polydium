@@ -18,7 +18,8 @@ public interface MixinBlockEntityRenderDistance {
         BlockEntityCenter holder = (BlockEntityCenter) blockEntity;
         Vec3 center = holder.polydium$center();
         if (center == null || center.x != pos.getX() + 0.5 || center.y != pos.getY() + 0.5 || center.z != pos.getZ() + 0.5)
-            holder.polydium$setCenter(center = original.call(pos));
+            center = original.call(pos);
+        holder.polydium$setCenter(center);
         return center;
     }
 }
