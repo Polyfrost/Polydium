@@ -48,11 +48,10 @@ public abstract class MixinSpriteContentsInvisibleHoles {
     private void polydium$scanHoles(CallbackInfo ci, @Local(argsOnly = true) NativeImage image, @Local(argsOnly = true, ordinal = 0) Optional<AnimationMetadataSection> animation) {
         boolean interpolated = animation.isPresent() && animation.get().interpolatedFrames();
         if (this.transparency.hasTranslucent() && !interpolated) {
-            this.polydium$cutoutMips = switch (this.mipmapStrategy) {
-                case AUTO -> this.transparency.hasTransparent() || polydium$hasOnlyHoles(image);
-                case MEAN -> false;
-                default -> true;
-            };
+            if (this.mipmapStrategy == MipmapStrategy.AUTO)
+                this.polydium$cutoutMips = this.transparency.hasTransparent() || polydium$hasOnlyHoles(image);
+            else
+                this.polydium$cutoutMips = this.mipmapStrategy != MipmapStrategy.MEAN;
         }
         this.polydium$faceTransparency = this.polydium$ignoreInvisible(this.transparency, image, 0, 0, image.getWidth(), image.getHeight());
     }
