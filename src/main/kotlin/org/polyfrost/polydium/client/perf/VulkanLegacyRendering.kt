@@ -1,9 +1,7 @@
 package org.polyfrost.polydium.client.perf
 
 //? if >= 26.2 && < 26.4 {
-/*import com.mojang.renderpearl.api.GpuFormat
-import com.mojang.renderpearl.api.GpuFormat.ComponentType
-import com.mojang.renderpearl.api.commands.RenderPassDescriptor
+/*import com.mojang.renderpearl.api.commands.RenderPassDescriptor
 import com.mojang.renderpearl.api.textures.GpuTextureView
 import com.mojang.renderpearl.backend.vulkan.VulkanCommandEncoder
 import com.mojang.renderpearl.backend.vulkan.VulkanConst
@@ -18,7 +16,6 @@ import org.lwjgl.vulkan.KHRDynamicRendering
 import org.lwjgl.vulkan.VK12
 import org.lwjgl.vulkan.VkAttachmentDescription2
 import org.lwjgl.vulkan.VkAttachmentReference2
-import org.lwjgl.vulkan.VkClearColorValue
 import org.lwjgl.vulkan.VkClearValue
 import org.lwjgl.vulkan.VkCommandBuffer
 import org.lwjgl.vulkan.VkDescriptorPoolCreateInfo
@@ -82,7 +79,7 @@ object VulkanLegacyRendering {
                 if (color != null) {
                     views.put((color.textureView() as VulkanGpuTextureView).vkImageView())
                     val clearValue = clearValues.get()
-                    color.clearValue().ifPresent { value -> putClearColor(clearValue.color(), color.textureView().texture().format, value) }
+                    color.clearValue().ifPresent { value -> VulkanUtils.putArgb(clearValue.color(), value) }
                 }
             }
             if (depth != null) {
@@ -110,17 +107,6 @@ object VulkanLegacyRendering {
             VK12.vkCmdBeginRenderPass2(commandBuffer, beginInfo, VkSubpassBeginInfo.calloc(stack).`sType$Default`().contents(VK12.VK_SUBPASS_CONTENTS_INLINE))
         } finally {
         stack.close()
-        }
-    }
-
-    private fun putClearColor(target: VkClearColorValue, format: GpuFormat, color: Vector4fc) {
-        val type = format.componentType()
-        when {
-            type == ComponentType.SINT_8 || type == ComponentType.SINT_16 || type == ComponentType.SINT_32 ->
-                for (channel in 0..3) target.int32(channel, color.get(channel).toInt())
-            type == ComponentType.UINT_8 || type == ComponentType.UINT_16 || type == ComponentType.UINT_32 || format == GpuFormat.RGB10A2_UINT ->
-                for (channel in 0..3) target.uint32(channel, color.get(channel).toLong().coerceIn(0L, 0xFFFFFFFFL).toInt())
-            else -> VulkanUtils.putArgb(target, color)
         }
     }
 

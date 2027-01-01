@@ -24,7 +24,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed parts of the screen being cut off when the area a mod or menu draws in was changed between two render passes, on OpenGL on Minecraft 1.21.11 and 26.1
 - Fixed mods getting old pixels when they read part of a texture right after it was cleared, on Vulkan with AMD and Intel GPUs on Minecraft 1.21.11 to 26.3
 - Fixed the game crashing at startup with Iris on Vulkan on GPUs without synchronization2, like Intel HD Graphics 620, on Minecraft 26.3 and newer
-- Fixed integer textures being cleared to wrong values, for example by Iris shader packs, on Vulkan on GPUs without dynamic rendering on Minecraft 26.2 and 26.3
 
 ## [1.5.3] - 2026-12-26
 
