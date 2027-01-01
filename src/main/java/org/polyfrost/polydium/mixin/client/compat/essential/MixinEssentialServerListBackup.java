@@ -39,7 +39,7 @@ public abstract class MixinEssentialServerListBackup {
     private static final AtomicReference<CompoundTag> polydium$pendingBackup = new AtomicReference<>();
 
     @TargetHandler(mixin = "gg.essential.mixins.transformers.feature.per_server_settings.Mixin_PreserveCustomServerData", name = "backupServerList")
-    @WrapOperation(method = "@MixinSquared:Handler", at = @At(value = "INVOKE", target = "Lnet/minecraft/nbt/NbtIo;write(Lnet/minecraft/nbt/CompoundTag;Ljava/nio/file/Path;)V"), require = 0, expect = 0)
+    @WrapOperation(method = "@MixinSquared:Handler", at = @At(value = "INVOKE", target = "Lnet/minecraft/nbt/NbtIo;write(Lnet/minecraft/nbt/CompoundTag;Ljava/nio/file/Path;)V"))
     private void polydium$backupInBackground(CompoundTag tag, Path path, Operation<Void> original) {
         polydium$pendingBackup.set(tag);
         Runnable write = () -> {
@@ -58,7 +58,7 @@ public abstract class MixinEssentialServerListBackup {
     }
 
     @TargetHandler(mixin = "gg.essential.mixins.transformers.feature.per_server_settings.Mixin_PreserveCustomServerData", name = "validateAndRestoreServerList")
-    @WrapOperation(method = "@MixinSquared:Handler", at = @At(value = "INVOKE", target = "Lnet/minecraft/nbt/NbtIo;read(Ljava/nio/file/Path;)Lnet/minecraft/nbt/CompoundTag;"), require = 0, expect = 0)
+    @WrapOperation(method = "@MixinSquared:Handler", at = @At(value = "INVOKE", target = "Lnet/minecraft/nbt/NbtIo;read(Ljava/nio/file/Path;)Lnet/minecraft/nbt/CompoundTag;"))
     private CompoundTag polydium$readPendingBackup(Path path, Operation<CompoundTag> original) {
         CompoundTag pending = polydium$pendingBackup.get();
         return pending != null ? pending.copy() : original.call(path);

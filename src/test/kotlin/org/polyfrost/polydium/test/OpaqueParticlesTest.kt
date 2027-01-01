@@ -30,7 +30,7 @@ import net.minecraft.resources.Identifier
 
 class OpaqueParticlesTest {
     //? if < 1.21.10 {
-    /^private abstract class FadingTerrainParticle(level: ClientLevel, state: BlockState) : TerrainParticle(level, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, state)
+    /^private class FadingTerrainParticle(level: ClientLevel, state: BlockState) : TerrainParticle(level, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, state)
 
     ^///?}
     private fun <T> withOpaqueSprite(test: (TextureAtlasSprite) -> T): T {

@@ -5,6 +5,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import java.nio.LongBuffer;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.vulkan.VK12;
+import org.polyfrost.lint.annotations.AllowInjector;
 import org.polyfrost.polydium.client.perf.GpuWaitMeter;
 import org.polyfrost.polydium.vulkan.VulkanCommandEncoder;
 import org.polyfrost.polydium.vulkan.VulkanDevice;
@@ -33,6 +34,7 @@ public class MixinVulkanSemaphoreCounterReadBackport {
     @Unique
     private final LongBuffer polydium$counterValue = BufferUtils.createLongBuffer(1);
 
+    @AllowInjector.OriginalCall(reason = "Times the wait around the original")
     @WrapMethod(method = "awaitSubmitCompletion(JJ)Z")
     private boolean polydium$readSubmitCounter(long submitIndex, long timeout, Operation<Boolean> original) {
         if (timeout != 0L) {

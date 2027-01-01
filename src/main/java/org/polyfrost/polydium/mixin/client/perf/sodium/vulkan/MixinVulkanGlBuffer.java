@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.sodium.vulkan;
 
+import org.jspecify.annotations.Nullable;
+
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
@@ -14,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.At;
 public class MixinVulkanGlBuffer implements VkBacked {
 
     @Unique
-    private GpuBuffer polydium$gpu;
+    private @Nullable GpuBuffer polydium$gpu;
 
     @WrapOperation(method = "<init>", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL20C;glGenBuffers()I"))
     private static int polydium$noGlHandle(Operation<Integer> original) {
@@ -22,12 +24,12 @@ public class MixinVulkanGlBuffer implements VkBacked {
     }
 
     @Override
-    public GpuBuffer polydium$gpu() {
+    public @Nullable GpuBuffer polydium$gpu() {
         return this.polydium$gpu;
     }
 
     @Override
-    public void polydium$gpu(GpuBuffer buffer) {
+    public void polydium$gpu(@Nullable GpuBuffer buffer) {
         this.polydium$gpu = buffer;
     }
 }

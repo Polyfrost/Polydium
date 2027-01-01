@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import net.minecraft.world.level.levelgen.densityfunction.DensityBufferPool;
 import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 import org.polyfrost.polydium.client.perf.DensityPoolContexts;
+import org.polyfrost.polydium.client.perf.DensityPoolCaches;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 
@@ -21,7 +22,7 @@ public abstract class MixinDensityPoolContexts implements DensityPoolContexts {
     @Override
     public void polydium$closeContexts() {
         for (int i = 0, n = this.polydium$contexts.size(); i < n; i++) {
-            DensityPoolContexts.closeCaches(this.polydium$contexts.get(i));
+            DensityPoolCaches.closeCaches(this.polydium$contexts.get(i));
         }
         this.polydium$contexts.clear();
     }

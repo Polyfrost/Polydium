@@ -28,7 +28,7 @@ import org.junit.jupiter.api.Assertions.assertNotSame
 import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Test
 import org.polyfrost.polydium.client.PolydiumToggles
-import org.polyfrost.polydium.client.perf.SpriteTransparency
+import org.polyfrost.polydium.client.perf.SpriteTransparencyHolder
 import java.util.Optional
 import java.util.function.Function
 
@@ -42,7 +42,7 @@ class SpriteTransparencyTest {
         return SpriteContents(id, FrameSize(1, 1), image, Optional.of(metadata), emptyList(), Optional.empty())
     }
 
-    private fun translucent(contents: SpriteContents) = contents.use { (it as SpriteTransparency.Holder).`polydium$hasTranslucent`() }
+    private fun translucent(contents: SpriteContents) = contents.use { (it as SpriteTransparencyHolder).`polydium$hasTranslucent`() }
 
     @Test
     fun `only interpolation between clear and solid frames adds partial alpha`() {

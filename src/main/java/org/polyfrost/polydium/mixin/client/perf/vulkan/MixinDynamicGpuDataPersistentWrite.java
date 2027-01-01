@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 1.21.8 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -19,10 +21,9 @@ import net.minecraft.client.renderer.DynamicGpuDataStorageMapped;
 /*import net.minecraft.client.renderer.DynamicUniformStorage;
 *///?}
 import net.minecraft.client.renderer.MappableRingBuffer;
-import org.polyfrost.polydium.client.perf.PersistentRingBuffer;
+import org.polyfrost.polydium.client.perf.PersistentRingBuffers;
 //? if < 26.2 {
 /*import org.polyfrost.polydium.client.perf.PersistentUniformView;
-import org.polyfrost.polydium.mixin.client.perf.GlBufferAccessor;
 *///?}
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -67,53 +68,69 @@ public abstract class MixinDynamicGpuDataPersistentWrite {
     private MappableRingBuffer ringBuffer;
 
     //? if >= 26.2 {
+    @SuppressWarnings("UnnecessaryLambda") // one shared Runnable instance is handed over each time
     @Unique
     private static final Runnable POLYDIUM$KEEP_MAPPED = () -> {
     };
 
     @Unique
-    private ByteBuffer polydium$staging;
+    private @Nullable ByteBuffer polydium$staging;
 
     @Unique
-    private GpuBufferSlice polydium$stagedSlice;
+    private @Nullable GpuBufferSlice polydium$stagedSlice;
 
     @Unique
-    private ByteBuffer polydium$stagedBlock;
+    private @Nullable ByteBuffer polydium$stagedBlock;
 
+    @SuppressWarnings("UnnecessaryLambda") // one shared Runnable instance is handed over each time
     @Unique
-    private final Runnable polydium$uploadStaged = () -> GlSubData.write(this.polydium$stagedSlice.buffer(), this.polydium$stagedSlice.offset(), this.polydium$stagedBlock.clear());
+    private final Runnable polydium$uploadStaged = () -> {
+        GpuBufferSlice slice = this.polydium$stagedSlice;
+        ByteBuffer block = this.polydium$stagedBlock;
+        if (slice != null && block != null) {
+            GlSubData.write(slice.buffer(), slice.offset(), block.clear());
+        }
+    };
     //?} else {
     /*@Unique
     private final PersistentUniformView polydium$view = new PersistentUniformView();
     *///?}
 
     @Unique
-    private GpuBufferSlice polydium$lastSlice;
+    private @Nullable GpuBufferSlice polydium$lastSlice;
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @WrapOperation(
-        method = POLYDIUM$WRITE_DATA,
-        at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/buffers/GpuBuffer;slice(JJ)Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;")
+            method = POLYDIUM$WRITE_DATA,
+            at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/buffers/GpuBuffer;slice(JJ)Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;")
     )
     private GpuBufferSlice polydium$reuseSlice(GpuBuffer buffer, long offset, long length, Operation<GpuBufferSlice> original) {
         GpuBufferSlice last = this.polydium$lastSlice;
         if (last != null && last.buffer() == buffer && last.offset() == offset && last.length() == length) {
             return last;
         }
-        return this.polydium$lastSlice = original.call(buffer, offset, length);
+        this.polydium$lastSlice = original.call(buffer, offset, length);
+        return this.polydium$lastSlice;
+    }
+
+    @WrapOperation(method = {"endFrame", "close"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/MappableRingBuffer;close()V"))
+    private void polydium$releaseBeforeClose(MappableRingBuffer ring, Operation<Void> original) {
+        PersistentRingBuffers.release(ring);
+        original.call(ring);
     }
 
     //? if >= 26.2 {
     @WrapOperation(
-        //? if >= 26.3 {
-        method = {POLYDIUM$WRITE_DATA, POLYDIUM$WRITE_DATA_ARRAY, POLYDIUM$WRITE_DATA_BATCHED, POLYDIUM$WRITE_DATA_BATCHED_MULTIPLE},
-        //?} else {
-        /*method = {POLYDIUM$WRITE_DATA, POLYDIUM$WRITE_DATA_ARRAY},
-        *///?}
-        at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;map(ZZ)Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice$MappedView;")
+            //? if >= 26.3 {
+            method = {POLYDIUM$WRITE_DATA, POLYDIUM$WRITE_DATA_ARRAY, POLYDIUM$WRITE_DATA_BATCHED, POLYDIUM$WRITE_DATA_BATCHED_MULTIPLE},
+            //?} else {
+            /*method = {POLYDIUM$WRITE_DATA, POLYDIUM$WRITE_DATA_ARRAY},
+            *///?}
+            at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;map(ZZ)Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice$MappedView;")
     )
     private GpuBufferSlice.MappedView polydium$inline$writeThroughPersistentView(GpuBufferSlice slice, boolean read, boolean write, Operation<GpuBufferSlice.MappedView> original) {
         if ((slice.buffer() instanceof VulkanGpuBuffer.Direct || slice.buffer() instanceof GlBuffer.Direct) && !slice.buffer().isClosed()) {
-            ByteBuffer data = PersistentRingBuffer.persistentData(this.ringBuffer, slice.buffer());
+            ByteBuffer data = PersistentRingBuffers.persistentData(this.ringBuffer, slice.buffer());
             if (data != null) {
                 ByteBuffer block = data.slice((int) slice.offset(), (int) slice.length()).order(ByteOrder.nativeOrder());
                 return new GpuBufferSlice.MappedView(slice, block, POLYDIUM$KEEP_MAPPED);
@@ -155,13 +172,13 @@ public abstract class MixinDynamicGpuDataPersistentWrite {
     )
     private GpuBuffer.MappedView polydium$inline$writeThroughPersistentView(CommandEncoder encoder, GpuBufferSlice slice, boolean read, boolean write, Operation<GpuBuffer.MappedView> original) {
         if (slice.buffer() instanceof VulkanGpuBuffer.Direct buffer && !buffer.isClosed()) {
-            ByteBuffer data = PersistentRingBuffer.persistentData(this.ringBuffer, buffer);
+            ByteBuffer data = PersistentRingBuffers.persistentData(this.ringBuffer, buffer);
             if (data != null) {
                 return this.polydium$view.over(buffer, data, slice);
             }
         }
         if (slice.buffer() instanceof GlBuffer buffer && !buffer.isClosed() && (buffer.usage() & GpuBuffer.USAGE_MAP_WRITE) != 0) {
-            ByteBuffer data = ((GlBufferAccessor) buffer).polydium$persistentBuffer();
+            ByteBuffer data = buffer.persistentBuffer;
             if (data != null) {
                 return this.polydium$view.over(buffer, data, slice);
             }
