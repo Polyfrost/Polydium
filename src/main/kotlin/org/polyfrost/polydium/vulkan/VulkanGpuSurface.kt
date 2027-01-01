@@ -337,8 +337,9 @@ class VulkanGpuSurface : GpuSurfaceBackend {
                 if (GpuProfileFlag.ENABLED)
                     GpuProfiler.presentWait(acquireStart, false)
                 if (result == 2) {
-                    val checkpoints = this.device.checkpointExtension().retrieveCheckpoints(false)
-                    error("GPU timeout attempting to acquire next frame: ${VulkanUtils.formatCheckpoints(checkpoints)}")
+                    this.swapchainSuboptimal = true
+                    this.swapchainOutOfDate = true
+                    throw SurfaceException("Timed out whilst acquiring next image")
                 }
 
                 this.currentImageIndex = frameIndexPtr.get(0)

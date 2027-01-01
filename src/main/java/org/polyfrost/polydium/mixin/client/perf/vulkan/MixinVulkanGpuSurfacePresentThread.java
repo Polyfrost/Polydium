@@ -3,6 +3,8 @@ package org.polyfrost.polydium.mixin.client.perf.vulkan;
 import org.polyfrost.lint.annotations.AllowInjector;
 
 //? if >= 26.2 {
+//? if < 26.4
+/*import com.llamalad7.mixinextras.injector.ModifyExpressionValue;*/
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.renderpearl.api.device.GpuSurface;
 import com.mojang.renderpearl.api.device.SurfaceException;
@@ -10,6 +12,8 @@ import com.mojang.renderpearl.backend.vulkan.VulkanDevice;
 import com.mojang.renderpearl.backend.vulkan.VulkanGpuSurface;
 import com.mojang.renderpearl.backend.vulkan.VulkanUtils;
 import org.lwjgl.vulkan.KHRSwapchain;
+//? if < 26.4
+/*import org.lwjgl.vulkan.VK10;*/
 import org.lwjgl.vulkan.VK13;
 import com.mojang.renderpearl.backend.vulkan.VulkanQueue;
 import org.lwjgl.vulkan.VkQueue;
@@ -100,6 +104,18 @@ public abstract class MixinVulkanGpuSurfacePresentThread implements PresentThrea
         PresentThread.drain();
     }
 
+    //? if < 26.4 {
+    /*@ModifyExpressionValue(method = "acquireNextTexture", at = @At(value = "INVOKE", target = "Lorg/lwjgl/vulkan/KHRSwapchain;vkAcquireNextImageKHR(Lorg/lwjgl/vulkan/VkDevice;JJJJLjava/nio/IntBuffer;)I", remap = false))
+    private int polydium$recreateAfterAcquireTimeout(int result) throws SurfaceException {
+        if (result != VK10.VK_TIMEOUT)
+            return result;
+
+        this.swapchainSuboptimal = true;
+        this.swapchainOutOfDate = true;
+        throw new SurfaceException("Timed out whilst acquiring next image");
+    }
+
+    *///?}
     @Inject(method = "isSuboptimal", at = @At("HEAD"))
     private void polydium$drainBeforeSuboptimal(CallbackInfoReturnable<Boolean> cir) {
         PresentThread.drain();
