@@ -8,8 +8,10 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 /*import com.mojang.renderpearl.api.device.GpuDevice;
 import com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline;
 *///?}
-//? if >= 1.21.11 && < 26.3
-/*import com.mojang.renderpearl.api.pipeline.ShaderSource;*/
+//? if >= 1.21.11 && < 26.3 {
+/*import com.mojang.renderpearl.api.pipeline.ShaderSource;
+import com.mojang.renderpearl.api.pipeline.ShaderType;
+*///?}
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import net.minecraft.client.renderer.ShaderManager;
 import org.polyfrost.polydium.client.perf.LazyPipelines;
@@ -94,7 +96,9 @@ public abstract class MixinLazyPipelines {
     )
     private CompiledRenderPipeline polydium$compileLazyPipelines(GpuDevice device, RenderPipeline pipeline, ShaderSource source, Operation<CompiledRenderPipeline> original) {
         for (RenderPipeline lazy : LazyPipelines.withRemembered(List.of())) {
-            device.precompilePipeline(lazy, source);
+            if (source.get(lazy.getVertexShader(), ShaderType.VERTEX) != null && source.get(lazy.getFragmentShader(), ShaderType.FRAGMENT) != null) {
+                device.precompilePipeline(lazy, source);
+            }
         }
         return original.call(device, pipeline, source);
     }
