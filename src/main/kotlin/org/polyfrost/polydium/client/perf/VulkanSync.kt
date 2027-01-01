@@ -24,6 +24,10 @@ import java.nio.IntBuffer
 import java.nio.LongBuffer
 
 object VulkanSync {
+    private const val TRANSFER_STAGES = KHRSynchronization2.VK_PIPELINE_STAGE_2_COPY_BIT_KHR or KHRSynchronization2.VK_PIPELINE_STAGE_2_RESOLVE_BIT_KHR or
+        KHRSynchronization2.VK_PIPELINE_STAGE_2_BLIT_BIT_KHR or KHRSynchronization2.VK_PIPELINE_STAGE_2_CLEAR_BIT_KHR
+    private const val SHADER_READS = KHRSynchronization2.VK_ACCESS_2_SHADER_SAMPLED_READ_BIT_KHR or KHRSynchronization2.VK_ACCESS_2_SHADER_STORAGE_READ_BIT_KHR
+
     @JvmField var sync2 = true
 
     @JvmStatic fun pipelineBarrier(commandBuffer: VkCommandBuffer, info: VkDependencyInfo) {
@@ -47,7 +51,7 @@ object VulkanSync {
                     val src = memory2.get(i)
                     srcStages = srcStages or src.srcStageMask()
                     dstStages = dstStages or src.dstStageMask()
-                    memory.get(i).`sType$Default`().srcAccessMask(src.srcAccessMask().toInt()).dstAccessMask(src.dstAccessMask().toInt())
+                    memory.get(i).`sType$Default`().srcAccessMask(legacyAccess(src.srcAccessMask())).dstAccessMask(legacyAccess(src.dstAccessMask()))
                 }
             }
 
@@ -59,8 +63,8 @@ object VulkanSync {
                     srcStages = srcStages or src.srcStageMask()
                     dstStages = dstStages or src.dstStageMask()
                     buffers.get(i).`sType$Default`()
-                        .srcAccessMask(src.srcAccessMask().toInt())
-                        .dstAccessMask(src.dstAccessMask().toInt())
+                        .srcAccessMask(legacyAccess(src.srcAccessMask()))
+                        .dstAccessMask(legacyAccess(src.dstAccessMask()))
                         .srcQueueFamilyIndex(src.srcQueueFamilyIndex())
                         .dstQueueFamilyIndex(src.dstQueueFamilyIndex())
                         .buffer(src.buffer())
@@ -77,8 +81,8 @@ object VulkanSync {
                     srcStages = srcStages or src.srcStageMask()
                     dstStages = dstStages or src.dstStageMask()
                     images.get(i).`sType$Default`()
-                        .srcAccessMask(src.srcAccessMask().toInt())
-                        .dstAccessMask(src.dstAccessMask().toInt())
+                        .srcAccessMask(legacyAccess(src.srcAccessMask()))
+                        .dstAccessMask(legacyAccess(src.dstAccessMask()))
                         .oldLayout(src.oldLayout())
                         .newLayout(src.newLayout())
                         .srcQueueFamilyIndex(src.srcQueueFamilyIndex())
@@ -90,8 +94,8 @@ object VulkanSync {
 
             VK10.vkCmdPipelineBarrier(
                 commandBuffer,
-                if (srcStages == 0L) VK10.VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT else srcStages.toInt(),
-                if (dstStages == 0L) VK10.VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT else dstStages.toInt(),
+                if (srcStages == 0L) VK10.VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT else legacyStages(srcStages),
+                if (dstStages == 0L) VK10.VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT else legacyStages(dstStages),
                 info.dependencyFlags(),
                 memory,
                 buffers,
@@ -99,6 +103,25 @@ object VulkanSync {
             )
         } finally {
             stack.close()
+        }
+    }
+
+    // The flags above bit 31 only exist in synchronization2; each of them narrows an older flag
+    internal fun legacyStages(stages: Long): Int {
+        val high = stages ushr 32 shl 32
+        return stages.toInt() or when {
+            high == 0L -> 0
+            high and TRANSFER_STAGES.inv() == 0L -> VK10.VK_PIPELINE_STAGE_TRANSFER_BIT
+            else -> VK10.VK_PIPELINE_STAGE_ALL_COMMANDS_BIT
+        }
+    }
+
+    internal fun legacyAccess(access: Long): Int {
+        val high = access ushr 32 shl 32
+        return access.toInt() or when {
+            high == 0L -> 0
+            high and SHADER_READS.inv() == 0L -> VK10.VK_ACCESS_SHADER_READ_BIT
+            else -> VK10.VK_ACCESS_MEMORY_READ_BIT or VK10.VK_ACCESS_MEMORY_WRITE_BIT
         }
     }
 
