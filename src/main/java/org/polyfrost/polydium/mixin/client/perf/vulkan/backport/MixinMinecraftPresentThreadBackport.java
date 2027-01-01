@@ -81,7 +81,7 @@ public abstract class MixinMinecraftPresentThreadBackport {
     }
 
     @WrapOperation(method = "acquireAndBlit", at = @At(value = "INVOKE", target = "Lorg/polyfrost/polydium/vulkan/compat/GpuSurface;isSuboptimal()Z"))
-    private boolean polydium$reportEarlyFailureFirst(GpuSurface surface, Operation<Boolean> original) {
+    private boolean polydium$inline$reportEarlyFailureFirst(GpuSurface surface, Operation<Boolean> original) {
         return this.polydium$earlyAcquireFailure == null && original.call(surface);
     }
 
