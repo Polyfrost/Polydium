@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class MixinIrisPaddedDrawBuffersDsa {
     @Unique
     @WrapOperation(method = "drawBuffers(I[I)V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/ARBDirectStateAccess;glNamedFramebufferDrawBuffers(I[I)V"))
-    private void polydium$padDrawBuffers(int framebuffer, int[] buffers, Operation<Void> original) {
+    private void polydium$inline$padDrawBuffers(int framebuffer, int[] buffers, Operation<Void> original) {
         long padded = PaddedDrawBuffers.fill(buffers);
         if (padded == 0L)
             original.call(framebuffer, buffers);
