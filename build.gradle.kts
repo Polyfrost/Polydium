@@ -32,13 +32,19 @@ val breaksJson: String = JsonOutput.toJson(
     buildMap<String, Any> {
         put("gpu_booster", "*")
         put("ichor", "*")
+        put("lomka", "*")
         put("lunarclient", "*")
         if (sodiumMin != null) put("sodium", "<$sodiumMin")
         if (irisMin != null) put("iris", "<$irisMin")
         if (asyncParticlesBreaks != null) put("asyncparticles", asyncParticlesBreaks.split(", "))
     },
 )
-val recommendsJson: String = JsonOutput.toJson(if (sodiumMin != null) mapOf("sodium" to ">=$sodiumMin") else emptyMap())
+val recommendsJson: String = JsonOutput.toJson(
+    buildMap {
+        put("tekst", "*")
+        if (sodiumMin != null) put("sodium", ">=$sodiumMin")
+    }
+)
 
 polyfrost {
     oneconfig()
@@ -109,7 +115,7 @@ if (!vulkanBackport) {
 
 if (sodium == null) {
     sourceSets.main { java.exclude("org/polyfrost/polydium/mixin/client/perf/sodium/**", "org/polyfrost/polydium/mixin/client/perf/sodiumextra/**") }
-    sourceSets.test { kotlin.exclude("**/OcclusionCarveTest.kt", "**/OcclusionUnionTest.kt") }
+    sourceSets.test { kotlin.exclude("**/OcclusionCarveTest.kt", "**/OcclusionReprojectTest.kt", "**/OcclusionUnionTest.kt") }
 }
 if (iris == null) {
     sourceSets.main { java.exclude("org/polyfrost/polydium/mixin/client/perf/iris/**") }
