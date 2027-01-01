@@ -39,7 +39,12 @@ val breaksJson: String = JsonOutput.toJson(
         if (asyncParticlesBreaks != null) put("asyncparticles", asyncParticlesBreaks.split(", "))
     },
 )
-val recommendsJson: String = JsonOutput.toJson(if (sodiumMin != null) mapOf("sodium" to ">=$sodiumMin") else emptyMap())
+val recommendsJson: String = JsonOutput.toJson(
+    buildMap {
+        put("tekst", "*")
+        if (sodiumMin != null) put("sodium", ">=$sodiumMin")
+    }
+)
 
 polyfrost {
     oneconfig()
