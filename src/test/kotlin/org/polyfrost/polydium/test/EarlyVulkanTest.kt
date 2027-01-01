@@ -168,6 +168,16 @@ class EarlyVulkanTest {
         *///?}
     }
 
+    @Test
+    fun pickedApiEndsPendingSwitch() {
+        Files.createDirectories(polydiumDir)
+        Files.writeString(marker, "")
+
+        EarlyVulkan.playerPickedGraphicsApi()
+
+        assertFalse(EarlyVulkan.switchPending())
+    }
+
     //? if >= 26.2 {
     @Test
     fun negativeMarkerMigrationOnlyChangesBackend() {

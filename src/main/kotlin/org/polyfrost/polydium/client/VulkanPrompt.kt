@@ -88,7 +88,7 @@ object VulkanPrompt {
             val message = if (!wayBack || !EarlyVulkan.irisShadersOn()) key else if (IrisShaders.packInUse()) "polydium.shadersPrompt.switched" else "polydium.shadersPrompt.failed"
             switchedTo = null
             recordBackend(backend)
-            mc/*? if >= 26.2 {*/.gui/*?}*/.setScreen(object : ConfirmScreen({ _ -> mc/*? if >= 26.2 {*/.gui/*?}*/.setScreen(null) }, Component.translatable("$key.title"), Component.translatable(message), CommonComponents.GUI_OK, CommonComponents.GUI_OK) {
+            mc/*? if >= 26.2 {*/.gui/*?}*/.setScreen(object : ConfirmScreen({ _ -> mc/*? if >= 26.2 {*/.gui/*?}*/.setScreen(null) }, Component.translatable("$key.title"), switchMessage(message), CommonComponents.GUI_OK, CommonComponents.GUI_OK) {
                 override fun addAdditionalText() {
                     this.layout.visitWidgets { widget ->
                         if (widget is MultiLineTextWidget)
@@ -126,6 +126,15 @@ object VulkanPrompt {
     }
 
     //? if >= 1.21.11 {
+    @JvmStatic private fun switchMessage(key: String): Component {
+        //? if < 26.2 {
+        /*val blockers = PolydiumMixinPlugin.VULKAN_BLOCKERS
+        if (blockers != null && key == "polydium.backendSwitch.opengl")
+            return Component.translatable("polydium.backendSwitch.opengl.blocked", blockers)
+        *///?}
+        return Component.translatable(key)
+    }
+
     @JvmStatic private fun active(): Boolean {
         return /*? if >= 26.2 {*/"Vulkan".equals(RenderSystem.getDevice().deviceInfo.backendName(), ignoreCase = true)/*?} else {*//*VulkanActive.active*//*?}*/
     }
@@ -197,7 +206,7 @@ object VulkanPrompt {
             return false
         *///?}
         //? if < 26.2 {
-        /*if (Mods.VULKANMOD || PolydiumMixinPlugin.SODIUM_BLOCKS_VULKAN || PolydiumMixinPlugin.standsDown("VulkanBackendList") || PolydiumMixinPlugin.isDisabled("VulkanBackendList"))
+        /*if (PolydiumMixinPlugin.VULKAN_BLOCKERS != null || PolydiumMixinPlugin.isDisabled("VulkanBackendList"))
             return false
         *///?}
         return true

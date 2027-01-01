@@ -620,7 +620,7 @@ public final class EarlyVulkan implements LanguageAdapter {
     }
 
     public static void playerPickedGraphicsApi() {
-        if ("opengl".equals(markerState()))
+        if (switchPending() || "opengl".equals(markerState()))
             finishSwitch();
     }
 
