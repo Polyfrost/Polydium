@@ -32,6 +32,7 @@ val breaksJson: String = JsonOutput.toJson(
     buildMap<String, Any> {
         put("gpu_booster", "*")
         put("ichor", "*")
+        put("lomka", "*")
         put("lunarclient", "*")
         if (sodiumMin != null) put("sodium", "<$sodiumMin")
         if (irisMin != null) put("iris", "<$irisMin")
