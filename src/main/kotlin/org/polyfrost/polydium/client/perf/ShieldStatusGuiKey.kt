@@ -42,19 +42,20 @@ object ShieldStatusGuiKey {
     @JvmStatic fun append(item: TrackingItemStackRenderState) {
         val identity = item.modelIdentity
         if (identityText(identity, Any::toString).isEmpty()) return
-        val key = current()
+        val key = current(identity)
         if (key != null) item.appendModelIdentityElement(key)
     }
 
     @JvmStatic fun keyed(identity: Any): Boolean = identity is List<*> && !identity.isEmpty() && identity.last() is Key
 
-    @JvmStatic private fun current(): Key? {
+    @JvmStatic private fun current(identity: Any): Key? {
         if (failed) return null
         try {
             val access = access ?: Access().also { access = it }
             if (!(access.modEnabled.invoke() as Boolean)) return null
             // Same player pick Shield Status makes when it draws a GUI shield
             access.checkDisplayContext.invoke(ItemDisplayContext.GUI)
+            access.beginIcon?.invoke(identity)
             access.extract.invoke(access.state)
             val color = access.tintedColor.invoke(access.state)
             return Key(if (color == null) -1 else access.rgb.invoke(color) as Int, access.shieldSheet.invoke(access.state), access.banner.invoke(access.state))
@@ -73,7 +74,19 @@ object ShieldStatusGuiKey {
 
         @JvmField val checkDisplayContext: MethodHandle = lookup.findStatic(Class.forName("walksy.shieldstatus.ShieldStatus"), "checkDisplayContext", MethodType.methodType(Void.TYPE, ItemDisplayContext::class.java))
 
-        @JvmField val extract: MethodHandle = lookup.findVirtual(configState, "extractConfigState", MethodType.methodType(Void.TYPE))
+        private val byLocation = configState.methods.any { it.name == "extractConfigState" && it.parameterCount == 1 }
+
+        @JvmField val beginIcon: MethodHandle? = if (byLocation) {
+            lookup.findStatic(Class.forName("walksy.shieldstatus.render.ShieldLocation"), "beginIcon", MethodType.methodType(Void.TYPE, Any::class.java))
+        } else {
+            null
+        }
+
+        @JvmField val extract: MethodHandle = if (byLocation) {
+            MethodHandles.insertArguments(lookup.findVirtual(configState, "extractConfigState", MethodType.methodType(Void.TYPE, ItemDisplayContext::class.java)), 1, ItemDisplayContext.GUI)
+        } else {
+            lookup.findVirtual(configState, "extractConfigState", MethodType.methodType(Void.TYPE))
+        }
 
         @JvmField val tintedColor: MethodHandle = lookup.unreflectGetter(configState.getField("tintedColor"))
 
