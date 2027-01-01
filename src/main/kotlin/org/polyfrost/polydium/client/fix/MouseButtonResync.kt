@@ -10,6 +10,8 @@ import org.lwjgl.glfw.GLFW
 *///?}
 
 object MouseButtonResync {
+    @JvmField var pressing = -1
+
     @JvmStatic fun run() {
         //? if >= 26.3 {
         val buttons = SDLMouse.SDL_GetMouseState(null, null)
@@ -19,7 +21,7 @@ object MouseButtonResync {
         /*val window = Minecraft.getInstance().window.window*/
         for (mapping in KeyMapping.ALL.values) {
             val key = mapping.key
-            if (key.type != InputConstants.Type.MOUSE)
+            if (key.type != InputConstants.Type.MOUSE || key.value == pressing)
                 continue
             //? if >= 26.3 {
             mapping.setDown((buttons and (1 shl (key.value - 1))) != 0)
