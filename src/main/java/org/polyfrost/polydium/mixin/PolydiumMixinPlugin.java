@@ -659,9 +659,6 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
         if (mixinClassName.endsWith("MixinVulkanOwoBlur") && !Mods.loaded("owo"))
             return false;
 
-        if (mixinClassName.contains(".MixinIrisPaddedDrawBuffers") && !Mods.loaded("iris"))
-            return false;
-
         if ((mixinClassName.endsWith("MixinIrisUppercasePaths") || mixinClassName.endsWith("MixinIrisForeignProgramBind") || mixinClassName.contains(".MixinIrisVkOnly")) && !Mods.loaded("iris"))
             return false;
 

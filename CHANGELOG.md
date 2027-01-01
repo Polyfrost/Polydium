@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed a crash when a mod uploads, clears, or reads part of a texture while the world is being drawn on Minecraft 26.3, and when it reads one on Minecraft 26.4
 - Fixed parts of the screen being cut off when the area a mod or menu draws in was changed between two render passes, on OpenGL on Minecraft 1.21.11 and 26.1
 - Fixed mods getting old pixels when they read part of a texture right after it was cleared, on Vulkan with AMD and Intel GPUs on Minecraft 1.21.11 to 26.3
+- Fixed random crashes with Iris shaders on OpenGL with AMD GPUs on Windows
 
 ## [1.5.3] - 2026-12-26
 
