@@ -71,8 +71,6 @@ object VulkanLegacyRendering {
     // Forces the fallback on capable hardware, for testing
     @JvmField val FORCE: Boolean = java.lang.Boolean.getBoolean("polydium.vulkan.legacyRenderPasses")
 
-    @JvmField var dynamicRendering = true
-
     @JvmStatic fun beginRenderPass(device: VulkanDevice, encoder: VulkanCommandEncoder, commandBuffer: VkCommandBuffer, descriptor: RenderPassDescriptor, renderArea: VkRect2D) {
         val stack = MemoryStack.stackPush()
         try {

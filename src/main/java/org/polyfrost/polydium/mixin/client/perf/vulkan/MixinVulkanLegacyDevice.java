@@ -82,7 +82,6 @@ public abstract class MixinVulkanLegacyDevice implements VulkanLegacyDevice {
     /^private void polydium$detectExtensions(CallbackInfo ci, @Local(argsOnly = true) Set<String> extensions) {
     ^///?}
         this.polydium$dynamicRendering = extensions.contains("VK_KHR_dynamic_rendering");
-        VulkanLegacyRendering.dynamicRendering = this.polydium$dynamicRendering;
         this.polydium$pushDescriptors = extensions.contains("VK_KHR_push_descriptor");
         VulkanSync.sync2 = extensions.contains("VK_KHR_synchronization2");
         LogUtils.getLogger().info(
