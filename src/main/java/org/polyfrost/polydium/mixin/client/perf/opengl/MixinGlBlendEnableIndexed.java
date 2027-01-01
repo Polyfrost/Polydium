@@ -22,30 +22,30 @@ public abstract class MixinGlBlendEnableIndexed {
 
     @WrapOperation(method = "_enableBlend", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/opengl/GlStateManager$BooleanState;enable()V"))
     private static void polydium$enableIndexed(@Coerce Object mode, Operation<Void> original, int index) {
-        GlBooleanStateAccessor state = (GlBooleanStateAccessor) mode;
+        GlStateManager.BooleanState state = (GlStateManager.BooleanState) mode;
         if (IrisShaders.packInUse()) {
             polydium$global = true;
             original.call(mode);
             return;
         }
 
-        if (polydium$stale(index) || !state.polydium$enabled()) {
-            state.polydium$setEnabled(true);
+        if (polydium$stale(index) || !state.enabled) {
+            state.enabled = true;
             GL33C.glEnablei(3042, index);
         }
     }
 
     @WrapOperation(method = "_disableBlend", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/opengl/GlStateManager$BooleanState;disable()V"))
     private static void polydium$disableIndexed(@Coerce Object mode, Operation<Void> original, int index) {
-        GlBooleanStateAccessor state = (GlBooleanStateAccessor) mode;
+        GlStateManager.BooleanState state = (GlStateManager.BooleanState) mode;
         if (IrisShaders.packInUse()) {
             polydium$global = true;
             original.call(mode);
             return;
         }
 
-        if (polydium$stale(index) || state.polydium$enabled()) {
-            state.polydium$setEnabled(false);
+        if (polydium$stale(index) || state.enabled) {
+            state.enabled = false;
             GL33C.glDisablei(3042, index);
         }
     }

@@ -1,5 +1,6 @@
 package org.polyfrost.polydium.mixin.client.perf.sodium;
 
+import org.jspecify.annotations.Nullable;
 //? if >= 26.1 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -62,7 +63,7 @@ public abstract class MixinCullTreeRelease {
     }
 
     @Unique
-    private static boolean polydium$isFrame(SectionTree tree, int frame) {
+    private static boolean polydium$isFrame(@Nullable SectionTree tree, int frame) {
         return tree != null && tree.getFrame() == frame;
     }
 }

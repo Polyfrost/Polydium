@@ -361,12 +361,12 @@ class GpuProfilerLifecycleTest {
 
         val rows = GpuProfileReport.groupedPasses(session, session.frames, 0.0, labels)
 
-        assertEquals(listOf("first + continued", "alone"), rows.map { it.pass() })
-        assertEquals(50e-6 / session.frames, rows[0].avgMs(), 1e-12)
-        assertEquals(3.0, rows[0].callsPerFrame() * session.frames, 1e-9)
-        assertEquals(3.0, rows[0].drawsPerFrame() * session.frames, 1e-9)
-        assertTrue(rows[0].maxMs().isNaN())
-        assertEquals(1.0, rows[1].callsPerFrame() * session.frames, 1e-9)
+        assertEquals(listOf("first + continued", "alone"), rows.map { it.pass })
+        assertEquals(50e-6 / session.frames, rows[0].avgMs, 1e-12)
+        assertEquals(3.0, rows[0].callsPerFrame * session.frames, 1e-9)
+        assertEquals(3.0, rows[0].drawsPerFrame * session.frames, 1e-9)
+        assertTrue(rows[0].maxMs.isNaN())
+        assertEquals(1.0, rows[1].callsPerFrame * session.frames, 1e-9)
     }
 
     @Test
@@ -448,7 +448,7 @@ class GpuProfilerLifecycleTest {
         val parts = listOf(longArrayOf(0, 1), longArrayOf(0, 2))
 
         fun namespaces(passLevel: Boolean) = GpuProfileReport.rows(totals, 1, 2.0, { labels[parts[it][0].toInt()] },
-            { labels[parts[it][1].toInt()] }, passLevel).map { it.namespace() }.toSet()
+            { labels[parts[it][1].toInt()] }, passLevel).map { it.namespace }.toSet()
 
         assertEquals(setOf(GpuProfileReport.UNATTRIBUTED, "sodium"), namespaces(true))
         assertEquals(setOf("minecraft", "sodium"), namespaces(false))

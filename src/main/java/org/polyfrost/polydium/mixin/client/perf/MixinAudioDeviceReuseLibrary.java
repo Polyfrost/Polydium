@@ -1,8 +1,8 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 1.21.1 {
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 //? if >= 26.1 {
 import com.mojang.blaze3d.audio.DeviceList;
 //?}
@@ -13,6 +13,9 @@ import org.polyfrost.polydium.client.perf.AudioDeviceReuse;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.Objects;
 
@@ -30,12 +33,12 @@ public abstract class MixinAudioDeviceReuseLibrary {
     @Unique
     private boolean polydium$opened;
     @Unique
-    private String polydium$openedPreferredDevice;
+    private @Nullable String polydium$openedPreferredDevice;
     @Unique
     //? if >= 26.1 {
-    private DeviceList polydium$openedDevices;
+    private @Nullable DeviceList polydium$openedDevices;
     //?} else {
-    /*private String polydium$openedDevices;
+    /*private @Nullable String polydium$openedDevices;
     *///?}
     @Unique
     private boolean polydium$openedHrtf;
@@ -43,41 +46,41 @@ public abstract class MixinAudioDeviceReuseLibrary {
     @Shadow
     public abstract boolean isCurrentDeviceDisconnected();
 
-    @WrapMethod(method = "cleanup")
-    private void polydium$keepDevice(Operation<Void> original) {
+    @Inject(method = "cleanup", at = @At("HEAD"), cancellable = true)
+    private void polydium$keepDevice(CallbackInfo ci) {
         this.polydium$deviceKept = AudioDeviceReuse.reloading && this.polydium$opened && !this.isCurrentDeviceDisconnected();
-        if (!this.polydium$deviceKept) {
-            original.call();
+        if (this.polydium$deviceKept) {
+            ci.cancel();
         }
     }
 
     //? if >= 26.1 {
-    @WrapMethod(method = "init")
-    private void polydium$reuseDevice(String preferredDevice, DeviceList currentDevices, boolean useHrtf, Operation<Void> original) {
+    @Inject(method = "init", at = @At("HEAD"), cancellable = true)
+    private void polydium$reuseDevice(String preferredDevice, DeviceList currentDevices, boolean useHrtf, CallbackInfo ci) {
     //?} else {
-    /*@WrapMethod(method = "init")
-    private void polydium$reuseDevice(String preferredDevice, boolean useHrtf, Operation<Void> original) {
-        String currentDevices = Library.getDefaultDeviceName();
+    /*@Inject(method = "init", at = @At("HEAD"), cancellable = true)
+    private void polydium$reuseDevice(String preferredDevice, boolean useHrtf, CallbackInfo ci) {
+    String currentDevices = Library.getDefaultDeviceName();
     *///?}
         if (this.polydium$deviceKept) {
             this.polydium$deviceKept = false;
             if (Objects.equals(preferredDevice, this.polydium$openedPreferredDevice) && Objects.equals(currentDevices, this.polydium$openedDevices) && useHrtf == this.polydium$openedHrtf
                     && !this.isCurrentDeviceDisconnected() && ALC10.alcMakeContextCurrent(this.context) && ALC10.alcGetError(this.currentDevice) == ALC10.ALC_NO_ERROR && AL10.alGetError() == AL10.AL_NO_ERROR) {
+                ci.cancel();
                 return;
             }
             this.polydium$opened = false;
             ((Library) (Object) this).cleanup();
         }
         this.polydium$opened = false;
-        //? if >= 26.1 {
-        original.call(preferredDevice, currentDevices, useHrtf);
-        //?} else {
-        /*original.call(preferredDevice, useHrtf);
-        *///?}
-        this.polydium$opened = true;
         this.polydium$openedPreferredDevice = preferredDevice;
         this.polydium$openedDevices = currentDevices;
         this.polydium$openedHrtf = useHrtf;
+    }
+
+    @Inject(method = "init", at = @At("RETURN"))
+    private void polydium$markOpened(CallbackInfo ci) {
+        this.polydium$opened = true;
     }
 }
 //?}

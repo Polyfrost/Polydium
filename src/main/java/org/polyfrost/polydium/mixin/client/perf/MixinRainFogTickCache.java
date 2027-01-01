@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 1.21.8 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -24,7 +26,7 @@ public class MixinRainFogTickCache {
     @Unique
     private WeakReference<ClientLevel> polydium$rainFogLevel = new WeakReference<>(null);
     @Unique
-    private Holder<Biome> polydium$rainFogBiome;
+    private @Nullable Holder<Biome> polydium$rainFogBiome;
     @Unique
     private int polydium$rainFogSkyLight = -1;
 
@@ -32,10 +34,11 @@ public class MixinRainFogTickCache {
     private Holder<Biome> polydium$reuseTickBiome(ClientLevel level, BlockPos pos, Operation<Holder<Biome>> original) {
         long tick = PerfClock.tick;
         long key = pos.asLong();
-        if (tick == this.polydium$rainFogTick && key == this.polydium$rainFogPos && this.polydium$rainFogLevel.refersTo(level)) {
-            return this.polydium$rainFogBiome;
+        Holder<Biome> biome = this.polydium$rainFogBiome;
+        if (biome != null && tick == this.polydium$rainFogTick && key == this.polydium$rainFogPos && this.polydium$rainFogLevel.refersTo(level)) {
+            return biome;
         }
-        Holder<Biome> biome = original.call(level, pos);
+        biome = original.call(level, pos);
         if (!this.polydium$rainFogLevel.refersTo(level)) {
             this.polydium$rainFogLevel = new WeakReference<>(level);
         }

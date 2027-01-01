@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.iris;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 1.21.5 && < 26.3 {
 /*import com.bawnorton.mixinsquared.TargetHandler;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -18,6 +20,8 @@ import net.irisshaders.iris.Iris;
 import net.irisshaders.iris.vertices.ImmediateState;
 import org.polyfrost.polydium.compat.PaddedDrawBuffers;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+import org.polyfrost.lint.annotations.AllowInjector;
 
 @Mixin(targets = "com.mojang.renderpearl.backend.opengl.GlCommandEncoder", priority = 1500)
 public class MixinGlCommandEncoder {
@@ -36,7 +40,7 @@ public class MixinGlCommandEncoder {
     ^///?}
 
     @Unique
-    private CustomPass polydium$customPass;
+    private @Nullable CustomPass polydium$customPass;
 
     @TargetHandler(mixin = POLYDIUM$IRIS_MIXIN, name = "iris$bypassSetup")
     @Inject(method = "@MixinSquared:Handler", at = @At("HEAD"), require = 0, expect = 0)
@@ -52,15 +56,17 @@ public class MixinGlCommandEncoder {
     }
     //?}
 
+    @AllowInjector.OriginalCall(reason = "Returns the cached Iris pass; the lookup it replaces runs every draw")
     @TargetHandler(mixin = POLYDIUM$IRIS_MIXIN, name = "iris$bypassSetup")
     @WrapOperation(method = "@MixinSquared:Handler", at = @At(value = "INVOKE", target = POLYDIUM$GET_CUSTOM_PASS, remap = false), require = 0, expect = 0)
-    private CustomPass polydium$cachedCustomPass(@Coerce Object pass, Operation<CustomPass> original) {
+    private @Nullable CustomPass polydium$cachedCustomPass(@Coerce Object pass, Operation<CustomPass> original) {
         return polydium$customPass;
     }
 
     @TargetHandler(mixin = POLYDIUM$IRIS_MIXIN, name = "iris$bypassSetup")
-    @WrapOperation(method = "@MixinSquared:Handler", at = @At(value = "FIELD", target = POLYDIUM$LAST_PASS, opcode = Opcodes.PUTSTATIC, remap = false), require = 0, expect = 0)
-    private void polydium$dropLastPass(@Coerce Object pass, Operation<Void> original) {
+    @WrapWithCondition(method = "@MixinSquared:Handler", at = @At(value = "FIELD", target = POLYDIUM$LAST_PASS, opcode = Opcodes.PUTSTATIC, remap = false), require = 0, expect = 0)
+    private boolean polydium$dropLastPass(@Coerce Object pass) {
+        return false;
     }
 
     //? if = 26.2 {

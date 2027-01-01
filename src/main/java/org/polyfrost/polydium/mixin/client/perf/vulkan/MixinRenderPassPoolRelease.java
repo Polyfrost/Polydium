@@ -42,16 +42,16 @@ public abstract class MixinRenderPassPoolRelease {
 
     //? if >= 26.3 {
     @WrapWithCondition(
-        method = "setPipeline",
-        at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/api/RenderPassBackend;setPipeline(Lcom/mojang/renderpearl/backend/api/BackendRenderPipeline;)V")
+            method = "setPipeline",
+            at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/api/RenderPassBackend;setPipeline(Lcom/mojang/renderpearl/backend/api/BackendRenderPipeline;)V")
     )
     private boolean polydium$skipClosedPipeline(RenderPassBackend backend, BackendRenderPipeline pipeline) {
         return !this.isClosed;
     }
 
     @WrapWithCondition(
-        method = "setUniform(Ljava/lang/String;Ljava/lang/Object;)V",
-        at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/api/RenderPassBackend;setUniform(ILjava/lang/Object;)V")
+            method = "setUniform(Ljava/lang/String;Ljava/lang/Object;)V",
+            at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/api/RenderPassBackend;setUniform(ILjava/lang/Object;)V")
     )
     private boolean polydium$skipClosedUniform(RenderPassBackend backend, int index, Object value) {
         return !this.isClosed;
