@@ -23,17 +23,17 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/samplers/IrisSamplers.jav
  import org.polyfrost.polydium.iris.shaderpack.materialmap.WorldRenderingSettings;
  import org.polyfrost.polydium.iris.shaderpack.properties.PackRenderTargetDirectives;
  import org.polyfrost.polydium.iris.shaderpack.properties.PackShadowDirectives;
-@@ -22,8 +20,7 @@ import org.polyfrost.polydium.iris.shadows.ShadowRenderTargets;
- import org.polyfrost.polydium.iris.targets.CustomImage;
+@@ -23,7 +21,8 @@ import org.polyfrost.polydium.iris.targets.CustomImage;
  import org.polyfrost.polydium.iris.targets.RenderTargetMipmapState;
  import org.polyfrost.polydium.iris.targets.RenderTargets;
--import net.minecraft.client.Minecraft;
+ import net.minecraft.client.Minecraft;
 -import net.minecraft.client.renderer.texture.TextureHandle;
++import net.minecraft.client.TextureFilteringMethod;
 +import net.minecraft.client.renderer.texture.AbstractTexture;
  
  import java.util.List;
  import java.util.OptionalDouble;
-@@ -35,7 +32,7 @@ public class IrisSamplers {
+@@ -35,7 +34,7 @@ public class IrisSamplers {
  	public static final int OVERLAY_TEXTURE_UNIT = 1;
  	public static final int LIGHTMAP_TEXTURE_UNIT = 2;
  
@@ -42,7 +42,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/samplers/IrisSamplers.jav
  	public static final ImmutableSet<Integer> SODIUM_RESERVED_TEXTURE_UNITS = ImmutableSet.of(0, 2);
  
  	public static final ImmutableSet<Integer> COMPOSITE_RESERVED_TEXTURE_UNITS = ImmutableSet.of();
-@@ -178,36 +175,27 @@ public class IrisSamplers {
+@@ -178,36 +177,27 @@ public class IrisSamplers {
  		return samplers.hasSampler("normals") || samplers.hasSampler("specular");
  	}
  
@@ -83,3 +83,19 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/samplers/IrisSamplers.jav
  				false, "iris_overlay", "Sampler1");
  		}
  
+@@ -259,6 +249,15 @@ public class IrisSamplers {
+ 		});
+ 	}
+ 
++	/**
++	 * Packs read the block atlas with plain texture lookups. Sodium's sampler can be linear, which only its own terrain shader handles
++	 * without smearing the texels.
++	 */
++	public static GpuSampler getTerrainSampler() {
++		var options = Minecraft.getInstance().options;
++		return getTerrainCache(options.textureFiltering().get() == TextureFilteringMethod.ANISOTROPIC ? options.maxAnisotropyValue() : 1);
++	}
++
+ 	public static GpuSampler getTerrainCache(int i) {
+ 		if (WorldRenderingSettings.INSTANCE.breaksAnisotropy()) {
+ 			i = 1;
