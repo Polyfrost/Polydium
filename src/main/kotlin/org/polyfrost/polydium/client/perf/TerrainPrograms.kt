@@ -5,16 +5,11 @@ package org.polyfrost.polydium.client.perf
 import net.caffeinemc.mods.sodium.client.render.chunk.shader.ChunkShaderInterface
 import net.caffeinemc.mods.sodium.client.render.chunk.shader.ChunkShaderOptions
 
-/^*
- * Keeps the terrain programs of a closed Sodium renderer for the next one, since linking them takes hundreds of
- * milliseconds on some drivers. Holds the programs of one renderer at most.
- ^/
 object TerrainPrograms {
     class Linked(@JvmField val program: GlProgram<ChunkShaderInterface>, val vertexSource: String, val fragmentSource: String)
 
     private val parked = HashMap<ChunkShaderOptions, Linked>()
 
-    /^* Hands over the parked program if it was linked from the same sources, and deletes it otherwise. ^/
     @JvmStatic
     fun take(options: ChunkShaderOptions, vertexSource: String, fragmentSource: String): Linked? {
         val linked = parked.remove(options) ?: return null

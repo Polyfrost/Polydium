@@ -38,7 +38,6 @@ public abstract class MixinTerrainProgramReuse {
     private GlProgram<ChunkShaderInterface> polydium$reuseProgram(GlProgram.Builder builder, Function<ShaderBindingContext, ChunkShaderInterface> factory,
             Operation<GlProgram<ChunkShaderInterface>> original, String path, ChunkShaderOptions options,
             @Local(ordinal = 0) GlShader vertexShader, @Local(ordinal = 1) GlShader fragmentShader) {
-        // read back from OpenGL, so patches that other mods make at any point before the compile count as a change
         String vertexSource = GL20C.glGetShaderSource(vertexShader.handle());
         String fragmentSource = GL20C.glGetShaderSource(fragmentShader.handle());
         TerrainPrograms.Linked linked = TerrainPrograms.take(options, vertexSource, fragmentSource);
@@ -54,9 +53,7 @@ public abstract class MixinTerrainProgramReuse {
     @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @Inject(method = "delete", at = @At("HEAD"))
     private void polydium$parkPrograms(CommandList commandList, CallbackInfo ci) {
-        // a renderer that never drew has nothing newer than what is parked
         if (this.polydium$linked.isEmpty()) return;
-        // a program another mod swapped in stays in the map, where Sodium deletes it
         this.polydium$linked.entrySet().removeIf(entry -> this.programs.get(entry.getKey()) != entry.getValue().program);
         this.programs.keySet().removeAll(this.polydium$linked.keySet());
         TerrainPrograms.park(this.polydium$linked);
