@@ -32,13 +32,19 @@ val breaksJson: String = JsonOutput.toJson(
     buildMap<String, Any> {
         put("gpu_booster", "*")
         put("ichor", "*")
+        put("lomka", "*")
         put("lunarclient", "*")
         if (sodiumMin != null) put("sodium", "<$sodiumMin")
         if (irisMin != null) put("iris", "<$irisMin")
         if (asyncParticlesBreaks != null) put("asyncparticles", asyncParticlesBreaks.split(", "))
     },
 )
-val recommendsJson: String = JsonOutput.toJson(if (sodiumMin != null) mapOf("sodium" to ">=$sodiumMin") else emptyMap())
+val recommendsJson: String = JsonOutput.toJson(
+    buildMap {
+        put("tekst", "*")
+        if (sodiumMin != null) put("sodium", ">=$sodiumMin")
+    }
+)
 
 polyfrost {
     oneconfig()
@@ -86,7 +92,7 @@ if (sc.current.parsed < "26.3") {
 
 val vulkanBackport = sc.current.parsed >= "1.21.11" && sc.current.parsed < "26.2"
 if (sc.current.parsed < "1.21.11") sourceSets.test { kotlin.exclude("**/RawGlTest.kt", "**/ReservedWordRetryTest.kt") }
-if (!vulkanBackport) sourceSets.test { kotlin.exclude("**/GlslRelaxerTest.kt", "**/IrisMixinTweaksTest.kt", "**/VulkanBlendOpTest.kt", "**/GlslDepthRemapTest.kt", "**/SpirvReflectionTest.kt") }
+if (!vulkanBackport) sourceSets.test { kotlin.exclude("**/GlslRelaxerTest.kt", "**/IrisMixinTweaksTest.kt", "**/VulkanBlendOpTest.kt", "**/GlslDepthRemapTest.kt", "**/SpirvReflectionTest.kt", "**/GlslCompilerTest.kt") }
 if (!vulkanBackport) {
     sourceSets.main {
         kotlin.exclude("org/polyfrost/polydium/vulkan/**/*.kt")
