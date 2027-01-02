@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed a crash or hang when leaving a server, or opening a replay, while Bobby still loads chunks or merges its saved worlds
+
 ## [1.5.4] - 2027-01-02
 
 ### Changed
