@@ -7,6 +7,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed a crash when opening Flashback replays recorded on servers with datapack enchantments whose tags are missing from the recording, on Minecraft 1.21.11 and newer
+
+## [1.5.4] - 2027-01-02
+
+### Changed
+
+- Faster world loading screen on Minecraft 1.21.11 and newer
+- Less CPU work for occlusion culling while moving on Minecraft 1.21.11 and newer
+
+### Fixed
+
+- Fixed rain fog flickering between full fog and no fog when the game runs at very low FPS on Minecraft 1.21.11 and newer (MC-298558)
+- Fixed Iris and Particle Core turning off faster drawing of text, items, and entity models on Minecraft 1.21.1
+- Fixed the last world staying in memory after leaving it, until joining another one, on Minecraft 26.1 and newer
+- Fixed Tooltip Scroll pushing item tooltips off the screen while scrolling the creative inventory
+- Fixed WikiRenderer's area pictures showing mob shadows on blocks outside the area
+- Fixed the game crashing at startup with early alphas of AsyncParticles on Minecraft 26.1 and 26.2: 26.1.0b-alpha.1 to 26.1.0c-alpha.3 and 26.2.0c-alpha.1 to 26.2.0c-alpha.3 are now marked as incompatible
+- Fixed a crash when a mod uploads, clears, or reads part of a texture while the world is being drawn on Minecraft 26.3, and when it reads one on Minecraft 26.4
+- Fixed parts of the screen being cut off when the area a mod or menu draws in was changed between two render passes, on OpenGL on Minecraft 1.21.11 and 26.1
+- Fixed mods getting old pixels when they read part of a texture right after it was cleared, on Vulkan with AMD and Intel GPUs on Minecraft 1.21.11 to 26.3
+- Fixed Hoplite's required resource pack failing to load, on Vulkan on Minecraft 1.21.11 and 26.1
+- Fixed items and other models turning black or looking wrong with resource packs whose shaders leave out some vertex data, such as Hoplite's, on Vulkan on Minecraft 1.21.11 and 26.1
+
+## [1.5.3] - 2026-12-26
+
+### Added
+
+- Added support for Sodium 0.8.15 on Minecraft 1.21.1
+- Added a warning to the log when Polydium's Sodium optimizations are off because the installed Sodium version isn't supported
+
 ### Changed
 
 - Faster checks for the Dinnerbone, Grumm, jeb_, and Toast names on Minecraft 26.3 and older, most of all on 1.21.1
@@ -17,7 +49,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Fixed a crash when opening Flashback replays recorded on servers with datapack enchantments whose tags are missing from the recording, on Minecraft 1.21.11 and newer
+- Fixed OneConfig turning off faster drawing of text, items, and entity models on Minecraft 1.21.1 (it is still off with Iris or Particle Core)
 
 ## [1.5.2] - 2026-12-26
 

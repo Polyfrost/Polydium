@@ -1,9 +1,11 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan.backport;
 
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+//? if < 26.1
+//import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
+//? if >= 26.1
 import com.mojang.renderpearl.api.commands.GpuFence;
 import com.mojang.renderpearl.api.commands.CommandEncoder;
 import com.mojang.renderpearl.api.textures.GpuTexture;
@@ -48,13 +50,15 @@ public class MixinVulkanXaeroWorldMap {
         return original.call(encoder, buffer, read, write);
     }
 
-    @AllowInjector.CancellableInject(reason = "Replaces Xaero's raw OpenGL calls, which crash on the Vulkan backend")
+    //? if < 26.1 {
+    /*@AllowInjector.CancellableInject(reason = "Replaces Xaero's raw OpenGL calls, which crash on the Vulkan backend")
     @Inject(method = "downloadMapTextureToBGRABuffer", at = @At("HEAD"), cancellable = true, require = 0)
     private static void polydium$downloadSync(GpuTexture texture, ByteBuffer out, CallbackInfo ci) {
         if (!VulkanActive.active) return;
         XaeroVulkan.downloadToBgra(texture, out);
         ci.cancel();
     }
+    *///?}
 
     @AllowInjector.CancellableInject(reason = "Replaces Xaero's raw OpenGL calls, which crash on the Vulkan backend")
     @Inject(method = "copyBGRAUnpackBufferToMapTexture", at = @At("HEAD"), cancellable = true, require = 0)
@@ -94,16 +98,20 @@ public class MixinVulkanXaeroWorldMap {
         ci.cancel();
     }
 
-    @AllowInjector.CancellableInject(reason = "Replaces Xaero's raw OpenGL calls, which crash on the Vulkan backend")
+    //? if < 26.1 {
+    /*@AllowInjector.CancellableInject(reason = "Replaces Xaero's raw OpenGL calls, which crash on the Vulkan backend")
     @Inject(method = {"unbindPackBuffer", "unbindUnpackBuffer"}, at = @At("HEAD"), cancellable = true, require = 0)
     private static void polydium$skipUnbind(CallbackInfo ci) {
         if (VulkanActive.active) ci.cancel();
     }
+    *///?}
 
-    @ModifyExpressionValue(method = "deleteTextures", at = @At(value = "INVOKE", target = "Lxaero/map/graphics/OpenGlHelper;isUsingOpenGL()Z"), require = 0)
+    //? if < 26.1 {
+    /*@ModifyExpressionValue(method = "deleteTextures", at = @At(value = "INVOKE", target = "Lxaero/map/graphics/OpenGlHelper;isUsingOpenGL()Z"), require = 0)
     private static boolean polydium$deleteTexturesAnyBackend(boolean usingOpenGL) {
         return usingOpenGL || VulkanActive.active;
     }
+    *///?}
 
     @AllowInjector.CancellableInject(reason = "Replaces Xaero's raw OpenGL calls, which crash on the Vulkan backend")
     @Inject(method = "updateAvailableVRAM", at = @At("HEAD"), cancellable = true, require = 0)
@@ -111,11 +119,13 @@ public class MixinVulkanXaeroWorldMap {
         if (VulkanActive.active) ci.cancel();
     }
 
+    //? if >= 26.1 {
     @WrapOperation(method = "export", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/commands/GpuFence;awaitCompletion(J)Z"), require = 0)
     private boolean polydium$submitThenAwait(GpuFence fence, long timeout, Operation<Boolean> original) {
         if (VulkanActive.active) XaeroVulkan.submit();
         return original.call(fence, timeout);
     }
+    //?}
 
     @WrapOperation(method = {"putColour", "applyChunkHighlightColors"}, at = @At(value = "INVOKE", target = "Ljava/nio/ByteBuffer;putInt(II)Ljava/nio/ByteBuffer;"), require = 0)
     private ByteBuffer polydium$putColour(ByteBuffer buffer, int pos, int colour, Operation<ByteBuffer> original) {

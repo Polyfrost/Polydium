@@ -33,6 +33,7 @@ import com.mojang.renderpearl.api.textures.GpuTextureView
 import com.mojang.blaze3d.textures.TextureFormat
 import org.polyfrost.polydium.vulkan.checkpoints.CheckpointExtension
 import org.polyfrost.polydium.vulkan.glsl.GlslCompiler
+import org.polyfrost.polydium.vulkan.glsl.GlslRelaxer
 import org.polyfrost.polydium.vulkan.glsl.IntermediaryShaderModule
 import org.polyfrost.polydium.vulkan.glsl.ShaderCompileException
 import com.mojang.datafixers.util.Pair
@@ -318,7 +319,9 @@ open class VulkanDevice(private val defaultShaderSource: ShaderSource, private v
             LOGGER.error("Couldn't find source for {} shader ({})", key.type, key.id)
             return IntermediaryShaderModule.INVALID
         } else {
-            val sourceWithDefines = GlslPreprocessor.injectDefines(RESERVED_SAMPLER.matcher(source).replaceAll("sampler_"), key.defines)
+            // mods may use VULKAN on purpose, so only vanilla shaders and the packs replacing them are OpenGL for sure
+            val glSource = if (key.id.namespace == Identifier.DEFAULT_NAMESPACE) GlslRelaxer.hideVulkan(source) else source
+            val sourceWithDefines = GlslPreprocessor.injectDefines(RESERVED_SAMPLER.matcher(glSource).replaceAll("sampler_"), key.defines)
             try {
                 return this.glslCompiler.createIntermediary(key.id.toDebugFileName(), sourceWithDefines, key.type)
             } catch (var6: ShaderCompileException) {
