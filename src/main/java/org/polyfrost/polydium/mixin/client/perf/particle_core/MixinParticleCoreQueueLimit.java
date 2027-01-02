@@ -40,7 +40,8 @@ public abstract class MixinParticleCoreQueueLimit {
     }
 }
 //?} else if >= 1.21.10 {
-/*@Mixin(ParticleGroup.class)
+/*// Above the default 1000, so the limit already has Polytone's multiplier
+@Mixin(value = ParticleGroup.class, priority = 1500)
 public abstract class MixinParticleCoreQueueLimit<P extends Particle> {
     @Shadow
     @Final
