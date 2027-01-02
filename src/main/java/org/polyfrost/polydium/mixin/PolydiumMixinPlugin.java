@@ -540,6 +540,9 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
         if (mixinClassName.contains("VulkanBackendList") && !vulkanBackend())
             return false;
 
+        if (mixinClassName.endsWith(".MixinNarratorMacInit") && !System.getProperty("os.name", "").startsWith("Mac"))
+            return false;
+
         // ETF 7.2.7 pools ETFSubmitData itself
         if (mixinClassName.endsWith(".MixinEtfSubmitDataPool") && !Mods.loadedBefore("entity_texture_features", "7.2.7"))
             return false;
