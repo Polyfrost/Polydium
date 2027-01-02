@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Less CPU work for entities with shader packs on Vulkan on Minecraft 26.1, most of all in the first minutes after starting the game
+
 ## [1.5.4] - 2027-01-02
 
 ### Changed
