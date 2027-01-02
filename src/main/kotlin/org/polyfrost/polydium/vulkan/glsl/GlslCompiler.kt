@@ -97,8 +97,8 @@ class GlslCompiler : AutoCloseable {
 
         vertexInputNames.addAll(pipeline.vertexFormat.elementAttributeNames)
 
-        vertex.rebind(vertexInputNames, entries, false)
-        fragment.rebind(vertexOutputNames, entries, true)
+        vertex.rebind(vertexInputNames, entries)
+        fragment.rebind(vertexOutputNames, entries)
         val vertexId = vertex.createVulkanShaderModule(device)
         val fragmentId = fragment.createVulkanShaderModule(device)
         val layout = VulkanBindGroupLayout.create(device, entries, pipelineName)

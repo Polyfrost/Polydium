@@ -22,7 +22,7 @@ import org.lwjgl.vulkan.VkShaderModuleCreateInfo
     }
 
     @Suppress("ThrowsCount") // each way the shader and the pass can disagree gets its own message
-    fun rebind(inputVariables: List<String>, entries: List<VulkanBindGroupLayout.Entry>, byIndex: Boolean) {
+    fun rebind(inputVariables: List<String>, entries: List<VulkanBindGroupLayout.Entry>) {
         if (this.spirv == null) {
             error("Attempt to use invalid shader")
         } else {
@@ -44,18 +44,16 @@ import org.lwjgl.vulkan.VkShaderModuleCreateInfo
             }
 
             var previousName: String? = null
-            var attribLocation = 0
 
             for (i in inputVariables.indices) {
                 val variableName = inputVariables[i]
                 val inputVariable = this.getInputVariable(variableName)
                 if (inputVariable != null) {
                     if (variableName != previousName) {
-                        spvAsIntBuffer.put(inputVariable.locationOffset, if (byIndex) i else attribLocation)
+                        spvAsIntBuffer.put(inputVariable.locationOffset, i)
                         remainingInputs.remove(variableName)
                     }
 
-                    attribLocation++
                     previousName = variableName
                 }
             }
@@ -101,12 +99,10 @@ import org.lwjgl.vulkan.VkShaderModuleCreateInfo
                 }
             }
 
-            if (byIndex) {
-                attribLocation = inputVariables.size
-            }
+            var unprovidedLocation = inputVariables.size
             for (name in remainingInputs) {
                 val variable = this.getInputVariable(name) ?: continue
-                spvAsIntBuffer.put(variable.locationOffset, attribLocation++)
+                spvAsIntBuffer.put(variable.locationOffset, unprovidedLocation++)
             }
 
             if (!remainingUniformBuffers.isEmpty()) {

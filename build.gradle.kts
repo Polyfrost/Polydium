@@ -92,7 +92,7 @@ if (sc.current.parsed < "26.3") {
 
 val vulkanBackport = sc.current.parsed >= "1.21.11" && sc.current.parsed < "26.2"
 if (sc.current.parsed < "1.21.11") sourceSets.test { kotlin.exclude("**/RawGlTest.kt", "**/ReservedWordRetryTest.kt") }
-if (!vulkanBackport) sourceSets.test { kotlin.exclude("**/GlslRelaxerTest.kt", "**/IrisMixinTweaksTest.kt", "**/VulkanBlendOpTest.kt", "**/GlslDepthRemapTest.kt", "**/SpirvReflectionTest.kt") }
+if (!vulkanBackport) sourceSets.test { kotlin.exclude("**/GlslRelaxerTest.kt", "**/IrisMixinTweaksTest.kt", "**/VulkanBlendOpTest.kt", "**/GlslDepthRemapTest.kt", "**/SpirvReflectionTest.kt", "**/VertexInputLocationTest.kt") }
 if (!vulkanBackport) {
     sourceSets.main {
         kotlin.exclude("org/polyfrost/polydium/vulkan/**/*.kt")
