@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Fixed Bobby's Dynamic Multi World losing saved chunks when it merges worlds
+- Fixed a crash, or not being able to join a server, when a metadata file of Bobby's Dynamic Multi World is damaged
 
 ## [1.5.4] - 2027-01-02
 
