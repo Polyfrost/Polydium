@@ -40,7 +40,7 @@ public abstract class MixinKeepVulkanOptions {
     private CompoundTag polydium$keepBackend(DataFixTypes type, DataFixer fixer, CompoundTag tag, int version, Operation<CompoundTag> original) {
         String api = EarlyVulkan.graphicsApi();
         String backend = tag.getString(KEY).orElse("vulkan".equals(api) || "opengl".equals(api) ? '"' + api + '"' : null);
-        this.polydium$backendInFile = version >= EarlyVulkan.BACKEND_FIX_VERSION && tag.getString(KEY).isPresent();
+        this.polydium$backendInFile = tag.getString(KEY).isPresent();
         CompoundTag fixed = original.call(type, fixer, tag, version);
         if (backend != null && polydium$resetByFix(version, backend) && !(backend.contains("vulkan") && EarlyVulkan.failed()))
             fixed.putString(KEY, backend);

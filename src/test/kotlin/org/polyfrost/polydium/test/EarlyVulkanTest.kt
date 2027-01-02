@@ -478,6 +478,17 @@ class EarlyVulkanTest {
 
         assertEquals(olderVersionOptions, Files.readAllLines(options))
     }
+
+    @Test
+    fun backendDroppedByAnOlderVersionStaysOutAfterAnUnfinishedStart() {
+        Files.write(options, olderVersionOptions)
+        EarlyVulkan.setGraphicsApi("vulkan")
+        EarlyVulkan.markVulkanStart(true)
+
+        EarlyVulkan()
+
+        assertEquals(olderVersionOptions, Files.readAllLines(options))
+    }
     //?}
 
     private fun legacyFailure() {
