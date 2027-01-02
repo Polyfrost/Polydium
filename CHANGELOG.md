@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed a crash when pasting a Litematica schematic with an entity that has no saved rotation
+
 ## [1.5.4] - 2027-01-02
 
 ### Changed
