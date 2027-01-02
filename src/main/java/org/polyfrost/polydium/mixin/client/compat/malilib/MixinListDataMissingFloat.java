@@ -16,7 +16,7 @@ public abstract class MixinListDataMissingFloat {
     @Final
     protected ArrayList<?> list;
 
-    @Inject(method = "getFloatAt", at = @At("HEAD"), cancellable = true, remap = false, require = 0)
+    @Inject(method = "getFloatAt", at = @At("HEAD"), cancellable = true)
     private void polydium$defaultMissing(int index, CallbackInfoReturnable<Float> cir) {
         if (index >= this.list.size())
             cir.setReturnValue(0.0F);
