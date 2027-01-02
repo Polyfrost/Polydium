@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.lwjgl.util.shaderc.Shaderc
 import org.polyfrost.polydium.vulkan.glsl.GlslRelaxer
 
 class GlslRelaxerTest {
@@ -181,5 +182,38 @@ class GlslRelaxerTest {
         assertTrue(out.contains("#define COLOR   vec4(1.0)\n\n#define packed 0"))
         assertTrue(out.contains("layout(std140, binding = packed) uniform"))
         assertFalse(out.contains("polydium_texture2D"))
+    }
+
+    @Test
+    fun `shaders that look for Vulkan take their OpenGL path`() {
+        val source = """
+            #version 330
+            #extension GL_ARB_shader_draw_parameters : enable
+            #ifndef VULKAN
+            layout(std140) uniform Globals { float GameTime; };
+            #endif
+            #if defined(GL_ARB_shader_draw_parameters) && !defined(VULKAN)
+            #define VERTEX (gl_VertexID - gl_BaseVertexARB)
+            #endif
+            void main() { gl_Position = vec4(GameTime * float(VERTEX)); }
+        """.trimIndent()
+
+        assertEquals("", compile(GlslRelaxer.relax(GlslRelaxer.hideVulkan(source))))
+    }
+
+    private fun compile(source: String): String {
+        val compiler = Shaderc.shaderc_compiler_initialize()
+        val options = Shaderc.shaderc_compile_options_initialize()
+        Shaderc.shaderc_compile_options_set_target_env(options, Shaderc.shaderc_target_env_vulkan, Shaderc.shaderc_env_version_vulkan_1_2)
+        Shaderc.shaderc_compile_options_set_auto_bind_uniforms(options, true)
+        Shaderc.shaderc_compile_options_add_macro_definition(options, "gl_VertexID", "gl_VertexIndex")
+        val result = Shaderc.shaderc_compile_into_spv(compiler, source, Shaderc.shaderc_vertex_shader, "test", "main", options)
+        try {
+            return Shaderc.shaderc_result_get_error_message(result).orEmpty()
+        } finally {
+            Shaderc.shaderc_result_release(result)
+            Shaderc.shaderc_compile_options_release(options)
+            Shaderc.shaderc_compiler_release(compiler)
+        }
     }
 }
