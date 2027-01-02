@@ -30,10 +30,17 @@ public abstract class MixinKeepVulkanOptions {
     @Shadow
     public abstract OptionInstance<PreferredGraphicsApi> preferredGraphicsBackend();
 
+    @Shadow
+    public boolean startedCleanly;
+
+    @Unique
+    private boolean polydium$backendInFile;
+
     @WrapOperation(method = "dataFix", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/datafix/DataFixTypes;updateToCurrentVersion(Lcom/mojang/datafixers/DataFixer;Lnet/minecraft/nbt/CompoundTag;I)Lnet/minecraft/nbt/CompoundTag;"))
     private CompoundTag polydium$keepBackend(DataFixTypes type, DataFixer fixer, CompoundTag tag, int version, Operation<CompoundTag> original) {
         String api = EarlyVulkan.graphicsApi();
         String backend = tag.getString(KEY).orElse("vulkan".equals(api) || "opengl".equals(api) ? '"' + api + '"' : null);
+        this.polydium$backendInFile = version >= EarlyVulkan.BACKEND_FIX_VERSION && tag.getString(KEY).isPresent();
         CompoundTag fixed = original.call(type, fixer, tag, version);
         if (backend != null && polydium$resetByFix(version, backend) && !(backend.contains("vulkan") && EarlyVulkan.failed()))
             fixed.putString(KEY, backend);
@@ -58,7 +65,12 @@ public abstract class MixinKeepVulkanOptions {
     @Inject(method = "<init>", at = @At("TAIL"))
     private void polydium$removeCreatedOptions(Minecraft minecraft, File gameDirectory, CallbackInfo ci) {
         EarlyVulkan.removeCreatedOptions();
-        this.polydium$sharedBackend = this.preferredGraphicsBackend().get();
+        PreferredGraphicsApi backend = this.preferredGraphicsBackend().get();
+        this.polydium$sharedBackend = backend;
+        // An older Minecraft version drops the backend from a shared options.txt, and then only the saved API is left
+        if (this.polydium$backendInFile && this.startedCleanly && backend != PreferredGraphicsApi.DEFAULT
+                && !backend.getSerializedName().equals(EarlyVulkan.graphicsApi()))
+            EarlyVulkan.setGraphicsApi(backend.getSerializedName());
     }
 
     @Inject(method = "save", at = @At("HEAD"))

@@ -512,8 +512,14 @@ public final class EarlyVulkan implements LanguageAdapter {
         boolean backendInFile = index >= 0 && !lines.get(index).contains("default");
         boolean reopen = decided && Files.exists(options) && autoOpenGlNowEligible(index >= 0 && lines.get(index).contains("opengl"));
         boolean savedOverPack = apiUsable && backendInFile && !Files.exists(options) && Files.exists(graphicsApiFile());
-        if (!savedOverPack && !lines.isEmpty() && version < BACKEND_FIX_VERSION)
+        if (!savedOverPack && !lines.isEmpty() && version < BACKEND_FIX_VERSION) {
+            if (Files.exists(options) && index < 0 && apiUsable && !"default".equals(api)) {
+                writeBackend(options, lines, index, api);
+                if (retry)
+                    finishSwitch();
+            }
             return;
+        }
         if (savedOverPack || (apiUsable && (!saved || switchPending()) && !backendInFile && !"default".equals(api))) {
             writeBackend(options, lines, index, api);
             if (retry)
