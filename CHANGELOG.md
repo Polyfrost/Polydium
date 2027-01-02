@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed a crash and wrong colors with resource packs that use Polytone's shader uniforms, on Vulkan on Minecraft 1.21.11 and 26.1
+
 ## [1.5.4] - 2027-01-02
 
 ### Changed

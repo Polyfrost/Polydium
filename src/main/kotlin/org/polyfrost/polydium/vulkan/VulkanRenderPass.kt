@@ -143,6 +143,8 @@ class VulkanRenderPass(private val device: VulkanDevice, private val encoder: Vu
                 GpuProfiler.pipeline(pipeline) { p -> p.location.toString() }
             VK12.vkCmdBindPipeline(this.commandBuffer(), 0, if (this.hasDepth) compiled.withDepthPipeline else compiled.withoutDepthPipeline)
             this.requestedPipeline = pipeline
+            if (PolytoneVulkan.LOADED)
+                PolytoneVulkan.bind(this, compiled)
         }
     }
 

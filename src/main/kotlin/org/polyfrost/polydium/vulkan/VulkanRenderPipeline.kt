@@ -45,6 +45,9 @@ class VulkanRenderPipeline(
     // Iris changes what the pipeline returns while it draws the level
     private val vertexFormat: VertexFormat = info.vertexFormat
     private var lazyWithoutDepth = 0L
+    internal val inputNames: Set<String> by lazy(LazyThreadSafetyMode.NONE) { this.layout.entries.mapTo(HashSet()) { it.name } }
+    //? if >= 26.1
+    internal var polytoneInputs: Any? = null
 
     // built on first use: few passes have no depth attachment, but mods written against GL may use any pipeline in one
     val withoutDepthPipeline: Long

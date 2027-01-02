@@ -615,6 +615,9 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
         if (mixinClassName.contains(".compat.cwb.") && !Mods.loaded("cwb"))
             return false;
 
+        if (mixinClassName.endsWith(".MixinPolytoneVoxelVolume") && (!Mods.loaded("polytone") || Mods.loadedBefore("polytone", "26.1.2-6.8.3")))
+            return false;
+
         if (mixinClassName.contains(".compat.krypton.") && !kryptonE4mcConflict())
             return false;
 
