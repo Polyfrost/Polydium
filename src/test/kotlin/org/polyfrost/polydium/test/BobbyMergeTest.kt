@@ -136,10 +136,11 @@ class BobbyMergeTest {
     }
 
     @Test
-    fun listsAChunkTheTargetSavedButNeverListed() {
+    fun listsEveryChunkTheTargetHasSaved() {
         assertEquals(300, BobbyMergeCopy.ageToList(age = 300, targetAge = 0, kept = true))
         assertEquals(0, BobbyMergeCopy.ageToList(age = 300, targetAge = 200, kept = true))
         assertEquals(1, BobbyMergeCopy.ageToList(age = 0, targetAge = 0, kept = false))
+        assertEquals(300, BobbyMergeCopy.ageToList(age = 300, targetAge = -1, kept = false))
     }
 
     @Test
