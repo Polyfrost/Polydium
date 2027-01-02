@@ -92,6 +92,8 @@ object InstancedPipelines {
 
     fun instanced(pipeline: RenderPipeline): RenderPipeline = COPIES.computeIfAbsent(pipeline) { copy(it) }
 
+    fun isCopy(pipeline: RenderPipeline): Boolean = COPIES.containsValue(pipeline)
+
     private fun copy(pipeline: RenderPipeline): RenderPipeline {
         val builder = RenderPipeline.builder()
             .withLocation(Identifier.fromNamespaceAndPath("polydium", "${pipeline.location.path}_instanced"))

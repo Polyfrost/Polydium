@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed the faster drawing of many mobs turning off until a restart, with "Couldn't compile pipeline" errors in the log, after turning on a resource pack that replaces the entity shader, on Minecraft 26.2 and newer
+
 ## [1.5.4] - 2027-01-02
 
 ### Changed

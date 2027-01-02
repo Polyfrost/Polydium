@@ -14,7 +14,7 @@ object LazyPipelines {
     @JvmStatic fun remember() {
         discardCompiled()
         val cache = RenderSystem.currentPipelineCache
-        remembered = if (cache == null) listOf() else java.util.List.copyOf(cache.cache.keys)
+        remembered = if (cache == null) listOf() else cache.cache.keys.filterNot { ModelInstancing.replacedByPack(it.pipeline()) }
     }
 
     @JvmStatic fun takeRemembered(required: List<PipelineCache.Key>): List<PipelineCache.Key> {
@@ -111,7 +111,7 @@ object LazyPipelines {
         ^///?}
         val lazy = ArrayList<RenderPipeline>()
         for (pipeline in cache./^? if >= 26.3 {^/cache/^?} else {^//^pipelineCache^//^?}^/.keys) {
-            if (!registered.contains(pipeline)) {
+            if (!registered.contains(pipeline)/^? if >= 26.2 {^/ && !ModelInstancing.replacedByPack(pipeline)/^?}^/) {
                 lazy.add(pipeline)
             }
         }

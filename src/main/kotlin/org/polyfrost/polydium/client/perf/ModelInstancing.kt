@@ -291,6 +291,8 @@ object ModelInstancing {
         }
     }
 
+    internal fun replacedByPack(pipeline: RenderPipeline): Boolean = InstancedPipelines.isCopy(pipeline) && shaderPack() != null
+
     private fun shaderPack(): String? {
         for (shader in SHADERS) {
             val pack = Minecraft.getInstance().resourceManager.getResource(Identifier.withDefaultNamespace(shader)).map { it.sourcePackId() }.orElse("nothing")
