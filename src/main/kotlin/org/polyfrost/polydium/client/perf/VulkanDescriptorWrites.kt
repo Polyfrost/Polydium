@@ -29,7 +29,6 @@ import org.slf4j.Logger
 
 object VulkanDescriptorWrites {
     private val LOGGER = LogUtils.getLogger()
-    private const val IMAGE_LAYOUT = 1
     private val WARNED_CLOSED_TEXTURES: MutableSet<String> = HashSet()
 
     /**
@@ -66,11 +65,11 @@ object VulkanDescriptorWrites {
         MemoryUtil.memPutAddress(write + VkWriteDescriptorSet.PBUFFERINFO, info)
     }
 
-    @JvmStatic fun imageSampler(stack: MemoryStack, write: Long, sampler: Long, imageView: Long) {
+    @JvmStatic fun imageSampler(stack: MemoryStack, write: Long, sampler: Long, imageView: Long, imageLayout: Int) {
         val info = stack.ncalloc(VkDescriptorImageInfo.ALIGNOF, 1, VkDescriptorImageInfo.SIZEOF)
         VkDescriptorImageInfo.nsampler(info, sampler)
         VkDescriptorImageInfo.nimageView(info, imageView)
-        VkDescriptorImageInfo.nimageLayout(info, IMAGE_LAYOUT)
+        VkDescriptorImageInfo.nimageLayout(info, imageLayout)
         VkWriteDescriptorSet.ndescriptorType(write, VK10.VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER)
         MemoryUtil.memPutAddress(write + VkWriteDescriptorSet.PIMAGEINFO, info)
     }

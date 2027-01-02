@@ -13,6 +13,7 @@ import com.mojang.renderpearl.api.commands.GpuQueryPool
 /*import com.mojang.blaze3d.systems.GpuQueryPool*/
 import org.lwjgl.vulkan.VK12
 import org.lwjgl.vulkan.VkCommandBuffer
+import org.polyfrost.polydium.client.perf.VulkanDeferral
 import org.polyfrost.polydium.client.perf.VulkanSync
 import org.polyfrost.polydium.client.perf.uncheckedCast
 
@@ -22,6 +23,7 @@ internal class PoolStamps internal constructor(size: Int) : GpuStamps {
     private val nanosPerTick: Double
     private val validBits: Int
     private val encoder: CommandEncoder
+    private val deferral: VulkanDeferral.Host?
 
     init {
         val device = RenderSystem.getDevice()
@@ -36,9 +38,12 @@ internal class PoolStamps internal constructor(size: Int) : GpuStamps {
             val vulkan = pools[0] as? VulkanQueryPool
             if (vulkan != null) {
                 val backend = vulkan.device
+                val backendEncoder: Any = backend.createCommandEncoder()
 
+                deferral = backendEncoder as? VulkanDeferral.Host
                 validBits = GpuStamps.vulkanTimestampBits(backend.vkDevice(), backend.graphicsQueue().queueFamilyIndex())
             } else {
+                deferral = null
                 validBits = 64
             }
         } catch (error: Throwable) {
@@ -52,6 +57,11 @@ internal class PoolStamps internal constructor(size: Int) : GpuStamps {
 
     // the constructor fills every slot
     private fun pool(index: Int): GpuQueryPool = pools[index].uncheckedCast()
+
+    override fun settle(context: Any?) {
+        if (context !is RenderPass && context !is VkCommandBuffer)
+            deferral?.`polydium$endSuspendedPass`()
+    }
 
     override fun write(query: Int, context: Any?) {
         val index = query / GpuStamps.POOL_SIZE

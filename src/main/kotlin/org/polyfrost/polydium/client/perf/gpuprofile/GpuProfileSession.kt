@@ -15,6 +15,8 @@ internal class GpuProfileSession internal constructor(@JvmField internal val req
 
     @JvmField internal var skippedFrames = 0
 
+    @JvmField internal var lostFrames = 0
+
     @JvmField internal var overflowFrames = 0
 
     @JvmField internal var recordedFrames = 0

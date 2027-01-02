@@ -15,6 +15,13 @@ interface GpuStamps {
         fun values(pool: Int, query: Int, count: Int): Array<OptionalLong>
     }
 
+    /**
+     * Records the commands that a write to this context would flush first. They can be sampled themselves, so they have to
+     * be done before the caller picks its query.
+     */
+    fun settle(context: Any?) {
+    }
+
     fun write(query: Int, context: Any?)
 
     fun accepts(context: Any?): Boolean = true
