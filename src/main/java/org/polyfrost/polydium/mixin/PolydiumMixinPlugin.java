@@ -63,6 +63,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Predicate;
 
 public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
     //? if >= 26.1 {
@@ -369,14 +370,18 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
         return false;
     }
 
-    // What these mixins shadow: a missing @Shadow member would crash the game, whatever require says
+    // What these mixins shadow or read: a missing member would crash the game, whatever require says
     public static final List<String> ETF_IDLE_MOUNT_MEMBERS = List.of("static stateStack Ljava/util/Deque;", "static renderLayerModifyStack Ljava/util/Deque;", "static currentModelPartDepth I");
     public static final List<String> EMPTY_LOOKUP_MEMBERS = List.of("getLastEntryCount ()I");
     public static final List<String> BOBBY_STORAGE_MEMBERS = List.of("lastAccess Lde/johni0702/minecraft/bobby/LastAccessFile;", "close ()V");
 
     private static boolean targetHas(String targetClassName, String mixinClassName, List<String> members) {
+        return targetMatches(targetClassName, mixinClassName, target -> hasMembers(target, members));
+    }
+
+    private static boolean targetMatches(String targetClassName, String mixinClassName, Predicate<ClassNode> matches) {
         try {
-            if (hasMembers(xaeroNode(targetClassName), members))
+            if (matches.test(xaeroNode(targetClassName)))
                 return true;
         } catch (Exception ignored) {
             // a class that can't be read counts as changed
@@ -396,6 +401,11 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
         for (MethodNode method : target.methods)
             declared.add(((method.access & Opcodes.ACC_STATIC) != 0 ? "static " : "") + method.name + " " + method.desc);
         return declared.containsAll(members);
+    }
+
+    public static boolean createsFolderOnOpen(ClassNode storage) {
+        MethodNode constructor = xaeroMethod(storage, "<init>");
+        return constructor != null && xaeroInvokes(constructor, "java/nio/file/Files", "createDirectories", "(Ljava/nio/file/Path;[Ljava/nio/file/attribute/FileAttribute;)Ljava/nio/file/Path;");
     }
 
     private static boolean xaeroCompatible(String targetClassName, String mixinClassName) {
@@ -643,7 +653,7 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
         if (mixinClassName.contains(".compat.bobby.") && !Mods.loaded("bobby"))
             return false;
 
-        if (mixinClassName.endsWith(".MixinBobbyStorageOpen") && !targetHas(targetClassName, mixinClassName, BOBBY_STORAGE_MEMBERS))
+        if (mixinClassName.endsWith(".MixinBobbyStorageOpen") && !targetMatches(targetClassName, mixinClassName, storage -> hasMembers(storage, BOBBY_STORAGE_MEMBERS) && createsFolderOnOpen(storage)))
             return false;
 
         if ((mixinClassName.endsWith(".MixinEntityCullingBlockEntityBox") || mixinClassName.endsWith(".MixinBlockEntityCullBox") || mixinClassName.contains(".MixinEntityCullingPrefetch")) && !Mods.loaded("entityculling"))

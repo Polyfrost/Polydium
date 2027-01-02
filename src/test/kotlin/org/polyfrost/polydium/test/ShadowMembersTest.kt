@@ -33,4 +33,18 @@ class ShadowMembersTest {
             }
         }
     }
+
+    @Test
+    fun bobbyHasToCreateItsFolderOnOpen() {
+        val storage = target(listOf("<init> ()V"))
+        assertFalse(PolydiumMixinPlugin.createsFolderOnOpen(storage))
+        storage.methods.single().visitMethodInsn(
+            Opcodes.INVOKESTATIC,
+            "java/nio/file/Files",
+            "createDirectories",
+            "(Ljava/nio/file/Path;[Ljava/nio/file/attribute/FileAttribute;)Ljava/nio/file/Path;",
+            false,
+        )
+        assertTrue(PolydiumMixinPlugin.createsFolderOnOpen(storage))
+    }
 }
