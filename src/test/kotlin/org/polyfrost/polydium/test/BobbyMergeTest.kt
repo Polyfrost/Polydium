@@ -134,6 +134,65 @@ class BobbyMergeTest {
         for (error in listOf(AccessDeniedException("r.0.0.mca"), IOException(), CancellationException(), OutOfMemoryError())) assertFalse(skips(error)) { "$error" }
     }
 
+    @Test
+    fun keepsChunksOfARegionWithDamagedMetadata() {
+        val session1 = open()
+        for (x in listOf(0, 1)) receive(session1, 1, x)
+        save(session1, 1, 0, age = 100, marker = 1)
+        save(session1, 1, 1, age = 100, marker = 1)
+        closeAll()
+        cutShort("1/r.0.0.meta")
+
+        val session2 = open()
+        receive(session2, 2, 0)
+        save(session2, 2, 0, age = 200, marker = 2)
+        merge(session2, 1, 2)
+        runUntilMerged(session2, 1)
+        closeAll()
+
+        val merged = open()
+        assertEquals(2, marker(merged, 2, 0))
+        assertEquals(1, marker(merged, 2, 1))
+    }
+
+    @Test
+    fun keepsNewerChunksWhenTheTargetMetadataIsDamaged() {
+        val session1 = open()
+        for (x in listOf(0, 1)) for (world in listOf(1, 2)) receive(session1, world, x)
+        for (x in listOf(0, 1)) save(session1, 1, x, age = 100, marker = 1)
+        save(session1, 2, 0, age = 200, marker = 2)
+        save(session1, 2, 1, age = 50, marker = 2)
+        closeAll()
+        cutShort("2/r.0.0.meta")
+
+        val session2 = open()
+        merge(session2, 1, 2)
+        runUntilMerged(session2, 1)
+        closeAll()
+
+        val merged = open()
+        assertEquals(2, marker(merged, 2, 0))
+        assertEquals(1, marker(merged, 2, 1))
+    }
+
+    @Test
+    fun opensWithADamagedWorldList() {
+        val session1 = open()
+        receive(session1, 1, 0)
+        save(session1, 1, 0, age = 100, marker = 1)
+        closeAll()
+        cutShort("worlds.meta")
+
+        val outdated = method(bobby("Worlds"), "getOutdatedWorlds").invoke(open()) as List<*>
+        assertEquals(2, outdated.size)
+        assertEquals(setOf("r.0.0.mca"), regionFiles("1"))
+    }
+
+    private fun cutShort(file: String) {
+        val path = cache.resolve(file)
+        Files.write(path, Files.readAllBytes(path).let { it.copyOf(it.size / 2) })
+    }
+
     private fun open(): Any = bobby("Worlds").getMethod("getFor", Path::class.java).invoke(null, cache)
 
     private fun closeAll() {
