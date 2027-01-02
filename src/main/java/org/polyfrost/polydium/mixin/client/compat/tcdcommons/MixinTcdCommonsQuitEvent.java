@@ -18,7 +18,7 @@ public abstract class MixinTcdCommonsQuitEvent {
     public @Nullable LocalPlayer player;
 
     @TargetHandler(mixin = "com.thecsdev.commonmc.client.mixin.events.MixinMinecraft", name = "onLocalPlayerQuit")
-    @Inject(method = "@MixinSquared:Handler", at = @At("HEAD"), cancellable = true, require = 0, expect = 0)
+    @Inject(method = "@MixinSquared:Handler", at = @At("HEAD"), cancellable = true)
     private void polydium$skipQuitWithoutPlayer(Screen screen, CallbackInfo handlerCi, CallbackInfo ci) {
         if (player == null) {
             ci.cancel();
