@@ -10,9 +10,12 @@ import java.util.concurrent.CompletionException
 import java.util.zip.ZipException
 
 object BobbyMergeCopy {
-    @JvmStatic fun markIfNewer(targetAge: Long, sourceAge: Long): Long = if (targetAge > sourceAge) -targetAge else targetAge
+    private const val UNKNOWN_AGE = 1L
 
-    @JvmStatic fun isMarkedNewer(targetAge: Long): Boolean = targetAge < 0
+    @JvmStatic fun markUnlessOlder(targetAge: Long, sourceAge: Long): Long =
+        if (targetAge > sourceAge || targetAge == UNKNOWN_AGE) -targetAge else targetAge
+
+    @JvmStatic fun isMarked(targetAge: Long): Boolean = targetAge < 0
 
     @JvmStatic fun isSavedAtLeastAsNew(saved: CompletableFuture<Optional<CompoundTag>>, source: CompoundTag): Boolean {
         val chunk = corruptAsMissing(saved).join().orElse(null)

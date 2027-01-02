@@ -32,7 +32,7 @@ public abstract class MixinBobbyMergeCopy {
 
     @WrapOperation(method = "run", at = @At(value = "INVOKE", target = "Lde/johni0702/minecraft/bobby/FakeChunkStorage;save"))
     private void polydium$keepNewerSave(@Coerce Object target, ChunkPos pos, CompoundTag chunk, Operation<Void> original) {
-        if (BobbyMergeCopy.isMarkedNewer(this.targetAge)) {
+        if (BobbyMergeCopy.isMarked(this.targetAge)) {
             this.age = 0;
             if (BobbyMergeCopy.isSavedAtLeastAsNew(((BobbyChunkStorage) target).polydium$load(pos), chunk))
                 return;

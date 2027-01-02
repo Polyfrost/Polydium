@@ -20,6 +20,6 @@ public abstract class MixinBobbyMergeStart {
 
     @ModifyExpressionValue(method = "processMerge", at = @At(value = "INVOKE", target = "Lit/unimi/dsi/fastutil/longs/Long2LongMap;get(J)J", ordinal = 0))
     private long polydium$copyUnlessSaved(long targetAge, @Local Long2LongMap.Entry sourceChunk) {
-        return BobbyMergeCopy.markIfNewer(targetAge, sourceChunk.getLongValue());
+        return BobbyMergeCopy.markUnlessOlder(targetAge, sourceChunk.getLongValue());
     }
 }
