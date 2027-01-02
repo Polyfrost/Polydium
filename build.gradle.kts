@@ -22,6 +22,7 @@ sc.constants["languagereload"] = dep("languagereload") != null
 sc.constants["xaerominimap"] = dep("xaerominimap") != null
 sc.constants["xaeroworldmap"] = dep("xaeroworldmap") != null
 sc.constants["modmenu"] = dep("modmenu") != null
+sc.constants["streamproof"] = dep("streamproof") != null
 
 group = polyfrost.prop("mod.group")
 
@@ -159,6 +160,7 @@ dependencies {
     dep("languagereload")?.let { modCompileOnly("maven.modrinth:language-reload:$it") { isTransitive = false } }
     dep("xaerominimap")?.let { modCompileOnly("maven.modrinth:xaeros-minimap:$it") { isTransitive = false } }
     dep("xaeroworldmap")?.let { modCompileOnly("maven.modrinth:xaeros-world-map:$it") { isTransitive = false } }
+    dep("streamproof")?.let { modCompileOnly("maven.modrinth:streamproof:$it") { isTransitive = false } }
     dep("modmenu")?.let { modCompileOnly("com.terraformersmc:modmenu:$it") { isTransitive = false } }
 
     when (sc.current.version) {

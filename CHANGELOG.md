@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed text hidden with Streamproof showing in recordings when Tekst is installed on Minecraft 1.21.11, 26.1, and 26.2
+
 ## [1.5.4] - 2027-01-02
 
 ### Changed
