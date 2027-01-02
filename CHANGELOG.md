@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- OpenGL debug groups are now off on Minecraft 26.4.1, like on older versions, unless the game is started with `--vulkanValidation` or with `glDebugVerbosity` above 1 in `options.txt`
 - Faster world loading screen on Minecraft 1.21.11 and newer
 - Less CPU work for occlusion culling while moving on Minecraft 1.21.11 and newer
 
