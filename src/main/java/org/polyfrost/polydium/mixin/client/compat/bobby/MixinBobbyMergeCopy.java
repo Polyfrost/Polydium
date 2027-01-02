@@ -26,8 +26,8 @@ public abstract class MixinBobbyMergeCopy {
     private long age;
 
     @ModifyExpressionValue(method = "run", at = @At(value = "INVOKE", target = "Lde/johni0702/minecraft/bobby/FakeChunkStorage;loadTag"))
-    private CompletableFuture<Optional<CompoundTag>> polydium$skipUnreadableChunk(CompletableFuture<Optional<CompoundTag>> read) {
-        return BobbyMergeCopy.unreadableAsMissing(read);
+    private CompletableFuture<Optional<CompoundTag>> polydium$skipCorruptChunk(CompletableFuture<Optional<CompoundTag>> read) {
+        return BobbyMergeCopy.corruptAsMissing(read);
     }
 
     @WrapOperation(method = "run", at = @At(value = "INVOKE", target = "Lde/johni0702/minecraft/bobby/FakeChunkStorage;save"))

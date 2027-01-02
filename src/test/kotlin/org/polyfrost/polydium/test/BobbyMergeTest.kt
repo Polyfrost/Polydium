@@ -10,19 +10,26 @@ import net.minecraft.util.datafix.DataFixers
 import net.minecraft.world.level.ChunkPos
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
+import org.polyfrost.polydium.compat.BobbyMergeCopy
 import sun.misc.Unsafe
+import java.io.EOFException
+import java.io.IOException
 import java.lang.reflect.Method
+import java.nio.file.AccessDeniedException
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.Optional
+import java.util.concurrent.CancellationException
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.locks.ReentrantReadWriteLock
+import java.util.zip.ZipException
 import kotlin.io.path.isRegularFile
 import kotlin.streams.asSequence
 
@@ -115,6 +122,16 @@ class BobbyMergeTest {
         val merged = open()
         assertEquals(1, marker(merged, 2, 0))
         assertEquals(1, marker(merged, 2, 1))
+    }
+
+    @Test
+    fun onlySkipsChunksThatAreCorrupt() {
+        fun skips(error: Throwable): Boolean {
+            val read = CompletableFuture.failedFuture<Optional<CompoundTag>>(error).thenApply { it }
+            return !BobbyMergeCopy.corruptAsMissing(read).isCompletedExceptionally
+        }
+        for (error in listOf(EOFException(), ZipException(), IllegalStateException())) assertTrue(skips(error)) { "$error" }
+        for (error in listOf(AccessDeniedException("r.0.0.mca"), IOException(), CancellationException(), OutOfMemoryError())) assertFalse(skips(error)) { "$error" }
     }
 
     private fun open(): Any = bobby("Worlds").getMethod("getFor", Path::class.java).invoke(null, cache)
