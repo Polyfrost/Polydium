@@ -1,6 +1,7 @@
 package org.polyfrost.polydium.client.perf
 
 import com.google.common.collect.EvictingQueue
+import org.polyfrost.polydium.compat.GrowingEvictingQueue
 
 import java.util.ArrayDeque
 import java.util.NoSuchElementException
@@ -42,6 +43,6 @@ class CyclingParticleIterator<P> private constructor(private val queue: Queue<P>
     companion object {
 
         @Suppress("UNCHECKED_CAST") // the instanceof checks guarantee a queue of the same particles
-        @JvmStatic fun <P> of(particles: Iterable<P>): MutableIterator<P>? = if (particles is ArrayDeque<*> || particles is EvictingQueue<*>) CyclingParticleIterator(particles as Queue<P>) else null
+        @JvmStatic fun <P> of(particles: Iterable<P>): MutableIterator<P>? = if (particles is ArrayDeque<*> || particles is EvictingQueue<*> || particles is GrowingEvictingQueue<*>) CyclingParticleIterator(particles as Queue<P>) else null
     }
 }

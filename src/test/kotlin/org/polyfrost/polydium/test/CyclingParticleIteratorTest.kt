@@ -4,6 +4,7 @@ import com.google.common.collect.EvictingQueue
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.polyfrost.polydium.client.perf.CyclingParticleIterator
+import org.polyfrost.polydium.compat.GrowingEvictingQueue
 import java.util.ArrayDeque
 import java.util.Random
 
@@ -21,7 +22,7 @@ class CyclingParticleIteratorTest {
                 val p = vanilla.next(); expectedVisits += p
                 if (p in dead) vanilla.remove()
             }
-            for (queue in listOf(ArrayDeque<Int>(), EvictingQueue.create<Int>(maxOf(size, 1)))) {
+            for (queue in listOf(ArrayDeque<Int>(), EvictingQueue.create<Int>(maxOf(size, 1)), GrowingEvictingQueue<Int>(maxOf(size, 1)))) {
                 queue.addAll(0 until size)
                 val visits = mutableListOf<Int>()
                 val cycling = CyclingParticleIterator.of(queue)!!
