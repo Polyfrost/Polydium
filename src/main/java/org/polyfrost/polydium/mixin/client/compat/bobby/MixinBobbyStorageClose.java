@@ -20,13 +20,12 @@ public abstract class MixinBobbyStorageClose implements BobbyClosableStorage {
     private final CompletableFuture<Void> polydium$closed = new CompletableFuture<>();
 
     @Unique
-    private final CompletableFuture<Optional<CompoundTag>> polydium$cancelledRead = this.polydium$closed.thenApply(closed -> {
-        throw new CancellationException("Bobby's chunk storage was closed");
-    });
+    private final CompletableFuture<Optional<CompoundTag>> polydium$cancelledRead = new CompletableFuture<>();
 
     @Inject(method = "close", at = @At("HEAD"))
     private void polydium$releaseWaitingJobs(CallbackInfo ci) {
         this.polydium$closed.complete(null);
+        this.polydium$cancelledRead.completeExceptionally(new CancellationException("Bobby's chunk storage was closed"));
     }
 
     @ModifyExpressionValue(method = "loadTag*", at = @At(value = "INVOKE", target = "Ljava/util/concurrent/CompletableFuture;thenApply(Ljava/util/function/Function;)Ljava/util/concurrent/CompletableFuture;"))
