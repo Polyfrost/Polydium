@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed a crash when opening a world after setting a huge render distance with Bobby. Bobby's maximum render distance is now limited to 1024, and a saved render distance above that resets to the default
+
 ## [1.5.4] - 2027-01-02
 
 ### Changed
