@@ -7,10 +7,11 @@ import java.util.concurrent.ThreadLocalRandom
 
 object ParticleReservoir {
     @JvmStatic fun accepts(particles: Queue<*>): Boolean {
-        if (particles !is EvictingQueue<*>) {
-            return true
+        val free = when (particles) {
+            is EvictingQueue<*> -> particles.remainingCapacity()
+            is BoundedParticleDeque<*> -> particles.remainingCapacity()
+            else -> return true
         }
-        val free = particles.remainingCapacity()
         if (free == 0) {
             return false
         }

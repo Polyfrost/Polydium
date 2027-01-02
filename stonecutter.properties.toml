@@ -12,6 +12,8 @@ publish.github = "Polyfrost/Polydium"
 
 ["1.21.1"]
 deps.languagereload = "lLMGPiZe"
+deps.particlecore = "mau4pnKr"
+deps.fzzyconfig = "zFccjYag"
 deps.xaerominimap = "ZD6hK4GV"
 deps.xaeroworldmap = "XIR7GzC3"
 deps.sodium = "mc1.21.1-0.8.13-fabric"

@@ -159,6 +159,8 @@ dependencies {
     dep("languagereload")?.let { modCompileOnly("maven.modrinth:language-reload:$it") { isTransitive = false } }
     dep("xaerominimap")?.let { modCompileOnly("maven.modrinth:xaeros-minimap:$it") { isTransitive = false } }
     dep("xaeroworldmap")?.let { modCompileOnly("maven.modrinth:xaeros-world-map:$it") { isTransitive = false } }
+    dep("particlecore")?.let { modCompileOnly("maven.modrinth:particle-core:$it") { isTransitive = false } }
+    dep("fzzyconfig")?.let { modCompileOnly("maven.modrinth:fzzy-config:$it") { isTransitive = false } }
     dep("modmenu")?.let { modCompileOnly("com.terraformersmc:modmenu:$it") { isTransitive = false } }
 
     when (sc.current.version) {
