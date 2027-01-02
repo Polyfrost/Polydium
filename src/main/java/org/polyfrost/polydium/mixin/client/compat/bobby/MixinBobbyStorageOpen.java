@@ -1,7 +1,6 @@
 package org.polyfrost.polydium.mixin.client.compat.bobby;
 
-//? if >= 1.21.11 && < 26.1 {
-/*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.world.level.ChunkPos;
 import org.jspecify.annotations.Nullable;
@@ -26,7 +25,6 @@ public abstract class MixinBobbyStorageOpen {
     @Unique
     private static final String polydium$LAST_ACCESS = "Lde/johni0702/minecraft/bobby/FakeChunkStorage;lastAccess:Lde/johni0702/minecraft/bobby/LastAccessFile;";
 
-    // stays null for the fallback world, which has no last_access file
     @Unique
     private @Nullable BobbyLastAccess polydium$lastAccess;
 
@@ -55,7 +53,6 @@ public abstract class MixinBobbyStorageOpen {
         }
     }
 
-    // a missed read would leave regions looking unused, and Bobby deletes those, so every read has to be found
     @Coerce
     @WrapOperation(method = {"save", "loadTag*"}, at = @At(value = "FIELD", target = polydium$LAST_ACCESS, opcode = Opcodes.GETFIELD), require = 4)
     private @Nullable Object polydium$keepEarlyAccess(@Coerce Object storage, Operation<Object> original, ChunkPos pos) {
@@ -70,11 +67,9 @@ public abstract class MixinBobbyStorageOpen {
         return lastAccess == null ? original.call(storage) : lastAccess.await();
     }
 
-    // lists the folder, on Bobby's own upgrade thread
     @Inject(method = "upgrade", at = @At("HEAD"))
     private void polydium$waitBeforeUpgrade(CallbackInfo ci) {
         BobbyLastAccess lastAccess = this.polydium$lastAccess;
         if (lastAccess != null) lastAccess.await();
     }
 }
-*///?}
