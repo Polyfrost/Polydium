@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test
 import org.polyfrost.polydium.vulkan.glsl.GlslCompiler
 import org.polyfrost.polydium.vulkan.glsl.GlslRelaxer
 import org.polyfrost.polydium.vulkan.glsl.IntermediaryShaderModule
+import java.util.UUID
 
 class GlslCompilerTest {
     @Test
@@ -23,6 +24,17 @@ class GlslCompilerTest {
 
         compile(GlslRelaxer.hideVulkan("#version 330\n$source")) {}
         compile(GlslRelaxer.hideVulkan(source)) {}
+    }
+
+    @Test
+    fun `draw parameters work beside reserved words used as names`() {
+        val source = """
+            #version 330
+            #extension GL_ARB_shader_draw_parameters : enable
+            void main() { float active = float(gl_BaseVertexARB); gl_Position = vec4(active); }
+        """.trimIndent()
+
+        compile(source) {}
     }
 
     @Test
@@ -71,11 +83,17 @@ class GlslCompilerTest {
         compile(source) { shader ->
             shader.rebind(listOf("Position", "Color", "UV0", "Normal"), emptyList(), false)
             assertEquals(mapOf("Position" to 0, "Tint" to 1, "UV0" to 2, "Direction" to 3), locations(shader))
+
+            // pipelines with different vertex formats share the shader
+            shader.rebind(listOf("Position", "Direction", "UV0", "Tint"), emptyList(), false)
+            shader.rebind(listOf("Position", "Color", "UV0", "Normal"), emptyList(), false)
+            assertEquals(mapOf("Position" to 0, "Tint" to 1, "UV0" to 2, "Direction" to 3), locations(shader))
         }
     }
 
     private fun compile(source: String, check: (IntermediaryShaderModule) -> Unit) {
-        GlslCompiler().use { it.createIntermediary("test", source, ShaderType.VERTEX).use(check) }
+        // the name is part of the key of the SPIR-V cache, which outlives the test run
+        GlslCompiler().use { it.createIntermediary("test-${UUID.randomUUID()}", source, ShaderType.VERTEX).use(check) }
     }
 
     private fun locations(shader: IntermediaryShaderModule): Map<String, Int> {

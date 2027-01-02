@@ -16,13 +16,11 @@ import org.polyfrost.polydium.vulkan.compat.GpuFormat
 import java.nio.ByteBuffer
 import java.nio.file.Path
 import java.util.Optional
-import java.util.function.LongUnaryOperator
 import java.util.regex.Pattern
 
 class GlslCompiler : AutoCloseable {
     private val shaderCompiler = Shaderc.shaderc_compiler_initialize()
     private val shaderOptions = Shaderc.shaderc_compile_options_initialize()
-    private val drawParameterOptions: Long
     private val globalDefines: ShaderDefines
 
     init {
@@ -31,9 +29,6 @@ class GlslCompiler : AutoCloseable {
         Shaderc.shaderc_compile_options_set_auto_map_locations(this.shaderOptions, true)
         Shaderc.shaderc_compile_options_set_generate_debug_info(this.shaderOptions)
         Shaderc.shaderc_compile_options_set_optimization_level(this.shaderOptions, 0)
-        // for Vulkan, shaderc only has the built-ins of GL_ARB_shader_draw_parameters from GLSL 440 on
-        this.drawParameterOptions = Shaderc.shaderc_compile_options_clone(this.shaderOptions)
-        Shaderc.shaderc_compile_options_set_forced_version_profile(this.drawParameterOptions, 440, Shaderc.shaderc_profile_core)
         this.globalDefines = ShaderDefines.builder().define("gl_VertexID", "gl_VertexIndex").define("gl_InstanceID", "gl_InstanceIndex").build()
     }
 
@@ -60,11 +55,16 @@ class GlslCompiler : AutoCloseable {
         val sourceBuffer = MemoryUtil.memUTF8(source, false)
         val filenameBuffer = MemoryUtil.memUTF8(filename)
         val entrypointBuffer = MemoryUtil.memUTF8("main")
-        val compiler = LongUnaryOperator { options -> Shaderc.shaderc_compile_into_spv(this.shaderCompiler, sourceBuffer, shaderType, filenameBuffer, entrypointBuffer, options) }
-        var result = ReservedWordRetry.compile(this.shaderOptions, compiler)
-        if (MISSING_DRAW_PARAMETER.matcher(Shaderc.shaderc_result_get_error_message(result).orEmpty()).find()) {
-            Shaderc.shaderc_result_release(result)
-            result = ReservedWordRetry.compile(this.drawParameterOptions, compiler)
+        val compile = { options: Long -> Shaderc.shaderc_compile_into_spv(this.shaderCompiler, sourceBuffer, shaderType, filenameBuffer, entrypointBuffer, options) }
+        val result = ReservedWordRetry.compile(this.shaderOptions) { options ->
+            val first = compile(options)
+            if (!MISSING_DRAW_PARAMETER.matcher(Shaderc.shaderc_result_get_error_message(first).orEmpty()).find()) return@compile first
+
+            // for Vulkan, shaderc only has the built-ins of GL_ARB_shader_draw_parameters from GLSL 440 on
+            Shaderc.shaderc_result_release(first)
+            val newerOptions = Shaderc.shaderc_compile_options_clone(options)
+            Shaderc.shaderc_compile_options_set_forced_version_profile(newerOptions, 440, Shaderc.shaderc_profile_core)
+            compile(newerOptions).also { Shaderc.shaderc_compile_options_release(newerOptions) }
         }
 
         val var13: IntermediaryShaderModule
@@ -119,7 +119,6 @@ class GlslCompiler : AutoCloseable {
     }
 
     override fun close() {
-        Shaderc.shaderc_compile_options_release(this.drawParameterOptions)
         Shaderc.shaderc_compile_options_release(this.shaderOptions)
         Shaderc.shaderc_compiler_release(this.shaderCompiler)
     }

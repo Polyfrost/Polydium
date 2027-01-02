@@ -101,7 +101,7 @@ import org.lwjgl.vulkan.VkShaderModuleCreateInfo
 
             // like OpenGL, attributes with other names get the ones no other input reads, varyings have nothing to read
             var spareLocation = if (varyings) inputVariables.size else 0
-            for (input in this.inputs.filter { it.name in remainingInputs }.sortedBy { spvAsIntBuffer.get(it.locationOffset) }) {
+            for (input in this.inputs.filter { it.name in remainingInputs }) {
                 while (spareLocation < inputVariables.size && this.getInputVariable(inputVariables[spareLocation]) != null) spareLocation++
                 spvAsIntBuffer.put(input.locationOffset, spareLocation++)
             }
@@ -185,6 +185,7 @@ import org.lwjgl.vulkan.VkShaderModuleCreateInfo
             }
 
             val spvAsIntBuffer = spirv.asIntBuffer()
+            inputs.sortBy { spvAsIntBuffer.get(it.locationOffset) }
 
             if (vertex) {
                 for (i in outputs.indices) {
