@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed black screenshots with OpenGL on Intel HD 2500, HD 4000 and similar older graphics on Minecraft 1.21.11 to 26.2
+
 ## [1.5.4] - 2027-01-02
 
 ### Changed
