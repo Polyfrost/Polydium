@@ -705,8 +705,10 @@ public final class EarlyVulkan implements LanguageAdapter {
             names.add(errorFile.getFileName().toString().replace("%p", lastPid).replace("%%", "%"));
         for (Path file : nativeCrashes()) {
             Instant at = modified(file);
-            if (names.contains(file.getFileName().toString()) && at != null && !at.isBefore(startedAt)
-                    && new String(Files.readAllBytes(file), StandardCharsets.ISO_8859_1).contains("SDL_GL_LoadLibrary"))
+            if (!names.contains(file.getFileName().toString()) || at == null || at.isBefore(startedAt))
+                continue;
+            String crash = new String(Files.readAllBytes(file), StandardCharsets.ISO_8859_1);
+            if (crash.contains("SDL_GL_LoadLibrary") || crash.contains("AmdGlWindow."))
                 return true;
         }
         return false;
