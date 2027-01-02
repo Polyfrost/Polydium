@@ -674,7 +674,7 @@ open class VulkanCommandEncoder(private val device: VulkanDevice) : CommandEncod
         width: Int,
         height: Int
     ) {
-        val stagingBuffer = this.transientMemory.uploadStaging(source, 1L, 16)
+        val stagingBuffer = this.transientMemory.uploadStaging(source, 16L, 16)
         val stack = MemoryStack.stackPush()
 
         try {
