@@ -8,9 +8,9 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(targets = "de.johni0702.minecraft.bobby.BobbyConfig", remap = false)
 public abstract class MixinBobbyMaxRenderDistance {
     @Unique
-    private static final int polydium$LIMIT = 512;
+    private static final int polydium$LIMIT = 1024;
 
-    @ModifyReturnValue(method = "getMaxRenderDistance", at = @At("RETURN"), require = 0)
+    @ModifyReturnValue(method = "getMaxRenderDistance", at = @At("RETURN"))
     private int polydium$limit(int maxRenderDistance) {
         return Math.min(maxRenderDistance, polydium$LIMIT);
     }
