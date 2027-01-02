@@ -13,7 +13,7 @@ public abstract class MixinBobbyDamagedWorlds {
     private @Nullable CompoundTag polydium$ignoreDamagedFile(Operation<CompoundTag> original) {
         try {
             return original.call();
-        } catch (RuntimeException e) {
+        } catch (RuntimeException | OutOfMemoryError e) {
             LoggerFactory.getLogger("polydium/bobby").error("Failed to read Bobby's worlds.meta", e);
             return null;
         }

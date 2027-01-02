@@ -18,7 +18,7 @@ public abstract class MixinBobbyDamagedRegion {
     private Object polydium$treatDamagedAsMissing(Path file, RegionPos pos, Operation<Object> original) {
         try {
             return original.call(file, pos);
-        } catch (Exception e) {
+        } catch (Exception | OutOfMemoryError e) {
             LoggerFactory.getLogger("polydium/bobby").error("Failed to read {}, checking the region's saved chunks instead", file, e);
             return original.call(file.resolveSibling(file.getFileName() + ".missing"), pos);
         }
