@@ -2,7 +2,7 @@ diff --git a/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/Mixin
 new file mode 100644
 --- /dev/null
 +++ b/src/main/java/org/polyfrost/polydium/iris/compat/sodium/mixin/MixinSodiumVulkan.java
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,69 @@
 +package org.polyfrost.polydium.iris.compat.sodium.mixin;
 +
 +import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -10,6 +10,7 @@ new file mode 100644
 +import com.mojang.blaze3d.pipeline.RenderPipeline;
 +import com.mojang.blaze3d.systems.RenderPassBackend;
 +import com.mojang.blaze3d.textures.GpuTextureView;
++import net.caffeinemc.mods.sodium.client.gl.device.MultiDrawBatch;
 +import net.caffeinemc.mods.sodium.client.gui.SodiumOptions;
 +import net.caffeinemc.mods.sodium.client.render.chunk.terrain.TerrainRenderPass;
 +import org.polyfrost.polydium.iris.Iris;
@@ -43,6 +44,16 @@ new file mode 100644
 +	private static void iris$registerPipeline(TerrainRenderPass pass, CallbackInfoReturnable<RenderPipeline> cir) {
 +		if (Iris.isPackInUseQuick()) {
 +			IrisPipelines.registerPipeline(cir.getReturnValue());
++		}
++	}
++
++	@Inject(method = "drawBatch", at = @At("HEAD"), cancellable = true)
++	private static void iris$drawBatchInWorldPass(RenderPassBackend pass, MultiDrawBatch batch, boolean multiDraw, CallbackInfo ci) {
++		if (pass instanceof WorldRenderPass world) {
++			int size = batch.size;
++			world.multiDrawIndexed(MemoryUtil.memPointerBuffer(batch.pElementPointer, size), MemoryUtil.memIntBuffer(batch.pElementCount, size),
++				MemoryUtil.memIntBuffer(batch.pBaseVertex, size), size);
++			ci.cancel();
 +		}
 +	}
 +
