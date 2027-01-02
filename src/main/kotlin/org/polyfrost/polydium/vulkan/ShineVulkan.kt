@@ -27,6 +27,8 @@ import org.polyfrost.polydium.vulkan.compat.RenderPassDescriptor
 object ShineVulkan {
     @JvmField val LOADED: Boolean = Mods.loaded("shine")
 
+    private val SHINE_3 = LOADED && !Mods.loadedBefore("shine", "3.0")
+
     private const val PROGRAM = 1
     internal const val MAX_LIGHTS = 64
     private const val COUNT = 0
@@ -230,7 +232,25 @@ object ShineVulkan {
                     return vec4(baseColor.rgb + clamp(shine_colored_light_tonemap(lightColor), 0.0, 1.0), baseColor.a);
                 }
         """.trimIndent() + "\n")
-        return replace(shader, "v_Color = _vert_color * texture(u_LightTex, _vert_tex_light_coord);", """
+        if (SHINE_3) shader = replace(shader, "flat out uint v_Material;", "flat out uint v_Material;\nflat out float v_ShineCloudiness;\nflat out uint v_ShineBloomRadius;")
+        return replace(shader, "v_Color = _vert_color * texture(u_LightTex, _vert_tex_light_coord);", if (SHINE_3) """
+                    uint shineLightX = uint(round(_vert_tex_light_coord.x * 256.0));
+                    uint shineLightY = uint(round(_vert_tex_light_coord.y * 256.0));
+                    bool shineTranslucent = false;
+                #ifdef ALPHA_CUTOUT
+                    shineTranslucent = ALPHA_CUTOUT < 0.5;
+                #endif
+                    float shineAlpha = round(_vert_color.a * 255.0);
+                    bool shineWater = shineTranslucent && (shineLightX & 2u) != 0u && shineAlpha >= 127.0;
+                    bool shineFoamProfile = shineWater && ((shineLightX & 4u) | (shineLightY & 7u)) != 0u && (_material_params & 128u) != 0u;
+                    v_ShineRimLightIncluded = shineLightX & 1u;
+                    v_ShineBloomRadius = min(3u - (((shineLightX >> 3u) & 1u) | (((shineLightY >> 3u) & 1u) << 1u)), 2u);
+                    v_Material = shineFoamProfile ? 0u : _material_params;
+                    v_ShineCloudiness = shineWater && shineAlpha < 255.0 ? clamp((shineAlpha - 127.0) / 127.0, 0.0, 1.0) : 0.0;
+                    vec2 shineLightCoord = vec2(float((shineLightX & 240u) + 8u), float((shineLightY & 240u) + 8u)) / vec2(256.0);
+                    v_Color = vec4(_vert_color.rgb, shineTranslucent && !shineWater ? _vert_color.a : 1.0) * texture(u_LightTex, shineLightCoord);
+                    v_Color = shine_apply_colored_light(position, v_Color, shineLightCoord);
+        """.trimIndent() + "\n" else """
                     uint shineLightX = uint(round(_vert_tex_light_coord.x * 256.0));
                     uint shineLightY = uint(round(_vert_tex_light_coord.y * 256.0));
                     v_ShineRimLightIncluded = shineLightX & 1u;
@@ -280,6 +300,10 @@ object ShineVulkan {
                 layout(location = 1) out vec4 bloomColor;
                 layout(location = 2) out vec4 shineRimMaskColor;""".trimIndent())
         shader = replace(shader, "in float fadeFactor;", "in float fadeFactor;\nflat in uint v_Material;\nflat in uint v_ShineRimLightIncluded;")
+        if (SHINE_3) {
+            shader = replace(shader, "flat in uint v_Material;", "flat in uint v_Material;\nflat in float v_ShineCloudiness;\nflat in uint v_ShineBloomRadius;")
+            shader = replace(shader, "    fragColor = _linearFog(color,", "    color.a = mix(color.a, 1.0, v_ShineCloudiness);\n    fragColor = _linearFog(color,")
+        }
         shader = replace(shader, "void main() {", """
                 float shine_decode_source_strength(uint packedMaterial) {
                     uint sourceCode = (packedMaterial >> 3u) & 0x1Fu;
@@ -294,6 +318,9 @@ object ShineVulkan {
                 }
 
                 void main() {""".trimIndent())
+        val bloomAlpha = "clamp((bloomStrength * maskValue) / 5.0, 0.0, 1.0)".let {
+            if (SHINE_3) "(round($it * 63.0) + float(v_ShineBloomRadius * 64u)) / 255.0" else it
+        }
         return replace(shader, "fragColor = _linearFog(color, v_FragDistance, u_FogColor, u_EnvironmentFog, u_RenderFog, fadeFactor);", """
                 fragColor = _linearFog(color, v_FragDistance, u_FogColor, u_EnvironmentFog, u_RenderFog, fadeFactor);
                     shineRimMaskColor = vec4(float(v_ShineRimLightIncluded));
@@ -312,7 +339,7 @@ object ShineVulkan {
                 #ifdef SSS_SATURATION
                         if (u_SaturationMultiplier >= 0.0) applySaturation(shineFoggedSource);
                 #endif
-                        bloomColor = vec4(shineFoggedSource.rgb * shineFoggedSource.a * fogAttenuation, clamp((bloomStrength * maskValue) / 5.0, 0.0, 1.0));
+                        bloomColor = vec4(shineFoggedSource.rgb * shineFoggedSource.a * fogAttenuation, $bloomAlpha);
                     }
         """.trimIndent() + "\n")
     }
