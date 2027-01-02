@@ -195,6 +195,8 @@ accessible field com/mojang/blaze3d/pipeline/PipelineCache cache Ljava/util/Map;
 accessible field com/mojang/blaze3d/systems/RenderSystem currentPipelineCache Lcom/mojang/blaze3d/pipeline/PipelineCache;
 accessible field com/mojang/renderpearl/backend/opengl/GlBuffer canPersistentMap Z
 accessible field com/mojang/renderpearl/backend/opengl/GlBuffer$Direct dsa Lcom/mojang/renderpearl/backend/opengl/DirectStateAccess;
+accessible field com/mojang/renderpearl/backend/opengl/GlTransientMemory dsa Lcom/mojang/renderpearl/backend/opengl/DirectStateAccess;
+accessible field com/mojang/renderpearl/backend/opengl/GlTransientMemory heuristics Lcom/mojang/renderpearl/backend/opengl/GlHeuristics;
 accessible field com/mojang/renderpearl/backend/vulkan/VulkanCommandEncoder currentCommandBuffer Lorg/lwjgl/vulkan/VkCommandBuffer;
 accessible field com/mojang/renderpearl/backend/vulkan/VulkanCommandEncoder submissionBuilder Lcom/mojang/renderpearl/backend/vulkan/VulkanQueue$Submission;
 accessible field com/mojang/renderpearl/backend/vulkan/VulkanGpuTexture views I
