@@ -454,6 +454,32 @@ class EarlyVulkanTest {
         assertEquals("vulkan", EarlyVulkan.graphicsApi())
     }
 
+    //? if >= 26.2 {
+    private val olderVersionOptions = listOf("invertYMouse:false", "fov:0.5", "resourcePacks:[\"a:b\"]")
+
+    @Test
+    fun backendDroppedByAnOlderVersionIsRestored() {
+        Files.write(options, olderVersionOptions)
+        EarlyVulkan.setGraphicsApi("vulkan")
+
+        EarlyVulkan()
+
+        assertEquals(olderVersionOptions + "preferredGraphicsBackend:\"vulkan\"", Files.readAllLines(options))
+    }
+
+    @Test
+    fun backendDroppedByAnOlderVersionStaysOutAfterAFailure() {
+        Files.write(options, olderVersionOptions)
+        EarlyVulkan.setGraphicsApi("vulkan")
+        EarlyVulkan.markFailed("test")
+        Files.writeString(polydiumDir.resolve("graphics-api"), "vulkan")
+
+        EarlyVulkan()
+
+        assertEquals(olderVersionOptions, Files.readAllLines(options))
+    }
+    //?}
+
     private fun legacyFailure() {
         Files.createDirectories(polydiumDir)
         Files.writeString(marker, "failed")
