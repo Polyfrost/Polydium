@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.4] - 2027-01-02
+
 ### Changed
 
 - Faster world loading screen on Minecraft 1.21.11 and newer
