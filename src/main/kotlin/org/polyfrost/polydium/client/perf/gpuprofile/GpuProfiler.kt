@@ -444,6 +444,8 @@ object GpuProfiler {
         drawLabel = UNNAMED
     }
 
+    @JvmStatic fun passName(): String = labelNames.getOrNull(passLabel) ?: "?"
+
     @JvmStatic fun renamePass(label: String) {
         passLabel = label(label)
     }

@@ -920,6 +920,8 @@ class VulkanDeferral(private val host: Host) {
         return GpuProfiler.label("clear$name")
     }
 
+    private fun barrierLabel(texture: GpuTexture, from: Int, to: Int): Int = if (GpuProfiler.recording) namedBarrier("${texture.label} $from to $to") else GpuProfiler.OP_BARRIER
+
     private fun released(texture: GpuTexture): Boolean {
         //? if >= 26.2 {
         return texture.isClosed && texture.uncheckedCast<VulkanGpuTexture>().views == 0
@@ -996,7 +998,7 @@ class VulkanDeferral(private val host: Host) {
     }
 
     private fun transition(commandBuffer: VkCommandBuffer, texture: GpuTexture, current: Int, discard: Boolean, newLayout: Int) {
-        val timed = GpuProfileFlag.ENABLED && GpuProfiler.beginFlush(commandBuffer, GpuProfiler.OP_BARRIER)
+        val timed = GpuProfileFlag.ENABLED && GpuProfiler.beginFlush(commandBuffer, barrierLabel(texture, current, newLayout))
         val stack = MemoryStack.stackPush()
         try {
             val barriers = VkImageMemoryBarrier2.calloc(1, stack)
@@ -1013,7 +1015,7 @@ class VulkanDeferral(private val host: Host) {
     private fun holdClears(): Boolean = notNvidia() && !IrisShaders.buildingPipeline && !IrisShaders.packInUse()
 
     private fun timedMemoryBarrier(commandBuffer: VkCommandBuffer, stack: MemoryStack) {
-        val timed = GpuProfileFlag.ENABLED && GpuProfiler.beginFlush(commandBuffer, GpuProfiler.OP_BARRIER)
+        val timed = GpuProfileFlag.ENABLED && GpuProfiler.beginFlush(commandBuffer, namedBarrier("upload or restart"))
         VulkanCommandEncoder.memoryBarrier(commandBuffer, stack)
         if (timed)
             GpuProfiler.endFlush(commandBuffer)
@@ -1021,7 +1023,7 @@ class VulkanDeferral(private val host: Host) {
 
     // One dependency for both: the loaded attachments need the memory barrier, the sampled texture the transition.
     private fun restartBarrier(commandBuffer: VkCommandBuffer, stack: MemoryStack, sampled: GpuTexture, current: Int, target: Int) {
-        val timed = GpuProfileFlag.ENABLED && GpuProfiler.beginFlush(commandBuffer, GpuProfiler.OP_BARRIER)
+        val timed = GpuProfileFlag.ENABLED && GpuProfiler.beginFlush(commandBuffer, barrierLabel(sampled, current, target))
         val images = VkImageMemoryBarrier2.calloc(1, stack)
         layoutBarrier(images.get(0), sampled, current, false, target)
         val memory = VkMemoryBarrier2.calloc(1, stack)
@@ -1071,6 +1073,8 @@ class VulkanDeferral(private val host: Host) {
             *///?}
         }
 
+        private fun namedBarrier(name: String): Int = if (GpuProfiler.recording) GpuProfiler.label("barrier $name") else GpuProfiler.OP_BARRIER
+
         private fun readOnly(layout: Int): Boolean = layout == VK10.VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL || layout == VK10.VK_IMAGE_LAYOUT_DEPTH_STENCIL_READ_ONLY_OPTIMAL
 
         private fun readOnlyLayout(texture: GpuTexture): Int = if (texture.format.hasColorAspect()) VK10.VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL else VK10.VK_IMAGE_LAYOUT_DEPTH_STENCIL_READ_ONLY_OPTIMAL
@@ -1091,7 +1095,7 @@ class VulkanDeferral(private val host: Host) {
             if (VITRAIL || !notNvidia() || irisPack()) {
                 return false
             }
-            val timed = GpuProfileFlag.ENABLED && GpuProfiler.beginFlush(commandBuffer, GpuProfiler.OP_BARRIER)
+            val timed = GpuProfileFlag.ENABLED && GpuProfiler.beginFlush(commandBuffer, namedBarrier("pass end " + GpuProfiler.passName()))
             val memory = VkMemoryBarrier2.calloc(1, stack)
             attachmentWrites(memory.get(0))
             VulkanSync.pipelineBarrier(commandBuffer, VkDependencyInfo.calloc(stack).`sType$Default`().pMemoryBarriers(memory))
