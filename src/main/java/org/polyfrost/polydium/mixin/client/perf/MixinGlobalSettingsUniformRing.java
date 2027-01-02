@@ -32,7 +32,7 @@ public abstract class MixinGlobalSettingsUniformRing {
     @WrapOperation(method = "update", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/commands/CommandEncoder;writeToBuffer(Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;Ljava/nio/ByteBuffer;)V"))
     private void polydium$writeRing(CommandEncoder encoder, GpuBufferSlice slice, ByteBuffer data, Operation<Void> original) {
         if (this.polydium$ring == null) {
-            this.polydium$ring = new MappableRingBuffer(() -> "Global Settings UBO", GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_MAP_WRITE, GlobalSettingsUniform.UBO_SIZE);
+            this.polydium$ring = new MappableRingBuffer(() -> "Global Settings UBO", GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_MAP_WRITE, (int) slice.length());
         }
         this.polydium$written = UniformRing.write(this.polydium$ring, data);
         if (this.polydium$written == null) {

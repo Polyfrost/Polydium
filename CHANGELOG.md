@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed a crash with mods that add their own values to the global shader settings, on Minecraft 1.21.11 and newer
+
 ## [1.5.4] - 2027-01-02
 
 ### Changed
