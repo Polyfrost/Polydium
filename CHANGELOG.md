@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed Sodium's terrain shaders being linked again on every world switch and renderer reload on Minecraft 26.1.x and older, which froze the game on some drivers
+
 ## [1.5.4] - 2027-01-02
 
 ### Changed
