@@ -78,7 +78,7 @@ class VulkanGpuTexture : GpuTexture, Destroyable {
             val imageHandlePtr = stack.callocLong(1)
             val allocationHandlePtr = stack.callocPointer(1)
             val imageBytes = VmaPolicy.imageBytes(format.blockSize(), width, height, depthOrLayers, mipLevels)
-            val result = VmaPolicy.create(device.vma(), imageBytes, 0) { flags ->
+            val result = VmaPolicy.createImage(device.vma(), imageBytes, imageCreateInfo.usage(), 0) { flags ->
                 allocationCreateInfo.flags(flags)
                 Vma.vmaCreateImage(device.vma(), imageCreateInfo, allocationCreateInfo, imageHandlePtr, allocationHandlePtr, null)
             }
