@@ -83,8 +83,9 @@ object ShineVulkan {
         val x = region.originX
         val y = region.originY
         val z = region.originZ
+        val shouldUpload = Shine.SHOULD_UPLOAD_REGION
         try {
-            if (Shine.SHOULD_UPLOAD_REGION.invokeExact(PROGRAM, x, y, z, REGION_WIDTH, REGION_HEIGHT, REGION_LENGTH) as Boolean) {
+            if (shouldUpload == null || shouldUpload.invokeExact(PROGRAM, x, y, z, REGION_WIDTH, REGION_HEIGHT, REGION_LENGTH) as Boolean) {
                 Shine.UPLOAD_BOUNDS.invokeExact(PROGRAM, x.toDouble(), y.toDouble(), z.toDouble(),
                     (x + REGION_WIDTH).toDouble(), (y + REGION_HEIGHT).toDouble(), (z + REGION_LENGTH).toDouble())
             }
@@ -334,7 +335,7 @@ object ShineVulkan {
 
         @JvmField val UPLOAD: MethodHandle
 
-        @JvmField val SHOULD_UPLOAD_REGION: MethodHandle
+        @JvmField val SHOULD_UPLOAD_REGION: MethodHandle?
 
         @JvmField val UPLOAD_BOUNDS: MethodHandle
 
@@ -348,8 +349,12 @@ object ShineVulkan {
                 val lights = Class.forName("com.bloom.client.coloredlight.ColoredLightRenderer")
                 SET_PROGRAM = lookup.findStatic(lights, "setCurrentSodiumProgramId", MethodType.methodType(Void.TYPE, Int::class.java))
                 UPLOAD = lookup.findStatic(lights, "uploadSodiumUniforms", MethodType.methodType(Void.TYPE, Int::class.java))
-                SHOULD_UPLOAD_REGION = lookup.findStatic(lights, "shouldUploadSodiumUniformsForRegion",
-                    MethodType.methodType(Boolean::class.java, Int::class.java, Int::class.java, Int::class.java, Int::class.java, Int::class.java, Int::class.java, Int::class.java))
+                SHOULD_UPLOAD_REGION = try {
+                    lookup.findStatic(lights, "shouldUploadSodiumUniformsForRegion",
+                        MethodType.methodType(Boolean::class.java, Int::class.java, Int::class.java, Int::class.java, Int::class.java, Int::class.java, Int::class.java, Int::class.java))
+                } catch (_: NoSuchMethodException) {
+                    null
+                }
                 UPLOAD_BOUNDS = lookup.findStatic(lights, "uploadSodiumUniformsForBounds",
                     MethodType.methodType(Void.TYPE, Int::class.java, Double::class.java, Double::class.java, Double::class.java, Double::class.java, Double::class.java, Double::class.java))
             } catch (e: ReflectiveOperationException) {

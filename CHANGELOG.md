@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed a crash when joining a world with Shine 3.1 on Vulkan on Minecraft 1.21.11
+
 ## [1.5.4] - 2027-01-02
 
 ### Changed
