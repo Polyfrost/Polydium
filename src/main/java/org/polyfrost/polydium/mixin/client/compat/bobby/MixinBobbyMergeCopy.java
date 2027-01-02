@@ -1,5 +1,6 @@
 package org.polyfrost.polydium.mixin.client.compat.bobby;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.nbt.CompoundTag;
@@ -12,6 +13,9 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Coerce;
 
+import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+
 @Mixin(targets = "de.johni0702.minecraft.bobby.Worlds$CopyJob", remap = false)
 public abstract class MixinBobbyMergeCopy {
     @Shadow
@@ -20,6 +24,11 @@ public abstract class MixinBobbyMergeCopy {
 
     @Shadow
     private long age;
+
+    @ModifyExpressionValue(method = "run", at = @At(value = "INVOKE", target = "Lde/johni0702/minecraft/bobby/FakeChunkStorage;loadTag"))
+    private CompletableFuture<Optional<CompoundTag>> polydium$skipUnreadableChunk(CompletableFuture<Optional<CompoundTag>> read) {
+        return BobbyMergeCopy.unreadableAsMissing(read);
+    }
 
     @WrapOperation(method = "run", at = @At(value = "INVOKE", target = "Lde/johni0702/minecraft/bobby/FakeChunkStorage;save"))
     private void polydium$keepNewerSave(@Coerce Object target, ChunkPos pos, CompoundTag chunk, Operation<Void> original) {
