@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed placed or uncovered blocks sometimes turning into flat, fog-colored shapes with Sodium 0.8 on OpenGL
+
 ## [1.5.4] - 2027-01-02
 
 ### Changed

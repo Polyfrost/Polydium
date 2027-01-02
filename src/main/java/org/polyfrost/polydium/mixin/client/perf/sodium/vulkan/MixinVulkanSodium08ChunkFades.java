@@ -1,6 +1,5 @@
 package org.polyfrost.polydium.mixin.client.perf.sodium.vulkan;
 
-import org.polyfrost.polydium.vulkan.VulkanActive;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -13,13 +12,11 @@ public class MixinVulkanSodium08ChunkFades {
     @Shadow
     private boolean requiresFlush;
 
-    // Sodium only uploads its zeroed chunk fade table once a fade time is written. GL drivers zero new buffers, but
-    // Vulkan buffers start out with leftover memory, so regions recreated by already-built sections (e.g. a crater
+    // Sodium only uploads its zeroed chunk fade table once a fade time is written. New buffers can start out with
+    // leftover memory, so regions first filled by already-built sections (e.g. a block placed in empty air or a crater
     // into solid ground) would otherwise read garbage fade times and render entirely in the fog color.
     @Inject(method = "<init>", at = @At("RETURN"))
     private void polydium$uploadInitialFades(CallbackInfo ci) {
-        if (VulkanActive.active) {
-            this.requiresFlush = true;
-        }
+        this.requiresFlush = true;
     }
 }
