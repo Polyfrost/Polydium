@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed Particle Core's "No Culling" option hiding almost all particles instead of showing them all
+
 ## [1.5.4] - 2027-01-02
 
 ### Changed
