@@ -9,6 +9,7 @@ import java.util.Collections
 import java.util.Comparator
 import java.util.Enumeration
 import java.util.WeakHashMap
+import java.util.concurrent.CompletableFuture
 import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
@@ -60,6 +61,14 @@ class ZipPackIndex private constructor(zipFile: ZipFile) {
         private val INDEXES = Collections.synchronizedMap(WeakHashMap<ZipFile, ZipPackIndex>())
 
         @JvmStatic fun entries(zipFile: ZipFile, prefix: String): Enumeration<out ZipEntry> = INDEXES.computeIfAbsent(zipFile, ::ZipPackIndex).withPrefix(prefix)
+
+        fun clear() {
+            INDEXES.clear()
+        }
+
+        @JvmStatic fun clearWhenDone(reload: CompletableFuture<*>) {
+            reload.whenComplete { _, _ -> clear() }
+        }
 
         @JvmStatic fun main(args: Array<String>) {
             val file = Files.createTempFile("polydium-zipindex", ".zip")
