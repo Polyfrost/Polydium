@@ -30,7 +30,6 @@ object GlslRelaxer {
     private val CONDITIONAL = Pattern.compile("^\\s*#\\s*(?:if|ifdef|ifndef|elif)\\b")
     private const val MARKER = "POLYDIUM_DEFINED_"
     private val EXTENSION_REQUIRE = Pattern.compile("(#[ \\t]*extension[ \\t]+\\w+[ \\t]*:[ \\t]*)require\\b")
-    private val DRAW_PARAMETER = Pattern.compile("\\bgl_(?:BaseVertex|BaseInstance|DrawID)ARB\\b")
     private val VULKAN = Pattern.compile("\\bVULKAN\\b")
     private val LEGACY_BUILTINS = arrayOf(
         arrayOf("texture1D", " texture"),
@@ -196,8 +195,7 @@ object GlslRelaxer {
             return "#version 150\n$ALIASES#line 0\n${undefAliases(source, 1, 150)}"
         }
 
-        // for Vulkan, shaderc only has the built-ins of GL_ARB_shader_draw_parameters from GLSL 440 on
-        val version = Math.max(Integer.parseInt(m.group(1)), if (DRAW_PARAMETER.matcher(source).find()) 440 else 150)
+        val version = Math.max(Integer.parseInt(m.group(1)), 150)
         val profile = m.group(2)
         val line = "#version $version${if (profile == null || profile == "compatibility") "" else " $profile"}"
         val versionLine = source.substring(0, m.start()).count { it == '\n' } + 1
