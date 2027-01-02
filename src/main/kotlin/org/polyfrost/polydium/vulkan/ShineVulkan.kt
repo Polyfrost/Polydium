@@ -240,12 +240,12 @@ object ShineVulkan {
                 #ifdef ALPHA_CUTOUT
                     shineTranslucent = ALPHA_CUTOUT < 0.5;
                 #endif
-                    bool shineWater = shineTranslucent && (shineLightX & 2u) != 0u;
+                    float shineAlpha = round(_vert_color.a * 255.0);
+                    bool shineWater = shineTranslucent && (shineLightX & 2u) != 0u && shineAlpha >= 127.0;
                     bool shineFoamProfile = shineWater && ((shineLightX & 4u) | (shineLightY & 7u)) != 0u && (_material_params & 128u) != 0u;
                     v_ShineRimLightIncluded = shineLightX & 1u;
                     v_ShineBloomRadius = min(3u - (((shineLightX >> 3u) & 1u) | (((shineLightY >> 3u) & 1u) << 1u)), 2u);
                     v_Material = shineFoamProfile ? 0u : _material_params;
-                    float shineAlpha = round(_vert_color.a * 255.0);
                     v_ShineCloudiness = shineWater && shineAlpha < 255.0 ? clamp((shineAlpha - 127.0) / 127.0, 0.0, 1.0) : 0.0;
                     vec2 shineLightCoord = vec2(float((shineLightX & 240u) + 8u), float((shineLightY & 240u) + 8u)) / vec2(256.0);
                     v_Color = vec4(_vert_color.rgb, shineTranslucent && !shineWater ? _vert_color.a : 1.0) * texture(u_LightTex, shineLightCoord);
@@ -302,7 +302,7 @@ object ShineVulkan {
         shader = replace(shader, "in float fadeFactor;", "in float fadeFactor;\nflat in uint v_Material;\nflat in uint v_ShineRimLightIncluded;")
         if (SHINE_3) {
             shader = replace(shader, "flat in uint v_Material;", "flat in uint v_Material;\nflat in float v_ShineCloudiness;\nflat in uint v_ShineBloomRadius;")
-            shader = replace(shader, "color *= v_Color;", "color *= v_Color;\n    color.a = mix(color.a, 1.0, v_ShineCloudiness);")
+            shader = replace(shader, "    fragColor = _linearFog(color,", "    color.a = mix(color.a, 1.0, v_ShineCloudiness);\n    fragColor = _linearFog(color,")
         }
         shader = replace(shader, "void main() {", """
                 float shine_decode_source_strength(uint packedMaterial) {
