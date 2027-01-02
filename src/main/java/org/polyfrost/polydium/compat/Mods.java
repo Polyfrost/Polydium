@@ -5,6 +5,7 @@ import net.fabricmc.loader.api.Version;
 import net.fabricmc.loader.api.VersionParsingException;
 import net.fabricmc.loader.api.metadata.CustomValue;
 
+@SuppressWarnings("PreferKotlin") // the mixin config plugin asks for loaded mods while Mixin is still being set up
 public final class Mods {
     public static final boolean PARTICLE_CORE = loaded("particle_core");
     public static final boolean SERENE_SEASONS = loaded("sereneseasons");
@@ -18,7 +19,9 @@ public final class Mods {
         return FabricLoader.getInstance().isModLoaded(id);
     }
 
-    /** Opt-in advertised only by Modern UI builds with the Polydium Vulkan bridge. */
+    /**
+     * Opt-in advertised only by Modern UI builds with the Polydium Vulkan bridge.
+     */
     public static boolean modernUiSupportsPolydiumVulkan() {
         return FabricLoader.getInstance().getModContainer("modernui").map(mod -> {
             CustomValue capability = mod.getMetadata().getCustomValue("modernui:polydium_vulkan_bridge_v1");

@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.vulkan;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 26.2 {
 import com.mojang.renderpearl.backend.vulkan.VulkanQueue;
 import it.unimi.dsi.fastutil.objects.ReferenceArrayList;
@@ -19,21 +21,21 @@ public abstract class MixinVulkanLazyTransientSubmission implements VulkanFrontS
     private ReferenceArrayList<Object> stages;
 
     @Override
-    public void polydium$executeFirst(VkCommandBuffer commandBuffer, VulkanQueue queue) {
+    public void polydium$executeFirst(@Nullable VkCommandBuffer commandBuffer, VulkanQueue queue) {
         if (this.closed) {
             throw new IllegalStateException("Attempt to use closed Submission");
         }
 
-        MixinVulkanLazyTransientStageAccessor first = (MixinVulkanLazyTransientStageAccessor) this.stages.get(0);
+        VulkanQueue.Submission.SubmitStage first = (VulkanQueue.Submission.SubmitStage) this.stages.get(0);
 
-        if (first.polydium$waits().isEmpty()) {
-            first.polydium$commandBuffers().add(0, commandBuffer);
+        if (first.waits().isEmpty()) {
+            first.commandBuffers().add(0, commandBuffer);
             return;
         }
 
         Object stage = ((VulkanFrontSubmission) queue.beginSubmit()).polydium$firstStage();
 
-        ((MixinVulkanLazyTransientStageAccessor) stage).polydium$commandBuffers().add(commandBuffer);
+        ((VulkanQueue.Submission.SubmitStage) stage).commandBuffers().add(commandBuffer);
         this.stages.add(0, stage);
     }
 

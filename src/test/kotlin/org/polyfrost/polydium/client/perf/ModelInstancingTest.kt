@@ -40,13 +40,14 @@ import org.junit.jupiter.api.Test
 import org.polyfrost.polydium.client.PolydiumToggles
 import java.nio.ByteOrder
 import java.util.function.BooleanSupplier
+import java.util.function.LongSupplier
 
 // Every vanilla render type made from just a texture
 internal fun texturedTypes(): Map<String, RenderType> = RenderTypes::class.java.methods
     .filter { it.returnType == RenderType::class.java && it.parameterTypes.contentEquals(arrayOf(Identifier::class.java)) }
     .associate { it.name to it.invoke(null, Identifier.withDefaultNamespace("textures/entity/test.png")) as RenderType }
 
-internal fun supportedPipelines() = texturedTypes().values.map { InstancedPipelines.pipelineOf(it) }.filter { InstancedPipelines.supports(it) }.distinct()
+internal fun supportedPipelines() = texturedTypes().values.mapNotNull { InstancedPipelines.pipelineOf(it) }.filter { InstancedPipelines.supports(it) }.distinct()
 
 class ModelInstancingTest {
     companion object {
@@ -93,13 +94,13 @@ class ModelInstancingTest {
         ModelInstancing.endPrepare()
     }
 
-    private fun submit(type: RenderType, model: Model<*> = cow, pose: PoseStack = PoseStack(), decal: PoseStack.Pose? = null): ModelInstancing.Layer {
-        @Suppress("UNCHECKED_CAST")
+    private fun submit(type: RenderType, model: Model<*> = cow, pose: PoseStack = PoseStack(), decal: PoseStack.Pose? = null): ModelInstancingLayer {
+        @Suppress("UNCHECKED_CAST") // the state is never read
         val submit = ModelFeatureRenderer.Submit(type, pose.last(), model as Model<Any>, Any(), 0, 0, -1, null, decal)
-        return submit as Any as ModelInstancing.Layer
+        return submit as Any as ModelInstancingLayer
     }
 
-    private fun entity(state: EntityRenderState, submits: () -> List<ModelInstancing.Layer>): List<ModelInstancing.Layer> {
+    private fun entity(state: EntityRenderState, submits: () -> List<ModelInstancingLayer>): List<ModelInstancingLayer> {
         ModelInstancing.beginEntity(state)
         return submits().also { ModelInstancing.endEntity(state) }
     }
@@ -122,7 +123,7 @@ class ModelInstancingTest {
     }
 
     // The answer while features are prepared, with a crowd around so that the number of mobs is no reason
-    private fun drawn(submits: () -> List<ModelInstancing.Layer>): List<Boolean> {
+    private fun drawn(submits: () -> List<ModelInstancingLayer>): List<Boolean> {
         val layers = frame {
             crowd()
             submits()
@@ -130,7 +131,7 @@ class ModelInstancingTest {
         return answers(layers)
     }
 
-    private fun answers(layers: List<ModelInstancing.Layer>): List<Boolean> {
+    private fun answers(layers: List<ModelInstancingLayer>): List<Boolean> {
         ModelInstancing.beginPrepare()
         return layers.map { it.`polydium$isInstanced`() }.also { ModelInstancing.endPrepare() }
     }
@@ -176,7 +177,7 @@ class ModelInstancingTest {
 
     @Test
     fun `mobs do not affect each other, nor one drawn inside another`() {
-        lateinit var inner: List<ModelInstancing.Layer>
+        lateinit var inner: List<ModelInstancingLayer>
         val outer = frame {
             crowd()
             entity(LivingEntityRenderState()) {
@@ -213,7 +214,7 @@ class ModelInstancingTest {
         assertEquals(1, uploads.size)
     }
 
-    private class Features(private val type: RenderType) : ModelInstancing.Renderer {
+    private class Features(private val type: RenderType) : ModelInstancingRenderer {
         val frame = InstancedFrame()
         val draw = Draw()
         override fun `polydium$instancedFrame`() = frame
@@ -373,7 +374,7 @@ class ModelInstancingTest {
         try {
             var now = 1L
             frame { }
-            ModelInstancing.clock = { now }
+            ModelInstancing.clock = LongSupplier { now }
             ModelInstancing.reported = false
             ModelInstancing.reportFrames = 0
             fun count(mobs: Int, others: Int) {
@@ -393,7 +394,7 @@ class ModelInstancingTest {
             assertTrue(lines[0].contains("; 30.0: translucent layer: "), lines[0])
             assertTrue(lines[0].contains(" frames: 90.0 drawn from meshes on the GPU, 30.0 the old way"), lines[0])
         } finally {
-            ModelInstancing.clock = { System.nanoTime() }
+            ModelInstancing.clock = LongSupplier { System.nanoTime() }
             logger.level = level
             logger.removeAppender(appender)
         }
@@ -433,7 +434,7 @@ class ModelInstancingTest {
         ModelInstancing.beginPrepare()
         repeat(2) { ModelInstancing.close() }
         assertEquals(1, buffer.closed)
-        assertThrows(NullPointerException::class.java) { staging.matrixBytes() }
+        assertThrows(IllegalStateException::class.java) { staging.matrixBytes() }
         assertTrue(layers.none { it.`polydium$isInstanced`() })
         ModelInstancing.endPrepare()
 
@@ -464,7 +465,7 @@ class ModelInstancingTest {
         val buffer = MeshBuffer()
         ModelInstancing.uploader = {
             it.vertexBuffer = buffer
-            throw IllegalStateException("test")
+            error("test")
         }
         try {
             settle(cow())
@@ -486,7 +487,7 @@ class ModelInstancingTest {
         }
     }
 
-    private class Draw : InstancedFrame.Draw {
+    private class Draw : InstancedDraw {
         private var first: InstancedFrame.Batch? = null
         override fun `polydium$instanced`() = first
         override fun `polydium$setInstanced`(first: InstancedFrame.Batch?) {
@@ -497,10 +498,10 @@ class ModelInstancingTest {
     @Test
     fun `mobs are grouped by draw and model, each with its own light, overlay, colour and parts`() {
         val frame = InstancedFrame()
-        val pipeline = InstancedPipelines.instanced(InstancedPipelines.pipelineOf(solid))
+        val pipeline = InstancedPipelines.instanced(checkNotNull(InstancedPipelines.pipelineOf(solid)))
         val models = List(2) { InstancedModel.of(cow().root()) }
         val draws = List(2) { Draw() }
-        repeat(3) {
+        repeat(3) { _ ->
             // Enough to outgrow the first buffers
             repeat(400) { i -> frame.add(draws[i % 2], models[i / 2 % 2], pipeline, Matrix4f().translation(i.toFloat(), 0F, 0F), 1000 + i, 2000 + i, 0x01020300 + (i and 0xFF)) }
             val instances = frame.packInstances().order(ByteOrder.nativeOrder())

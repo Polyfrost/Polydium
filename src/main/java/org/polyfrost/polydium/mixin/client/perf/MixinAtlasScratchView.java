@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 1.21.11 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -16,20 +18,22 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(TextureAtlas.class)
 public abstract class MixinAtlasScratchView {
     @Unique
-    private GpuTexture polydium$scratchTexture;
+    private @Nullable GpuTexture polydium$scratchTexture;
 
     @Unique
-    private GpuTextureView polydium$scratchView;
+    private @Nullable GpuTextureView polydium$scratchView;
 
+    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @WrapOperation(
-        method = "uploadInitialContents",
-        at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/device/GpuDevice;createTextureView(Lcom/mojang/renderpearl/api/textures/GpuTexture;)Lcom/mojang/renderpearl/api/textures/GpuTextureView;")
+            method = "uploadInitialContents",
+            at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/device/GpuDevice;createTextureView(Lcom/mojang/renderpearl/api/textures/GpuTexture;)Lcom/mojang/renderpearl/api/textures/GpuTextureView;")
     )
     private GpuTextureView polydium$shareScratchView(GpuDevice device, GpuTexture scratchTexture, Operation<GpuTextureView> original) {
-        if (scratchTexture == this.polydium$scratchTexture) {
-            return this.polydium$scratchView;
+        GpuTextureView view = this.polydium$scratchView;
+        if (view != null && scratchTexture == this.polydium$scratchTexture) {
+            return view;
         }
-        GpuTextureView view = original.call(device, scratchTexture);
+        view = original.call(device, scratchTexture);
         this.polydium$scratchTexture = scratchTexture;
         this.polydium$scratchView = view;
         return view;

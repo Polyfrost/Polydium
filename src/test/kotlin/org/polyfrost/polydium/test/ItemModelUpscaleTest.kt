@@ -9,7 +9,6 @@ import net.minecraft.resources.Identifier
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.polyfrost.polydium.client.perf.UpscaledSprite
-import org.polyfrost.polydium.mixin.client.perf.SpriteContentsAccessor
 
 class ItemModelUpscaleTest {
     private val isTransparent = ItemModelGenerator::class.java.getDeclaredMethod(
@@ -25,11 +24,10 @@ class ItemModelUpscaleTest {
         val contents = SpriteContents(Identifier.withDefaultNamespace("test"), FrameSize(8, 8), source)
         val scaled = NativeImage(16, 16, false)
         for (y in 0 until 16) for (x in 0 until 16) scaled.setPixel(x, y, source.getPixel(x / 2, y / 2))
-        val access = contents as SpriteContentsAccessor
-        access.`polydium$setWidth`(16)
-        access.`polydium$setHeight`(16)
-        access.`polydium$setOriginalImage`(scaled)
-        access.`polydium$setByMipLevel`(arrayOf(scaled))
+        contents.width = 16
+        contents.height = 16
+        contents.originalImage = scaled
+        contents.byMipLevel = arrayOf(scaled)
         (contents as UpscaledSprite).`polydium$setUpscale`(2)
         source.close()
         return contents

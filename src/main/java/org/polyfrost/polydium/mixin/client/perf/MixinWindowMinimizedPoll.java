@@ -18,8 +18,8 @@ public class MixinWindowMinimizedPoll {
     private boolean polydium$minimized;
 
     @WrapOperation(
-        method = "extractWindow",
-        at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/platform/Window;isIconified()Z")
+            method = "extractWindow",
+            at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/platform/Window;isIconified()Z")
     )
     private boolean polydium$minimizedOncePerTick(Window window, Operation<Boolean> original) {
         long tick = PerfClock.tick;

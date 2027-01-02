@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(/^? if >= 26.1 {^/CuboidItemModelWrapper/^?} else {^//^BlockModelWrapper^//^?}^/.class)
 public abstract class MixinCuboidItemSharedQuads {
-    @SuppressWarnings("unchecked")
+    @SuppressWarnings({"ReferenceEquality", "unchecked"}) // identity comparison on purpose; the source list holds the same quads as the target collection
     @WrapOperation(method = "update", at = @At(value = "INVOKE", target = "Ljava/util/List;addAll(Ljava/util/Collection;)Z"))
     private boolean polydium$shareQuads(List<BakedQuad> target, Collection<BakedQuad> source, Operation<Boolean> original,
                                         @Local ItemStackRenderState.LayerRenderState layer) {

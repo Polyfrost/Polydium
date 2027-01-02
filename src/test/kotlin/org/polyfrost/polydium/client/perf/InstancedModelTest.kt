@@ -21,7 +21,6 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 import org.lwjgl.system.MemoryUtil
-import org.polyfrost.polydium.mixin.client.perf.ModelInstancingPartAccessor
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.EnumSet
@@ -49,8 +48,8 @@ class InstancedModelTest {
 
     private val roots by lazy { LayerDefinitions.createRoots() }
 
-    private fun children(part: ModelPart) = (part as Any as ModelInstancingPartAccessor).`polydium$children`()
-    private fun cubes(part: ModelPart) = (part as Any as ModelInstancingPartAccessor).`polydium$cubes`()
+    private fun children(part: ModelPart) = part.children
+    private fun cubes(part: ModelPart) = part.cubes
 
     private fun flatten(part: ModelPart): List<ModelPart> = listOf(part) + children(part).values.flatMap { flatten(it) }
 

@@ -1,5 +1,7 @@
 package org.polyfrost.polydium.mixin.client.perf.sodium;
 
+import org.jspecify.annotations.Nullable;
+
 //? if >= 1.21.8 {
 import com.llamalad7.mixinextras.sugar.Local;
 import net.caffeinemc.mods.sodium.client.render.chunk.vertex.format.ChunkVertexEncoder;
@@ -18,7 +20,7 @@ public abstract class MixinOcclusionBoundsVertex implements SectionBounds.PassHo
     @Unique
     private boolean polydium$translucent;
     @Unique
-    private SectionBounds.Tracked polydium$tracked;
+    private SectionBounds.@Nullable Tracked polydium$tracked;
 
     @ModifyVariable(method = "push([Lnet/caffeinemc/mods/sodium/client/render/chunk/vertex/format/ChunkVertexEncoder$Vertex;I)V", at = @At("HEAD"), argsOnly = true)
     private ChunkVertexEncoder.Vertex[] polydium$trackBounds(ChunkVertexEncoder.Vertex[] vertices, @Local(argsOnly = true) int materialBits) {

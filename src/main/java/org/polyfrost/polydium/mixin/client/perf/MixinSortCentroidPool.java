@@ -19,27 +19,27 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(/*? if >= 26.2 {*/StagedVertexBuffer/*?} else {*//*MeshData*//*?}*/.class)
 public class MixinSortCentroidPool {
     @Unique
-    private static final int POLYDIUM_MAX_POOLED_SIZES = 256;
+    private static final int polydium$MAX_POOLED_SIZES = 256;
     @Unique
-    private static final Int2ObjectOpenHashMap<CompactVectorArray> POLYDIUM_CENTROIDS = new Int2ObjectOpenHashMap<>();
+    private static final Int2ObjectOpenHashMap<CompactVectorArray> polydium$CENTROIDS = new Int2ObjectOpenHashMap<>();
 
     @WrapOperation(method = /*? if >= 26.2 {*/"decodeSortingPoints"/*?} else {*//*"unpackQuadCentroids"*//*?}*/, at = @At(value = "NEW", target = "(I)Lcom/mojang/blaze3d/vertex/CompactVectorArray;"))
     private static CompactVectorArray polydium$pooledCentroids(int count, Operation<CompactVectorArray> original) {
         if (!RenderSystem.isOnRenderThread()/*? if < 26.2 {*//* || !SortCentroidScope.discarded*//*?}*/) {
             return original.call(count);
         }
-        CompactVectorArray centroids = POLYDIUM_CENTROIDS.get(count);
+        CompactVectorArray centroids = polydium$CENTROIDS.get(count);
         if (centroids != null) {
             for (int i = 0; i < count; i++) {
                 centroids.set(i, 0.0F, 0.0F, 0.0F);
             }
             return centroids;
         }
-        if (POLYDIUM_CENTROIDS.size() >= POLYDIUM_MAX_POOLED_SIZES) {
-            POLYDIUM_CENTROIDS.clear();
+        if (polydium$CENTROIDS.size() >= polydium$MAX_POOLED_SIZES) {
+            polydium$CENTROIDS.clear();
         }
         centroids = original.call(count);
-        POLYDIUM_CENTROIDS.put(count, centroids);
+        polydium$CENTROIDS.put(count, centroids);
         return centroids;
     }
 }
