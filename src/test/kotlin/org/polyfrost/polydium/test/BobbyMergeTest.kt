@@ -183,13 +183,16 @@ class BobbyMergeTest {
 
     @Test
     fun ignoresADamagedWorldList() {
-        val session = open()
-        receive(session, 1, 0)
-        save(session, 1, 0, age = 100, marker = 1)
+        val session1 = open()
+        receive(session1, 1, 0)
+        save(session1, 1, 0, age = 100, marker = 1)
+        closeAll()
+
+        val session2 = open()
         val read = method(bobby("Worlds"), "readFromDisk")
-        assertNotNull(read.invoke(session))
+        assertNotNull(read.invoke(session2))
         cutShort("worlds.meta")
-        assertNull(read.invoke(session))
+        assertNull(read.invoke(session2))
     }
 
     private fun cutShort(file: String) {
