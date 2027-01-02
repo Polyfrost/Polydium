@@ -78,8 +78,7 @@ class VulkanGpuTexture : GpuTexture, Destroyable {
             val imageHandlePtr = stack.callocLong(1)
             val allocationHandlePtr = stack.callocPointer(1)
             val imageBytes = VmaPolicy.imageBytes(format.blockSize(), width, height, depthOrLayers, mipLevels)
-            val result = VmaPolicy.create(device.vma(), imageBytes, 0) { flags ->
-                allocationCreateInfo.flags(flags)
+            val result = VmaPolicy.create(device.vma(), imageBytes, allocationCreateInfo) {
                 Vma.vmaCreateImage(device.vma(), imageCreateInfo, allocationCreateInfo, imageHandlePtr, allocationHandlePtr, null)
             }
             VulkanUtils.crashIfFailure(device, result, "Failed to create image")

@@ -127,8 +127,7 @@ abstract class VulkanGpuBuffer(private val vkBuffer: Long, usage: Int, size: Lon
 
                     val bufferPtr = stack.callocLong(1)
                     val allocPtr = stack.callocPointer(1)
-                    val result = VmaPolicy.create(device.vma(), size, allocCreateInfo.flags()) { flags ->
-                        allocCreateInfo.flags(flags)
+                    val result = VmaPolicy.create(device.vma(), size, allocCreateInfo) {
                         Vma.vmaCreateBuffer(device.vma(), bufferCreateInfo, allocCreateInfo, bufferPtr, allocPtr, null)
                     }
                     VulkanUtils.crashIfFailure(device, result, "Failed to allocate VkBuffer")

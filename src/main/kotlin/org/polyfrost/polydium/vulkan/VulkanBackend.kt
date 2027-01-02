@@ -142,6 +142,10 @@ class VulkanBackend : GpuBackend {
                     enabledFeatures.add(WIREFRAME_FEATURE)
                 }
 
+                if (physicalDevice.hasDeviceExtension(VmaPolicy.MEMORY_BUDGET_EXTENSION) && VmaPolicy.budgetMode(physicalDevice.vkPhysicalDevice())) {
+                    deviceExtensions.add(VmaPolicy.MEMORY_BUDGET_EXTENSION)
+                }
+
                 CwbBorderlessPresent.enableDeviceExtension(deviceExtensions, physicalDevice.hasDeviceExtension(CwbBorderlessPresent.DEVICE_EXTENSION))
                 device = createDevice(deviceExtensions, physicalDevice, enabledFeatures)
                 vma = createVma(device)
@@ -191,10 +195,12 @@ class VulkanBackend : GpuBackend {
                 .device(vkDevice)
                 .physicalDevice(vkDevice.physicalDevice)
                 .preferredLargeHeapBlockSize(VmaPolicy.BLOCK_BYTES)
+                .flags(if (vkDevice.capabilities.VK_EXT_memory_budget) Vma.VMA_ALLOCATOR_CREATE_EXT_MEMORY_BUDGET_BIT else 0)
                 .pVulkanFunctions(vmaVulkanFunctions)
             val pointer = stack.callocPointer(1)
             VulkanUtils.throwIfFailure(Vma.vmaCreateAllocator(createInfo, pointer), "Failed to create VMA allocator")
             var5 = pointer.get(0)
+            VmaPolicy.allocatorCreated(var5)
         } finally {
             stack.close()
         }
