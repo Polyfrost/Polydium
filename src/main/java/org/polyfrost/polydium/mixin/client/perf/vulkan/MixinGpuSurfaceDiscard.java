@@ -73,13 +73,17 @@ public abstract class MixinGpuSurfaceDiscard implements PresentThread.Discard, P
     @Unique
     private @Nullable SurfaceException polydium$earlyFailure;
 
-    @Shadow
-    public abstract void acquireNextTexture() throws SurfaceException;
-
     @Override
     public void polydium$acquireEarly() {
+        if (!(this.backend instanceof PresentThread.TryAcquire surface))
+            return;
+
         try {
-            this.acquireNextTexture();
+            if (!surface.polydium$tryAcquire())
+                return;
+
+            this.hasImageAcquired = true;
+            this.hasBlittedTexture = false;
             this.polydium$holdsEarlyImage = true;
         } catch (SurfaceException exception) {
             this.polydium$earlyFailure = exception;

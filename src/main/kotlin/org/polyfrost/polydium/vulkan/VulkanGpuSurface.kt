@@ -46,6 +46,8 @@ import org.lwjgl.vulkan.VkSurfaceFormatKHR
 import org.lwjgl.vulkan.VkSwapchainCreateInfoKHR
 import org.lwjgl.vulkan.VkSurfaceFormatKHR.Buffer
 
+private const val ACQUIRE_TIMEOUT_NANOS = 5_000_000_000L
+
 class VulkanGpuSurface : GpuSurfaceBackend {
     private val device: VulkanDevice
     private val presentQueue: VkQueue
@@ -313,8 +315,14 @@ class VulkanGpuSurface : GpuSurfaceBackend {
     }
 
     override fun acquireNextTexture() {
+        this.acquire(ACQUIRE_TIMEOUT_NANOS)
+    }
+
+    override fun tryAcquireNextTexture(): Boolean = this.acquire(0L)
+
+    private fun acquire(timeoutNanos: Long): Boolean {
         if (this.acquireDirect()) {
-            return
+            return true
         }
 
         val toThrow = this.eatenException
@@ -329,13 +337,17 @@ class VulkanGpuSurface : GpuSurfaceBackend {
             try {
                 val frameIndexPtr = stack.callocInt(1)
                 frameIndexPtr.put(0, -1)
-                this.currentAcquireSemaphore++
-                this.currentAcquireSemaphore = this.currentAcquireSemaphore % this.acquireSemaphores.size
-                val acquireSemaphore = this.acquireSemaphores[this.currentAcquireSemaphore]
+                val semaphoreIndex = (this.currentAcquireSemaphore + 1) % this.acquireSemaphores.size
+                val acquireSemaphore = this.acquireSemaphores[semaphoreIndex]
                 val acquireStart = if (GpuProfileFlag.ENABLED) GpuProfiler.presentStart() else 0L
-                val result = KHRSwapchain.vkAcquireNextImageKHR(this.device.vkDevice(), this.swapchain, 5000000000L, acquireSemaphore, 0L, frameIndexPtr)
+                val result = KHRSwapchain.vkAcquireNextImageKHR(this.device.vkDevice(), this.swapchain, timeoutNanos, acquireSemaphore, 0L, frameIndexPtr)
                 if (GpuProfileFlag.ENABLED)
                     GpuProfiler.presentWait(acquireStart, false)
+                if (timeoutNanos == 0L && (result == VK12.VK_NOT_READY || result == VK12.VK_TIMEOUT)) {
+                    return false
+                }
+
+                this.currentAcquireSemaphore = semaphoreIndex
                 if (result == 2) {
                     val checkpoints = this.device.checkpointExtension().retrieveCheckpoints(false)
                     error("GPU timeout attempting to acquire next frame: ${VulkanUtils.formatCheckpoints(checkpoints)}")
@@ -353,6 +365,8 @@ class VulkanGpuSurface : GpuSurfaceBackend {
                 } else {
                     VulkanUtils.crashIfFailure(this.device, result, "Failed to acquire image")
                 }
+
+                return true
             } finally {
                 stack.close()
             }

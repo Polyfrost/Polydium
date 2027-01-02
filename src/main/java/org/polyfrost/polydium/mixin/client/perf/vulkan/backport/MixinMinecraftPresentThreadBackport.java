@@ -64,8 +64,7 @@ public abstract class MixinMinecraftPresentThreadBackport {
             return;
 
         try {
-            this.surface.acquireNextTexture();
-            this.polydium$imageAcquiredEarly = true;
+            this.polydium$imageAcquiredEarly = this.surface.tryAcquireNextTexture();
         } catch (SurfaceException exception) {
             this.polydium$earlyAcquireFailure = exception;
         }

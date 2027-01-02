@@ -5,6 +5,7 @@ import org.polyfrost.polydium.client.minecraftOrNull
 //? if >= 1.21.11 {
 //? if >= 26.2 {
 import com.mojang.renderpearl.api.device.GpuSurface
+import com.mojang.renderpearl.api.device.SurfaceException
 import com.mojang.renderpearl.backend.vulkan.VulkanQueue
 //?} else {
 /*import org.polyfrost.polydium.vulkan.VulkanQueue
@@ -80,6 +81,13 @@ object PresentThread {
 
         fun `polydium$hasEarlyAcquire`(): Boolean
     }
+
+    //? if >= 26.2 {
+    fun interface TryAcquire {
+        @Throws(SurfaceException::class)
+        fun `polydium$tryAcquire`(): Boolean
+    }
+    //?}
 
     fun interface SwapchainRelease {
         fun `polydium$releaseSwapchain`()
