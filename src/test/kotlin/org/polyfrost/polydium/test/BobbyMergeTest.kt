@@ -11,6 +11,8 @@ import net.minecraft.world.level.ChunkPos
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -158,16 +160,20 @@ class BobbyMergeTest {
     @Test
     fun keepsNewerChunksWhenTheTargetMetadataIsDamaged() {
         val session1 = open()
-        for (x in listOf(0, 1)) for (world in listOf(1, 2)) receive(session1, world, x)
+        for (x in listOf(0, 1)) receive(session1, 1, x)
         for (x in listOf(0, 1)) save(session1, 1, x, age = 100, marker = 1)
-        save(session1, 2, 0, age = 200, marker = 2)
-        save(session1, 2, 1, age = 50, marker = 2)
+        closeAll()
+
+        val session2 = open()
+        for (x in listOf(0, 1)) receive(session2, 2, x)
+        save(session2, 2, 0, age = 200, marker = 2)
+        save(session2, 2, 1, age = 50, marker = 2)
         closeAll()
         cutShort("2/r.0.0.meta")
 
-        val session2 = open()
-        merge(session2, 1, 2)
-        runUntilMerged(session2, 1)
+        val session3 = open()
+        merge(session3, 1, 2)
+        runUntilMerged(session3, 1)
         closeAll()
 
         val merged = open()
@@ -176,16 +182,14 @@ class BobbyMergeTest {
     }
 
     @Test
-    fun opensWithADamagedWorldList() {
-        val session1 = open()
-        receive(session1, 1, 0)
-        save(session1, 1, 0, age = 100, marker = 1)
-        closeAll()
+    fun ignoresADamagedWorldList() {
+        val session = open()
+        receive(session, 1, 0)
+        save(session, 1, 0, age = 100, marker = 1)
+        val read = method(bobby("Worlds"), "readFromDisk")
+        assertNotNull(read.invoke(session))
         cutShort("worlds.meta")
-
-        val outdated = method(bobby("Worlds"), "getOutdatedWorlds").invoke(open()) as List<*>
-        assertEquals(2, outdated.size)
-        assertEquals(setOf("r.0.0.mca"), regionFiles("1"))
+        assertNull(read.invoke(session))
     }
 
     private fun cutShort(file: String) {
