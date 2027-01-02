@@ -3,7 +3,6 @@ package org.polyfrost.polydium.mixin.client.compat.tcdcommons;
 //? if >= 1.21.11 {
 import com.bawnorton.mixinsquared.TargetHandler;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
@@ -19,7 +18,7 @@ public abstract class MixinTcdCommonsQuitEvent {
 
     @TargetHandler(mixin = "com.thecsdev.commonmc.client.mixin.events.MixinMinecraft", name = "onLocalPlayerQuit")
     @Inject(method = "@MixinSquared:Handler", at = @At("HEAD"), cancellable = true)
-    private void polydium$skipQuitWithoutPlayer(Screen screen, CallbackInfo handlerCi, CallbackInfo ci) {
+    private void polydium$skipQuitWithoutPlayer(CallbackInfo ci) {
         if (player == null) {
             ci.cancel();
         }
