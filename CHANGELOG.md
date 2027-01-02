@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed a spike in graphics memory use when switching resource packs with ImmediatelyFast on Minecraft 1.21.11 to 26.2, which could turn off all resource packs
+
 ## [1.5.4] - 2027-01-02
 
 ### Changed
