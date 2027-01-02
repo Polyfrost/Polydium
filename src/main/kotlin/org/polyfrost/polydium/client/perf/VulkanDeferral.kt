@@ -128,6 +128,14 @@ class VulkanDeferral(private val host: Host) {
         }
 
         /**
+         * Prepares a texture for a blit out of it and returns the layout it is then in.
+         */
+        fun `polydium$transferSource`(texture: GpuTexture): Int {
+            this.`polydium$general`(texture)
+            return VK10.VK_IMAGE_LAYOUT_GENERAL
+        }
+
+        /**
          * Whether descriptor writes take image layouts from the sampled layout of the texture. Otherwise they all say GENERAL.
          */
         fun `polydium$readOnlySampling`(): Boolean = false
@@ -698,7 +706,7 @@ class VulkanDeferral(private val host: Host) {
     private fun attach(barriers: VkImageMemoryBarrier2.Buffer, info: VkRenderingAttachmentInfo, view: GpuTextureView, area: RenderArea, layout: Int) {
         val texture = view.texture()
         val current = this.layouts.getInt(texture)
-        if (readOnly(current)) {
+        if (readOnly(current) || current == VK10.VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL) {
             val discard = info.loadOp() == VK10.VK_ATTACHMENT_LOAD_OP_CLEAR && texture.depthOrLayers == 1 && coversTexture(view, texture, area) && !hasStencil(texture)
             this.layouts.put(texture, layout)
             layoutBarrier(barriers.get(), texture, current, discard, layout)
@@ -746,6 +754,23 @@ class VulkanDeferral(private val host: Host) {
             return
         }
         transition(commandBuffer, texture, current, discard && !hasStencil(texture), VK10.VK_IMAGE_LAYOUT_GENERAL)
+    }
+
+    // AMD decompresses a whole render target on the way to GENERAL, but can blit from it compressed in TRANSFER_SRC
+    fun toTransferSource(texture: GpuTexture): Int {
+        this.touched(texture)
+        if (this.layouts.getInt(texture) == VK10.VK_IMAGE_LAYOUT_GENERAL) {
+            return VK10.VK_IMAGE_LAYOUT_GENERAL
+        }
+        // Fetching the command buffer can flush a clear of this texture or release every layout
+        val commandBuffer = this.host.`polydium$commandBuffer`()
+        val current = this.layouts.getInt(texture)
+        if (current != VK10.VK_IMAGE_LAYOUT_GENERAL && current != VK10.VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL) {
+            this.layouts.put(texture, VK10.VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL)
+            transition(commandBuffer, texture, current, false, VK10.VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL)
+            return VK10.VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL
+        }
+        return current
     }
 
     fun sampledLayout(texture: GpuTexture): Int {
@@ -915,6 +940,7 @@ class VulkanDeferral(private val host: Host) {
         VK10.VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL -> COLOR_STAGE
         VK10.VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL -> DEPTH_STAGES
         VK10.VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, VK10.VK_IMAGE_LAYOUT_DEPTH_STENCIL_READ_ONLY_OPTIMAL -> KHRSynchronization2.VK_PIPELINE_STAGE_2_VERTEX_SHADER_BIT_KHR or KHRSynchronization2.VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT_KHR
+        VK10.VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL -> KHRSynchronization2.VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT_KHR
         else -> KHRSynchronization2.VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT_KHR
     }
 
@@ -922,6 +948,7 @@ class VulkanDeferral(private val host: Host) {
         VK10.VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL -> COLOR_ACCESS
         VK10.VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL -> DEPTH_ACCESS
         VK10.VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, VK10.VK_IMAGE_LAYOUT_DEPTH_STENCIL_READ_ONLY_OPTIMAL -> KHRSynchronization2.VK_ACCESS_2_SHADER_READ_BIT_KHR
+        VK10.VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL -> KHRSynchronization2.VK_ACCESS_2_TRANSFER_READ_BIT_KHR
         else -> KHRSynchronization2.VK_ACCESS_2_MEMORY_READ_BIT_KHR or KHRSynchronization2.VK_ACCESS_2_MEMORY_WRITE_BIT_KHR
     }
 

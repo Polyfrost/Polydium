@@ -360,9 +360,7 @@ class VulkanGpuSurface : GpuSurfaceBackend {
     }
 
     override fun blitFromTexture(commandEncoder: CommandEncoderBackend, textureView: GpuTextureView) {
-        if (commandEncoder is VulkanDeferral.Host) {
-            commandEncoder.`polydium$general`(textureView.texture())
-        }
+        val sourceLayout = if (commandEncoder is VulkanDeferral.Host) commandEncoder.`polydium$transferSource`(textureView.texture()) else VK12.VK_IMAGE_LAYOUT_GENERAL
         if (this.swapchainOutOfDate) {
             error("Attempt to use out of date swapchain")
         } else {
@@ -385,7 +383,7 @@ class VulkanGpuSurface : GpuSurfaceBackend {
             }
             val swapchainImage = if (direct != null) direct.image() else this.swapchainImages.getLong(this.currentImageIndex)
             recordAcquireBarrier(blitCommandBuffer, swapchainImage)
-            this.recordBlit(blitCommandBuffer, textureView, swapchainImage)
+            this.recordBlit(blitCommandBuffer, textureView, sourceLayout, swapchainImage)
             recordPresentBarrier(blitCommandBuffer, swapchainImage, direct != null)
 
             if (profiled) {
@@ -405,7 +403,7 @@ class VulkanGpuSurface : GpuSurfaceBackend {
         }
     }
 
-    private fun recordBlit(commandBuffer: VkCommandBuffer, textureView: GpuTextureView, swapchainImage: Long) {
+    private fun recordBlit(commandBuffer: VkCommandBuffer, textureView: GpuTextureView, sourceLayout: Int, swapchainImage: Long) {
         val stack = MemoryStack.stackPush()
         try {
             val copyWidth = Math.min(this.swapchainWidth, textureView.getWidth(0))
@@ -428,7 +426,7 @@ class VulkanGpuSurface : GpuSurfaceBackend {
             blitRegion.srcOffsets(srcOffsets)
             setColorLayers(blitRegion.dstSubresource(), 0)
             blitRegion.dstOffsets(dstOffsets)
-            VK12.vkCmdBlitImage(commandBuffer, textureView.texture().uncheckedCast<VulkanGpuTexture>().vkImage(), 1, swapchainImage, 7, blitRegion, 0)
+            VK12.vkCmdBlitImage(commandBuffer, textureView.texture().uncheckedCast<VulkanGpuTexture>().vkImage(), sourceLayout, swapchainImage, 7, blitRegion, 0)
         } finally {
             stack.close()
         }
