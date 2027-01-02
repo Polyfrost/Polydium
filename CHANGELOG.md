@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed Flashback taking up 12 of the 128 mod channels Paper servers allow, which got players with many mods kicked with "Invalid custom payload payload!"
+
 ## [1.5.4] - 2027-01-02
 
 ### Changed
