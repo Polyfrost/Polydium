@@ -10,7 +10,7 @@ import java.util.concurrent.CompletionException;
 
 @Mixin(targets = "de.johni0702.minecraft.bobby.util.LimitedExecutor", remap = false)
 public abstract class MixinBobbyClosedStorage {
-    @WrapOperation(method = "run", at = @At(value = "INVOKE", target = "Ljava/lang/Runnable;run()V"), require = 0)
+    @WrapOperation(method = "run", at = @At(value = "INVOKE", target = "Ljava/lang/Runnable;run()V"))
     private void polydium$dropCancelledJob(Runnable job, Operation<Void> original) {
         try {
             original.call(job);
