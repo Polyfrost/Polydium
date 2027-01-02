@@ -27,7 +27,7 @@ object BobbyMergeCopy {
 
     // Bobby leaves the target's entry alone for 0. A saved chunk without an entry would be lost in the next merge.
     @JvmStatic fun ageToList(age: Long, targetAge: Long, kept: Boolean): Long =
-        if (isMarked(targetAge) || kept && targetAge != 0L) 0 else age.coerceAtLeast(UNKNOWN_AGE)
+        if (targetAge < -UNKNOWN_AGE || kept && targetAge != 0L) 0 else age.coerceAtLeast(UNKNOWN_AGE)
 
     // Other errors can be temporary, so they must fail the job: a finished merge deletes its source
     @JvmStatic fun corruptAsMissing(read: CompletableFuture<Optional<CompoundTag>>): CompletableFuture<Optional<CompoundTag>> =
