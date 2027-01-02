@@ -96,6 +96,55 @@ class BobbyMergeTest {
     }
 
     @Test
+    fun keepsTheNewerSaveWhenTheSourceOnlyListsANewerAge() {
+        val session1 = open()
+        receive(session1, 1, 0)
+        save(session1, 1, 0, age = 100, marker = 1)
+        closeAll()
+
+        val session2 = open()
+        receive(session2, 2, 0)
+        save(session2, 2, 0, age = 200, marker = 2)
+        closeAll()
+
+        val session3 = open()
+        receive(session3, 1, 0, fingerprint = 5)
+        merge(session3, 1, 2)
+        runUntilMerged(session3, 1)
+        closeAll()
+
+        assertEquals(2, marker(open(), 2, 0))
+    }
+
+    @Test
+    fun keepsChunksWithoutAnAge() {
+        for (world in 1..3) {
+            val session = open()
+            receive(session, world, if (world == 1) 0 else world)
+            save(session, world, if (world == 1) 0 else world, age = if (world == 1) null else 100, marker = world)
+            closeAll()
+        }
+        // without this file, Bobby doesn't know the age of the region's chunks
+        Files.list(cache.resolve("1")).use { files -> files.filter { it.toString().endsWith(".meta") }.forEach(Files::delete) }
+
+        for ((source, target) in listOf(1 to 2, 2 to 3)) {
+            val session = open()
+            merge(session, source, target)
+            runUntilMerged(session, source)
+            closeAll()
+            assertEquals(1, marker(open(), target, 0))
+            closeAll()
+        }
+    }
+
+    @Test
+    fun listsAChunkTheTargetSavedButNeverListed() {
+        assertEquals(300, BobbyMergeCopy.ageToList(age = 300, targetAge = 0, kept = true))
+        assertEquals(0, BobbyMergeCopy.ageToList(age = 300, targetAge = 200, kept = true))
+        assertEquals(1, BobbyMergeCopy.ageToList(age = 0, targetAge = 0, kept = false))
+    }
+
+    @Test
     fun waitsForSavesQueuedBeforeTheMerge() {
         val session1 = open()
         receive(session1, 1, 0)
@@ -207,20 +256,20 @@ class BobbyMergeTest {
         bobby("FakeChunkStorage").getMethod("closeAll").invoke(null)
     }
 
-    private fun receive(worlds: Any, world: Int, x: Int) {
-        lock(worlds) { method(bobby("Worlds\$World"), "setFingerprint").invoke(world(worlds, world), ChunkPos(x, 0), 1000L + x) }
+    private fun receive(worlds: Any, world: Int, x: Int, fingerprint: Long = 1000L + x) {
+        lock(worlds) { method(bobby("Worlds\$World"), "setFingerprint").invoke(world(worlds, world), ChunkPos(x, 0), fingerprint) }
         Thread.sleep(2)
         update(worlds)
     }
 
-    private fun save(worlds: Any, world: Int, x: Int, age: Long, marker: Int) {
+    private fun save(worlds: Any, world: Int, x: Int, age: Long?, marker: Int) {
         save(storage(worlds, world), x, age, marker)
         (method(bobby("Worlds"), "saveAll").invoke(worlds) as CompletableFuture<*>?)?.join()
     }
 
-    private fun save(storage: Any, x: Int, age: Long, marker: Int) {
+    private fun save(storage: Any, x: Int, age: Long?, marker: Int) {
         val chunk = NbtUtils.addCurrentDataVersion(CompoundTag())
-        chunk.putLong("age", age)
+        age?.let { chunk.putLong("age", it) }
         chunk.putInt("marker", marker)
         method(bobby("FakeChunkStorage"), "save").invoke(storage, ChunkPos(x, 0), chunk)
     }
