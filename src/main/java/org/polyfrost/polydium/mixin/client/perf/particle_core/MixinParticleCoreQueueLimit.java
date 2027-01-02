@@ -18,7 +18,8 @@ import java.util.Queue;
 import java.util.function.Function;
 *///?}
 //? if >= 1.21.10 && < 26.2 {
-/*import com.llamalad7.mixinextras.sugar.Share;
+/*import com.google.common.collect.EvictingQueue;
+import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalIntRef;
 import net.minecraft.client.particle.Particle;
 import org.spongepowered.asm.mixin.Final;
@@ -55,7 +56,8 @@ public abstract class MixinParticleCoreQueueLimit<P extends Particle> {
     @Inject(method = "<init>", at = @At("TAIL"))
     private void polydium$growOnDemand(CallbackInfo ci, @Share("limit") LocalIntRef configured) {
         int limit = configured.get();
-        if (limit > BoundedParticleDeque.START_SIZE)
+        // AsyncParticles puts its own thread-safe queue here, which has to stay
+        if (limit > BoundedParticleDeque.START_SIZE && particles instanceof EvictingQueue)
             particles = new BoundedParticleDeque<>(limit);
     }
 }
