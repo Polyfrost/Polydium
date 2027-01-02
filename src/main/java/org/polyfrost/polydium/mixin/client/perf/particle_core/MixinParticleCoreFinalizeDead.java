@@ -13,7 +13,8 @@ import java.util.Queue;
 
 @Mixin(value = ParticleEngine.class, priority = 200001)
 public abstract class MixinParticleCoreFinalizeDead {
-    @WrapOperation(method = "finalizeParticles", at = @At(value = "INVOKE", target = "Ljava/util/Queue;iterator()Ljava/util/Iterator;"), require = 0)
+    // Particle Core adds finalizeParticles, so Minecraft alone has nothing to match
+    @WrapOperation(method = "finalizeParticles", at = @At(value = "INVOKE", target = "Ljava/util/Queue;iterator()Ljava/util/Iterator;"), require = 0, expect = 0)
     private <P> Iterator<P> polydium$deadOnlyFinalize(Queue<P> particles, Operation<Iterator<P>> original) {
         Iterator<P> dead = DeadParticleIterator.of(particles);
         return dead != null ? dead : original.call(particles);

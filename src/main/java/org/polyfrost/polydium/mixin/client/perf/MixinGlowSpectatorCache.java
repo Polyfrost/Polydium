@@ -12,16 +12,18 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
+import java.lang.ref.WeakReference;
+
 @Mixin(Minecraft.class)
 public class MixinGlowSpectatorCache {
     @Unique
     private long polydium$spectatorFrame = -1L;
+    // weak, as a player keeps its whole level in memory after leaving
     @Unique
-    private @Nullable LocalPlayer polydium$spectatorPlayer;
+    private @Nullable WeakReference<LocalPlayer> polydium$spectatorPlayer;
     @Unique
     private boolean polydium$spectator;
 
-    @SuppressWarnings("ReferenceEquality") // identity comparison on purpose
     @WrapOperation(
             method = "shouldEntityAppearGlowing",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isSpectator()Z")
@@ -31,12 +33,15 @@ public class MixinGlowSpectatorCache {
             return original.call(player);
         }
         long frame = PerfClock.frame;
-        if (frame == this.polydium$spectatorFrame && player == this.polydium$spectatorPlayer) {
+        boolean samePlayer = this.polydium$spectatorPlayer != null && this.polydium$spectatorPlayer.refersTo(player);
+        if (frame == this.polydium$spectatorFrame && samePlayer) {
             return this.polydium$spectator;
         }
         boolean spectator = original.call(player);
         this.polydium$spectatorFrame = frame;
-        this.polydium$spectatorPlayer = player;
+        if (!samePlayer) {
+            this.polydium$spectatorPlayer = new WeakReference<>(player);
+        }
         this.polydium$spectator = spectator;
         return spectator;
     }
