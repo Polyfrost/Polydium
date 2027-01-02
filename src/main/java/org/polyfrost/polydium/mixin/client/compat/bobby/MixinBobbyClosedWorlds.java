@@ -2,6 +2,7 @@ package org.polyfrost.polydium.mixin.client.compat.bobby;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import org.polyfrost.lint.annotations.AllowInjector;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -18,6 +19,7 @@ public abstract class MixinBobbyClosedWorlds {
         this.polydium$closed = true;
     }
 
+    @AllowInjector.OriginalCall(reason = "Runs every frame, and a cancellable @Inject would allocate a callback each time")
     @WrapMethod(method = "update")
     private boolean polydium$inline$stopMergingWhenClosed(Operation<Boolean> original) {
         return !this.polydium$closed && original.call();
