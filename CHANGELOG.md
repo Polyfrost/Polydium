@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed Polytone removing every resource pack when one pack points at a colormap or lightmap texture that does not exist
+
 ## [1.5.4] - 2027-01-02
 
 ### Changed
