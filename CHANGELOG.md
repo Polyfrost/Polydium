@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed resource packs being turned off when Packed Packs left `packed_packs.folderpack.json` files inside them
+
 ## [1.5.4] - 2027-01-02
 
 ### Changed
