@@ -24,7 +24,7 @@ class ShadowMembersTest {
 
     @Test
     fun everyMemberIsNeeded() {
-        for (members in listOf(PolydiumMixinPlugin.ETF_IDLE_MOUNT_MEMBERS, PolydiumMixinPlugin.EMPTY_LOOKUP_MEMBERS)) {
+        for (members in listOf(PolydiumMixinPlugin.ETF_IDLE_MOUNT_MEMBERS, PolydiumMixinPlugin.EMPTY_LOOKUP_MEMBERS, PolydiumMixinPlugin.BOBBY_STORAGE_MEMBERS)) {
             assertTrue(PolydiumMixinPlugin.hasMembers(target(members), members))
             for (missing in members) {
                 assertFalse(PolydiumMixinPlugin.hasMembers(target(members - missing), members)) { missing }
@@ -32,5 +32,19 @@ class ShadowMembersTest {
                 assertFalse(PolydiumMixinPlugin.hasMembers(target(members - missing + other), members)) { other }
             }
         }
+    }
+
+    @Test
+    fun bobbyHasToCreateItsFolderOnOpen() {
+        val storage = target(listOf("<init> ()V"))
+        assertFalse(PolydiumMixinPlugin.createsFolderOnOpen(storage))
+        storage.methods.single().visitMethodInsn(
+            Opcodes.INVOKESTATIC,
+            "java/nio/file/Files",
+            "createDirectories",
+            "(Ljava/nio/file/Path;[Ljava/nio/file/attribute/FileAttribute;)Ljava/nio/file/Path;",
+            false,
+        )
+        assertTrue(PolydiumMixinPlugin.createsFolderOnOpen(storage))
     }
 }
