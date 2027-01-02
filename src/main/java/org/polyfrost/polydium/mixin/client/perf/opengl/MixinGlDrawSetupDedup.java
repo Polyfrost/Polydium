@@ -234,7 +234,7 @@ public abstract class MixinGlDrawSetupDedup {
     @Unique
     private int polydium$indexHandle;
 
-    @Inject(method = "createRenderPass", at = @At("HEAD"))
+    @Inject(method = "createRenderPass*", at = @At("HEAD"))
     private void polydium$resetPassState(CallbackInfoReturnable<?> cir) {
         polydium$passDirty = null;
         polydium$scissorSet = false;
