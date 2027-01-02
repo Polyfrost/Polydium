@@ -154,6 +154,10 @@ dependencies {
             project.configurations.testRuntimeClasspath.configure { extendsFrom(project.configurations.localRuntime.get()) }
         }
     }
+    dep("bobby")?.let {
+        modCompileOnly("maven.modrinth:bobby:$it") { isTransitive = false }
+        testRuntimeOnly("org.spongepowered:configurate-hocon:4.1.2")
+    }
     iris?.let { modCompileOnly("maven.modrinth:iris:$it") { isTransitive = false } }
     dep("skyboxify")?.let { modCompileOnly("maven.modrinth:skyboxify:$it") { isTransitive = false } }
     dep("languagereload")?.let { modCompileOnly("maven.modrinth:language-reload:$it") { isTransitive = false } }
@@ -230,7 +234,7 @@ tasks.test {
         args.writeText("-cp \"$paths\"")
         systemProperty("polydium.testArgs", args.absolutePath)
     }
-    classpath += files(sodiumTestClasses)
+    classpath += files(sodiumTestClasses) + sourceSets.main.get().compileClasspath.filter { it.name.startsWith("bobby-") }
     systemProperty("fabric.classPathGroups", modOutputGroup)
     testLogging {
         exceptionFormat = TestExceptionFormat.FULL

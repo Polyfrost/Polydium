@@ -302,6 +302,8 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
             Map.entry("SpriteMipUpscale", new String[]{"SpriteContentsUpscale"}),
             Map.entry("ItemModelUpscale", new String[]{"SpriteContentsUpscale"}),
             Map.entry("BobbySkyFog", new String[]{"BobbySkyFogUpdate"}),
+            Map.entry("BobbyMergeStart", new String[]{"BobbyMergeCopy", "BobbyChunkStorage", "BobbyMergeWorld", "BobbySaveExecutorAccessor"}),
+            Map.entry("BobbyMergeCopy", new String[]{"BobbyChunkStorage"}),
             // Without the delete hook a deleted framebuffer's id could be cleared in after reuse.
             Map.entry("MixinGlPassDepthClear", new String[]{"MixinGlPassDepthClearDelete"}),
             // The present framebuffer is made through the invoker.
@@ -372,6 +374,8 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
     // What these mixins shadow: a missing @Shadow member would crash the game, whatever require says
     public static final List<String> ETF_IDLE_MOUNT_MEMBERS = List.of("static stateStack Ljava/util/Deque;", "static renderLayerModifyStack Ljava/util/Deque;", "static currentModelPartDepth I");
     public static final List<String> EMPTY_LOOKUP_MEMBERS = List.of("getLastEntryCount ()I");
+    public static final List<String> BOBBY_COPY_MEMBERS = List.of("targetAge J", "age J");
+    public static final List<String> BOBBY_SAVE_MEMBERS = List.of("static saveExecutor Ljava/util/concurrent/ExecutorService;");
 
     private static boolean targetHas(String targetClassName, String mixinClassName, List<String> members) {
         try {
@@ -640,6 +644,10 @@ public class PolydiumMixinPlugin extends PolyfrostMixinPlugin {
             return false;
 
         if (mixinClassName.contains(".compat.bobby.") && !Mods.loaded("bobby"))
+            return false;
+
+        if ((mixinClassName.endsWith(".MixinBobbyMergeStart") || mixinClassName.endsWith(".MixinBobbyMergeCopy") || mixinClassName.endsWith(".BobbySaveExecutorAccessor"))
+                && (!targetHas("de.johni0702.minecraft.bobby.Worlds$CopyJob", mixinClassName, BOBBY_COPY_MEMBERS) || !targetHas("de.johni0702.minecraft.bobby.FakeChunkManager", mixinClassName, BOBBY_SAVE_MEMBERS)))
             return false;
 
         if ((mixinClassName.endsWith(".MixinEntityCullingBlockEntityBox") || mixinClassName.endsWith(".MixinBlockEntityCullBox") || mixinClassName.contains(".MixinEntityCullingPrefetch")) && !Mods.loaded("entityculling"))

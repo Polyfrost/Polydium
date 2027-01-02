@@ -24,7 +24,7 @@ class ShadowMembersTest {
 
     @Test
     fun everyMemberIsNeeded() {
-        for (members in listOf(PolydiumMixinPlugin.ETF_IDLE_MOUNT_MEMBERS, PolydiumMixinPlugin.EMPTY_LOOKUP_MEMBERS)) {
+        for (members in listOf(PolydiumMixinPlugin.ETF_IDLE_MOUNT_MEMBERS, PolydiumMixinPlugin.EMPTY_LOOKUP_MEMBERS, PolydiumMixinPlugin.BOBBY_COPY_MEMBERS, PolydiumMixinPlugin.BOBBY_SAVE_MEMBERS)) {
             assertTrue(PolydiumMixinPlugin.hasMembers(target(members), members))
             for (missing in members) {
                 assertFalse(PolydiumMixinPlugin.hasMembers(target(members - missing), members)) { missing }

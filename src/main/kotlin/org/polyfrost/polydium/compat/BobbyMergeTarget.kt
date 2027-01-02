@@ -5,6 +5,8 @@ interface BobbyMergeTarget {
 
     fun `polydium$setMergeTarget`(target: Int)
 
+    fun `polydium$areQueuedSavesDone`(): Boolean
+
     companion object {
         const val NONE = -1
     }
