@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed most freezes of several seconds when leaving a world with Distant Horizons installed
+
 ## [1.5.4] - 2027-01-02
 
 ### Changed
