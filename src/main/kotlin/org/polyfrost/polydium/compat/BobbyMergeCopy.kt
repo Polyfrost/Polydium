@@ -15,12 +15,19 @@ object BobbyMergeCopy {
     @JvmStatic fun markUnlessOlder(targetAge: Long, sourceAge: Long): Long =
         if (targetAge > sourceAge || targetAge == UNKNOWN_AGE) -targetAge else targetAge
 
-    @JvmStatic fun isMarked(targetAge: Long): Boolean = targetAge < 0
+    private fun isMarked(targetAge: Long): Boolean = targetAge < 0
 
-    @JvmStatic fun isSavedAtLeastAsNew(saved: CompletableFuture<Optional<CompoundTag>>, source: CompoundTag): Boolean {
-        val chunk = corruptAsMissing(saved).join().orElse(null)
-        return chunk != null && savedAt(chunk) >= savedAt(source)
+    // A listed age is when the chunk was last received, which can be newer than what was saved
+    @JvmStatic fun keepsSaved(saved: CompletableFuture<Optional<CompoundTag>>, source: CompoundTag, targetAge: Long): Boolean {
+        val chunk = corruptAsMissing(saved).join().orElse(null) ?: return false
+        val targetSavedAt = savedAt(chunk)
+        val sourceSavedAt = savedAt(source)
+        return targetSavedAt > sourceSavedAt || isMarked(targetAge) && targetSavedAt == sourceSavedAt
     }
+
+    // Bobby leaves the target's entry alone for 0. A saved chunk without an entry would be lost in the next merge.
+    @JvmStatic fun ageToList(age: Long, targetAge: Long, kept: Boolean): Long =
+        if (isMarked(targetAge) || kept && targetAge != 0L) 0 else age.coerceAtLeast(UNKNOWN_AGE)
 
     // Other errors can be temporary, so they must fail the job: a finished merge deletes its source
     @JvmStatic fun corruptAsMissing(read: CompletableFuture<Optional<CompoundTag>>): CompletableFuture<Optional<CompoundTag>> =
